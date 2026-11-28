@@ -71,13 +71,12 @@ theorem isFiniteLocallyFree_schemeSpaceMap {T U : BigFppfOver B S hS} (t : T ⟶
     [IsFinite ((BigFppfOver.toScheme B S hS).map t)]
     [Flat ((BigFppfOver.toScheme B S hS).map t)]
     [LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map t)] :
-    Space.IsFiniteLocallyFree B S hS (schemeSpaceMap t) := by
-  have ht : Stacks.Morphisms.IsFiniteLocallyFree ((BigFppfOver.toScheme B S hS).map t) :=
-    (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation _).2
-      ⟨inferInstance, inferInstance, inferInstance⟩
+    Space.IsFiniteLocallyFree B S hS (schemeSpaceMap t) :=
   have h := (Space.presheaf_yoneda_map_iff B S hS
-    Stacks.Morphisms.isFiniteLocallyFree_isStableUnderBaseChange t).2 ht
-  exact (Space.presheaf_iff_isFiniteLocallyFree B S hS (schemeSpaceMap t) h.rep).1 h
+    Stacks.Morphisms.isFiniteLocallyFree_isStableUnderBaseChange t).2 <|
+    (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation _).2
+      ⟨‹_›, ‹_›, ‹_›⟩
+  (Space.presheaf_iff_isFiniteLocallyFree B S hS (schemeSpaceMap t) h.rep).1 h
 
 /-- Reading morphisms of the site as morphisms of algebraic spaces respects composition. -/
 theorem schemeSpaceMap_comp_schemeSpaceMap {T'' T' T : BigFppfOver B S hS} (g : T'' ⟶ T')
@@ -116,7 +115,7 @@ theorem isAlgebraicSpace_isEtale_weilRestriction {T' T U : BigFppfOver B S hS} (
     (isFiniteLocallyFree_schemeSpaceMap B S hS t) U (schemeSpace T) (schemeSpace T')
     (schemeSpaceMap t) (schemeSpaceMap x) (𝟙 _) (𝟙 _) (IsPullback.of_id_snd (f := yoneda.map t))
     (Space.isEtale_of_presheaf_etale B S hS
-      ((Space.presheaf_yoneda_map_etale_iff B S hS x).2 inferInstance))
+      ((Space.presheaf_yoneda_map_etale_iff B S hS x).2 ‹_›))
 
 /-- `91-weil-restriction-finite-etale-criterion` (folder 91, p. 53), the étale half of
 condition (ii). For `t : T → U` finite locally free, `x : T' → T` and `g : T'' → T'` étale in the
@@ -134,12 +133,9 @@ theorem isEtale_weilRestrictionMap {T'' T' T U : BigFppfOver B S hS} (g : T'' �
           (schemeSpaceMap_comp_schemeSpaceMap B S hS g x) (schemeSpaceMap t)).1,
       Space.HasProperty B S hS (fun _ _ f ↦ Space.IsEtale B S hS f.hom)
         (Space.restrictionOfScalarsMap (schemeSpaceMap g)
-          (schemeSpaceMap_comp_schemeSpaceMap B S hS g x) (schemeSpaceMap t)).1 hrep := by
-  have hg : Space.IsEtale B S hS (schemeSpaceMap g).hom :=
-    Space.isEtale_of_presheaf_etale B S hS
-      ((Space.presheaf_yoneda_map_etale_iff B S hS g).2 inferInstance)
-  have ht := isFiniteLocallyFree_schemeSpaceMap B S hS t
-  exact ⟨_, Space.hasProperty_isEtale_restrictionOfScalarsMap_of_isFiniteLocallyFree B S hS _ _ _
-    hg ht⟩
+          (schemeSpaceMap_comp_schemeSpaceMap B S hS g x) (schemeSpaceMap t)).1 hrep :=
+  ⟨_, Space.hasProperty_isEtale_restrictionOfScalarsMap_of_isFiniteLocallyFree B S hS _ _ _
+    (Space.isEtale_of_presheaf_etale B S hS ((Space.presheaf_yoneda_map_etale_iff B S hS g).2 ‹_›))
+    (isFiniteLocallyFree_schemeSpaceMap B S hS t)⟩
 
 end Grothendieck.Folder91
