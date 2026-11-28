@@ -73,6 +73,7 @@ public import Grothendieck.AlgebraicGeometry.Folder83
 public import Grothendieck.AlgebraicGeometry.Folder90
 public import Grothendieck.AlgebraicGeometry.Folder90Comodules
 public import Grothendieck.AlgebraicGeometry.Folder91HomUnramified
+public import Grothendieck.AlgebraicGeometry.Folder91WeilRestrictionEtale
 public import Grothendieck.AlgebraicGeometry.Folder93
 public import Grothendieck.AlgebraicGeometry.Folder93Stacks
 public import Grothendieck.AlgebraicGeometry.Folder9SymmetricDeterminant
