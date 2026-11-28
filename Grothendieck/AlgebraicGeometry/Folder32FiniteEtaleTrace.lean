@@ -143,14 +143,11 @@ theorem exists_comp_eq_gcd_zsmul_id_of_finiteEtale {Y : Scheme.{u}} (n : ℕ)
     (ht' : ∀ k ∈ s', p ≫ t' k = m k • 𝟙 _) :
     ∃ v, p ≫ v = (s.disjSum s').gcd (Sum.elim (fun i => (deg i : ℤ)) m) • 𝟙 _ := by
   choose tr htr using fun i => exists_etalePullback_comp_eq_nsmul Λ (f i) (deg i) n G
-  obtain ⟨d, hd⟩ := exists_comp_eq_gcd_zsmul_id (s.disjSum s') p
-    (Sum.elim (fun i => q i ≫ tr i) t') (Sum.elim (fun i => (deg i : ℤ)) m) <| by
+  exact ⟨_, (exists_comp_eq_gcd_zsmul_id (s.disjSum s') p (Sum.elim (fun i => q i ≫ tr i) t')
+    (Sum.elim (fun i => (deg i : ℤ)) m) <| by
       rintro (i | k) h
-      · rw [Finset.inl_mem_disjSum] at h
-        simp [← Category.assoc, hq i h, htr]
-      · rw [Finset.inr_mem_disjSum] at h
-        exact ht' k h
-  exact ⟨_, hd⟩
+      · simp [← Category.assoc, hq i (Finset.inl_mem_disjSum.1 h), htr]
+      · exact ht' k (Finset.inr_mem_disjSum.1 h)).choose_spec⟩
 
 /-- **Folder 32, p. 11, with the finite étale components discharged.** Under the hypotheses of
 `exists_comp_eq_gcd_zsmul_id_of_finiteEtale`, the gcd of the `n_i` and the `m_k` kills
@@ -172,9 +169,6 @@ theorem gcd_smul_eq_zero_of_finiteEtale {Y : Scheme.{u}} (n : ℕ)
     (s.disjSum s').gcd (Sum.elim (fun i => (deg i : ℤ)) m) • x = 0 := by
   obtain ⟨v, hv⟩ :=
     exists_comp_eq_gcd_zsmul_id_of_finiteEtale Λ n G p s s' Z f deg q hq t' m ht'
-  have := congrArg (fun φ => φ.hom x) hv
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hx, map_zero, ModuleCat.hom_zsmul,
-    ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply] at this
-  exact this.symm
+  simpa [hx] using (congrArg (fun φ => φ.hom x) hv).symm
 
 end Grothendieck.Folder32
