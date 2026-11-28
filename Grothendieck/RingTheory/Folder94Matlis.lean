@@ -106,14 +106,12 @@ noncomputable def homDualEquiv (M Q : ModuleCat.{max u v} R) [IsArtinian R M] [I
   invFun ψ := (dual R E).map ψ.op ≫ (evIso R E i hi M).inv
   left_inv g := by
     ext χ
-    refine ((evIso R E i hi M).toLinearEquiv.symm_apply_eq).2 ?_
-    refine ModuleCat.hom_ext (LinearMap.ext fun φ => ?_)
-    exact apply_matlisEvaluation_inv R E i hi Q (g ≫ φ) χ
+    exact (evIso R E i hi M).toLinearEquiv.symm_apply_eq.2 <| ModuleCat.hom_ext <|
+      LinearMap.ext fun φ => apply_matlisEvaluation_inv R E i hi Q (g ≫ φ) χ
   right_inv ψ := by
     ext φ
-    refine ((evIso R E i hi Q).toLinearEquiv.symm_apply_eq).2 ?_
-    refine ModuleCat.hom_ext (LinearMap.ext fun χ => ?_)
-    exact apply_matlisEvaluation_inv R E i hi M (ψ ≫ χ) φ
+    exact (evIso R E i hi Q).toLinearEquiv.symm_apply_eq.2 <| ModuleCat.hom_ext <|
+      LinearMap.ext fun χ => apply_matlisEvaluation_inv R E i hi M (ψ ≫ χ) φ
 
 include hi in
 /-- `D Q` is Noetherian when `Q` is Artinian: the object of `NoetherianModules R` that
@@ -141,9 +139,7 @@ noncomputable abbrev homFunctor (P : ModuleCat.{max u v} R) :
 noncomputable def homDualIso (Q : ModuleCat.{max u v} R) [IsArtinian R Q] :
     homDualFunctor R E Q ≅ homFunctor R (ModuleCat.of R (Q ⟶ E)) :=
   (NatIso.ofComponents (fun M => (homDualEquiv R E i hi M.obj Q).toModuleIso)
-    (fun {M N} f => by
-      ext g
-      exact ModuleCat.hom_ext (LinearMap.ext fun φ => rfl))).symm
+    fun _ => by ext g; exact ModuleCat.hom_ext (LinearMap.ext fun φ => rfl)).symm
 
 include hi in
 /-- **Folder 94, Prop. 4, the Matlis-duality step (Tag 08Z9).** Let `R` be a complete local
