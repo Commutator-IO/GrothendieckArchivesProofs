@@ -44,6 +44,7 @@ public import Grothendieck.AlgebraicGeometry.Folder27SemicontinuityRanks
 public import Grothendieck.AlgebraicGeometry.Folder29
 public import Grothendieck.AlgebraicGeometry.Folder29TameInertia
 public import Grothendieck.AlgebraicGeometry.Folder2KCoherent
+public import Grothendieck.AlgebraicGeometry.Folder32FiniteEtaleTrace
 public import Grothendieck.AlgebraicGeometry.Folder32PullbackKernelIndex
 public import Grothendieck.AlgebraicGeometry.Folder36InvariantCycleH1
 public import Grothendieck.AlgebraicGeometry.Folder37
