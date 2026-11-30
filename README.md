@@ -6,7 +6,7 @@ Lean 4 proofs of statements from two of Alexandre Grothendieck's archives, built
 
 - `Grothendieck/`: the working notes kept at the University of Montpellier, in topic directories
   as in Mathlib (`AlgebraicGeometry/`, `RingTheory/`, `CategoryTheory/`, …), with the general
-  lemmas they use in `LeanPool/` (see [Licence](#licence)). The files keep the name of their folder (cote),
+  lemmas they use from lean-pool (see [Licence](#licence)). The files keep the name of their folder (cote),
   `Grothendieck/AlgebraicGeometry/Folder126Glue.lean` for instance, and each statement carries its
   source as an attribute (see [Conventions](#conventions)). The statements are the modernised
   readings of the edition [grothendieck-project](https://github.com/Commutator-IO/grothendieck-project),
@@ -41,7 +41,9 @@ Everything the build depends on is pinned in two files:
 - `lean-toolchain`: Lean `v4.36.0` (elan installs it on the first `lake` command);
 - `lake-manifest.json`: the exact commits of every dependency — Mathlib `6c9a0a0`, the
   [Stacks project](https://github.com/AxiomMath/Stacks) `ea58435` (the Mathlib and Lean of
-  Stacks), and their own dependencies. `lakefile.toml` names the two direct ones.
+  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `e1cc9f2` (built against that
+  Mathlib, not its own `fc4f59e`), and their own dependencies. `lakefile.toml` names the three
+  direct ones.
 
 `Mordell/` and `MMP/` are copied, not dependencies: AxiomMath/Mordell and AxiomMath/MMP are still
 on Lean v4.35.0. Their origin commits are in `NOTICE`.
@@ -54,7 +56,7 @@ From a clean clone, with [elan](https://github.com/leanprover/elan) installed:
 lake exe cache get      # Mathlib's compiled files, from its cache
 lake build              # everything else: the Stacks modules imported, and this repository
 lake env lean --run scripts/CheckAxioms.lean GrothendieckArchivesProofs \
-  GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Mordell MMP LeanPool
+  GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Mordell MMP LeanPoolLocal LeanPool
 ```
 
 `lake build` fails on any warning (`warningAsError = true`), so on any `sorry`. The last command
@@ -127,11 +129,12 @@ held by his heirs.
 varieties (Pic⁰, φ_L, the theorem of the square) and ample sheaves over a field serve the Buffalo
 lectures. `MMP/` holds files copied from [AxiomMath/MMP](https://github.com/AxiomMath/MMP)
 (Apache-2.0): nef divisors and numerical equivalence; one of them is ported to the pinned Stacks.
-`LeanPool/` holds files copied from [lean-pool](https://github.com/LeanPool/lean-pool)
-(Apache-2.0), from Michel Hua's pull requests there: classifying topoi of geometric theories,
-Diaconescu's theorem, theories of presheaf type, Morita equivalence, Boolean and De Morgan
-presheaf topoi, subtopoi and essential points; the three roots leave out a file that needs Tau Ceti. It also holds, at lean-pool's paths, the 25 general lemmas of the
-Montpellier proofs that Michel Hua contributed to lean-pool (`CategoryTheoryToolkit/`,
-`CommutativeAlgebraToolkit/`, `LinearAlgebraCombinatoricsAndAnalysis/`), in this repository's
-version, which differs from lean-pool's in style and in a few declarations. They are listed in
-[`NOTICE`](NOTICE), with the commit they come from.
+[lean-pool](https://github.com/LeanPool/lean-pool) (Apache-2.0) is a dependency, imported module
+by module: from Michel Hua's pull requests there, classifying topoi of geometric theories
+(`LeanPool.ToposTheoreticBridges`) and the general lemmas of the Montpellier proofs
+(`CategoryTheoryToolkit`, `CommutativeAlgebraToolkit`, `LinearAlgebraCombinatoricsAndAnalysis`).
+26 files stay copied, in this repository's version, under `LeanPoolLocal/`: most of
+`ToposTheoreticBridges`, whose lean-pool modules do not build against the pinned Mathlib (its new
+numeric-projection linter, under lean-pool's warnings-as-errors), three toolkit files, and
+`QuasiSoberPiCoreCompact`, whose lean-pool version lacks two definitions Folder161_3 uses. See
+[`NOTICE`](NOTICE).

@@ -20,6 +20,17 @@ name = "Stacks"
 git = "https://github.com/AxiomMath/Stacks"
 rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 
+# LeanPool/lean-pool (Apache-2.0): classifying topoi of geometric theories (ToposTheoreticBridges)
+# and the general lemmas the Montpellier proofs use (CategoryTheoryToolkit,
+# CommutativeAlgebraToolkit, LinearAlgebraCombinatoricsAndAnalysis), imported module by module, at
+# lean-pool's paths. lean-pool is on Lean v4.36.0 with Mathlib fc4f59e; a workspace has one
+# Mathlib, the one above (6c9a0a0), and only the modules this repository imports are compiled,
+# with lean-pool's own options. Its requirement on Tau Ceti is fetched but not built.
+[[require]]
+name = "lean-pool"
+git = "https://github.com/LeanPool/lean-pool"
+rev = "e1cc9f2f6ed63d47282e428d04ea84c9bd4b74e8"
+
 [[lean_lib]]
 name = "GrothendieckArchivesProofs"
 [lean_lib.leanOptions]
@@ -29,7 +40,7 @@ maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
 # The working notes kept at the University of Montpellier: one file per folder (cote), in topic
-# directories; the general lemmas they use are in LeanPool/ (below).
+# directories; the general lemmas they use come from lean-pool (above) and LeanPoolLocal/ (below).
 [[lean_lib]]
 name = "Grothendieck"
 [lean_lib.leanOptions]
@@ -72,14 +83,15 @@ relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
-# Files that also stand in LeanPool/lean-pool (Apache-2.0, Michel Hua's PRs, listed in NOTICE), at
-# lean-pool's paths: ToposTheoreticBridges (classifying topoi of geometric theories, Morita
-# equivalence, Boolean and De Morgan presheaf topoi), copied at cb3d7f8 (Lean v4.36.0, as here),
-# and the general lemmas of CategoryTheoryToolkit, CommutativeAlgebraToolkit and
-# LinearAlgebraCombinatoricsAndAnalysis that the Montpellier proofs use, with the options of
-# lean-pool's lakefile that affect elaboration. Warnings stay errors, as above.
+# The files of LeanPool/lean-pool kept as copies (Apache-2.0, Michel Hua's PRs, listed in NOTICE),
+# in this repository's version, under the module prefix LeanPoolLocal instead of LeanPool: those
+# whose lean-pool module does not build against the Mathlib above (lean-pool's numeric
+# projections, which Mathlib's standard linters now reject, under lean-pool's warningAsError), or
+# imports one that does not, and QuasiSoberPiCoreCompact, whose lean-pool version lacks two
+# definitions Folder161_3 uses. With the options of lean-pool's lakefile that affect elaboration.
+# Warnings stay errors, as above.
 [[lean_lib]]
-name = "LeanPool"
+name = "LeanPoolLocal"
 [lean_lib.leanOptions]
 relaxedAutoImplicit = false
 maxSynthPendingDepth = 3

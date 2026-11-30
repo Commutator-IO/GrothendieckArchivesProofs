@@ -6,8 +6,8 @@ Authors: Michel Hua
 module
 
 public import Mathlib
-public import LeanPool.LinearAlgebraCombinatoricsAndAnalysis.SingularValuesSigmaTwo
-import all LeanPool.LinearAlgebraCombinatoricsAndAnalysis.SingularValuesSigmaTwo
+public import LeanPoolLocal.LinearAlgebraCombinatoricsAndAnalysis.SingularValuesSigmaTwo
+import all LeanPoolLocal.LinearAlgebraCombinatoricsAndAnalysis.SingularValuesSigmaTwo
 import Grothendieck.Attr
 
 /-!
