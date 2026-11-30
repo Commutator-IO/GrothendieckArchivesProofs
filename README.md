@@ -41,7 +41,7 @@ Everything the build depends on is pinned in two files:
 - `lean-toolchain`: Lean `v4.36.0` (elan installs it on the first `lake` command);
 - `lake-manifest.json`: the exact commits of every dependency — Mathlib `6c9a0a0`, the
   [Stacks project](https://github.com/AxiomMath/Stacks) `ea58435` (the Mathlib and Lean of
-  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `e1cc9f2` (built against that
+  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `84d51a2` (built against that
   Mathlib, not its own `fc4f59e`), and their own dependencies. `lakefile.toml` names the three
   direct ones.
 
@@ -133,8 +133,7 @@ lectures. `MMP/` holds files copied from [AxiomMath/MMP](https://github.com/Axio
 by module: from Michel Hua's pull requests there, classifying topoi of geometric theories
 (`LeanPool.ToposTheoreticBridges`) and the general lemmas of the Montpellier proofs
 (`CategoryTheoryToolkit`, `CommutativeAlgebraToolkit`, `LinearAlgebraCombinatoricsAndAnalysis`).
-26 files stay copied, in this repository's version, under `LeanPoolLocal/`: most of
-`ToposTheoreticBridges`, whose lean-pool modules do not build against the pinned Mathlib (its new
-numeric-projection linter, under lean-pool's warnings-as-errors), three toolkit files, and
-`QuasiSoberPiCoreCompact`, whose lean-pool version lacks two definitions Folder161_3 uses. See
-[`NOTICE`](NOTICE).
+One file stays copied, in this repository's version, under `LeanPoolLocal/`:
+`SingularValuesSigmaTwo`, whose lean-pool version imports DavisKahan modules that do not build
+against the pinned Mathlib (its new numeric-projection linter, under lean-pool's
+warnings-as-errors). See [`NOTICE`](NOTICE).

@@ -5,7 +5,7 @@ Authors: Michel Hua
 -/
 module
 
-public import LeanPoolLocal.ToposTheoreticBridges.ClassifyingTopoi.Examples.PresheafType
+public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Examples.PresheafType
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
 public import Mathlib.Algebra.Group.Idempotent

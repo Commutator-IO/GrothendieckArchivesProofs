@@ -29,7 +29,7 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 [[require]]
 name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
-rev = "e1cc9f2f6ed63d47282e428d04ea84c9bd4b74e8"
+rev = "84d51a262167ea55ac5e999dba244842617a380a"
 
 [[lean_lib]]
 name = "GrothendieckArchivesProofs"
@@ -83,12 +83,11 @@ relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
-# The files of LeanPool/lean-pool kept as copies (Apache-2.0, Michel Hua's PRs, listed in NOTICE),
-# in this repository's version, under the module prefix LeanPoolLocal instead of LeanPool: those
-# whose lean-pool module does not build against the Mathlib above (lean-pool's numeric
-# projections, which Mathlib's standard linters now reject, under lean-pool's warningAsError), or
-# imports one that does not, and QuasiSoberPiCoreCompact, whose lean-pool version lacks two
-# definitions Folder161_3 uses. With the options of lean-pool's lakefile that affect elaboration.
+# The file of LeanPool/lean-pool kept as a copy (Apache-2.0, Michel Hua's PRs, listed in NOTICE),
+# in this repository's version, under the module prefix LeanPoolLocal instead of LeanPool:
+# SingularValuesSigmaTwo, whose lean-pool version imports DavisKahan modules that do not build
+# against the Mathlib above (numeric projections, which Mathlib's standard linters now reject, under
+# lean-pool's warningAsError). With the options of lean-pool's lakefile that affect elaboration.
 # Warnings stay errors, as above.
 [[lean_lib]]
 name = "LeanPoolLocal"

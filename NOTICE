@@ -86,64 +86,22 @@ licensed under the Apache License, Version 2.0.
    MMP.lean (the root importing them) is new to this repository.
 
 4. lean-pool, https://github.com/LeanPool/lean-pool (Apache License, Version 2.0)
-   Required as a Lake dependency at commit e1cc9f2f6ed63d47282e428d04ea84c9bd4b74e8
+   Required as a Lake dependency at commit 84d51a262167ea55ac5e999dba244842617a380a
    (lakefile.toml), from Michel Hua's pull requests there: ToposTheoreticBridges (classifying
    topoi of geometric theories, Morita equivalence, Boolean and De Morgan presheaf topoi) and the
    general lemmas of CategoryTheoryToolkit, CommutativeAlgebraToolkit and
    LinearAlgebraCombinatoricsAndAnalysis that the Montpellier proofs use. lean-pool is on Lean
    v4.36.0 with Mathlib fc4f59e; it is built here against Mathlib 6c9a0a0, and only the modules
-   this repository imports are compiled. Until this commit they were copied under LeanPool/ (from
-   commit cb3d7f85, unchanged in lean-pool since).
+   this repository imports are compiled. Until the migration to Lean v4.36.0 they were copied
+   under LeanPool/ (from commit cb3d7f85).
 
-   Some files stay copied, under LeanPoolLocal/ (module prefix LeanPoolLocal instead of LeanPool),
+   One file stays copied, under LeanPoolLocal/ (module prefix LeanPoolLocal instead of LeanPool),
    in this repository's version (built in this repository since commit cb3d7f85 and ported to
-   Mathlib 6c9a0a0, warnings being errors):
-   - lean-pool builds with warnings as errors and Mathlib's standard linters, and at Mathlib
-     6c9a0a0 the numericProjections linter (absent at lean-pool's Mathlib fc4f59e) rejects
-       LeanPool.CategoryTheoryToolkit.AdjunctionIdempotent
-       LeanPool.CommutativeAlgebraToolkit.PrimaryComponentInjective
-       LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Syntactic.Horn
-       LeanPool.ToposTheoreticBridges.ClassifyingTopoi.TypeSemantics
-       LeanPool.ToposTheoreticBridges.Sites
-     so these, and the lean-pool modules this repository uses that import them, are copied, with
-     the numeric projections replaced (.val, .property). Their imports of lean-pool modules that
-     build are kept; those of copied modules point to the copies.
-   - LinearAlgebraCombinatoricsAndAnalysis/QuasiSoberPiCoreCompact: lean-pool's file does not
-     declare WayBelowOpen and CoreCompact, which the statements of
-     Grothendieck/CategoryTheory/Folder161_3.lean use.
-   - CategoryTheoryToolkit/AdjunctionIdempotent, CommutativeAlgebraToolkit/PrimaryComponentInjective
-     and LinearAlgebraCombinatoricsAndAnalysis/SingularValuesSigmaTwo are this repository's
-     versions (lean-pool's SingularValuesSigmaTwo imports its DavisKahan modules, which do not build
-     here either).
-   The copies of the ToposTheoreticBridges files are lean-pool's files as of cb3d7f85 (unchanged
-   at e1cc9f2) with these edits only.
+   Mathlib 6c9a0a0, warnings being errors): lean-pool's SingularValuesSigmaTwo imports its
+   DavisKahan modules, whose numeric projections Mathlib 6c9a0a0's numericProjections linter
+   rejects under lean-pool's warnings-as-errors; this repository's version needs no DavisKahan
+   module.
 
-   LeanPoolLocal/CategoryTheoryToolkit/AdjunctionIdempotent.lean
-   LeanPoolLocal/CommutativeAlgebraToolkit/PrimaryComponentInjective.lean
-   LeanPoolLocal/LinearAlgebraCombinatoricsAndAnalysis/QuasiSoberPiCoreCompact.lean
    LeanPoolLocal/LinearAlgebraCombinatoricsAndAnalysis/SingularValuesSigmaTwo.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Bridges.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Diaconescu.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Examples/PresheafType.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/NormalFormSemantics.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Quotients.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Definability.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Extension.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Fiber.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Generic.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Horn.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/HornStructure.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/NatTrans.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Presheaf.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Provability.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/QuotientTransport.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Substitution.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/SyntacticSite.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Transport.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Universal.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/TypeSemantics.lean
-   LeanPoolLocal/ToposTheoreticBridges/ClassifyingTopoi/Unconditional.lean
-   LeanPoolLocal/ToposTheoreticBridges/Sites.lean
-   LeanPoolLocal/ToposTheoreticBridges/Subtopos.lean
 
-   LeanPoolLocal.lean (the root importing them) is new to this repository.
+   LeanPoolLocal.lean (the root importing it) is new to this repository.
