@@ -40,7 +40,7 @@ maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
 # The working notes kept at the University of Montpellier: one file per folder (cote), in topic
-# directories; the general lemmas they use come from lean-pool (above) and LeanPoolLocal/ (below).
+# directories; the general lemmas they use come from lean-pool (above).
 [[lean_lib]]
 name = "Grothendieck"
 [lean_lib.leanOptions]
@@ -82,18 +82,6 @@ autoImplicit = false
 relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
-
-# The file of LeanPool/lean-pool kept as a copy (Apache-2.0, Michel Hua's PRs, listed in NOTICE),
-# in this repository's version, under the module prefix LeanPoolLocal instead of LeanPool:
-# SingularValuesSigmaTwo, whose lean-pool version imports DavisKahan modules that do not build
-# against the Mathlib above (numeric projections, which Mathlib's standard linters now reject, under
-# lean-pool's warningAsError). With the options of lean-pool's lakefile that affect elaboration.
-# Warnings stay errors, as above.
-[[lean_lib]]
-name = "LeanPoolLocal"
-[lean_lib.leanOptions]
-relaxedAutoImplicit = false
-maxSynthPendingDepth = 3
 
 # Issue #31, question 3. The trusted statements, in the single file Challenge.lean that imports
 # Mathlib alone (Palomar's rule for a Challenge), left unproved: a `sorry` is expected here, so warnings are not errors in

@@ -19,7 +19,6 @@ public import Mordell.AbelianVariety.TheoremOfTheSquare
 public import Mordell.AlgebraicGeometry.Ample
 public import Mordell.AlgebraicGeometry.VeryAmple.Twist
 public import MMP
-public import LeanPoolLocal
 public import Buffalo
 public import OpenProblems
 

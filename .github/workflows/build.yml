@@ -148,7 +148,7 @@ jobs:
       #   (comparator.json). lake comparator sandboxes the build with bubblewrap.
       - name: Run the checks (axioms, definitions, duplicates, sources, comparator)
         run: |
-          LIBS="GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Mordell MMP LeanPoolLocal LeanPool"
+          LIBS="GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Mordell MMP LeanPool"
           LOGS="$RUNNER_TEMP/checks"
           rm -rf "$LOGS" && mkdir -p "$LOGS"
 

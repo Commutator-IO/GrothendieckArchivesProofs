@@ -56,7 +56,7 @@ From a clean clone, with [elan](https://github.com/leanprover/elan) installed:
 lake exe cache get      # Mathlib's compiled files, from its cache
 lake build              # everything else: the Stacks modules imported, and this repository
 lake env lean --run scripts/CheckAxioms.lean GrothendieckArchivesProofs \
-  GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Mordell MMP LeanPoolLocal LeanPool
+  GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Mordell MMP LeanPool
 ```
 
 `lake build` fails on any warning (`warningAsError = true`), so on any `sorry`. The last command
@@ -133,7 +133,7 @@ lectures. `MMP/` holds files copied from [AxiomMath/MMP](https://github.com/Axio
 by module: from Michel Hua's pull requests there, classifying topoi of geometric theories
 (`LeanPool.ToposTheoreticBridges`) and the general lemmas of the Montpellier proofs
 (`CategoryTheoryToolkit`, `CommutativeAlgebraToolkit`, `LinearAlgebraCombinatoricsAndAnalysis`).
-One file stays copied, in this repository's version, under `LeanPoolLocal/`:
-`SingularValuesSigmaTwo`, whose lean-pool version imports DavisKahan modules that do not build
-against the pinned Mathlib (its new numeric-projection linter, under lean-pool's
-warnings-as-errors). See [`NOTICE`](NOTICE).
+`SingularValuesSigmaTwo` is inlined, in this repository's version, in
+`Grothendieck/LinearAlgebra/Folder1.lean`, its only user: lean-pool's version imports DavisKahan
+modules that do not build against the pinned Mathlib (its new numeric-projection linter, under
+lean-pool's warnings-as-errors). See [`NOTICE`](NOTICE).

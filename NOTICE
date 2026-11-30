@@ -95,13 +95,10 @@ licensed under the Apache License, Version 2.0.
    this repository imports are compiled. Until the migration to Lean v4.36.0 they were copied
    under LeanPool/ (from commit cb3d7f85).
 
-   One file stays copied, under LeanPoolLocal/ (module prefix LeanPoolLocal instead of LeanPool),
-   in this repository's version (built in this repository since commit cb3d7f85 and ported to
-   Mathlib 6c9a0a0, warnings being errors): lean-pool's SingularValuesSigmaTwo imports its
-   DavisKahan modules, whose numeric projections Mathlib 6c9a0a0's numericProjections linter
-   rejects under lean-pool's warnings-as-errors; this repository's version needs no DavisKahan
-   module.
-
-   LeanPoolLocal/LinearAlgebraCombinatoricsAndAnalysis/SingularValuesSigmaTwo.lean
-
-   LeanPoolLocal.lean (the root importing it) is new to this repository.
+   One file is inlined instead, in this repository's version (built in this repository since
+   commit cb3d7f85 and ported to Mathlib 6c9a0a0, warnings being errors): lean-pool's
+   LinearAlgebraCombinatoricsAndAnalysis/SingularValuesSigmaTwo imports its DavisKahan modules,
+   whose numeric projections Mathlib 6c9a0a0's numericProjections linter rejects under
+   lean-pool's warnings-as-errors; this repository's version needs no DavisKahan module. Its
+   declarations are in Grothendieck/LinearAlgebra/Folder1.lean, their only user, under the
+   heading "Backport of the mathlib4 branch `mycaule/singularValues-sigma-two`".
