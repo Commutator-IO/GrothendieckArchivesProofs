@@ -165,7 +165,7 @@ colimit-preserving `L : Â ⥤ (A^∨)^op` with `L ∘ y ≅ (a ↦ Hom_A(a, -))
 (`isbellO_unique`). Dually every limit-preserving `G : (A^∨)^op ⥤ Â` with
 `G(Hom_A(a, -)) ≅ y a` naturally in `a` is isomorphic to `Spec` (`isbellSpec_unique`), the
 copresheaves on `A` being the presheaves on `Aᵒᵖ`. Both rest on mathlib's density theorem
-(`Presheaf.uniqueExtensionAlongULiftYoneda`), through `isoOfRestrict`.
+(`Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits`), through `isoOfRestrict`.
 -/
 
 universe v
@@ -175,10 +175,12 @@ universe v
 noncomputable def isoOfRestrict {D : Type u} [SmallCategory D] {ℰ : Type v} [Category.{u} ℰ]
     [HasColimitsOfSize.{u, u} ℰ] (L L' : (Dᵒᵖ ⥤ Type u) ⥤ ℰ) [PreservesColimitsOfSize.{u, u} L]
     [PreservesColimitsOfSize.{u, u} L'] (e : yoneda ⋙ L ≅ yoneda ⋙ L') : L ≅ L' :=
-  Presheaf.uniqueExtensionAlongULiftYoneda.{u} L
-      (Functor.isoWhiskerRight uliftYonedaIsoYoneda.{u, u} L).symm ≪≫
-    (Presheaf.uniqueExtensionAlongULiftYoneda.{u} L'
-      (e ≪≫ (Functor.isoWhiskerRight uliftYonedaIsoYoneda.{u, u} L').symm)).symm
+  have := Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits.{u}
+    (Functor.isoWhiskerRight uliftYonedaIsoYoneda.{u, u} L)
+  have := Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits.{u}
+    (Functor.isoWhiskerRight uliftYonedaIsoYoneda.{u, u} L' ≪≫ e.symm)
+  Functor.leftKanExtensionUnique L (Functor.isoWhiskerRight uliftYonedaIsoYoneda.{u, u} L).inv
+    L' (Functor.isoWhiskerRight uliftYonedaIsoYoneda.{u, u} L' ≪≫ e.symm).inv
 
 /-- `𝒪 ∘ y ≅ (a ↦ Hom_A(a, -))`, naturally in `a`. -/
 def isbellO_restrict : yoneda ⋙ (isbellO : (Aᵒᵖ ⥤ Type u) ⥤ _) ≅ coyoneda.rightOp :=
@@ -200,7 +202,9 @@ instance isbellO_isLeftKanExtension :
       (isbellO_restrict.symm ≪≫
         (Functor.isoWhiskerRight (uliftYonedaIsoYoneda.{u, u} (C := A)) _).symm).hom :=
   have := isbellO_preservesColimits (A := A)
-  Presheaf.isLeftKanExtension_of_preservesColimits _ _
+  Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits
+    (isbellO_restrict.symm ≪≫
+      (Functor.isoWhiskerRight (uliftYonedaIsoYoneda.{u, u} (C := A)) _).symm).symm
 
 /-- **Characterisation of `𝒪`**: any colimit-preserving `L : Â → (A^∨)^op` with
 `L(y a) ≅ Hom_A(a, -)` naturally is `𝒪`. -/

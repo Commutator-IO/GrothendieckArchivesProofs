@@ -261,7 +261,7 @@ theorem dpGradeMap_comp {P : Type*} [AddCommGroup P] [Module R P] (f : M →ₗ[
 
 theorem dpGradeMap_zero (hp : p ≠ 0) : dpGradeMap p (0 : M →ₗ[R] N) = 0 := by
   ext x
-  exact map_zero_of_mem_dpGrade hp x.2
+  exact map_zero_of_mem_dpGrade hp x.property
 
 end Grade
 

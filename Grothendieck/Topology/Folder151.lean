@@ -250,9 +250,9 @@ theorem exists_unique_desc {Z : Type*} [TopologicalSpace Z] (f : ∀ i, T.piece 
     intro i
     convert hc i using 1
     funext x
-    exact (T.eq_strat f hf x.1 i x.2).symm
+    exact (T.eq_strat f hf x.val i x.property).symm
   · intro i x
-    exact (T.eq_strat f hf x.1 i x.2).symm
+    exact (T.eq_strat f hf x.val i x.property).symm
   · rintro g ⟨-, hg⟩
     funext p
     exact hg _ ⟨p, T.mem_piece_strat p⟩
@@ -260,7 +260,7 @@ theorem exists_unique_desc {Z : Type*} [TopologicalSpace Z] (f : ∀ i, T.piece 
 /-- The colimit topology is finer than that of `ℝ²`. -/
 theorem le_colimTop : T.colimTop ≤ (inferInstance : TopologicalSpace P) := by
   rw [← continuous_id_iff_le]
-  exact (T.continuous_colimTop_iff id).2 fun _ => continuous_subtype_val
+  exact (T.continuous_colimTop_iff id).2 fun _ => continuous_subtypeVal
 
 /-- Every vertex lies in the horizontal axis or avoids `0`. -/
 theorem piece_dichotomy (i : Fin 7) : T.piece i ⊆ axis ∨ (0 : P) ∉ T.piece i := by
@@ -280,7 +280,7 @@ theorem isOpen_preimage_U {S : Set P} (hS : S ⊆ axis ∨ (0 : P) ∉ S) :
     IsOpen ((Subtype.val : S → P) ⁻¹' U) := by
   rcases hS with hS | hS
   · convert isOpen_univ
-    exact eq_univ_of_forall fun p _ => hS p.2
+    exact eq_univ_of_forall fun p _ => hS p.property
   · have : (Subtype.val : S → P) ⁻¹' U = Subtype.val ⁻¹' {p : P | p.1 ≠ 0} := by
       ext ⟨p, hp⟩
       simp only [mem_preimage, U, mem_ofPred_eq]
@@ -289,7 +289,7 @@ theorem isOpen_preimage_U {S : Set P} (hS : S ⊆ axis ∨ (0 : P) ∉ S) :
         exact hS (by rw [show p = 0 from Prod.ext h1 (h h1)] at hp; exact hp)
       · intro h h1; exact absurd h1 h
     rw [this]
-    exact (isOpen_ne_fun continuous_fst continuous_const).preimage continuous_subtype_val
+    exact (isOpen_ne_fun continuous_fst continuous_const).preimage continuous_subtypeVal
 
 /-- `U` is open in the colimit of the covering-pair diagram. -/
 @[montpellier "151, 68"]
@@ -394,7 +394,7 @@ theorem exists_unique_desc (hX₀ : IsClosed X₀) (hV : X₀ ⊆ interior V)
 @[montpellier "151, 68"]
 theorem colimTop_eq (hX₀ : IsClosed X₀) (hV : X₀ ⊆ interior V) :
     colimTop X₀ V = ‹TopologicalSpace X› := by
-  refine le_antisymm (iSup_le fun i => continuous_subtype_val.coinduced_le) fun U hU => ?_
+  refine le_antisymm (iSup_le fun i => continuous_subtypeVal.coinduced_le) fun U hU => ?_
   simp only [isOpen_iSup_iff, isOpen_coinduced] at hU
   obtain ⟨W, hW, e⟩ := isOpen_induced_iff.1 (hU 1)
   obtain ⟨W', hW', e'⟩ := isOpen_induced_iff.1 (hU 3)

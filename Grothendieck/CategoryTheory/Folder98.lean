@@ -137,13 +137,14 @@ def Pullback (u : X → Y) {Y' : Type*} (f : Y' → Y) := {p : X × Y' // u p.1 
 /-- (iii), (iii bis): the degree is invariant under base change. -/
 @[montpellier "98, 10–12"]
 theorem hasDeg_pullback {u : X → Y} {r : ℕ} (hu : HasDeg u r) {Y' : Type*} (f : Y' → Y) :
-    HasDeg (fun p : Pullback u f => p.1.2) r := by
+    HasDeg (fun p : Pullback u f => p.val.2) r := by
   classical
   refine hasDeg_of_finset (fun y' => (fib hu (f y')).attach.map
-    ⟨fun x => ⟨(x.1, y'), (mem_fib hu).1 x.2⟩, fun a b h => Subtype.ext (by
-      simpa using congrArg (fun p : Pullback u f => p.1.1) h)⟩) (fun y' p => ?_) fun y' => ?_
+    ⟨fun x => ⟨(x.val, y'), (mem_fib hu).1 x.property⟩, fun a b h => Subtype.ext (by
+      simpa using congrArg (fun p : Pullback u f => p.val.1) h)⟩) (fun y' p => ?_) fun y' => ?_
   · simp only [Finset.mem_map, Finset.mem_attach, true_and]
-    exact ⟨by rintro ⟨x, rfl⟩; rfl, by rintro rfl; exact ⟨⟨p.1.1, (mem_fib hu).2 p.2⟩, rfl⟩⟩
+    exact ⟨by rintro ⟨x, rfl⟩; rfl, by rintro rfl; exact ⟨⟨p.val.1, (mem_fib hu).2 p.property⟩,
+        rfl⟩⟩
   · simp [card_fib]
 
 /-- (iv), (iv bis): `deg (u₁, u₂) = deg u₁ + deg u₂`. -/
@@ -164,7 +165,7 @@ def FibPow (u : X → Y) (n : ℕ) := {p : Y × (Fin n → X) // ∀ i, u (p.2 i
 /-- `H ⊆ 𝔖_n` permuting the factors. -/
 def fibPowSetoid (u : X → Y) {n : ℕ} (H : Subgroup (Equiv.Perm (Fin n))) :
     Setoid (FibPow u n) where
-  r p q := p.1.1 = q.1.1 ∧ ∃ σ ∈ H, q.1.2 = p.1.2 ∘ σ
+  r p q := p.val.1 = q.val.1 ∧ ∃ σ ∈ H, q.val.2 = p.val.2 ∘ σ
   iseqv := ⟨fun p => ⟨rfl, 1, H.one_mem, rfl⟩,
     fun ⟨h1, σ, hσ, h⟩ => ⟨h1.symm, σ⁻¹, H.inv_mem hσ, by rw [h]; ext; simp⟩,
     fun ⟨h1, σ, hσ, h⟩ ⟨h1', τ, hτ, h'⟩ => ⟨h1.trans h1', σ * τ, H.mul_mem hσ hτ,
@@ -177,7 +178,7 @@ def QuotPow (u : X → Y) {n : ℕ} (H : Subgroup (Equiv.Perm (Fin n))) :=
 /-- Its projection to `Y`. -/
 def QuotPow.proj {u : X → Y} {n : ℕ} {H : Subgroup (Equiv.Perm (Fin n))} :
     QuotPow u H → Y :=
-  Quotient.lift (fun p : FibPow u n => p.1.1) fun _ _ h => h.1
+  Quotient.lift (fun p : FibPow u n => p.val.1) fun _ _ h => h.1
 
 /-- `E^n/H` for a set `E`. -/
 def powSetoid (E : Type*) {n : ℕ} (H : Subgroup (Equiv.Perm (Fin n))) : Setoid (Fin n → E) where
@@ -198,8 +199,8 @@ theorem hasDeg_quotPow {u : X → Y} {r : ℕ} (hu : HasDeg u r) {n : ℕ}
   have hc : Fintype.card (fib hu y) = r := by simp [card_fib]
   let ι : Fin r ≃ fib hu y := (Fintype.equivFinOfCardEq hc).symm
   let g : Quotient (powSetoid (Fin r) H) → (QuotPow.proj : QuotPow u H → Y) ⁻¹' {y} :=
-    Quotient.lift (fun s => ⟨Quotient.mk _ ⟨(y, fun i => (ι (s i)).1),
-        fun i => (mem_fib hu).1 (ι (s i)).2⟩, rfl⟩)
+    Quotient.lift (fun s => ⟨Quotient.mk _ ⟨(y, fun i => (ι (s i)).val),
+        fun i => (mem_fib hu).1 (ι (s i)).property⟩, rfl⟩)
       (fun s t ⟨σ, hσ, h⟩ => Subtype.ext (Quotient.sound ⟨rfl, σ, hσ, by rw [h]; rfl⟩))
   have hg : Function.Bijective g := by
     constructor
@@ -211,8 +212,8 @@ theorem hasDeg_quotPow {u : X → Y} {r : ℕ} (hu : HasDeg u r) {n : ℕ}
       exact congrFun h i
     · rintro ⟨q, hq⟩
       induction q using Quotient.inductionOn with | h p => ?_
-      have hp : p.1.1 = y := hq
-      refine ⟨Quotient.mk _ fun i => ι.symm ⟨p.1.2 i, (mem_fib hu).2 ((p.2 i).trans hp)⟩,
+      have hp : p.val.1 = y := hq
+      refine ⟨Quotient.mk _ fun i => ι.symm ⟨p.val.2 i, (mem_fib hu).2 ((p.property i).trans hp)⟩,
         Subtype.ext (Quotient.sound ⟨hp.symm, 1, H.one_mem, ?_⟩)⟩
       ext i; simp
   have hfin : Finite ((QuotPow.proj : QuotPow u H → Y) ⁻¹' {y}) :=
@@ -234,7 +235,7 @@ def SymY (u : X → Y) (r : ℕ) :=
 noncomputable def Can {u : X → Y} {r : ℕ} (hu : HasDeg u r) (y : Y) : SymY u r :=
   ⟨y, (fib hu y).val, by simp [card_fib], fun x hx => (mem_fib hu).1 hx⟩
 
-theorem SymY.ext {u : X → Y} {r : ℕ} {p q : SymY u r} (h1 : p.1 = q.1) (h2 : p.2.1 = q.2.1) :
+theorem SymY.ext {u : X → Y} {r : ℕ} {p q : SymY u r} (h1 : p.1 = q.1) (h2 : p.2.val = q.2.val) :
     p = q := by
   obtain ⟨y, m, hm⟩ := p
   obtain ⟨y', m', hm'⟩ := q
@@ -245,27 +246,27 @@ theorem SymY.ext {u : X → Y} {r : ℕ} {p q : SymY u r} (h1 : p.1 = q.1) (h2 :
 /-- `Sym^s` of a morphism over `Z`. -/
 def SymY.map {A B : Type*} {a : A → Z} {b : B → Z} {s : ℕ} (f : A → B)
     (hf : ∀ x, b (f x) = a x) (p : SymY a s) : SymY b s :=
-  ⟨p.1, p.2.1.map f, by simp [p.2.2.1], fun x hx => by
+  ⟨p.1, p.2.val.map f, by simp [p.2.property.1], fun x hx => by
     obtain ⟨x', hx', rfl⟩ := Multiset.mem_map.1 hx
-    rw [hf]; exact p.2.2.2 x' hx'⟩
+    rw [hf]; exact p.2.property.2 x' hx'⟩
 
 /-- `can : Sym^r_Y(X) → Sym^r_Z(X)` for `X → Y → Z`. -/
 def SymY.push {u : X → Y} (v : Y → Z) {r : ℕ} (p : SymY u r) : SymY (v ∘ u) r :=
-  ⟨v p.1, p.2.1, p.2.2.1, fun x hx => by simp [p.2.2.2 x hx]⟩
+  ⟨v p.1, p.2.val, p.2.property.1, fun x hx => by simp [p.2.property.2 x hx]⟩
 
 /-- `can : Sym^s_Z(Sym^r_Z(X)) → Sym^{rs}_Z(X)`, the union of the multisets. -/
 def SymY.flatten {w : X → Z} {r s : ℕ} (p : SymY (fun q : SymY w r => q.1) s) :
     SymY w (s * r) :=
-  ⟨p.1, p.2.1.bind fun q => q.2.1, by
-    rw [Multiset.card_bind, Multiset.map_congr rfl fun q _ => q.2.2.1, Multiset.map_const',
-      Multiset.sum_replicate, p.2.2.1, smul_eq_mul],
+  ⟨p.1, p.2.val.bind fun q => q.2.val, by
+    rw [Multiset.card_bind, Multiset.map_congr rfl fun q _ => q.2.property.1, Multiset.map_const',
+      Multiset.sum_replicate, p.2.property.1, smul_eq_mul],
     fun x hx => by
       obtain ⟨q, hq, hxq⟩ := Multiset.mem_bind.1 hx
-      rw [q.2.2.2 x hxq]; exact p.2.2.2 q hq⟩
+      rw [q.2.property.2 x hxq]; exact p.2.property.2 q hq⟩
 
 /-- (i ter): `Con_{X/X} = id`, the fibre of `id` over `x` being `{x}`. -/
 @[montpellier "98, 10–12"]
-theorem can_id (x : X) : (Can hasDeg_id x).2.1 = {x} := by
+theorem can_id (x : X) : (Can hasDeg_id x).2.val = {x} := by
   change (fib hasDeg_id x).val = {x}
   rw [← Finset.singleton_val]
   congr 1
@@ -278,7 +279,7 @@ theorem can_comp {u : X → Y} {v : Y → Z} {r s : ℕ} (hu : HasDeg u r) (hv :
     SymY.flatten (SymY.map (SymY.push v) (fun _ => rfl)
       (SymY.map (Can hu) (fun _ => rfl) (Can hv z))) = Can (hasDeg_comp hu hv) z := by
   refine SymY.ext rfl ?_
-  change Multiset.bind (((fib hv z).val.map (Can hu)).map (SymY.push v)) (fun q => q.2.1) =
+  change Multiset.bind (((fib hv z).val.map (Can hu)).map (SymY.push v)) (fun q => q.2.val) =
     (fib (hasDeg_comp hu hv) z).val
   rw [Multiset.map_map, Multiset.bind_map]
   have hnd : ((fib hv z).val.bind fun y => (fib hu y).val).Nodup := by
@@ -293,22 +294,22 @@ theorem can_comp {u : X → Y} {v : Y → Z} {r s : ℕ} (hu : HasDeg u r) (hv :
 /-- (iii ter): `Can` commutes with base change along `f : Y' → Y`. -/
 @[montpellier "98, 10–12"]
 theorem can_pullback {u : X → Y} {r : ℕ} (hu : HasDeg u r) {Y' : Type*} (f : Y' → Y) (y' : Y') :
-    (Can (hasDeg_pullback hu f) y').2.1.map (fun p => p.1.1) = (Can hu (f y')).2.1 := by
+    (Can (hasDeg_pullback hu f) y').2.val.map (fun p => p.val.1) = (Can hu (f y')).2.val := by
   change (fib (hasDeg_pullback hu f) y').val.map _ = (fib hu (f y')).val
-  have hnd : ((fib (hasDeg_pullback hu f) y').val.map fun p => p.1.1).Nodup := by
+  have hnd : ((fib (hasDeg_pullback hu f) y').val.map fun p => p.val.1).Nodup := by
     refine (fib _ y').nodup.map_on fun p hp q hq h => Subtype.ext (Prod.ext h ?_)
     exact ((mem_fib _).1 hp).trans ((mem_fib _).1 hq).symm
   refine (Multiset.Nodup.ext hnd (fib _ _).nodup).2 fun x => ?_
   · simp only [Multiset.mem_map, Finset.mem_val, mem_fib]
-    exact ⟨fun ⟨p, hp, hx⟩ => hx ▸ p.2.trans (congrArg f hp),
+    exact ⟨fun ⟨p, hp, hx⟩ => hx ▸ p.property.trans (congrArg f hp),
       fun hx => ⟨⟨(x, y'), hx⟩, rfl, rfl⟩⟩
 
 /-- (iv ter): for `X = X₁ ⊔ X₂`, `Can_{X/Y}` is the sum of `Can_{X₁/Y}` and `Can_{X₂/Y}`. -/
 @[montpellier "98, 10–12"]
 theorem can_sum {X₁ X₂ : Type*} {u₁ : X₁ → Y} {u₂ : X₂ → Y} {r₁ r₂ : ℕ}
     (h₁ : HasDeg u₁ r₁) (h₂ : HasDeg u₂ r₂) (y : Y) :
-    (Can (hasDeg_sum h₁ h₂) y).2.1 =
-      (Can h₁ y).2.1.map Sum.inl + (Can h₂ y).2.1.map Sum.inr := by
+    (Can (hasDeg_sum h₁ h₂) y).2.val =
+      (Can h₁ y).2.val.map Sum.inl + (Can h₂ y).2.val.map Sum.inr := by
   change (fib (hasDeg_sum h₁ h₂) y).val =
     (fib h₁ y).val.map Sum.inl + (fib h₂ y).val.map Sum.inr
   have hnd : ((fib h₁ y).val.map Sum.inl + (fib h₂ y).val.map Sum.inr).Nodup := by
@@ -326,7 +327,7 @@ theorem can_sum {X₁ X₂ : Type*} {u₁ : X₁ → Y} {u₂ : X₂ → Y} {r�
 @[montpellier "98, 11"]
 theorem can_smul {G : Type*} [Group G] [MulAction G X] [MulAction G Y] {u : X → Y} {r : ℕ}
     (hu : HasDeg u r) (hequiv : ∀ (g : G) x, u (g • x) = g • u x) (g : G) (y : Y) :
-    (Can hu (g • y)).2.1 = (Can hu y).2.1.map (g • ·) := by
+    (Can hu (g • y)).2.val = (Can hu y).2.val.map (g • ·) := by
   change (fib hu (g • y)).val = (fib hu y).val.map (g • ·)
   have hinj : Function.Injective (g • · : X → X) := fun a b h => by
     simpa using congrArg (g⁻¹ • ·) h
@@ -540,13 +541,13 @@ by the comparison `X ×^Γ Sym^r_F(E) → Sym^r_{Φ F}(Φ E)`, is `Can_{Φ E/Φ 
 /-- `Sym^r_F(E)` is a `Γ`-set when `f` is equivariant. -/
 @[reducible] def SymY.mulAction {f : E → F} (hf : ∀ (g : Γ) e, f (g • e) = g • f e) (r : ℕ) :
     MulAction Γ (SymY f r) where
-  smul g p := ⟨g • p.1, p.2.1.map (g • ·), by simp [p.2.2.1], fun x hx => by
+  smul g p := ⟨g • p.1, p.2.val.map (g • ·), by simp [p.2.property.1], fun x hx => by
     obtain ⟨x', hx', rfl⟩ := Multiset.mem_map.1 hx
-    rw [hf, p.2.2.2 x' hx']⟩
+    rw [hf, p.2.property.2 x' hx']⟩
   one_smul p := SymY.ext (one_smul ..) (by
-    change Multiset.map (fun x => (1 : Γ) • x) p.2.1 = p.2.1; simp)
+    change Multiset.map (fun x => (1 : Γ) • x) p.2.val = p.2.val; simp)
   mul_smul g h p := SymY.ext (mul_smul ..) (by
-    change Multiset.map (fun x => (g * h) • x) p.2.1 = (p.2.1.map (h • ·)).map (g • ·)
+    change Multiset.map (fun x => (g * h) • x) p.2.val = (p.2.val.map (h • ·)).map (g • ·)
     simp [mul_smul])
 
 /-- `Can_{E/F}` is equivariant. -/
@@ -558,14 +559,15 @@ theorem can_smul' {f : E → F} (hf : ∀ (g : Γ) e, f (g • e) = g • f e) {
 def Phi.symComp {f : E → F} (hf : ∀ (g : Γ) e, f (g • e) = g • f e) (r : ℕ) :
     letI := SymY.mulAction hf r; Phi Γ X (SymY f r) → SymY (Phi.map Γ X f hf) r :=
   letI := SymY.mulAction hf r
-  Quotient.lift (fun p => ⟨Phi.mk Γ p.1 p.2.1, p.2.2.1.map (Phi.mk Γ p.1), by simp [p.2.2.2.1],
+  Quotient.lift (fun p => ⟨Phi.mk Γ p.1 p.2.1, p.2.2.val.map (Phi.mk Γ p.1), by simp
+      [p.2.2.property.1],
       fun _ h => by
         obtain ⟨i, hi, rfl⟩ := Multiset.mem_map.1 h
-        rw [Phi.map_mk, p.2.2.2.2 i hi]⟩)
+        rw [Phi.map_mk, p.2.2.property.2 i hi]⟩)
     fun a b ⟨g, h⟩ => by
       subst h
       refine SymY.ext (Phi.mk_smul ..) ?_
-      change (b.2.2.1.map (g • ·)).map (Phi.mk Γ (g • b.1)) = b.2.2.1.map (Phi.mk Γ b.1)
+      change (b.2.2.val.map (g • ·)).map (Phi.mk Γ (g • b.1)) = b.2.2.val.map (Phi.mk Γ b.1)
       simp [Phi.mk_smul]
 
 /-- Example III, the claim on which page 13 breaks off: `Φ` takes `Can_{E/F}` to
@@ -594,7 +596,7 @@ theorem Phi.symComp_bijective (hfree : ∀ (g : Γ) (x : X), g • x = x → g =
     induction b using Phi.ind with | h y p' => ?_
     obtain ⟨e', m, hm⟩ := p
     obtain ⟨e'', n, hn⟩ := p'
-    have h2 : m.map (Phi.mk Γ x) = n.map (Phi.mk Γ y) := congrArg (fun s => s.2.1) hab
+    have h2 : m.map (Phi.mk Γ x) = n.map (Phi.mk Γ y) := congrArg (fun s => s.2.val) hab
     obtain ⟨g, hgx, hge⟩ := Phi.mk_eq_mk.1 (congrArg Sigma.fst hab)
     refine Phi.mk_eq_mk.2 ⟨g, hgx,
         SymY.ext hge (Multiset.map_injective (Phi.mk_injective hfree x) ?_)⟩
@@ -653,7 +655,7 @@ theorem isCoveringMap_phi
     fun g y hy z hz h => hd₀ g ⟨y, ⟨z, interior_subset hz, h⟩, interior_subset hy⟩
   have hV : IsOpen ((Phi.mk Γ · e' : X → Phi Γ X F) '' interior U₀) :=
     Phi.isOpenMap_mk e' _ hU
-  let W (i : f ⁻¹' {e'}) := (Phi.mk Γ · i.1 : X → Phi Γ X E) '' interior U₀
+  let W (i : f ⁻¹' {e'}) := (Phi.mk Γ · i.val : X → Phi Γ X E) '' interior U₀
   have hexh : Phi.map Γ X f hf ⁻¹' ((Phi.mk Γ · e') '' interior U₀) ⊆ ⋃ i, W i := by
     rintro p ⟨y, hy, hp⟩
     obtain ⟨i, hi, rfl⟩ := (Phi.map_eq_mk hf y e' p).1 hp.symm
@@ -661,30 +663,30 @@ theorem isCoveringMap_phi
   rcases isEmpty_or_nonempty (f ⁻¹' {e'}) with hE | hne
   · refine (IsEvenlyCovered.of_preimage_eq_empty Empty (hV.mem_nhds ⟨x, hxU, rfl⟩)
       (Set.eq_empty_of_subset_empty (hexh.trans (by simp)))).to_isEvenlyCovered_preimage
-  have : Nonempty (Phi Γ X F → Phi Γ X E) := ⟨fun _ => Phi.mk Γ x hne.some.1⟩
+  have : Nonempty (Phi Γ X F → Phi Γ X E) := ⟨fun _ => Phi.mk Γ x hne.some.val⟩
   refine (IsEvenlyCovered.of_trivialization (t := hV.trivializationDiscrete W _
     (fun i S hS => ⟨fun h => ?_, fun h => ?_⟩) (fun i => ?_) (fun i => ?_) (fun i j hij => ?_) hexh)
     ⟨x, hxU, rfl⟩).to_isEvenlyCovered_preimage
-  · exact (h.preimage (Phi.continuous_map hf)).inter (Phi.isOpenMap_mk i.1 _ hU)
-  · have : S = (Phi.mk Γ · e') '' (interior U₀ ∩ (Phi.mk Γ · i.1) ⁻¹'
+  · exact (h.preimage (Phi.continuous_map hf)).inter (Phi.isOpenMap_mk i.val _ hU)
+  · have : S = (Phi.mk Γ · e') '' (interior U₀ ∩ (Phi.mk Γ · i.val) ⁻¹'
         (Phi.map Γ X f hf ⁻¹' S ∩ W i)) := by
       ext w
       refine ⟨fun hw => ?_, ?_⟩
       · obtain ⟨y, hy, rfl⟩ := hS hw
         refine ⟨y, ⟨hy, ?_, y, hy, rfl⟩, rfl⟩
-        change Phi.mk Γ y (f i.1) ∈ S
-        rwa [show f i.1 = e' from i.2]
+        change Phi.mk Γ y (f i.val) ∈ S
+        rwa [show f i.val = e' from i.property]
       · rintro ⟨y, ⟨-, hy, -⟩, rfl⟩
-        change Phi.mk Γ y (f i.1) ∈ S at hy
-        rwa [show f i.1 = e' from i.2] at hy
+        change Phi.mk Γ y (f i.val) ∈ S at hy
+        rwa [show f i.val = e' from i.property] at hy
     rw [this]
-    exact Phi.isOpenMap_mk e' _ (hU.inter (h.preimage (Phi.continuous_mk i.1)))
+    exact Phi.isOpenMap_mk e' _ (hU.inter (h.preimage (Phi.continuous_mk i.val)))
   · rintro _ ⟨y, hy, rfl⟩ _ ⟨z, hz, rfl⟩ h
-    obtain ⟨g, hg, -⟩ := Phi.mk_eq_mk.1 (h : Phi.mk Γ y (f i.1) = Phi.mk Γ z (f i.1))
+    obtain ⟨g, hg, -⟩ := Phi.mk_eq_mk.1 (h : Phi.mk Γ y (f i.val) = Phi.mk Γ z (f i.val))
     rw [hd g y hy z hz hg, one_smul] at hg
-    exact congrArg (Phi.mk Γ · i.1) hg.symm
+    exact congrArg (Phi.mk Γ · i.val) hg.symm
   · rintro _ ⟨y, hy, rfl⟩
-    exact ⟨_, ⟨y, hy, rfl⟩, congrArg (Phi.mk Γ y) i.2⟩
+    exact ⟨_, ⟨y, hy, rfl⟩, congrArg (Phi.mk Γ y) i.property⟩
   · refine Set.disjoint_left.2 fun _ ⟨y, hy, h1⟩ ⟨z, hz, h2⟩ => hij ?_
     obtain ⟨g, hg, h⟩ := Phi.mk_eq_mk.1 (h2.trans h1.symm)
     rw [hd g z hz y hy hg, one_smul] at h

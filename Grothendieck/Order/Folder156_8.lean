@@ -309,9 +309,9 @@ abbrev iv (a b : L) (h : a < b) : Cell L := Sum.inr ⟨(a, b), h⟩
 @[montpellier "156-8, 89"]
 def dis : Cell L → Cell L → Prop
   | .inl x, .inl y => x < y ∨ y < x
-  | .inl x, .inr s => x ≤ s.1.1 ∨ s.1.2 ≤ x
-  | .inr s, .inl x => x ≤ s.1.1 ∨ s.1.2 ≤ x
-  | .inr s, .inr t => s.1.2 ≤ t.1.1 ∨ t.1.2 ≤ s.1.1
+  | .inl x, .inr s => x ≤ s.val.1 ∨ s.val.2 ≤ x
+  | .inr s, .inl x => x ≤ s.val.1 ∨ s.val.2 ≤ x
+  | .inr s, .inr t => s.val.2 ≤ t.val.1 ∨ t.val.2 ≤ s.val.1
 
 theorem dis_symm {X Y : Cell L} (h : dis X Y) : dis Y X := by
   rcases X with x | s <;> rcases Y with y | t <;> simp only [dis] at h ⊢ <;> tauto
@@ -400,9 +400,9 @@ variable [DecidableRel (α := L) (· ≤ ·)] [DecidableRel (α := L) (· < ·)]
 
 instance : DecidableRel (dis (L := L))
   | .inl x, .inl y => inferInstanceAs (Decidable (x < y ∨ y < x))
-  | .inl x, .inr s => inferInstanceAs (Decidable (x ≤ s.1.1 ∨ s.1.2 ≤ x))
-  | .inr s, .inl x => inferInstanceAs (Decidable (x ≤ s.1.1 ∨ s.1.2 ≤ x))
-  | .inr s, .inr t => inferInstanceAs (Decidable (s.1.2 ≤ t.1.1 ∨ t.1.2 ≤ s.1.1))
+  | .inl x, .inr s => inferInstanceAs (Decidable (x ≤ s.val.1 ∨ s.val.2 ≤ x))
+  | .inr s, .inl x => inferInstanceAs (Decidable (x ≤ s.val.1 ∨ s.val.2 ≤ x))
+  | .inr s, .inr t => inferInstanceAs (Decidable (s.val.2 ≤ t.val.1 ∨ t.val.2 ≤ s.val.1))
 
 variable [Fintype L] [DecidableEq L]
 
@@ -423,7 +423,7 @@ theorem coe_suppF (Φ : Finset (Cell L)) : (suppF Φ : Set (Cell L)) = supp Φ :
 /-- The underlying part `|X|` of `L`: `{x}` for `P_x`, `[a, b]` for `S_{a,b}`. -/
 def carrier : Cell L → Finset L
   | .inl x => {x}
-  | .inr s => Finset.univ.filter fun z => s.1.1 ≤ z ∧ z ≤ s.1.2
+  | .inr s => Finset.univ.filter fun z => s.val.1 ≤ z ∧ z ≤ s.val.2
 
 /-- `Omb Y = {Z | |Z| ⊂ |Y|}` (pages 91 and 99). -/
 def omb (Y : Cell L) : Finset (Cell L) := Finset.univ.filter fun X => carrier X ⊆ carrier Y

@@ -129,15 +129,15 @@ theorem card_step (K : Subgroup (Perm (Fin 27))) (b : Fin 27) (S : Finset (Fin 2
   have horb : MulAction.orbit K b = (S : Set (Fin 27)) := by
     ext x
     refine ⟨?_, fun hx => ?_⟩
-    · rintro ⟨σ, rfl⟩; exact h1 σ σ.2
+    · rintro ⟨σ, rfl⟩; exact h1 σ σ.property
     · obtain ⟨σ, hσ, e⟩ := h2 x hx; exact ⟨⟨σ, hσ⟩, e⟩
   have h := Subgroup.card_mul_index (MulAction.stabilizer K b)
   rw [MulAction.index_stabilizer, horb, Set.ncard_coe_finset] at h
   rw [← h, mul_comm]
   congr 1
   exact Nat.card_congr
-    { toFun := fun σ => ⟨σ.1.1, σ.1.2, σ.2⟩
-      invFun := fun σ => ⟨⟨σ.1, σ.2.1⟩, σ.2.2⟩
+    { toFun := fun σ => ⟨σ.val.val, σ.val.property, σ.property⟩
+      invFun := fun σ => ⟨⟨σ.val, σ.property.1⟩, σ.property.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
@@ -373,15 +373,15 @@ theorem card_pointwise :
 theorem card_aut : Nat.card {f : C ≃g C // ∀ v, f v ∈ t ↔ v ∈ t} = 1152 := by
   rw [← card_Wt]
   refine Nat.card_congr
-    { toFun := fun f => ⟨f.1.toEquiv, fun u v => ?_, f.2⟩
-      invFun := fun σ => ⟨⟨σ.1, fun {u v} => ?_⟩, σ.2.2⟩
+    { toFun := fun f => ⟨f.val.toEquiv, fun u v => ?_, f.property⟩
+      invFun := fun σ => ⟨⟨σ.val, fun {u v} => ?_⟩, σ.property.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  · have := f.1.map_rel_iff (a := u) (b := v)
+  · have := f.val.map_rel_iff (a := u) (b := v)
     simp only [C] at this
     exact Bool.eq_iff_iff.2 this
-  · change meets (σ.1 u) (σ.1 v) = true ↔ meets u v = true
-    rw [σ.2.1 u v]
+  · change meets (σ.val u) (σ.val v) = true ↔ meets u v = true
+    rw [σ.property.1 u v]
 
 /-! ## Problem 18 of `docs/problems/article.tex`: the group of a marked triangle
 
@@ -457,16 +457,16 @@ def clsHom {α : Type} (act : Perm (Fin 27) → α → α)
     (hc : ∀ σ ∈ Wt, ∀ p q, X p → X q → c p = c q → c (act σ p) = c (act σ q)) :
     Wt →* Perm (Fin 3) where
   toFun σ :=
-    { toFun := clsFun act c r σ.1
-      invFun := clsFun act c r σ.1⁻¹
+    { toFun := clsFun act c r σ.val
+      invFun := clsFun act c r σ.val⁻¹
       left_inv := fun i => by
-        rw [← clsFun_mul act hact X c r hr hX hc (inv_mem σ.2) σ.2, inv_mul_cancel]
+        rw [← clsFun_mul act hact X c r hr hX hc (inv_mem σ.property) σ.property, inv_mul_cancel]
         simp [clsFun, hact1, (hr i).2]
       right_inv := fun i => by
-        rw [← clsFun_mul act hact X c r hr hX hc σ.2 (inv_mem σ.2), mul_inv_cancel]
+        rw [← clsFun_mul act hact X c r hr hX hc σ.property (inv_mem σ.property), mul_inv_cancel]
         simp [clsFun, hact1, (hr i).2] }
   map_one' := Equiv.ext fun i => by simp [clsFun, hact1, (hr i).2]
-  map_mul' σ τ := Equiv.ext fun i => clsFun_mul act hact X c r hr hX hc σ.2 τ.2 i
+  map_mul' σ τ := Equiv.ext fun i => clsFun_mul act hact X c r hr hX hc σ.property τ.property i
 
 /-- The index of a line of `t`. -/
 def c1 (v : Fin 27) : Fin 3 := if v = 0 then 0 else if v = 7 then 1 else 2
@@ -727,12 +727,13 @@ theorem sb_mul {x y : Q8 × Q8 × Q8} (hx : x ∈ H18) (hy : y ∈ H18) :
 
 /-- The surjection `H → Ker φ`. -/
 noncomputable def f18 : H18 →* phi.ker where
-  toFun x := tabK ⟨code x.1.1, by omega⟩ * tabK ⟨8 + code x.1.2.2, by omega⟩ *
-    tabK (cond (sb x.1) 16 0)
+  toFun x := tabK ⟨code x.val.1, by omega⟩ * tabK ⟨8 + code x.val.2.2, by omega⟩ *
+    tabK (cond (sb x.val) 16 0)
   map_one' := Subtype.ext (Subtype.ext (Equiv.ext (by decide +kernel)))
   map_mul' x y := Subtype.ext <| Subtype.ext <| Equiv.ext fun v => by
-    change Ff (x.1 * y.1) v = Ff x.1 (Ff y.1 v)
-    simp only [Ff, sb_mul x.2 y.2, Prod.fst_mul, Prod.snd_mul, code_mul, U_mul, V_mul, WU, WV,
+    change Ff (x.val * y.val) v = Ff x.val (Ff y.val v)
+    simp only [Ff, sb_mul x.property y.property, Prod.fst_mul, Prod.snd_mul, code_mul, U_mul, V_mul,
+        WU, WV,
       VU, WW]
 
 /-- The kernel condition: central coordinates with product one. -/
@@ -742,9 +743,9 @@ def kcond (x : Q8 × Q8 × Q8) : Prop :=
 
 instance : DecidablePred kcond := fun x => by unfold kcond; infer_instance
 
-theorem f18_eq_one' (x : H18) : f18 x = 1 ↔ kcond x.1 := by
+theorem f18_eq_one' (x : H18) : f18 x = 1 ↔ kcond x.val := by
   rw [← (by decide +kernel : ∀ x : Q8 × Q8 × Q8, (x.1 * x.2.1 * x.2.2 = a 0 ∨
-    x.1 * x.2.1 * x.2.2 = a 2) → ((∀ v, Ff x v = v) ↔ kcond x)) x.1 ((mem_H18' _).1 x.2)]
+    x.1 * x.2.1 * x.2.2 = a 2) → ((∀ v, Ff x v = v) ↔ kcond x)) x.val ((mem_H18' _).1 x.property)]
   exact ⟨fun h v => congrArg (fun σ : phi.ker => (σ : Perm (Fin 27)) v) h,
     fun h => Subtype.ext (Subtype.ext (Equiv.ext h))⟩
 

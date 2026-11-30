@@ -176,8 +176,8 @@ local homeomorphism, so is `X ×_Y G → X`. -/
 @[buffalo "URU5jgTvjhU-14011"]
 theorem isLocalHomeomorph_pullback {A B G : Type*} [TopologicalSpace A] [TopologicalSpace B]
     [TopologicalSpace G] (f : A → B) (hf : Continuous f) (g : G → B) (hg : IsLocalHomeomorph g) :
-    IsLocalHomeomorph fun p : { p : A × G // f p.1 = g p.2 } => p.1.1 := by
-  refine isLocalHomeomorph_of_isOpenMap (continuous_fst.comp continuous_subtype_val) ?_ ?_
+    IsLocalHomeomorph fun p : { p : A × G // f p.1 = g p.2 } => p.val.1 := by
+  refine isLocalHomeomorph_of_isOpenMap (continuous_fst.comp continuous_subtypeVal) ?_ ?_
   · intro W hW
     rw [isOpen_iff_forall_mem_open]
     rintro _ ⟨⟨⟨a, e⟩, hae⟩, hp, rfl⟩
@@ -192,7 +192,7 @@ theorem isLocalHomeomorph_pullback {A B G : Type*} [TopologicalSpace A] [Topolog
     exact hsub ⟨ha', he'⟩
   · rintro ⟨⟨a, e⟩, hae⟩
     obtain ⟨U, hU, he, hinj⟩ := hg.isLocallyInjective e
-    refine ⟨{p | p.1.2 ∈ U}, hU.preimage (continuous_snd.comp continuous_subtype_val), he, ?_⟩
+    refine ⟨{p | p.val.2 ∈ U}, hU.preimage (continuous_snd.comp continuous_subtypeVal), he, ?_⟩
     rintro ⟨⟨a₁, e₁⟩, h₁⟩ hp₁ ⟨⟨a₂, e₂⟩, h₂⟩ hp₂ (h : a₁ = a₂)
     subst h
     have : e₁ = e₂ := hinj hp₁ hp₂ (h₁.symm.trans h₂)
@@ -207,9 +207,9 @@ theorem etale_finite_limits {B E E' : Type*} [TopologicalSpace B] [TopologicalSp
     [TopologicalSpace E'] (p : E → B) (hp : IsLocalHomeomorph p) (p' : E' → B)
     (hp' : IsLocalHomeomorph p') :
     IsLocalHomeomorph (id : B → B) ∧
-      IsLocalHomeomorph (fun q : { q : E × E' // p q.1 = p' q.2 } => p q.1.1) ∧
+      IsLocalHomeomorph (fun q : { q : E × E' // p q.1 = p' q.2 } => p q.val.1) ∧
       ∀ (a b : E → E'), Continuous a → Continuous b → p' ∘ a = p → p' ∘ b = p →
-        IsLocalHomeomorph fun e : { e : E // a e = b e } => p e.1 := by
+        IsLocalHomeomorph fun e : { e : E // a e = b e } => p e.val := by
   refine ⟨(Homeomorph.refl B).isLocalHomeomorph,
     hp.comp (isLocalHomeomorph_pullback p hp.continuous p' hp'), ?_⟩
   intro a b ha hb hap hbp
@@ -222,9 +222,9 @@ of `G` at `f(x)`. -/
 @[buffalo "URU5jgTvjhU-14268"]
 def pullback_fibre {A B G : Type*} [TopologicalSpace A] [TopologicalSpace B] [TopologicalSpace G]
     (f : A → B) (g : G → B) (x : A) :
-    { q : { p : A × G // f p.1 = g p.2 } // q.1.1 = x } ≃ₜ { e : G // g e = f x } where
-  toFun q := ⟨q.1.1.2, by rw [← q.1.2, q.2]⟩
-  invFun e := ⟨⟨(x, e.1), e.2.symm⟩, rfl⟩
+    { q : { p : A × G // f p.1 = g p.2 } // q.val.1 = x } ≃ₜ { e : G // g e = f x } where
+  toFun q := ⟨q.val.val.2, by rw [← q.val.property, q.property]⟩
+  invFun e := ⟨⟨(x, e.val), e.property.symm⟩, rfl⟩
   left_inv q := by
     obtain ⟨⟨⟨a, e⟩, h⟩, rfl⟩ := q
     rfl
@@ -287,7 +287,8 @@ theorem sheaf_epi_iff_local_lift {F G : TopCat.Sheaf (Type u) X} (φ : F ⟶ G) 
 `s = false` only on `(0, ∞)` (sections of the étalé space `(-∞,1) ⊔ (0,∞) → ℝ`). -/
 def twoIntervals : TopCat.LocalPredicate fun _ : TopCat.of ℝ => Bool where
   pred {U} f := Continuous f ∧ ∀ x : U, (f x = true → (x : ℝ) < 1) ∧ (f x = false → 0 < (x : ℝ))
-  res {U V} i f h := ⟨(TopCat.continuousLocal _ Bool).res i f h.1, fun x => h.2 ⟨x.1, i.le x.2⟩⟩
+  res {U V} i f h := ⟨(TopCat.continuousLocal _ Bool).res i f h.1, fun x => h.2 ⟨x.val, i.le
+      x.property⟩⟩
   locality {U} f w := by
     refine ⟨(TopCat.continuousLocal _ Bool).locality f fun x => ?_, fun x => ?_⟩
     · obtain ⟨V, m, i, h⟩ := w x
@@ -313,11 +314,11 @@ theorem epi_not_surjective_global :
     intro U t x hx
     by_cases hx1 : x < 1
     · refine ⟨U ⊓ ⟨Set.Iio 1, isOpen_Iio⟩, homOfLE inf_le_left, ⟨hx, hx1⟩,
-        ⟨fun _ => true, continuous_const, fun y => ⟨fun _ => y.2.2, fun h => by simp at h⟩⟩,
+        ⟨fun _ => true, continuous_const, fun y => ⟨fun _ => y.property.2, fun h => by simp at h⟩⟩,
         rfl⟩
     · refine ⟨U ⊓ ⟨Set.Ioi 0, isOpen_Ioi⟩, homOfLE inf_le_left,
         ⟨hx, lt_of_lt_of_le one_pos (not_lt.1 hx1)⟩,
-        ⟨fun _ => false, continuous_const, fun y => ⟨fun h => by simp at h, fun _ => y.2.2⟩⟩,
+        ⟨fun _ => false, continuous_const, fun y => ⟨fun h => by simp at h, fun _ => y.property.2⟩⟩,
         rfl⟩
   · intro hsurj
     obtain ⟨⟨f, hfc, hf⟩, -⟩ := hsurj fun _ => PUnit.unit
@@ -333,7 +334,7 @@ theorem epi_not_surjective_global :
       · rfl
       · have := (hf ⟨2, trivial⟩).1 h
         norm_num at this
-    have := PreconnectedSpace.constant inferInstance hg (x := -1) (y := 2)
+    have := hg.isConst_of_preconnectedSpace (-1) 2
     rw [h1, h2] at this
     exact Bool.noConfusion this
 

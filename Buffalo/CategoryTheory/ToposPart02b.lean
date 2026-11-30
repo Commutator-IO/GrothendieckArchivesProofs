@@ -79,9 +79,9 @@ theorem germ_product_iff {Z : Type u} [TopologicalSpace Z] (x : Z) :
   classical
   constructor
   · intro h
-    have := h {V : Set Z // IsOpen V ∧ x ∈ V} (fun _ _ => true) (fun V y => decide (y ∈ V.1))
+    have := h {V : Set Z // IsOpen V ∧ x ∈ V} (fun _ _ => true) (fun V y => decide (y ∈ V.val))
       (fun V => by
-        filter_upwards [V.2.1.mem_nhds V.2.2] with y hy
+        filter_upwards [V.property.1.mem_nhds V.property.2] with y hy
         simp [hy])
     obtain ⟨U, hU, hUo, hxU⟩ := mem_nhds_iff.1 this
     refine ⟨U, hUo, hxU, fun V hV hxV y hy => ?_⟩
@@ -113,7 +113,8 @@ theorem smallest_nhd_iff_isolated {Z : Type u} [TopologicalSpace Z] [T1Space Z] 
 def shrinkingPred (n : ℕ) : TopCat.LocalPredicate fun _ : TopCat.of ℝ => Bool where
   pred {U} f := Continuous f ∧
     ∀ y : U, (f y = true → |(y : ℝ)| < 1 / ((n : ℝ) + 1)) ∧ (f y = false → (y : ℝ) ≠ 0)
-  res {U V} i f h := ⟨(TopCat.continuousLocal _ Bool).res i f h.1, fun x => h.2 ⟨x.1, i.le x.2⟩⟩
+  res {U V} i f h := ⟨(TopCat.continuousLocal _ Bool).res i f h.1, fun x => h.2 ⟨x.val, i.le
+      x.property⟩⟩
   locality {U} f w := by
     refine ⟨(TopCat.continuousLocal _ Bool).locality f fun x => ?_, fun x => ?_⟩
     · obtain ⟨V, m, i, h⟩ := w x
@@ -141,7 +142,7 @@ theorem not_epi_from_prod (ψ : ∏ᶜ shrinkingSheaf ⟶ unitSheaf) : ¬ Epi ψ
   intro hψ
   rw [sheaf_epi_iff_local_lift] at hψ
   obtain ⟨V, -, h0V, s, -⟩ := hψ ⊤ (fun _ => PUnit.unit) 0 trivial
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 V.2 0 h0V
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 V.isOpen 0 h0V
   obtain ⟨n, hn⟩ := exists_nat_one_div_lt (half_pos hε)
   let t := (Pi.π shrinkingSheaf n).hom.app (op V) s
   obtain ⟨f, hfc, hf⟩ := t
@@ -178,13 +179,14 @@ theorem product_of_epis_not_epi :
     · refine ⟨U ⊓ ⟨Metric.ball 0 (1 / ((n : ℝ) + 1)), Metric.isOpen_ball⟩, homOfLE inf_le_left,
         ⟨hx, by simpa [Metric.mem_ball, Real.norm_eq_abs] using hx1⟩,
         ⟨fun _ => true, continuous_const, fun y => ⟨fun _ => ?_, fun h => by simp at h⟩⟩, rfl⟩
-      have := y.2.2
+      have := y.property.2
       simpa [Metric.mem_ball, Real.norm_eq_abs] using this
     · have hx0 : x ≠ 0 := by
         rintro rfl
         exact hx1 (by simp only [abs_zero, one_div, inv_pos]; positivity)
       refine ⟨U ⊓ ⟨{0}ᶜ, isOpen_compl_singleton⟩, homOfLE inf_le_left, ⟨hx, hx0⟩,
-        ⟨fun _ => false, continuous_const, fun y => ⟨fun h => by simp at h, fun _ => y.2.2⟩⟩, rfl⟩
+        ⟨fun _ => false, continuous_const, fun y => ⟨fun h => by simp at h, fun _ => y.property.2⟩⟩,
+            rfl⟩
   · have hπ : Epi (Pi.π (fun _ : ℕ => unitSheaf) 0) :=
       (IsSplitEpi.mk' ⟨Pi.lift fun _ => 𝟙 _, by simp⟩).epi
     exact not_epi_from_prod _ (epi_comp (Limits.Pi.map fun n => toUnitSheaf (shrinkingSheaf n))
@@ -233,12 +235,12 @@ theorem stone_epi_surjective {F G : TopCat.Sheaf (Type u) X} (φ : F ⟶ G) [Epi
   have hlift := (sheaf_epi_iff_local_lift φ).1 inferInstance U t
   choose V i hxV s hs using hlift
   have hC : ∀ x (hx : x ∈ U), ∃ C : Set X, IsClopen C ∧ x ∈ C ∧ C ⊆ V x hx :=
-    fun x hx => exists_isClopen_mem_of_isOpen (V x hx).2 (hxV x hx)
+    fun x hx => exists_isClopen_mem_of_isOpen (V x hx).isOpen (hxV x hx)
   choose C hCc hxC hCV using hC
-  obtain ⟨T, hT⟩ := hU.1.isCompact.elim_finite_subcover (fun x : U => C x x.2)
-    (fun x => (hCc x x.2).isOpen) (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxC x hx⟩)
+  obtain ⟨T, hT⟩ := hU.1.isCompact.elim_finite_subcover (fun x : U => C x x.property)
+    (fun x => (hCc x x.property).isOpen) (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxC x hx⟩)
   have key : ∀ (T : Finset U) (W : Opens X), IsClopen (W : Set X) → ∀ hWU : W ≤ U,
-      (W : Set X) ⊆ ⋃ x ∈ T, C x x.2 →
+      (W : Set X) ⊆ ⋃ x ∈ T, C x x.property →
       ∃ s' : F.obj.obj (op W), φ.hom.app (op W) s' = G.obj.map (homOfLE hWU).op t := by
     intro T
     induction T using Finset.induction_on with
@@ -251,28 +253,29 @@ theorem stone_epi_surjective {F G : TopCat.Sheaf (Type u) X} (φ : F ⟶ G) [Epi
       exact ⟨(uniqueOfEqBot F hW0).default, (uniqueOfEqBot G hW0).instSubsingleton.elim _ _⟩
     | insert a T' ha ih =>
       intro W hWc hWU hW
-      let A : Opens X := W ⊓ ⟨C a a.2, (hCc a a.2).isOpen⟩
-      let B : Opens X := ⟨(W : Set X) \ C a a.2, hWc.isOpen.sdiff (hCc a a.2).isClosed⟩
+      let A : Opens X := W ⊓ ⟨C a a.property, (hCc a a.property).isOpen⟩
+      let B : Opens X := ⟨(W : Set X) \ C a a.property, hWc.isOpen.sdiff (hCc a
+          a.property).isClosed⟩
       have hAW : A ≤ W := inf_le_left
       have hBW : B ≤ W := fun y hy => hy.1
       have hWAB : W ≤ A ⊔ B := fun y hy =>
-        (em (y ∈ C a a.2)).elim (fun h => Or.inl ⟨hy, h⟩) (fun h => Or.inr ⟨hy, h⟩)
+        (em (y ∈ C a a.property)).elim (fun h => Or.inl ⟨hy, h⟩) (fun h => Or.inr ⟨hy, h⟩)
       have hAB : A ⊓ B = ⊥ := by
         ext y
         simp only [Opens.coe_inf, Set.mem_inter_iff, A, B]
         constructor
         · rintro ⟨⟨-, h⟩, -, h'⟩; exact absurd h h'
         · intro h; exact h.elim
-      have hAV : A ≤ V a a.2 := fun y hy => hCV a a.2 hy.2
+      have hAV : A ≤ V a a.property := fun y hy => hCV a a.property hy.2
       have hBU : B ≤ U := hBW.trans hWU
-      obtain ⟨b, hb⟩ := ih B (hWc.diff (hCc a a.2)) hBU (by
+      obtain ⟨b, hb⟩ := ih B (hWc.diff (hCc a a.property)) hBU (by
         intro y ⟨hyW, hya⟩
         obtain ⟨x, hx, hyx⟩ := Set.mem_iUnion₂.1 (hW hyW)
         rcases Finset.mem_insert.1 hx with rfl | hx'
         · exact absurd hyx hya
         · exact Set.mem_iUnion₂.2 ⟨x, hx', hyx⟩)
       obtain ⟨g, hgA, hgB⟩ := glue_two F W A B hAW hBW hWAB hAB
-        (F.obj.map (homOfLE hAV).op (s a a.2)) b
+        (F.obj.map (homOfLE hAV).op (s a a.property)) b
       refine ⟨g, ?_⟩
       apply G.eq_of_locally_eq' (fun j : Bool => if j then A else B) W
         (fun j => homOfLE (by cases j; exacts [hBW, hAW])) (by
@@ -287,8 +290,9 @@ theorem stone_epi_surjective {F G : TopCat.Sheaf (Type u) X} (φ : F ⟶ G) [Epi
         rw [← NatTrans.naturality_apply φ.hom, hgB, hb, map_map_apply G hWU hBW hBU]
       · change G.obj.map (homOfLE hAW).op (φ.hom.app _ g) =
           G.obj.map (homOfLE hAW).op (G.obj.map (homOfLE hWU).op t)
-        rw [← NatTrans.naturality_apply φ.hom, hgA, NatTrans.naturality_apply φ.hom, hs a a.2,
-          show i a a.2 = homOfLE (leOfHom (i a a.2)) from rfl,
+        rw [← NatTrans.naturality_apply φ.hom, hgA, NatTrans.naturality_apply φ.hom, hs a
+            a.property,
+          show i a a.property = homOfLE (leOfHom (i a a.property)) from rfl,
           map_map_apply G _ hAV (hAW.trans hWU), map_map_apply G hWU hAW (hAW.trans hWU)]
   obtain ⟨s', hs'⟩ := key T U hU le_rfl hT
   exact ⟨s', hs'.trans (by simp)⟩
@@ -301,7 +305,7 @@ theorem stone_epi_iff {F G : TopCat.Sheaf (Type u) X} (φ : F ⟶ G) :
   refine ⟨fun _ U hU => stone_epi_surjective φ U hU, fun h => ?_⟩
   rw [sheaf_epi_iff_local_lift]
   intro U t x hx
-  obtain ⟨C, hC, hxC, hCU⟩ := exists_isClopen_mem_of_isOpen U.2 hx
+  obtain ⟨C, hC, hxC, hCU⟩ := exists_isClopen_mem_of_isOpen U.isOpen hx
   obtain ⟨s, hs⟩ := h ⟨C, hC.isOpen⟩ hC (G.obj.map (homOfLE hCU).op t)
   exact ⟨⟨C, hC.isOpen⟩, homOfLE hCU, hxC, s, hs⟩
 
@@ -330,7 +334,7 @@ theorem stone_prod_epi {ι : Type u} {F G : ι → Sheaf (Opens.grothendieckTopo
       simp⟩
   refine ⟨hF.symm σ, hG.injective (Subtype.ext (funext fun ⟨i⟩ => ?_))⟩
   have h1 : (Pi.π F i).hom.app (op U) (hF.symm σ) = s i :=
-    congrArg (fun z => z.1 ⟨i⟩) (hF.apply_symm_apply σ)
+    congrArg (fun z => z.val ⟨i⟩) (hF.apply_symm_apply σ)
   have h2 := congrArg (fun f : (∏ᶜ F) ⟶ G i => f.hom.app (op U) (hF.symm σ))
     (Limits.Pi.map_π φ i)
   change (Pi.π G i).hom.app (op U) ((Limits.Pi.map φ).hom.app (op U) (hF.symm σ)) =
@@ -348,7 +352,7 @@ end Stone
 def subterminalEquivOpens :
     {S : Subfunctor (yoneda.obj (⊤ : Opens X)) // TopCat.Presheaf.IsSheaf (X := X) S.toFunctor} ≃
       Opens X where
-  toFun S := sSup {U | (S.1.obj (op U)).Nonempty}
+  toFun S := sSup {U | (S.val.obj (op U)).Nonempty}
   invFun W := ⟨{ obj := fun U => {_a | U.unop ≤ W}, map := fun i _ h => (leOfHom i.unop).trans h },
     (subfunctor_isSheaf_iff (yoneda_isSheaf ⊤) _).2 fun _ U _ hs => show iSup U ≤ W from iSup_le hs⟩
   left_inv S := by
@@ -360,21 +364,21 @@ def subterminalEquivOpens :
     change U ≤ sSup _ ↔ _
     constructor
     · intro hU
-      let ι := {V : Opens X // (S.1.obj (op V)).Nonempty}
-      let cov : ι → Opens X := fun i => U ⊓ i.1
+      let ι := {V : Opens X // (S.val.obj (op V)).Nonempty}
+      let cov : ι → Opens X := fun i => U ⊓ i.val
       have heq : iSup cov = U := by
         apply le_antisymm (iSup_le fun _ => inf_le_left)
         intro x hx
         obtain ⟨V, hV, hxV⟩ := Opens.mem_sSup.1 (hU hx)
         exact Opens.mem_iSup.2 ⟨⟨V, hV⟩, ⟨hx, hxV⟩⟩
-      have key := (subfunctor_isSheaf_iff (yoneda_isSheaf ⊤) S.1).1 S.2 cov
+      have key := (subfunctor_isSheaf_iff (yoneda_isSheaf ⊤) S.val).1 S.property cov
         (homOfLE le_top) (fun i => by
-          obtain ⟨b, hb⟩ := i.2
-          have := S.1.map (homOfLE (inf_le_right : cov i ≤ i.1)).op hb
+          obtain ⟨b, hb⟩ := i.property
+          have := S.val.map (homOfLE (inf_le_right : cov i ≤ i.val)).op hb
           have sub : ∀ (p q : (yoneda.obj (⊤ : Opens X)).obj (op (cov i))), p = q :=
             fun _ _ => Subsingleton.elim (α := cov i ⟶ ⊤) _ _
           rw [sub ((yoneda.obj ⊤).map _ (homOfLE le_top))
-            ((yoneda.obj ⊤).map (homOfLE (inf_le_right : cov i ≤ i.1)).op b)]
+            ((yoneda.obj ⊤).map (homOfLE (inf_le_right : cov i ≤ i.val)).op b)]
           exact this)
       rw [heq] at key
       convert key using 1
@@ -405,7 +409,7 @@ theorem preconnected_iff_opens (Z : Type*) [TopologicalSpace Z] :
         rcases h1 with h | h
         · exact h
         · exact absurd h hV
-    rcases h U ⟨hU ▸ V.2.isClosed_compl, U.2⟩ with h' | h'
+    rcases h U ⟨hU ▸ V.isOpen.isClosed_compl, U.isOpen⟩ with h' | h'
     · left; ext x; simp [h']
     · right; ext x
       have : x ∈ (U : Set Z) := h' ▸ trivial
@@ -610,8 +614,8 @@ of the `Xᵢ`: `𝒪(∐ Xᵢ) ≃ ∏ 𝒪(Xᵢ)`, the lattice isomorphism unde
 @[buffalo "URU5jgTvjhU-28139"]
 def opensSigmaIso {ι : Type*} (Z : ι → Type*) [∀ i, TopologicalSpace (Z i)] :
     Opens (Σ i, Z i) ≃o ∀ i, Opens (Z i) where
-  toFun U i := ⟨Sigma.mk i ⁻¹' U, U.2.preimage continuous_sigmaMk⟩
-  invFun V := ⟨{p | p.2 ∈ V p.1}, isOpen_sigma_iff.2 fun i => (V i).2⟩
+  toFun U i := ⟨Sigma.mk i ⁻¹' U, U.isOpen.preimage continuous_sigmaMk⟩
+  invFun V := ⟨{p | p.2 ∈ V p.1}, isOpen_sigma_iff.2 fun i => (V i).isOpen⟩
   left_inv U := rfl
   right_inv V := rfl
   map_rel_iff' {U V} := by

@@ -208,8 +208,8 @@ def globalSectionsEquiv (A : Action (Type u) G) :
     have := congrArg (fun k => k PUnit.unit) (f.comm g)
     exact this.symm⟩
   invFun x :=
-    { hom := ↾fun _ => x.1
-      comm g := by ext; exact (x.2 g).symm }
+    { hom := ↾fun _ => x.val
+      comm g := by ext; exact (x.property g).symm }
   left_inv f := by ext ⟨⟩; rfl
   right_inv x := rfl
 
@@ -331,7 +331,7 @@ theorem point_classification [QuasiSober X] [T0Space X]
     · rintro ⟨z, hzU, hzW⟩
       by_contra hU
       exact hzW (Opens.mem_sSup.2 ⟨U, hU, hzU⟩)
-  have hZc : IsClosed Z := W.2.isClosed_compl
+  have hZc : IsClosed Z := W.isOpen.isClosed_compl
   have hZ : IsIrreducible Z := by
     refine ⟨?_, ?_⟩
     · obtain ⟨z, -, hz⟩ := (key ⊤).1 (fiber_top Φ)
@@ -344,7 +344,7 @@ theorem point_classification [QuasiSober X] [T0Space X]
   obtain ⟨x, hx⟩ := QuasiSober.sober hZ hZc
   have hxU : ∀ U : Opens X, Nonempty (Φ.fiber.obj U) ↔
       Nonempty ((Opens.pointGrothendieckTopology x).fiber.obj U) := fun U => by
-    have : x ∈ U ↔ (Z ∩ (U : Set X)).Nonempty := hx.mem_open_set_iff U.2
+    have : x ∈ U ↔ (Z ∩ (U : Set X)).Nonempty := hx.mem_open_set_iff U.isOpen
     rw [key U, point_fiber_iff, this, Set.inter_comm]
   refine ⟨x, ⟨pointIsoOfNonempty _ _ hxU⟩, fun y ⟨e⟩ => ?_⟩
   have e' := (pointIsoOfNonempty _ _ hxU).symm ≪≫ e
@@ -375,7 +375,7 @@ def cofiniteGenericPoint : Point.{0} (Opens.grothendieckTopology (CofiniteTopolo
         induction V with | @mk V hV
         obtain ⟨hU⟩ := hU
         obtain ⟨hV⟩ := hV
-        exact ⟨.mk (obj := U ⊓ V) ⟨cofinite_inter_nonempty U.2 V.2 hU hV⟩,
+        exact ⟨.mk (obj := U ⊓ V) ⟨cofinite_inter_nonempty U.isOpen V.isOpen hU hV⟩,
           Functor.Elements.homMk (homOfLE (by simp)) rfl,
           Functor.Elements.homMk (homOfLE (by simp)) rfl, by tauto⟩
       cone_maps _ _ _ _ := ⟨_, 𝟙 _, rfl⟩ }
@@ -450,7 +450,7 @@ variable {X Y : TopCat.{u}}
 def pushforwardTwoCell (f g : X ⟶ Y) (h : ∀ x, f x ⤳ g x) :
     TopCat.Sheaf.pushforward (Type u) f ⟶ TopCat.Sheaf.pushforward (Type u) g where
   app F := ⟨{ app V := F.obj.map (homOfLE (fun x (hx : g x ∈ V.unop) =>
-                  (specializes_iff_forall_open.1 (h x) _ V.unop.2 hx : f x ∈ V.unop))).op
+                  (specializes_iff_forall_open.1 (h x) _ V.unop.isOpen hx : f x ∈ V.unop))).op
               naturality V W k := by
                 change F.obj.map ((Opens.map f).map k.unop).op ≫ F.obj.map _ =
                   F.obj.map _ ≫ F.obj.map ((Opens.map g).map k.unop).op

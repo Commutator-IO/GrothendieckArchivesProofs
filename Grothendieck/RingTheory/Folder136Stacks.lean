@@ -83,12 +83,12 @@ theorem dividedPowerDifferential_variableMonomial (w : W) (n : ℕ) :
 `Folder136.lean`. -/
 @[montpellier "136, 5–7"]
 theorem dividedPowerDifferentialsEquiv_variableMonomial (w : W) (n : ℕ) :
-    (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).1
+    (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).val
         (dividedPowerDifferential (A := A) (setIndexedDividedPowerPolynomialDividedPowers B W)
           (dividedPowerPolynomialVariableMonomial (B : Type uB) w (n + 1))) =
       (0, Finsupp.single w (dividedPowerPolynomialVariableMonomial (B : Type uB) w n)) := by
   rw [dividedPowerDifferential_variableMonomial, LinearEquiv.map_smul,
-    (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).2.2 w,
+    (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).property.2 w,
     Prod.smul_mk, smul_zero, Finsupp.smul_single, smul_eq_mul, mul_one]
 
 end Grothendieck.Folder136

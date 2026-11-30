@@ -41,7 +41,7 @@ theorem O_zero_mem (U : Opens Xsp) : (0 : Sec k D K U) ∈ (O κ ε ι).sections
   · exact map_zero ι
   · change ι (κ (0 : k)) = (0 : K)
     rw [map_zero, map_zero]
-  · exact (map_zero (constHom κ ι y.1)).symm
+  · exact (map_zero (constHom κ ι y.val)).symm
 
 theorem O_neg_mem {U : Opens Xsp} {s : Sec k D K U} (hs : s ∈ (O κ ε ι).sections U) :
     -s ∈ (O κ ε ι).sections U := by
@@ -59,7 +59,7 @@ theorem O_neg_mem {U : Opens Xsp} {s : Sec k D K U} (hs : s ∈ (O κ ε ι).sec
     rw [map_neg, map_neg, hsE n h]
   · obtain ⟨N, hN⟩ := hsI h
     refine ⟨N, fun y hy => ?_⟩
-    change -s y = constHom κ ι y.1 (-atInf s h)
+    change -s y = constHom κ ι y.val (-atInf s h)
     rw [map_neg, hN y hy]
 
 /-- The sections of `𝒪` over `U`, as a subring of all the functions. -/
@@ -83,7 +83,8 @@ def Olp : TopCat.LocalPredicate (fun x : Xsp => Val k D K x) where
 def Opre : TopCat.Presheaf RingCat Xsp where
   obj U := RingCat.of (Osubring κ ε ι U.unop)
   map i := RingCat.ofHom
-    { toFun := fun s => ⟨fun x => s.1 ⟨x.1, i.unop.le x.2⟩, (O κ ε ι).restrict i.unop.le s.2⟩
+    { toFun := fun s => ⟨fun x => s.val ⟨x.val, i.unop.le x.property⟩, (O κ ε ι).restrict i.unop.le
+        s.property⟩
       map_one' := rfl
       map_mul' _ _ := rfl
       map_zero' := rfl

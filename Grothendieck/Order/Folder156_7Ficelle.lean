@@ -256,7 +256,7 @@ theorem supports_not_distrib (h13 : x₁ < x₃) (h32 : x₃ < x₂) (h23 : y₂
     (mem_extent_lieu_sup_of_between h13 h32 h23 h31))), ?_, fun h => ?_⟩
   · rw [lieu_inf_eq_bot h13 h32 (not_mem_extent_lieu_left h13 h31 hz₁),
       lieu_inf_eq_bot h13 h32 (not_mem_extent_lieu_right h32 h23 hz₂), bot_sup_eq]
-  · exact singleton_ne_empty _ ((extent_lieu_between h13 h32).symm.trans
+  · exact (singleton_nonempty _).ne_empty ((extent_lieu_between h13 h32).symm.trans
       ((congrArg Concept.extent h).trans extent_bot_supports))
 
 /-- **Pages 82–83, the supports of the two-strand string are not distributive**, as soon as the

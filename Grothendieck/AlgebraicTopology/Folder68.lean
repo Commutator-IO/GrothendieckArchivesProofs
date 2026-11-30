@@ -283,7 +283,7 @@ def jStd (m : ℕ) : Wstd m ≃ₗ[ℝ] E m where
     refine Subtype.ext (funext fun j => ?_)
     refine Fin.lastCases ?_ (fun i => ?_) j
     · simp only [Fin.snoc_last]
-      exact (mem_Wstd.1 w.2).symm
+      exact (mem_Wstd.1 w.property).symm
     · simp
   right_inv u := by
     funext i
@@ -335,7 +335,7 @@ theorem not_fixes_reflect (m : ℕ) (e : E (m + 1) ≃ₗ[ℝ] E (m + 1))
       exact ⟨e v, by simpa [he] using hv, hee v⟩
   have hrefl : e.ofSubmodules (Wstd m) (Wstd m) hW = LinearEquiv.refl ℝ _ := by
     ext w
-    simp [hfix w w.2]
+    simp [hfix w w.property]
   intro hf
   obtain ⟨ω⟩ := T.nonempty (E (m + 1))
   have h1 := T.St_natural e (Wstd m) (Wstd m) (Hstd m) (-Hstd m) (isHalfSpace_std m)
@@ -576,7 +576,7 @@ theorem exists_adapted {V : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensi
   let d : E (m + 1) →ₗ[ℝ] V := (LinearMap.ker f).subtype ∘ₗ (jW.symm : E m →ₗ[ℝ] _) ∘ₗ init +
     LinearMap.toSpanSingleton ℝ V v₀ ∘ₗ lastForm m
   have hfd : ∀ u, f (d u) = u (Fin.last m) := fun u => by
-    have h1 : f ((jW.symm (init u) : LinearMap.ker f) : V) = 0 := (jW.symm (init u)).2
+    have h1 : f ((jW.symm (init u) : LinearMap.ker f) : V) = 0 := (jW.symm (init u)).property
     simp [d, lastForm, h1, hv₀]
   have hinj : Function.Injective d := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']

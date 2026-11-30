@@ -254,11 +254,11 @@ abbrev Et (α : Fin 3) : Type _ := {s : V // s ∉ Set.range C.t ∧ C.G.Adj s (
 
 /-- The third vertex of the triangle on the vertical edge `{t α, s}`. -/
 noncomputable def apex {α : Fin 3} (s : C.Et α) : V :=
-  (C.ax1 _ _ s.2.2.symm).exists.choose
+  (C.ax1 _ _ s.property.2.symm).exists.choose
 
 theorem apex_spec {α : Fin 3} (s : C.Et α) :
-    C.G.Adj (C.t α) (C.apex s) ∧ C.G.Adj s.1 (C.apex s) :=
-  (C.ax1 _ _ s.2.2.symm).exists.choose_spec
+    C.G.Adj (C.t α) (C.apex s) ∧ C.G.Adj s.val (C.apex s) :=
+  (C.ax1 _ _ s.property.2.symm).exists.choose_spec
 
 theorem apex_mem {α : Fin 3} (s : C.Et α) :
     C.apex s ∉ Set.range C.t ∧ C.G.Adj (C.apex s) (C.t α) := by
@@ -266,54 +266,54 @@ theorem apex_mem {α : Fin 3} (s : C.Et α) :
   rintro ⟨β, hβ⟩
   obtain ⟨h1, h2⟩ := C.apex_spec s
   rw [← hβ] at h1 h2
-  exact h1.ne (congrArg C.t (C.off_unique s.2.1 s.2.2 h2))
+  exact h1.ne (congrArg C.t (C.off_unique s.property.1 s.property.2 h2))
 
 /-- Page 93, Prop. 1: the involution `σ_α` of `Ẽ_α`. -/
 noncomputable def sig {α : Fin 3} (s : C.Et α) : C.Et α := ⟨C.apex s, C.apex_mem s⟩
 
-theorem adj_sig {α : Fin 3} (s : C.Et α) : C.G.Adj s.1 (C.sig s).1 := (C.apex_spec s).2
+theorem adj_sig {α : Fin 3} (s : C.Et α) : C.G.Adj s.val (C.sig s).val := (C.apex_spec s).2
 
 /-- The only vertex adjacent to `t α` and to `s ∈ Ẽ_α` is `σ_α s`. -/
 theorem sig_unique {α : Fin 3} (s : C.Et α) {z : V} (h1 : C.G.Adj (C.t α) z)
-    (h2 : C.G.Adj s.1 z) : z = (C.sig s).1 :=
-  C.eq_of_adj s.2.2.symm h1 h2 (C.apex_spec s).1 (C.apex_spec s).2
+    (h2 : C.G.Adj s.val z) : z = (C.sig s).val :=
+  C.eq_of_adj s.property.2.symm h1 h2 (C.apex_spec s).1 (C.apex_spec s).2
 
 theorem sig_sig {α : Fin 3} (s : C.Et α) : C.sig (C.sig s) = s :=
-  Subtype.ext (C.sig_unique (C.sig s) s.2.2.symm (C.adj_sig s).symm).symm
+  Subtype.ext (C.sig_unique (C.sig s) s.property.2.symm (C.adj_sig s).symm).symm
 
 theorem sig_ne {α : Fin 3} (s : C.Et α) : C.sig s ≠ s := fun h =>
   (C.adj_sig s).ne (congrArg Subtype.val h).symm
 
-theorem et_disjoint {α β : Fin 3} (s : C.Et α) (u : C.Et β) (h : s.1 = u.1) : α = β :=
-  C.off_unique s.2.1 s.2.2 (h ▸ u.2.2)
+theorem et_disjoint {α β : Fin 3} (s : C.Et α) (u : C.Et β) (h : s.val = u.val) : α = β :=
+  C.off_unique s.property.1 s.property.2 (h ▸ u.property.2)
 
 /-- Page 94, Prop. 2. -/
 @[montpellier "74, 94"]
 theorem prop2 {α β : Fin 3} (s : C.Et α) (u : C.Et β) :
-    ¬ (C.G.Adj u.1 s.1 ∧ C.G.Adj u.1 (C.sig s).1) := by
+    ¬ (C.G.Adj u.val s.val ∧ C.G.Adj u.val (C.sig s).val) := by
   rintro ⟨h1, h2⟩
-  have := C.eq_of_adj (C.adj_sig s) h1.symm h2.symm s.2.2 (C.apex_spec s).1.symm
-  exact u.2.1 ⟨α, this.symm⟩
+  have := C.eq_of_adj (C.adj_sig s) h1.symm h2.symm s.property.2 (C.apex_spec s).1.symm
+  exact u.property.1 ⟨α, this.symm⟩
 
 /-- Page 98, Prop. 5: a point of `Ẽ_β` is adjacent to `s` or to `σ_α s`. -/
 @[montpellier "74, 98"]
 theorem prop5 {α β : Fin 3} (hab : α ≠ β) (s : C.Et α) (u : C.Et β) :
-    C.G.Adj u.1 s.1 ∨ C.G.Adj u.1 (C.sig s).1 := by
-  have n1 : u.1 ≠ C.t α := fun h => u.2.1 ⟨α, h.symm⟩
-  have n2 : u.1 ≠ s.1 := fun h => hab (C.et_disjoint s u h.symm)
-  have n3 : u.1 ≠ (C.sig s).1 := fun h => hab (C.et_disjoint (C.sig s) u h.symm)
-  rcases C.ax2 _ _ _ s.2.2.symm (C.adj_sig s) (C.apex_spec s).1 u.1 n1 n2 n3 with h | h | h
-  exacts [absurd (C.off_unique u.2.1 u.2.2 h) (Ne.symm hab), Or.inl h, Or.inr h]
+    C.G.Adj u.val s.val ∨ C.G.Adj u.val (C.sig s).val := by
+  have n1 : u.val ≠ C.t α := fun h => u.property.1 ⟨α, h.symm⟩
+  have n2 : u.val ≠ s.val := fun h => hab (C.et_disjoint s u h.symm)
+  have n3 : u.val ≠ (C.sig s).val := fun h => hab (C.et_disjoint (C.sig s) u h.symm)
+  rcases C.ax2 _ _ _ s.property.2.symm (C.adj_sig s) (C.apex_spec s).1 u.val n1 n2 n3 with h | h | h
+  exacts [absurd (C.off_unique u.property.1 u.property.2 h) (Ne.symm hab), Or.inl h, Or.inr h]
 
 /-- Props 2 and 5: exactly one of `s, σ_α s` is adjacent to `u ∈ Ẽ_β`. -/
 theorem adj_sig_iff {α β : Fin 3} (hab : α ≠ β) (s : C.Et α) (u : C.Et β) :
-    C.G.Adj u.1 (C.sig s).1 ↔ ¬ C.G.Adj u.1 s.1 :=
+    C.G.Adj u.val (C.sig s).val ↔ ¬ C.G.Adj u.val s.val :=
   ⟨fun h h' => C.prop2 s u ⟨h', h⟩, fun h => (C.prop5 hab s u).resolve_left h⟩
 
 /-- Page 98, first corollary: if `s, u` are adjacent, so are `σ s, σ u`. -/
 theorem adj_sig_sig {α β : Fin 3} (hab : α ≠ β) {s : C.Et α} {u : C.Et β}
-    (h : C.G.Adj s.1 u.1) : C.G.Adj (C.sig s).1 (C.sig u).1 := by
-  have h1 : ¬ C.G.Adj (C.sig u).1 s.1 := by
+    (h : C.G.Adj s.val u.val) : C.G.Adj (C.sig s).val (C.sig u).val := by
+  have h1 : ¬ C.G.Adj (C.sig u).val s.val := by
     intro h'; exact C.prop2 u s ⟨h, h'.symm⟩
   exact ((C.adj_sig_iff hab s (C.sig u)).2 h1).symm
 
@@ -321,18 +321,19 @@ theorem adj_sig_sig {α β : Fin 3} (hab : α ≠ β) {s : C.Et α} {u : C.Et β
 the third `Ẽ`. -/
 @[montpellier "74, 95"]
 theorem prop3 {α β : Fin 3} (hab : α ≠ β) (s : C.Et α) (u : C.Et β)
-    (hsu : C.G.Adj s.1 u.1) {z : V} (hs : C.G.Adj s.1 z) (hu : C.G.Adj u.1 z) :
+    (hsu : C.G.Adj s.val u.val) {z : V} (hs : C.G.Adj s.val z) (hu : C.G.Adj u.val z) :
     z ∉ Set.range C.t ∧ C.G.Adj z (C.t (third α β)) := by
   obtain ⟨-, -, h3⟩ := third_spec α β hab
   have zoff : z ∉ Set.range C.t := by
     rintro ⟨δ, rfl⟩
-    exact hab ((C.off_unique s.2.1 s.2.2 hs).trans (C.off_unique u.2.1 hu u.2.2))
+    exact hab ((C.off_unique s.property.1 s.property.2 hs).trans (C.off_unique u.property.1 hu
+        u.property.2))
   refine ⟨zoff, ?_⟩
   obtain ⟨δ, hδ⟩ := C.off_exists zoff
   rcases h3 δ with rfl | rfl | rfl
-  · have hz : z = (C.sig s).1 := C.sig_unique s hδ.symm hs
+  · have hz : z = (C.sig s).val := C.sig_unique s hδ.symm hs
     exact absurd ⟨hsu.symm, hz ▸ hu⟩ (C.prop2 s u)
-  · have hz : z = (C.sig u).1 := C.sig_unique u hδ.symm hu
+  · have hz : z = (C.sig u).val := C.sig_unique u hδ.symm hu
     exact absurd ⟨hsu, hz ▸ hs⟩ (C.prop2 u s)
   · exact hδ
 
@@ -343,24 +344,24 @@ abbrev UT : Type _ := {x : Fin 3 → V // (∀ α, x α ∉ Set.range C.t ∧ C.
     ∀ α β, α ≠ β → C.G.Adj (x α) (x β)}
 
 /-- The vertex of an upper triangle in `Ẽ_α`. -/
-def pr (x : C.UT) (α : Fin 3) : C.Et α := ⟨x.1 α, x.2.1 α⟩
+def pr (x : C.UT) (α : Fin 3) : C.Et α := ⟨x.val α, x.property.1 α⟩
 
 /-- Page 95, Props 3 and 4 (image): a transverse edge lies in an upper triangle. -/
 @[montpellier "74, 95"]
 theorem ut_exists {α β : Fin 3} (hab : α ≠ β) (s : C.Et α) (u : C.Et β)
-    (hsu : C.G.Adj s.1 u.1) : ∃ x : C.UT, x.1 α = s.1 ∧ x.1 β = u.1 := by
+    (hsu : C.G.Adj s.val u.val) : ∃ x : C.UT, x.val α = s.val ∧ x.val β = u.val := by
   classical
   obtain ⟨z, hzs, hzu⟩ := (C.ax1 _ _ hsu).exists
   obtain ⟨zoff, hz⟩ := C.prop3 hab s u hsu hzs hzu
   obtain ⟨h1, h2, h3⟩ := third_spec α β hab
-  let x : Fin 3 → V := fun δ => if δ = α then s.1 else if δ = β then u.1 else z
-  have xa : x α = s.1 := by simp [x]
-  have xb : x β = u.1 := by simp [x, Ne.symm hab]
+  let x : Fin 3 → V := fun δ => if δ = α then s.val else if δ = β then u.val else z
+  have xa : x α = s.val := by simp [x]
+  have xb : x β = u.val := by simp [x, Ne.symm hab]
   have xc : x (third α β) = z := by simp [x, h1, h2]
   refine ⟨⟨x, fun δ => ?_, fun δ ε hδε => ?_⟩, xa, xb⟩
   · rcases h3 δ with rfl | rfl | rfl
-    · rw [xa]; exact s.2
-    · rw [xb]; exact u.2
+    · rw [xa]; exact s.property
+    · rw [xb]; exact u.property
     · rw [xc]; exact ⟨zoff, hz⟩
   · rcases h3 δ with rfl | rfl | rfl <;> rcases h3 ε with rfl | rfl | rfl <;>
       simp only [xa, xb, xc] <;> first
@@ -370,21 +371,22 @@ theorem ut_exists {α β : Fin 3} (hab : α ≠ β) (s : C.Et α) (u : C.Et β)
 /-- Page 96, Prop. 4 (injectivity): an upper triangle is determined by two of its
 vertices. -/
 @[montpellier "74, 96"]
-theorem ut_unique {α β : Fin 3} (hab : α ≠ β) {x y : C.UT} (ha : x.1 α = y.1 α)
-    (hb : x.1 β = y.1 β) : x = y := by
+theorem ut_unique {α β : Fin 3} (hab : α ≠ β) {x y : C.UT} (ha : x.val α = y.val α)
+    (hb : x.val β = y.val β) : x = y := by
   obtain ⟨h1, h2, h3⟩ := third_spec α β hab
-  have hc : x.1 (third α β) = y.1 (third α β) := by
-    refine C.eq_of_adj (x.2.2 α β hab) (x.2.2 _ _ (Ne.symm h1)) (x.2.2 _ _ (Ne.symm h2)) ?_ ?_
-    · rw [ha]; exact y.2.2 _ _ (Ne.symm h1)
-    · rw [hb]; exact y.2.2 _ _ (Ne.symm h2)
+  have hc : x.val (third α β) = y.val (third α β) := by
+    refine C.eq_of_adj (x.property.2 α β hab) (x.property.2 _ _ (Ne.symm h1)) (x.property.2 _ _
+        (Ne.symm h2)) ?_ ?_
+    · rw [ha]; exact y.property.2 _ _ (Ne.symm h1)
+    · rw [hb]; exact y.property.2 _ _ (Ne.symm h2)
   apply Subtype.ext; funext δ
   rcases h3 δ with rfl | rfl | rfl
   exacts [ha, hb, hc]
 
 /-- Page 98, second corollary: `Γ̃` is stable under `σ = ∏ σ_α`. -/
 noncomputable def sigUT (x : C.UT) : C.UT :=
-  ⟨fun α => (C.sig (C.pr x α)).1, fun α => (C.sig (C.pr x α)).2,
-    fun α β h => C.adj_sig_sig h (x.2.2 α β h)⟩
+  ⟨fun α => (C.sig (C.pr x α)).val, fun α => (C.sig (C.pr x α)).property,
+    fun α β h => C.adj_sig_sig h (x.property.2 α β h)⟩
 
 theorem pr_sigUT (x : C.UT) (α : Fin 3) : C.pr (C.sigUT x) α = C.sig (C.pr x α) := rfl
 
@@ -400,11 +402,11 @@ theorem ut_eq_of {α β : Fin 3} (hab : α ≠ β) {x y : C.UT} (ha : C.pr y α 
   rcases hb with hb | hb
   · exact C.ut_unique hab (congrArg Subtype.val ha) (congrArg Subtype.val hb)
   · exfalso
-    have h := y.2.2 α β hab
-    have e1 : y.1 α = x.1 α := congrArg Subtype.val ha
-    have e2 : y.1 β = (C.sig (C.pr x β)).1 := congrArg Subtype.val hb
+    have h := y.property.2 α β hab
+    have e1 : y.val α = x.val α := congrArg Subtype.val ha
+    have e2 : y.val β = (C.sig (C.pr x β)).val := congrArg Subtype.val hb
     rw [e1, e2] at h
-    exact C.prop2 (C.pr x β) (C.pr x α) ⟨(x.2.2 α β hab), h⟩
+    exact C.prop2 (C.pr x β) (C.pr x α) ⟨(x.property.2 α β hab), h⟩
 
 /-! ## The Latin square and the double covers (pages 101–102) -/
 
@@ -477,8 +479,8 @@ abbrev PB (α : Fin 3) : Type _ := {p : C.Gam × C.Et α // C.phi α p.1 = C.mkE
 noncomputable def pullback (α : Fin 3) : C.UT ≃ C.PB α :=
   Equiv.ofBijective (fun x => ⟨(C.mkG x, C.pr x α), rfl⟩) <| by
     refine ⟨fun x y e => ?_, fun ⟨⟨g, s⟩, h⟩ => ?_⟩
-    · have e1 : C.mkG x = C.mkG y := congrArg (fun p : C.PB α => p.1.1) e
-      have e2 : C.pr x α = C.pr y α := congrArg (fun p : C.PB α => p.1.2) e
+    · have e1 : C.mkG x = C.mkG y := congrArg (fun p : C.PB α => p.val.1) e
+      have e2 : C.pr x α = C.pr y α := congrArg (fun p : C.PB α => p.val.2) e
       rcases (inv_mk_eq_iff _ _ x y).1 e1 with h | h
       · exact h.symm
       · exfalso; apply C.sig_ne (C.pr x α)
@@ -494,7 +496,7 @@ noncomputable def transition (α β : Fin 3) : C.PB α ≃ C.PB β :=
   (C.pullback α).symm.trans (C.pullback β)
 
 /-- They are isomorphisms over `Γ`. -/
-theorem transition_over (α β : Fin 3) (p : C.PB α) : (C.transition α β p).1.1 = p.1.1 := by
+theorem transition_over (α β : Fin 3) (p : C.PB α) : (C.transition α β p).val.1 = p.val.1 := by
   obtain ⟨x, rfl⟩ := (C.pullback α).surjective p
   simp only [transition, Equiv.trans_apply, Equiv.symm_apply_apply]
   rfl
@@ -1050,20 +1052,20 @@ def latinCover : LatinCover C.Et where
   pb_inj := fun α x y h1 h2 => (C.pullback α).injective (Subtype.ext (Prod.ext h1 h2))
   pb_surj := fun α g s h => by
     obtain ⟨x, hx⟩ := (C.pullback α).surjective ⟨(g, s), h⟩
-    exact ⟨x, congrArg (fun p : C.PB α => p.1.1) hx, congrArg (fun p : C.PB α => p.1.2) hx⟩
+    exact ⟨x, congrArg (fun p : C.PB α => p.val.1) hx, congrArg (fun p : C.PB α => p.val.2) hx⟩
 
 /-- The Scholie data of a graph. -/
 abbrev scholie : Scholie C.Et := C.latinCover.toScholie
 
 theorem scholie_lk {α β : Fin 3} (hab : α ≠ β) (s : C.Et α) (u : C.Et β) :
-    C.scholie.Lk ⟨α, s⟩ ⟨β, u⟩ ↔ C.G.Adj s.1 u.1 := by
+    C.scholie.Lk ⟨α, s⟩ ⟨β, u⟩ ↔ C.G.Adj s.val u.val := by
   rw [LatinCover.lk_iff]
   constructor
   · rintro ⟨-, x, h1, h2⟩
     have h1' : C.pr x α = s := h1
     have h2' : C.pr x β = u := h2
     rw [← h1', ← h2']
-    exact x.2.2 α β hab
+    exact x.property.2 α β hab
   · intro h
     obtain ⟨x, xa, xb⟩ := C.ut_exists hab s u h
     exact ⟨hab, x, Subtype.ext xa, Subtype.ext xb⟩
@@ -1071,13 +1073,13 @@ theorem scholie_lk {α β : Fin 3} (hab : α ≠ β) (s : C.Et α) (u : C.Et β)
 /-- The triples of a graph satisfy (Ka). -/
 theorem scholie_ka : C.scholie.Ka := by
   rintro α β γ hab hac hbc _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ _ ⟨z, rfl⟩ e1 e2 e3
-  have h1 : x.1 α = y.1 α := congrArg Subtype.val e1
-  have h2 : x.1 β = z.1 β := congrArg Subtype.val e2
-  have h3 : y.1 γ = z.1 γ := congrArg Subtype.val e3
-  have hc : x.1 γ = y.1 γ := by
-    refine C.eq_of_adj (x.2.2 α β hab) (x.2.2 α γ hac) (x.2.2 β γ hbc) ?_ ?_
-    · rw [h1]; exact y.2.2 α γ hac
-    · rw [h2, h3]; exact z.2.2 β γ hbc
+  have h1 : x.val α = y.val α := congrArg Subtype.val e1
+  have h2 : x.val β = z.val β := congrArg Subtype.val e2
+  have h3 : y.val γ = z.val γ := congrArg Subtype.val e3
+  have hc : x.val γ = y.val γ := by
+    refine C.eq_of_adj (x.property.2 α β hab) (x.property.2 α γ hac) (x.property.2 β γ hbc) ?_ ?_
+    · rw [h1]; exact y.property.2 α γ hac
+    · rw [h2, h3]; exact z.property.2 β γ hbc
   rw [C.ut_unique hac h1 hc]
 
 /-- Pages 96–102, forward: the data of a graph satisfy (*), `β_Γ̃` and (Ka). -/
@@ -1088,13 +1090,13 @@ theorem scholie_forward : C.scholie.Star ∧ C.scholie.Beta ∧ C.scholie.Ka :=
 /-- The map `t₀ ⊔ ∐ Ẽ_α → S` of page 92, (1). -/
 def toV : Fin 3 ⊕ Pt C.Et → V
   | .inl α => C.t α
-  | .inr p => p.2.1
+  | .inr p => p.2.val
 
 theorem toV_injective : Injective C.toV := by
   rintro (α | ⟨α, s⟩) (β | ⟨β, u⟩) h <;> simp only [toV] at h
   · rw [C.t_injective h]
-  · exact (u.2.1 ⟨α, h⟩).elim
-  · exact (s.2.1 ⟨β, h.symm⟩).elim
+  · exact (u.property.1 ⟨α, h⟩).elim
+  · exact (s.property.1 ⟨β, h.symm⟩).elim
   · have hab : α = β := C.et_disjoint s u h
     subst hab
     rw [Subtype.ext h]
@@ -1113,9 +1115,11 @@ theorem toV_adj (a b : Fin 3 ⊕ Pt C.Et) :
   · simp only [toV, Scholie.adj_inl_inl]
     exact ⟨fun h e => h.ne (congrArg C.t e), C.ht α β⟩
   · simp only [toV, Scholie.adj_inl_inr]
-    exact ⟨fun h => C.off_unique u.2.1 u.2.2 h.symm, fun h => by subst h; exact u.2.2.symm⟩
+    exact ⟨fun h => C.off_unique u.property.1 u.property.2 h.symm, fun h => by subst h; exact
+        u.property.2.symm⟩
   · simp only [toV, Scholie.adj_inr_inl]
-    exact ⟨fun h => C.off_unique s.2.1 s.2.2 h, fun h => by subst h; exact s.2.2⟩
+    exact ⟨fun h => C.off_unique s.property.1 s.property.2 h, fun h => by subst h; exact
+        s.property.2⟩
   · simp only [toV, Scholie.adj_inr_inr]
     by_cases hab : α = β
     · subst hab
@@ -1124,7 +1128,7 @@ theorem toV_adj (a b : Fin 3 ⊕ Pt C.Et) :
       change _ ↔ (⟨α, u⟩ : Pt C.Et) = ⟨α, C.sig s⟩
       rw [Sigma.mk.inj_iff]
       simp only [heq_eq_eq, true_and]
-      exact ⟨fun h => Subtype.ext (C.sig_unique s u.2.2.symm h),
+      exact ⟨fun h => Subtype.ext (C.sig_unique s u.property.2.symm h),
         fun h => by rw [h]; exact C.adj_sig s⟩
     · have hs : ¬ (⟨β, u⟩ : Pt C.Et) = C.scholie.sg ⟨α, s⟩ :=
         fun h => hab (congrArg Sigma.fst h).symm
@@ -1281,7 +1285,7 @@ def autotopismEquiv (A : Type*) [AddCommGroup A] : (A ≃+ A) × A × A ≃ Auto
     simp only [Equiv.trans_apply, AddEquiv.toEquiv_eq_coe, EquivLike.coe_coe,
       Equiv.coe_addRight, map_add]
     abel⟩
-  invFun t := (normAdd t.1.1 t.1.2.1 t.1.2.2 t.2, t.1.1 0, t.1.2.1 0)
+  invFun t := (normAdd t.val.1 t.val.2.1 t.val.2.2 t.property, t.val.1 0, t.val.2.1 0)
   left_inv p := by
     obtain ⟨φ, a, b⟩ := p
     refine Prod.ext (AddEquiv.ext fun x => ?_) (Prod.ext ?_ ?_) <;> simp [normAdd]
@@ -1315,7 +1319,7 @@ theorem klein_autotopism_iff (f g h : Klein ≃ Klein) :
 def kleinAddEquiv :
     (Klein ≃+ Klein) ≃ {e : Equiv.Perm Klein // ∀ x y, e (x + y) = e x + e y} where
   toFun φ := ⟨φ.toEquiv, φ.map_add⟩
-  invFun e := { e.1 with map_add' := e.2 }
+  invFun e := { e.val with map_add' := e.property }
   left_inv _ := rfl
   right_inv _ := rfl
 

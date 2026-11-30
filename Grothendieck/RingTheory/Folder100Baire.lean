@@ -555,7 +555,7 @@ strictly is closed. -/
 lemma coheight_eq_one_of_isMaximal {A : Type*} [CommRing A] (x : PrimeSpectrum A)
     (h1 : ¬ x.asIdeal.IsMaximal) (h2 : ∀ q : Ideal A, q.IsPrime → x.asIdeal < q → q.IsMaximal) :
     Order.coheight x = 1 :=
-  coheight_eq_one ((isMax_iff x).not.2 h1) fun y hy => (isMax_iff y).2 (h2 _ y.2 hy)
+  coheight_eq_one ((isMax_iff x).not.2 h1) fun y hy => (isMax_iff y).2 (h2 _ y.isPrime hy)
 
 variable [IsDomain V] [IsDiscreteValuationRing V] [IsAdicComplete (maximalIdeal V) V]
 

@@ -2,9 +2,6 @@
 Copyright (c) 2026 Michel Hua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michel Hua
-
-Modified for GrothendieckArchivesProofs (port to Lean v4.35 and Mathlib 56a0058):
-`nonempty_iso_of_yoneda_comp_iso` extends along `uliftYoneda.{u}` with Mathlib's `Presheaf.isLeftKanExtension_of_preservesColimits`, instead of along `shrinkYoneda.{u}` (newer than the pinned Mathlib).
 -/
 module
 
@@ -236,15 +233,12 @@ theorem nonempty_iso_of_yoneda_comp_iso {D : Type*} [Category.{u} D]
     (e : yoneda ⋙ presheafToSheaf J (Type u) ⋙ F ≅ yoneda ⋙ presheafToSheaf J (Type u) ⋙ G) :
     Nonempty (F ≅ G) := by
   let a := presheafToSheaf J (Type u)
-  -- Ported to the pinned Mathlib: along `uliftYoneda.{u}` (presheaves in `Type u` all the
-  -- same) instead of `shrinkYoneda.{u}`, whose Kan extension API the pinned Mathlib predates.
-  let e' : uliftYoneda.{u} ⋙ a ⋙ F ≅ uliftYoneda.{u} ⋙ a ⋙ G :=
-    Functor.isoWhiskerRight uliftYonedaIsoYoneda _ ≪≫ e ≪≫
-      Functor.isoWhiskerRight uliftYonedaIsoYoneda.symm _
-  have : (a ⋙ F).IsLeftKanExtension e'.inv :=
-    Presheaf.isLeftKanExtension_of_preservesColimits (a ⋙ F) e'.symm
-  have : (a ⋙ G).IsLeftKanExtension (Iso.refl (uliftYoneda.{u} ⋙ a ⋙ G)).inv :=
-    Presheaf.isLeftKanExtension_of_preservesColimits (a ⋙ G) (Iso.refl _)
+  let e' : shrinkYoneda.{u} ⋙ a ⋙ F ≅ shrinkYoneda.{u} ⋙ a ⋙ G :=
+    Functor.isoWhiskerRight shrinkYonedaIsoYoneda _ ≪≫ e ≪≫
+      Functor.isoWhiskerRight shrinkYonedaIsoYoneda.symm _
+  have := Presheaf.isLeftKanExtension_along_shrinkYoneda_of_preservesColimits (L := a ⋙ F) e'
+  have := Presheaf.isLeftKanExtension_along_shrinkYoneda_of_preservesColimits (L := a ⋙ G)
+    (Iso.refl _)
   have := Localization.full_whiskeringLeft a J.W D
   have := Localization.faithful_whiskeringLeft a J.W D
   have i : a ⋙ F ≅ a ⋙ G := Functor.leftKanExtensionUnique _ e'.inv _ (Iso.refl _).inv

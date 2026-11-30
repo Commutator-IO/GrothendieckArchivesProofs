@@ -80,9 +80,10 @@ theorem factorial_eq_mul_q (p i : ℕ) : (p ^ (i + 1))! = ((p ^ i)!) ^ p * q p i
 theorem sub_one_mul_padicValNat_factorial_pow (p : ℕ) [hp : Fact p.Prime] (i : ℕ) :
     (p - 1) * padicValNat p (p ^ i)! = p ^ i - 1 := by
   induction i with
-  | zero => simp
+  | zero => simp [padicValNat_def]
   | succ i ih =>
-    rw [pow_succ', padicValNat_factorial_mul, mul_add, ih]
+    rw [_root_.pow_succ', padicValNat_def, multiplicity_factorial_mul, mul_add, ← padicValNat_def,
+      ih]
     have h1 : 1 ≤ p ^ i := Nat.one_le_pow _ _ hp.out.pos
     have h2 : (p - 1) * p ^ i + p ^ i = p * p ^ i := by
       rw [Nat.sub_one_mul]
@@ -95,13 +96,15 @@ theorem sub_one_mul_padicValNat_factorial_pow (p : ℕ) [hp : Fact p.Prime] (i :
 theorem padicValNat_q (p : ℕ) [hp : Fact p.Prime] (i : ℕ) : padicValNat p (q p i) = 1 := by
   have hA := sub_one_mul_padicValNat_factorial_pow p i
   have hB : padicValNat p (p ^ (i + 1))! = padicValNat p (p ^ i)! + p ^ i := by
-    rw [pow_succ']; exact padicValNat_factorial_mul _
+    rw [_root_.pow_succ', padicValNat_def, padicValNat_def]; exact multiplicity_factorial_mul _
   have hfac := factorial_eq_mul_q p i
   have hq0 : q p i ≠ 0 := by
     intro h; rw [h, mul_zero] at hfac; exact factorial_ne_zero _ hfac
   have hv := congrArg (padicValNat p) hfac
-  rw [padicValNat.mul (pow_ne_zero _ (factorial_ne_zero _)) hq0,
-    padicValNat.pow] at hv
+  rw [padicValNat_def, padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ (factorial_ne_zero _))
+      hq0,
+    Nat.multiplicity_pow] at hv
+  simp only [← padicValNat_def] at hv
   have h2 : p * padicValNat p (p ^ i)! =
       (p - 1) * padicValNat p (p ^ i)! + padicValNat p (p ^ i)! := by
     rw [Nat.sub_one_mul]
@@ -242,7 +245,7 @@ theorem Lam_mul_mono_mem (j : Fin (ν + 1)) (a : Fin (ν + 1) → Fin p) :
     · rw [show (a (Fin.last ν) : ℕ) + 1 = ((⟨_, h⟩ : Fin p) : ℕ) from rfl,
         ← mono_update]
       exact Submodule.subset_span ⟨_, rfl⟩
-    · have : (a (Fin.last ν) : ℕ) + 1 = p := by have := (a (Fin.last ν)).2; omega
+    · have : (a (Fin.last ν) : ℕ) + 1 = p := by have := (a (Fin.last ν)).isLt; omega
       rw [this, Lam_last_pow, zero_mul]
       exact Submodule.zero_mem _
   | cast i ih =>
@@ -250,8 +253,8 @@ theorem Lam_mul_mono_mem (j : Fin (ν + 1)) (a : Fin (ν + 1) → Fin p) :
     by_cases h : (a i.castSucc : ℕ) + 1 < p
     · rw [show (a i.castSucc : ℕ) + 1 = ((⟨_, h⟩ : Fin p) : ℕ) from rfl, ← mono_update]
       exact Submodule.subset_span ⟨_, rfl⟩
-    · have : (a i.castSucc : ℕ) + 1 = p := by have := (a i.castSucc).2; omega
-      have hp : 0 < p := by have := (a i.castSucc).2; omega
+    · have : (a i.castSucc : ℕ) + 1 = p := by have := (a i.castSucc).isLt; omega
+      have hp : 0 < p := by have := (a i.castSucc).isLt; omega
       have h0 := mono_update W p ν a i.castSucc ⟨0, hp⟩
       simp only [pow_zero, one_mul] at h0
       rw [this, Lam_pow_castSucc, mul_assoc, ← h0, ← nsmul_eq_mul]
@@ -343,7 +346,7 @@ theorem deg_lt {m : ℕ} (a : Fin m → Fin p) : deg p a < p ^ m := by
   | zero => simp [deg]
   | succ m ih =>
     have := ih (fun i => a i.succ)
-    have h0 := (a 0).2
+    have h0 := (a 0).isLt
     simp only [deg, Fin.sum_univ_succ, Fin.val_zero, pow_zero, mul_one, Fin.val_succ,
       _root_.pow_succ] at this ⊢
     have : ∑ i : Fin m, (a i.succ : ℕ) * (p ^ (i : ℕ) * p) =
@@ -364,8 +367,8 @@ theorem deg_injective {m : ℕ} : Function.Injective (deg p (m := m)) := by
         _root_.pow_succ, Finset.mul_sum]
       congr 1; exact Finset.sum_congr rfl fun i _ => by ring
     rw [key a, key b] at h
-    have ha := (a 0).2
-    have hb := (b 0).2
+    have ha := (a 0).isLt
+    have hb := (b 0).isLt
     have h0 : (a 0 : ℕ) = b 0 := by
       have := congrArg (· % p) h
       simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] using this
@@ -837,12 +840,12 @@ theorem q_eq_p_mul (i : ℕ) : ∃ r : ℕ, ¬ p ∣ r ∧ q p i = p * r := by
     exact factorial_ne_zero _ this
   obtain ⟨r, hr⟩ : p ∣ q p i := by
     have := padicValNat_q p i
-    exact dvd_of_one_le_padicValNat (by omega)
+    exact dvd_of_one_le_multiplicity (by rw [← padicValNat_def]; omega)
   refine ⟨r, fun hd => ?_, hr⟩
   obtain ⟨s, rfl⟩ := hd
   have h2 : p ^ 2 ∣ q p i := ⟨s, by rw [hr]; ring⟩
-  have := (padicValNat_dvd_iff_le hq).mp h2
-  rw [padicValNat_q] at this
+  have := (multiplicity_dvd_iff_le hq).mp h2
+  rw [← padicValNat_def, padicValNat_q] at this
   omega
 
 include hW hlam0 hlam in
@@ -986,7 +989,7 @@ theorem ord_le_max (a : Fin (ν + 1) → Fin p) : ord p ν c a ≤ ν ∨ ord p 
   by_cases h : ∃ i, (a i : ℕ) ≠ 0
   · obtain ⟨i, hi⟩ := h
     obtain ⟨j, hj, -⟩ := ord_spec (c := c) hi
-    exact Or.inl (hj ▸ Nat.lt_succ_iff.mp j.2)
+    exact Or.inl (hj ▸ Nat.lt_succ_iff.mp j.isLt)
   · exact Or.inr (ord_of_forall (by simpa using h))
 
 /-- Changing one exponent `aⱼ` does not raise the weight past `ord a` unless `ord a = j`. -/
@@ -1008,7 +1011,7 @@ theorem ord_update_le' {a : Fin (ν + 1) → Fin p} {j : Fin (ν + 1)} {v : Fin 
     · rw [← hk]; exact ord_le (by rwa [Function.update_of_ne hkj])
   · push Not at ha
     rw [ord_of_forall ha]
-    exact (ord_le hb).trans (by have := j.2; omega)
+    exact (ord_le hb).trans (by have := j.isLt; omega)
 
 
 end NormalForm
@@ -1143,7 +1146,7 @@ theorem Θ_mul_tmono_mem (hlam : ∀ i, lam i ^ p = q p i * lam (i + 1)) {m : �
   | last =>
     by_cases h : (a (Fin.last ν) : ℕ) + 1 < p
     · exact small _ a h
-    have h' : (a (Fin.last ν) : ℕ) + 1 = p := by have := (a (Fin.last ν)).2; omega
+    have h' : (a (Fin.last ν) : ℕ) + 1 = p := by have := (a (Fin.last ν)).isLt; omega
     have hne : (a (Fin.last ν) : ℕ) ≠ 0 := by omega
     have hoj := ord_le (c := ν + p * m) hne
     have hoa' := ord_update_le (c := ν + p * m) hne ⟨0, hp⟩
@@ -1170,7 +1173,7 @@ theorem Θ_mul_tmono_mem (hlam : ∀ i, lam i ^ p = q p i * lam (i + 1)) {m : �
   | cast i ih =>
     by_cases h : (a i.castSucc : ℕ) + 1 < p
     · exact small _ a h
-    have h' : (a i.castSucc : ℕ) + 1 = p := by have := (a i.castSucc).2; omega
+    have h' : (a i.castSucc : ℕ) + 1 = p := by have := (a i.castSucc).isLt; omega
     have hne : (a i.castSucc : ℕ) ≠ 0 := by omega
     have hoj := ord_le (c := ν + p * m) hne
     have hoa' := ord_update_le (c := ν + p * m) hne ⟨0, hp⟩
@@ -1498,7 +1501,7 @@ theorem sum_ord (hp : 0 < p) (ν c : ℕ) (hc : ν ≤ c) :
     rw [← (Fin.consEquiv fun _ => Fin p).sum_comp, Fintype.sum_prod_type]
     have hcons : ∀ (x : Fin p) (a : Fin (ν + 1) → Fin p),
         (Fin.consEquiv fun _ => Fin p) (x, a) = Fin.cons x a :=
-      fun x a => _root_.funext fun i => Fin.consEquiv_apply _ _ i
+      fun x a => Fin.consEquiv_apply _ _
     simp_rw [hcons, ord_cons (by omega : ν + 1 ≤ c)]
     rw [Fintype.sum_eq_single (⟨0, hp⟩ : Fin p) fun x hx => ?_]
     · simp only [↓reduceIte]
@@ -1547,7 +1550,7 @@ theorem factorial_mul_unit (i : ℕ) :
   refine ⟨↑U⁻¹, U⁻¹.isUnit, ?_⟩
   conv_lhs => rw [← Nat.ordProj_mul_ordCompl_eq_self n p]
   rw [Nat.cast_mul, Nat.cast_pow, ← hU, mul_assoc, Units.mul_inv, mul_one,
-    Nat.factorization_def n hp]
+    Nat.factorization_def n hp, padicValNat_def]
 
 include hW in
 /-- **The usual divided powers of `p`** exist in `W`: `λᵢ (p^i)! = p^{p^i}`, so `λ₀ = p`,

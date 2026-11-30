@@ -42,7 +42,7 @@ sets. -/
 @[simps]
 def finalSegments (κ : Cardinal.{u}) : κ.ord.ToTypeᵒᵖ ⥤ Type u where
   obj α := {β : κ.ord.ToType // α.unop ≤ β}
-  map {α α'} h := ↾fun β => ⟨β.1, le_trans (leOfHom h.unop) β.2⟩
+  map {α α'} h := ↾fun β => ⟨β.val, le_trans (leOfHom h.unop) β.property⟩
 
 /-- A compatible family of points of the final segments cannot exist (`κ` infinite). -/
 theorem finalSegments_no_section (κ : Cardinal.{u}) (hκ : ℵ₀ ≤ κ) (s : Cone (finalSegments κ))
@@ -53,14 +53,14 @@ theorem finalSegments_no_section (κ : Cardinal.{u}) (hκ : ℵ₀ ≤ κ) (s : 
       rw [← Cardinal.mk_ne_zero_iff, Cardinal.mk_toType, Cardinal.card_ord]
       exact (Cardinal.aleph0_pos.trans_le hκ).ne'))⟩
   let a := Classical.arbitrary κ.ord.ToType
-  let b := fun α : κ.ord.ToType => (s.π.app (op α) x).1
+  let b := fun α : κ.ord.ToType => (s.π.app (op α) x).val
   have hb : ∀ α, b α = b a := fun α => by
     obtain ⟨γ, hγ1, hγ2⟩ := directed_of (· ≤ ·) α a
     have e1 := congrArg Subtype.val (ConcreteCategory.congr_hom (s.w (homOfLE hγ1).op) x)
     have e2 := congrArg Subtype.val (ConcreteCategory.congr_hom (s.w (homOfLE hγ2).op) x)
     exact e1.symm.trans e2
   obtain ⟨β, hβ⟩ := exists_gt (b a)
-  have := (s.π.app (op β) x).2
+  have := (s.π.app (op β) x).property
   change β ≤ b β at this
   rw [hb β] at this
   exact not_le.2 hβ this

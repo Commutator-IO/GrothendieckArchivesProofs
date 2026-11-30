@@ -175,7 +175,7 @@ theorem supp_subset_supp_iff {A B : Set M} : supp r A ⊆ supp r B ↔ img f A �
 /-- Page 80, (iii): `A ↦ |A|` is an order isomorphism from the supports onto `𝔓(P)`. -/
 @[montpellier "156-7, 80"]
 def supportsIso : {A : Set M // IsSupp r A} ≃o Set P where
-  toFun A := img f A.1
+  toFun A := img f A.val
   invFun T := ⟨{X | f X ⊆ T}, by
     have hT : img f {X | f X ⊆ T} = T := by
       ext p
@@ -188,9 +188,9 @@ def supportsIso : {A : Set M // IsSupp r A} ≃o Set P where
     rw [supp_eq h1 h2, hT]⟩
   left_inv A := by
     apply Subtype.ext
-    change {X | f X ⊆ img f A.1} = A.1
+    change {X | f X ⊆ img f A.val} = A.val
     rw [← supp_eq h1 h2]
-    exact A.2
+    exact A.property
   right_inv T := by
     ext p
     refine ⟨fun hp => ?_, fun hp => ?_⟩
@@ -199,16 +199,16 @@ def supportsIso : {A : Set M // IsSupp r A} ≃o Set P where
     · obtain ⟨X, hX⟩ := h2 p
       exact mem_img.2 ⟨X, by simp [hX, hp], by simp [hX]⟩
   map_rel_iff' {A B} := by
-    change img f A.1 ⊆ img f B.1 ↔ A.1 ⊆ B.1
-    rw [← subset_supp_iff h1 h2, B.2]
+    change img f A.val ⊆ img f B.val ↔ A.val ⊆ B.val
+    rw [← subset_supp_iff h1 h2, B.property]
 
 /-- Page 80, (iii): the isomorphism carries the cosupport to the complement. -/
 @[montpellier "156-7, 80"]
 theorem supportsIso_cosupp (A : {A : Set M // IsSupp r A}) :
-    supportsIso h1 h2 ⟨cosupp r A.1, by
-      change cosupp r (supp r A.1) = cosupp r A.1
-      rw [A.2]⟩ = (supportsIso h1 h2 A)ᶜ :=
-  img_cosupp h1 h2 A.1
+    supportsIso h1 h2 ⟨cosupp r A.val, by
+      change cosupp r (supp r A.val) = cosupp r A.val
+      rw [A.property]⟩ = (supportsIso h1 h2 A)ᶜ :=
+  img_cosupp h1 h2 A.val
 
 end Points
 

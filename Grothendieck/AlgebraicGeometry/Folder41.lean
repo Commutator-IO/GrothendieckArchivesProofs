@@ -180,7 +180,7 @@ theorem iiibis_not_imp_ii :
     have : Infinite (CofiniteTopology ℕ) :=
       Infinite.of_injective _ CofiniteTopology.of.injective
     rcases hopen with h0 | hfin
-    · exact Set.singleton_ne_empty _ h0
+    · exact (Set.singleton_nonempty _).ne_empty h0
     · exact (Set.finite_singleton _).infinite_compl hfin
 
 end Contreexemple

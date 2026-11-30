@@ -118,8 +118,9 @@ there is an invertible sheaf on `X` ample relative to `Y` (Stacks tag 01VW, EGA 
 theorem def_27285 {X S : Scheme.{u}} (f : X ⟶ S) :
     IsQuasiProjective f ↔ ((LocallyOfFiniteType f ∧ QuasiCompact f) ∧
       ∃ L : X.Modules, ∃ hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-          X.ringCatSheaf.2 L,
-        letI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+          X.ringCatSheaf.property L,
+        letI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
+            hL
         Stacks.RelativeAmple.IsRelativelyAmple f L) :=
   isQuasiProjective_iff
 
@@ -135,7 +136,7 @@ theorem prop_27544 {X S X' S' : Scheme.{u}} {p : X' ⟶ X} {f' : X' ⟶ S'} {f :
 then `X` is separated over `Y` (Stacks tag 01VI, EGA II 4.6.3). -/
 @[buffalo "Oqhr-Gt66es-32075", ega "II 4.6.3"]
 theorem prop_32075 {X S : Scheme.{u}} (f : X ⟶ S) (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Stacks.RelativeAmple.IsRelativelyAmple f L) : IsSeparated f :=
   AlgebraicGeometry.Scheme.Modules.IsRelativelyAmple.isSeparated hL
 

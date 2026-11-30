@@ -226,10 +226,10 @@ theorem proposition1 [Finite M] (hpc : PseudoCofiltrant M)
       (Set.toFinite _)).symm
   -- So each `u` maps `E₀` onto itself, bijectively since `E₀` is finite.
   let f : M → E₀ → E₀ := fun u x =>
-    ⟨u * x, (heq u).subset ⟨x, x.2, rfl⟩⟩
+    ⟨u * x, (heq u).subset ⟨x, x.property, rfl⟩⟩
   have hbij : ∀ u : M, Function.Bijective (f u) := fun u =>
     Finite.surjective_iff_bijective.1 fun y => by
-      obtain ⟨x, hx, e⟩ : (y : M) ∈ (u * ·) '' E₀ := (heq u).symm.subset y.2
+      obtain ⟨x, hx, e⟩ : (y : M) ∈ (u * ·) '' E₀ := (heq u).symm.subset y.property
       exact ⟨⟨x, hx⟩, Subtype.ext e⟩
   -- The restriction `u ↦ u|E₀` is a morphism into the group `Perm E₀` …
   let φ : M →* Equiv.Perm E₀ :=
@@ -445,10 +445,10 @@ abbrev Emin (e : M) := {x : M // e * x = x}
 
 theorem emin_mul (u : M) (x : Emin e) : e * (u * x) = u * x := by
   obtain ⟨j, hj⟩ := he.left_mul u
-  calc e * (u * x) = e * (u * (e * x)) := by rw [x.2]
+  calc e * (u * x) = e * (u * (e * x)) := by rw [x.property]
     _ = e * (e * j * x) := by rw [← mul_assoc u, hj]
     _ = e * j * x := by rw [← mul_assoc, ← mul_assoc, hee]
-    _ = u * x := by rw [← hj, mul_assoc, x.2]
+    _ = u * x := by rw [← hj, mul_assoc, x.property]
 
 /-- Left multiplication by `u` is a bijection of `eM`: `x ↦ e k₂ x` is its inverse, where
 `u e k = e` and `e k e k₂ = e`. -/
@@ -468,11 +468,11 @@ theorem emin_bijective (u : M) :
   constructor
   · intro x y hxy
     have h : u * (x : M) = u * y := congrArg Subtype.val hxy
-    rw [hfh x x.2, hfh y y.2] at h
+    rw [hfh x x.property, hfh y y.property] at h
     apply Subtype.ext
-    rw [← hgh x x.2, ← hgh y y.2, h]
+    rw [← hgh x x.property, ← hgh y y.property, h]
   · intro y
-    exact ⟨⟨e * k * y, hE k y⟩, Subtype.ext (hfg y y.2)⟩
+    exact ⟨⟨e * k * y, hE k y⟩, Subtype.ext (hfg y y.property)⟩
 
 /-- The representation of `M` on its minimal elements `eM`, a morphism to a group. -/
 noncomputable def rhoMin : M →* Equiv.Perm (Emin e) where
@@ -487,7 +487,7 @@ theorem cofiltrant_iff_rhoMin : Cofiltrant M ↔ rhoMin he hee = 1 := by
   · intro hM
     ext u x
     obtain ⟨w, hw⟩ := hM.2 u 1
-    obtain ⟨t, ht⟩ := (show Minimal (x : M) by rw [← x.2]; exact he.mul _) w
+    obtain ⟨t, ht⟩ := (show Minimal (x : M) by rw [← x.property]; exact he.mul _) w
     change u * (x : M) = x
     rw [← ht, ← mul_assoc, hw, one_mul]
   · intro h
@@ -793,20 +793,21 @@ theorem common_ancestor (H : HypH X) (F : Psh X) (hF : F.Connected) {a b : X}
   -- the doubled presheaf
   let D : Psh X :=
     { obj := fun z => {q : F.obj z × Bool // T z q.1 → q.2 = false}
-      map := fun {z z'} k q => ⟨(F.map k q.1.1, if T z' (F.map k q.1.1) then false else q.1.2),
+      map := fun {z z'} k q => ⟨(F.map k q.val.1, if T z' (F.map k q.val.1) then false else
+          q.val.2),
         fun h => by simp [h]⟩
       map_id := fun z q => by
         refine Subtype.ext (Prod.ext (F.map_id _ _) ?_)
         simp only [F.map_id]
-        by_cases h : T z q.1.1
-        · simp [h, q.2 h]
+        by_cases h : T z q.val.1
+        · simp [h, q.property h]
         · simp [h]
       map_comp := fun k' k q => by
         refine Subtype.ext (Prod.ext (F.map_comp _ _ _) ?_)
         simp only [F.map_comp]
-        by_cases h'' : T _ (F.map k' (F.map k q.1.1))
+        by_cases h'' : T _ (F.map k' (F.map k q.val.1))
         · simp [h'']
-        · have h' : ¬ T _ (F.map k q.1.1) := fun h => h'' (Tmap k' _ h)
+        · have h' : ¬ T _ (F.map k q.val.1) := fun h => h'' (Tmap k' _ h)
           simp [h'', h'] }
   have Dpos : ∀ {z z'} (k : z' ⟶ z) (t : F.obj z) (bb : Bool) (hv : T z t → bb = false),
       T z' (F.map k t) → D.map k ⟨(t, bb), hv⟩ = ⟨(F.map k t, false), fun _ => rfl⟩ :=
@@ -839,7 +840,7 @@ theorem common_ancestor (H : HypH X) (F : Psh X) (hF : F.Connected) {a b : X}
         exact (Dneg k t bb' _ hT').symm
     · intro hP' bb hv
       exact (Relation.EqvGen.rel _ _ ⟨k, rfl⟩).trans _ _ _
-        (hP' (D.map k ⟨(t, bb), hv⟩).1.2 (D.map k ⟨(t, bb), hv⟩).2)
+        (hP' (D.map k ⟨(t, bb), hv⟩).val.2 (D.map k ⟨(t, bb), hv⟩).property)
   have Pall : ∀ s, P s := fun s => by
     refine (eqvGen_iff Pinv (hF.2 ⟨a, ξ⟩ s)).1 ?_
     intro bb hv
@@ -847,17 +848,17 @@ theorem common_ancestor (H : HypH X) (F : Psh X) (hF : F.Connected) {a b : X}
     exact Relation.EqvGen.refl _
   have hD : D.Connected := by
     refine ⟨⟨base⟩, fun x y => ?_⟩
-    have hx := Pall ⟨x.1, x.2.1.1⟩ x.2.1.2 x.2.2
-    have hy := Pall ⟨y.1, y.2.1.1⟩ y.2.1.2 y.2.2
+    have hx := Pall ⟨x.1, x.2.val.1⟩ x.2.val.2 x.2.property
+    have hy := Pall ⟨y.1, y.2.val.1⟩ y.2.val.2 y.2.property
     exact hx.trans _ _ _ (hy.symm _ _)
   -- the cocycle
   let ind : ∀ {z z' : X}, (z' ⟶ z) → D.obj z → ℤ := fun {z z'} k q =>
-    if q.1.2 = true ∧ T₁ z' (F.map k q.1.1) then 1 else 0
+    if q.val.2 = true ∧ T₁ z' (F.map k q.val.1) then 1 else 0
   have ind_id : ∀ z (q : D.obj z), ind (𝟙 z) q = 0 := by
     intro z q
     simp only [ind, F.map_id]
     split_ifs with h
-    · rw [q.2 (Or.inl h.2)] at h
+    · rw [q.property (Or.inl h.2)] at h
       exact absurd h.1 Bool.false_ne_true
     · rfl
   have ind_comp : ∀ {z z' z'' : X} (k' : z'' ⟶ z') (k : z' ⟶ z) (q : D.obj z),
@@ -1018,18 +1019,18 @@ theorem isCofiltered_of_H (H : HypH X) (hX : (Psh.terminal X).Connected) : IsCof
   -- the local system `L(z) = Hom(e, z) p`
   let L : X → Type v := fun z => {f : e ⟶ z // p.asHom ≫ f = f}
   let Lmap : ∀ {z z' : X}, (z ⟶ z') → L z → L z' := fun k ℓ =>
-    ⟨ℓ.1 ≫ k, by rw [← Category.assoc, ℓ.2]⟩
+    ⟨ℓ.val ≫ k, by rw [← Category.assoc, ℓ.property]⟩
   have Lsurj : ∀ {z z' : X} (k : z ⟶ z'), Function.Surjective (Lmap k) := by
     intro z z' k f'
-    obtain ⟨w, a, b, hab⟩ := square_of_H H k f'.1
+    obtain ⟨w, a, b, hab⟩ := square_of_H H k f'.val
     obtain ⟨j⟩ := he w
     obtain ⟨θ, hθ⟩ := hmin (End.of (j ≫ b))
     have hθ' : θ.asHom ≫ j ≫ b = p.asHom := by simpa using congrArg End.asHom hθ
     refine ⟨⟨p.asHom ≫ θ.asHom ≫ j ≫ a, by rw [← Category.assoc, hpp]⟩, Subtype.ext ?_⟩
     calc (p.asHom ≫ θ.asHom ≫ j ≫ a) ≫ k = p.asHom ≫ θ.asHom ≫ j ≫ (a ≫ k) := by
           simp only [Category.assoc]
-      _ = p.asHom ≫ (θ.asHom ≫ j ≫ b) ≫ f'.1 := by rw [hab]; simp only [Category.assoc]
-      _ = f'.1 := by rw [hθ', ← Category.assoc, hpp, f'.2]
+      _ = p.asHom ≫ (θ.asHom ≫ j ≫ b) ≫ f'.val := by rw [hab]; simp only [Category.assoc]
+      _ = f'.val := by rw [hθ', ← Category.assoc, hpp, f'.property]
   -- the least objects, where `L` is a local system
   let X₀ : X → Prop := fun z => ∀ w, Nonempty (z ⟶ w)
   have Lbij : ∀ {z z' : X}, X₀ z → X₀ z' → ∀ k : z ⟶ z', Function.Bijective (Lmap k) := by
@@ -1044,21 +1045,22 @@ theorem isCofiltered_of_H (H : HypH X) (hX : (Psh.terminal X).Connected) : IsCof
   -- the presheaf of least objects: its category of elements is the full subcategory `X₀`
   let S₀ : Psh X :=
     { obj := fun z => {_u : PUnit.{v+1} // X₀ z}
-      map := fun k q => ⟨PUnit.unit, fun w => (q.2 w).map (k ≫ ·)⟩
+      map := fun k q => ⟨PUnit.unit, fun w => (q.property w).map (k ≫ ·)⟩
       map_id := fun _ _ => rfl
       map_comp := fun _ _ _ => rfl }
   have hS₀ : S₀.Connected := by
     let base : Σ z, S₀.obj z := ⟨e, ⟨PUnit.unit, he₀⟩⟩
     have hb : ∀ x : Σ z, S₀.obj z, Relation.EqvGen
         (fun a b : Σ z, S₀.obj z => ∃ k : b.1 ⟶ a.1, b.2 = S₀.map k a.2) base x := fun x => by
-      obtain ⟨k⟩ := x.2.2 e
+      obtain ⟨k⟩ := x.2.property e
       exact Relation.EqvGen.rel _ _ ⟨k, Subsingleton.elim _ _⟩
     exact ⟨⟨base⟩, fun x y => ((hb x).symm _ _).trans _ _ _ (hb y)⟩
   -- trivialise `L` on `X₀` with (H)
   let jz : ∀ z, e ⟶ z := fun z => (he z).some
   let β : ∀ z, X₀ z → (L z ≃ L e) := fun z hz => (Lequiv (jz z) he₀ hz).symm
   let c : ∀ {z z' : X}, (z' ⟶ z) → S₀.obj z → Equiv.Perm (L e) := fun {z z'} k q =>
-    ((β z' (S₀.map k q).2).symm.trans (Lequiv k (S₀.map k q).2 q.2)).trans (β z q.2)
+    ((β z' (S₀.map k q).property).symm.trans (Lequiv k (S₀.map k q).property q.property)).trans (β z
+        q.property)
   have Lid : ∀ {z} (ℓ : L z), Lmap (𝟙 z) ℓ = ℓ := fun ℓ => Subtype.ext (Category.comp_id _)
   have Lcomp : ∀ {z z' z''} (k' : z'' ⟶ z') (k : z' ⟶ z) (ℓ : L z''),
       Lmap (k' ≫ k) ℓ = Lmap k (Lmap k' ℓ) := fun _ _ ℓ =>
@@ -1082,7 +1084,7 @@ theorem isCofiltered_of_H (H : HypH X) (hX : (Psh.terminal X).Connected) : IsCof
     exact Equiv.symm_apply_apply _ _
   -- evaluation: `Φ(z, u)(s) = ψE⁻¹(s) ≫ u` depends only on the class of `(z, u)` over `y`
   have Φinv : ∀ {y z z' : X} (k : z' ⟶ z) (hz : X₀ z) (hz' : X₀ z') (u : z ⟶ y) (s : L e),
-      ((ψE z' hz').symm s).1 ≫ k ≫ u = ((ψE z hz).symm s).1 ≫ u := by
+      ((ψE z' hz').symm s).val ≫ k ≫ u = ((ψE z hz).symm s).val ≫ u := by
     intro y z z' k hz hz' u s
     have h : (ψE z hz).symm s = Lmap k ((ψE z' hz').symm s) := by
       rw [Equiv.symm_apply_eq, ψinv k hz hz', Equiv.apply_symm_apply]
@@ -1093,7 +1095,7 @@ theorem isCofiltered_of_H (H : HypH X) (hX : (Psh.terminal X).Connected) : IsCof
     obtain ⟨w, a, b, hab⟩ := square_of_H H (c₀ ≫ f) (c₀ ≫ g)
     obtain ⟨j⟩ := he w
     let s := ψE e he₀ ⟨p.asHom, hpp⟩
-    have key : ((ψE e he₀).symm s).1 ≫ c₀ ≫ f = ((ψE e he₀).symm s).1 ≫ c₀ ≫ g := by
+    have key : ((ψE e he₀).symm s).val ≫ c₀ ≫ f = ((ψE e he₀).symm s).val ≫ c₀ ≫ g := by
       rw [← Φinv (j ≫ a) he₀ he₀ (c₀ ≫ f) s, ← Φinv (j ≫ b) he₀ he₀ (c₀ ≫ g) s]
       simp only [Category.assoc, hab]
     simp only [s, Equiv.symm_apply_apply] at key

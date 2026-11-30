@@ -2,15 +2,12 @@
 Copyright (c) 2026 Michel Hua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michel Hua
-
-Modified for GrothendieckArchivesProofs (port to Lean v4.35 and Mathlib 56a0058):
-the import of Mathlib.CategoryTheory.Functor.KanExtension.RestrictedYoneda (newer than the pinned Mathlib) is replaced by Mathlib.CategoryTheory.Limits.Presheaf.
 -/
 module
 
 public import Mathlib.CategoryTheory.Adjunction.Restrict
 public import Mathlib.CategoryTheory.Functor.Flat
-public import Mathlib.CategoryTheory.Limits.Presheaf
+public import Mathlib.CategoryTheory.Functor.KanExtension.RestrictedYoneda
 public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 public import Mathlib.CategoryTheory.Sites.Localization
 public import Mathlib.CategoryTheory.Sites.Point.Category

@@ -117,9 +117,9 @@ theorem prop_4265 {A : Type u} [CommRing A] (J : Ideal A) :
     Nonempty (Ideal (A ⧸ J) ≃o {K : Ideal A // J ≤ K}) ∧
     ∀ K : Ideal A, J ≤ K → Nonempty ((A ⧸ J) ⧸ K.map (Ideal.Quotient.mk J) ≃+* A ⧸ K) := by
   refine ⟨⟨(Ideal.relIsoOfSurjective (Ideal.Quotient.mk J) Ideal.Quotient.mk_surjective).trans
-    (Set.orderIsoOfEq _ _ ?_)⟩, fun K hK => ⟨DoubleQuot.quotQuotEquivQuotOfLE hK⟩⟩
-  ext K
-  rw [← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
+    { toEquiv := Equiv.subtypeEquivRight fun K => by
+        rw [← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
+      map_rel_iff' := Iff.rfl }⟩, fun K hK => ⟨DoubleQuot.quotQuotEquivQuotOfLE hK⟩⟩
 
 /-- Oqhr-Gt66es-4328 (1:12:08) [prop] Closed immersions are stable under composition. -/
 @[buffalo "Oqhr-Gt66es-4328"]

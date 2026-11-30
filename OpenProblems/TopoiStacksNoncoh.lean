@@ -261,10 +261,10 @@ theorem x_mul_y (n : ℕ) : x.{u} n * y n = 0 :=
 theorem φ_x (n : ℕ) : φ n (x.{u} n) = 0 := ε_two n
 
 theorem x_pow_ne_zero {n m : ℕ} (hm : m ≤ n) : x.{u} n ^ m ≠ 0 := fun h =>
-  two_pow_ne_zero hm (congrArg (fun d : D n => d.1.1) h)
+  two_pow_ne_zero hm (congrArg (fun d : D n => d.val.1) h)
 
 theorem y_pow_ne_zero {n m : ℕ} (hm : m ≤ n) : y.{u} n ^ m ≠ 0 := fun h =>
-  two_pow_ne_zero hm (congrArg (fun d : D n => d.1.2) h)
+  two_pow_ne_zero hm (congrArg (fun d : D n => d.val.2) h)
 
 /-- The ultraproduct of the `Dₙ` along a non-principal ultrafilter on `ℕ`. -/
 abbrev Q : Type u := UltraproductRing D.{u} (hyperfilter ℕ)
@@ -301,7 +301,8 @@ theorem not_nilradical_isPrime : ¬ (nilradical Q.{u}).IsPrime := fun h => by
   · exact not_isNilpotent_Y (mem_nilradical.1 hY)
 
 theorem X_mem_jacobson : X.{u} ∈ (⊥ : Ideal Q).jacobson := by
-  refine Ideal.mem_jacobson_bot.2 fun Z => ?_
+  rw [Ideal.jacobson_bot]
+  refine Ring.mem_jacobson_iff.2 fun Z => ?_
   obtain ⟨g, rfl⟩ := Ideal.Quotient.mk_surjective Z
   have : X * Ideal.Quotient.mk _ g + 1 =
       Ideal.Quotient.mk (eventuallyZero D (hyperfilter ℕ)) ((fun n => x n) * g + 1) := by

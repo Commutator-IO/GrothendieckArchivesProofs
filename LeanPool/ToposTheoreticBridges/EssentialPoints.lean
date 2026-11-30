@@ -2,14 +2,11 @@
 Copyright (c) 2026 Michel Hua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michel Hua
-
-Modified for GrothendieckArchivesProofs (port to Lean v4.35 and Mathlib 56a0058):
-the import of Mathlib.CategoryTheory.Functor.KanExtension.RestrictedYoneda (newer than the pinned Mathlib) is replaced by Mathlib.CategoryTheory.Limits.Presheaf, and `preservesColimitsOfSize_of_retract` is proved directly (the pinned Mathlib has no stability of `ObjectProperty.preservesColimitsOfShape` under retracts).
 -/
 module
 
 public import LeanPool.ToposTheoreticBridges.Morita
-public import Mathlib.CategoryTheory.Limits.Presheaf
+public import Mathlib.CategoryTheory.Functor.KanExtension.RestrictedYoneda
 public import Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.PreservesLimits
 
 /-!
@@ -89,37 +86,13 @@ section Retract
 
 variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
 
-/-- A retract of a functor preserving colimits preserves colimits. (Ported to the pinned
-Mathlib, which predates the stability of `ObjectProperty.preservesColimitsOfShape` under retracts
-that the original used: the colimit is described directly. With `i : G ⟶ H` and `r : H ⟶ G`,
-`i ≫ r = 𝟙`, a cocone `s` over `F ⋙ G` gives one over `F ⋙ H` with legs `r ≫ s.ι`, whose
-descending map, preceded by `i`, is the descending map for `G`.) -/
+/-- A retract of a functor preserving colimits preserves colimits: this is Mathlib's stability of
+`ObjectProperty.preservesColimitsOfShape` under retracts, for every shape. -/
 theorem preservesColimitsOfSize_of_retract {G H : A ⥤ B} (ρ : Retract G H)
     [PreservesColimitsOfSize.{w', w} H] : PreservesColimitsOfSize.{w', w} G where
-  preservesColimitsOfShape {K} _ := ⟨fun {F} => ⟨fun {c} hc => by
-    let hH := isColimitOfPreserves H hc
-    have hri (X : A) : ρ.i.app X ≫ ρ.r.app X = 𝟙 _ := by
-      rw [← NatTrans.comp_app, ρ.retract, NatTrans.id_app]
-    let sH (s : Cocone (F ⋙ G)) : Cocone (F ⋙ H) :=
-      { pt := s.pt
-        ι :=
-          { app := fun j => ρ.r.app (F.obj j) ≫ s.ι.app j
-            naturality := fun j j' f => by
-              have := s.w f
-              dsimp at this ⊢
-              rw [Category.comp_id, ← Category.assoc, ρ.r.naturality, Category.assoc, this] } }
-    refine ⟨⟨fun s => ρ.i.app c.pt ≫ hH.desc (sH s), fun s j => ?_, fun s m hm => ?_⟩⟩
-    · have h := hH.fac (sH s) j
-      dsimp at h ⊢
-      rw [← Category.assoc, ρ.i.naturality, Category.assoc, h]
-      change ρ.i.app _ ≫ ρ.r.app _ ≫ s.ι.app j = _
-      rw [← Category.assoc, hri, Category.id_comp]
-    · have h : ρ.r.app c.pt ≫ m = hH.desc (sH s) := hH.uniq (sH s) _ fun j => by
-        dsimp
-        have hm' : G.map (c.ι.app j) ≫ m = s.ι.app j := hm j
-        rw [← Category.assoc, ρ.r.naturality, Category.assoc, hm']
-      rw [← h, ← Category.assoc, hri]
-      exact (Category.id_comp m).symm⟩⟩
+  preservesColimitsOfShape {K} _ :=
+    (ObjectProperty.preservesColimitsOfShape K).prop_of_retract ρ
+      (inferInstanceAs (PreservesColimitsOfShape K H))
 
 end Retract
 

@@ -2,9 +2,6 @@
 Copyright (c) 2026 Michel Hua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michel Hua
-
-Modified for GrothendieckArchivesProofs (port to Lean v4.35 and Mathlib 56a0058):
-`bijective_whiskerLeft_yoneda` extends along `uliftYoneda.{u}` with Mathlib's `Presheaf.isLeftKanExtension_of_preservesColimits`, instead of along `shrinkYoneda.{u}` (newer than the pinned Mathlib).
 -/
 module
 
@@ -59,17 +56,16 @@ colimit-preserving functors out of a presheaf topos. -/
 theorem bijective_whiskerLeft_yoneda {C : Type u} [SmallCategory C] {E : Type*} [Category.{u} E]
     [HasColimitsOfSize.{u, u} E] (F G : (Cᵒᵖ ⥤ Type u) ⥤ E) [PreservesColimitsOfSize.{u, u} F] :
     Function.Bijective (fun β : F ⟶ G => Functor.whiskerLeft yoneda β) := by
-  -- Ported to the pinned Mathlib: along `uliftYoneda.{u}` instead of `shrinkYoneda.{u}`.
-  let e : uliftYoneda.{u} ⋙ F ≅ yoneda ⋙ F := Functor.isoWhiskerRight uliftYonedaIsoYoneda F
-  have : F.IsLeftKanExtension e.inv := Presheaf.isLeftKanExtension_of_preservesColimits F e.symm
+  let e : shrinkYoneda.{u} ⋙ F ≅ yoneda ⋙ F := Functor.isoWhiskerRight shrinkYonedaIsoYoneda F
+  have := Presheaf.isLeftKanExtension_along_shrinkYoneda_of_preservesColimits e
   let Φ := F.homEquivOfIsLeftKanExtension e.inv G
-  let ψ : (yoneda ⋙ F ⟶ uliftYoneda.{u} ⋙ G) ≃ (yoneda ⋙ F ⟶ yoneda ⋙ G) :=
-    Iso.homCongr (Iso.refl _) (Functor.isoWhiskerRight uliftYonedaIsoYoneda G)
+  let ψ : (yoneda ⋙ F ⟶ shrinkYoneda.{u} ⋙ G) ≃ (yoneda ⋙ F ⟶ yoneda ⋙ G) :=
+    Iso.homCongr (Iso.refl _) (Functor.isoWhiskerRight shrinkYonedaIsoYoneda G)
   have key : (fun β : F ⟶ G => Functor.whiskerLeft yoneda β) = ψ ∘ Φ := by
     funext β
     ext X
-    change β.app (yoneda.obj X) = ((Iso.refl _).inv ≫ (e.inv ≫
-      Functor.whiskerLeft uliftYoneda.{u} β) ≫ (Functor.isoWhiskerRight uliftYonedaIsoYoneda G).hom).app X
+    change β.app (yoneda.obj X) = ((Iso.refl _).inv ≫ (e.inv ≫ Functor.whiskerLeft shrinkYoneda β) ≫
+      (Functor.isoWhiskerRight shrinkYonedaIsoYoneda G).hom).app X
     simp only [e, Iso.refl_inv, Category.id_comp, NatTrans.comp_app,
       Functor.isoWhiskerRight_inv, Functor.whiskerRight_app, Functor.whiskerLeft_app,
       Functor.isoWhiskerRight_hom, Category.assoc]

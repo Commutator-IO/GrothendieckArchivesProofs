@@ -62,13 +62,13 @@ def X : Set ℝ := Icc 0 1
 def Y : Set ℝ := {0}
 
 /-- The conic neighbourhood `T = [0, 1/2]` of `Y`, for the action `(λ, t) ↦ λ t`. -/
-def T : Set ℝ := Icc 0 (1 / 2)
+noncomputable def T : Set ℝ := Icc 0 (1 / 2)
 
 /-- Its boundary `Ṫ = {1/2}`. -/
-def Tdot : Set ℝ := {1 / 2}
+noncomputable def Tdot : Set ℝ := {1 / 2}
 
 /-- `X* = X ∖ T° = [1/2, 1]`. -/
-def Xstar : Set ℝ := Icc (1 / 2) 1
+noncomputable def Xstar : Set ℝ := Icc (1 / 2) 1
 
 /-- The cone `I · S = {λ s | λ ∈ [0, 1], s ∈ S}`. -/
 def cone (S : Set ℝ) : Set ℝ := (fun p : ℝ × ℝ => p.1 * p.2) '' (Icc 0 1 ×ˢ S)
@@ -268,7 +268,7 @@ theorem above_iff : Above D m t e ↔ IsChain (· ≤ ·) (e : Set I) ∧ D ⊆ 
     · exact ((he.total (hDe hm) hx.1).resolve_right fun h => hx.2 (hlo x hx.1 h)).lt_of_ne
         (by rintro rfl; exact hx.2 hm)
     · rintro rfl; exact hx.2 ht
-  all_goals by_contra! h
+  all_goals by_contra h
   · have := ((mem_gaps_iff hD hm ht htop).1
       (hg (Finset.mem_coe.2 (Finset.mem_sdiff.2 ⟨hx, h⟩)))).2.1
     exact this.not_ge hxm
@@ -281,26 +281,27 @@ include hm ht htop in
 @[montpellier "150, 45–47"]
 def aboveEquiv : {e // Above D m t e} ≃ {c : Finset I // IsChain (· ≤ ·) (c : Set I) ∧
     (c : Set I) ⊆ gaps D m} where
-  toFun e := ⟨e.1 \ D, ((above_iff hD hm ht htop).1 e.2).1.mono (by simp),
-    ((above_iff hD hm ht htop).1 e.2).2.2⟩
-  invFun c := ⟨c.1 ∪ D, (above_iff hD hm ht htop).2 ⟨by
+  toFun e := ⟨e.val \ D, ((above_iff hD hm ht htop).1 e.property).1.mono (by simp),
+    ((above_iff hD hm ht htop).1 e.property).2.2⟩
+  invFun c := ⟨c.val ∪ D, (above_iff hD hm ht htop).2 ⟨by
     rw [Finset.coe_union, isChain_union]
-    exact ⟨c.2.1, hD, fun x hx y hy _ =>
-      (((mem_gaps_iff hD hm ht htop).1 (c.2.2 hx)).2.2.2 y hy)⟩, Finset.subset_union_right,
-    by rw [Finset.union_sdiff_right]; exact (Finset.coe_subset.2 Finset.sdiff_subset).trans c.2.2⟩⟩
-  left_inv e := Subtype.ext (Finset.sdiff_union_of_subset e.2.2.1)
+    exact ⟨c.property.1, hD, fun x hx y hy _ =>
+      (((mem_gaps_iff hD hm ht htop).1 (c.property.2 hx)).2.2.2 y hy)⟩, Finset.subset_union_right,
+    by rw [Finset.union_sdiff_right]; exact (Finset.coe_subset.2 Finset.sdiff_subset).trans
+        c.property.2⟩⟩
+  left_inv e := Subtype.ext (Finset.sdiff_union_of_subset e.property.2.1)
   right_inv c := Subtype.ext (Finset.union_sdiff_cancel_right (Finset.disjoint_left.2
-    fun _ hx => ((mem_gaps_iff hD hm ht htop).1 (c.2.2 hx)).1))
+    fun _ hx => ((mem_gaps_iff hD hm ht htop).1 (c.property.2 hx)).1))
 
 @[montpellier "150, 45–47"]
 theorem aboveEquiv_eq_empty (e : {e // Above D m t e}) :
-    (aboveEquiv hD hm ht htop e).1 = ∅ ↔ e.1 = D := by
-  exact Finset.sdiff_eq_empty_iff_subset.trans ⟨(·.antisymm e.2.2.1), (·.le)⟩
+    (aboveEquiv hD hm ht htop e).val = ∅ ↔ e.val = D := by
+  exact Finset.sdiff_eq_empty_iff_subset.trans ⟨(·.antisymm e.property.2.1), (·.le)⟩
 
 @[montpellier "150, 45–47"]
 theorem aboveEquiv_subset (e e' : {e // Above D m t e}) :
-    (aboveEquiv hD hm ht htop e).1 ⊆ (aboveEquiv hD hm ht htop e').1 ↔ e.1 ⊆ e'.1 := by
-  exact ⟨fun h x hx => if hxD : x ∈ D then e'.2.2.1 hxD else
+    (aboveEquiv hD hm ht htop e).val ⊆ (aboveEquiv hD hm ht htop e').val ↔ e.val ⊆ e'.val := by
+  exact ⟨fun h x hx => if hxD : x ∈ D then e'.property.2.1 hxD else
     (Finset.mem_sdiff.1 (h (Finset.mem_sdiff.2 ⟨hx, hxD⟩))).1, (Finset.sdiff_subset_sdiff · le_rfl)⟩
 
 omit hD [DecidableEq I] in
@@ -318,7 +319,7 @@ theorem flags_gaps_iff : (∀ c : Finset I, IsChain (· ≤ ·) (c : Set I) →
     (c : Set I) ⊆ gaps D m → c = ∅) ↔ ∀ a b, Consec D a b → m ≤ a → a ⋖ b := by
   rw [← gaps_eq_empty_iff]
   refine ⟨fun h => Set.eq_empty_iff_forall_notMem.2 fun x hx => ?_,
-    fun h c _ hc => Finset.coe_eq_empty.1 (Set.subset_eq_empty hc h)⟩
+    fun h c _ hc => Finset.coe_eq_empty.1 (Set.eq_empty_of_subset hc h)⟩
   simpa using h {x} (by simp) (by simpa)
 
 include hm ht htop in
@@ -331,9 +332,10 @@ theorem above_eq_iff : (∀ e, Above D m t e → e = D) ↔ ∀ a b, Consec D a 
   rw [← flags_gaps_iff]
   refine ⟨fun h c hc hcg => ?_, fun h e he => ?_⟩
   · have := (aboveEquiv_eq_empty hD hm ht htop _).2 (h _ ((aboveEquiv hD hm ht htop).symm
-      ⟨c, hc, hcg⟩).2)
+      ⟨c, hc, hcg⟩).property)
     rwa [Equiv.apply_symm_apply] at this
-  · exact (aboveEquiv_eq_empty hD hm ht htop ⟨e, he⟩).1 (h _ (aboveEquiv hD hm ht htop ⟨e, he⟩).2.1
-      (aboveEquiv hD hm ht htop ⟨e, he⟩).2.2)
+  · exact (aboveEquiv_eq_empty hD hm ht htop ⟨e, he⟩).1 (h _ (aboveEquiv hD hm ht htop ⟨e,
+        he⟩).property.1
+      (aboveEquiv hD hm ht htop ⟨e, he⟩).property.2)
 
 end Grothendieck.Folder150.Flags

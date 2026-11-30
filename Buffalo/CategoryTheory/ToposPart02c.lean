@@ -216,8 +216,8 @@ theorem tilde_injective {U V : Set Z} (hU : IsOpen U) (hV : IsOpen V) (h : tilde
 /-- URU5jgTvjhU-28850 (8:00:50) [prop] `i` induces a lattice isomorphism `𝒪(X̃) ≃ 𝒪(X)`. -/
 @[buffalo "URU5jgTvjhU-28850"]
 def opensSobIso : Opens (Sob Z) ≃o Opens Z where
-  toFun 𝒰 := ⟨sobMap ⁻¹' 𝒰, 𝒰.2.preimage continuous_sobMap⟩
-  invFun U := ⟨tilde U, isOpen_tilde U.2⟩
+  toFun 𝒰 := ⟨sobMap ⁻¹' 𝒰, 𝒰.isOpen.preimage continuous_sobMap⟩
+  invFun U := ⟨tilde U, isOpen_tilde U.isOpen⟩
   left_inv 𝒰 := by
     obtain ⟨𝒰, U, hU, rfl⟩ := 𝒰
     ext1
@@ -225,7 +225,7 @@ def opensSobIso : Opens (Sob Z) ≃o Opens Z where
     rw [sobMap_preimage_tilde hU]
   right_inv U := by
     ext1
-    exact sobMap_preimage_tilde U.2
+    exact sobMap_preimage_tilde U.isOpen
   map_rel_iff' {𝒰 𝒱} := by
     obtain ⟨𝒰, U, hU, rfl⟩ := 𝒰
     obtain ⟨𝒱, V, hV, rfl⟩ := 𝒱
@@ -503,7 +503,7 @@ def irrPoint (Y : Sob Z) : Point.{u} (Opens.grothendieckTopology Z) where
         induction V with | @mk V hV
         obtain ⟨⟨hU⟩⟩ := hU
         obtain ⟨⟨hV⟩⟩ := hV
-        exact ⟨.mk (obj := U ⊓ V) ⟨⟨Y.isIrreducible.isPreirreducible U V U.2 V.2 hU hV⟩⟩,
+        exact ⟨.mk (obj := U ⊓ V) ⟨⟨Y.isIrreducible.isPreirreducible U V U.isOpen V.isOpen hU hV⟩⟩,
           Functor.Elements.homMk (homOfLE (by simp)) rfl,
           Functor.Elements.homMk (homOfLE (by simp)) rfl, by tauto⟩
       cone_maps _ _ _ _ := ⟨_, 𝟙 _, rfl⟩ }
@@ -545,7 +545,7 @@ is the point `x`. -/
 def irrPoint_sobMap (x : Z) : irrPoint (sobMap x) ≅ Opens.pointGrothendieckTopology x :=
   pointIsoOfNonempty _ _ fun U => by
     rw [nonempty_irrPoint, coe_sobMap]
-    exact ((isGenericPoint_closure (x := x)).mem_open_set_iff U.2).symm.trans
+    exact ((isGenericPoint_closure (x := x)).mem_open_set_iff U.isOpen).symm.trans
       ⟨fun h => ⟨⟨⟨h⟩⟩⟩, fun ⟨⟨⟨h⟩⟩⟩ => h⟩
 
 section PointProperties
@@ -558,14 +558,14 @@ theorem point_mono {U V : Opens Z} (h : U ≤ V) (hU : Nonempty (Φ.fiber.obj U)
 
 theorem point_top : Nonempty (Φ.fiber.obj ⊤) := by
   obtain ⟨e⟩ := (inferInstance : IsCofiltered Φ.fiber.Elements).nonempty
-  exact point_mono Φ le_top ⟨e.2⟩
+  exact point_mono Φ le_top ⟨e.val⟩
 
 theorem point_inf {U V : Opens Z} (hU : Nonempty (Φ.fiber.obj U)) (hV : Nonempty (Φ.fiber.obj V)) :
     Nonempty (Φ.fiber.obj (U ⊓ V)) := by
   let a := Φ.fiber.elementsMk U hU.some
   let b := Φ.fiber.elementsMk V hV.some
-  exact point_mono Φ (le_inf (leOfHom (IsCofiltered.minToLeft a b).1)
-    (leOfHom (IsCofiltered.minToRight a b).1)) ⟨(IsCofiltered.min a b).2⟩
+  exact point_mono Φ (le_inf (leOfHom (IsCofiltered.minToLeft a b).hom)
+    (leOfHom (IsCofiltered.minToRight a b).hom)) ⟨(IsCofiltered.min a b).val⟩
 
 theorem point_iSup {ι : Type*} (V : ι → Opens Z) (h : Nonempty (Φ.fiber.obj (iSup V))) :
     ∃ i, Nonempty (Φ.fiber.obj (V i)) := by
@@ -621,7 +621,7 @@ theorem irrPoint_surjective (Φ : Point.{u} (Opens.grothendieckTopology Z)) :
     refine ⟨by simpa using (key ⊤).1 (point_top Φ), fun u v hu hv hu' hv' => ?_⟩
     have := (key (⟨u, hu⟩ ⊓ ⟨v, hv⟩)).1 (point_inf Φ ((key ⟨u, hu⟩).2 hu') ((key ⟨v, hv⟩).2 hv'))
     exact this
-  refine ⟨Sob.mk _ hirr W.2.isClosed_compl, ⟨pointIsoOfNonempty _ _ fun U => ?_⟩⟩
+  refine ⟨Sob.mk _ hirr W.isOpen.isClosed_compl, ⟨pointIsoOfNonempty _ _ fun U => ?_⟩⟩
   rw [nonempty_irrPoint, Sob.coe_mk]
   exact (key U).symm
 

@@ -525,7 +525,7 @@ theorem permT_surjective (σ : Equiv.Perm (Fin 5)) (hσ : σ ∈ alternatingGrou
 /-- The automorphisms correspond to the `120` flags (`card_flags`). -/
 def autEquivFlag : Aut ≃ {p : Fin 12 × Fin 12 × Fin 12 // Tri p.1 p.2.1 p.2.2} where
   toFun g := ⟨(g 0, g 1, g 2), map_tri g tri_zero⟩
-  invFun p := mkAut _ _ _ p.2
+  invFun p := mkAut _ _ _ p.property
   left_inv g := (eq_mkAut g).symm
   right_inv _ := rfl
 

@@ -256,8 +256,8 @@ theorem connectedComponent_eq_iInter_isClopen_of_noetherian {X : Type*} [Topolog
   have hclopen : IsClopen (connectedComponent x) := by
     refine ⟨isClosed_connectedComponent, ?_⟩
     rw [← isClosed_compl_iff, hT]
-    exact (hfin.subset (fun Z hZ ↦ hZ.1)).isClosed_sUnion
-      fun Z hZ ↦ isClosed_of_mem_irreducibleComponents Z hZ.1
+    exact (hfin.subset (fun Z (hZ : Z ∈ T) ↦ hZ.1)).isClosed_sUnion
+      fun Z (hZ : Z ∈ T) ↦ isClosed_of_mem_irreducibleComponents Z hZ.1
   exact iInter_subset_of_subset ⟨_, hclopen, mem_connectedComponent⟩ subset_rfl
 
 end Buffalo.Groupes.Part03

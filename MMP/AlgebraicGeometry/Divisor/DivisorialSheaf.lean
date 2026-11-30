@@ -1,3 +1,6 @@
+-- Copied from AxiomMath/MMP at 1f9ade3 (Apache-2.0, see NOTICE and MMP/LICENSE), and modified in
+-- GrothendieckArchivesProofs (2026-11-30): ported to Mathlib 6c9a0a0, where `zero_lt_iff` is
+-- deprecated; `pos_iff_ne_zero` replaces it. Nothing else changes.
 module
 
 public import MMP.Attr
@@ -144,7 +147,7 @@ theorem exists_toComponent_eq_of_one_le_valuation
   by_cases hf0 : e f = 0
   · exact ⟨0, by rw [map_zero, (map_eq_zero_iff e e.injective).mp hf0]⟩
   rw [Ring.ordFrac_eq_valuation_inv, one_le_inv₀ (by
-    rwa [zero_lt_iff, ne_eq, Valuation.zero_iff])] at hf
+    rwa [pos_iff_ne_zero, ne_eq, Valuation.zero_iff])] at hf
   have hall : ∀ v : IsDedekindDomain.HeightOneSpectrum E.localRing,
       v.valuation (FractionRing E.localRing) (e f) ≤ 1 := fun v => by
     have hv : v = IsDiscreteValuationRing.maximalIdeal E.localRing :=

@@ -1561,14 +1561,14 @@ theorem prop85_c_imp_a {Δ : A} (h2 : ∀ x : A, 2 * x = 0 → x = 0)
       rw [map_pow, e.apply_symm_apply, hroot, ← e.commutes, IsScalarTower.algebraMap_apply AΔ B B2]
     obtain ⟨⟨b, s⟩, hbs⟩ :=
       IsLocalization.mk'_surjective (Submonoid.powers (algebraMap AΔ B 2)) u0
-    obtain ⟨k, hk⟩ := s.2
+    obtain ⟨k, hk⟩ := s.property
     have hspec := IsLocalization.mk'_spec B2 b s
     rw [show IsLocalization.mk' B2 b s = u0 from hbs] at hspec
     have : algebraMap B B2 (b ^ 2) = algebraMap B B2 ((s : B) ^ 2 * δB) := by
       rw [map_pow, ← hspec, map_mul, map_pow, ← hu0]; ring
     obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists
       (Submonoid.powers (algebraMap AΔ B 2)) B2).1 this
-    obtain ⟨m, hm⟩ := c.2
+    obtain ⟨m, hm⟩ := c.property
     refine ⟨m + k, (c : B) * b, ?_⟩
     rw [← hm]
     rw [← hm, ← hk] at hc
@@ -1619,7 +1619,7 @@ theorem prop85_c_imp_a {Δ : A} (h2 : ∀ x : A, 2 * x = 0 → x = 0)
     rw [← h1, ← h2', ← hbc]; ring
   obtain ⟨⟨t, ht⟩, htk⟩ := (IsLocalization.eq_iff_exists p.primeCompl R).1 key
   have hτ : t * s2 * s1 ∉ p :=
-    p.primeCompl.mul_mem (p.primeCompl.mul_mem ht s2.2) s1.2
+    p.primeCompl.mul_mem (p.primeCompl.mul_mem ht s2.property) s1.property
   exact exists_of_sq_sub h2 (α := t * s2 * a1) (z := t * (t * s2) * a2 * (s1 : A) ^ 2) hτ
     (by linear_combination (t * s2) * htk)
 

@@ -1012,10 +1012,10 @@ theorem det_le_det_blockMask (c : n → Prop) [DecidablePred c] {M : Matrix n n 
     conv_lhs => rw [← fromBlocks_toBlocks (reindex e e M)]
     congr 1
     ext i j
-    simpa [toBlocks₂₁, toBlocks₁₂, e] using (congrFun (congrFun hM.1 i.1) j.1).symm
+    simpa [toBlocks₂₁, toBlocks₁₂, e] using (congrFun (congrFun hM.1 i.val) j.val).symm
   have h2 : reindex e e (blockMask c M) =
       fromBlocks (toBlocks₁₁ (reindex e e M)) 0 0 (toBlocks₂₂ (reindex e e M)) := by
-    ext (i | i) (j | j) <;> simp [blockMask, e, i.2, j.2, toBlocks₁₁, toBlocks₂₂]
+    ext (i | i) (j | j) <;> simp [blockMask, e, i.property, j.property, toBlocks₁₁, toBlocks₂₂]
   have hP : (reindex e e M).PosSemidef := hM.submatrix e.symm
   rw [h1] at hP
   rw [← det_reindex_self e M, ← det_reindex_self e (blockMask c M), h2, det_fromBlocks_zero₂₁,
@@ -1090,23 +1090,24 @@ theorem eigenvalues₀_le_of_conj_diagonal (s : ℕ → ℝ) (hs : Antitone s) (
   -- the linear conditions
   let ι' := {l : Fin (Fintype.card (Fin d)) // i < l} ⊕ {k : Fin d // (k : ℕ) < i}
   let e := (WithLp.linearEquiv 2 ℂ (Fin d → ℂ)).toLinearMap
-  let φ : ι' → EuclideanSpace ℂ (Fin d) →ₗ[ℂ] ℂ := Sum.elim (fun l => innerₛₗ ℂ (b l.1))
-    (fun k => if (i : ℕ) < N then LinearMap.proj k.1 ∘ₗ Ψ.mulVecLin ∘ₗ e
-      else LinearMap.proj k.1 ∘ₗ e)
+  let φ : ι' → EuclideanSpace ℂ (Fin d) →ₗ[ℂ] ℂ := Sum.elim (fun l => innerₛₗ ℂ (b l.val))
+    (fun k => if (i : ℕ) < N then LinearMap.proj k.val ∘ₗ Ψ.mulVecLin ∘ₗ e
+      else LinearMap.proj k.val ∘ₗ e)
   have hcard : Fintype.card ι' < Fintype.card (Fin d) := by
     have h1 : Fintype.card {l : Fin (Fintype.card (Fin d)) // i < l} ≤
         Fintype.card (Fin d) - 1 - i := by
-      refine (Fintype.card_le_of_injective (fun l => (⟨l.1 - i - 1, by omega⟩ :
+      refine (Fintype.card_le_of_injective (fun l => (⟨l.val - i - 1, by omega⟩ :
         Fin (Fintype.card (Fin d) - 1 - i))) fun a b h => ?_).trans (by simp)
-      have h' : (a.1 : ℕ) - i - 1 = b.1 - i - 1 := by simpa using congrArg Fin.val h
-      have ha : (i : ℕ) < a.1 := a.2
-      have hb : (i : ℕ) < b.1 := b.2
+      have h' : (a.val : ℕ) - i - 1 = b.val - i - 1 := by simpa using congrArg Fin.val h
+      have ha : (i : ℕ) < a.val := a.property
+      have hb : (i : ℕ) < b.val := b.property
       exact Subtype.ext (Fin.ext (by omega))
     have h2 : Fintype.card {k : Fin d // (k : ℕ) < i} ≤ i := by
-      refine (Fintype.card_le_of_injective (fun k => (⟨k.1, k.2⟩ : Fin i)) fun a b h => ?_).trans
+      refine (Fintype.card_le_of_injective (fun k => (⟨k.val, k.property⟩ : Fin i)) fun a b h =>
+          ?_).trans
         (by simp)
       exact Subtype.ext (Fin.ext (by simpa using congrArg Fin.val h))
-    have := i.2
+    have := i.isLt
     simp only [ι', Fintype.card_sum]
     omega
   have hker : LinearMap.ker (LinearMap.pi φ) ≠ ⊥ := LinearMap.ker_ne_bot_of_finrank_lt (by
@@ -1276,7 +1277,7 @@ theorem norm_alpha_mul_conjTranspose_le (H G : Matrix (ι ⊕ ι) ι ℂ) (m : �
         (det ((blockMask c (X * Xᴴ)).submatrix (Subtype.val : K → ι ⊕ ι) Subtype.val)).re := by
     intro X K
     have hP := (posSemidef_self_mul_conjTranspose X).submatrix (Subtype.val : K → ι ⊕ ι)
-    have h := det_le_det_blockMask (fun i : K => c i.1) hP
+    have h := det_le_det_blockMask (fun i : K => c i.val) hP
     refine ⟨(Complex.nonneg_iff.1 hP.det_nonneg).1, ?_⟩
     have h' := (Complex.le_def.1 h).1
     convert h' using 3
@@ -1413,7 +1414,7 @@ theorem compr_eq (T w : E →ₗ[ℂ] F) (n : ℕ) :
       (sqrtDiag w * gramMat (ebasis w) (xs T n)) := by
   rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (sqrtDiag w)ᴴ, sqrtDiag_conj_mul]
   ext i j
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   simp only [compr, of_apply, diagonal_mul, conjTranspose_apply, gramMat,
     inner_apply_eq_sum_schmidt]
   refine sum_congr rfl fun k _ => ?_
@@ -1669,7 +1670,7 @@ theorem cmat_eq (x : Fin (finrank ℂ E) → E) (y : Fin (finrank ℂ E) → F) 
     cmat x y w = (sqrtDiag w * gramMat (fvec w) y)ᴴ * (sqrtDiag w * gramMat (ebasis w) x) := by
   rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (sqrtDiag w)ᴴ, sqrtDiag_conj_mul]
   ext i j
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   simp only [cmat, of_apply, diagonal_mul, conjTranspose_apply, gramMat,
     inner_apply_eq_sum_schmidt]
   refine sum_congr rfl fun k _ => ?_

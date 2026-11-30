@@ -6,26 +6,19 @@ defaultTargets = ["GrothendieckArchivesProofs"]
 [leanOptions]
 warningAsError = true
 
-# Same Mathlib as the Stacks project (and `lean-toolchain`, Lean v4.35.0).
+# Same Mathlib as the Stacks project (and `lean-toolchain`, Lean v4.36.0): the last Mathlib commit
+# on v4.36.0.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+rev = "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9"
 
 # The Stacks Project in Lean (AxiomMath, Apache-2.0); the proofs import from StacksCore and
 # StacksFrontier.
 [[require]]
 name = "Stacks"
 git = "https://github.com/AxiomMath/Stacks"
-rev = "f56a316ddf7a930906d88b78d6f9a2668cffd0cf"
-
-# AxiomMath/Mordell (Apache-2.0): abelian varieties and ample sheaves, for Buffalo/AlgebraicGeometry/AGPart07. It
-# pins Stacks c496df0 and is built here against the Stacks above (same Mathlib and Lean); only the
-# modules this repository imports are compiled, with Mordell's own options.
-[[require]]
-name = "Mordell"
-git = "https://github.com/AxiomMath/Mordell"
-rev = "82a30cb7857f6e3cfdb1be91f5533c0ccb57d493"
+rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 
 [[lean_lib]]
 name = "GrothendieckArchivesProofs"
@@ -54,6 +47,15 @@ relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
+# Files copied from AxiomMath/Mordell at 82a30cb (Apache-2.0, listed in NOTICE): the modules that
+# Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean and the root import, with their imports.
+# Mordell is on Lean v4.35.0 and Stacks c496df0, so it cannot be required next to the Stacks
+# above; the copies are ported to it. With the options of Mordell's own lakefile that affect
+# elaboration. Warnings stay errors, as above.
+[[lean_lib]]
+name = "Mordell"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
+
 # Files copied from AxiomMath/MMP at 1f9ade3 (Apache-2.0, listed in NOTICE; one is ported), with
 # the options of MMP's own lakefile that affect elaboration. Warnings stay errors, as above.
 [[lean_lib]]
@@ -72,8 +74,8 @@ weak.linter.mathlibStandardSet = true
 
 # Files that also stand in LeanPool/lean-pool (Apache-2.0, Michel Hua's PRs, listed in NOTICE), at
 # lean-pool's paths: ToposTheoreticBridges (classifying topoi of geometric theories, Morita
-# equivalence, Boolean and De Morgan presheaf topoi), copied at cb3d7f8 and ported from Lean v4.36
-# to v4.35, and the general lemmas of CategoryTheoryToolkit, CommutativeAlgebraToolkit and
+# equivalence, Boolean and De Morgan presheaf topoi), copied at cb3d7f8 (Lean v4.36.0, as here),
+# and the general lemmas of CategoryTheoryToolkit, CommutativeAlgebraToolkit and
 # LinearAlgebraCombinatoricsAndAnalysis that the Montpellier proofs use, with the options of
 # lean-pool's lakefile that affect elaboration. Warnings stay errors, as above.
 [[lean_lib]]

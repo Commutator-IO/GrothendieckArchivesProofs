@@ -794,7 +794,7 @@ open Dob
 is collapsed (all `n` for `k = none`, the `n < N` for `k = some N`). -/
 def PY (k : Option ℕ) : Dob.{u}ᵒᵖ ⥤ Type u where
   obj x := ULift.{u} {b : Bool // coll k x.unop = true → b = false}
-  map {x y} _ := ↾fun b => ⟨⟨!coll k y.unop && b.down.1, fun h => by simp [h]⟩⟩
+  map {x y} _ := ↾fun b => ⟨⟨!coll k y.unop && b.down.val, fun h => by simp [h]⟩⟩
   map_id x := by
     ext ⟨b, hb⟩
     change (!coll k x.unop && b) = b
@@ -807,17 +807,17 @@ def PY (k : Option ℕ) : Dob.{u}ᵒᵖ ⥤ Type u where
     revert this
     cases coll k z.unop <;> cases coll k y.unop <;> simp
 
-lemma PY.ext {k : Option ℕ} {x : Dob.{u}ᵒᵖ} {v w : (PY k).obj x} (h : v.down.1 = w.down.1) :
+lemma PY.ext {k : Option ℕ} {x : Dob.{u}ᵒᵖ} {v w : (PY k).obj x} (h : v.down.val = w.down.val) :
     v = w :=
   ULift.ext (Subtype.ext h)
 
 lemma PY.map_val {k : Option ℕ} {x y : Dob.{u}ᵒᵖ} (f : x ⟶ y) (v : (PY k).obj x) :
-    ((PY k).map f v).down.1 = (!coll k y.unop && v.down.1) := rfl
+    ((PY k).map f v).down.val = (!coll k y.unop && v.down.val) := rfl
 
 /-- The transition maps, collapsing more points. -/
 def tr (k k' : Option ℕ) (h : ∀ x, coll k x = true → coll k' x = true) :
     PY.{u} k ⟶ PY k' where
-  app x := ↾fun b => ⟨⟨!coll k' x.unop && b.down.1, fun h => by simp [h]⟩⟩
+  app x := ↾fun b => ⟨⟨!coll k' x.unop && b.down.val, fun h => by simp [h]⟩⟩
   naturality x y f := by
     ext ⟨b, hb⟩
     apply PY.ext
@@ -832,7 +832,7 @@ def tr (k k' : Option ℕ) (h : ∀ x, coll k x = true → coll k' x = true) :
 
 lemma tr_val {k k' : Option ℕ} (h : ∀ x : Dob.{u}, coll k x = true → coll k' x = true)
     {x : Dob.{u}ᵒᵖ} (v : (PY k).obj x) :
-    ((tr k k' h).app x v).down.1 = (!coll k' x.unop && v.down.1) := rfl
+    ((tr k k' h).app x v).down.val = (!coll k' x.unop && v.down.val) := rfl
 
 lemma tr_comp (k k' k'' : Option ℕ) (h : ∀ x : Dob.{u}, coll k x = true → coll k' x = true)
     (h' : ∀ x : Dob.{u}, coll k' x = true → coll k'' x = true) :
@@ -869,12 +869,12 @@ lemma no_section (N : ℕ) (h : ∀ x : Dob.{u}, coll (some N) x = true → coll
   intro hs
   let f : op top ⟶ op (pt N : Dob.{u}) := (homOfLE (le_top _)).op
   let b : Bool → (PY.{u} none).obj (op top) := fun c => ⟨⟨c, fun h => by simp [coll] at h⟩⟩
-  have key (c) : (s.app _ (b c)).down.1 = c := by
-    simpa [tr_val, coll] using congrArg (fun φ => ((φ.app (op top)) (b c)).down.1) hs
-  have hnat : ∀ c, ((PY (some N)).map f (s.app _ (b c))).down.1 =
-      (s.app _ ((PY none).map f (b c))).down.1 := fun c => by rw [NatTrans.naturality_apply]
+  have key (c) : (s.app _ (b c)).down.val = c := by
+    simpa [tr_val, coll] using congrArg (fun φ => ((φ.app (op top)) (b c)).down.val) hs
+  have hnat : ∀ c, ((PY (some N)).map f (s.app _ (b c))).down.val =
+      (s.app _ ((PY none).map f (b c))).down.val := fun c => by rw [NatTrans.naturality_apply]
   have hf : (PY.{u} none).map f (b true) = (PY none).map f (b false) := PY.ext rfl
-  have := (hnat true).trans ((congrArg (fun v => (s.app _ v).down.1) hf).trans (hnat false).symm)
+  have := (hnat true).trans ((congrArg (fun v => (s.app _ v).down.val) hf).trans (hnat false).symm)
   simp only [PY.map_val, key] at this
   simp [coll] at this
 
@@ -909,7 +909,7 @@ lemma eventually_eq {P : Dob.{u}ᵒᵖ ⥤ Type u} (hP : FG P) {N : ℕ} (g₁ g
       (eN N).app _ v₁ = (eN N).app _ v₂ →
       (tNM (le_max_left N (B + 1))).app _ v₁ = (tNM (le_max_left N (B + 1))).app _ v₂ := by
     rintro (_ | n) v₁ v₂ hb hv <;> apply PY.ext
-    · simpa [tr_val, coll] using congrArg (fun v => v.down.1) hv
+    · simpa [tr_val, coll] using congrArg (fun v => v.down.val) hv
     · simp only [bnd] at hb
       simp only [tr_val, coll, Opposite.unop_op]
       rw [decide_eq_true (by omega)]
@@ -986,8 +986,8 @@ lemma tC_refl (N : ℕ) : tC.{u} (le_refl N) = 𝟙 _ :=
 /-- The subpresheaf `Q` of `yoneda (Y ∞)` of the maps that factor through some `Y N`. -/
 def Qp : CatY.{u}ᵒᵖ ⥤ Type u where
   obj Z := {g : Z.unop ⟶ Yc none // ∃ N, ∃ h : Z.unop ⟶ Yc (some N), h ≫ eC N = g}
-  map f := ↾fun g => ⟨f.unop ≫ g.1, by
-    obtain ⟨N, h, hh⟩ := g.2
+  map f := ↾fun g => ⟨f.unop ≫ g.val, by
+    obtain ⟨N, h, hh⟩ := g.property
     exact ⟨N, f.unop ≫ h, by rw [Category.assoc, hh]⟩⟩
   map_id Z := by
     ext g : 3
@@ -997,7 +997,7 @@ def Qp : CatY.{u}ᵒᵖ ⥤ Type u where
     exact Subtype.ext (Category.assoc _ _ _)
 
 def incl : Qp.{u} ⟶ yoneda.obj (Yc none) where
-  app Z := ↾fun g => g.1
+  app Z := ↾fun g => g.val
 
 abbrev Idx : Type u := ULift.{u} ℕ
 
@@ -1031,7 +1031,7 @@ def coc : Cocone (Fd.{u} ⋙ yoneda) where
 noncomputable def cocIsColimit : IsColimit coc.{u} :=
   evaluationJointlyReflectsColimits _ fun Z => Types.FilteredColimit.isColimitOf _ _
     (fun x => by
-      obtain ⟨N, h, hh⟩ := x.2
+      obtain ⟨N, h, hh⟩ := x.property
       exact ⟨⟨N⟩, h, Subtype.ext hh.symm⟩)
     (fun i j (xi : Z.unop ⟶ Yc (some i.down)) (xj : Z.unop ⟶ Yc (some j.down)) hij => by
       have hij' : xi ≫ eC i.down = xj ≫ eC j.down := congrArg Subtype.val hij
@@ -1074,7 +1074,7 @@ instance : Mono uI.{u} := by
 
 lemma epi_eN0 : Epi (eN.{u} 0) := by
   have : ∀ x, Epi ((eN.{u} 0).app x) := fun x => (epi_iff_surjective _).2 fun w => by
-    refine ⟨⟨⟨w.down.1, fun h => ?_⟩⟩, PY.ext ?_⟩
+    refine ⟨⟨⟨w.down.val, fun h => ?_⟩⟩, PY.ext ?_⟩
     · rcases x with ⟨_ | n⟩ <;> simp [coll] at h
     · obtain ⟨⟨b, hb⟩⟩ := w
       change (!coll none x.unop && b) = b

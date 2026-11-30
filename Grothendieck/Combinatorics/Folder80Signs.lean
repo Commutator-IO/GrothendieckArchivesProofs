@@ -352,10 +352,10 @@ theorem locallyEquivalent_of_sameSeparation (hI : Incidence on) (hbf : BigonFree
     have h4 : ∀ j k l m : V, c i j ≠ c i l → c i j ≠ c i m → c i k ≠ c i l → c i k ≠ c i m →
         φ j l + φ j m + φ k l + φ k m = 0 := by
       intro j k l m h1 h2 h3 h4
-      have b1 := (basis_iff j.2 l.2).2 h1
-      have b2 := (basis_iff j.2 m.2).2 h2
-      have b3 := (basis_iff k.2 l.2).2 h3
-      have b4 := (basis_iff k.2 m.2).2 h4
+      have b1 := (basis_iff j.property l.property).2 h1
+      have b2 := (basis_iff j.property m.property).2 h2
+      have b3 := (basis_iff k.property l.property).2 h3
+      have b4 := (basis_iff k.property m.property).2 h4
       have e := H i j k l m b1 b2 b3 b4
       simp only [φ, b1, b2, b3, b4, ↓reduceIte]
       linear_combination (norm := (ring_nf; reduce_mod_char)) e

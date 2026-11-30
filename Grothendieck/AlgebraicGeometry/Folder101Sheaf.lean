@@ -91,14 +91,14 @@ lemma imF_top (f : A) : (imF (U A f)).obj ⊤ = U A f := by
 space. -/
 def sectionsEquivTop {T : TopCat.{u}} (F : (Opens T)ᵒᵖ ⥤ Type u) :
     F.sections ≃ F.obj (op ⊤) where
-  toFun s := s.1 (op ⊤)
+  toFun s := s.val (op ⊤)
   invFun v := ⟨fun V => F.map (homOfLE le_top : V.unop ⟶ ⊤).op v, fun {V W} g => by
     change (F.map _ ≫ F.map g) v = _
     rw [← F.map_comp]
     rfl⟩
   left_inv s := by
     ext V
-    exact s.2 _
+    exact s.property _
   right_inv v := by
     simp
 
@@ -355,7 +355,7 @@ lemma eq_η_of_mem {q : (X A).carrier} (hq : q ∈ openComplement {x₀ A} (isCl
     hq (PrimeSpectrum.ext h)
   by_contra hqη
   have hbot : q.asIdeal ≠ ⊥ := fun h => hqη (PrimeSpectrum.ext h)
-  exact hne (IsLocalRing.eq_maximalIdeal (q.2.isMaximal hbot))
+  exact hne (IsLocalRing.eq_maximalIdeal (q.isPrime.isMaximal hbot))
 
 lemma η_mem : η A ∈ openComplement {x₀ A} (isClosed_x₀ A) := by
   intro h

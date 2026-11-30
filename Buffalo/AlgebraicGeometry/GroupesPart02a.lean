@@ -506,7 +506,7 @@ theorem comul_adjoin_mem (C : Submodule k A)
     obtain ⟨w, hw⟩ := hC c hc
     have hCS : ∀ x ∈ C, x ∈ S := fun x hx ↦ Algebra.subset_adjoin hx
     let ι : C →ₗ[k] S := LinearMap.codRestrict (Subalgebra.toSubmodule S) C.subtype
-      fun x ↦ hCS x x.2
+      fun x ↦ hCS x x.property
     refine ⟨TensorProduct.map ι ι w, ?_⟩
     calc _ = TensorProduct.map (S.val.toLinearMap ∘ₗ ι) (S.val.toLinearMap ∘ₗ ι) w := by
           rw [TensorProduct.map_comp]; rfl

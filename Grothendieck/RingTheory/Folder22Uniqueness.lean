@@ -40,7 +40,7 @@ Formal smoothness is `RingHom.FormallySmoothNAdic f 𝔪_B` (Stacks 07NI, 07EC (
   `k`-algebra `K`, are isomorphic over `A`, compatibly with the identifications.
 * `corollaire3_12`: 1) ⇔ 2) of 3.12. For a local homomorphism `f : A → B` of noetherian local
   rings with `𝔪_B = 𝔪_A B`, `f` is formally smooth for the `𝔪_B`-adic topology if and only if `B`
-  is flat over `A` and `k(B)/k(A)` is separable (`Algebra.IsSeparableExtension`).
+  is flat over `A` and `k(B)/k(A)` is separable (`Algebra.IsTranscendentalSeparable`).
 
 **How.** Put `J = 𝔪_A B'`, so that `B'/J ≅ k ⊗_A B'`, and let `ψ : B → B'/J` be
 `B → k ⊗_A B ≅ k ⊗_A B' ≅ B'/J`, which is surjective. Formal smoothness lifts `ψ` to
@@ -57,7 +57,7 @@ For 3.12, `corollaire3_9` reduces formal smoothness to that of the special fibre
 `𝔪_B = 𝔪_A B` the special fibre is the residue field `K` of `B` (`specialFiberEquivResidueField`),
 whose maximal ideal is `⊥`. Formal smoothness for the `⊥`-adic topology is mathlib's
 `Algebra.FormallySmooth` (`formallySmoothNAdic_bot_iff`), which for a field extension is
-separability (`Algebra.FormallySmooth.iff_isSeparableExtension`, EGA 0_IV 19.6.1).
+separability (`Algebra.FormallySmooth.iff_isTranscendentalSeparable`, EGA 0_IV 19.6.1).
 The three topological helpers and the lifting lemma are adapted from private lemmas of
 AxiomMath/Stacks (Apache-2.0), `StacksFrontier/RingTheory/GeometricallyRegular/
 FormalSmoothness.lean`, which that module does not export.
@@ -402,7 +402,7 @@ noncomputable def specialFiberEquivResidueField {A : Type u} {B : Type v} [CommR
 /-- **Corollaire 3.12, 1) ⇔ 2).** Let `f : A → B` be a local homomorphism of noetherian local
 rings with `𝔪_B = 𝔪_A B`. Then `B` is formally smooth over `A` for the `𝔪_B`-adic topology if
 and only if `B` is flat over `A` and the residue extension `K/k` is separable (in the sense of
-`Algebra.IsSeparableExtension`: every finitely generated subextension separably generated). -/
+`Algebra.IsTranscendentalSeparable`: every finitely generated subextension separably generated). -/
 @[montpellier "22, 15–17"]
 theorem corollaire3_12 {A : Type u} {B : Type v} [CommRing A] [IsNoetherianRing A]
     [IsLocalRing A] [CommRing B] [IsNoetherianRing B] [IsLocalRing B] (f : A →+* B)
@@ -411,7 +411,7 @@ theorem corollaire3_12 {A : Type u} {B : Type v} [CommRing A] [IsNoetherianRing 
     letI : Algebra A B := f.toAlgebra
     letI : Algebra (ResidueField A) (ResidueField B) := (ResidueField.map f).toAlgebra
     RingHom.FormallySmoothNAdic.{max u v} f (maximalIdeal B) ↔
-      Module.Flat A B ∧ Algebra.IsSeparableExtension (ResidueField A) (ResidueField B) := by
+      Module.Flat A B ∧ Algebra.IsTranscendentalSeparable (ResidueField A) (ResidueField B) := by
   let : Algebra A B := f.toAlgebra
   let : Algebra (ResidueField A) (ResidueField B) := (ResidueField.map f).toAlgebra
   refine (Grothendieck.Folder22CohenAlgebras.corollaire3_9 f).trans (and_congr_right fun _ => ?_)
@@ -422,7 +422,7 @@ theorem corollaire3_12 {A : Type u} {B : Type v} [CommRing A] [IsNoetherianRing 
     have hE : ¬ IsUnit (E x) := fun hu => hx ((isUnit_map_iff E x).mp hu)
     rw [isUnit_iff_ne_zero, not_not] at hE
     exact Ideal.mem_bot.mpr ((map_eq_zero_iff E E.injective).mp hE)
-  rw [hbot, formallySmoothNAdic_bot_iff, ← Algebra.FormallySmooth.iff_isSeparableExtension]
+  rw [hbot, formallySmoothNAdic_bot_iff, ← Algebra.FormallySmooth.iff_isTranscendentalSeparable]
   exact ⟨fun _ => .of_equiv E, fun _ => .of_equiv E.symm⟩
 
 end Separable

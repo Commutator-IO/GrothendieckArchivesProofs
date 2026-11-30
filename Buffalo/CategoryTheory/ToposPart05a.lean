@@ -53,7 +53,7 @@ structure GroupWithArrow where
   G : Type u
   [grp : Group G]
   /-- the added arrow -/
-  arrow : Abelianization G → G × G
+  arrow : Group.Abelianization G → G × G
 
 /-- ... or a map `G³ → G⁴`. -/
 structure GroupWithArrow' where

@@ -145,7 +145,7 @@ lemma mk_eq_mk {H : Set (Fin (n + 1))} {x y : X} :
   rw [Quotient.eq'', orbitRel_apply]
   constructor
   · rintro ⟨g, rfl⟩
-    exact ⟨g, g.2, rfl⟩
+    exact ⟨g, g.property, rfl⟩
   · rintro ⟨g, hg, rfl⟩
     exact ⟨⟨g, hg⟩, rfl⟩
 
@@ -157,7 +157,7 @@ def res {H H' : Set (Fin (n + 1))} (h : H ⊆ H') : D σ X H' → D σ X H :=
   Quotient.map' id fun x y hxy => by
     rw [orbitRel_apply] at hxy ⊢
     obtain ⟨g, rfl⟩ := hxy
-    exact ⟨⟨g, N_anti σ h g.2⟩, rfl⟩
+    exact ⟨⟨g, N_anti σ h g.property⟩, rfl⟩
 
 @[simp] lemma res_mk {H H' : Set (Fin (n + 1))} (h : H ⊆ H') (x : X) :
     res h (mk (σ := σ) H' x) = mk H x := rfl
@@ -448,11 +448,11 @@ noncomputable def vertexOrderEquiv :
     {r : P → P → Prop // IsVertexOrder r} ≃
       {o : P → P → P → Prop // IsCompatible o ∧ ∀ x y z, edge o x y → edge o y z → edge o x z}
     where
-  toFun r := ⟨ofVertex r.1, isCompatible_ofVertex r.2, by
-    rw [edge_ofVertex hP r.2]; exact r.2.trans⟩
-  invFun o := ⟨edge o.1, isVertexOrder_edge hP o.2.1 o.2.2⟩
-  left_inv r := Subtype.ext (edge_ofVertex hP r.2)
-  right_inv o := Subtype.ext (ofVertex_edge hP o.2.1 o.2.2)
+  toFun r := ⟨ofVertex r.val, isCompatible_ofVertex r.property, by
+    rw [edge_ofVertex hP r.property]; exact r.property.trans⟩
+  invFun o := ⟨edge o.val, isVertexOrder_edge hP o.property.1 o.property.2⟩
+  left_inv r := Subtype.ext (edge_ofVertex hP r.property)
+  right_inv o := Subtype.ext (ofVertex_edge hP o.property.1 o.property.2)
 
 
 end Flag
@@ -773,21 +773,21 @@ end NonSingular
 `Δ_m → {0, 1, 2}` with `m ≤ 1`. -/
 def triangleBoundary : NonSingular where
   X m := {_f : Fin (m + 1) ↪o Fin 3 // m ≤ 1}
-  map u x := ⟨u.trans x.1, (NonSingular.le_of_emb u).trans x.2⟩
+  map u x := ⟨u.trans x.val, (NonSingular.le_of_emb u).trans x.property⟩
   map_id _ := rfl
   map_comp _ _ _ := rfl
-  cond1 x _ _ h := RelEmbedding.ext fun i => x.1.injective (congrArg (fun g => g.1 i) h)
+  cond1 x _ _ h := RelEmbedding.ext fun i => x.val.injective (congrArg (fun g => g.val i) h)
 
 @[montpellier "76, 20–24"]
 theorem triangleBoundary_trans (x y w : triangleBoundary.X 0) (hxy : triangleBoundary.Prec x y)
     (hyw : triangleBoundary.Prec y w) : triangleBoundary.Prec x w := by
   obtain ⟨z, rfl, rfl⟩ := hxy
   obtain ⟨z', h1, rfl⟩ := hyw
-  have h1' : z.1 1 = z'.1 0 := (congrArg (fun g => g.1 0) h1).symm
-  have ha : z.1 0 < z.1 1 := z.1.lt_iff_lt.2 (show (0 : Fin 2) < 1 by decide)
-  have hb : z'.1 0 < z'.1 1 := z'.1.lt_iff_lt.2 (show (0 : Fin 2) < 1 by decide)
-  have hlt : z.1 0 < z'.1 1 := ha.trans (h1' ▸ hb)
-  refine ⟨⟨OrderEmbedding.ofStrictMono ![z.1 0, z'.1 1] ?_, le_rfl⟩, ?_, ?_⟩
+  have h1' : z.val 1 = z'.val 0 := (congrArg (fun g => g.val 0) h1).symm
+  have ha : z.val 0 < z.val 1 := z.val.lt_iff_lt.2 (show (0 : Fin 2) < 1 by decide)
+  have hb : z'.val 0 < z'.val 1 := z'.val.lt_iff_lt.2 (show (0 : Fin 2) < 1 by decide)
+  have hlt : z.val 0 < z'.val 1 := ha.trans (h1' ▸ hb)
+  refine ⟨⟨OrderEmbedding.ofStrictMono ![z.val 0, z'.val 1] ?_, le_rfl⟩, ?_, ?_⟩
   · intro a b hab
     fin_cases a <;> fin_cases b
     · exact absurd hab (lt_irrefl _)
@@ -806,7 +806,7 @@ theorem triangleBoundary_not_hornFill : ¬ triangleBoundary.HornFill := by
   let e' : Fin 2 ↪o Fin 3 := Fin.succOrderEmb 2
   obtain ⟨u, -, -⟩ := h ⟨e, le_rfl⟩ ⟨e', le_rfl⟩ (Subtype.ext (RelEmbedding.ext fun i => by
     rw [Fin.fin_one_eq_zero i]; rfl))
-  exact absurd u.2 (by decide)
+  exact absurd u.property (by decide)
 
 end Grothendieck.Folder76.Sommets
 
@@ -847,11 +847,11 @@ abbrev Typ (n m : ℕ) : Type := {H : Finset (Fin (n + 1)) // H.card = m + 1}
 
 variable (σ X) in
 /-- `D_m = ∐_{card H = m + 1} D(H)`. -/
-abbrev Simp (m : ℕ) : Type := Σ H : Typ n m, D σ X (H.1 : Set (Fin (n + 1)))
+abbrev Simp (m : ℕ) : Type := Σ H : Typ n m, D σ X (H.val : Set (Fin (n + 1)))
 
-lemma simp_eq_iff {k : ℕ} {H H' : Typ n k} (a : D σ X H.1) (b : D σ X H'.1) :
+lemma simp_eq_iff {k : ℕ} {H H' : Typ n k} (a : D σ X H.val) (b : D σ X H'.val) :
     (⟨H, a⟩ : Simp σ X k) = ⟨H', b⟩ ↔
-      H.1 = H'.1 ∧ ∀ h : (H.1 : Set (Fin (n + 1))) ⊆ H'.1, a = res h b := by
+      H.val = H'.val ∧ ∀ h : (H.val : Set (Fin (n + 1))) ⊆ H'.val, a = res h b := by
   obtain ⟨H, hc⟩ := H
   obtain ⟨H', hc'⟩ := H'
   refine ⟨fun h => ?_, fun ⟨e, h⟩ => by subst e; rw [h subset_rfl, res_self]⟩
@@ -860,25 +860,27 @@ lemma simp_eq_iff {k : ℕ} {H H' : Typ n k} (a : D σ X H.1) (b : D σ X H'.1) 
 
 /-- The type of the face `u^* d` of a flag `d` of type `H`: the image of `u` in `H`. -/
 def faceType {k m : ℕ} (u : Fin (k + 1) ↪o Fin (m + 1)) (H : Typ n m) : Typ n k :=
-  ⟨Finset.univ.map (u.trans (H.1.orderEmbOfFin H.2)).toEmbedding, by simp⟩
+  ⟨Finset.univ.map (u.trans (H.val.orderEmbOfFin H.property)).toEmbedding, by simp⟩
 
 lemma faceType_sub {k m : ℕ} (u : Fin (k + 1) ↪o Fin (m + 1)) (H : Typ n m) :
-    ((faceType u H).1 : Set (Fin (n + 1))) ⊆ H.1 := fun _ h => by
+    ((faceType u H).val : Set (Fin (n + 1))) ⊆ H.val := fun _ h => by
   obtain ⟨i, -, rfl⟩ := Finset.mem_map.1 h
-  exact Finset.orderEmbOfFin_mem H.1 H.2 (u i)
+  exact Finset.orderEmbOfFin_mem H.val H.property (u i)
 
 lemma orderEmbOfFin_faceType {k m : ℕ} (u : Fin (k + 1) ↪o Fin (m + 1)) (H : Typ n m) :
-    (faceType u H).1.orderEmbOfFin (faceType u H).2 = u.trans (H.1.orderEmbOfFin H.2) :=
-  (Finset.orderEmbOfFin_unique' (faceType u H).2 fun i =>
+    (faceType u H).val.orderEmbOfFin (faceType u H).property = u.trans (H.val.orderEmbOfFin
+        H.property) :=
+  (Finset.orderEmbOfFin_unique' (faceType u H).property fun i =>
     Finset.mem_map_of_mem _ (Finset.mem_univ i)).symm
 
 lemma faceType_comp {k m l : ℕ} (u : Fin (k + 1) ↪o Fin (m + 1)) (v : Fin (m + 1) ↪o Fin (l + 1))
-    (H : Typ n l) : (faceType (u.trans v) H).1 = (faceType u (faceType v H)).1 := by
-  change _ = Finset.univ.map (u.trans ((faceType v H).1.orderEmbOfFin (faceType v H).2)).toEmbedding
+    (H : Typ n l) : (faceType (u.trans v) H).val = (faceType u (faceType v H)).val := by
+  change _ = Finset.univ.map (u.trans ((faceType v H).val.orderEmbOfFin (faceType v
+      H).property)).toEmbedding
   rw [orderEmbOfFin_faceType]; rfl
 
 lemma map_univ_orderEmbOfFin {m : ℕ} (H : Typ n m) :
-    Finset.univ.map (H.1.orderEmbOfFin H.2).toEmbedding = H.1 :=
+    Finset.univ.map (H.val.orderEmbOfFin H.property).toEmbedding = H.val :=
   Finset.coe_injective (by simp)
 
 variable (σ X) in
@@ -893,33 +895,35 @@ def flagSS : NonSingular where
     (simp_eq_iff _ _).2 ⟨faceType_comp u v x.1, fun _ => by dsimp only; rw [res_res, res_res]⟩
   cond1 x u v h := by
     have hS := ((simp_eq_iff _ _).1 h).1
-    have hu : u.trans (x.1.1.orderEmbOfFin x.1.2) = v.trans (x.1.1.orderEmbOfFin x.1.2) := by
+    have hu : u.trans (x.1.val.orderEmbOfFin x.1.property) = v.trans (x.1.val.orderEmbOfFin
+        x.1.property) := by
       rw [← orderEmbOfFin_faceType u, ← orderEmbOfFin_faceType v]
-      exact Finset.orderEmbOfFin_unique' (faceType v x.1).2 fun i => by
+      exact Finset.orderEmbOfFin_unique' (faceType v x.1).property fun i => by
         rw [← hS]; exact Finset.orderEmbOfFin_mem _ _ i
-    exact RelEmbedding.ext fun i => (x.1.1.orderEmbOfFin x.1.2).injective (congrArg (· i) hu)
+    exact RelEmbedding.ext fun i => (x.1.val.orderEmbOfFin x.1.property).injective (congrArg (· i)
+        hu)
 
 /-- The poset of simplices of `flagSS` is `D_* = ∐_H D(H)`, with `d ≤ d'` iff `H ⊆ H'` and `d` is
 the restriction of `d'`. -/
 @[montpellier "76, 27"]
-theorem flagSS_le_iff {k m : ℕ} {H : Typ n k} {H' : Typ n m} (a : D σ X H.1) (b : D σ X H'.1) :
+theorem flagSS_le_iff {k m : ℕ} {H : Typ n k} {H' : Typ n m} (a : D σ X H.val) (b : D σ X H'.val) :
     (⟨k, ⟨H, a⟩⟩ : Σ m, (flagSS σ X).X m) ≤ ⟨m, ⟨H', b⟩⟩ ↔
-      ∃ h : (H.1 : Set (Fin (n + 1))) ⊆ H'.1, a = res h b := by
+      ∃ h : (H.val : Set (Fin (n + 1))) ⊆ H'.val, a = res h b := by
   constructor
   · rintro ⟨u, hu⟩
     obtain ⟨hH, hab⟩ := (simp_eq_iff _ _).1 hu
     exact ⟨hH ▸ faceType_sub u H', (hab (by rw [hH])).trans (by rw [res_res])⟩
   · rintro ⟨h, rfl⟩
-    let e := H'.1.orderIsoOfFin H'.2
-    let f := H.1.orderEmbOfFin H.2
+    let e := H'.val.orderIsoOfFin H'.property
+    let f := H.val.orderEmbOfFin H.property
     let u : Fin (k + 1) ↪o Fin (m + 1) := OrderEmbedding.ofStrictMono
       (fun i => e.symm ⟨f i, h (Finset.orderEmbOfFin_mem _ _ i)⟩)
       fun i j hij => e.symm.strictMono (Subtype.mk_lt_mk.2 (f.strictMono hij))
-    have hu : u.trans (H'.1.orderEmbOfFin H'.2) = f := RelEmbedding.ext fun i => by
+    have hu : u.trans (H'.val.orderEmbOfFin H'.property) = f := RelEmbedding.ext fun i => by
       rw [RelEmbedding.trans_apply, ← Finset.coe_orderIsoOfFin_apply]
       exact congrArg Subtype.val (e.apply_symm_apply _)
-    have hH : (faceType u H').1 = H.1 := by
-      change Finset.univ.map (u.trans (H'.1.orderEmbOfFin H'.2)).toEmbedding = H.1
+    have hH : (faceType u H').val = H.val := by
+      change Finset.univ.map (u.trans (H'.val.orderEmbOfFin H'.property)).toEmbedding = H.val
       rw [hu]; exact map_univ_orderEmbOfFin H
     exact ⟨u, (simp_eq_iff _ _).2 ⟨hH.symm, fun _ => by dsimp only; exact (res_res _ _ _).symm⟩⟩
 
@@ -928,7 +932,7 @@ theorem flagSS_le_iff {k m : ℕ} {H : Typ n k} {H' : Typ n m} (a : D σ X H.1) 
 theorem flagSS_isFlagGeom : IsFlagGeom (Σ m, (flagSS σ X).X m) := (flagSS σ X).isFlagGeom
 
 lemma faceType_pt {m : ℕ} (i : Fin (m + 1)) (H : Typ n m) :
-    (faceType (NonSingular.pt i) H).1 = {H.1.orderEmbOfFin H.2 i} := by
+    (faceType (NonSingular.pt i) H).val = {H.val.orderEmbOfFin H.property i} := by
   ext a
   simp only [faceType, Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_singleton]
   exact ⟨fun ⟨_, h⟩ => h.symm, fun h => ⟨0, h.symm⟩⟩
@@ -945,7 +949,7 @@ theorem flagSS_prec_iff {i j : Fin (n + 1)} (hi : ({i} : Finset _).card = 0 + 1)
     obtain ⟨hP₀, hc₀⟩ := (simp_eq_iff _ _).1 h₀
     obtain ⟨hP₁, hc₁⟩ := (simp_eq_iff _ _).1 h₁
     rw [faceType_pt, Finset.singleton_inj] at hP₀ hP₁
-    refine ⟨hP₀ ▸ hP₁ ▸ (P.1.orderEmbOfFin P.2).strictMono (by decide), P.1,
+    refine ⟨hP₀ ▸ hP₁ ▸ (P.val.orderEmbOfFin P.property).strictMono (by decide), P.val,
       by simp [← hP₀, Finset.orderEmbOfFin_mem], by simp [← hP₁, Finset.orderEmbOfFin_mem], c,
       ?_, ?_⟩
     · exact res_eq_res (by simp [faceType_pt, hP₀]) (hc₀ (by simp [faceType_pt, hP₀])) _ _
@@ -953,10 +957,10 @@ theorem flagSS_prec_iff {i j : Fin (n + 1)} (hi : ({i} : Finset _).card = 0 + 1)
   · intro hp
     obtain ⟨hij, d, hd₁, hd₂⟩ := (prec_iff_pair _ _).1 hp
     let P : Typ n 1 := ⟨{i, j}, Finset.card_pair hij.ne⟩
-    have hP : P.1.orderEmbOfFin P.2 0 = i ∧ P.1.orderEmbOfFin P.2 1 = j := by
-      have h0 := Finset.orderEmbOfFin_mem P.1 P.2 0
-      have h1 := Finset.orderEmbOfFin_mem P.1 P.2 1
-      have hlt := (P.1.orderEmbOfFin P.2).strictMono (show (0 : Fin 2) < 1 by decide)
+    have hP : P.val.orderEmbOfFin P.property 0 = i ∧ P.val.orderEmbOfFin P.property 1 = j := by
+      have h0 := Finset.orderEmbOfFin_mem P.val P.property 0
+      have h1 := Finset.orderEmbOfFin_mem P.val P.property 1
+      have hlt := (P.val.orderEmbOfFin P.property).strictMono (show (0 : Fin 2) < 1 by decide)
       simp only [P, Finset.mem_insert, Finset.mem_singleton] at h0 h1
       rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;> rw [h0, h1] at hlt <;>
         first | exact ⟨h0, h1⟩ | exact absurd hlt (lt_irrefl _) | exact absurd hlt (lt_asymm hij)

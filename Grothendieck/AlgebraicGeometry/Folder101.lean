@@ -217,9 +217,9 @@ def Ext0 := {g : M₁ →ₗ[K] K // ∀ m, g (u m) ∈ Aₖ A K}
 
 /-- The duality map on `Ext⁰`, to `Hom_A(Coker u, K/A) = Hom_A(H¹_x(F), I)`. -/
 def phi0 (g : Ext0 K u) : (M₁ ⧸ LinearMap.range u) →ₗ[A] KA A K :=
-  (LinearMap.range u).liftQ ((Aₖ A K).mkQ ∘ₗ g.1.restrictScalars A) (by
+  (LinearMap.range u).liftQ ((Aₖ A K).mkQ ∘ₗ g.val.restrictScalars A) (by
     rintro _ ⟨m, rfl⟩
-    simpa [LinearMap.mem_ker] using g.2 m)
+    simpa [LinearMap.mem_ker] using g.property m)
 
 variable (K) in
 /-- The image of `Hom_K(M₁, K) → Hom_A(M₀, K/A)`. -/
@@ -250,7 +250,7 @@ theorem duality_dim_one [IsAdicComplete (maximalIdeal A) A] :
     Function.Bijective (phi0 (K := K) u) ∧ Function.Bijective (phi1 (K := K) u) := by
   refine ⟨⟨fun g g' hgg => ?_, fun ψ => ?_⟩, ⟨?_, ?_⟩⟩
   · -- a): injectivity on `Ext⁰`
-    have : g.1 - g'.1 = 0 := eq_zero_of_mem _ fun y => by
+    have : g.val - g'.val = 0 := eq_zero_of_mem _ fun y => by
       simpa [phi0, Submodule.Quotient.eq] using LinearMap.congr_fun hgg (Submodule.Quotient.mk y)
     exact Subtype.ext (sub_eq_zero.1 this)
   · -- b): surjectivity on `Ext⁰`

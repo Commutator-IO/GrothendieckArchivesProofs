@@ -53,12 +53,12 @@ theorem exists_etale_cover_factorisation [CompactSpace Y] (f : X ⟶ Y) [IsFinit
   have hopen : ∀ y, IsOpen (Set.range (u y)) := fun y => (u y).isOpenMap.isOpen_range
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun y => Set.range (u y)) hopen
     fun y _ => Set.mem_iUnion.2 ⟨y, hy y⟩
-  let U' : s → Scheme.{u} := fun i => U i.1
-  let T' : s → Scheme.{u} := fun i => T i.1
-  let Z' : s → Scheme.{u} := fun i => Z i.1
-  let u' : ∀ i, U' i ⟶ Y := fun i => u i.1
-  have : ∀ i, Etale (u' i) := fun i => hu i.1
-  have : ∀ i, IsAffine (U' i) := fun i => hUa i.1
+  let U' : s → Scheme.{u} := fun i => U i.val
+  let T' : s → Scheme.{u} := fun i => T i.val
+  let Z' : s → Scheme.{u} := fun i => Z i.val
+  let u' : ∀ i, U' i ⟶ Y := fun i => u i.val
+  have : ∀ i, Etale (u' i) := fun i => hu i.val
+  have : ∀ i, IsAffine (U' i) := fun i => hUa i.val
   let w : (∐ U') ⟶ Y := Sigma.desc u'
   have hw : Etale w := etale_sigmaDesc u' fun i => inferInstance
   have hws : Surjective w := by
@@ -67,25 +67,25 @@ theorem exists_etale_cover_factorisation [CompactSpace Y] (f : X ⟶ Y) [IsFinit
     exact Set.mem_iUnion.2 ⟨⟨i, hi⟩, hyi⟩
   -- The base change of `f` along `w` is the disjoint union of the local ones.
   have hau := FinitaryPreExtensive.isUniversal_finiteCoproducts (coproductIsCoproduct U')
-  have H' := hau.isPullback_of_isColimit_left u' w f (fun i : s => a i.1) (fun i : s => b i.1)
-    (fun i : s => H i.1) (coproductIsCoproduct T') (by simp [w])
+  have H' := hau.isPullback_of_isColimit_left u' w f (fun i : s => a i.val) (fun i : s => b i.val)
+    (fun i : s => H i.val) (coproductIsCoproduct T') (by simp [w])
   have : IsZariskiLocalAtTarget (@Etale.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtTarget (P := @Etale.{u}) (Q := RingHom.Etale)
   have : IsZariskiLocalAtTarget (@IsFinite.{u}) :=
     isZariskiLocalAtTarget_isFinite
-  have : ∀ i : s, UniversalHomeomorphism (g i.1) := fun i => hg i.1
-  have : ∀ i : s, IsFinite (h i.1) := fun i => hh i.1
-  have : ∀ i : s, Etale (h i.1) := fun i => hhe i.1
-  let g' : (∐ T') ⟶ ∐ Z' := Limits.Sigma.map fun i : s => g i.1
-  let h' : (∐ Z') ⟶ ∐ U' := Limits.Sigma.map fun i : s => h i.1
+  have : ∀ i : s, UniversalHomeomorphism (g i.val) := fun i => hg i.val
+  have : ∀ i : s, IsFinite (h i.val) := fun i => hh i.val
+  have : ∀ i : s, Etale (h i.val) := fun i => hhe i.val
+  let g' : (∐ T') ⟶ ∐ Z' := Limits.Sigma.map fun i : s => g i.val
+  let h' : (∐ Z') ⟶ ∐ U' := Limits.Sigma.map fun i : s => h i.val
   refine ⟨∐ U', w, hw, hws, inferInstance, ∐ T', _, _, H', ∐ Z', g', h',
     IsZariskiLocalAtTarget.sigmaMap _ fun i => inferInstance,
     IsZariskiLocalAtTarget.sigmaMap _ fun i => inferInstance,
     IsZariskiLocalAtTarget.sigmaMap _ fun i => inferInstance, ?_⟩
   refine Sigma.hom_ext _ _ fun i => ?_
   simp only [g', h', Limits.Sigma.map_comp_map, Limits.Sigma.ι_map, Category.assoc] at *
-  rw [← Category.assoc, hgh i.1]
+  rw [← Category.assoc, hgh i.val]
   exact (Cofan.IsColimit.fac (coproductIsCoproduct T')
-    (fun x : s => b x.1 ≫ (Cofan.mk (∐ U') (Sigma.ι U')).inj x) i).symm
+    (fun x : s => b x.val ≫ (Cofan.mk (∐ U') (Sigma.ι U')).inj x) i).symm
 
 end Grothendieck.Folder126Descent

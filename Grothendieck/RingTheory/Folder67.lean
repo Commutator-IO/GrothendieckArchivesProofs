@@ -227,7 +227,7 @@ lemma sub_σ_mem_minus (x : X.carrier) : x - X.σ x ∈ X.minus := by
 theorem mem_two_of_plus (p : X.plus) (h : (p : X.carrier) ∈ two k X.carrier) :
     p ∈ two k X.plus := by
   obtain ⟨y, hy⟩ := mem_two.1 h
-  have hp := (X.mem_plus).1 p.2
+  have hp := (X.mem_plus).1 p.property
   have hy' : y ∈ X.plus := by
     rw [mem_plus]
     apply X.reg.cancel
@@ -239,7 +239,7 @@ theorem mem_two_of_plus (p : X.plus) (h : (p : X.carrier) ∈ two k X.carrier) :
 theorem mem_two_of_minus (q : X.minus) (h : (q : X.carrier) ∈ two k X.carrier) :
     q ∈ two k X.minus := by
   obtain ⟨y, hy⟩ := mem_two.1 h
-  have hq := (X.mem_minus).1 q.2
+  have hq := (X.mem_minus).1 q.property
   have hy' : y ∈ X.minus := by
     rw [mem_minus]
     apply X.reg.cancel
@@ -479,7 +479,7 @@ noncomputable def preimage : X ⟶ Y where
   f := fP h
   g := fQ h
   hm p q hpq := by
-    have h1 := (hh h ⟨(p, q), hpq⟩).2
+    have h1 := (hh h ⟨(p, q), hpq⟩).property
     rwa [apply_eq] at h1
 
 end Full
@@ -590,8 +590,8 @@ lemma toBuild_bijective : Function.Bijective X.toBuild := by
   · rintro ⟨⟨p, q⟩, hz⟩
     have hz' : (p : X.carrier) + q ∈ two k X.carrier := (X.mk_mem_m_iff p q).1 hz
     obtain ⟨x, hx⟩ := mem_two.1 hz'
-    have hp := (X.mem_plus).1 p.2
-    have hq := (X.mem_minus).1 q.2
+    have hp := (X.mem_plus).1 p.property
+    have hq := (X.mem_minus).1 q.property
     have hσx : 2 • X.σ x = (p : X.carrier) - q := by
       rw [← map_nsmul, hx, map_add, hp, hq, sub_eq_add_neg]
     refine ⟨x, Subtype.ext (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))⟩

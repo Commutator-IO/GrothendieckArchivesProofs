@@ -75,8 +75,8 @@ theorem isFiniteTypeSections_of_forall_mem (M : PresheafOfModules.{0} ((Over.for
         GeneratesLocally ((Opens.grothendieckTopology X).over U) M s) :
     IsFiniteTypeSections ((Opens.grothendieckTopology X).over U) M := by
   choose U' hU' hx n s hs using h
-  refine ⟨{x // x ∈ U}, fun x => Over.mk (homOfLE (hU' x.1 x.2)), ?_,
-    fun x => ⟨n x.1 x.2, s x.1 x.2, hs x.1 x.2⟩⟩
+  refine ⟨{x // x ∈ U}, fun x => Over.mk (homOfLE (hU' x.val x.property)), ?_,
+    fun x => ⟨n x.val x.property, s x.val x.property, hs x.val x.property⟩⟩
   intro V
   rw [GrothendieckTopology.mem_over_iff, Opens.mem_grothendieckTopology]
   intro x hxV
@@ -106,24 +106,24 @@ def mkRel {V : Over U} (a : Fin n → R.obj (op V.left))
     exact h⟩
 
 theorem rel_sum {V : Over U} (a : (relationsPresheaf (PresheafOfModules.unit R) s).obj (op V)) :
-    ∑ i, (a.1 i) * R.map V.hom.op (s i) = 0 := by
-  have := a.2
+    ∑ i, (a.val i) * R.map V.hom.op (s i) = 0 := by
+  have := a.property
   simp only [LinearMap.mem_ker, Fintype.linearCombination_apply] at this
   exact this
 
 theorem rel_ext {V : Over U} {a b : (relationsPresheaf (PresheafOfModules.unit R) s).obj (op V)}
-    (h : ∀ i, a.1 i = b.1 i) : a = b := Subtype.ext (funext h)
+    (h : ∀ i, a.val i = b.val i) : a = b := Subtype.ext (funext h)
 
 theorem rel_restrict_apply {V W : Over U} (g : W ⟶ V)
     (a : (relationsPresheaf (PresheafOfModules.unit R) s).obj (op V)) (i : Fin n) :
-    ((relationsPresheaf (PresheafOfModules.unit R) s).restrictₛₗ g.op a).1 i =
-      R.map g.left.op (a.1 i) := rfl
+    ((relationsPresheaf (PresheafOfModules.unit R) s).restrictₛₗ g.op a).val i =
+      R.map g.left.op (a.val i) := rfl
 
 theorem rel_sum_smul_apply {V : Over U} {ι : Type} [Fintype ι] (c : ι → R.obj (op V.left))
     (a : ι → (relationsPresheaf (PresheafOfModules.unit R) s).obj (op V)) (i : Fin n) :
-    (∑ l, c l • a l).1 i = ∑ l, c l * (a l).1 i := by
+    (∑ l, c l • a l).val i = ∑ l, c l * (a l).val i := by
   let φ : (relationsPresheaf (PresheafOfModules.unit R) s).obj (op V) →+ R.obj (op V.left) :=
-    { toFun := fun a => a.1 i, map_zero' := rfl, map_add' := fun _ _ => rfl }
+    { toFun := fun a => a.val i, map_zero' := rfl, map_add' := fun _ _ => rfl }
   exact map_sum φ _ _
 
 /-- **Relations where some section is a unit.** If the restriction of `s j` to `U'` is a unit,
@@ -147,25 +147,25 @@ theorem exists_generatesLocally_of_isUnit
     convert h using 1
     exact (map_map (R := R) U'.hom (g ≫ f).left W.hom (s j)).symm
   let t' := (relationsPresheaf (PresheafOfModules.unit R) s).restrictₛₗ g.op t
-  refine ⟨fun i => hu.unit⁻¹.1 * t'.1 i, ?_⟩
+  refine ⟨fun i => hu.unit⁻¹.val * t'.val i, ?_⟩
   refine rel_ext s fun k => ?_
   rw [rel_sum_smul_apply]
   have hρ : ∀ i, R.map (g ≫ f).left.op (σ i) = R.map W.hom.op (s i) := fun i =>
     map_map (R := R) U'.hom (g ≫ f).left W.hom (s i)
   have ht' := rel_sum s t'
   let ρ : Fin n → R.obj (op W.left) := fun i => R.map W.hom.op (s i)
-  change ∑ i, t'.1 i * ρ i = 0 at ht'
+  change ∑ i, t'.val i * ρ i = 0 at ht'
   let u := hu.unit
-  change ∑ l, ((u⁻¹ : (R.obj (op W.left))ˣ) * t'.1 l) *
-    R.map (g ≫ f).left.op ((Pi.single l (σ j) - Pi.single j (σ l) : Fin n → _) k) = t'.1 k
+  change ∑ l, ((u⁻¹ : (R.obj (op W.left))ˣ) * t'.val l) *
+    R.map (g ≫ f).left.op ((Pi.single l (σ j) - Pi.single j (σ l) : Fin n → _) k) = t'.val k
   simp only [Pi.sub_apply, map_sub, Pi.single_apply, apply_ite (R.map (g ≫ f).left.op),
     map_zero, hρ]
   simp only [mul_sub, Finset.sum_sub_distrib, mul_ite, mul_zero, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
-  have h0 : ∑ l, ((u⁻¹ : (R.obj (op W.left))ˣ) * t'.1 l) * ρ l = 0 := by
+  have h0 : ∑ l, ((u⁻¹ : (R.obj (op W.left))ˣ) * t'.val l) * ρ l = 0 := by
     simp only [mul_assoc, ← Finset.mul_sum, ht', mul_zero]
   rw [Finset.sum_ite_irrel, h0, Finset.sum_const_zero, ite_self, sub_zero, mul_assoc,
-    hcomm _ (t'.1 k) (ρ j)]
+    hcomm _ (t'.val k) (ρ j)]
   exact Units.inv_mul_cancel_left u _
 
 /-- **Relations among sections vanishing on `U'`**: every tuple is one, and the basis tuples
@@ -183,11 +183,11 @@ theorem exists_generatesLocally_of_eq_zero (U' : Over U)
   intro V f t
   refine ⟨⊤, GrothendieckTopology.top_mem _ _, fun W g _ => ?_⟩
   let t' := (relationsPresheaf (PresheafOfModules.unit R) s).restrictₛₗ g.op t
-  refine ⟨fun i => t'.1 i, ?_⟩
+  refine ⟨fun i => t'.val i, ?_⟩
   refine rel_ext s fun k => ?_
   rw [rel_sum_smul_apply]
-  change ∑ l, t'.1 l * R.map (g ≫ f).left.op ((Pi.single l 1 : Fin n → R.obj (op U'.left)) k) =
-    t'.1 k
+  change ∑ l, t'.val l * R.map (g ≫ f).left.op ((Pi.single l 1 : Fin n → R.obj (op U'.left)) k) =
+    t'.val k
   simp only [Pi.single_apply, apply_ite (R.map (g ≫ f).left.op), map_one, map_zero, mul_ite,
     mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
@@ -228,12 +228,12 @@ theorem exists_sum_eq_of_localization
       ∑ l, d l • (relationsPresheaf (PresheafOfModules.unit R) s).restrictₛₗ e.op (gens l) = t := by
   classical
   let ρ := (R.map e.left.op).hom
-  choose a N ha using fun i => hden (t.1 i)
+  choose a N ha using fun i => hden (t.val i)
   let N₀ := ∑ i, N i
   have hN : ∀ i, N i ≤ N₀ := fun i => Finset.single_le_sum (fun _ _ => Nat.zero_le _)
     (Finset.mem_univ i)
   let a' : Fin n → R.obj (op U'.left) := fun i => a i * τ ^ (N₀ - N i)
-  have ha' : ∀ i, ρ (a' i) = t.1 i * ρ τ ^ N₀ := fun i => by
+  have ha' : ∀ i, ρ (a' i) = t.val i * ρ τ ^ N₀ := fun i => by
     simp only [a', map_mul, map_pow]
     rw [ha i, mul_assoc, ← pow_add, Nat.add_sub_cancel' (hN i)]
   let σ : Fin n → R.obj (op U'.left) := fun i => R.map U'.hom.op (s i)
@@ -243,8 +243,8 @@ theorem exists_sum_eq_of_localization
     have h1 : ρ (∑ i, a' i * σ i) = 0 := by
       simp only [map_sum, map_mul, ha', hρσ]
       have := rel_sum s t
-      calc ∑ i, t.1 i * ρ τ ^ N₀ * R.map W.hom.op (s i)
-          = ρ τ ^ N₀ * ∑ i, t.1 i * R.map W.hom.op (s i) := by
+      calc ∑ i, t.val i * ρ τ ^ N₀ * R.map W.hom.op (s i)
+          = ρ τ ^ N₀ * ∑ i, t.val i * R.map W.hom.op (s i) := by
             rw [Finset.mul_sum]
             refine Finset.sum_congr rfl fun i _ => ?_
             rw [mul_assoc, hcomm _ _ (R.map W.hom.op (s i)), ← mul_assoc, hcomm _ (ρ τ ^ N₀)]
@@ -258,15 +258,15 @@ theorem exists_sum_eq_of_localization
   refine rel_ext s fun k => ?_
   rw [rel_sum_smul_apply]
   have hk := congrArg (fun r : (relationsPresheaf (PresheafOfModules.unit R) s).obj (op U') =>
-    ρ (r.1 k)) hc
+    ρ (r.val k)) hc
   simp only [rel_sum_smul_apply, map_sum, map_mul] at hk
-  change ∑ l, ρ (c l) * ρ ((gens l).1 k) = ρ (τ * a' k) at hk
+  change ∑ l, ρ (c l) * ρ ((gens l).val k) = ρ (τ * a' k) at hk
   rw [map_mul, ha'] at hk
   change ∑ l, (((u⁻¹ : (R.obj (op W.left))ˣ) : R.obj (op W.left)) ^ (N₀ + 1) * ρ (c l)) *
-    ρ ((gens l).1 k) = t.1 k
+    ρ ((gens l).val k) = t.val k
   simp only [mul_assoc, ← Finset.mul_sum, hk]
   have hu : (u : R.obj (op W.left)) = ρ τ := rfl
-  rw [← hu, hcomm _ (t.1 k), ← mul_assoc (u : R.obj (op W.left)), ← pow_succ', ← mul_assoc,
+  rw [← hu, hcomm _ (t.val k), ← mul_assoc (u : R.obj (op W.left)), ← pow_succ', ← mul_assoc,
     ← Units.val_pow_eq_pow_val, ← Units.val_pow_eq_pow_val, inv_pow, Units.inv_mul, one_mul]
 end Relations
 

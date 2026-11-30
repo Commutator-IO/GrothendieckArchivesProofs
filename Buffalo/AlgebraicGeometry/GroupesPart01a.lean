@@ -280,7 +280,7 @@ noncomputable def awayHomEquiv {R : Type u} [CommRing R] [Algebra k R] (f : R)
     (Localization.Away f →ₐ[k] A) ≃ {φ : R →ₐ[k] A // IsUnit (φ f)} where
   toFun φ := ⟨φ.comp (IsScalarTower.toAlgHom k R _),
     (IsLocalization.Away.algebraMap_isUnit f).map φ⟩
-  invFun φ := IsLocalization.Away.liftAlgHom f φ.2
+  invFun φ := IsLocalization.Away.liftAlgHom f φ.property
   left_inv φ := by
     apply IsLocalization.algHom_ext (Submonoid.powers f)
     ext x
@@ -318,17 +318,17 @@ noncomputable def triHomEquiv (n : Type) [Fintype n] [LinearOrder n]
   (awayHomEquiv k (triDiag k n) A).trans
   { toFun φ :=
       let M : Matrix n n A := Matrix.of fun i j ↦
-        if h : i ≤ j then φ.1 (MvPolynomial.X ⟨(i, j), h⟩) else 0
+        if h : i ≤ j then φ.val (MvPolynomial.X ⟨(i, j), h⟩) else 0
       have hM : M.IsUpperTriangular := fun i j hij ↦ by
         change j < i at hij
         simp [M, not_le.mpr hij]
       ⟨((Matrix.isUnit_iff_isUnit_det M).mpr (by
         rw [Matrix.det_of_isUpperTriangular hM]
-        convert φ.2 using 1
+        convert φ.property using 1
         simp [M, triDiag, map_prod])).unit, hM⟩
-    invFun g := ⟨MvPolynomial.aeval (fun p ↦ (g.1 : Matrix n n A) p.1.1 p.1.2), by
-      have := (Matrix.isUnit_iff_isUnit_det _).mp g.1.isUnit
-      rw [Matrix.det_of_isUpperTriangular g.2] at this
+    invFun g := ⟨MvPolynomial.aeval (fun p ↦ (g.val : Matrix n n A) p.val.1 p.val.2), by
+      have := (Matrix.isUnit_iff_isUnit_det _).mp g.val.isUnit
+      rw [Matrix.det_of_isUpperTriangular g.property] at this
       simpa [triDiag, map_prod] using this⟩
     left_inv φ := by
       apply Subtype.ext
@@ -340,7 +340,7 @@ noncomputable def triHomEquiv (n : Type) [Fintype n] [LinearOrder n]
       ext i j
       by_cases h : i ≤ j
       · simp [h]
-      · simp [h, g.2 (not_le.mp h)] }
+      · simp [h, g.property (not_le.mp h)] }
 
 /-- The strictly upper triangular (unipotent) matrix with entries `x_{ij}` (`i < j`). -/
 def unipotentMatrix {n : Type} [Fintype n] [LinearOrder n] {A : Type u} [CommRing A]
@@ -371,7 +371,7 @@ noncomputable def unipotentHomEquiv (n : Type) [Fintype n] [LinearOrder n]
   { toFun x := ⟨((Matrix.isUnit_iff_isUnit_det (unipotentMatrix x)).mpr
         (by rw [det_unipotentMatrix]; exact isUnit_one)).unit,
       unipotentMatrix_upper x, fun i ↦ by simp [unipotentMatrix]⟩
-    invFun g p := (g.1 : Matrix n n A) p.1.1 p.1.2
+    invFun g p := (g.val : Matrix n n A) p.val.1 p.val.2
     left_inv x := by ext ⟨⟨i, j⟩, h⟩; simp [unipotentMatrix, h]
     right_inv g := by
       apply Subtype.ext
@@ -379,17 +379,17 @@ noncomputable def unipotentHomEquiv (n : Type) [Fintype n] [LinearOrder n]
       simp only [IsUnit.unit_spec, unipotentMatrix, Matrix.of_apply]
       rcases lt_trichotomy i j with h | rfl | h
       · simp [h]
-      · simp [g.2.2]
-      · simp [not_lt.mpr h.le, h.ne', g.2.1 h] }
+      · simp [g.property.2]
+      · simp [not_lt.mpr h.le, h.ne', g.property.1 h] }
 
 /-- Points of a quotient `R/(f)`: the points of `R` killing `f`. -/
 noncomputable def quotHomEquiv {R : Type u} [CommRing R] [Algebra k R] (f : R)
     (A : Type u) [CommRing A] [Algebra k A] :
     (R ⧸ Ideal.span {f} →ₐ[k] A) ≃ {φ : R →ₐ[k] A // φ f = 0} where
   toFun φ := ⟨φ.comp (Ideal.Quotient.mkₐ k _), by simp⟩
-  invFun φ := Ideal.Quotient.liftₐ _ φ.1 (fun x hx ↦ by
+  invFun φ := Ideal.Quotient.liftₐ _ φ.val (fun x hx ↦ by
     obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hx
-    simp [φ.2])
+    simp [φ.property])
   left_inv φ := by ext x; obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x; rfl
   right_inv φ := rfl
 
@@ -417,7 +417,7 @@ noncomputable def xyHomEquiv (A : Type u) [CommRing A] [Algebra k A] :
 law. -/
 @[buffalo "_lTf_L0yvrU-1466"]
 def xyEquivUnits (A : Type u) [CommRing A] : {x : Fin 2 → A // x 0 * x 1 = 1} ≃ Aˣ where
-  toFun x := ⟨x.1 0, x.1 1, x.2, by rw [mul_comm]; exact x.2⟩
+  toFun x := ⟨x.val 0, x.val 1, x.property, by rw [mul_comm]; exact x.property⟩
   invFun u := ⟨![u, ↑u⁻¹], by simp⟩
   left_inv x := by ext i; fin_cases i <;> rfl
   right_inv u := by ext; rfl

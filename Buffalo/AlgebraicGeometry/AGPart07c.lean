@@ -65,17 +65,18 @@ theorem prop_31028 (f : X ⟶ Y) : IsFinite f ↔ IsProper f ∧ ∀ y, (f ⁻¹
 open set of `Y` is a quasi-affine scheme. -/
 @[buffalo "Oqhr-Gt66es-33740"]
 def IsQuasiAffineHom (f : X ⟶ Y) : Prop :=
-  ∀ U : Y.affineOpens, (f ⁻¹ᵁ U.1).toScheme.IsQuasiAffine
+  ∀ U : Y.affineOpens, (f ⁻¹ᵁ U.val).toScheme.IsQuasiAffine
 
 /-- Oqhr-Gt66es-33935 (9:25:35) [prop] (one direction) A quasi-compact immersion is quasi-affine. -/
 @[buffalo "Oqhr-Gt66es-33935"]
 theorem prop_33935 (f : X ⟶ Y) [IsImmersion f] [QuasiCompact f] : IsQuasiAffineHom f := by
   intro U
-  have : IsAffine U.1.toScheme := U.2
-  have : CompactSpace (f ⁻¹ᵁ U.1) := by
-    have := (QuasiCompact.isCompact_preimage (f := f) U.1.1 U.1.2 U.2.isCompact)
+  have : IsAffine U.val.toScheme := U.property
+  have : CompactSpace (f ⁻¹ᵁ U.val) := by
+    have := (QuasiCompact.isCompact_preimage (f := f) U.val.carrier U.val.isOpen
+        U.property.isCompact)
     exact isCompact_iff_compactSpace.1 this
-  exact Scheme.IsQuasiAffine.of_isImmersion (f ∣_ U.1)
+  exact Scheme.IsQuasiAffine.of_isImmersion (f ∣_ U.val)
 
 /-- Oqhr-Gt66es-34060 (9:27:40) [prop] A separated morphism of finite type with finite fibres is
 quasi-affine (by Zariski's Main Theorem: over an affine open, `X` is an open subscheme of the affine
@@ -85,11 +86,12 @@ theorem prop_34060 (f : X ⟶ Y) [LocallyOfFiniteType f] [IsSeparated f] [QuasiC
     (hf : ∀ y, (f ⁻¹' {y}).Finite) : IsQuasiAffineHom f := by
   have : LocallyQuasiFinite f := (locallyQuasiFinite_iff_finite_preimage_singleton).2 hf
   intro U
-  have : IsAffine U.1.toScheme := U.2
-  have : CompactSpace (f ⁻¹ᵁ U.1) := by
-    have := (QuasiCompact.isCompact_preimage (f := f) U.1.1 U.1.2 U.2.isCompact)
+  have : IsAffine U.val.toScheme := U.property
+  have : CompactSpace (f ⁻¹ᵁ U.val) := by
+    have := (QuasiCompact.isCompact_preimage (f := f) U.val.carrier U.val.isOpen
+        U.property.isCompact)
     exact isCompact_iff_compactSpace.1 this
-  set g := f ∣_ U.1
+  set g := f ∣_ U.val
   have : IsAffine g.normalization := isAffine_of_isAffineHom g.fromNormalization
   exact Scheme.IsQuasiAffine.of_isImmersion g.toNormalization
 

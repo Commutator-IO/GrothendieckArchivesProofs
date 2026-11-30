@@ -52,7 +52,7 @@ variable {C : Type*} [Category* C] {E : Type*} [Category* E]
 @[buffalo "4gynb9uTEE4-20626"]
 theorem isDense_iff_fullyFaithful (i : C ⥤ E) [i.Full] :
     i.IsDense ↔ Nonempty (Presheaf.restrictedULiftYoneda.{w} i).FullyFaithful :=
-  Functor.isDense_iff_fullyFaithful_restrictedULiftYoneda i
+  Functor.isDense_iff_fullyFaithful_restrictedULiftYoneda
 
 /-- 4gynb9uTEE4-20819 (5:46:59) [prop] (partial: first half) If `i` is strictly generating, every
 `X` is the target of a strictly epimorphic family: all the arrows `u : i(Y) → X`. -/
@@ -89,14 +89,16 @@ making `E` a category of fractions of `Ĉ`. -/
 theorem isLocalization_of_isDense (i : C ⥤ E) [i.IsDense] :
     (uliftYoneda.{v}.leftKanExtension i).IsLocalization
       ((MorphismProperty.isomorphisms E).inverseImage (uliftYoneda.{v}.leftKanExtension i)) :=
-  (Presheaf.uliftYonedaAdjunction.{0} _ (uliftYoneda.{v}.leftKanExtensionUnit i)).isLocalization
+  (Presheaf.restrictedULiftYonedaAdjunction.{0} (uliftYoneda.{v}.leftKanExtensionUnit
+      i)).isLocalization
 
 /-- 4gynb9uTEE4-21139 (5:52:19) [thm] (partial: direct half) If `i : C → E` (`C` small) is
 strictly generating, `E → Ĉ` is a reflective full embedding. -/
 @[buffalo "4gynb9uTEE4-21139"]
 theorem reflective_of_isDense (i : C ⥤ E) [i.IsDense] :
     Nonempty (Reflective (Presheaf.restrictedULiftYoneda.{v} i)) :=
-  ⟨{ L := _, adj := Presheaf.uliftYonedaAdjunction.{0} _ (uliftYoneda.{v}.leftKanExtensionUnit i) }⟩
+  ⟨{ L := _, adj := Presheaf.restrictedULiftYonedaAdjunction.{0}
+      (uliftYoneda.{v}.leftKanExtensionUnit i) }⟩
 
 end Reflective
 
@@ -390,7 +392,7 @@ colimits and finite limits is the inverse image `f^*` of a morphism of topoi `f 
 def topMorOfLex {C : Type u} [SmallCategory C] {E : Type*} [Category.{u} E]
     [HasColimitsOfSize.{u, u} E] (L : (Cᵒᵖ ⥤ Type u) ⥤ E) [PreservesColimitsOfSize.{u, u} L]
     [PreservesFiniteLimits L] : Part03.TopMor E (Cᵒᵖ ⥤ Type u) :=
-  have : L.IsLeftAdjoint := Presheaf.isLeftAdjoint_of_preservesColimits.{0} L
+  have : L.IsLeftAdjoint := Presheaf.isLeftAdjoint_of_preservesColimits L
   { inv := L, dir := L.rightAdjoint, adj := Adjunction.ofIsLeftAdjoint L, lex := inferInstance }
 
 /-- 4gynb9uTEE4-26048 (7:14:08) [def] `E` classifies the theory `T_C` of left exact functors on

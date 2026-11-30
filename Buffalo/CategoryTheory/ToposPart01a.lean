@@ -164,13 +164,14 @@ def continuousIsoSections (E : Type u) [TopologicalSpace E] :
     (continuousSheaf (X := X) E).obj ≅ (sectionSheaf (Prod.snd : E × X → X)).obj :=
   NatIso.ofComponents
     (fun U => Equiv.toIso
-      { toFun := fun f => ⟨fun x => (f.1 x, x.1), ⟨f.2.prodMk continuous_subtype_val, fun _ => rfl⟩⟩
-        invFun := fun s => ⟨fun x => (s.1 x).1, continuous_fst.comp s.2.1⟩
+      { toFun := fun f => ⟨fun x => (f.val x, x.val), ⟨f.property.prodMk continuous_subtypeVal, fun
+          _ => rfl⟩⟩
+        invFun := fun s => ⟨fun x => (s.val x).1, continuous_fst.comp s.property.1⟩
         left_inv := fun _ => rfl
         right_inv := fun s => by
           apply Subtype.ext
           funext x
-          exact Prod.ext rfl (s.2.2 x).symm })
+          exact Prod.ext rfl (s.property.2 x).symm })
     (fun _ => rfl)
 
 /-- URU5jgTvjhU-2164 (0:36:04) [ex] `U ↦ {subsets of U}`, restriction by intersection, is a sheaf
@@ -192,11 +193,11 @@ to sheaves on `X`, `f ↦ (s ↦ f ∘ s)` (here with values in presheaves; each
 noncomputable def sectionsFunctor : Over X ⥤ X.Presheaf (Type u) where
   obj E := sectionsOver E
   map {E E'} g :=
-    { app := fun U => ↾fun s => ⟨fun x => g.left.hom (s.1 x),
-        ⟨g.left.hom.continuous.comp s.2.1, fun x => by
-          have h := ConcreteCategory.congr_hom (Over.w g) (s.1 x)
+    { app := fun U => ↾fun s => ⟨fun x => g.left.hom (s.val x),
+        ⟨g.left.hom.continuous.comp s.property.1, fun x => by
+          have h := ConcreteCategory.congr_hom (Over.w g) (s.val x)
           simp only [ConcreteCategory.comp_apply] at h
-          exact h.trans (s.2.2 x)⟩⟩
+          exact h.trans (s.property.2 x)⟩⟩
       naturality := fun _ _ _ => rfl }
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -375,9 +376,9 @@ theorem isLocalHomeomorph_of_isOpenMap {A B : Type*} [TopologicalSpace A] [Topol
   intro x
   obtain ⟨U, hU, hx, hinj⟩ := hi x
   refine ⟨U, hU.mem_nhds hx, ?_⟩
-  refine IsOpenEmbedding.of_continuous_injective_isOpenMap (hc.comp continuous_subtype_val)
-    (fun a b h => Subtype.ext (hinj a.2 b.2 h)) ?_
-  exact ho.comp hU.isOpenMap_subtype_val
+  refine IsOpenEmbedding.of_continuous_injective_isOpenMap (hc.comp continuous_subtypeVal)
+    (fun a b h => Subtype.ext (hinj a.property b.property h)) ?_
+  exact ho.comp hU.isOpenMap_subtypeVal
 
 /-- URU5jgTvjhU-7450 (2:04:10) [prop] The disjoint topological sum of a family of étalé spaces over
 `X` is étalé over `X`. -/

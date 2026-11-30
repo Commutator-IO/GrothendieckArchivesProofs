@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Monad.Comonadicity
 public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 public import Mathlib.CategoryTheory.Presentable.StrongGenerator
 public import Mathlib.CategoryTheory.Presentable.Dense
+public import Mathlib.CategoryTheory.Functor.KanExtension.StrongGenerator
 public import Mathlib.CategoryTheory.Limits.Indization.Category
 import Grothendieck.Attr
 
@@ -149,7 +150,7 @@ theorem caracterisation_gabriel_ulmer :
     obtain ⟨Q, _, hQP, hPQ⟩ := ObjectProperty.EssentiallySmall.exists_small_le.{w} P
     refine ⟨Q, inferInstance, ?_, fun X hX => ?_⟩
     · have : (ObjectProperty.ιOfLE hQP).EssSurj := ⟨fun Y => by
-        obtain ⟨Z, hZ, ⟨e⟩⟩ := hPQ _ Y.2
+        obtain ⟨Z, hZ, ⟨e⟩⟩ := hPQ _ Y.property
         exact ⟨⟨Z, hZ⟩, ⟨P.isoMk e.symm⟩⟩⟩
       have : (ObjectProperty.ιOfLE hQP).IsEquivalence := { }
       rw [Functor.IsDense.iff_of_iso (ObjectProperty.ιOfLECompιIso hQP).symm,
@@ -158,7 +159,7 @@ theorem caracterisation_gabriel_ulmer :
     · have : IsCardinalPresentable X κ := hQP _ hX
       exact isPresentable_of_isCardinalPresentable X κ
   · rintro ⟨P, _, _, hP⟩
-    choose κ hκ hX using fun x : Subtype P => (hP x.1 x.2).exists_cardinal
+    choose κ hκ hX using fun x : Subtype P => (hP x.val x.property).exists_cardinal
     obtain ⟨c, hc⟩ := Cardinal.bddAbove_of_small (s := Set.range κ)
     let κ₀ : Cardinal.{w} := Order.succ (max c Cardinal.aleph0)
     have : Fact κ₀.IsRegular := ⟨Cardinal.isRegular_succ (le_max_right _ _)⟩
@@ -169,7 +170,7 @@ theorem caracterisation_gabriel_ulmer :
       convert h
       ext X
       simp only [ObjectProperty.ofObj_iff, ObjectProperty.ι_obj]
-      exact ⟨fun h => ⟨⟨X, h⟩, rfl⟩, fun ⟨Y, hY⟩ => hY ▸ Y.2⟩
+      exact ⟨fun h => ⟨⟨X, h⟩, rfl⟩, fun ⟨Y, hY⟩ => hY ▸ Y.property⟩
     · have := hX ⟨X, hX'⟩
       have hle : κ ⟨X, hX'⟩ ≤ κ₀ :=
         (hc ⟨_, rfl⟩).trans ((le_max_left _ _).trans (Order.le_succ _))

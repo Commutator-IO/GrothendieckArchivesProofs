@@ -298,8 +298,8 @@ lemma step {f : ℕ → Ideal R} (hf : ∀ j, (f j).IsPrime) (hfm : ∀ j, f j �
 noncomputable def seq {f : ℕ → Ideal R} (hf : ∀ j, (f j).IsPrime)
     (hfm : ∀ j, f j ≠ maximalIdeal R) : (k : ℕ) → {q : R × ℕ // Good f k q.1 q.2}
   | 0 => ⟨(0, 1), fun _ hj => absurd hj (Nat.not_lt_zero _)⟩
-  | k + 1 => ⟨Classical.choose (step hf hfm k _ _ (seq hf hfm k).2),
-      (Classical.choose_spec (step hf hfm k _ _ (seq hf hfm k).2)).1⟩
+  | k + 1 => ⟨Classical.choose (step hf hfm k _ _ (seq hf hfm k).property),
+      (Classical.choose_spec (step hf hfm k _ _ (seq hf hfm k).property)).1⟩
 
 variable [IsAdicComplete (maximalIdeal R) R]
 
@@ -308,10 +308,10 @@ ideal is not contained in the union of countably many primes different from it. 
 theorem exists_mem_maximalIdeal_forall_notMem (f : ℕ → Ideal R) (hf : ∀ j, (f j).IsPrime)
     (hfm : ∀ j, f j ≠ maximalIdeal R) : ∃ x ∈ maximalIdeal R, ∀ j, x ∉ f j := by
   let s := seq hf hfm
-  let a : ℕ → R := fun k => (s k).1.1
-  let N : ℕ → ℕ := fun k => (s k).1.2
+  let a : ℕ → R := fun k => (s k).val.1
+  let N : ℕ → ℕ := fun k => (s k).val.2
   have hstep : ∀ k, a (k + 1) - a k ∈ maximalIdeal R ^ N k ∧ N k < N (k + 1) := fun k =>
-    (Classical.choose_spec (step hf hfm k _ _ (s k).2)).2
+    (Classical.choose_spec (step hf hfm k _ _ (s k).property)).2
   have hNmono : StrictMono N := strictMono_nat_of_lt_succ fun k => (hstep k).2
   have hN : ∀ k, k ≤ N k := fun k => hNmono.le_apply
   have hcauchy : ∀ k n, k ≤ n → a n - a k ∈ maximalIdeal R ^ N k := by
@@ -335,7 +335,7 @@ theorem exists_mem_maximalIdeal_forall_notMem (f : ℕ → Ideal R) (hf : ∀ j,
     exact sub_mem (hcauchy k (N k) (hN k)) h2
   refine ⟨L, ?_, fun j hj => ?_⟩
   · simpa [a, N, s, seq] using hLk 0
-  · apply (s (j + 1)).2 j (Nat.lt_succ_self j)
+  · apply (s (j + 1)).property j (Nat.lt_succ_self j)
     change a (j + 1) ∈ f j ⊔ maximalIdeal R ^ N (j + 1)
     rw [← sub_sub_cancel L (a (j + 1))]
     exact sub_mem (Ideal.mem_sup_left hj) (Ideal.mem_sup_right (hLk _))
@@ -486,10 +486,11 @@ omit [IsNoetherianRing R] [IsAdicComplete (maximalIdeal R) R] in
 lemma coheight_eq_zero_iff (x : PrimeSpectrum R) :
     Order.coheight x = 0 ↔ x = closedPoint R := by
   rw [Order.coheight_eq_zero]
-  refine ⟨fun h => le_antisymm (le_maximalIdeal x.2.ne_top) (h (le_maximalIdeal x.2.ne_top)),
+  refine ⟨fun h => le_antisymm (le_maximalIdeal x.isPrime.ne_top) (h (le_maximalIdeal
+      x.isPrime.ne_top)),
     ?_⟩
   rintro rfl y hy
-  exact le_maximalIdeal y.2.ne_top
+  exact le_maximalIdeal y.isPrime.ne_top
 
 /-- The Proposition of page 36 for any countable index set. -/
 @[montpellier "100, 36"]

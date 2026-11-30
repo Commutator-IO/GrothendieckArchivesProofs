@@ -1289,7 +1289,7 @@ lemma step5 (i : Fin 4) {p : K × K} (hp : U5 p) : ∃ (a b c d : K) (t : Fin 5 
         Matrix.cons_val_one, Matrix.cons_val, Fin.reduceFinMk,
         add_neg_cancel, one_mul, Prod.smul_mk, smul_eq_mul,
         Prod.mk.injEq] <;>
-        (try refine ⟨?_, ?_⟩) <;> (field_simp; try ring)
+        (refine ⟨?_, ?_⟩) <;> (field_simp; first | done | ring)
     · simp [Fin.prod_univ_succ, cL]; field_simp
   · refine ⟨1 - p.1, 0, 1, -p.1, ![-1 / p.1, 1 / (1 - p.1), 1 / (p.1 * (1 - p.1)), 1,
       1 / (p.2 - p.1)], ?_, ?_, ?_, ?_⟩
@@ -1301,7 +1301,7 @@ lemma step5 (i : Fin 4) {p : K × K} (hp : U5 p) : ∃ (a b c d : K) (t : Fin 5 
         mul_zero, mul_one, add_zero, zero_add, Prod.smul_mk, smul_eq_mul, mul_neg, Prod.mk.injEq,
         true_and, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val, one_mul,
         add_neg_cancel, and_true, one_smul] <;>
-        (try refine ⟨?_, ?_⟩) <;> (field_simp; try ring)
+        (try refine ⟨?_, ?_⟩) <;> (field_simp; first | done | ring)
     · simp [Fin.prod_univ_succ, cL]; field_simp; ring
   · refine ⟨1, 0, 0, 1, ![1, 1, 1, 1, 1], by norm_num, ?_, ?_, ?_⟩
     · intro k; fin_cases k <;> simp
@@ -1353,14 +1353,16 @@ lemma step5i (i : Fin 3) {p : K × K} (hp : U5 p) : ∃ (a b c d s : K) (t : Fin
   · refine ⟨-1, 1, 0, 1, 1, ![1, 1, -1, 1], by norm_num, one_ne_zero, ?_, ?_, ?_, ?_⟩
     · intro k; fin_cases k <;> simp
     · simp [act4, act5, lin]; ring
-    · funext k; fin_cases k <;> (simp [pts4, lin, act4, act5, Equiv.swap_apply_def]; try ring)
+    · funext k
+      fin_cases k <;> simp [pts4, lin, act4, act5, Equiv.swap_apply_def]
+      ring
     · simp [c5]
   · refine ⟨1, 0, 1, -1, 1 / (p.2 - 1), ![-1, 1, 1, 1 / (p.1 - 1)], by norm_num, by simp [e1'],
       ?_, ?_, ?_, ?_⟩
     · intro k; fin_cases k <;> simp [e1]
     · simp only [act4, act5, Fin.mk_one, Fin.isValue, Fin.castSucc_one, one_div, lin, one_mul,
           mul_one, add_zero, Prod.smul_mk, smul_eq_mul,
-          Prod.mk.injEq]; refine ⟨?_, ?_⟩ <;> (field_simp; try ring)
+          Prod.mk.injEq]; refine ⟨?_, ?_⟩ <;> (field_simp; first | done | ring)
     · funext k
       fin_cases k <;> (simp only [pts4, act4, act5, Fin.mk_one, Fin.isValue, Fin.castSucc_one,
           Fin.zero_eta, Matrix.cons_val_zero, one_div, lin, Nat.reduceAdd, Fin.succ_one_eq_two,
@@ -1368,21 +1370,21 @@ lemma step5i (i : Fin 3) {p : K × K} (hp : U5 p) : ∃ (a b c d s : K) (t : Fin
           zero_add, neg_smul, one_smul, Prod.neg_mk, neg_zero, neg_neg, Matrix.cons_val_one,
           Matrix.cons_val, Fin.reduceFinMk, 
           add_neg_cancel, one_mul, Prod.smul_mk, smul_eq_mul, Prod.mk.injEq]
-                       try field_ring)
+                       first | done | field_ring)
     · simp [c5]; field_simp
   · refine ⟨1 - p.1, 0, 1, -p.1, 1 / (p.2 - p.1), ![-1 / p.1, 1 / (1 - p.1),
       1 / (p.1 * (1 - p.1)), 1], by simp [h0, e2], by simp [e3], ?_, ?_, ?_, ?_⟩
     · intro k; fin_cases k <;> simp [h0, e2]
     · simp only [act4, act5, Fin.reduceFinMk, Fin.reduceCastSucc, one_div, lin, mul_one, add_zero,
           one_mul, Prod.smul_mk, smul_eq_mul,
-          Prod.mk.injEq]; refine ⟨?_, ?_⟩ <;> (field_simp; try ring)
+          Prod.mk.injEq]; refine ⟨?_, ?_⟩ <;> (field_simp; first | done | ring)
     · funext k; fin_cases k <;> simp only [pts4, act4, act5, Fin.reduceFinMk, Fin.reduceCastSucc,
         Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, one_div, mul_inv_rev, lin, Nat.reduceAdd,
         Fin.reduceSucc, Equiv.swap_apply_def, Fin.reduceEq, ↓reduceIte, mul_zero, mul_one, add_zero,
         zero_add, Prod.smul_mk, smul_eq_mul, mul_neg, Prod.mk.injEq, true_and, Fin.mk_one,
         Matrix.cons_val_one, Matrix.cons_val, one_mul, add_neg_cancel,
         and_true, one_smul] <;>
-        (try refine ⟨?_, ?_⟩) <;> (field_simp; try ring)
+        (try refine ⟨?_, ?_⟩) <;> (field_simp; first | done | ring)
     · simp [c5]; field_simp; ring
 
 /-- **The two models agree for `L₅`, `n = 5`**: restricting a trivialisation of `L₅^{⊗m}` in
@@ -1447,7 +1449,8 @@ lemma step6 (i : Fin 5) {p : K × K × K} (hp : U6 p) : ∃ (a b c d : K) (t : F
   · refine ⟨-1, 1, 0, 1, ![1, 1, -1, 1, 1, 1], by norm_num, ?_, ?_, ?_⟩
     · intro k; fin_cases k <;> simp
     · funext k
-      fin_cases k <;> (simp [cfg6, lin, act6, Equiv.swap_apply_def]; try ring)
+      fin_cases k <;> simp [cfg6, lin, act6, Equiv.swap_apply_def]
+      all_goals ring
     · simp [Fin.prod_univ_succ, cL6]; norm_num
   · refine ⟨1, 0, 1, -1, ![-1, 1, 1, 1 / (p.1 - 1), 1 / (p.2.1 - 1), 1 / (p.2.2 - 1)],
       by norm_num, ?_, ?_, ?_⟩
@@ -1459,7 +1462,7 @@ lemma step6 (i : Fin 5) {p : K × K × K} (hp : U6 p) : ∃ (a b c d : K) (t : F
           zero_add, neg_smul, one_smul, Prod.neg_mk, neg_zero, neg_neg, Matrix.cons_val_one,
           Matrix.cons_val, Fin.reduceFinMk, 
           add_neg_cancel, one_mul, Prod.smul_mk, smul_eq_mul, Prod.mk.injEq]
-                       try field_ring)
+                       first | done | field_ring)
     · simp [Fin.prod_univ_succ, cL6]; field_simp
   · refine ⟨1 - p.1, 0, 1, -p.1, ![-1 / p.1, 1 / (1 - p.1), 1 / (p.1 * (1 - p.1)), 1,
       1 / (p.2.1 - p.1), 1 / (p.2.2 - p.1)], by simp [h0, e2], ?_, ?_, ?_⟩
@@ -1471,7 +1474,7 @@ lemma step6 (i : Fin 5) {p : K × K × K} (hp : U6 p) : ∃ (a b c d : K) (t : F
           add_zero, zero_add, Prod.smul_mk, smul_eq_mul, mul_neg, Prod.mk.injEq, true_and,
           Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val, one_mul,
           add_neg_cancel, and_true, one_smul]
-                       try field_ring)
+                       first | done | field_ring)
     · simp [Fin.prod_univ_succ, cL6]; field_simp; ring
   · refine ⟨1, 0, 0, 1, ![1, 1, 1, 1, 1, 1], by norm_num, ?_, ?_, ?_⟩
     · intro k; fin_cases k <;> simp
@@ -1502,14 +1505,15 @@ lemma step6i (i : Fin 4) {p : K × K × K} (hp : U6 p) : ∃ (a b c d s : K) (t 
     · intro k; fin_cases k <;> simp
     · simp [act6s, act6, lin]; ring
     · funext k
-      fin_cases k <;> (simp [pts5, lin, act6s, act6, Equiv.swap_apply_def]; try ring)
+      fin_cases k <;> simp [pts5, lin, act6s, act6, Equiv.swap_apply_def]
+      all_goals ring
     · simp [c6]
   · refine ⟨1, 0, 1, -1, 1 / (p.2.2 - 1), ![-1, 1, 1, 1 / (p.1 - 1), 1 / (p.2.1 - 1)],
       by norm_num, by simp [e1''], ?_, ?_, ?_, ?_⟩
     · intro k; fin_cases k <;> simp [e1, e1']
     · simp only [act6s, act6, Fin.mk_one, Fin.isValue, Fin.castSucc_one, one_div, lin, one_mul,
           mul_one, add_zero, Prod.smul_mk, smul_eq_mul,
-          Prod.mk.injEq]; refine ⟨?_, ?_⟩ <;> (field_simp; try ring)
+          Prod.mk.injEq]; refine ⟨?_, ?_⟩ <;> (field_simp; first | done | ring)
     · funext k
       fin_cases k <;> (simp only [pts5, act6s, act6, Fin.mk_one, Fin.isValue, Fin.castSucc_one,
           Fin.zero_eta, Matrix.cons_val_zero, one_div, lin, Nat.reduceAdd, Fin.succ_one_eq_two,
@@ -1517,7 +1521,7 @@ lemma step6i (i : Fin 4) {p : K × K × K} (hp : U6 p) : ∃ (a b c d s : K) (t 
           zero_add, neg_smul, one_smul, Prod.neg_mk, neg_zero, neg_neg, Matrix.cons_val_one,
           Matrix.cons_val, Fin.reduceFinMk, 
           add_neg_cancel, one_mul, Prod.smul_mk, smul_eq_mul, Prod.mk.injEq]
-                       try field_ring)
+                       first | done | field_ring)
     · simp [c6]; field_simp
   · refine ⟨1 - p.1, 0, 1, -p.1, 1 / (p.2.2 - p.1), ![-1 / p.1, 1 / (1 - p.1),
       1 / (p.1 * (1 - p.1)), 1, 1 / (p.2.1 - p.1)], by simp [h0, e2], by simp [e4], ?_, ?_,
@@ -1525,7 +1529,7 @@ lemma step6i (i : Fin 4) {p : K × K × K} (hp : U6 p) : ∃ (a b c d s : K) (t 
     · intro k; fin_cases k <;> simp [h0, e2, e3]
     · simp only [act6s, act6, Fin.reduceFinMk, Fin.reduceCastSucc, one_div, lin, mul_one, add_zero,
           one_mul, Prod.smul_mk, smul_eq_mul,
-          Prod.mk.injEq]; refine ⟨?_, ?_⟩ <;> (field_simp; try ring)
+          Prod.mk.injEq]; refine ⟨?_, ?_⟩ <;> (field_simp; first | done | ring)
     · funext k
       fin_cases k <;> (simp only [pts5, act6s, act6, Fin.reduceFinMk, Fin.reduceCastSucc,
           Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, one_div, mul_inv_rev, lin, Nat.reduceAdd,
@@ -1533,7 +1537,7 @@ lemma step6i (i : Fin 4) {p : K × K × K} (hp : U6 p) : ∃ (a b c d s : K) (t 
           add_zero, zero_add, Prod.smul_mk, smul_eq_mul, mul_neg, Prod.mk.injEq, true_and,
           Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val, one_mul,
           add_neg_cancel, and_true, one_smul]
-                       try field_ring)
+                       first | done | field_ring)
     · simp [c6]; field_simp; ring
   · refine ⟨1, 0, 0, 1, 1, ![1, 1, 1, 1, 1], by norm_num, one_ne_zero, ?_, ?_, ?_, ?_⟩
     · intro k; fin_cases k <;> simp
@@ -1642,13 +1646,13 @@ lemma step4 (a : Fin 6) {x : K} (hx : U x) :
         Prod.smul_mk, smul_eq_mul, Prod.mk.injEq, true_and, neg_add_cancel,
         neg_smul, Prod.neg_mk, neg_neg, neg_zero, neg_mul, and_true, zero_ne_one, add_neg_cancel,
         Equiv.Perm.coe_mul, Function.comp_apply]
-                        try field_ring))
+                        first | done | field_ring))
     | (simp only [t4, Fin.prod_univ_succ, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_succ,
         Finset.univ_unique, Fin.default_eq_zero, Matrix.cons_val_fin_one, Finset.prod_const_one,
         mul_one, one_pow, mat4, mul_zero, sub_zero, derL, sgn, der, Matrix.cons_val, one_div,
         Finset.prod_inv_distrib, Finset.prod_const, Finset.card_singleton, pow_one, one_mul,
         inv_pow, zero_sub, neg_mul, mul_neg, even_two, Even.neg_pow, neg_neg, sub_neg_eq_add,
-        zero_add]; try field_ring)
+        zero_add]; first | done | field_ring)
 
 /-- **The two models agree for `L`, `n = 4`**: restricting a trivialisation of the homogeneous
 model to `0, 1, ∞, λ` trivialises the cocycle `derL` of the anharmonic group. -/
@@ -1716,7 +1720,7 @@ variable {α : Type*} {n : ℕ} {V : α → Prop} {act : Fin n → α → α} {c
 /-- The generator `s_i` on the trivial line bundle over `V`: `(x, t) ↦ (s_i x, c(s_i)(x) t)`. -/
 def bun (hV : ∀ i x, V x → V (act i x)) (c : Fin n → α → K) (i : Fin n) :
     Function.End ({x // V x} × K) :=
-  fun q => (⟨act i q.1, hV i _ q.1.2⟩, c i q.1 * q.2)
+  fun q => (⟨act i q.1, hV i _ q.1.property⟩, c i q.1 * q.2)
 
 /-- The maps `bun` satisfy the relations `(s_i s_j)^{m_{ij}} = 1` of the Coxeter matrix of
 type `A_n` (`m_{ii} = 1`, `m_{ij} = 3` for `|i − j| = 1`, `2` otherwise). -/
@@ -1765,12 +1769,14 @@ def CoxRel.lift (h : CoxRel n V act c) :
 
 /-- A word acts by its substitution and its factor. -/
 theorem CoxRel.lift_word (h : CoxRel n V act c) (w : List (Fin n)) (x : {x // V x}) (t : K) :
-    (h.lift (w.map (CoxeterMatrix.A n).toCoxeterSystem.simple).prod (x, t)).1.1 =
+    (h.lift (w.map (CoxeterMatrix.A n).toCoxeterSystem.simple).prod (x, t)).1.val =
         wAct act w x ∧
       (h.lift (w.map (CoxeterMatrix.A n).toCoxeterSystem.simple).prod (x, t)).2 =
         wCoc act c w x * t := by
   induction w with
-  | nil => exact ⟨rfl, (one_mul t).symm⟩
+  | nil =>
+    simp only [List.map_nil, List.prod_nil, map_one]
+    exact ⟨rfl, (one_mul t).symm⟩
   | cons i w ih =>
     rw [List.map_cons, List.prod_cons, map_mul, CoxRel.lift, CoxeterSystem.lift_apply_simple]
     exact ⟨congrArg (act i) ih.1, by simp only [wCoc, ← ih.1, ← ih.2, mul_assoc]; rfl⟩

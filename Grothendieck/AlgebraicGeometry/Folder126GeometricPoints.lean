@@ -78,11 +78,11 @@ def HasGeomDegree (f : X ⟶ Y) (n : ℕ) : Prop :=
 @[montpellier "126, 17"]
 def geomFibrePullbackEquiv (f : X ⟶ Y) {U : Scheme.{u}} (u : U ⟶ Y) {K : Type u} [Field K]
     (p : Spec (.of K) ⟶ U) : GeomFibre (pullback.snd f u) p ≃ GeomFibre f (p ≫ u) where
-  toFun q := ⟨q.1 ≫ pullback.fst f u, by
-    rw [Category.assoc, pullback.condition, ← Category.assoc, q.2]⟩
-  invFun q := ⟨pullback.lift q.1 p q.2, pullback.lift_snd _ _ _⟩
+  toFun q := ⟨q.val ≫ pullback.fst f u, by
+    rw [Category.assoc, pullback.condition, ← Category.assoc, q.property]⟩
+  invFun q := ⟨pullback.lift q.val p q.property, pullback.lift_snd _ _ _⟩
   left_inv q := Subtype.ext (pullback.hom_ext (pullback.lift_fst _ _ _)
-    ((pullback.lift_snd _ _ _).trans q.2.symm))
+    ((pullback.lift_snd _ _ _).trans q.property.symm))
   right_inv q := Subtype.ext (pullback.lift_fst _ _ _)
 
 /-- The degree of the geometric fibres is stable under base change. -/
@@ -161,6 +161,6 @@ theorem hasGeomDegree_one_of_universalHomeomorphism (f : X ⟶ Y) [IsFinite f]
       ⟨fun a b _ => Subsingleton.elim a b, fun _ => ⟨q₀, Subsingleton.elim _ _⟩⟩⟩
   have key : ∀ (K : Type u) [Field K], Function.Injective (fun g : Spec (.of K) ⟶ X ↦ g ≫ f) :=
     ((tfae_universallyInjective f).out 1 2).1 hinj
-  exact key K (q₁.2.trans q₂.2.symm)
+  exact key K (q₁.property.trans q₂.property.symm)
 
 end Grothendieck.Folder126GeometricPoints

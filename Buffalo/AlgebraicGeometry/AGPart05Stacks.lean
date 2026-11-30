@@ -74,7 +74,7 @@ theorem prop_33941_relative (s : RelativeSpecSituation.{u}) :
       Nonempty ((def_33684_relative s).RepresentableBy (gluedSpectrum s).scheme) ∧
       ∀ U : s.base.affineOpens,
         IsPullback ((gluedSpectrum s).chart U) (specSectionsToOpen s U) (gluedSpectrum s).toBase
-          U.1.ι :=
+          U.val.ι :=
   ⟨relativeSpecFunctor_isRepresentable s, ⟨relativeSpecRepresentableBy s⟩,
     (gluedSpectrum s).chart_isPullback⟩
 

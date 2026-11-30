@@ -90,7 +90,7 @@ theorem shiftInv_mem (hc : ∀ i, c i ≠ 0) (W : Submodule ℂ (Fin (m + 1) →
   have h : cyclicElement (m + 1) c *ᵥ (w' : Fin (m + 1) → ℂ) = w := by
     simpa [f] using congrArg Subtype.val hw'
   rw [← h, shiftInv_cyclicElement c hc]
-  exact w'.2
+  exact w'.property
 
 /-- A `k`-dimensional `E'`-stable subspace meets `F_{m+1-k}` (the vectors whose coordinates of
 index `≥ m + 1 - k` vanish) in `0`. -/
@@ -158,7 +158,7 @@ theorem opposite (hc : ∀ i, c i ≠ 0) (W : Submodule ℂ (Fin (m + 1) → ℂ
     obtain ⟨r₀, hr₀, hr₀max⟩ := Finset.exists_max_image (Finset.univ.filter fun r => g r ≠ 0)
       (fun r : Fin (k + 1) => (r : ℕ)) ⟨r₁, by simp [hr₁]⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hr₀ hr₀max
-    have hr₀k := r₀.2
+    have hr₀k := r₀.isLt
     have h := congrFun hg ⟨q + r₀, by omega⟩
     rw [Finset.sum_apply, Finset.sum_eq_single r₀] at h
     · simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h
@@ -169,7 +169,7 @@ theorem opposite (hc : ∀ i, c i ≠ 0) (W : Submodule ℂ (Fin (m + 1) → ℂ
       · simp [hgr]
       · have h1 := hr₀max r hgr
         have h2 : (r : ℕ) < r₀ := lt_of_le_of_ne h1 (fun h => hr (Fin.ext h))
-        have hrk := r.2
+        have hrk := r.isLt
         rw [(hw_shape r (by omega)).1 _ (by simp only; omega), mul_zero]
     · simp
   have hspan : Submodule.span ℂ (Set.range fun r : Fin (k + 1) => w r) ≤ W := by

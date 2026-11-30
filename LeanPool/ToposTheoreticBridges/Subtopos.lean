@@ -2,9 +2,6 @@
 Copyright (c) 2026 Michel Hua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michel Hua
-
-Modified for GrothendieckArchivesProofs (port to Lean v4.35 and Mathlib 56a0058):
-in `subtoposOrderIso`, membership in `Set.Ici J` is turned into `J ≤ _` by `Set.mem_Ici.1`, and `map_rel_iff'` goes through `Iff.trans`.
 -/
 module
 
@@ -261,18 +258,18 @@ finer than `J` correspond, order-reversingly, to the subtopoi of `Sheaf J (Type 
 is sent to the subtopos of `J'`-sheaves (`subtoposOfLE`), and a subtopos `S` to
 `topologyOfSheaves J S.prop`. A finer topology has fewer sheaves, whence the order dual. -/
 noncomputable def subtoposOrderIso : (Set.Ici J)ᵒᵈ ≃o Subtopos (Sheaf J (Type u)) where
-  toFun J' := subtoposOfLE (Set.mem_Ici.1 (OrderDual.ofDual J').2)
+  toFun J' := subtoposOfLE (OrderDual.ofDual J').2
   invFun S := OrderDual.toDual ⟨topologyOfSheaves J S.prop, le_topologyOfSheaves _⟩
   left_inv J' := by
     refine congrArg OrderDual.toDual (Subtype.ext ?_)
     dsimp only
-    rw [subtoposOfLE_prop, topologyOfSheaves_isSheaf (Set.mem_Ici.1 (OrderDual.ofDual J').2)]
+    rw [subtoposOfLE_prop, topologyOfSheaves_isSheaf (OrderDual.ofDual J').2]
     rfl
   right_inv S := by exact subtoposOfLE_topologyOfSheaves S
   map_rel_iff' {J₁ J₂} := by
     change (∀ F, (subtoposOfLE _).prop F → (subtoposOfLE _).prop F) ↔
       (OrderDual.ofDual J₂).1 ≤ (OrderDual.ofDual J₁).1
-    refine Iff.trans ?_ (le_iff_forall_isSheaf (Set.mem_Ici.1 (OrderDual.ofDual J₁).2)).symm
+    rw [le_iff_forall_isSheaf (OrderDual.ofDual J₁).2]
     simp only [subtoposOfLE_prop_iff]
 
 /-- The subtopos attached to `J'` by `subtoposOrderIso` consists of the `J'`-sheaves. -/

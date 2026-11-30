@@ -201,7 +201,7 @@ surjective. -/
 @[buffalo "ORG14LNb5gE-1059"]
 theorem opens_map_surjective_of_isInducing {X Y : TopCat.{u}} (f : X ⟶ Y)
     (hf : Topology.IsInducing f) (U : Opens X) : ∃ V : Opens Y, (Opens.map f).obj V = U := by
-  obtain ⟨V, hV, e⟩ := hf.isOpen_iff.1 U.2
+  obtain ⟨V, hV, e⟩ := hf.isOpen_iff.1 U.isOpen
   exact ⟨⟨V, hV⟩, Opens.ext e⟩
 
 /-- ORG14LNb5gE-1124 (0:18:44) [prop] (partial) If the direct image of `f : F → E` factors (up to

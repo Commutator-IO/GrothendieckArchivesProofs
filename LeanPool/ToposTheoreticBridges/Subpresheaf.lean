@@ -2,9 +2,6 @@
 Copyright (c) 2026 Michel Hua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michel Hua
-
-Modified for GrothendieckArchivesProofs (port to Lean v4.35 and Mathlib 56a0058):
-in `codisjoint_iff_forall`, a `change` to `∪` before `max_obj`, which the pinned Mathlib states with `∪`.
 -/
 module
 
@@ -72,9 +69,7 @@ theorem codisjoint_iff_forall {S T : Subfunctor F} :
   rw [codisjoint_iff]
   constructor
   · intro h U
-    rw [codisjoint_iff]
-    change S.obj U ∪ T.obj U = ⊤
-    rw [← max_obj, h, top_obj, Set.top_eq_univ]
+    rw [codisjoint_iff, ← max_obj, h, top_obj, Set.top_eq_univ]
   · intro h
     ext U x
     simp only [max_obj, top_obj, Set.mem_univ, iff_true]

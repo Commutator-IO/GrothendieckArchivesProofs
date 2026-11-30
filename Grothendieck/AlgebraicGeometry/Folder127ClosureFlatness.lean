@@ -224,7 +224,7 @@ theorem not_flat_range_zmodFour :
   choose b hb using fun j ↦ (by decide : ∀ c : ZMod 4, 2 * c = 0 → ∃ b, c = 2 * b) (a 0 j)
     (by simpa using ha j)
   -- Hence `2 T⁻¹ = 2 (p + 2 T⁻¹ q) = 2 p`, and `2 = 2 p X` in `(ℤ/4)[X]`, false at `X = 0`.
-  obtain ⟨⟨p, q⟩, hpq⟩ := (∑ j, b j • y j).2
+  obtain ⟨⟨p, q⟩, hpq⟩ := (∑ j, b j • y j).property
   have h1 := congrArg Subtype.val (hy 0)
   rw [show (∑ j, a 0 j • y j) = (2 : ZMod 4) • ∑ j, b j • y j by
     simp [hb, mul_smul, Finset.smul_sum], Submodule.coe_smul, ← hpq,

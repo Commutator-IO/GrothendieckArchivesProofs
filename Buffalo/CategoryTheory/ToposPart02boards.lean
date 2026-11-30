@@ -70,7 +70,7 @@ abbrev boolMaps : sierpinski.Presheaf (Type) := sierpinski.presheafToTypes fun _
 open scoped Classical in
 /-- The automorphism of `boolMaps` negating values at `False`. -/
 def negAtFalse : boolMaps ⟶ boolMaps where
-  app _ := ↾fun s x => if x.1 then s x else !(s x)
+  app _ := ↾fun s x => if x.val then s x else !(s x)
   naturality _ _ _ := rfl
 
 /-- Board URU5jgTvjhU-26072, t = 28073: « `f` dominant iff `f^*` faithful » fails. For the dense
@@ -99,9 +99,10 @@ theorem dominant_not_faithful :
     rw [← boolMaps.germ_res_apply i True hW, ← boolMaps.germ_res_apply i True hW]
     congr 1
     funext y
-    have hy : y.1 = True := y.2.2
-    change @ite Bool y.1 (Classical.propDecidable _) (s ⟨y.1, y.2.1⟩) (!(s ⟨y.1, y.2.1⟩)) =
-      s ⟨y.1, y.2.1⟩
+    have hy : y.val = True := y.property.2
+    change @ite Bool y.val (Classical.propDecidable _) (s ⟨y.val, y.property.1⟩) (!(s ⟨y.val,
+        y.property.1⟩)) =
+      s ⟨y.val, y.property.1⟩
     simp [hy]
 
 end

@@ -744,7 +744,7 @@ theorem sum_singularValues_add_le (u v : E →ₗ[𝕜] F) (n : ℕ) :
       ∑ j ∈ S, ⟪f j, u (e j)⟫ + ∑ j ∈ S, ⟪f j, v (e j)⟫ := by
     rw [← sum_add_distrib, RCLike.ofReal_sum]
     refine sum_congr rfl fun j _ ↦ ?_
-    rw [← inner_add_right, ← add_apply, inner_leftSingularVec_apply]
+    rw [← inner_add_right, ← LinearMap.add_apply, inner_leftSingularVec_apply]
   have hxo : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → ⟪e i, e j⟫ = 0 := fun i _ j _ h ↦ e.orthonormal.2 h
   have hx1 : ∀ i ∈ S, ‖e i‖ ≤ 1 := fun i _ ↦ (e.orthonormal.1 i).le
   have hyo : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → ⟪f i, f j⟫ = 0 :=

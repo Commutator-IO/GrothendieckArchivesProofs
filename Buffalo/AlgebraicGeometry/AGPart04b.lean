@@ -132,7 +132,7 @@ theorem prop_9513 {A B : CommRingCat.{u}} (u : A ⟶ B) (N : (Spec B).Modules)
 @[buffalo "thSz9ZHDK9o-10229"]
 theorem def_10229 {O O' : Type u} [CommRing O] [CommRing O'] [IsLocalRing O] [IsLocalRing O']
     (u : O →+* O') : IsLocalHom u ↔ (maximalIdeal O').comap u = maximalIdeal O :=
-  (IsLocalRing.local_hom_TFAE u).out 1 5
+  (IsLocalRing.local_hom_tfae u).out 1 5
 
 /-- thSz9ZHDK9o-10435 (2:53:55) [prop] For `u : O → O'` between local rings, `u⁻¹(𝔪') ⊂ 𝔪`
 always; `u` is local iff `u(𝔪) ⊂ 𝔪'`, iff (`f ∈ O^* ⇔ u(f) ∈ O'^*`). -/
@@ -143,7 +143,7 @@ theorem prop_10435 {O O' : Type u} [CommRing O] [CommRing O'] [IsLocalRing O] [I
       (IsLocalHom u ↔ u '' maximalIdeal O ⊆ maximalIdeal O') ∧
       (IsLocalHom u ↔ ∀ f, IsUnit f ↔ IsUnit (u f)) := by
   refine ⟨IsLocalRing.le_maximalIdeal (Ideal.comap_ne_top u (IsLocalRing.maximalIdeal.isMaximal
-    O').ne_top), (IsLocalRing.local_hom_TFAE u).out 1 2, ⟨fun h f => ?_, fun h => ⟨fun f hf =>
+    O').ne_top), (IsLocalRing.local_hom_tfae u).out 1 2, ⟨fun h f => ?_, fun h => ⟨fun f hf =>
     (h f).2 hf⟩⟩⟩
   exact ⟨fun hf => hf.map u, fun hf => isUnit_of_map_unit u f hf⟩
 
@@ -308,15 +308,15 @@ def def_13111 (k A k' : Type u) [CommRing k] [CommRing A] [Algebra k A] [CommRin
       f ≫ Spec.map (CommRingCat.ofHom (algebraMap k A)) =
         Spec.map (CommRingCat.ofHom (algebraMap k k'))} ≃ (A →ₐ[k] k') where
   toFun f :=
-    { (Spec.preimage f.1).hom with
+    { (Spec.preimage f.val).hom with
       commutes' := fun c => by
-        have h := f.2
-        rw [← Spec.map_preimage f.1, ← Spec.map_comp, Spec.map_inj] at h
+        have h := f.property
+        rw [← Spec.map_preimage f.val, ← Spec.map_comp, Spec.map_inj] at h
         exact congrArg (fun g => g.hom c) h }
   invFun φ := ⟨Spec.map (CommRingCat.ofHom φ.toRingHom), by
     rw [← Spec.map_comp]; congr 1; ext c; exact φ.commutes c⟩
   left_inv f := Subtype.ext (by
-    exact Spec.map_preimage f.1)
+    exact Spec.map_preimage f.val)
   right_inv φ := by
     ext a
     change (Spec.preimage (Spec.map (CommRingCat.ofHom φ.toRingHom))).hom a = φ a

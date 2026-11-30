@@ -341,15 +341,15 @@ increasing sequence of open sets is stationary, iff every decreasing sequence of
 theorem def_26826 (X : Type*) [TopologicalSpace X] :
     (NoetherianSpace X ↔ ∀ f : ℕ →o Opens X, ∃ n, ∀ m, n ≤ m → f n = f m) ∧
       (NoetherianSpace X ↔ WellFoundedLT (Closeds X)) := by
-  refine ⟨?_, (noetherianSpace_TFAE X).out 1 2⟩
+  refine ⟨?_, (noetherianSpace_tfae X).out 1 2⟩
   rw [← wellFoundedGT_iff_monotone_chain_condition]
 
 /-- 51wmmpHand0-26888 (7:28:08) [prop] A space is noetherian iff all its open sets are
-quasi-compact (mathlib: `noetherianSpace_TFAE`). -/
+quasi-compact (mathlib: `noetherianSpace_tfae`). -/
 @[buffalo "51wmmpHand0-26888"]
 theorem prop_26888 (X : Type*) [TopologicalSpace X] :
     NoetherianSpace X ↔ ∀ U : Opens X, IsCompact (U : Set X) :=
-  (noetherianSpace_TFAE X).out 1 4
+  (noetherianSpace_tfae X).out 1 4
 
 /-- 51wmmpHand0-27083 (7:31:23) [prop] In a noetherian space every subset is quasi-compact and
 noetherian (mathlib: `NoetherianSpace.isCompact`, `NoetherianSpace.set`). -/
@@ -449,7 +449,7 @@ theorem prop_27809 (A : Type*) [CommRing A] :
   let e : (Closeds (PrimeSpectrum A))ᵒᵈ ≃o {J : Ideal A // J.IsRadical} :=
     { toFun := fun Z => ⟨vanishingIdeal ((OrderDual.ofDual Z : Closeds (PrimeSpectrum A)) :
           Set (PrimeSpectrum A)), isRadical_vanishingIdeal _⟩
-      invFun := fun J => OrderDual.toDual ⟨zeroLocus (J.1 : Set A), isClosed_zeroLocus _⟩
+      invFun := fun J => OrderDual.toDual ⟨zeroLocus (J.val : Set A), isClosed_zeroLocus _⟩
       left_inv := fun Z => by
         apply OrderDual.ofDual.injective
         apply Closeds.ext
@@ -459,13 +459,13 @@ theorem prop_27809 (A : Type*) [CommRing A] :
         rw [zeroLocus_vanishingIdeal_eq_closure, (OrderDual.ofDual Z).isClosed.closure_eq]
       right_inv := fun J => Subtype.ext (by
         change vanishingIdeal (zeroLocus _) = _
-        rw [vanishingIdeal_zeroLocus_eq_radical, J.2.radical])
+        rw [vanishingIdeal_zeroLocus_eq_radical, J.property.radical])
       map_rel_iff' := fun {Z Z'} => by
         change vanishingIdeal _ ≤ vanishingIdeal _ ↔ OrderDual.ofDual Z' ≤ OrderDual.ofDual Z
         rw [← vanishingIdeal_anti_mono_iff (OrderDual.ofDual Z).isClosed]
         rfl }
   have h1 : NoetherianSpace (PrimeSpectrum A) ↔ WellFoundedLT (Closeds (PrimeSpectrum A)) :=
-    (noetherianSpace_TFAE (PrimeSpectrum A)).out 1 2
+    (noetherianSpace_tfae (PrimeSpectrum A)).out 1 2
   rw [h1, ← wellFoundedGT_dual_iff (Closeds (PrimeSpectrum A))]
   constructor
   · intro h
@@ -539,8 +539,8 @@ surjective (subspace topology), hence bijective when `X₀` is very dense. -/
 @[buffalo "51wmmpHand0-28151"]
 theorem def_28151 {X : Type*} [TopologicalSpace X] (X₀ : Set X) :
     Function.Surjective (fun U : Opens X => (⟨Subtype.val ⁻¹' (U : Set X),
-      U.2.preimage continuous_subtype_val⟩ : Opens X₀)) := fun W => by
-  obtain ⟨t, ht, hW⟩ := isOpen_induced_iff.1 W.2
+      U.isOpen.preimage continuous_subtypeVal⟩ : Opens X₀)) := fun W => by
+  obtain ⟨t, ht, hW⟩ := isOpen_induced_iff.1 W.isOpen
   exact ⟨⟨t, ht⟩, Opens.ext hW⟩
 
 /-- 51wmmpHand0-28339 (7:52:19) [prop] `X₀` is very dense iff every nonempty locally closed subset
@@ -570,7 +570,7 @@ theorem prop_28339 {X : Type*} [TopologicalSpace X] (X₀ : Set X) :
       intro U V hUV x hxU
       by_contra hxV
       obtain ⟨y, ⟨hyU, hyV⟩, hy0⟩ := h ((U : Set X) ∩ (V : Set X)ᶜ) ⟨x, hxU, hxV⟩
-        (U.2.isLocallyClosed.inter V.2.isClosed_compl.isLocallyClosed)
+        (U.isOpen.isLocallyClosed.inter V.isOpen.isClosed_compl.isLocallyClosed)
       have : y ∈ (V : Set X) ∩ X₀ := hUV ▸ ⟨hyU, hy0⟩
       exact hyV this.1
     exact hne (Opens.ext (le_antisymm (key U V hUV) (key V U hUV.symm)))
@@ -598,7 +598,7 @@ of `X₀` are isomorphic (by `U ↦ U ∩ X₀`). -/
 def prop_28472 {X : Type*} [TopologicalSpace X] (X₀ : Set X) (h : VeryDense X₀) :
     Opens X ≃o Opens X₀ := by
   let f : Opens X → Opens X₀ := fun U => ⟨Subtype.val ⁻¹' (U : Set X),
-    U.2.preimage continuous_subtype_val⟩
+    U.isOpen.preimage continuous_subtypeVal⟩
   have hle : ∀ U V : Opens X, f U ≤ f V ↔ U ≤ V := fun U V => by
     refine ⟨fun hUV => ?_, fun hUV x hx => hUV hx⟩
     have : ((U ⊔ V : Opens X) : Set X) ∩ X₀ = (V : Set X) ∩ X₀ := by

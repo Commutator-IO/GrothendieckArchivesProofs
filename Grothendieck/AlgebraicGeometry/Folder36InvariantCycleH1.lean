@@ -121,7 +121,7 @@ variable (n) in
 /-- The map `ₙG → ₙP` induced by `f : G → P`. -/
 def torsMap (f : G →+ P) : tors n G →+ tors n P :=
   (f.comp (tors n G).subtype).codRestrict (tors n P) fun x => by
-    simp [← map_nsmul, (mem_tors.1 x.2 : n • (x : G) = 0)]
+    simp [← map_nsmul, (mem_tors.1 x.property : n • (x : G) = 0)]
 
 @[simp]
 theorem coe_torsMap (f : G →+ P) (x : tors n G) : (torsMap n f x : P) = f x := rfl
@@ -157,7 +157,7 @@ include h
 
 theorem exists_lift (q : tors n Q) : ∃ γ : G, ∃ p : P, v p = q ∧ i γ = n • p := by
   obtain ⟨p, hp⟩ := h.surjective q
-  obtain ⟨γ, hγ⟩ := (h.exact (n • p)).1 (by simp [hp, mem_tors.1 q.2])
+  obtain ⟨γ, hγ⟩ := (h.exact (n • p)).1 (by simp [hp, mem_tors.1 q.property])
   exact ⟨γ, p, hp, hγ⟩
 
 /-- The connecting map `ₙQ → G/nG` as a function: lift `q` to `p`, write `n • p = i γ`. -/
@@ -202,7 +202,7 @@ theorem exact_torsMap : Exact (torsMap n i) (torsMap n v) := by
   · intro hy
     obtain ⟨γ, hγ⟩ := (h.exact y).1 (congrArg Subtype.val hy)
     refine ⟨⟨γ, h.injective ?_⟩, Subtype.ext hγ⟩
-    simp [hγ, mem_tors.1 y.2]
+    simp [hγ, mem_tors.1 y.property]
   · rintro ⟨x, rfl⟩
     exact Subtype.ext ((h.exact _).2 ⟨x, rfl⟩)
 
@@ -218,7 +218,7 @@ theorem exact_torsMap_delta : Exact (torsMap n v) (h.delta n) := by
     · simp [smul_sub, ← map_nsmul, hg, hγ]
     · simp [hp, (h.exact _).2 ⟨g, rfl⟩]
   · rintro ⟨p, rfl⟩
-    exact (h.delta_eq _ (p := p) (γ := 0) rfl (by simp [mem_tors.1 p.2])).trans
+    exact (h.delta_eq _ (p := p) (γ := 0) rfl (by simp [mem_tors.1 p.property])).trans
       (QuotientAddGroup.mk_zero _)
 
 /-- `36-h1-invariant-cycle-defect` (folder 36, pp. 64, 68): `ₙQ → G/nG → P/nP` is exact. -/
@@ -339,7 +339,7 @@ theorem torsMap_injective_of_torsionFree (h : ShortExact i v)
   rw [injective_iff_map_eq_zero]
   intro y hy
   obtain ⟨x, rfl⟩ := (h.exact_torsMap y).1 hy
-  rw [show x = 0 from Subtype.ext (hG x (mem_tors.1 x.2)), map_zero]
+  rw [show x = 0 from Subtype.ext (hG x (mem_tors.1 x.property)), map_zero]
 
 /-- `36-h1-invariant-cycle-defect` (folder 36, p. 68): `d = pgcd(dᵢ)` divides the degree
 `Σ dᵢ (Z·Dᵢ)` of a closed point of `X_η`. -/

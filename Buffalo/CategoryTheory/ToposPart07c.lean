@@ -162,11 +162,11 @@ theorem pi_idem (x : Fin n → ℤ) : IsIdempotentElem x ↔ ∀ i, x i = 0 ∨ 
 
 /-- The idempotents of `ℤⁿ` are the `2ⁿ` vectors of `0` and `1`. -/
 def idemEquiv : {x : Fin n → ℤ // IsIdempotentElem x} ≃ (Fin n → Bool) where
-  toFun x i := decide (x.1 i = 1)
+  toFun x i := decide (x.val i = 1)
   invFun b := ⟨fun i => if b i then 1 else 0, (pi_idem n _).2 fun i => by cases b i <;> simp⟩
   left_inv x := by
     ext i
-    rcases (pi_idem n x.1).1 x.2 i with h | h <;> simp [h]
+    rcases (pi_idem n x.val).1 x.property i with h | h <;> simp [h]
   right_inv b := by funext i; cases h : b i <;> simp [h]
 
 theorem idempotents_card : Nat.card {x : Fin n → ℤ // IsIdempotentElem x} = 2 ^ n := by
@@ -185,8 +185,8 @@ theorem components_not_stable (n : ℕ) (hn : 2 ≤ n) :
   · have := idempotents_card 1
     rw [← this]
     exact Nat.card_congr
-      { toFun := fun x => ⟨fun _ => x.1, (pi_idem 1 _).2 fun _ => (int_idem _).1 x.2⟩
-        invFun := fun x => ⟨x.1 0, (int_idem _).2 ((pi_idem 1 x.1).1 x.2 0)⟩
+      { toFun := fun x => ⟨fun _ => x.val, (pi_idem 1 _).2 fun _ => (int_idem _).1 x.property⟩
+        invFun := fun x => ⟨x.val 0, (int_idem _).2 ((pi_idem 1 x.val).1 x.property 0)⟩
         left_inv := fun x => rfl
         right_inv := fun x => by
           ext i

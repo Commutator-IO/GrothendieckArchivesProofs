@@ -137,7 +137,8 @@ theorem action_open_flat {K : Type u} [Field K] (G X : Over (Spec (.of K)))
 
 /-- 3ULFIl_2Wis-14457 (4:00:57) [def] `U V ⊂ X` is the image of `U × V` under the action. -/
 @[buffalo "3ULFIl_2Wis-14457"]
-def actImage {S : Scheme} {G X : Over S} (a : G ⊗ X ⟶ X) (U : Set G.left) (V : Set X.left) :
+noncomputable def actImage {S : Scheme} {G X : Over S} (a : G ⊗ X ⟶ X) (U : Set G.left) (V : Set
+    X.left) :
     Set X.left :=
   a.left '' ((fst G X).left ⁻¹' U ∩ (snd G X).left ⁻¹' V)
 
@@ -180,7 +181,7 @@ theorem heightOne_radicial (A : Type u) [CommRing A] [Bialgebra k A] (h : IsHeig
   have hsurj : Function.Surjective ε := fun r ↦ ⟨algebraMap k A r, by simp [ε]⟩
   have hmax : (RingHom.ker ε).IsMaximal := RingHom.ker_isMaximal_of_surjective _ hsurj
   have key : ∀ P : PrimeSpectrum A, P.asIdeal = RingHom.ker ε := fun P ↦
-    (hmax.eq_of_le P.2.ne_top fun a ha ↦ P.2.mem_of_pow_mem p (by
+    (hmax.eq_of_le P.isPrime.ne_top fun a ha ↦ P.isPrime.mem_of_pow_mem p (by
       rw [hnil a (by simpa [ε] using ha)]; exact P.asIdeal.zero_mem)).symm
   exact PrimeSpectrum.ext ((key P).trans (key Q).symm)
 
@@ -259,7 +260,7 @@ theorem derivation_pow_char (p : ℕ) [hp : Fact p.Prime] [CharP k p] (D : Deriv
     · intro h; exact absurd (Finset.mem_range.2 hp.out.pos) h
   let L : A →ₗ[k] A := (D : A →ₗ[k] A) ^ p
   have hL : ∀ a, L a = D^[p] a := fun a ↦ by
-    simp [L, Module.End.pow_apply]
+    simp [L, pow_apply_eq_iterate]
   refine ⟨Derivation.mk' L fun a b ↦ ?_, fun a ↦ hL a⟩
   rw [hL, hL, hL, key, smul_eq_mul, smul_eq_mul]
 

@@ -188,7 +188,7 @@ theorem abhyankar
     (htame : ringChar (IsLocalRing.ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (IsLocalRing.ResidueField A))
           (IsDiscreteValuationRing.ramificationIndex A B) ∧
-        Algebra.IsSeparableExtension (IsLocalRing.ResidueField A)
+        Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField A)
           (IsLocalRing.ResidueField B))
     (hkill : ∀ p : Ideal (integralClosure A K₁), p.IsMaximal →
       ∀ v, finiteInertiaMap (Matrix.of fun (_ : Unit) (_ : Unit) => ((p.ramificationIdx A : ℕ) : ℤ))

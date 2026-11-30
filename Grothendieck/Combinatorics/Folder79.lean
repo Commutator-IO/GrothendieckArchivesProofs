@@ -433,10 +433,10 @@ that normalise `U₀`, and for which `U₀ × T × U₁ → H` is injective. -/
 def homothetyEquiv (hσ : σ * σ ∈ U₀) :
     {Z : Subgroup (Equiv.Perm (H ⧸ U₀)) // IsHomothetyGroup U₀ σ Z} ≃
       {T : Subgroup H // IsTorus U₀ σ T} where
-  toFun Z := ⟨torusOf Z.2, isTorus_torusOf hz hσ Z.2⟩
-  invFun T := ⟨homothetiesOf T.1, isHomothetyGroup_homothetiesOf hz hσ T.2⟩
-  left_inv Z := Subtype.ext (homothetiesOf_torusOf Z.2)
-  right_inv T := Subtype.ext (torusOf_homothetiesOf hz hσ T.2)
+  toFun Z := ⟨torusOf Z.property, isTorus_torusOf hz hσ Z.property⟩
+  invFun T := ⟨homothetiesOf T.val, isHomothetyGroup_homothetiesOf hz hσ T.property⟩
+  left_inv Z := Subtype.ext (homothetiesOf_torusOf Z.property)
+  right_inv T := Subtype.ext (torusOf_homothetiesOf hz hσ T.property)
 
 end Homothety
 
@@ -574,7 +574,7 @@ theorem unimod_of_isUnit {x z : Fin 2 → R} (h : IsUnit (det2 x z)) : Unimod x 
 variable (R) in
 /-- The relation `x = ± y` on `M*`. -/
 def pmSetoid : Setoid {x : Fin 2 → R // Unimod x} where
-  r x y := x.1 = y.1 ∨ x.1 = -y.1
+  r x y := x.val = y.val ∨ x.val = -y.val
   iseqv := ⟨fun _ => Or.inl rfl,
     fun h => h.elim (fun h => Or.inl h.symm) (fun h => Or.inr (by rw [h, neg_neg])),
     fun h1 h2 => by
@@ -598,16 +598,16 @@ theorem Vtx.ind {P : Vtx R → Prop} (H : ∀ (x y : Fin 2 → R) (h : det2 x y 
 
 /-- The action of `SL(2, R)` on `S_M`. -/
 def act (g : Matrix.SpecialLinearGroup (Fin 2) R) : Vtx R → Vtx R :=
-  Quotient.map (fun x => ⟨g.1 *ᵥ x.1, by
-      obtain ⟨y, hy⟩ := x.2
-      exact ⟨g.1 *ᵥ y, by rw [det2_mulVec, g.2, hy, one_mul]⟩⟩)
+  Quotient.map (fun x => ⟨g.val *ᵥ x.val, by
+      obtain ⟨y, hy⟩ := x.property
+      exact ⟨g.val *ᵥ y, by rw [det2_mulVec, g.property, hy, one_mul]⟩⟩)
     (fun x y h => h.elim (fun h => Or.inl (by simp [h]))
       (fun h => Or.inr (by simp [h, Matrix.mulVec_neg])))
 
 theorem act_vtx (g : Matrix.SpecialLinearGroup (Fin 2) R) {x y : Fin 2 → R}
     (h : det2 x y = 1) :
-    act g (vtx h) = vtx (show det2 (g.1 *ᵥ x) (g.1 *ᵥ y) = 1 by
-      rw [det2_mulVec, g.2, h, one_mul]) := rfl
+    act g (vtx h) = vtx (show det2 (g.val *ᵥ x) (g.val *ᵥ y) = 1 by
+      rw [det2_mulVec, g.property, h, one_mul]) := rfl
 
 theorem det2_smul_left (c : R) (x y : Fin 2 → R) : det2 (c • x) y = c * det2 x y := by
   simp only [det2, Pi.smul_apply, smul_eq_mul]; ring
@@ -635,8 +635,8 @@ theorem det2_scal (c : Rˣ) {x y : Fin 2 → R} (h : det2 x y = 1) :
 
 /-- The scalar `c ∈ R*`, acting on `S_M`. -/
 def scal (c : Rˣ) : Vtx R → Vtx R :=
-  Quotient.map (fun x => ⟨(c : R) • x.1, by
-      obtain ⟨y, hy⟩ := x.2
+  Quotient.map (fun x => ⟨(c : R) • x.val, by
+      obtain ⟨y, hy⟩ := x.property
       exact ⟨(↑c⁻¹ : R) • y, det2_scal c hy⟩⟩)
     (fun x y h => h.elim (fun h => Or.inl (by simp [h]))
       (fun h => Or.inr (by simp [h])))
@@ -741,12 +741,13 @@ theorem det2_sigma {x y : Fin 2 → R} (h : det2 x y = 1) : det2 (x + (2 : R) �
 `ė₁` to the class of `(1, 2)`, the image of `e₁` by the matrix with rows
 `(1, 0)` and `(2, 1)`. -/
 noncomputable def sigma (hR : Exceptional R) : Vtx R → Vtx R :=
-  Quotient.lift (fun x => vtx (det2_sigma x.2.choose_spec))
-    (fun x x' hx => (vtx_eq_iff _ _).2 (hR.sigma_rel x'.2.choose_spec x.2.choose_spec hx))
+  Quotient.lift (fun x => vtx (det2_sigma x.property.choose_spec))
+    (fun x x' hx => (vtx_eq_iff _ _).2 (hR.sigma_rel x'.property.choose_spec x.property.choose_spec
+        hx))
 
 theorem sigma_vtx (hR : Exceptional R) {x y : Fin 2 → R} (h : det2 x y = 1) :
     sigma hR (vtx h) = vtx (det2_sigma h) :=
-  Quotient.sound (hR.sigma_rel h (⟨x, y, h⟩ : {x : Fin 2 → R // Unimod x}).2.choose_spec
+  Quotient.sound (hR.sigma_rel h (⟨x, y, h⟩ : {x : Fin 2 → R // Unimod x}).property.choose_spec
     (Or.inl rfl))
 
 @[montpellier "79, 92–95"]
@@ -836,7 +837,7 @@ theorem act_cols {x y : Fin 2 → R} (h : det2 x y = 1) : act (cols h) (vtx det2
   apply vec_ext <;> simp [cols, mulVec_apply2]
 
 theorem cols_mulVec {x y : Fin 2 → R} (h : det2 x y = 1) (w : Fin 2 → R) :
-    (cols h).1 *ᵥ w = w 0 • x + w 1 • y := by
+    (cols h).val *ᵥ w = w 0 • x + w 1 • y := by
   apply vec_ext <;> simp [cols, mulVec_apply2] <;> ring
 
 /-- **Pages 92 to 95, the commutant.** A map of `S_M = M*/±1` to itself that
@@ -865,8 +866,8 @@ theorem commutant (f : Vtx R → Vtx R) (hf : ∀ g v, f (act g v) = act g (f v)
       exact ⟨by simpa using e0, by simpa using e1⟩
   have hdet : w 0 * w' 1 - w 1 * w' 0 = 1 := hw
   have hval : ∀ (x y : Fin 2 → R) (h : det2 x y = 1),
-      f (vtx h) = vtx (show det2 (w 0 • x + w 1 • y) ((cols h).1 *ᵥ w') = 1 by
-        rw [← cols_mulVec h, det2_mulVec, (cols h).2, hw, one_mul]) := by
+      f (vtx h) = vtx (show det2 (w 0 • x + w 1 • y) ((cols h).val *ᵥ w') = 1 by
+        rw [← cols_mulVec h, det2_mulVec, (cols h).property, hw, one_mul]) := by
     intro x y h
     rw [← act_cols h, hf, hfw, act_vtx, vtx_eq_iff]
     left; exact cols_mulVec h w
@@ -1215,7 +1216,7 @@ variable (R) in
 /-- `ẋ` and `ż` are joined by an edge of type `± e` (of `P_{M, ±e}`) when
 `x ∧ z = ± e`; for `e = 1` and `R = Z/n` this is the Farey map mod `n`. -/
 def Adj (e : R) : Vtx R → Vtx R → Prop :=
-  Quotient.lift₂ (fun a b => det2 a.1 b.1 = e ∨ det2 a.1 b.1 = -e) (by
+  Quotient.lift₂ (fun a b => det2 a.val b.val = e ∨ det2 a.val b.val = -e) (by
     intro a₁ b₁ a₂ b₂ h₁ h₂
     apply propext
     rcases h₁ with h | h <;> rcases h₂ with h' | h' <;>
@@ -1495,20 +1496,20 @@ theorem isPolygon_cyc (φ : ZMod n ≃ E) (ν : (ZMod n)ˣ) : IsPolygon n (cyc �
 
 /-- The `ν`-th star polygon of a polygon structure. -/
 noncomputable def twist (ν : (ZMod n)ˣ) (P : Pol n E) : Pol n E :=
-  ⟨cyc P.2.choose ν, isPolygon_cyc _ ν⟩
+  ⟨cyc P.property.choose ν, isPolygon_cyc _ ν⟩
 
 theorem twist_of_eq (hn : 2 < n) (ν : (ZMod n)ˣ) {P : Pol n E} {φ : ZMod n ≃ E}
-    (h : P.1 = cyc φ 1) : (twist ν P).1 = cyc φ ν :=
-  cyc_congr hn (P.2.choose_spec.symm.trans h) ν
+    (h : P.val = cyc φ 1) : (twist ν P).val = cyc φ ν :=
+  cyc_congr hn (P.property.choose_spec.symm.trans h) ν
 
 theorem twist_one (hn : 2 < n) (P : Pol n E) : twist 1 P = P :=
-  Subtype.ext ((twist_of_eq hn 1 P.2.choose_spec).trans P.2.choose_spec.symm)
+  Subtype.ext ((twist_of_eq hn 1 P.property.choose_spec).trans P.property.choose_spec.symm)
 
 theorem twist_twist (hn : 2 < n) (μ ν : (ZMod n)ˣ) (P : Pol n E) :
     twist μ (twist ν P) = twist (ν * μ) P := by
-  obtain ⟨φ, hφ⟩ := P.2
+  obtain ⟨φ, hφ⟩ := P.property
   apply Subtype.ext
-  have h1 : (twist ν P).1 = cyc (reindex φ ν) 1 := by
+  have h1 : (twist ν P).val = cyc (reindex φ ν) 1 := by
     rw [twist_of_eq hn ν hφ, cyc_reindex, mul_one]
   rw [twist_of_eq hn μ h1, twist_of_eq hn _ hφ, cyc_reindex, Units.val_mul]
 
@@ -1519,7 +1520,7 @@ theorem twist_eq_self_iff (hn : 2 < n) (ν : (ZMod n)ˣ) (P : Pol n E) :
     twist ν P = P ↔ ν = 1 ∨ ν = -1 := by
   constructor
   · intro h
-    obtain ⟨φ, hφ⟩ := P.2
+    obtain ⟨φ, hφ⟩ := P.property
     have h1 := congrArg Subtype.val h
     rw [twist_of_eq hn ν hφ, hφ] at h1
     have : cyc φ ν (φ 0) (φ ν) := by simp [cyc]
@@ -1649,7 +1650,7 @@ theorem star_twistGraph (l : Equiv.Perm S) (s : S) : star (twistGraph A l) (l s)
 star `Et(s) = Et_{A_λ}(λ s)` the `ν`-th star polygon of it. -/
 @[montpellier "79, 138–140"]
 def ToSix (hpol : ∀ s, IsPolygon n (onStar A A s)) (l : Equiv.Perm S) (ν : (ZMod n)ˣ) : Prop :=
-  ∀ s, onStar A (twistGraph A l) s = (twist ν (⟨_, hpol s⟩ : Pol n _)).1
+  ∀ s, onStar A (twistGraph A l) s = (twist ν (⟨_, hpol s⟩ : Pol n _)).val
 
 variable {A}
 
@@ -1722,8 +1723,8 @@ induces at `s` is the one it induces at `g s`. -/
 theorem toSix_at_smul (hn : 2 < n) (hpol : ∀ s, IsPolygon n (onStar A A s))
     {l g : Equiv.Perm S} (hg : ∀ a b, A (g a) (g b) ↔ A a b) (hgl : g * l = l * g)
     {ν : (ZMod n)ˣ} {s : S}
-    (h : onStar A (twistGraph A l) s = (twist ν (⟨_, hpol s⟩ : Pol n _)).1) :
-    onStar A (twistGraph A l) (g s) = (twist ν (⟨_, hpol (g s)⟩ : Pol n _)).1 := by
+    (h : onStar A (twistGraph A l) s = (twist ν (⟨_, hpol s⟩ : Pol n _)).val) :
+    onStar A (twistGraph A l) (g s) = (twist ν (⟨_, hpol (g s)⟩ : Pol n _)).val := by
   obtain ⟨φ, hφ⟩ := hpol s
   have hA : onStar A A (g s) = cyc (φ.trans (starEquiv hg s)) 1 := by
     funext a b
@@ -1750,7 +1751,7 @@ theorem toSix_of_transitive (hn : 2 < n) (hpol : ∀ s, IsPolygon n (onStar A A 
     (htr : ∀ s s' : S, ∃ g : Equiv.Perm S, (∀ a b, A (g a) (g b) ↔ A a b) ∧ g * l = l * g ∧
       g s = s')
     {ν : (ZMod n)ˣ} {s : S}
-    (h : onStar A (twistGraph A l) s = (twist ν (⟨_, hpol s⟩ : Pol n _)).1) :
+    (h : onStar A (twistGraph A l) s = (twist ν (⟨_, hpol s⟩ : Pol n _)).val) :
     ToSix A hpol l ν := fun s' => by
   obtain ⟨g, hg, hgl, rfl⟩ := htr s s'
   exact toSix_at_smul hn hpol hg hgl h
@@ -1961,7 +1962,7 @@ theorem double_cone (hA : ∀ a b, A a b → A b a) (hn : 2 < n)
     refine ⟨φ, hφ, i, hi, ?_, this.2⟩
     rw [← this.1, hj]
   obtain ⟨φ, hφ⟩ := hpol s
-  obtain ⟨-, -, -, -, -, h4⟩ := key _ (φ 0).2
+  obtain ⟨-, -, -, -, -, h4⟩ := key _ (φ 0).property
   have hn4 := eq_four_of_four_eq_zero hn h4
   subst hn4
   -- the star of a vertex of the star is `{s, s'}` and two vertices of the star
@@ -1996,8 +1997,8 @@ theorem double_cone (hA : ∀ a b, A a b → A b a) (hn : 2 < n)
   have surjIdx : ∀ k : ZMod 4, ∃ p : Fin 3 × Bool, p.1 ≠ 0 ∧ idx p = k := by decide
   let g : Fin 3 × Bool → S := fun p =>
     if p.1 = 0 then (if p.2 then s' else s) else (φ (idx p) : S)
-  have hE : ∀ k, A s (φ k) := fun k => (φ k).2
-  have hE' : ∀ k, A s' (φ k) := fun k => (mem _).1 (φ k).2
+  have hE : ∀ k, A s (φ k) := fun k => (φ k).property
+  have hE' : ∀ k, A s' (φ k) := fun k => (mem _).1 (φ k).property
   have nss' : ¬ A s s' := fun h => ns's' ((mem _).1 h)
   have ns's : ¬ A s' s := fun h => nss' (hA _ _ h)
   have adj : ∀ a b, A (g a) (g b) ↔ a.1 ≠ b.1 := by
@@ -2085,8 +2086,8 @@ theorem homothety_dist_le_two (hσ : σ * σ ∈ U₀) (hl : ∀ (h : H) x, l (h
     obtain ⟨φ, -⟩ := hpol x
     have h01 : (0 : ZMod n) ≠ 1 := fun h01 => two_ne_zero_of_lt hn (by
       rw [show (2 : ZMod n) = 1 + 1 by norm_num, ← h01, add_zero])
-    have e0 := homothety_adj hl h (φ 0).2
-    have e1 := homothety_adj hl h (φ 1).2
+    have e0 := homothety_adj hl h (φ 0).property
+    have e1 := homothety_adj hl h (φ 1).property
     exact h01 (φ.injective (Subtype.ext (e0.trans e1.symm)))
   obtain ⟨t, h1, h2⟩ : ∃ t, IsArc (U₀ := U₀) (σ := σ) x t ∧ IsArc (U₀ := U₀) (σ := σ) t (l x) := by
     rcases hx with hx | hx | hx
@@ -2149,7 +2150,7 @@ theorem triangulated_of_pol (hA : ∀ a b, A a b → A b a)
     ∃ w, A w u ∧ A w t := by
   obtain ⟨φ, hφ⟩ := hpol u
   obtain ⟨k, hk⟩ := φ.surjective ⟨t, h⟩
-  refine ⟨φ (k + 1), hA _ _ (φ _).2, hA _ _ ?_⟩
+  refine ⟨φ (k + 1), hA _ _ (φ _).property, hA _ _ ?_⟩
   have := (adj_iff_of_pol hφ k (k + 1)).2 (Or.inl (by ring))
   simpa [hk] using this
 

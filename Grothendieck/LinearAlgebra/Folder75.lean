@@ -154,9 +154,9 @@ theorem card_inversions_concat (e e' : I ≃ Fin n) :
     ext ⟨x, y⟩
     simp [mem_inversions_concat]
   let φ : {q : (Σ i, Fin (d i)) × (Σ i, Fin (d i)) // (q.1.1, q.2.1) ∈ inversions e e'} ≃
-      Σ p : inversions e e', Fin (d p.1.1) × Fin (d p.1.2) :=
-    { toFun q := ⟨⟨(q.1.1.1, q.1.2.1), q.2⟩, (q.1.1.2, q.1.2.2)⟩
-      invFun r := ⟨(⟨r.1.1.1, r.2.1⟩, ⟨r.1.1.2, r.2.2⟩), r.1.2⟩
+      Σ p : inversions e e', Fin (d p.val.1) × Fin (d p.val.2) :=
+    { toFun q := ⟨⟨(q.val.1.1, q.val.2.1), q.property⟩, (q.val.1.2, q.val.2.2)⟩
+      invFun r := ⟨(⟨r.1.val.1, r.2.1⟩, ⟨r.1.val.2, r.2.2⟩), r.1.property⟩
       left_inv _ := rfl
       right_inv _ := rfl }
   rw [this, ← Fintype.card_subtype, Fintype.card_congr φ, Fintype.card_sigma]
@@ -187,12 +187,12 @@ theorem oddSign_eq [DecidableEq I] (e e' : I ≃ Fin n) :
     oddSign d e e' = (-1) ^ #{p ∈ inversions e e' | Odd (d p.1) ∧ Odd (d p.2)} := by
   rw [oddSign, sign_trans_symm]
   congr 1
-  refine card_bij' (fun q _ => (q.1.1, q.2.1)) (fun p hp => (⟨p.1, (mem_filter.1 hp).2.1⟩,
+  refine card_bij' (fun q _ => (q.1.val, q.2.val)) (fun p hp => (⟨p.1, (mem_filter.1 hp).2.1⟩,
     ⟨p.2, (mem_filter.1 hp).2.2⟩)) ?_ ?_ (fun _ _ => rfl) (fun _ _ => rfl)
   all_goals rintro ⟨x, y⟩ h
   all_goals simp only [inversions, mem_filter, mem_univ, true_and, oddNumbering,
     numbering_lt_numbering] at h ⊢
-  exacts [⟨h, x.2, y.2⟩, h.1]
+  exacts [⟨h, x.property, y.property⟩, h.1]
 
 /-- **Pages 26–27, the sign check.** Concatenating blocks of sizes `d i` along two numberings
 `e`, `e'` of `I` gives two numberings of `Σ i, Fin (d i)` that differ by a permutation of the
@@ -223,7 +223,8 @@ theorem det_pi_basis {ι : I → Type*} [∀ i, Fintype (ι i)] [∀ i, Decidabl
       simp [Basis.toMatrix_apply, Matrix.blockDiagonal'_apply_ne, *]
   rw [Basis.det_apply, hM, (Matrix.blockTriangular_blockDiagonal' _).det]
   refine (prod_subset (subset_univ _) fun i _ hi => ?_).trans (prod_congr rfl fun i _ => ?_)
-  · have : IsEmpty {x : Σ i, ι i // x.1 = i} := ⟨fun x => hi (mem_image.2 ⟨x.1, mem_univ _, x.2⟩)⟩
+  · have : IsEmpty {x : Σ i, ι i // x.1 = i} := ⟨fun x => hi (mem_image.2 ⟨x.val, mem_univ _,
+        x.property⟩)⟩
     exact Matrix.det_isEmpty
   · rw [Basis.det_apply, ← Matrix.det_submatrix_equiv_self (sigmaSubtype i).symm]
     congr 1

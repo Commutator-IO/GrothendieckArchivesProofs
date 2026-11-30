@@ -75,15 +75,16 @@ noncomputable def law (m : ι → MvPolynomial (ι ⊕ ι) K) (a v : ι → K) :
 /-- The left translation `v ↦ law m a v`, as polynomials in `v`. -/
 noncomputable def translation (m : ι → MvPolynomial (ι ⊕ ι) K) (a : ι → K) :
     ι → MvPolynomial ι K :=
-  fun i => bind₁ (Sum.elim (fun j => C (a j)) X) (m i)
+  fun i => aeval (Sum.elim (fun j => C (a j)) X) (m i)
 
 theorem eval_translation (m : ι → MvPolynomial (ι ⊕ ι) K) (a : ι → K) :
     (fun v i => eval v (translation m a i)) = law m a := by
   funext v i
-  simp only [translation, law, eval, eval₂Hom_bind₁]
+  simp only [translation, law, eval, map_aeval]
   congr 2
-  funext j
-  cases j <;> simp
+  · ext; simp
+  · funext j
+    cases j <;> simp
 
 variable [IsAlgClosed K] [Finite ι]
 
@@ -138,19 +139,20 @@ theorem inv_mem_of_isClosed {n : ℕ} (S : Submonoid (GL (Fin n) K))
     (J : Ideal (MvPolynomial (Option (Fin n × Fin n)) K))
     (hS : ∀ g, g ∈ S ↔ glCoords g ∈ zeroLocus K J) {g : GL (Fin n) K} (hg : g ∈ S) :
     g⁻¹ ∈ S := by
-  have hinj : Function.Injective fun x : S => glCoords x.1 := fun x y h =>
+  have hinj : Function.Injective fun x : S => glCoords x.val := fun x y h =>
     Subtype.ext <| Units.ext <| Matrix.ext fun i j => congrFun h (some (i, j))
-  have hrange : Set.range (fun x : S => glCoords x.1) =
+  have hrange : Set.range (fun x : S => glCoords x.val) =
       zeroLocus K (J ⊔ Ideal.span {X none * detPoly n - 1}) := by
     ext v
     simp only [Set.mem_range, mem_zeroLocus_iff, Submodule.mem_sup, Ideal.mem_span_singleton]
     constructor
     · rintro ⟨x, rfl⟩ p ⟨a, ha, _, ⟨c, rfl⟩, rfl⟩
-      have h1 : eval (glCoords x.1) a = 0 := by simpa using mem_zeroLocus_iff.1 ((hS x).1 x.2) a ha
+      have h1 : eval (glCoords x.val) a = 0 := by
+        simpa using mem_zeroLocus_iff.1 ((hS x).1 x.property) a ha
       simp only [aeval_eq_eval, map_add, h1, map_mul, map_sub, eval_X, glCoords,
         Matrix.coe_units_inv, Matrix.det_nonsing_inv, Ring.inverse_eq_inv', eval_detPoly, entries,
         map_one, zero_add, mul_eq_zero]
-      exact .inl (sub_eq_zero.2 (inv_mul_cancel₀ (Matrix.isUnits_det_units x.1).ne_zero))
+      exact .inl (sub_eq_zero.2 (inv_mul_cancel₀ (Matrix.isUnits_det_units x.val).ne_zero))
     · intro hv
       have hdet : v none * (entries v).det = 1 := by
         simpa [eval_detPoly, sub_eq_zero] using hv _ ⟨0, zero_mem _, _, dvd_rfl, zero_add _⟩
@@ -161,7 +163,7 @@ theorem inv_mem_of_isClosed {n : ℕ} (S : Submonoid (GL (Fin n) K))
         · simp [glCoords, g, Matrix.coe_units_inv, eq_inv_of_mul_eq_one_left hdet]
         · rfl
       exact ⟨⟨g, (hS g).2 (hc ▸ fun p hp => hv p ⟨p, hp, 0, dvd_zero _, add_zero p⟩)⟩, hc⟩
-  have hm (x y : S) : glCoords (x * y).1 = law (glLaw n) (glCoords x.1) (glCoords y.1) := by
+  have hm (x y : S) : glCoords (x * y).val = law (glLaw n) (glCoords x.val) (glCoords y.val) := by
     ext (_ | ⟨i, j⟩)
     · simp [glCoords, law, glLaw, mul_comm]
     · simp [glCoords, law, glLaw, Matrix.mul_apply]
@@ -169,7 +171,7 @@ theorem inv_mem_of_isClosed {n : ℕ} (S : Submonoid (GL (Fin n) K))
   have h1 := congrArg Subtype.val u.mul_inv
   simp only [Submonoid.coe_mul, hu, Submonoid.coe_one] at h1
   rw [inv_eq_of_mul_eq_one_right h1]
-  exact (↑u⁻¹ : S).2
+  exact (↑u⁻¹ : S).property
 
 end Grothendieck.Folder53
 

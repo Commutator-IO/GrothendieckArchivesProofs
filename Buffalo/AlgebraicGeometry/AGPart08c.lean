@@ -219,7 +219,7 @@ theorem cex_10967 (k : Type u) [Field k] :
       Sum.elim Subtype.val (fun _ => m)
     Continuous ι ∧ Function.Bijective ι ∧ ¬ IsEmbedding ι := by
   intro m ι
-  refine ⟨continuous_sum_dom.2 ⟨continuous_subtype_val, continuous_const⟩, ⟨?_, ?_⟩, fun he => ?_⟩
+  refine ⟨continuous_sum_dom.2 ⟨continuous_subtypeVal, continuous_const⟩, ⟨?_, ?_⟩, fun he => ?_⟩
   · rintro (⟨a, ha⟩ | a) (⟨b, hb⟩ | b) h
     · simp only [ι, Sum.elim_inl] at h; subst h; rfl
     · exact absurd h ha

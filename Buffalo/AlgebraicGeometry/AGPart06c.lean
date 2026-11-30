@@ -152,7 +152,7 @@ variable {X Y Z S : Scheme.{u}}
 /-- Oqhr-Gt66es-12999 (3:36:39) [def] `f` is separated if its diagonal is a closed immersion
 (mathlib: `IsSeparated`). -/
 example (f : X ⟶ S) : IsSeparated f ↔ IsClosedImmersion (pullback.diagonal f) :=
-  ⟨fun h => h.1, fun h => ⟨h⟩⟩
+  ⟨fun h => h.isClosedImmersion_diagonal, fun h => ⟨h⟩⟩
 
 /-- Oqhr-Gt66es-13063 (3:37:43) [prop] Equivalent: the graph of every `S`-morphism into `X` is a
 closed immersion; the kernel of every pair `(u, v) : Y → X` is a closed subscheme of `Y`; after
@@ -168,7 +168,8 @@ theorem prop_13063 (g : X ⟶ S) :
       ∀ (S' : Scheme.{u}) (φ : S' ⟶ S) (s : S' ⟶ pullback g φ),
         s ≫ pullback.snd g φ = 𝟙 S' → IsClosedImmersion s] := by
   have h := prop_10536 (@IsClosedImmersion : MorphismProperty Scheme.{u}) g
-  have e : IsSeparated g ↔ IsClosedImmersion (pullback.diagonal g) := ⟨fun h => h.1, fun h => ⟨h⟩⟩
+  have e : IsSeparated g ↔ IsClosedImmersion (pullback.diagonal g) := ⟨fun h =>
+      h.isClosedImmersion_diagonal, fun h => ⟨h⟩⟩
   tfae_have 1 ↔ 2 := e.trans (h.out 1 2)
   tfae_have 1 ↔ 3 := e.trans (h.out 1 3)
   tfae_have 1 ↔ 4 := e.trans (prop_10860 (@IsClosedImmersion : MorphismProperty Scheme.{u}) g)
@@ -276,7 +277,7 @@ variable {X Y Z S : Scheme.{u}}
 /-- Oqhr-Gt66es-14833 (4:07:13) [def] `f` is quasi-separated if its diagonal is quasi-compact
 (mathlib: `QuasiSeparated`, `quasiSeparated_eq_diagonal_is_quasiCompact`). -/
 example (f : X ⟶ S) : QuasiSeparated f ↔ QuasiCompact (pullback.diagonal f) :=
-  ⟨fun h => h.1, fun h => ⟨h⟩⟩
+  ⟨fun h => h.quasiCompact_diagonal, fun h => ⟨h⟩⟩
 
 /-- Oqhr-Gt66es-14898 (4:08:18) [prop] Equivalent: after any base change, every section is
 quasi-compact; the kernel of any pair `(u, v) : Y → X` of `S`-morphisms is quasi-compact over `Y`
@@ -291,7 +292,8 @@ theorem prop_14898 (g : X ⟶ S) :
   have : MorphismProperty.RespectsIso (@QuasiCompact : MorphismProperty Scheme.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have h := prop_10536 (@QuasiCompact : MorphismProperty Scheme.{u}) g
-  have e : QuasiSeparated g ↔ QuasiCompact (pullback.diagonal g) := ⟨fun h => h.1, fun h => ⟨h⟩⟩
+  have e : QuasiSeparated g ↔ QuasiCompact (pullback.diagonal g) := ⟨fun h =>
+      h.quasiCompact_diagonal, fun h => ⟨h⟩⟩
   tfae_have 1 ↔ 2 := e.trans (h.out 1 3)
   tfae_have 1 ↔ 3 := e.trans (prop_10860 (@QuasiCompact : MorphismProperty Scheme.{u}) g)
   tfae_finish

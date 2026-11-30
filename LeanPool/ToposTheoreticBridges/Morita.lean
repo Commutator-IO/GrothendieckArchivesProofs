@@ -2,16 +2,13 @@
 Copyright (c) 2026 Michel Hua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michel Hua
-
-Modified for GrothendieckArchivesProofs (port to Lean v4.35 and Mathlib 56a0058):
-the import of Mathlib.CategoryTheory.Functor.KanExtension.DenseAtYoneda (newer than the pinned Mathlib) is replaced by Mathlib.CategoryTheory.Functor.KanExtension.Dense, which has the density of `yoneda`.
 -/
 module
 
 public import LeanPool.ToposTheoreticBridges.Basic
 public import Mathlib.CategoryTheory.Idempotents.FunctorCategories
 public import Mathlib.CategoryTheory.Idempotents.FunctorExtension
-public import Mathlib.CategoryTheory.Functor.KanExtension.Dense
+public import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtYoneda
 public import Mathlib.CategoryTheory.Limits.Types.Colimits
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import Mathlib.CategoryTheory.Adjunction.Limits

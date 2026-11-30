@@ -175,7 +175,7 @@ def pushforward_grp (f : X ⟶ Y) :
     (Type u) := TopCat.Sheaf.pushforward (Type u) f
   have : PreservesLimits F := (pullback_adjunction f).rightAdjoint_preservesLimits
   have : PreservesFiniteProducts F :=
-    ⟨fun _ => preservesLimitsOfShape_of_equiv (Discrete.equivalence Equiv.ulift) _⟩
+    ⟨fun _ => preservesLimitsOfShape_of_equiv (Discrete.equivalence Equiv.ulift.{u}) _⟩
   mapGrpOfPreserves F
 
 /-- URU5jgTvjhU-21139 (5:52:19) [prop] and URU5jgTvjhU-13813 (3:50:13) [prop] `f^*` commutes with
@@ -339,15 +339,15 @@ theorem zero_eq_one_iff_le (A : TopCat.Sheaf CommRingCat.{u} X) (U : Opens X) :
   · intro h; exact le_sSup h
   · intro hU
     let S := {V : Opens X | (0 : A.obj.obj (op V)) = 1}
-    let W : S → Opens X := fun V => U ⊓ V.1
+    let W : S → Opens X := fun V => U ⊓ V.val
     have hcov : U ≤ iSup W := by
       intro x hx
       obtain ⟨V, hV, hxV⟩ := Opens.mem_sSup.1 (hU hx)
       exact Opens.mem_iSup.2 ⟨⟨V, hV⟩, ⟨hx, hxV⟩⟩
     apply TopCat.Sheaf.eq_of_locally_eq' A W U (fun V => homOfLE inf_le_left) hcov
     intro V
-    have h1 : (0 : A.obj.obj (op V.1)) = 1 := V.2
-    have := congrArg (A.obj.map (homOfLE (inf_le_right : W V ≤ V.1)).op) h1
+    have h1 : (0 : A.obj.obj (op V.val)) = 1 := V.property
+    have := congrArg (A.obj.map (homOfLE (inf_le_right : W V ≤ V.val)).op) h1
     rw [map_zero, map_one] at this
     rw [map_zero, map_one]
     exact this
@@ -557,7 +557,7 @@ def classifier_types (𝒞 : Subobject.Classifier (Type u)) : 𝒞.Ω ≃ Bool :
   (Equiv.mk (α := 𝒞.Ω) (β := PUnit.{u + 1} ⟶ 𝒞.Ω) (fun x => ↾fun _ => x) (fun f => f PUnit.unit)
     (fun _ => rfl) (fun _ => by ext ⟨⟩; rfl)).trans <|
   (classifier_homEquiv 𝒞 PUnit.{u + 1}).trans <| (subobject_types PUnit.{u + 1}).toEquiv.trans <|
-    (Equiv.punitArrowEquiv Prop).trans Equiv.propEquivBool
+    Set.memEquiv.trans <| (Equiv.punitArrowEquiv Prop).trans Equiv.propEquivBool
 
 /-- URU5jgTvjhU-24459 (6:47:39) [prop] `f^*` commutes with binary products, the hypothesis under
 which

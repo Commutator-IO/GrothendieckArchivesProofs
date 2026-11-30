@@ -1,8 +1,13 @@
+-- Copied from AxiomMath/MMP at 1f9ade3 (Apache-2.0, see NOTICE and MMP/LICENSE), and modified in
+-- GrothendieckArchivesProofs (2026-11-29): ported to Mathlib 6c9a0a0, where
+-- `Mathlib.AlgebraicGeometry.OrderOfVanishing` is split into a directory; the import is
+-- `Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic`, which holds `Scheme.ord`. Nothing else
+-- changes.
 module
 
 public import MMP.Attr
 public import MMP.AlgebraicGeometry.Divisor.Basic
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
 public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.FibreStalkBridges
 public import StacksFrontier.AlgebraicGeometry.Scheme.Points.StalkSpecialization

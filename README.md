@@ -38,15 +38,13 @@ dimension `≤ 0`, are not the models of a first-order theory).
 
 Everything the build depends on is pinned in two files:
 
-- `lean-toolchain`: Lean `v4.35.0` (elan installs it on the first `lake` command);
-- `lake-manifest.json`: the exact commits of every dependency — Mathlib `56a0058`, the
-  [Stacks project](https://github.com/AxiomMath/Stacks) `f56a316` (the Mathlib and Lean of
-  Stacks), [Mordell](https://github.com/AxiomMath/Mordell) `82a30cb` (built against that Stacks,
-  not its own pin `c496df0`), and their own dependencies. `lakefile.toml` names the three direct
-  ones.
+- `lean-toolchain`: Lean `v4.36.0` (elan installs it on the first `lake` command);
+- `lake-manifest.json`: the exact commits of every dependency — Mathlib `6c9a0a0`, the
+  [Stacks project](https://github.com/AxiomMath/Stacks) `ea58435` (the Mathlib and Lean of
+  Stacks), and their own dependencies. `lakefile.toml` names the two direct ones.
 
-`MMP/` is copied, not a dependency (one of its files needs a port to the pinned Stacks); its origin
-commit is in `NOTICE`.
+`Mordell/` and `MMP/` are copied, not dependencies: AxiomMath/Mordell and AxiomMath/MMP are still
+on Lean v4.35.0. Their origin commits are in `NOTICE`.
 
 ## Building
 
@@ -124,15 +122,15 @@ the issues.
 the manuscripts in comments, in « », are not covered: the rights in Grothendieck's manuscripts are
 held by his heirs.
 
-[AxiomMath/Mordell](https://github.com/AxiomMath/Mordell) (Apache-2.0) is a dependency: its abelian
+`Mordell/` holds the files of [AxiomMath/Mordell](https://github.com/AxiomMath/Mordell)
+(Apache-2.0) that this repository imports, with their imports: its abelian
 varieties (Pic⁰, φ_L, the theorem of the square) and ample sheaves over a field serve the Buffalo
 lectures. `MMP/` holds files copied from [AxiomMath/MMP](https://github.com/AxiomMath/MMP)
 (Apache-2.0): nef divisors and numerical equivalence; one of them is ported to the pinned Stacks.
 `LeanPool/` holds files copied from [lean-pool](https://github.com/LeanPool/lean-pool)
 (Apache-2.0), from Michel Hua's pull requests there: classifying topoi of geometric theories,
 Diaconescu's theorem, theories of presheaf type, Morita equivalence, Boolean and De Morgan
-presheaf topoi, subtopoi and essential points; twelve of them are ported from Lean v4.36 to the
-pinned Lean and Mathlib. It also holds, at lean-pool's paths, the 25 general lemmas of the
+presheaf topoi, subtopoi and essential points; the three roots leave out a file that needs Tau Ceti. It also holds, at lean-pool's paths, the 25 general lemmas of the
 Montpellier proofs that Michel Hua contributed to lean-pool (`CategoryTheoryToolkit/`,
 `CommutativeAlgebraToolkit/`, `LinearAlgebraCombinatoricsAndAnalysis/`), in this repository's
 version, which differs from lean-pool's in style and in a few declarations. They are listed in

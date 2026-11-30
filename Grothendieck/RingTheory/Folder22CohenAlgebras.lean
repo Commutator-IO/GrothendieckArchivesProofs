@@ -66,9 +66,9 @@ homomorphism this is formal smoothness for the two « topologies habituelles » 
 `A → C` whose composite with `C → C/J` kills `𝔪_Aⁿ` kills `𝔪_A^{2n}`, so it is continuous for the
 `𝔪_A`-adic topology.
 
-In `corollaire3_12_existence`, separability is Stacks' `Algebra.IsSeparableExtension` (every
+In `corollaire3_12_existence`, separability is Mathlib's `Algebra.IsTranscendentalSeparable` (every
 finitely generated subextension separably generated); it gives formal smoothness of `K` over `k`
-(`Algebra.FormallySmooth.iff_isSeparableExtension`, EGA 0_IV 19.6.1).
+(`Algebra.FormallySmooth.iff_isTranscendentalSeparable`, EGA 0_IV 19.6.1).
 
 ## Not formalised
 
@@ -251,7 +251,7 @@ the proof of 3.10 takes from EGA 0_III 10.3.1. -/
 @[montpellier "22, 12–17"]
 theorem corollaire3_12_existence {A : Type u} {K : Type v}
     [CommRing A] [IsNoetherianRing A] [IsLocalRing A] [IsAdicComplete (maximalIdeal A) A]
-    [Field K] [Algebra (ResidueField A) K] [Algebra.IsSeparableExtension (ResidueField A) K] :
+    [Field K] [Algebra (ResidueField A) K] [Algebra.IsTranscendentalSeparable (ResidueField A) K] :
     ∃ (B : Type (max u v)) (_ : CommRing B) (_ : IsNoetherianRing B)
       (_ : IsLocalRing B) (_ : IsAdicComplete (maximalIdeal B) B)
       (f : A →+* B) (_ : IsLocalHom f),
@@ -259,7 +259,7 @@ theorem corollaire3_12_existence {A : Type u} {K : Type v}
         letI : Algebra A B := f.toAlgebra
         Module.Flat A B ∧ Nonempty ((ResidueField A ⊗[A] B) ≃ₐ[ResidueField A] K) := by
   have : Algebra.FormallySmooth (ResidueField A) K :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension _ _).2 inferInstance
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).2 inferInstance
   have : IsAdicComplete (maximalIdeal K) K := by
     rw [IsLocalRing.maximalIdeal_eq_bot]
     infer_instance

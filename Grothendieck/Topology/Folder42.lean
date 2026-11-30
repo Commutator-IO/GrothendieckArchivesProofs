@@ -90,14 +90,14 @@ noncomputable def awayToAtPrime (f : A) (hf : f ∉ p) :
     Localization.Away f →+* Localization.AtPrime p :=
   IsLocalization.lift (M := Submonoid.powers f)
     (fun y => IsLocalization.map_units (M := p.primeCompl) (Localization.AtPrime p)
-      ⟨y, (Submonoid.powers_le.2 (show f ∈ p.primeCompl from hf)) y.2⟩)
+      ⟨y, (Submonoid.powers_le.2 (show f ∈ p.primeCompl from hf)) y.property⟩)
 
 /-- The map `A_𝔮 → A_𝔭`, for primes `𝔭 ⊆ 𝔮`. -/
 noncomputable def atPrimeToAtPrime (q : Ideal A) [q.IsPrime] (hpq : p ≤ q) :
     Localization.AtPrime q →+* Localization.AtPrime p :=
   IsLocalization.lift (M := q.primeCompl)
     (fun y => IsLocalization.map_units (M := p.primeCompl) (Localization.AtPrime p)
-      ⟨y, fun h => y.2 (hpq h)⟩)
+      ⟨y, fun h => y.property (hpq h)⟩)
 
 /-- The kernel of `A → A_𝔭`, for `A` Noetherian, is killed by one element outside `𝔭`. -/
 theorem exists_mul_eq_zero_of_ker [IsNoetherianRing A] :
@@ -111,7 +111,7 @@ theorem exists_mul_eq_zero_of_ker [IsNoetherianRing A] :
     exact (IsLocalization.map_eq_zero_iff p.primeCompl _ x).1 this
   choose! s hs using kill
   let f : A := ∏ x ∈ t, (s x : A)
-  have hf : f ∈ p.primeCompl := Submonoid.prod_mem _ fun x _ => (s x).2
+  have hf : f ∈ p.primeCompl := Submonoid.prod_mem _ fun x _ => (s x).property
   have hspan : ∀ y ∈ Submodule.span A (t : Set A), f * y = 0 := by
     intro y hy
     induction hy using Submodule.span_induction with
@@ -187,7 +187,7 @@ noncomputable def awayAtPrimeToAtPrime (f : A) (hf : f ∉ p) (Q : Ideal (Locali
       have h1 : algebraMap A (Localization.Away f) a ∈ Q := hQ ha
       rw [← e] at h1
       rcases Ideal.IsPrime.mem_or_mem inferInstance h1 with h2 | h2
-      · exact y.2 h2
+      · exact y.property h2
       · exact Ideal.IsPrime.ne_top inferInstance (Ideal.eq_top_of_isUnit_mem Q h2 hfn)
     have hu : IsUnit (awayToAtPrime p f hf y *
         awayToAtPrime p f hf (algebraMap A _ (f ^ n))) := by
@@ -270,21 +270,21 @@ theorem corollaire1 [IsNoetherianRing A] :
   constructor
   · intro a b hab
     refine (toOpenₗ_top_bijective (R := A) (M := A)).1 (Subtype.ext (funext fun x => ?_))
-    have h := congrFun (congrArg Subtype.val hab) x.1
+    have h := congrFun (congrArg Subtype.val hab) x.val
     simp only [← Localization.mk_one_eq_algebraMap] at h
     exact h
   · rintro ⟨ξ, hξ⟩
-    obtain ⟨a, ha⟩ := (toOpenₗ_top_bijective (R := A) (M := A)).2 ⟨fun x => ξ x.1, fun x => by
-      have : (x.1 : PrimeSpectrum A).asIdeal.IsPrime := (x.1 : PrimeSpectrum A).isPrime
+    obtain ⟨a, ha⟩ := (toOpenₗ_top_bijective (R := A) (M := A)).2 ⟨fun x => ξ x.val, fun x => by
+      have : (x.val : PrimeSpectrum A).asIdeal.IsPrime := (x.val : PrimeSpectrum A).isPrime
       obtain ⟨⟨a, ⟨s, hs⟩⟩, e⟩ :=
-        IsLocalization.surj (x.1 : PrimeSpectrum A).asIdeal.primeCompl (ξ x.1)
+        IsLocalization.surj (x.val : PrimeSpectrum A).asIdeal.primeCompl (ξ x.val)
       refine ⟨⟨_, lemme1 hξ a s⟩, ⟨hs, e⟩, CategoryTheory.homOfLE le_top, a, s,
-          fun y => ⟨y.2.1, ?_⟩⟩
-      change ξ y.1 = Localization.mk a ⟨s, y.2.1⟩
+          fun y => ⟨y.property.1, ?_⟩⟩
+      change ξ y.val = Localization.mk a ⟨s, y.property.1⟩
       rw [Localization.mk_eq_mk', IsLocalization.eq_mk'_iff_mul_eq]
-      exact y.2.2⟩
+      exact y.property.2⟩
     refine ⟨a, Subtype.ext (funext fun P => ?_)⟩
-    have h := congrArg (fun t => t.1 ⟨P, trivial⟩) ha
+    have h := congrArg (fun t => t.val ⟨P, trivial⟩) ha
     simp only at h
     change algebraMap A _ a = ξ P
     rw [← h, toOpenₗ_eq_const, ← Localization.mk_one_eq_algebraMap]
@@ -319,7 +319,7 @@ agrees with a coherent family of germs is open. -/
 @[montpellier "42, 3"]
 theorem lemme1_faisceau [NoetherianSpace X] [QuasiSober X] (hH : ConditionH F)
     {ξ : ∀ x : X, ToType (F.presheaf.stalk x)} (hξ : IsCoherentGerms F ξ)
-    (U : Opens X) (s : ToType (F.1.obj (op U))) :
+    (U : Opens X) (s : ToType (F.obj.obj (op U))) :
     IsOpen {x : X | ∃ hx : x ∈ U, F.presheaf.germ U x hx s = ξ x} := by
   apply isOpen_of_stableUnderGeneralization
   · rintro x y h ⟨hx, e⟩
@@ -338,7 +338,7 @@ theorem lemme1_faisceau [NoetherianSpace X] [QuasiSober X] (hH : ConditionH F)
 same thing as a coherent family of germs. -/
 @[montpellier "42, 3"]
 theorem proposition [NoetherianSpace X] [QuasiSober X] (hH : ConditionH F) :
-    Function.Bijective (fun s : ToType (F.1.obj (op ⊤)) =>
+    Function.Bijective (fun s : ToType (F.obj.obj (op ⊤)) =>
       (⟨fun x => F.presheaf.germ ⊤ x trivial s, fun _ _ h =>
         F.presheaf.germ_stalkSpecializes_apply (U := ⊤) (hy := trivial) h s⟩ :
         {ξ // IsCoherentGerms F ξ})) := by
@@ -351,10 +351,10 @@ theorem proposition [NoetherianSpace X] [QuasiSober X] (hH : ConditionH F) :
       ⟨{y | ∃ hy : y ∈ U x, F.presheaf.germ (U x) y hy (s x) = ξ y},
         lemme1_faisceau F hH hξ (U x) (s x)⟩
     have hVU : ∀ x, V x ≤ U x := fun x y hy => hy.1
-    let sf : ∀ x, ToType (F.1.obj (op (V x))) := fun x => F.1.map (homOfLE (hVU x)).op (s x)
+    let sf : ∀ x, ToType (F.obj.obj (op (V x))) := fun x => F.obj.map (homOfLE (hVU x)).op (s x)
     have hgerm : ∀ x y (hy : y ∈ V x), F.presheaf.germ (V x) y hy (sf x) = ξ y :=
       fun x y hy => (F.presheaf.germ_res_apply _ y hy _).trans hy.2
-    have hcompat : TopCat.Presheaf.IsCompatible F.1 V sf := by
+    have hcompat : TopCat.Presheaf.IsCompatible F.obj V sf := by
       intro x y
       apply TopCat.Presheaf.section_ext F
       intro z hz
@@ -419,12 +419,12 @@ theorem isOpen_of_stableUnderGeneralization_of_locally [QuasiSober T]
     · exact fun a b hab hb => hgen ((subtype_specializes_iff _ _).1 hab) hb
     · intro y hy
       obtain ⟨W, hW, hyW, hWE⟩ := hloc y hy
-      refine ⟨Subtype.val ⁻¹' W, hW.preimage continuous_subtype_val, hyW, ?_⟩
+      refine ⟨Subtype.val ⁻¹' W, hW.preimage continuous_subtypeVal, hyW, ?_⟩
       rintro z ⟨hzW, hzc⟩
       refine hWE ⟨hzW, ?_⟩
       rw [← specializes_iff_mem_closure] at hzc ⊢
       exact (subtype_specializes_iff _ _).1 hzc
-  exact ⟨_, Set.image_preimage_subset _ _, U.isOpen.isOpenMap_subtype_val _ hE', ⟨x, hxU⟩, hx, rfl⟩
+  exact ⟨_, Set.image_preimage_subset _ _, U.isOpen.isOpenMap_subtypeVal _ hE', ⟨x, hxU⟩, hx, rfl⟩
 
 end Topology
 
@@ -672,7 +672,7 @@ theorem toReseau_surjective [IsLocallyNoetherian X] [LocallyOfFiniteType sY] [Is
         exact ⟨fun x ↦ ⟨x, ⟨⟨x, hxU x⟩, hx x⟩, rfl⟩, inferInstance⟩ }
   let g : ∀ x, (V x).toScheme ⟶ Y := fun x => (V x).ι ≫ f x
   have hmatch : ∀ x (v : V x), Φ.Matches ((V x).ι ≫ (U x).ι) (g x) v :=
-    fun x v => Φ.matches_comp (V x).ι rfl v v.2
+    fun x v => Φ.matches_comp (V x).ι rfl v v.property
   have hglue : ∀ x y, pullback.fst (𝒰.f x) (𝒰.f y) ≫ g x = pullback.snd _ _ ≫ g y := by
     intro x y
     have : IsLocallyNoetherian (pullback (𝒰.f x) (𝒰.f y)) :=
@@ -702,8 +702,8 @@ theorem toReseau_surjective [IsLocallyNoetherian X] [LocallyOfFiniteType sY] [Is
 `p(S)`. -/
 @[montpellier "42, 2"]
 theorem toReseau_bijective [IsLocallyNoetherian X] [LocallyOfFiniteType sY] [IsSeparated sY] :
-    Function.Bijective (fun f : {f : X ⟶ Y // f ≫ sY = sX} => toReseau f.1 f.2) :=
-  ⟨fun f g h => Subtype.ext (toReseau_injective f.2 g.2 h),
+    Function.Bijective (fun f : {f : X ⟶ Y // f ≫ sY = sX} => toReseau f.val f.property) :=
+  ⟨fun f g h => Subtype.ext (toReseau_injective f.property g.property h),
     fun Φ => let ⟨f, hf, e⟩ := toReseau_surjective Φ; ⟨⟨f, hf⟩, e⟩⟩
 
 /-- **Corollaire 3 with the page's hypotheses** (`S` locally Noetherian, `X` and `Y` locally of
@@ -711,7 +711,7 @@ finite type over `S`) and the edition's (`Y` separated over `S`). -/
 @[montpellier "42, 2"]
 theorem corollaire3 [IsLocallyNoetherian S] [LocallyOfFiniteType sX] [LocallyOfFiniteType sY]
     [IsSeparated sY] :
-    Function.Bijective (fun f : {f : X ⟶ Y // f ≫ sY = sX} => toReseau f.1 f.2) :=
+    Function.Bijective (fun f : {f : X ⟶ Y // f ≫ sY = sX} => toReseau f.val f.property) :=
   have := LocallyOfFiniteType.isLocallyNoetherian sX
   toReseau_bijective
 
@@ -748,14 +748,14 @@ variable {X Y S : Scheme.{u}} (sX : X ⟶ S) (sY : Y ⟶ S)
 /-- The presheaf `U ↦ Hom_S(U, Y)` on `X`. -/
 noncomputable def homPresheaf : TopCat.Presheaf (Type u) X.toTopCat where
   obj U := {f : (unop U : X.Opens).toScheme ⟶ Y // f ≫ sY = (unop U : X.Opens).ι ≫ sX}
-  map i := ↾fun f => ⟨X.homOfLE i.unop.le ≫ f.1, by simp [f.2]⟩
+  map i := ↾fun f => ⟨X.homOfLE i.unop.le ≫ f.val, by simp [f.property]⟩
   map_id U := by ext f; simp [Scheme.homOfLE_rfl]
   map_comp i j := by ext f; simp [Scheme.homOfLE_homOfLE_assoc]
 
 variable {sX sY}
 
 theorem homPresheaf_map_val {U V : (X.Opens)ᵒᵖ} (i : U ⟶ V) (f : (homPresheaf sX sY).obj U) :
-    ((homPresheaf sX sY).map i f).1 = X.homOfLE i.unop.le ≫ f.1 := rfl
+    ((homPresheaf sX sY).map i f).val = X.homOfLE i.unop.le ≫ f.val := rfl
 
 /-- **The sheaf of `S`-morphisms (page 5).** `U ↦ Hom_S(U, Y)` is a sheaf: morphisms glue. -/
 theorem isSheaf_homPresheaf : (homPresheaf sX sY).IsSheaf := by
@@ -765,17 +765,17 @@ theorem isSheaf_homPresheaf : (homPresheaf sX sY).IsSheaf := by
       mem₀ := by
         rw [Scheme.presieve₀_mem_precoverage_iff]
         refine ⟨fun x => ?_, inferInstance⟩
-        obtain ⟨i, hi⟩ := Opens.mem_iSup.1 x.2
-        exact ⟨i, ⟨x.1, hi⟩, Subtype.ext (by simp [Scheme.homOfLE_apply])⟩ }
-  have hglue i j : pullback.fst (𝒰.f i) (𝒰.f j) ≫ (sf i).1 = pullback.snd _ _ ≫ (sf j).1 := by
+        obtain ⟨i, hi⟩ := Opens.mem_iSup.1 x.property
+        exact ⟨i, ⟨x.val, hi⟩, Subtype.ext (by simp [Scheme.homOfLE_apply])⟩ }
+  have hglue i j : pullback.fst (𝒰.f i) (𝒰.f j) ≫ (sf i).val = pullback.snd _ _ ≫ (sf j).val := by
     refine (cancel_epi (isPullback_opens_inf_le (le_iSup U i) (le_iSup U j)).isoPullback.hom).mp ?_
     simpa only [𝒰, IsPullback.isoPullback_hom_fst_assoc, IsPullback.isoPullback_hom_snd_assoc,
       homPresheaf_map_val]
       using congrArg Subtype.val (hsf i j)
-  refine ⟨⟨𝒰.glueMorphisms (fun i => (sf i).1) hglue, ?_⟩, fun i => ?_, fun s hs => ?_⟩
-  · exact 𝒰.hom_ext _ _ fun i => by simp [𝒰.ι_glueMorphisms_assoc, (sf i).2, 𝒰]
+  refine ⟨⟨𝒰.glueMorphisms (fun i => (sf i).val) hglue, ?_⟩, fun i => ?_, fun s hs => ?_⟩
+  · exact 𝒰.hom_ext _ _ fun i => by simp [𝒰.ι_glueMorphisms_assoc, (sf i).property, 𝒰]
   · apply Subtype.ext
-    change X.homOfLE _ ≫ 𝒰.glueMorphisms (fun i => (sf i).1) hglue = (sf i).1
+    change X.homOfLE _ ≫ 𝒰.glueMorphisms (fun i => (sf i).val) hglue = (sf i).val
     exact 𝒰.ι_glueMorphisms _ _ i
   · exact Subtype.ext (𝒰.hom_ext _ _ fun i => by
       rw [𝒰.ι_glueMorphisms, ← hs i, homPresheaf_map_val])
@@ -816,17 +816,17 @@ theorem exists_homOfLE_eq [IsLocallyNoetherian X] {U : X.Opens} {x : X} (hx : x 
 theorem germ_homSheaf_eq_iff [IsLocallyNoetherian X] {U V : X.Opens} {x : X} (hU : x ∈ U)
     (hV : x ∈ V) (a : (homPresheaf sX sY).obj (op U)) (b : (homPresheaf sX sY).obj (op V)) :
     (homPresheaf sX sY).germ U x hU a = (homPresheaf sX sY).germ V x hV b ↔
-      U.fromSpecStalkOfMem x hU ≫ a.1 = V.fromSpecStalkOfMem x hV ≫ b.1 := by
+      U.fromSpecStalkOfMem x hU ≫ a.val = V.fromSpecStalkOfMem x hV ≫ b.val := by
   constructor
   · intro h
     obtain ⟨W, hW, iU, iV, e⟩ := TopCat.Presheaf.germ_eq (homPresheaf sX sY) x hU hV a b h
-    have e' : X.homOfLE iU.le ≫ a.1 = X.homOfLE iV.le ≫ b.1 := congrArg Subtype.val e
+    have e' : X.homOfLE iU.le ≫ a.val = X.homOfLE iV.le ≫ b.val := congrArg Subtype.val e
     rw [← fromSpecStalkOfMem_homOfLE iU.le x hW, ← fromSpecStalkOfMem_homOfLE iV.le x hW,
       Category.assoc, Category.assoc, e']
   · intro h
     have hUV : x ∈ U ⊓ V := ⟨hU, hV⟩
-    have h' : (U ⊓ V).fromSpecStalkOfMem x hUV ≫ X.homOfLE inf_le_left ≫ a.1 =
-        (U ⊓ V).fromSpecStalkOfMem x hUV ≫ X.homOfLE inf_le_right ≫ b.1 := by
+    have h' : (U ⊓ V).fromSpecStalkOfMem x hUV ≫ X.homOfLE inf_le_left ≫ a.val =
+        (U ⊓ V).fromSpecStalkOfMem x hUV ≫ X.homOfLE inf_le_right ≫ b.val := by
       simpa only [fromSpecStalkOfMem_homOfLE_assoc] using h
     obtain ⟨W, hW, hxW, e⟩ := exists_homOfLE_eq hUV h'
     rw [← (homPresheaf sX sY).germ_res_apply (homOfLE (hW.trans inf_le_left)) x hxW a,
@@ -849,7 +849,7 @@ theorem stalkSpecializes_homSheaf_injective [IsLocallyNoetherian X] [IsSeparated
     germ_homSheaf_eq_iff] at hst
   rw [germ_homSheaf_eq_iff]
   apply ext_of_injective_of_isSeparated _ hinj sY
-  · simp [a.2, b.2]
+  · simp [a.property, b.property]
   · rw [SpecMap_stalkSpecializes_fromSpecStalkOfMem_assoc,
       SpecMap_stalkSpecializes_fromSpecStalkOfMem_assoc]
     exact hst
@@ -868,7 +868,7 @@ separated over `S`, an `S`-morphism `X → Y` is the same thing
 as a coherent family of germs of `F`. -/
 @[montpellier "42, 5"]
 theorem corollaire2 [IsNoetherian X] [IsSeparated sY] :
-    Function.Bijective (fun s : ToType ((homSheaf sX sY).1.obj (op ⊤)) =>
+    Function.Bijective (fun s : ToType ((homSheaf sX sY).obj.obj (op ⊤)) =>
       (⟨fun x => (homSheaf sX sY).presheaf.germ ⊤ x trivial s, fun _ _ h =>
         (homSheaf sX sY).presheaf.germ_stalkSpecializes_apply (U := ⊤) (hy := trivial) h s⟩ :
         {ξ // IsCoherentGerms (homSheaf sX sY) ξ})) :=

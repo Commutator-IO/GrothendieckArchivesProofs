@@ -274,8 +274,8 @@ theorem exists_mem_eqLocus_sub_mem [Module.FaithfullyFlat A B]
       refine ⟨b' - j, ?_, ?_⟩
       · simp only [ξ, grMap_mk, ← Submodule.Quotient.mk_sub] at hx
         have h0 : (Submodule.Quotient.mk
-            (⟨s j, mem_ker_pow_map s H.hs (m + n) j.2⟩ -
-              ⟨t j, mem_ker_pow_map t H.ht (m + n) j.2⟩ -
+            (⟨s j, mem_ker_pow_map s H.hs (m + n) j.property⟩ -
+              ⟨t j, mem_ker_pow_map t H.ht (m + n) j.property⟩ -
               ⟨s b' - t b', hδ⟩) : grPiece πC (m + n)) = 0 := by
           rw [Submodule.Quotient.mk_sub, hx, sub_self]
         rw [grPiece_mk_eq_zero_iff] at h0
@@ -286,7 +286,7 @@ theorem exists_mem_eqLocus_sub_mem [Module.FaithfullyFlat A B]
         refine (Ideal.neg_mem_iff _).2 ?_
         simpa using h0
       · have hj : (j : B') ∈ RingHom.ker πB ^ m :=
-          Ideal.pow_le_pow_right (Nat.le_add_right m n) j.2
+          Ideal.pow_le_pow_right (Nat.le_add_right m n) j.property
         have : b' - (j : B') - b = (b' - b) - j := by ring
         rw [this]
         exact Ideal.sub_mem _ hb' hj
@@ -462,7 +462,7 @@ theorem exists_mem_eqLocus_grPiece_eq [Module.FaithfullyFlat A B]
     ∃ a ∈ RingHom.eqLocus s t, ∃ ha : a ∈ RingHom.ker πB ^ m,
       (Submodule.Quotient.mk ⟨a, ha⟩ : grPiece πB m) = Submodule.Quotient.mk x := by
   have h0 : (Submodule.Quotient.mk
-      (⟨s x, mem_ker_pow_map s H.hs m x.2⟩ - ⟨t x, mem_ker_pow_map t H.ht m x.2⟩) :
+      (⟨s x, mem_ker_pow_map s H.hs m x.property⟩ - ⟨t x, mem_ker_pow_map t H.ht m x.property⟩) :
         grPiece πC m) = 0 := by
     rw [Submodule.Quotient.mk_sub]
     simpa only [grMap_mk, sub_eq_zero] using hx
@@ -471,7 +471,7 @@ theorem exists_mem_eqLocus_grPiece_eq [Module.FaithfullyFlat A B]
   have ham : a ∈ RingHom.ker πB ^ m := by
     have : a = (a - x) + x := by ring
     rw [this]
-    exact Ideal.add_mem _ (Ideal.pow_le_pow_right (Nat.le_succ m) hax) x.2
+    exact Ideal.add_mem _ (Ideal.pow_le_pow_right (Nat.le_succ m) hax) x.property
   refine ⟨a, ha, ham, ?_⟩
   rw [← sub_eq_zero, ← Submodule.Quotient.mk_sub, grPiece_mk_eq_zero_iff]
   exact hax
@@ -497,7 +497,7 @@ theorem ker_le_map_comap_sup_pow_two [Module.FaithfullyFlat A B]
     | tmul b m =>
       rw [IsBaseChange.equiv_tmul]
       obtain ⟨x, hx⟩ := Submodule.Quotient.mk_surjective _ (m : grPiece πB 1)
-      have hinv := (hM m).1 m.2
+      have hinv := (hM m).1 m.property
       rw [← hx] at hinv
       obtain ⟨a, ha, ham, haeq⟩ := H.exists_mem_eqLocus_grPiece_eq hnil x hinv
       obtain ⟨b', rfl⟩ := H.surjective_B b
@@ -660,7 +660,7 @@ theorem flat_levelMap_succ [Module.FaithfullyFlat A B] (hnil : IsNilpotent (Ring
     · rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
         Submodule.Quotient.mk_eq_zero, Submodule.coe_subtype, Submodule.coe_smul, smul_eq_mul,
         pow_succ']
-      exact Ideal.mul_mem_mul hr n.2
+      exact Ideal.mul_mem_mul hr n.property
     · exact Submodule.add_mem _ hx hy
   let τ₀ : grPiece πB k →ₗ[B'] LevelTop πB (k + 1) :=
     (J • (⊤ : Submodule B' ↥(J ^ k))).liftQ ((J ^ (k + 1)).mkQ ∘ₗ (J ^ k).subtype) hτle
@@ -677,13 +677,13 @@ theorem flat_levelMap_succ [Module.FaithfullyFlat A B] (hnil : IsNilpotent (Ring
     intro a ha
     rw [hM, grMap_mk, grMap_mk]
     congr 2
-    exact RingHom.mem_eqLocus.1 a.2
+    exact RingHom.mem_eqLocus.1 a.property
   let rep : LevelBase πB s t (k + 1) → RingHom.eqLocus s t :=
     Function.surjInv Ideal.Quotient.mk_surjective
   have hrep : ∀ x, Ideal.Quotient.mk _ (rep x) = x :=
     Function.surjInv_eq Ideal.Quotient.mk_surjective
   have hrepI : ∀ x : RingHom.ker φR, ((rep x : RingHom.eqLocus s t) : B') ∈ J ^ k := fun x =>
-    (memI _).1 (by rw [hrep]; exact x.2)
+    (memI _).1 (by rw [hrep]; exact x.property)
   let u : RingHom.ker φR → M := fun x =>
     ⟨Submodule.Quotient.mk ⟨_, hrepI x⟩, hcls _ (hrepI x)⟩
   have hu : ∀ (a : RingHom.eqLocus s t) (ha : Ideal.Quotient.mk _ a ∈ RingHom.ker φR),
@@ -707,7 +707,7 @@ theorem flat_levelMap_succ [Module.FaithfullyFlat A B] (hnil : IsNilpotent (Ring
         apply Subtype.ext
         have hxy : Ideal.Quotient.mk ((J ^ (k + 1)).comap (RingHom.eqLocus s t).subtype)
             (rep x + rep y) ∈ RingHom.ker φR := by
-          rw [map_add, hrep, hrep]; exact Ideal.add_mem _ x.2 y.2
+          rw [map_add, hrep, hrep]; exact Ideal.add_mem _ x.property y.property
         have e : x + y = ⟨_, hxy⟩ := Subtype.ext (by
           change (x : LevelBase πB s t (k + 1)) + (y : LevelBase πB s t (k + 1)) =
             Ideal.Quotient.mk _ (rep x + rep y)
@@ -725,7 +725,7 @@ theorem flat_levelMap_succ [Module.FaithfullyFlat A B] (hnil : IsNilpotent (Ring
     intro m
     obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ (m : grPiece πB k)
     have hinv : grMap s H.hs k (Submodule.Quotient.mk y) =
-        grMap t H.ht k (Submodule.Quotient.mk y) := by rw [hy]; exact (hM m).1 m.2
+        grMap t H.ht k (Submodule.Quotient.mk y) := by rw [hy]; exact (hM m).1 m.property
     obtain ⟨a, ha, haJ, haeq⟩ := H.exists_mem_eqLocus_grPiece_eq hnil y hinv
     have hI : Ideal.Quotient.mk ((J ^ (k + 1)).comap (RingHom.eqLocus s t).subtype)
         (⟨a, ha⟩ : RingHom.eqLocus s t) ∈ RingHom.ker φR := (memI _).2 haJ
@@ -741,7 +741,7 @@ theorem flat_levelMap_succ [Module.FaithfullyFlat A B] (hnil : IsNilpotent (Ring
     apply Subtype.ext
     have hab : Ideal.Quotient.mk ((J ^ (k + 1)).comap (RingHom.eqLocus s t).subtype)
         (a * rep x) ∈ RingHom.ker φR := by
-      rw [map_mul, hrep]; exact Ideal.mul_mem_left _ _ x.2
+      rw [map_mul, hrep]; exact Ideal.mul_mem_left _ _ x.property
     have e : Ideal.Quotient.mk ((J ^ (k + 1)).comap (RingHom.eqLocus s t).subtype) a • x =
         ⟨_, hab⟩ := Subtype.ext (by
       change Ideal.Quotient.mk ((J ^ (k + 1)).comap (RingHom.eqLocus s t).subtype) a *
@@ -763,7 +763,7 @@ theorem flat_levelMap_succ [Module.FaithfullyFlat A B] (hnil : IsNilpotent (Ring
   let G : B' →+ (M →+ RingHom.ker φR ⊗[LevelBase πB s t (k + 1)] LevelTop πB k) :=
     AddMonoidHom.mk' (fun b' => AddMonoidHom.mk'
       (fun m => eU.symm m ⊗ₜ Ideal.Quotient.mk (J ^ k) b')
-      (fun m m' => by rw [map_add, TensorProduct.add_tmul]))
+      (fun m m' => by rw [AddEquiv.map_add, TensorProduct.add_tmul]))
       (fun b b' => AddMonoidHom.ext fun m => by
         simp only [map_add, TensorProduct.tmul_add, AddMonoidHom.mk'_apply,
           AddMonoidHom.add_apply])

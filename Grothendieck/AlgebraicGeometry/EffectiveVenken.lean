@@ -439,7 +439,7 @@ lemma span_monB : Submodule.span K (Set.range fun i : Fin 33 => monB K i) = ⊤ 
   have hmul : ∀ b ∈ S, ∀ j < 33, b * monB K j ∈ S := by
     intro b hb j hj
     induction hb using Submodule.span_induction with
-    | mem x hx => obtain ⟨i, rfl⟩ := hx; rw [monB_mul K i.2 hj]; exact hmem _
+    | mem x hx => obtain ⟨i, rfl⟩ := hx; rw [monB_mul K i.isLt hj]; exact hmem _
     | zero => simp
     | add x y _ _ hx hy => rw [add_mul]; exact add_mem hx hy
     | smul c x _ hx => rw [smul_mul_assoc]; exact S.smul_mem c hx
@@ -525,7 +525,7 @@ lemma mem_annIdeal {l g : List ((ℕ × ℕ) × ℤ)} (hg : Small g)
       induction hb using Submodule.span_induction with
       | mem z hz =>
         obtain ⟨v, rfl⟩ := hz
-        rw [interp_mul K u.2 v.2 hg, Φ_interp, h u u.2 v v.2, Int.cast_zero]
+        rw [interp_mul K u.isLt v.isLt hg, Φ_interp, h u u.isLt v v.isLt, Int.cast_zero]
       | zero => simp
       | add z z' _ _ h1 h2 => rw [tmul_add, add_mul, map_add, h1, h2, add_zero]
       | smul c z _ h1 => rw [tmul_smul, smul_mul_assoc, map_smul, h1, smul_zero]

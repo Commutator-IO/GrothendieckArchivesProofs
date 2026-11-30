@@ -226,7 +226,7 @@ theorem involution_transvection :
     exact Ideal.sub_mem _ (Ideal.mul_mem_mul h2 h2) (Ideal.mul_mem_mul hX hX)
   · rw [mem_P]; simp
   · rw [mem_P]
-    simp only [coeff_sub, coeff_X_zero, coeff_one_zero, zero_sub]
+    simp only [coeff_sub, coeff_X_zero, AddMonoidAlgebra.coeff_one_zero, zero_sub]
     rintro ⟨c, hc⟩
     -- `−1 = 2c` is impossible: compare the coordinates on `1` in the basis `1, ζ`
     have hdim : 0 < (AdjoinRoot.powerBasis' monic).dim := by

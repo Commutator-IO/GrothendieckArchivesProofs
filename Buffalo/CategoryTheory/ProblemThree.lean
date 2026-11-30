@@ -103,7 +103,7 @@ theorem evalPoint_bijective (X : Type) : Function.Bijective (evalPoint X) := by
     have hempty : u ∅ = false := by simpa [huniv] using hC Set.univ
     have hF : u (⋂₀ {A | u A = true}) = true := by simpa using hS {A | u A = true}
     obtain ⟨x, hx⟩ : (⋂₀ {A | u A = true}).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       rintro h
       rw [h, hempty] at hF
       exact Bool.false_ne_true hF
@@ -188,7 +188,7 @@ open Classical in
 def tailChain (κ : Cardinal.{0}) : κ.ord.ToType ⥤ Typeᵒᵖ where
   obj α := op {β // α ≤ β}
   map {α α'} h := (TypeCat.ofHom fun β : {β // α' ≤ β} =>
-    (⟨β.1, (leOfHom h).trans β.2⟩ : {β // α ≤ β})).op
+    (⟨β.val, (leOfHom h).trans β.property⟩ : {β // α ≤ β})).op
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -202,10 +202,10 @@ theorem isEmpty_cocone_pt (κ : Cardinal.{0}) [Fact κ.IsRegular] (s : Cocone (t
   refine ⟨fun y => ?_⟩
   let α₀ : κ.ord.ToType := Classical.arbitrary _
   let β₀ := (s.ι.app α₀).unop y
-  obtain ⟨α₁, h₁⟩ := exists_gt β₀.1
-  have hw := congrArg (fun m => m.unop y) (s.w (homOfLE (β₀.2.trans h₁.le)))
-  have : ((s.ι.app α₁).unop y).1 = β₀.1 := congrArg Subtype.val hw
-  exact absurd ((s.ι.app α₁).unop y).2 (by rw [this]; exact not_le.2 h₁)
+  obtain ⟨α₁, h₁⟩ := exists_gt β₀.val
+  have hw := congrArg (fun m => m.unop y) (s.w (homOfLE (β₀.property.trans h₁.le)))
+  have : ((s.ι.app α₁).unop y).val = β₀.val := congrArg Subtype.val hw
+  exact absurd ((s.ι.app α₁).unop y).property (by rw [this]; exact not_le.2 h₁)
 
 open Classical in
 /-- The empty set with its inclusions in the tails, as a cocone in `Setᵒᵖ`. -/

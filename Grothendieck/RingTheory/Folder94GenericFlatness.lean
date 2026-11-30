@@ -126,8 +126,8 @@ theorem mem_filt_map_iff (J : Ideal A) (k : ℕ) (x : R) :
 /-- The identity of `R` identifies `JᵏR` over `A` with `(JB)ᵏR` over `B`, `A`-linearly. -/
 def filtMapEquiv (J : Ideal A) (k : ℕ) :
     ↥(filt J R k) ≃ₗ[A] ↥(filt (J.map (algebraMap A B)) R k) where
-  toFun x := ⟨x.1, (mem_filt_map_iff (B := B) J k x.1).2 x.2⟩
-  invFun y := ⟨y.1, (mem_filt_map_iff (B := B) J k y.1).1 y.2⟩
+  toFun x := ⟨x.val, (mem_filt_map_iff (B := B) J k x.val).2 x.property⟩
+  invFun y := ⟨y.val, (mem_filt_map_iff (B := B) J k y.val).1 y.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv _ := rfl
@@ -143,8 +143,8 @@ noncomputable def layerMapEquiv (J : Ideal A) (k : ℕ) :
       Submodule.restrictScalars_mem]
     constructor
     · rintro ⟨x, hx, he⟩
-      obtain rfl : x.1 = y := congrArg Subtype.val he
-      exact (mem_filt_map_iff (B := B) J (k + 1) x.1).2 hx
+      obtain rfl : x.val = y := congrArg Subtype.val he
+      exact (mem_filt_map_iff (B := B) J (k + 1) x.val).2 hx
     · intro h
       exact ⟨⟨y, (mem_filt_map_iff (B := B) J k y).1 hy⟩,
         (mem_filt_map_iff (B := B) J (k + 1) y).1 h, rfl⟩)).trans

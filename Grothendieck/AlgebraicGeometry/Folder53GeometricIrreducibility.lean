@@ -180,7 +180,7 @@ theorem geometricallyIrreducible_of_point [IrreducibleSpace X] [GeometricallyIrr
     have hpe : ∀ x, pullback.fst f gS (e x) = pullback.fst f gS x := fun x =>
       congrArg (fun q : _ ⟶ X => q.base x) hcommute
     have himg := (ConcreteCategory.hom
-      ((galoisActionOnGeometricIrreducibleComponents k ksep (Over.mk f)).ρ σ).asHom Tbar).2
+      ((galoisActionOnGeometricIrreducibleComponents k ksep (Over.mk f)).ρ σ).asHom Tbar).property
     rw [galoisActionOnGeometricIrreducibleComponents_ρ_apply_coe] at himg
     apply Subtype.ext
     rw [galoisActionOnGeometricIrreducibleComponents_ρ_apply_coe]
@@ -193,7 +193,8 @@ theorem geometricallyIrreducible_of_point [IrreducibleSpace X] [GeometricallyIrr
     (fixed_geometricComponent_iff_exists_geometricallyIrreducible_component k ksep X f Tbar).1
       hfix
   have hT : (T : Set X) = Set.univ :=
-    Set.eq_univ_of_univ_subset (T.2.2 (IrreducibleSpace.isIrreducible_univ X) (Set.subset_univ _))
+    Set.eq_univ_of_univ_subset (T.property.2 (IrreducibleSpace.isIrreducible_univ X)
+        (Set.subset_univ _))
   have hCuniv : C = Set.univ := by
     change _ = C at hpre
     rw [← hpre, hT, Set.preimage_univ]

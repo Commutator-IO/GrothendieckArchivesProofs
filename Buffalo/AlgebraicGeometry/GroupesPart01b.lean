@@ -429,7 +429,7 @@ with `xy = 1` and `yx = 1` (the equalizer description, pointwise). -/
 @[buffalo "_lTf_L0yvrU-5749"]
 def unitsEquivPairs (R : Type*) [Monoid R] : Rˣ ≃ {p : R × R // p.1 * p.2 = 1 ∧ p.2 * p.1 = 1} where
   toFun u := ⟨(u, ↑u⁻¹), u.mul_inv, u.inv_mul⟩
-  invFun p := ⟨p.1.1, p.1.2, p.2.1, p.2.2⟩
+  invFun p := ⟨p.val.1, p.val.2, p.property.1, p.property.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

@@ -555,13 +555,13 @@ projection. -/
 @[buffalo "Oqhr-Gt66es-10336"]
 def prop_10336 {X Y S : C} (p : X ⟶ S) (g : Y ⟶ S) :
     {f : X ⟶ Y // f ≫ g = p} ≃ {s : X ⟶ pullback p g // s ≫ pullback.fst p g = 𝟙 X} where
-  toFun f := ⟨pullback.lift (𝟙 X) f.1 (by simp [f.2]), by simp⟩
-  invFun s := ⟨s.1 ≫ pullback.snd p g, by
-    rw [Category.assoc, ← pullback.condition, ← Category.assoc, s.2, Category.id_comp]⟩
+  toFun f := ⟨pullback.lift (𝟙 X) f.val (by simp [f.property]), by simp⟩
+  invFun s := ⟨s.val ≫ pullback.snd p g, by
+    rw [Category.assoc, ← pullback.condition, ← Category.assoc, s.property, Category.id_comp]⟩
   left_inv f := by ext; simp
   right_inv s := by
     apply Subtype.ext
-    apply pullback.hom_ext <;> simp [s.2]
+    apply pullback.hom_ext <;> simp [s.property]
 
 /-- Oqhr-Gt66es-10408 (2:53:28) [prop] The graph `Γ_f` is a monomorphism and is deduced from
 `Δ_g : Y → Y ×_Z Y` by the base change `f × id_Y` (mathlib:

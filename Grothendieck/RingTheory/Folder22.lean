@@ -332,8 +332,8 @@ theorem corollaire3_5 (hA : Hypothese A) [∀ n, Module.Projective A (P n)]
       (by ext x; simp)
   -- `lim P ≅ P 0 × ∏ K n`.
   let Φ : limite P π →ₗ[A] P 0 × ∀ n, K n :=
-    { toFun := fun x => (x.1 0, fun n => ⟨x.1 (n + 1) - s n (x.1 n), by
-        simp [K, hs', x.2 n]⟩)
+    { toFun := fun x => (x.val 0, fun n => ⟨x.val (n + 1) - s n (x.val n), by
+        simp [K, hs', x.property n]⟩)
       map_add' := fun x y => by
         ext <;> simp [map_add]; abel
       map_smul' := fun c x => by
@@ -341,8 +341,8 @@ theorem corollaire3_5 (hA : Hypothese A) [∀ n, Module.Projective A (P n)]
   have hΦ : Function.Bijective Φ := by
     constructor
     · intro x y hxy
-      have h0 : x.1 0 = y.1 0 := congrArg Prod.fst hxy
-      have hk : ∀ n, x.1 (n + 1) - s n (x.1 n) = y.1 (n + 1) - s n (y.1 n) := fun n =>
+      have h0 : x.val 0 = y.val 0 := congrArg Prod.fst hxy
+      have hk : ∀ n, x.val (n + 1) - s n (x.val n) = y.val (n + 1) - s n (y.val n) := fun n =>
         congrArg Subtype.val (congrFun (congrArg Prod.snd hxy) n)
       apply Subtype.ext
       funext n
@@ -354,7 +354,7 @@ theorem corollaire3_5 (hA : Hypothese A) [∀ n, Module.Projective A (P n)]
         (fun n xn => s n xn + (k n : P (n + 1))) n
       have hseq : ∀ n, seq (n + 1) = s n (seq n) + k n := fun n => rfl
       refine ⟨⟨seq, fun n => ?_⟩, ?_⟩
-      · rw [hseq, map_add, hs', (k n).2, add_zero]
+      · rw [hseq, map_add, hs', (k n).property, add_zero]
       · ext n
         · rfl
         · simp [Φ, hseq]
@@ -541,7 +541,7 @@ theorem not_formallySmooth_of_field (R K : Type*) [CommRing R] [Field K] [Algebr
     rw [Subtype.range_coe, hspan, KaehlerDifferential.span_range_derivation])
   have : Infinite s := not_finite_iff_infinite.mp fun _ => h (.of_basis b)
   let e := Infinite.natEmbedding s
-  choose a ha using fun n => hs (e n).2
+  choose a ha using fun n => hs (e n).property
   exact not_formallySmooth_of_basis R K b e e.injective a fun n => by
     rw [ha, Module.Basis.mk_apply]
 
@@ -559,7 +559,7 @@ theorem no_derivation_of_field (R K : Type*) [CommRing R] [Field K] [Algebra R K
     rw [Subtype.range_coe, hspan, KaehlerDifferential.span_range_derivation])
   have : Infinite s := not_finite_iff_infinite.mp fun _ => h (.of_basis b)
   let e := Infinite.natEmbedding s
-  choose a ha using fun n => hs (e n).2
+  choose a ha using fun n => hs (e n).property
   exact no_derivation b e e.injective a D fun n => by
     rw [hD, ha, Module.Basis.mk_apply]
 
@@ -780,7 +780,7 @@ noncomputable def delta : Derivation (kPrime p) (FracF p (Fin 2)) (FracF p (Fin 
   map_add' := map_add _
   map_smul' c z := by
     rw [RingHom.id_apply, Algebra.smul_def, (delta0 p).leibniz,
-      delta0_kPrime p (algebraMap _ _ c) c.2, smul_zero, add_zero]
+      delta0_kPrime p (algebraMap _ _ c) c.property, smul_zero, add_zero]
     rfl
   map_one_eq_zero' := (delta0 p).map_one_eq_zero
   leibniz' := (delta0 p).leibniz
@@ -963,7 +963,7 @@ theorem partialD_one_kPrimeOf (c : FracF p (Fin 2)) (hc : c ∈ kPrimeOf p K) :
     derivation_ext p fun i => by fin_cases i <;> simp [partialD_var]
   have h := congrArg (· c) h
   simp only [Derivation.compAlgebraMap_apply, ← hw, _root_.frobenius_def, der_pow_char' p,
-      Fin.isValue, hy, hdx, smul_eq_mul, mul_one, one_smul, _root_.add_apply, Derivation.coe_smul,
+      Fin.isValue, hy, hdx, smul_eq_mul, mul_one, one_smul, _root_.add_apply, FunLike.coe_smul,
       Derivation.coe_comp, coe_comp, coe_restrictScalars, Derivation.coeFn_coe, Pi.smul_apply,
       Function.comp_apply, Algebra.linearMap_apply] at h
   by_contra hne
@@ -980,7 +980,7 @@ noncomputable def deltaOf : Derivation (kPrimeOf p K) (FracF p (Fin 2)) K where
     rw [RingHom.id_apply, Algebra.smul_def, Derivation.leibniz,
       show (Algebra.linearMap (FracF p (Fin 2)) K).compDer (partialD p 1)
           (algebraMap (kPrimeOf p K) (FracF p (Fin 2)) c) = 0 from
-        partialD_one_kPrimeOf p y' hy hy' dx hdx _ c.2, smul_zero, add_zero]
+        partialD_one_kPrimeOf p y' hy hy' dx hdx _ c.property, smul_zero, add_zero]
     rfl
   map_one_eq_zero' := Derivation.map_one_eq_zero _
   leibniz' := Derivation.leibniz _
@@ -1020,7 +1020,7 @@ theorem ker_not_span :
   have hL : Submodule.span K (Set.range fun c : kPrimeOf p K =>
       (1 : K) ⊗ₜ[FracF p (Fin 2)] KaehlerDifferential.D (ZMod p) _ (c : FracF p (Fin 2))) ≤
         LinearMap.ker L := Submodule.span_le.2 <| Set.range_subset_iff.2 fun c => by
-    simpa [L] using partialD_one_kPrimeOf p y' hy hy' dx hdx _ c.2
+    simpa [L] using partialD_one_kPrimeOf p y' hy hy' dx hdx _ c.property
   simpa [L, partialD_var] using hL h
 
 /-! #### `Ω_{K/k'} = Ω_K` -/
@@ -1039,7 +1039,7 @@ variable (K) in
 /-- `Ω_K → Ω_{K/k'}` is bijective, `k'` consisting of `p`-th powers. -/
 theorem omega_kPrimeOf_bijective :
     Function.Bijective (KaehlerDifferential.map (ZMod p) (kPrimeOf p K) K K) :=
-  map_bijective_of_pow p _ _ _ fun c => c.2
+  map_bijective_of_pow p _ _ _ fun c => c.property
 
 variable (K) in
 /-- `Ω_K ≅ Ω_{K/k'}`. -/

@@ -225,7 +225,7 @@ variable {ι : Type*} (ℓ : ι → Fin 3 → ℝ)
 noncomputable def sgn (p : Fin 3 → ℝ) : ι → SignType := fun i => SignType.sign (ℓ i ⬝ᵥ p)
 
 /-- The covectors of the arrangement. -/
-def cov : Set (ι → SignType) := Set.range (sgn ℓ)
+noncomputable def cov : Set (ι → SignType) := Set.range (sgn ℓ)
 
 /-- Two points that carry every line between them, neither on all the lines: the arrangement
 is covered by two pencils (types `I_N`, `I_{p,q}`, `II′_{p,q}`). -/

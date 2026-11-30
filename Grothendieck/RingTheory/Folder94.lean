@@ -338,7 +338,7 @@ theorem isRegular_of_gr_flat_of_isLocalRing [IsLocalRing A] [IsNoetherianRing A]
     (hmem : ∀ r ∈ rs, r ∈ IsLocalRing.maximalIdeal A) :
     IsRegular R rs :=
   (IsLocalRing.isRegular_iff_isWeaklyRegular_of_subset_maximalIdeal hmem).mpr
-    (isWeaklyRegular_of_gr_flat_of_isLocalRing hn P eA N eR h.1)
+    (isWeaklyRegular_of_gr_flat_of_isLocalRing hn P eA N eR h.toIsWeaklyRegular)
 
 end Local
 
@@ -746,7 +746,7 @@ instance isLocalizedModule_layerMap (k : ℕ) : IsLocalizedModule S (layerMap J 
         exact mem_filt_of_smul f s e
     · induction b using Submodule.Quotient.induction_on with
       | H y =>
-        obtain ⟨z, hz, e⟩ := exists_smul_eq_of_mem_filt f s y.2
+        obtain ⟨z, hz, e⟩ := exists_smul_eq_of_mem_filt f s y.property
         exact ⟨Submodule.Quotient.mk ⟨z, hz⟩, congrArg Submodule.Quotient.mk (Subtype.ext e)⟩
   surj y := by
     induction y using Submodule.Quotient.induction_on with
@@ -790,7 +790,7 @@ theorem isTorsionBySet_layer (M : Type*) [AddCommGroup M] [Module A M] (k : ℕ)
   | H y =>
     rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, mem_comap,
       subtype_apply, Submodule.coe_smul_of_tower, filt, pow_succ', Submodule.mul_smul]
-    exact smul_mem_smul ha y.2
+    exact smul_mem_smul ha y.property
 
 /-- The layers are `A/J`-modules. -/
 @[instance_reducible]
@@ -811,7 +811,8 @@ instance isLocalizedModule_mk_restrictScalars (q : PrimeSpectrum (A ⧸ J)) (L :
       ((TensorProduct.mk (A ⧸ J) (Localization.AtPrime q.asIdeal) L 1).restrictScalars A) where
   map_units s := by
     have := (Module.End.isUnit_iff _).mp (IsLocalizedModule.map_units (S := q.asIdeal.primeCompl)
-      (TensorProduct.mk (A ⧸ J) (Localization.AtPrime q.asIdeal) L 1) ⟨Ideal.Quotient.mk J s, s.2⟩)
+      (TensorProduct.mk (A ⧸ J) (Localization.AtPrime q.asIdeal) L 1) ⟨Ideal.Quotient.mk J s,
+          s.property⟩)
     exact (Module.End.isUnit_iff _).mpr (by
       convert this using 1; ext x; exact (algebraMap_smul (A ⧸ J) (s : A) x).symm)
   surj y := by

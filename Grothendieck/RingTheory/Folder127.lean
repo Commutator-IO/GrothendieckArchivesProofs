@@ -80,7 +80,7 @@ theorem ker_baseChange_le_smul_top {R R' F Q : Type*} [CommRing R] [CommRing R']
     (LinearMap.mem_ker.1 hy)
   clear hy
   induction z using TensorProduct.inductionOn with
-  | tmul r' k => exact htmul r' k (hker k.2)
+  | tmul r' k => exact htmul r' k (hker k.property)
   | add z w hz hw => rw [map_add]; exact add_mem hz hw
 
 /-- **Flatness descends along an injective map over a local ring with nilpotent maximal ideal**
@@ -152,8 +152,8 @@ theorem flat_of_flat_baseChange_of_isArtinianRing {A A' Q : Type*} [CommRing A] 
     (fun P _ ↦ TensorProduct.mk A (Localization.AtPrime P) Q 1) fun P _ ↦ ?_
   let A'ₚ := Localization (Algebra.algebraMapSubmonoid A' P.primeCompl)
   have hnil : IsNilpotent (IsLocalRing.maximalIdeal (Localization.AtPrime P)) := by
-    rw [← IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
-    exact IsArtinianRing.isNilpotent_jacobson_bot
+    rw [← IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top, Ideal.jacobson_bot]
+    exact IsArtinianRing.isNilpotent_jacobson _
   have hinjₚ : Function.Injective (algebraMap (Localization.AtPrime P) A'ₚ) :=
     localizationAlgebra_injective _ _ hinj
   have : Module.Flat A'ₚ (A'ₚ ⊗[Localization.AtPrime P] (Localization.AtPrime P ⊗[A] Q)) :=

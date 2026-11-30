@@ -596,13 +596,13 @@ theorem point_bijective : Function.Bijective point := by
   · unfold point at hxy
     rw [Projectivization.mk_eq_mk_iff'] at hxy
     exact rep_prop_iff x y hxy
-  · obtain ⟨x, a, ha⟩ := rep_cover p.rep p.rep_nonzero
+  · obtain ⟨x, a, ha⟩ := rep_cover p.rep p.rep_ne_zero
     refine ⟨x, ?_⟩
     rw [← Projectivization.mk_rep p]
     unfold point
     rw [Projectivization.mk_eq_mk_iff']
     exact ⟨a⁻¹, by rw [← ha, smul_smul, inv_mul_cancel₀]; · simp
-                   rintro rfl; exact p.rep_nonzero (by rw [← ha, zero_smul])⟩
+                   rintro rfl; exact p.rep_ne_zero (by rw [← ha, zero_smul])⟩
 
 @[montpellier "70, 78"]
 theorem card_proj : Nat.card (Projectivization (ZMod 5) V5) = 31 := by
@@ -757,7 +757,7 @@ theorem usig_wv_self (i : ℕ) : usig n α i (wv i) = -wv i := by
 @[montpellier "70, 19"]
 theorem usig_mul_self (i : ℕ) : usig n α i * usig n α i = 1 := by
   refine LinearMap.ext fun x => ?_
-  rw [Module.End.mul_apply, Module.End.one_apply, usig_apply (x := x), map_add, map_smul,
+  rw [mul_apply_eq_comp, one_apply_eq_self, usig_apply (x := x), map_add, map_smul,
     usig_wv_self, usig_apply]
   module
 
@@ -766,7 +766,7 @@ theorem usig_mul_self (i : ℕ) : usig n α i * usig n α i = 1 := by
 theorem usig_comm {i j : ℕ} (hij : i + 2 ≤ j) (hj : j ≤ n) :
     usig n α i * usig n α j = usig n α j * usig n α i := by
   refine LinearMap.ext fun x => ?_
-  simp only [Module.End.mul_apply, usig_apply, map_add, map_smul,
+  simp only [mul_apply_eq_comp, usig_apply, map_add, map_smul,
     ell_wv_of_le hij hj, ell_wv_of_lt (show i + 1 < j by omega)]
   module
 
@@ -814,20 +814,20 @@ theorem ell_wv_succ {k : ℕ} (hk : k + 1 ≤ n) : ell n α k (wv (k + 1)) = 2 +
 
 theorem rho_wv {k : ℕ} (hk : k + 1 ≤ n) :
     rho (n := n) (α := α) k (wv k) = (1 + α k) • wv k + wv (k + 1) := by
-  rw [rho, Module.End.mul_apply, usig_apply (i := k + 1), ell_succ_wv, one_smul, map_add,
+  rw [rho, mul_apply_eq_comp, usig_apply (i := k + 1), ell_succ_wv, one_smul, map_add,
     usig_wv_self, usig_apply, ell_wv_succ hk]
   module
 
 theorem rho_wv_succ {k : ℕ} (hk : k + 1 ≤ n) :
     rho (n := n) (α := α) k (wv (k + 1)) = -((2 + α k) • wv k) - wv (k + 1) := by
-  rw [rho, Module.End.mul_apply, usig_wv_self, map_neg, usig_apply, ell_wv_succ hk]
+  rw [rho, mul_apply_eq_comp, usig_wv_self, map_neg, usig_apply, ell_wv_succ hk]
   module
 
 /-- `σₖ σₖ₊₁ − 1` takes its values in the plane of `sₖ₊₁ − sₖ` and `sₖ₊₂ − sₖ₊₁`. -/
 theorem rho_apply (k : ℕ) (x : ℕ → R) :
     rho (n := n) (α := α) k x =
       x + ell n α k (usig n α (k + 1) x) • wv k + ell n α (k + 1) x • wv (k + 1) := by
-  rw [rho, Module.End.mul_apply, usig_apply (i := k), usig_apply (i := k + 1)]
+  rw [rho, mul_apply_eq_comp, usig_apply (i := k), usig_apply (i := k + 1)]
   module
 
 /-- `f^m x = x + Σ_{j<m} f^j (f x − x)`. -/
@@ -836,7 +836,7 @@ theorem pow_apply_eq (f : Module.End R (ℕ → R)) (m : ℕ) (x : ℕ → R) :
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ, Module.End.mul_apply, show f x = x + (f x - x) by abel, map_add, ih,
+    rw [pow_succ, mul_apply_eq_comp, show f x = x + (f x - x) by abel, map_add, ih,
       Finset.sum_range_succ]
     abel_nf
 
@@ -858,7 +858,7 @@ theorem rho_pow_eq_one {k : ℕ} (m : ℕ)
     (h : ∀ a b : R, ∑ j ∈ Finset.range m, (rho (n := n) (α := α) k ^ j) (pl k a b) = 0) :
     rho (n := n) (α := α) k ^ m = 1 := by
   refine LinearMap.ext fun x => ?_
-  rw [pow_apply_eq, Module.End.one_apply, show rho k x - x = pl k _ _ by
+  rw [pow_apply_eq, one_apply_eq_self, show rho k x - x = pl k _ _ by
     rw [rho_apply, pl]; abel, h, add_zero]
 
 /-- A vector of the plane `⟨sₖ, sₖ₊₁, sₖ₊₂⟩`. -/
@@ -868,11 +868,11 @@ theorem rho_tri {k : ℕ} (hk : k + 1 ≤ n) (a b c : R) :
     rho (n := n) (α := α) k (tri k a b c) =
       tri k (c - (1 + α k) * b) (a + (1 + α k) * b) b := by
   have h0 : rho (n := n) (α := α) k (sv k) = sv (k + 1) := by
-    rw [rho, Module.End.mul_apply, usig_sv_of_lt (by omega), usig_sv_self]
+    rw [rho, mul_apply_eq_comp, usig_sv_of_lt (by omega), usig_sv_self]
   have h1 : rho (n := n) (α := α) k (sv (k + 1)) = sv (k + 2) + (1 + α k) • wv k := by
-    rw [rho, Module.End.mul_apply, usig_sv_self, usig_sv_of_le (by omega) (by omega)]
+    rw [rho, mul_apply_eq_comp, usig_sv_self, usig_sv_of_le (by omega) (by omega)]
   have h2 : rho (n := n) (α := α) k (sv (k + 2)) = sv k := by
-    rw [rho, Module.End.mul_apply, usig_sv_succ, usig_sv_succ]
+    rw [rho, mul_apply_eq_comp, usig_sv_succ, usig_sv_succ]
   simp only [tri, map_add, map_smul, h0, h1, h2, wv]
   module
 
@@ -890,14 +890,14 @@ theorem rho_pow_tri {k : ℕ} (hk : k + 1 ≤ n) (m : ℕ) (t : R × R × R) :
   induction m generalizing t with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ, Module.End.mul_apply, rho_tri hk, Function.iterate_succ_apply]
+    rw [pow_succ, mul_apply_eq_comp, rho_tri hk, Function.iterate_succ_apply]
     exact ih (step α k t)
 
 /-- If `(σₖ σₖ₊₁)^m = 1`, the orbit of `sₖ` closes after `m` steps. -/
 theorem step_pow_of_rho_pow {k : ℕ} (hk : k + 1 ≤ n) {m : ℕ}
     (h : rho (n := n) (α := α) k ^ m = 1) : (step α k)^[m] (1, 0, 0) = (1, 0, 0) := by
   have e := rho_pow_tri (α := α) hk m (1, 0, 0)
-  rw [h, Module.End.one_apply] at e
+  rw [h, one_apply_eq_self] at e
   have h1 := tri_apply k (1 : R) 0 0
   have h2 := tri_apply k ((step α k)^[m] (1, 0, 0)).1 ((step α k)^[m] (1, 0, 0)).2.1
     ((step α k)^[m] (1, 0, 0)).2.2
@@ -919,7 +919,7 @@ theorem rho_cubic {k : ℕ} (hk : k + 1 ≤ n) (x : ℕ → R) :
     rw [rho_apply, pl]; abel
   rw [pow_apply_eq _ 3, pow_apply_eq _ 2, pow_apply_eq _ 1, hy]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_succ, pow_zero,
-    Module.End.mul_apply, Module.End.one_apply, rho_pl hk, zero_add]
+    mul_apply_eq_comp, one_apply_eq_self, rho_pl hk, zero_add]
   simp only [pl]
   module
 
@@ -936,7 +936,7 @@ theorem orderOf_rho_eq_three [Nontrivial R] {k : ℕ} (hk : k + 1 ≤ n) :
   · intro h
     refine ⟨rho_pow_eq_one 3 fun a b => ?_, fun m hm h0 => rho_pow_ne_one hk ?_⟩
     · simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_succ, pow_zero,
-        Module.End.mul_apply, Module.End.one_apply, rho_pl hk, pl_add, zero_add]
+        mul_apply_eq_comp, one_apply_eq_self, rho_pl hk, pl_add, zero_add]
       apply pl_eq_zero
       · linear_combination ((1 + α k) * a - (2 + α k) * b) * h
       · linear_combination (a - b) * h
@@ -956,7 +956,7 @@ theorem orderOf_rho_eq_four [Nontrivial R] {k : ℕ} (hk : k + 1 ≤ n) :
   · intro h
     refine ⟨rho_pow_eq_one 4 fun a b => ?_, fun m hm h0 => rho_pow_ne_one hk ?_⟩
     · simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_succ, pow_zero,
-        Module.End.mul_apply, Module.End.one_apply, rho_pl hk, pl_add, zero_add]
+        mul_apply_eq_comp, one_apply_eq_self, rho_pl hk, pl_add, zero_add]
       apply pl_eq_zero <;> rw [h] <;> ring
     · obtain rfl | rfl | rfl : m = 1 ∨ m = 2 ∨ m = 3 := by omega
       all_goals
@@ -981,7 +981,7 @@ theorem orderOf_rho_eq_five [Nontrivial R] {k : ℕ} (hk : k + 1 ≤ n) :
   · intro h
     refine ⟨rho_pow_eq_one 5 fun a b => ?_, fun m hm h0 => rho_pow_ne_one hk ?_⟩
     · simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_succ, pow_zero,
-        Module.End.mul_apply, Module.End.one_apply, rho_pl hk, pl_add, zero_add]
+        mul_apply_eq_comp, one_apply_eq_self, rho_pl hk, pl_add, zero_add]
       apply pl_eq_zero
       · linear_combination (α k * ((1 + α k) * a - (2 + α k) * b) - a) * h
       · linear_combination (α k * (a - b) - b) * h
@@ -1439,8 +1439,8 @@ theorem aeval_rho_chi {k : ℕ} (hk : k + 1 ≤ n) :
 theorem rho_sv {k : ℕ} (hk : k + 1 ≤ n) :
     rho (n := n) (α := α) k (sv k) = sv (k + 1) ∧
       rho (n := n) (α := α) k (sv (k + 1)) = sv (k + 2) + (1 + α k) • wv k :=
-  ⟨by rw [rho, Module.End.mul_apply, usig_sv_of_lt (by omega), usig_sv_self],
-    by rw [rho, Module.End.mul_apply, usig_sv_self, usig_sv_of_le (by omega) (by omega)]⟩
+  ⟨by rw [rho, mul_apply_eq_comp, usig_sv_of_lt (by omega), usig_sv_self],
+    by rw [rho, mul_apply_eq_comp, usig_sv_self, usig_sv_of_le (by omega) (by omega)]⟩
 
 theorem natDegree_chi [Nontrivial R] (a : R) : (chi a).natDegree = 3 := by
   unfold chi; compute_degree!
@@ -1461,8 +1461,8 @@ theorem rho_pow_eq_one_iff [Nontrivial R] {k : ℕ} (hk : k + 1 ≤ n) (m : ℕ)
     generalize (X ^ m - 1 : R[X]) %ₘ chi (α k) = r at hr hdeg ⊢
     have e := LinearMap.congr_fun hr (sv k)
     simp only [aeval_eq_sum_range' hdeg, Finset.sum_range_succ, Finset.sum_range_zero, pow_succ,
-      LinearMap.add_apply, LinearMap.smul_apply, Module.End.mul_apply, (rho_sv hk).1,
-      (rho_sv hk).2, pow_zero, Module.End.one_apply, LinearMap.zero_apply, zero_add] at e
+      LinearMap.add_apply, LinearMap.smul_apply, mul_apply_eq_comp, (rho_sv hk).1,
+      (rho_sv hk).2, pow_zero, one_apply_eq_self, LinearMap.zero_apply, zero_add] at e
     have e0 := congrFun e k; have e1 := congrFun e (k + 1); have e2 := congrFun e (k + 2)
     simp [sv, wv] at e0 e1 e2
     ext (_ | _ | _ | i)

@@ -129,19 +129,19 @@ theorem mem_O_of_generic {W : Opens Xsp} (hc : ∀ m, c m ∉ W) (he : ∀ m, e 
 
 /-- The sections of `𝒪` commute. -/
 theorem Opre_comm (W : Opens Xsp) (a b : (Opre κ ε ι).obj (op W)) : a * b = b * a :=
-  Subtype.ext (mul_comm a.1 b.1)
+  Subtype.ext (mul_comm a.val b.val)
 
 theorem Opre_map_apply {W W' : Opens Xsp} (h : W' ≤ W) (a : (Opre κ ε ι).obj (op W))
-    (y : W') : ((Opre κ ε ι).map (homOfLE h).op a).1 y = a.1 ⟨y.1, h y.2⟩ := rfl
+    (y : W') : ((Opre κ ε ι).map (homOfLE h).op a).val y = a.val ⟨y.val, h y.property⟩ := rfl
 
 /-- The constant sections, a ring map `k → 𝒪(W)`. -/
 def constSec (W : Opens Xsp) : k →+* (Opre κ ε ι).obj (op W) where
-  toFun a := ⟨fun y => constHom κ ι y.1 a,
+  toFun a := ⟨fun y => constHom κ ι y.val a,
     ⟨fun _ _ => ⟨rfl, rfl, rfl⟩, fun _ _ => rfl, fun _ => ⟨0, fun _ _ => rfl⟩⟩⟩
-  map_one' := Subtype.ext (funext fun y => map_one (constHom κ ι y.1))
-  map_mul' a b := Subtype.ext (funext fun y => map_mul (constHom κ ι y.1) a b)
-  map_zero' := Subtype.ext (funext fun y => map_zero (constHom κ ι y.1))
-  map_add' a b := Subtype.ext (funext fun y => map_add (constHom κ ι y.1) a b)
+  map_one' := Subtype.ext (funext fun y => map_one (constHom κ ι y.val))
+  map_mul' a b := Subtype.ext (funext fun y => map_mul (constHom κ ι y.val) a b)
+  map_zero' := Subtype.ext (funext fun y => map_zero (constHom κ ι y.val))
+  map_add' a b := Subtype.ext (funext fun y => map_add (constHom κ ι y.val) a b)
 
 /-- The value `a ∈ K` at the points `o m` and `d m`, and `0` elsewhere. -/
 def valOD (a : K) : (y : Pt) → Val k D K y
@@ -154,7 +154,7 @@ def valOD (a : K) : (y : Pt) → Val k D K y
 /-- Sections over an open set of points `o m`, `d m`: a ring map `K → 𝒪(W)`. -/
 def odSec (W : Opens Xsp) (hc : ∀ m, c m ∉ W) (he : ∀ m, e m ∉ W) (hi : (infty : Xsp) ∉ W) :
     K →+* (Opre κ ε ι).obj (op W) where
-  toFun a := ⟨fun y => valOD (k := k) (D := D) a y.1, mem_O_of_generic κ ε ι hc he hi _⟩
+  toFun a := ⟨fun y => valOD (k := k) (D := D) a y.val, mem_O_of_generic κ ε ι hc he hi _⟩
   map_one' := Subtype.ext (funext fun ⟨y, hy⟩ => by
     cases y with
     | infty => exact (hi hy).elim
@@ -208,8 +208,8 @@ abbrev Gen (U : Opens Xsp) (s : Fin m → (PresheafOfModules.unit (Opre κ ε ι
       (relationsPresheaf (PresheafOfModules.unit (Opre κ ε ι)) s) v
 
 theorem sec_mem (a : (PresheafOfModules.unit (Opre κ ε ι)).obj (op U)) :
-    (a : (Opre κ ε ι).obj (op U)).1 ∈ (O κ ε ι).sections U :=
-  (a : (Opre κ ε ι).obj (op U)).2
+    (a : (Opre κ ε ι).obj (op U)).val ∈ (O κ ε ι).sections U :=
+  (a : (Opre κ ε ι).obj (op U)).property
 
 /-- **At `infty`**: on a basic neighbourhood the sections are constants of the field `k`. -/
 theorem gen_infty {k : Type} [Field k] (κ : k →+* D) (ε : D →+* k)
@@ -224,9 +224,9 @@ theorem gen_infty {k : Type} [Field k] (κ : k →+* D) (ε : D →+* k)
   have hle : basicOpen N₀ ≤ U := le_trans (basic_anti (Nat.le_add_right M _)) hM
   refine ⟨basicOpen N₀, trivial, hle, ?_⟩
   refine ⟨m, exists_generatesLocally_of_field s (Opre_comm κ ε ι) (Over.mk (homOfLE hle))
-    (constSec κ ε ι (basicOpen N₀)) fun i => ⟨atInf (s i : (Opre κ ε ι).obj (op U)).1 hU, ?_⟩⟩
+    (constSec κ ε ι (basicOpen N₀)) fun i => ⟨atInf (s i : (Opre κ ε ι).obj (op U)).val hU, ?_⟩⟩
   refine Subtype.ext (funext fun y => ?_)
-  exact hN i ⟨y.1, hle y.2⟩ (inBasic_anti (hN₀ i) _ y.2)
+  exact hN i ⟨y.val, hle y.property⟩ (inBasic_anti (hN₀ i) _ y.property)
 
 /-- **At `e n`**: on `{e n, o n}` the sections are constants of the field `k`. -/
 theorem gen_e {k : Type} [Field k] (κ : k →+* D) (ε : D →+* k)
@@ -235,7 +235,7 @@ theorem gen_e {k : Type} [Field k] (κ : k →+* D) (ε : D →+* k)
   have hle := eoOpen_le hU
   refine ⟨eoOpen n, (rfl : n = n), hle, ?_⟩
   refine ⟨m, exists_generatesLocally_of_field s (Opre_comm κ ε ι) (Over.mk (homOfLE hle))
-    (constSec κ ε ι (eoOpen n)) fun i => ⟨atE (s i : (Opre κ ε ι).obj (op U)).1 hU, ?_⟩⟩
+    (constSec κ ε ι (eoOpen n)) fun i => ⟨atE (s i : (Opre κ ε ι).obj (op U)).val hU, ?_⟩⟩
   refine Subtype.ext (funext fun ⟨y, hy⟩ => ?_)
   cases y with
   | e m' => obtain rfl : m' = n := hy; rfl
@@ -254,7 +254,7 @@ theorem gen_o {K : Type} [Field K] (ι : D →+* K)
   refine ⟨oOpen n, (rfl : n = n), hle, ?_⟩
   refine ⟨m, exists_generatesLocally_of_field s (Opre_comm κ ε ι) (Over.mk (homOfLE hle))
     (odSec κ ε ι (oOpen n) (oOpen_c n) (oOpen_e n) (oOpen_i n))
-    fun i => ⟨atO (s i : (Opre κ ε ι).obj (op U)).1 hU, ?_⟩⟩
+    fun i => ⟨atO (s i : (Opre κ ε ι).obj (op U)).val hU, ?_⟩⟩
   refine Subtype.ext (funext fun ⟨y, hy⟩ => ?_)
   cases y with
   | o m' => obtain rfl : m' = n := hy; rfl
@@ -268,7 +268,7 @@ theorem gen_d {K : Type} [Field K] (ι : D →+* K)
   refine ⟨dOpen n, (rfl : n = n), hle, ?_⟩
   refine ⟨m, exists_generatesLocally_of_field s (Opre_comm κ ε ι) (Over.mk (homOfLE hle))
     (odSec κ ε ι (dOpen n) (dOpen_c n) (dOpen_e n) (dOpen_i n))
-    fun i => ⟨atD (s i : (Opre κ ε ι).obj (op U)).1 hU, ?_⟩⟩
+    fun i => ⟨atD (s i : (Opre κ ε ι).obj (op U)).val hU, ?_⟩⟩
   refine Subtype.ext (funext fun ⟨y, hy⟩ => ?_)
   cases y with
   | d m' => obtain rfl : m' = n := hy; rfl
@@ -282,7 +282,7 @@ section Node
 
 /-- Evaluation of the sections over `W` at a point of `W`, a ring map. -/
 def evalAt (W : Opens Xsp) {y : Pt} (hy : y ∈ W) : (Opre κ ε ι).obj (op W) →+* Val k D K y where
-  toFun a := a.1 ⟨y, hy⟩
+  toFun a := a.val ⟨y, hy⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -297,8 +297,8 @@ theorem d_mem_dOpen (n : ℕ) : d n ∈ dOpen n := (rfl : n = n)
 /-- Sections over `{c n, o n, d n}` agree if they agree at `c n`. -/
 theorem ext_cOpen {n : ℕ} {a b : (Opre κ ε ι).obj (op (cOpen n))}
     (h : evalAt κ ε ι _ (c_mem_cOpen n) a = evalAt κ ε ι _ (c_mem_cOpen n) b) : a = b := by
-  have hCa := (a.2.1 n (c_mem_cOpen n))
-  have hCb := (b.2.1 n (c_mem_cOpen n))
+  have hCa := (a.property.1 n (c_mem_cOpen n))
+  have hCb := (b.property.1 n (c_mem_cOpen n))
   refine Subtype.ext (funext fun ⟨y, hy⟩ => ?_)
   cases y with
   | c m => obtain rfl : m = n := hy; exact h
@@ -337,7 +337,7 @@ def nodeF (x : D × D) : (y : Pt) → Val k D K y
 
 /-- The section of `𝒪` over `{c n, o n, d n}` with value `x` at `c n`. -/
 def cSec (n : ℕ) (x : D × D) (hx : ε x.1 = ε x.2) : (Opre κ ε ι).obj (op (cOpen n)) :=
-  ⟨fun y => nodeF ι x y.1, fun _ _ => ⟨rfl, rfl, hx⟩, fun _ h => (h : False).elim,
+  ⟨fun y => nodeF ι x y.val, fun _ _ => ⟨rfl, rfl, hx⟩, fun _ h => (h : False).elim,
     fun h => (h : False).elim⟩
 
 theorem evalAt_cSec_c (n : ℕ) (x : D × D) (hx : ε x.1 = ε x.2) :
@@ -444,7 +444,7 @@ theorem gen_c [IsNoetherianRing D] (T : D) [IsLocalization.Away T K]
     · intro b
       obtain ⟨⟨p, q⟩, hp⟩ := IsLocalization.surj (Submonoid.powers T)
         (evalAt κ ε ι (oOpen n) (o_mem_oOpen n) b)
-      obtain ⟨M, hM⟩ := q.2
+      obtain ⟨M, hM⟩ := q.property
       refine ⟨cSec κ ε ι n (p, κ (ε p)) (by change ε p = ε (κ (ε p)); rw [hεκ]), M,
         ext_oOpen κ ε ι ?_⟩
       rw [map_mul, map_pow, hev, hev]
@@ -456,7 +456,7 @@ theorem gen_c [IsNoetherianRing D] (T : D) [IsLocalization.Away T K]
       have h0 := congrArg (evalAt κ ε ι (oOpen n) (o_mem_oOpen n)) h
       rw [hev, map_zero] at h0
       have hc1 : (evalAt κ ε ι (cOpen n) (c_mem_cOpen n) a).1 = 0 :=
-        hι ((a.2.1 n (c_mem_cOpen n)).1.trans (h0.trans (map_zero ι).symm))
+        hι ((a.property.1 n (c_mem_cOpen n)).1.trans (h0.trans (map_zero ι).symm))
       refine ext_cOpen κ ε ι ?_
       rw [map_mul, map_zero]
       refine Prod.ext ?_ ?_
@@ -482,7 +482,7 @@ theorem gen_c [IsNoetherianRing D] (T : D) [IsLocalization.Away T K]
     · intro b
       obtain ⟨⟨p, q⟩, hp⟩ := IsLocalization.surj (Submonoid.powers T)
         (evalAt κ ε ι (dOpen n) (d_mem_dOpen n) b)
-      obtain ⟨M, hM⟩ := q.2
+      obtain ⟨M, hM⟩ := q.property
       refine ⟨cSec κ ε ι n (κ (ε p), p) (by change ε (κ (ε p)) = ε p; rw [hεκ]), M,
         ext_dOpen κ ε ι ?_⟩
       rw [map_mul, map_pow, hev, hev]
@@ -494,7 +494,7 @@ theorem gen_c [IsNoetherianRing D] (T : D) [IsLocalization.Away T K]
       have h0 := congrArg (evalAt κ ε ι (dOpen n) (d_mem_dOpen n)) h
       rw [hev, map_zero] at h0
       have hc2 : (evalAt κ ε ι (cOpen n) (c_mem_cOpen n) a).2 = 0 :=
-        hι ((a.2.1 n (c_mem_cOpen n)).2.1.trans (h0.trans (map_zero ι).symm))
+        hι ((a.property.1 n (c_mem_cOpen n)).2.1.trans (h0.trans (map_zero ι).symm))
       refine ext_cOpen κ ε ι ?_
       rw [map_mul, map_zero]
       refine Prod.ext ?_ ?_
@@ -579,17 +579,17 @@ theorem isNoetherianRing_stalk (x : Xsp) : IsNoetherianRing ((Opre κ ε ι).sta
   cases x with
   | infty =>
     refine isNoetherianRing_stalk_of ⊤ trivial (constSec κ ε ι ⊤) fun W hW s => ?_
-    obtain ⟨N, hN⟩ := s.2.2.2 hW
+    obtain ⟨N, hN⟩ := s.property.2.2 hW
     obtain ⟨M, hM⟩ := exists_basicOpen_le hW
     have hle : basicOpen (max N M) ≤ W := le_trans (basic_anti (le_max_right N M)) hM
-    refine ⟨atInf s.1 hW, ?_⟩
+    refine ⟨atInf s.val hW, ?_⟩
     have hB : (infty : Xsp) ∈ basicOpen (max N M) := trivial
     rw [← TopCat.Presheaf.germ_res_apply (Opre κ ε ι) (homOfLE hle) (infty : Xsp) hB s,
       ← TopCat.Presheaf.germ_res_apply (Opre κ ε ι) (homOfLE (le_top : basicOpen (max N M) ≤ ⊤))
         (infty : Xsp) hB]
     congr 1
     refine Subtype.ext (funext fun y => ?_)
-    exact hN ⟨y.1, hle y.2⟩ (inBasic_anti (le_max_left N M) _ y.2)
+    exact hN ⟨y.val, hle y.property⟩ (inBasic_anti (le_max_left N M) _ y.property)
   | c n =>
     have := isNoetherianRing_cOpen κ ε ι n
     refine isNoetherianRing_stalk_of (cOpen n) (c_mem_cOpen n) (RingHom.id _) fun W hW s =>
@@ -597,7 +597,7 @@ theorem isNoetherianRing_stalk (x : Xsp) : IsNoetherianRing ((Opre κ ε ι).sta
     exact (TopCat.Presheaf.germ_res_apply _ (homOfLE (cOpen_le hW)) _ _ s).symm
   | e n =>
     refine isNoetherianRing_stalk_of (eoOpen n) (rfl : n = n) (constSec κ ε ι (eoOpen n))
-      fun W hW s => ⟨atE s.1 hW, ?_⟩
+      fun W hW s => ⟨atE s.val hW, ?_⟩
     rw [← TopCat.Presheaf.germ_res_apply _ (homOfLE (eoOpen_le hW)) _ (rfl : n = n) s]
     congr 1
     refine Subtype.ext (funext fun ⟨y, hy⟩ => ?_)
@@ -606,19 +606,19 @@ theorem isNoetherianRing_stalk (x : Xsp) : IsNoetherianRing ((Opre κ ε ι).sta
     | o m' =>
       have h : m' = n := hy
       subst m'
-      exact (s.2.2.1 n hW).symm
+      exact (s.property.2.1 n hW).symm
     | infty => exact (hy : False).elim
     | c _ => exact (hy : False).elim
     | d _ => exact (hy : False).elim
   | o n =>
     refine isNoetherianRing_stalk_of (oOpen n) (o_mem_oOpen n)
-      (odSec κ ε ι (oOpen n) (oOpen_c n) (oOpen_e n) (oOpen_i n)) fun W hW s => ⟨atO s.1 hW, ?_⟩
+      (odSec κ ε ι (oOpen n) (oOpen_c n) (oOpen_e n) (oOpen_i n)) fun W hW s => ⟨atO s.val hW, ?_⟩
     rw [← TopCat.Presheaf.germ_res_apply _ (homOfLE (oOpen_le hW)) _ (o_mem_oOpen n) s]
     congr 1
     exact ext_oOpen κ ε ι rfl
   | d n =>
     refine isNoetherianRing_stalk_of (dOpen n) (d_mem_dOpen n)
-      (odSec κ ε ι (dOpen n) (dOpen_c n) (dOpen_e n) (dOpen_i n)) fun W hW s => ⟨atD s.1 hW, ?_⟩
+      (odSec κ ε ι (dOpen n) (dOpen_c n) (dOpen_e n) (dOpen_i n)) fun W hW s => ⟨atD s.val hW, ?_⟩
     rw [← TopCat.Presheaf.germ_res_apply _ (homOfLE (dOpen_le hW)) _ (d_mem_dOpen n) s]
     congr 1
     exact ext_dOpen κ ε ι rfl

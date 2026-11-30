@@ -52,9 +52,10 @@ over the image of `p`. -/
 def geomFibreEquivOfIsPullback {T U : Scheme.{u}} {a : T ⟶ X} {b : T ⟶ U} {f : X ⟶ Y}
     {u : U ⟶ Y} (H : IsPullback a b f u) {K : Type u} [Field K] (p : Spec (.of K) ⟶ U) :
     GeomFibre b p ≃ GeomFibre f (p ≫ u) where
-  toFun q := ⟨q.1 ≫ a, by rw [Category.assoc, H.w, ← Category.assoc, q.2]⟩
-  invFun q := ⟨H.lift q.1 p q.2, H.lift_snd _ _ _⟩
-  left_inv q := Subtype.ext (H.hom_ext (H.lift_fst _ _ _) ((H.lift_snd _ _ _).trans q.2.symm))
+  toFun q := ⟨q.val ≫ a, by rw [Category.assoc, H.w, ← Category.assoc, q.property]⟩
+  invFun q := ⟨H.lift q.val p q.property, H.lift_snd _ _ _⟩
+  left_inv q := Subtype.ext (H.hom_ext (H.lift_fst _ _ _) ((H.lift_snd _ _ _).trans
+      q.property.symm))
   right_inv q := Subtype.ext (H.lift_fst _ _ _)
 
 /-- The degree of the geometric fibres is stable under base change, along any pullback square. -/
@@ -63,7 +64,7 @@ theorem hasGeomDegree_of_isPullback {T U : Scheme.{u}} {a : T ⟶ X} {b : T ⟶ 
   fun K _ _ p => (hf K _).map fun e => (geomFibreEquivOfIsPullback H p).trans e
 
 /-- A point of an open subscheme lies in the open. -/
-theorem ι_apply_mem {S : Scheme.{u}} (V : S.Opens) (w : V) : V.ι w ∈ V := w.2
+theorem ι_apply_mem {S : Scheme.{u}} (V : S.Opens) (w : V) : V.ι w ∈ V := w.property
 
 /-- Pure inseparability of a residue extension, read without the transport along an equality of
 points. -/
@@ -151,7 +152,7 @@ theorem exists_etale_local_factorisation (f : X ⟶ Y) [IsFinite f] [Universally
     exact (Set.disjoint_iff.1 hs ⟨htk, htl⟩).elim
   have hWcov : ∀ t, ∃ k, t ∈ W k := by
     intro t
-    have hmem : (p ⁻¹ᵁ O).ι t ∈ ⋃ k, (D k).1 := by
+    have hmem : (p ⁻¹ᵁ O).ι t ∈ ⋃ k, (D k).carrier := by
       rw [hcover]; trivial
     obtain ⟨k', hk'⟩ := Set.mem_iUnion.1 hmem
     cases k' with
@@ -166,10 +167,10 @@ theorem exists_etale_local_factorisation (f : X ⟶ Y) [IsFinite f] [Universally
   have hsurj : ∀ k, Surjective ((W k).ι ≫ b) := by
     intro k
     refine ⟨fun o => ?_⟩
-    obtain ⟨w, hw, hwo⟩ := Set.mem_iInter.1 (hOle o.2).2 k
+    obtain ⟨w, hw, hwo⟩ := Set.mem_iInter.1 (hOle o.property).2 k
     have hwO : w ∈ p ⁻¹ᵁ O := by
       change p w ∈ O
-      rw [hwo]; exact o.2
+      rw [hwo]; exact o.property
     refine ⟨⟨⟨w, hwO⟩, hw⟩, ?_⟩
     apply O.ι.isOpenEmbedding.injective
     have e : ((W k).ι ≫ b ≫ O.ι) ⟨⟨w, hwO⟩, hw⟩ =
@@ -198,18 +199,18 @@ theorem exists_etale_local_factorisation (f : X ⟶ Y) [IsFinite f] [Universally
       hfib' (p₀ ≫ O.ι) (hp₀pt.trans hvu.symm) hpure'
     -- Each geometric point of the sheet `W k` is one of `D (some k)`.
     have hlift : ∀ q : GeomFibre ((W k).ι ≫ b) p₀, ∃ q' : Spec (.of L) ⟶ D (some k),
-        q' ≫ (D (some k)).ι = q.1 ≫ (W k).ι ≫ (p ⁻¹ᵁ O).ι := fun q =>
-      exists_lift_of_mem (q.1 ≫ (W k).ι ≫ (p ⁻¹ᵁ O).ι) (D (some k)) (ι_mem (W k) q.1)
+        q' ≫ (D (some k)).ι = q.val ≫ (W k).ι ≫ (p ⁻¹ᵁ O).ι := fun q =>
+      exists_lift_of_mem (q.val ≫ (W k).ι ≫ (p ⁻¹ᵁ O).ι) (D (some k)) (ι_mem (W k) q.val)
     refine ⟨fun q₁ q₂ => Subtype.ext ?_⟩
     obtain ⟨q₁', h₁⟩ := hlift q₁
     obtain ⟨q₂', h₂⟩ := hlift q₂
     have hq : ∀ (q : GeomFibre ((W k).ι ≫ b) p₀) (q' : Spec (.of L) ⟶ D (some k)),
-        q' ≫ (D (some k)).ι = q.1 ≫ (W k).ι ≫ (p ⁻¹ᵁ O).ι → q' ≫ g = p₀ ≫ O.ι := by
+        q' ≫ (D (some k)).ι = q.val ≫ (W k).ι ≫ (p ⁻¹ᵁ O).ι → q' ≫ g = p₀ ≫ O.ι := by
       intro q q' hq'
       rw [← Category.assoc, hq', Category.assoc, Category.assoc, ← hbι,
-        ← Category.assoc ((W k).ι), ← Category.assoc, q.2]
+        ← Category.assoc ((W k).ι), ← Category.assoc, q.property]
     have := congrArg Subtype.val (hsub.elim ⟨q₁', hq q₁ q₁' h₁⟩ ⟨q₂', hq q₂ q₂' h₂⟩)
-    have h12 : q₁.1 ≫ (W k).ι ≫ (p ⁻¹ᵁ O).ι = q₂.1 ≫ (W k).ι ≫ (p ⁻¹ᵁ O).ι := by
+    have h12 : q₁.val ≫ (W k).ι ≫ (p ⁻¹ᵁ O).ι = q₂.val ≫ (W k).ι ≫ (p ⁻¹ᵁ O).ι := by
       rw [← h₁, ← h₂]; exact congrArg (· ≫ (D (some k)).ι) this
     simp only [← Category.assoc] at h12
     exact (cancel_mono _).1 ((cancel_mono _).1 h12)

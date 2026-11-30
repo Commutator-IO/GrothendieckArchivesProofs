@@ -136,7 +136,7 @@ theorem proposition2_15 [IsNoetherianRing A] (H : Type u) [AddCommGroup H] [Modu
       fun n N f => ?_
     · obtain ⟨n, hn⟩ := hH x
       exact (Ideal.primaryComponent_mem H I x).2
-        ⟨n, (Submodule.mem_torsionBySet_iff _ _).2 fun a => hn a a.2⟩
+        ⟨n, (Submodule.mem_torsionBySet_iff _ _).2 fun a => hn a a.property⟩
     · refine hC (A ⧸ I ^ n) inferInstance ⟨n, fun a ha x => ?_⟩ N f
       obtain ⟨b, rfl⟩ := Submodule.Quotient.mk_surjective _ x
       rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, smul_eq_mul]
@@ -147,7 +147,7 @@ theorem proposition2_15 [IsNoetherianRing A] (H : Type u) [AddCommGroup H] [Modu
 @[montpellier "21, 11–13"]
 theorem corollaire2_16 [IsNoetherianRing A] (K : Type u) [AddCommGroup K] [Module A K]
     [hK : Module.Injective A K] : Module.Injective A (gammaI I K) := by
-  rw [proposition2_15 I _ fun x => x.2.imp fun n hn a ha => Subtype.ext (hn a ha)]
+  rw [proposition2_15 I _ fun x => x.property.imp fun n hn a ha => Subtype.ext (hn a ha)]
   intro M _ _ _ ⟨n, hn⟩ N f
   obtain ⟨v, hv⟩ := hK.out N.subtype N.injective_subtype ((gammaI I K).subtype ∘ₗ f)
   -- The extension lands in `H⁰_I(K)`, because `M` is killed by `Iⁿ`.

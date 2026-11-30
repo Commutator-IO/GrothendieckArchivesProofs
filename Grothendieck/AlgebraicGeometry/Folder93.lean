@@ -714,13 +714,13 @@ section Torsor
 variable (G P : Type*) [AddCommGroup G] [AddTorsor G P]
 
 /-- The relations `e(g + p) − e(p) = g` defining `Ḡ`. -/
-def barRel : AddSubgroup (G × FreeAbelianGroup P) :=
+def barRel : AddSubgroup (G × FreeAddCommGroup P) :=
   AddSubgroup.closure (Set.range fun x : G × P =>
-    ((-x.1, FreeAbelianGroup.of (x.1 +ᵥ x.2) - FreeAbelianGroup.of x.2) : G × FreeAbelianGroup P))
+    ((-x.1, FreeAddCommGroup.of (x.1 +ᵥ x.2) - FreeAddCommGroup.of x.2) : G × FreeAddCommGroup P))
 
 /-- `Ḡ`, the extension of `ℤ` by `G` with `j⁻¹(1) = P`, built without choosing a point. -/
 @[montpellier "93, 233–235"]
-abbrev Gbar := (G × FreeAbelianGroup P) ⧸ barRel G P
+abbrev Gbar := (G × FreeAddCommGroup P) ⧸ barRel G P
 
 variable {G P}
 
@@ -728,11 +728,11 @@ variable {G P}
 def ι : G →+ Gbar G P := (QuotientAddGroup.mk' _).comp (AddMonoidHom.inl G _)
 
 /-- `P → Ḡ`. -/
-def e (p : P) : Gbar G P := QuotientAddGroup.mk' _ (0, FreeAbelianGroup.of p)
+def e (p : P) : Gbar G P := QuotientAddGroup.mk' _ (0, FreeAddCommGroup.of p)
 
 /-- `j : Ḡ → ℤ`. -/
 def j : Gbar G P →+ ℤ :=
-  QuotientAddGroup.lift _ ((FreeAbelianGroup.lift fun _ : P => (1 : ℤ)).comp
+  QuotientAddGroup.lift _ ((FreeAddCommGroup.lift fun _ : P => (1 : ℤ)).comp
     (AddMonoidHom.snd G _)) (by
     rw [barRel, AddSubgroup.closure_le]
     rintro _ ⟨x, rfl⟩
@@ -743,8 +743,8 @@ theorem j_ι (g : G) : j (ι (P := P) g) = 0 := by simp [j, ι]
 theorem j_e (p : P) : j (e (G := G) p) = 1 := by simp [j, e]
 
 theorem ι_add_e (g : G) (p : P) : ι g + e p = e (g +ᵥ p) := by
-  have h : ((-g, FreeAbelianGroup.of (g +ᵥ p) - FreeAbelianGroup.of p) :
-      G × FreeAbelianGroup P) ∈ barRel G P := AddSubgroup.subset_closure ⟨(g, p), rfl⟩
+  have h : ((-g, FreeAddCommGroup.of (g +ᵥ p) - FreeAddCommGroup.of p) :
+      G × FreeAddCommGroup P) ∈ barRel G P := AddSubgroup.subset_closure ⟨(g, p), rfl⟩
   simp only [ι, e, AddMonoidHom.coe_comp, Function.comp_apply, AddMonoidHom.inl_apply,
     QuotientAddGroup.coe_mk', ← QuotientAddGroup.mk_add, QuotientAddGroup.eq]
   convert h using 1
@@ -754,7 +754,7 @@ theorem ι_add_e (g : G) (p : P) : ι g + e p = e (g +ᵥ p) := by
 /-- A retraction of `ι`, depending on a point `p₀`. -/
 def r (p₀ : P) : Gbar G P →+ G :=
   QuotientAddGroup.lift _ ((AddMonoidHom.fst G _) +
-    (FreeAbelianGroup.lift fun p : P => p -ᵥ p₀).comp (AddMonoidHom.snd G _)) (by
+    (FreeAddCommGroup.lift fun p : P => p -ᵥ p₀).comp (AddMonoidHom.snd G _)) (by
     rw [barRel, AddSubgroup.closure_le]
     rintro _ ⟨x, rfl⟩
     simp [vadd_vsub_assoc])
@@ -834,12 +834,12 @@ variable {C : Type*} [Category C] [Preadditive C] {K' K'' : CochainComplex C ℤ
 @[montpellier "93, 233–235"]
 def φ0 : Gbar G P →+ Cochain K' K'' 0 :=
   QuotientAddGroup.lift _ ((((δ_hom ℤ K' K'' (-1) 0).toAddMonoidHom.comp k).comp
-      (AddMonoidHom.fst G _)) + (FreeAbelianGroup.lift u).comp (AddMonoidHom.snd G _)) (by
+      (AddMonoidHom.fst G _)) + (FreeAddCommGroup.lift u).comp (AddMonoidHom.snd G _)) (by
     rw [barRel, AddSubgroup.closure_le]
     rintro _ ⟨x, rfl⟩
     simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, AddMonoidHom.add_apply,
       AddMonoidHom.coe_comp, Function.comp_apply, AddMonoidHom.coe_fst, AddMonoidHom.coe_snd,
-      map_neg, map_sub, FreeAbelianGroup.lift_apply_of, LinearMap.toAddMonoidHom_coe]
+      map_neg, map_sub, FreeAddCommGroup.lift_apply_of, LinearMap.toAddMonoidHom_coe]
     rw [hu]
     simp [δ_hom])
 
@@ -1026,22 +1026,22 @@ variable (p : ℕ) [hp : Fact p.Prime] [CharP A p]
 
 omit hp in
 theorem natCast_end : ((p : ℕ) : Module.End ℤ A) = 0 := by
-  ext x; simp [Module.End.natCast_apply, nsmul_eq_mul]
+  ext x; simp [natCast_apply_eq_smul, nsmul_eq_mul]
 
 /-- **Statement 1.** In characteristic `p`, the iterate `Dᵖ` satisfies Leibniz's rule. -/
 theorem iterate_leibniz (x y : A) : D^[p] (x * y) = x * D^[p] y + D^[p] x * y := by
   have := congrArg (· y) (pow_char_mul μ D (D : Module.End ℤ A) (comm_mulLeft D) p
     (natCast_end p) x)
-  simpa [Module.End.pow_apply, mul_comm] using this
+  simpa [pow_apply_eq_iterate, mul_comm] using this
 
 /-- `Dᵖ` packaged as a derivation. -/
 @[montpellier "93, 193–194, 208"]
 def pDerivation : Derivation ℤ A A :=
   Derivation.mk' ((D : Module.End ℤ A) ^ p) fun x y => by
-    simp [Module.End.pow_apply, iterate_leibniz, smul_eq_mul]; ring
+    simp [pow_apply_eq_iterate, iterate_leibniz, smul_eq_mul]; ring
 
 theorem pDerivation_apply (x : A) : pDerivation D p x = D^[p] x := by
-  simp [pDerivation, Module.End.pow_apply]
+  simp [pDerivation, pow_apply_eq_iterate]
 
 /-- **Statement 2 (Jacobson's formula in rank one).** -/
 @[montpellier "93, 193–194, 208"]
@@ -1079,14 +1079,14 @@ theorem jacobson (a : A) :
     have := map_pow (eval₂RingHom' (RingHom.id _) x hx) q p
     simpa [hqdef, eval₂_X_mul, (hx _).eq] using this
   have key : q ^ p = C (δ ^ p) + C (μ (D^[p - 1] a)) * X + C (μ a ^ p) * X ^ p := by
-    ext n : 1
+    refine AddMonoidAlgebra.ext (Finsupp.ext fun n => ?_)
     simp only [coeff_add, coeff_C, coeff_C_mul_X, coeff_C_mul_X_pow]
     have hp2 := (Nat.Prime.two_le hp.out)
     rcases lt_trichotomy n p with h | rfl | h
     · rcases Nat.eq_zero_or_pos n with rfl | hn0
       · rw [coeff_zero_eq_eval_zero, eval, ev 0 fun r => Commute.zero_right r]
         simp; omega
-      · have hd' := congrArg (coeff · (n - 1)) hd
+      · have hd' := congrArg (·.coeff (n - 1)) hd
         simp only [coeff_derivative, coeff_C, Nat.sub_add_cancel hn0] at hd'
         by_cases hn1 : n = 1
         · subst hn1; simpa [show (1 : ℕ) ≠ p by omega] using hd'
@@ -1146,7 +1146,7 @@ theorem pCurvature_eq_zero (y z a : A) (hu : y * z = 1) (hy : D y + a * y = 0) :
   rw [hconj, hm, hpow, ← hm, mul_assoc,
     pow_char_mul μ D δ (comm_mulLeft D) p (natCast_end p)]
   ext x
-  simp [Module.End.pow_apply, mul_add]
+  simp [pow_apply_eq_iterate, mul_add]
   linear_combination (D^[p] x) * hu - x * hl
 
 /-- Statements 2 and 3 together: `a ^ p + D^{p-1} a = -(Dᵖ y)/y` for `a = -Dy/y`. -/
@@ -1154,7 +1154,7 @@ theorem pCurvature_eq_zero (y z a : A) (hu : y * z = 1) (hy : D y + a * y = 0) :
 theorem jacobson_logDeriv (y z a : A) (hu : y * z = 1) (hy : D y + a * y = 0) :
     a ^ p + D^[p - 1] a = -(D^[p] y) * z := by
   have h := congrArg (· 1) ((jacobson D p a).symm.trans (pCurvature_eq_zero D p y z a hu hy))
-  simpa [Module.End.pow_apply, iterate_one] using h
+  simpa [pow_apply_eq_iterate, iterate_one] using h
 
 /-- When `Dᵖ = 0` (as for `d/dX` on `𝔽_p(X)`), a logarithmic derivative `a = -Dy/y`
 satisfies `a ^ p + D^{p-1} a = 0`. -/
@@ -1226,14 +1226,14 @@ theorem nabla_pow_col (Γ : Matrix (Fin n) (Fin n) A) (k : ℕ) (j : Fin n) :
       fun i => curvMat D Γ k i j := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, nabla_col]; rfl
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, nabla_col]; rfl
 
 theorem nabla_zero_pow (k : ℕ) (v : Fin n → A) :
     (nabla D 0 ^ k) v = fun i => D^[k] (v i) := by
   induction k with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
+    rw [pow_succ', mul_apply_eq_comp, ih]
     funext i; simp [nabla, Function.iterate_succ_apply']
 
 theorem curvMat_diagonal (d : Fin n → A) (k : ℕ) : curvMat D (Matrix.diagonal d) k =
@@ -1303,7 +1303,7 @@ variable (p : ℕ) [hp : Fact p.Prime] [CharP A p]
 
 omit hp in
 theorem natCast_endPi : ((p : ℕ) : Module.End ℤ (Fin n → A)) = 0 :=
-  LinearMap.ext fun v => funext fun i => by simp [Module.End.natCast_apply, nsmul_eq_mul]
+  LinearMap.ext fun v => funext fun i => by simp [natCast_apply_eq_smul, nsmul_eq_mul]
 
 /-- The `p`-curvature `ψ = ∇ᵖ - Dᵖ`. -/
 def pCurvature (Γ : Matrix (Fin n) (Fin n) A) : Module.End ℤ (Fin n → A) :=
@@ -1342,7 +1342,7 @@ theorem curvMat_mul_horizontal (Γ Y : Matrix (Fin n) (Fin n) A) (hY : Y.map D +
   have hcol : nabla D Γ (fun i => Y i j) = 0 := by rw [nabla_col, hY]; rfl
   obtain ⟨m, hm⟩ : ∃ m, p = m + 1 := ⟨p - 1, (Nat.sub_add_cancel hp.out.one_le).symm⟩
   have h := congrFun (pCurvature_apply D p Γ fun i => Y i j) i
-  rw [pCurvature, LinearMap.sub_apply, nabla_zero_pow, hm, pow_succ, Module.End.mul_apply,
+  rw [pCurvature, LinearMap.sub_apply, nabla_zero_pow, hm, pow_succ, mul_apply_eq_comp,
     hcol, map_zero, ← hm] at h
   simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, eq_neg_iff_add_eq_zero, add_comm] using
     h.symm
@@ -1359,7 +1359,7 @@ theorem curvMat_diagonal_char (d : Fin n → A) :
     curvMat D (Matrix.diagonal d) p = Matrix.diagonal fun i => d i ^ p + D^[p - 1] (d i) := by
   rw [curvMat_diagonal]
   congr 1; funext i
-  simp [jacobson, Module.End.pow_apply, iterate_one]
+  simp [jacobson, pow_apply_eq_iterate, iterate_one]
 
 omit [CharP A p] in
 theorem curvMat_unipotent_char (f : A) :
@@ -1467,8 +1467,8 @@ theorem exp_mul_exp (x : A) :
   obtain ⟨r, hr⟩ : X ^ p ∣ (∑ j ∈ range p, monomial j (x ^ j * u j)) *
       (∑ k ∈ range p, monomial k ((-x) ^ k * u k)) - 1 := by
     refine X_pow_dvd_iff.2 fun m hm => ?_
-    simp only [coeff_sub, coeff_mul, finsetSum_coeff, coeff_monomial, sum_ite_eq',
-      mem_range, coeff_one]
+    simp only [coeff_sub, coeff_mul, finsetSum_coeff, coeff_monomial, Finsupp.single_apply,
+      sum_ite_eq', mem_range, coeff_one]
     have hs : ∑ ij ∈ antidiagonal m, (if ij.1 < p then x ^ ij.1 * u ij.1 else 0) *
         (if ij.2 < p then (-x) ^ ij.2 * u ij.2 else 0) =
         (∑ ij ∈ antidiagonal m, m.choose ij.1 • (x ^ ij.1 * (-x) ^ ij.2)) * u m := by
@@ -1569,12 +1569,12 @@ theorem horizontal_generate (hD : ∀ y, D^[p] y = 0) (x : A) (hx : D x = 1) (a 
     abel
   have hNp : N ^ p = 0 := by
     rw [jacobson, hψ]
-    ext y; simp [Module.End.pow_apply, hD]
+    ext y; simp [pow_apply_eq_iterate, hD]
   refine ⟨fun j => (proj p mulLeftHom N x * N ^ j) 1, ?_, fun j => ?_⟩
-  · simpa [Module.End.mul_apply, LinearMap.sum_apply, mulLeftHom, mul_assoc] using
+  · simpa [mul_apply_eq_comp, LinearMap.sum_apply, mulLeftHom, mul_assoc] using
       congrArg (· 1) (taylor p (S := mulLeftHom) (x := x) hNp)
   · have := congrArg (· ((N ^ j) 1)) (mul_proj p hN hx hNp)
-    simpa [N, Module.End.mul_apply] using this
+    simpa [N, mul_apply_eq_comp] using this
 
 /-- **Cartier in rank one, over a local ring** (a field such as `𝔽_p(x)`, or `𝔽_p[[x]]`): if
 `Dᵖ = 0` and `D x = 1`, the connection `D + a` has a horizontal basis iff its `p`-curvature
@@ -1604,9 +1604,9 @@ theorem horizontal_span {n : ℕ} (hD : ∀ y, D^[p] y = 0) (x : A) (hx : D x = 
     refine LinearMap.ext fun v => funext fun i => ?_
     simpa using congrFun (sub_eq_zero.1 (h v)) i
   refine ⟨fun j => (proj p (smulHom n) (nabla D Γ) x * nabla D Γ ^ j) v, ?_, fun j => ?_⟩
-  · simpa [Module.End.mul_apply, LinearMap.sum_apply, smulHom, smulEnd, mul_assoc] using
+  · simpa [mul_apply_eq_comp, LinearMap.sum_apply, smulHom, smulEnd, mul_assoc] using
       congrArg (· v) (taylor p (S := smulHom n) (x := x) hNp)
-  · simpa [Module.End.mul_apply] using
+  · simpa [mul_apply_eq_comp] using
       congrArg (· ((nabla D Γ ^ j) v)) (mul_proj p (nabla_comm D Γ) hx hNp)
 
 end CartierApply
@@ -1832,7 +1832,7 @@ theorem descent [Fact p.Prime] [CharP A p] (x : A[X])
       AdjoinRoot.mk_eq_zero] at h1
     have h2 := eq_zero_of_P_dvd p n α h1 fun m hm => by
       rw [hasseDeriv_coeff, hr _ (by omega), mul_zero]
-    simpa [hasseDeriv_coeff] using congrArg (coeff · 0) h2
+    simpa [hasseDeriv_coeff] using congrArg (·.coeff 0) h2
   refine ⟨r.coeff 0, ⟨x /ₘ P p n α, ?_⟩⟩
   have hrC : r = C (r.coeff 0) := by
     ext m

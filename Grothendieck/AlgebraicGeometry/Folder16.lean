@@ -556,7 +556,7 @@ theorem not_exists_xi₀_pow_mul_eq_vol (hn : 2 ≤ n) :
     simp only [φ]
     have : DirectSum.decompose (fun i : ℕ => ⋀[ℤ]^i (M₀ ℤ (2 + m)))
         ((vol (R := ℤ) (n := 2 + m)) : ExteriorAlgebra ℤ (M₀ ℤ (2 + m))) ((2 + m) * 2) = vol :=
-      Subtype.ext (DirectSum.decompose_of_mem_same _ (vol (R := ℤ) (n := 2 + m)).2)
+      Subtype.ext (DirectSum.decompose_of_mem_same _ (vol (R := ℤ) (n := 2 + m)).property)
     rw [this]
     exact exteriorPower.ιMultiDual_apply_diag ℤ _ _ _
   have := congrArg φ h2
@@ -999,8 +999,8 @@ theorem reformulation_spec [FiniteDimensional k V] :
   have hchi : ∀ x y z t, Q' (α x y) (α z t) = D.chi x y z t := fun x y z t => by
     simp only [DonneesHodge.chi]
     conv_lhs => rw [hdec x y, hdec z t]
-    have h1 : Q' ξ' (D.ψ z t : W') = 0 := (D.ψ z t).2
-    have h2 : Q' (D.ψ x y : W') ξ' = 0 := (hQ' _ _).trans (D.ψ x y).2
+    have h1 : Q' ξ' (D.ψ z t : W') = 0 := (D.ψ z t).property
+    have h2 : Q' (D.ψ x y : W') ξ' = 0 := (hQ' _ _).trans (D.ψ x y).property
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hξ, h1,
       h2]
     simp [D, reformulation]
@@ -1015,7 +1015,7 @@ theorem reformulation_spec [FiniteDimensional k V] :
       have := h ⟨v, hvk⟩ fun w => by simp [D, reformulation, hv]
       simpa using congrArg Subtype.val this
     · intro h w hw
-      have hw' : Q' ξ' (w : W') = 0 := w.2
+      have hw' : Q' ξ' (w : W') = 0 := w.property
       refine Subtype.ext (h w fun v => ?_)
       have hv : v - Q' ξ' v • ξ' ∈ LinearMap.ker (Q' ξ') := by simp [hξ]
       have := hw ⟨_, hv⟩

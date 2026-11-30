@@ -86,7 +86,7 @@ theorem exists_radicial_etale_factorisation_of_hasGeomDegree (f : X ⟶ Y) [IsFi
   have hV : ∀ V : Y.AffineZariskiSite, ∃ (Z : Scheme.{u}) (g : pullback f ((𝒰Y).f V) ⟶ Z)
       (h : Z ⟶ (𝒰Y).X V), UniversalHomeomorphism g ∧ IsFinite h ∧ Etale h ∧
         g ≫ h = pullback.snd f ((𝒰Y).f V) := fun V => by
-    have : IsAffine ((𝒰Y).X V) := V.2
+    have : IsAffine ((𝒰Y).X V) := V.property
     exact Folder126Existence.exists_radicial_etale_factorisation (pullback.snd f ((𝒰Y).f V))
       (hn.pullback_snd _)
   choose Z g h hg hh hhe hgh using hV

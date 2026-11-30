@@ -119,7 +119,7 @@ theorem pushforward_empty_iff_denseRange {X Y : Type*} [TopologicalSpace X] [Top
   · intro h V hV
     refine ⟨fun hpre => ?_, fun hV' => by simp [hV']⟩
     by_contra hne
-    obtain ⟨y, hyV, x, rfl⟩ := h V hV (Set.nonempty_iff_ne_empty.2 hne)
+    obtain ⟨y, hyV, x, rfl⟩ := h V hV (Set.ne_empty_iff_nonempty.1 hne)
     exact (Set.eq_empty_iff_forall_notMem.1 hpre) x hyV
 
 /-! ## Local properties: locally trivial maps, torsors -/
@@ -137,7 +137,7 @@ neighbourhood `U` with `E|_U ≅ U × F_U` over `U`. -/
 @[buffalo "PqCQM3Pcl6Q-15006"]
 def IsLocallyTrivialMap (p : E → X) : Prop :=
   ∀ x : X, ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ ∃ (F : Type u) (_ : TopologicalSpace F)
-    (e : (p ⁻¹' U) ≃ₜ U × F), ∀ y, (e y).1 = ⟨p y, y.2⟩
+    (e : (p ⁻¹' U) ≃ₜ U × F), ∀ y, (e y).1 = ⟨p y, y.property⟩
 
 end Trivial
 
@@ -151,7 +151,7 @@ private def discreteHomeo {A B : Type*} [TopologicalSpace A] [DiscreteTopology A
   continuous_invFun := continuous_of_discreteTopology
 
 private lemma ptToBool_false (y : ptToBool.{u} ⁻¹' {⟨false⟩}) : False := by
-  have h : ptToBool.{u} y.1 = ⟨false⟩ := y.2
+  have h : ptToBool.{u} y.val = ⟨false⟩ := y.property
   exact Bool.noConfusion (congrArg ULift.down h : true = false)
 
 /-- PqCQM3Pcl6Q-15006 (4:10:06) [def], the claim « being locally trivial is local, being trivial is

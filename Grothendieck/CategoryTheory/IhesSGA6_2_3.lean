@@ -49,7 +49,7 @@ Cor. 2, for the alternating sum of classes).
 ## Implementation notes
 
 Here `C` is a pretriangulated category in the sense of mathlib (`Pretriangulated C`; the octahedral
-axiom is not used), and `K₀ C` is `FreeAbelianGroup C` modulo the relations, the edition's
+axiom is not used), and `K₀ C` is `FreeAddCommGroup C` modulo the relations, the edition's
 encoding of `Z^(Ob C)`. Mathlib has no `K₀` of a triangulated category. The Euler identity is
 proved for dimensions, the additive function `χ = dim` on finite-dimensional vector spaces.
 
@@ -83,23 +83,23 @@ variable (C : Type u) [Category.{v} C] [HasZeroObject C] [HasShift C ℤ] [Pread
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
 /-- The relations `[Y] − [X] − [Z]`, one for each distinguished triangle `X → Y → Z → X[1]`. -/
-def relations : AddSubgroup (FreeAbelianGroup C) :=
+def relations : AddSubgroup (FreeAddCommGroup C) :=
   AddSubgroup.closure {x | ∃ T ∈ distTriang C,
-    x = FreeAbelianGroup.of T.obj₂ - FreeAbelianGroup.of T.obj₁ - FreeAbelianGroup.of T.obj₃}
+    x = FreeAddCommGroup.of T.obj₂ - FreeAddCommGroup.of T.obj₁ - FreeAddCommGroup.of T.obj₃}
 
 /-- The group `K(C)`: the free abelian group on the objects of `C` divided by the relations
 of the distinguished triangles. -/
-abbrev K₀ : Type u := FreeAbelianGroup C ⧸ relations C
+abbrev K₀ : Type u := FreeAddCommGroup C ⧸ relations C
 
 variable {C}
 
 /-- The class `cl X` of an object in `K(C)`. -/
-def cl (X : C) : K₀ C := QuotientAddGroup.mk (FreeAbelianGroup.of X)
+def cl (X : C) : K₀ C := QuotientAddGroup.mk (FreeAddCommGroup.of X)
 
 /-- `cl Y = cl X + cl Z` for a distinguished triangle `X → Y → Z → X[1]`. -/
 theorem cl_obj₂ (T : Triangle C) (hT : T ∈ distTriang C) :
     cl T.obj₂ = cl T.obj₁ + cl T.obj₃ := by
-  have : FreeAbelianGroup.of T.obj₂ - FreeAbelianGroup.of T.obj₁ - FreeAbelianGroup.of T.obj₃ ∈
+  have : FreeAddCommGroup.of T.obj₂ - FreeAddCommGroup.of T.obj₁ - FreeAddCommGroup.of T.obj₃ ∈
       relations C := AddSubgroup.subset_closure ⟨T, hT, rfl⟩
   have h := (QuotientAddGroup.eq_zero_iff _).mpr this
   rw [QuotientAddGroup.mk_sub, QuotientAddGroup.mk_sub, sub_sub, sub_eq_zero] at h
@@ -109,7 +109,7 @@ theorem cl_obj₂ (T : Triangle C) (hT : T ∈ distTriang C) :
 distinguished triangle) factors through `K(C)`. -/
 def lift {A : Type*} [AddCommGroup A] (χ : C → A)
     (hχ : ∀ T ∈ distTriang C, χ T.obj₂ = χ T.obj₁ + χ T.obj₃) : K₀ C →+ A :=
-  QuotientAddGroup.lift _ (FreeAbelianGroup.lift χ) <| (AddSubgroup.closure_le _).mpr <| by
+  QuotientAddGroup.lift _ (FreeAddCommGroup.lift χ) <| (AddSubgroup.closure_le _).mpr <| by
     rintro _ ⟨T, hT, rfl⟩
     simp [hχ T hT]
 
@@ -117,12 +117,12 @@ def lift {A : Type*} [AddCommGroup A] (χ : C → A)
 theorem lift_cl {A : Type*} [AddCommGroup A] (χ : C → A)
     (hχ : ∀ T ∈ distTriang C, χ T.obj₂ = χ T.obj₁ + χ T.obj₃) (X : C) :
     lift χ hχ (cl X) = χ X :=
-  FreeAbelianGroup.lift_apply_of χ X
+  FreeAddCommGroup.lift_apply_of χ X
 
 /-- Two homomorphisms out of `K(C)` that agree on the classes are equal. -/
 theorem hom_ext {A : Type*} [AddCommGroup A] {f g : K₀ C →+ A} (h : ∀ X, f (cl X) = g (cl X)) :
     f = g :=
-  QuotientAddGroup.addMonoidHom_ext _ (FreeAbelianGroup.lift_ext _ _ h)
+  QuotientAddGroup.addMonoidHom_ext _ (FreeAddCommGroup.lift_ext _ _ h)
 
 /-- `cl 0 = 0`, from the triangle `0 → 0 → 0 → 0`. -/
 @[simp]
@@ -182,7 +182,7 @@ theorem cl_surjective : Function.Surjective (cl : C → K₀ C) := by
   intro x
   induction x using QuotientAddGroup.induction_on with
   | H z =>
-    induction z using FreeAbelianGroup.induction_on with
+    induction z using FreeAddCommGroup.induction_on with
     | zero => exact ⟨0, cl_zero⟩
     | of X => exact ⟨X, rfl⟩
     | neg X _ => exact ⟨X⟦(1 : ℤ)⟧, by rw [cl_shift_one]; rfl⟩

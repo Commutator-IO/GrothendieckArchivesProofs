@@ -280,8 +280,8 @@ theorem isUnit_one_add_of_mem_smul_top [Module.Finite O A] {x : A}
   have key : ∀ f : A →ₗ[O] A, (∀ a, a - f a ∈ maximalIdeal O • (⊤ : Submodule O A)) →
       ∃ y, f y = 1 := fun f hf => by
     have : (⊤ : Submodule O A) ≤ LinearMap.range f :=
-      Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top
-        (maximalIdeal_le_jacobson _) fun a _ => by
+      Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
+        ((maximalIdeal_le_jacobson _).trans_eq Ideal.jacobson_bot) fun a _ => by
           rw [← add_sub_cancel (f a) a]
           exact Submodule.add_mem_sup ⟨a, rfl⟩ (hf a)
     exact this (Submodule.mem_top (x := 1))
@@ -708,7 +708,7 @@ theorem isCohomologous_of_eqOn_inertia [Infinite k] [FiniteDimensional k B]
     rw [hu, smul_sum, mul_sum, sum_mul]
     refine sum_congr rfl fun i _ => ?_
     have hxi : g • x i = x i := hx i (Set.mem_univ i) g
-    rw [Algebra.smul_def, smul_mul', hB, hxi, Algebra.left_comm, (e i).2 g, mul_assoc]
+    rw [Algebra.smul_def, smul_mul', hB, hxi, Algebra.left_comm, (e i).property g, mul_assoc]
   refine ⟨u, fun g => ?_⟩
   rw [mul_assoc, hfix, ← mul_assoc, Units.inv_mul, one_mul]
 
@@ -1144,7 +1144,8 @@ theorem surjective_of_forall {ι : Type*} [Fintype ι] (I : ι → Ideal O)
   have hP : ∏ j, I j ≤ Ideal.jacobson ⊥ := le_sInf fun 𝔫 ⟨_, h𝔫⟩ => by
     obtain ⟨j, hj⟩ := hI 𝔫 h𝔫
     exact Ideal.prod_le_inf.trans ((Finset.inf_le (mem_univ j)).trans hj)
-  exact Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top hP (key univ)
+  exact Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
+    (hP.trans_eq Ideal.jacobson_bot) (key univ)
     Submodule.mem_top
 
 set_option linter.unusedFintypeInType false in
