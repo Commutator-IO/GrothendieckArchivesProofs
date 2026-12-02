@@ -22,68 +22,20 @@ licensed under the Apache License, Version 2.0.
    (StacksFrontier/RingTheory/Descent/NilpotentEqualizerLift.lean) at commit f56a316.
 
 2. Mordell, https://github.com/AxiomMath/Mordell
-   The files below are copied from commit 82a30cb7857f6e3cfdb1be91f5533c0ccb57d493,
-   at the same paths, under Mordell/. They carry no per-file header in the source; their licence
-   is Mordell's LICENSE, copied as Mordell/LICENSE. Mordell is on Lean v4.35.0, Mathlib
-   56a0058 and Stacks c496df0; the copies are built here against Lean v4.36.0, Mathlib 6c9a0a0
-   and Stacks ea58435. They are the modules that Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean
-   and GrothendieckArchivesProofs.lean import, with their imports in Mordell.
-
-   Mordell/Attr.lean
-   Mordell/AbelianVariety/AbelianScheme/BaseChange.lean
-   Mordell/AbelianVariety/Ample/Sum.lean
-   Mordell/AbelianVariety/PhiMap.lean
-   Mordell/AbelianVariety/PicZero.lean
-   Mordell/AbelianVariety/PicZeroTranslation.lean
-   Mordell/AbelianVariety/Rigidity.lean
-   Mordell/AlgebraicGeometry/Ample.lean
-   Mordell/AlgebraicGeometry/PicardPullback.lean
-   Mordell/AlgebraicGeometry/ProjectiveSpace/Embedding.lean
-   Mordell/AlgebraicGeometry/ProjectiveSpace/MorphismOfSections.lean
-   Mordell/AlgebraicGeometry/ProjectiveSpace/Segre/Basic.lean
-   Mordell/AlgebraicGeometry/ProjectiveSpace/Segre/ClosedImmersion.lean
-   Mordell/AlgebraicGeometry/ProjectiveSpace/Segre/Product.lean
-   Mordell/AlgebraicGeometry/ProjectiveSpace/Segre/ProductEmbedding.lean
-   Mordell/AlgebraicGeometry/ProjectiveSpace/Segre/ProductPullback.lean
-   Mordell/AlgebraicGeometry/VeryAmple/Twist.lean
-
-   Modified (a comment at the top of the file says how):
-   Mordell/AlgebraicGeometry/GroupScheme/BaseChangePoints.lean
-     the redundant @[expose] on the abbrev Faltings.P is removed.
-   Mordell/AbelianVariety/TheoremOfTheSquare.lean
-     two private lemmas omit an unused section instance.
-   Mordell/AlgebraicGeometry/ProjectiveSpace/Segre/Pullback.lean
-     one haveI of a proposition becomes have.
-
-   Mordell.lean (the root importing them) is new to this repository.
+   Required as a Lake dependency at commit d4598524f64807adfb258cf1b739e7178c7f9b1d
+   (lakefile.toml), the head of the bump-v4.36.0 branch of its pull request 4 (Lean v4.36.0,
+   Mathlib 6c9a0a0, Stacks ea58435), to be moved to its main once that pull request is merged; not
+   copied. Its modules that Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean and
+   GrothendieckArchivesProofs.lean import are compiled, with their imports. Until then, files of
+   commit 82a30cb were copied under Mordell/ and ported to Lean v4.36.0.
 
 3. MMP, https://github.com/AxiomMath/MMP
-   The files below are copied from commit 1f9ade367087ec711a2ce1382bad279a5a0284c3, at the same
-   paths, under MMP/. They carry no per-file header in the source; their licence is MMP's
-   LICENSE, copied as MMP/LICENSE. MMP is on Lean v4.35.0 and Stacks c496df0; the copies are
-   built here against Lean v4.36.0, Mathlib 6c9a0a0 and Stacks ea58435.
-
-   Copied unchanged:
-   MMP/Attr.lean
-   MMP/AlgebraicGeometry/Divisor/Basic.lean
-   MMP/AlgebraicGeometry/Intersection/CurveDegreeAdditive.lean
-   MMP/AlgebraicGeometry/Intersection/InvertibleSheafCurveDegree.lean
-   MMP/AlgebraicGeometry/Intersection/Nef.lean
-   MMP/AlgebraicGeometry/Intersection/QCartierCurveNumber.lean
-   MMP/AlgebraicGeometry/Positivity/RelativelyAmple.lean
-
-   Modified (a comment at the top of the file says how):
-   MMP/AlgebraicGeometry/Divisor/DivisorialSheafTensor.lean
-     ported to Stacks f56a316, where the sheafification behind sheafTensor is sealed: Mathlib's
-     PresheafOfModules.sheafificationAdjunction is replaced by
-     Stacks.SheafOfModules.Tensor.sheafificationAdjunction.
-   MMP/AlgebraicGeometry/Divisor/DivisorialSheaf.lean
-     ported to Mathlib 6c9a0a0: zero_lt_iff, deprecated, becomes pos_iff_ne_zero.
-   MMP/AlgebraicGeometry/Divisor/Principal.lean
-     ported to Mathlib 6c9a0a0: Mathlib.AlgebraicGeometry.OrderOfVanishing is now a directory, and
-     the file imports Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic.
-
-   MMP.lean (the root importing them) is new to this repository.
+   Required as a Lake dependency at commit c703fbfeaa09eb649303a5b1005c659212feda1a
+   (lakefile.toml), the head of the bump-v4.36.0 branch of its pull request 4 (Lean v4.36.0,
+   Mathlib 6c9a0a0, Stacks ea58435), to be moved to its main once that pull request is merged; not
+   copied. GrothendieckArchivesProofs.lean imports MMP.AlgebraicGeometry.Intersection.Nef, which is
+   compiled with its imports. Until then, files of commit 1f9ade3 were copied under MMP/ and ported
+   to Lean v4.36.0.
 
 4. lean-pool, https://github.com/LeanPool/lean-pool (Apache License, Version 2.0)
    Required as a Lake dependency at commit 84d51a262167ea55ac5e999dba244842617a380a

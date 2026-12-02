@@ -11,14 +11,14 @@ axiom half. Run after `lake build`:
     lake env lean --run scripts/CheckAxioms.lean <root module> <module prefix>...
 
 The CI runs it on `GrothendieckArchivesProofs` with the prefixes of the libraries of this repository
-(`Grothendieck`, `Buffalo`, `OpenProblems`, the copied `MMP` and `Mordell`, and
-the modules of the dependency lean-pool, `LeanPool`, that they import).
+(`Grothendieck`, `Buffalo`, `OpenProblems`), and the modules of the dependencies Mordell
+(`Mordell`), MMP (`MMP`) and lean-pool (`LeanPool`) that they import.
 
 Imports the root module and collects every axiom that the constants declared in modules whose
 name starts with one of the prefixes depend on, transitively, through Mathlib, Stacks and the
-copied files. It fails if any axiom other than `propext`, `Classical.choice` and `Quot.sound` is
-reached (`sorryAx`, or an `axiom` declared anywhere in the closure), and then names, for each
-offending axiom, the constants of these modules that depend on it.
+other dependencies. It fails if any axiom other than `propext`, `Classical.choice` and
+`Quot.sound` is reached (`sorryAx`, or an `axiom` declared anywhere in the closure), and then
+names, for each offending axiom, the constants of these modules that depend on it.
 
 This does not detect a statement whose meaning is changed by an import; that is the job of a
 comparator between a trusted statement file and the proof (issue #31).
