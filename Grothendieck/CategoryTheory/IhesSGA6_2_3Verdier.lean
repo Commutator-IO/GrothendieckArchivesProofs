@@ -40,7 +40,7 @@ axiom is used, through mathlib's calculus of fractions for `P.trW`), `D` is give
 `P : ObjectProperty T` with `P.IsTriangulated` and `P.IsStableUnderRetracts` (thick), and the
 Verdier quotient is any localization functor `L : T ⥤ Q` for `P.trW` (morphisms whose cone lies
 in `D`) which is a triangulated functor to a pretriangulated category; mathlib's
-`P.trW.Localization` is one (`exact_localization` below). `K₀ C` is `FreeAbelianGroup C`
+`P.trW.Localization` is one (`exact_localization` below). `K₀ C` is `FreeAddCommGroup C`
 modulo the relations `[Y] − [X] − [Z]` of the distinguished triangles, as defined in
 `Grothendieck/CategoryTheory/IhesSGA6_2_3.lean`, which this file imports; mathlib has no `K₀` of a
 triangulated category.
@@ -120,7 +120,7 @@ theorem isZero_map_iff [P.IsStableUnderRetracts] (X : T) : IsZero (L.obj X) ↔ 
     subst hs
     have hR := rot_of_distTriang _ hT
     obtain ⟨e, -⟩ := exists_iso_binaryBiproduct_of_distTriang _ hR
-      (by simp only [Triangle.rotate_mor₃, Triangle.mk_mor₁, Functor.map_zero, neg_zero]; exact rfl)
+      (by simp only [Triangle.rotate_mor₃, Triangle.mk_mor₁, Functor.map_zero, neg_zero])
     have h₁ : P (Y ⊞ X⟦(1 : ℤ)⟧) := P.prop_of_iso e hZ
     exact (P.prop_shift_iff_of_isStableUnderShift X (1 : ℤ)).mp
       (ObjectProperty.IsStableUnderRetracts.of_biprod_right P h₁)

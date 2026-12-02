@@ -5,158 +5,52 @@ This repository builds on, and includes code from, the following works by AxiomM
 licensed under the Apache License, Version 2.0.
 
 1. The Stacks Project in Lean, https://github.com/AxiomMath/Stacks
-   Required as a Lake dependency at commit f56a316ddf7a930906d88b78d6f9a2668cffd0cf
-   (lakefile.toml); not copied. Its declarations are cited by Stacks tag only; no prose of the
+   Required as a Lake dependency at commit ea58435651f8d008abd1b5ec5e534e75a56957bb
+   (lakefile.toml; Lean v4.36.0, Mathlib 6c9a0a0); not copied. Its declarations are cited by Stacks tag only; no prose of the
    Stacks Project (GFDL) is reproduced here. One exception, in Lean code only: the proof of
    exists_isBaseChange_invariant_ideal and the lemma mem_of_map_eq' in
    Grothendieck/AlgebraicGeometry/Folder126NilpotentDescent.lean are adapted from the proof of
    Module.Descent.exists_fin_invariant_span_ideal and the private lemma mem_of_map_eq of
-   StacksFrontier/RingTheory/Descent/CechSquareZeroGenerators.lean at that commit; and, in
+   StacksFrontier/RingTheory/Descent/CechSquareZeroGenerators.lean at commit f56a316 (the pin
+   before ea58435); and, in
    Grothendieck/AlgebraicGeometry/Folder126NilpotentFlat.lean, the proofs of
    exists_isBaseChange_of_comparison,
    IsThickenedNerve.exists_isBaseChange_grPiece and IsThickenedNerve.exists_mem_eqLocus_sub_mem
    are adapted from those of Module.Descent.exists_sub_eq_of_cocycle
    (StacksFrontier/RingTheory/Descent/CocycleOfComparisonMaps.lean),
    Module.Descent.exists_grMap_sub_grMap_eq and Module.Descent.exists_eq_of_isNilpotent_ker
-   (StacksFrontier/RingTheory/Descent/NilpotentEqualizerLift.lean) at that commit.
+   (StacksFrontier/RingTheory/Descent/NilpotentEqualizerLift.lean) at commit f56a316.
 
 2. Mordell, https://github.com/AxiomMath/Mordell
-   Required as a Lake dependency at commit 82a30cb7857f6e3cfdb1be91f5533c0ccb57d493
-   (lakefile.toml); not copied (it was, under Mordell/, until it became a dependency). Mordell
-   pins Stacks c496df0; it is built here against the Stacks above, f56a316, with the same Mathlib
-   and Lean, and only the modules this repository imports are compiled.
+   Required as a Lake dependency at commit d4598524f64807adfb258cf1b739e7178c7f9b1d
+   (lakefile.toml), the head of the bump-v4.36.0 branch of its pull request 4 (Lean v4.36.0,
+   Mathlib 6c9a0a0, Stacks ea58435), to be moved to its main once that pull request is merged; not
+   copied. Its modules that Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean and
+   GrothendieckArchivesProofs.lean import are compiled, with their imports. Until then, files of
+   commit 82a30cb were copied under Mordell/ and ported to Lean v4.36.0.
 
 3. MMP, https://github.com/AxiomMath/MMP
-   The files below are copied from commit 1f9ade367087ec711a2ce1382bad279a5a0284c3, at the same
-   paths, under MMP/. They carry no per-file header in the source; their licence is MMP's
-   LICENSE, copied as MMP/LICENSE. They are built here against Stacks f56a316 instead of MMP's
-   pin c496df0.
-
-   Copied unchanged:
-   MMP/Attr.lean
-   MMP/AlgebraicGeometry/Divisor/Basic.lean
-   MMP/AlgebraicGeometry/Divisor/DivisorialSheaf.lean
-   MMP/AlgebraicGeometry/Divisor/Principal.lean
-   MMP/AlgebraicGeometry/Intersection/CurveDegreeAdditive.lean
-   MMP/AlgebraicGeometry/Intersection/InvertibleSheafCurveDegree.lean
-   MMP/AlgebraicGeometry/Intersection/Nef.lean
-   MMP/AlgebraicGeometry/Intersection/QCartierCurveNumber.lean
-   MMP/AlgebraicGeometry/Positivity/RelativelyAmple.lean
-
-   Modified (a comment at the top of the file says how):
-   MMP/AlgebraicGeometry/Divisor/DivisorialSheafTensor.lean
-     ported to Stacks f56a316, where the sheafification behind sheafTensor is sealed: Mathlib's
-     PresheafOfModules.sheafificationAdjunction is replaced by
-     Stacks.SheafOfModules.Tensor.sheafificationAdjunction.
-
-   MMP.lean (the root importing them) is new to this repository.
+   Required as a Lake dependency at commit c703fbfeaa09eb649303a5b1005c659212feda1a
+   (lakefile.toml), the head of the bump-v4.36.0 branch of its pull request 4 (Lean v4.36.0,
+   Mathlib 6c9a0a0, Stacks ea58435), to be moved to its main once that pull request is merged; not
+   copied. GrothendieckArchivesProofs.lean imports MMP.AlgebraicGeometry.Intersection.Nef, which is
+   compiled with its imports. Until then, files of commit 1f9ade3 were copied under MMP/ and ported
+   to Lean v4.36.0.
 
 4. lean-pool, https://github.com/LeanPool/lean-pool (Apache License, Version 2.0)
-   The files below are copied from commit cb3d7f85 (Michel Hua's pull requests there), at the
-   same paths, under LeanPool/. Each carries its own Apache-2.0 header. They were written for
-   Lean v4.36.0 and a later Mathlib (fc4f59e) and are built here against Lean v4.35.0 and
-   Mathlib 56a0058. LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Infinitary.lean is not
-   copied: it needs Tau Ceti.
+   Required as a Lake dependency at commit 84d51a262167ea55ac5e999dba244842617a380a
+   (lakefile.toml), from Michel Hua's pull requests there: ToposTheoreticBridges (classifying
+   topoi of geometric theories, Morita equivalence, Boolean and De Morgan presheaf topoi) and the
+   general lemmas of CategoryTheoryToolkit, CommutativeAlgebraToolkit and
+   LinearAlgebraCombinatoricsAndAnalysis that the Montpellier proofs use. lean-pool is on Lean
+   v4.36.0 with Mathlib fc4f59e; it is built here against Mathlib 6c9a0a0, and only the modules
+   this repository imports are compiled. Until the migration to Lean v4.36.0 they were copied
+   under LeanPool/ (from commit cb3d7f85).
 
-   Copied unchanged:
-   LeanPool/ToposTheoreticBridges/Basic.lean
-   LeanPool/ToposTheoreticBridges/Boolean.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Bridges.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/CatSemantics.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/ClassifyingSite.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/DiaconescuGeneral.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Examples/FinitelyPresentable.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Examples/Homogeneous.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Examples/Interval.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Examples/ObjectClassifier.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Examples/PresheafType.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Examples/TorsorClassification.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Examples/Torsors.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Homomorphisms.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/InverseImage.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/LocallyFiltering.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Morleyization.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/NormalForm.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/NormalFormSemantics.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/PullbackElements.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Quotients.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Semantics.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/SheafSemantics.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Definability.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Fiber.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Generic.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Horn.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/HornStructure.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/NatTrans.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Presheaf.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Provability.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/QuotientTransport.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Substitution.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/SyntacticSite.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Transport.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntax.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/TypeSemantics.lean
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Unconditional.lean
-   LeanPool/ToposTheoreticBridges/DeMorgan.lean
-   LeanPool/ToposTheoreticBridges/Sites.lean
-
-   Modified (a note in the header of the file says how):
-   LeanPool/ToposTheoreticBridges.lean
-     Infinitary not copied; the docstring says so.
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi.lean
-     the import of ClassifyingTopoi/Infinitary is removed.
-   LeanPool/ToposTheoreticBridges/Imports.lean
-     the import of ClassifyingTopoi/Infinitary is removed.
-   LeanPool/ToposTheoreticBridges/Subpresheaf.lean
-     one rewrite goes through `change` (∪ for ⊔).
-   LeanPool/ToposTheoreticBridges/Subtopos.lean
-     Set.Ici membership through Set.mem_Ici; one rewrite becomes Iff.trans.
-   LeanPool/ToposTheoreticBridges/EssentialPoints.lean
-     an import replaced; preservesColimitsOfSize_of_retract proved directly.
-   LeanPool/ToposTheoreticBridges/Morita.lean
-     an import replaced by its counterpart in the pinned Mathlib.
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Diaconescu.lean
-     extension along uliftYoneda instead of shrinkYoneda.
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Universal.lean
-     extension along uliftYoneda instead of shrinkYoneda.
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Tensor.lean
-     an import replaced by its counterpart in the pinned Mathlib.
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/Syntactic/Extension.lean
-     an import replaced by its counterpart in the pinned Mathlib.
-   LeanPool/ToposTheoreticBridges/ClassifyingTopoi/DiaconescuExistence.lean
-     an import replaced by its counterpart in the pinned Mathlib.
-
-   LeanPool.lean (the root importing them) is new to this repository.
-
-   Also under LeanPool/, at the same paths as in lean-pool: the general lemmas below, written in
-   this repository (under Grothendieck/Upstream/, now removed) and contributed by Michel Hua to
-   lean-pool, where the same files stand. They are this repository's version: built against
-   Lean v4.35.0 and Mathlib 56a0058, with Mathlib's style options, they differ from lean-pool's
-   (cb3d7f85) in headers, docstrings, imports and proofs, and some declare lemmas that lean-pool's
-   do not (QuasiSoberPiCoreCompact: WayBelowOpen, CoreCompact; FlatProdPi,
-   PolynomialIntegerValued, SingularValuesSigmaTwo, SubalgebraIsUnitOfIsIntegral: one each).
-   LeanPool/CategoryTheoryToolkit/AdjunctionIdempotent.lean
-   LeanPool/CategoryTheoryToolkit/KaroubiAdditiveFunctors.lean
-   LeanPool/CategoryTheoryToolkit/MonadicityIff.lean
-   LeanPool/CategoryTheoryToolkit/SemiSimplexCategoryReedy.lean
-   LeanPool/CommutativeAlgebraToolkit/DerivationLeibnizProd.lean
-   LeanPool/CommutativeAlgebraToolkit/DerivationLieMulLeft.lean
-   LeanPool/CommutativeAlgebraToolkit/FinitePresentationPiRightHomBijective.lean
-   LeanPool/CommutativeAlgebraToolkit/FlatProdPi.lean
-   LeanPool/CommutativeAlgebraToolkit/HasseDerivXPowMul.lean
-   LeanPool/CommutativeAlgebraToolkit/IsNoetherianRingIffFinitePresentation.lean
-   LeanPool/CommutativeAlgebraToolkit/NoetherianIsOpenOfStableUnderGeneralization.lean
-   LeanPool/CommutativeAlgebraToolkit/PolynomialIntegerValued.lean
-   LeanPool/CommutativeAlgebraToolkit/PolynomialIsCoprimeX.lean
-   LeanPool/CommutativeAlgebraToolkit/PrimaryComponentInjective.lean
-   LeanPool/CommutativeAlgebraToolkit/RatSmulMemIndivisible.lean
-   LeanPool/CommutativeAlgebraToolkit/SemilocalStableRange.lean
-   LeanPool/CommutativeAlgebraToolkit/SubalgebraIsUnitOfIsIntegral.lean
-   LeanPool/CommutativeAlgebraToolkit/TensorProductMemRangeRTensorBasis.lean
-   LeanPool/LinearAlgebraCombinatoricsAndAnalysis/ChoosePrimePowSubOne.lean
-   LeanPool/LinearAlgebraCombinatoricsAndAnalysis/CurryR1Space.lean
-   LeanPool/LinearAlgebraCombinatoricsAndAnalysis/DetPascalMatrix.lean
-   LeanPool/LinearAlgebraCombinatoricsAndAnalysis/MatrixDetFinTwoCauchyBinet.lean
-   LeanPool/LinearAlgebraCombinatoricsAndAnalysis/MonoidRightZero.lean
-   LeanPool/LinearAlgebraCombinatoricsAndAnalysis/QuasiSoberPiCoreCompact.lean
-   LeanPool/LinearAlgebraCombinatoricsAndAnalysis/SingularValuesSigmaTwo.lean
+   One file is inlined instead, in this repository's version (built in this repository since
+   commit cb3d7f85 and ported to Mathlib 6c9a0a0, warnings being errors): lean-pool's
+   LinearAlgebraCombinatoricsAndAnalysis/SingularValuesSigmaTwo imports its DavisKahan modules,
+   whose numeric projections Mathlib 6c9a0a0's numericProjections linter rejects under
+   lean-pool's warnings-as-errors; this repository's version needs no DavisKahan module. Its
+   declarations are in Grothendieck/LinearAlgebra/Folder1.lean, their only user, under the
+   heading "Backport of the mathlib4 branch `mycaule/singularValues-sigma-two`".

@@ -70,20 +70,21 @@ variable {W}
 def sigmaGeomFibreEquiv (hdisj : ∀ k l, k ≠ l → Disjoint (W k) (W l))
     (hcov : ∀ x : T, ∃ k, x ∈ W k) {K : Type u} [Field K] (p : Spec (.of K) ⟶ O) :
     (Σ k, GeomFibre ((W k).ι ≫ b) p) ≃ GeomFibre b p :=
-  Equiv.ofBijective (fun x => ⟨x.2.1 ≫ (W x.1).ι, by rw [Category.assoc]; exact x.2.2⟩) <| by
+  Equiv.ofBijective (fun x => ⟨x.2.val ≫ (W x.1).ι, by rw [Category.assoc]; exact x.2.property⟩) <|
+      by
     refine ⟨?_, fun q => ?_⟩
     · rintro ⟨k, q₁⟩ ⟨l, q₂⟩ h
-      have h : q₁.1 ≫ (W k).ι = q₂.1 ≫ (W l).ι := congrArg Subtype.val h
+      have h : q₁.val ≫ (W k).ι = q₂.val ≫ (W l).ι := congrArg Subtype.val h
       obtain rfl : k = l := by
         by_contra hkl
-        have hk := ι_mem (W k) q₁.1
-        have hl := ι_mem (W l) q₂.1
+        have hk := ι_mem (W k) q₁.val
+        have hl := ι_mem (W l) q₂.val
         rw [← h] at hl
         exact Set.disjoint_iff.1 (by simpa using (hdisj k l hkl)) ⟨hk, hl⟩
       exact Sigma.ext rfl (heq_of_eq (Subtype.ext ((cancel_mono _).1 h)))
-    · obtain ⟨k, hk⟩ := hcov (q.1 (IsLocalRing.closedPoint K))
-      obtain ⟨q₁, hq₁⟩ := exists_lift_of_mem q.1 (W k) hk
-      exact ⟨⟨k, ⟨q₁, by rw [← Category.assoc, hq₁]; exact q.2⟩⟩, Subtype.ext hq₁⟩
+    · obtain ⟨k, hk⟩ := hcov (q.val (IsLocalRing.closedPoint K))
+      obtain ⟨q₁, hq₁⟩ := exists_lift_of_mem q.val (W k) hk
+      exact ⟨⟨k, ⟨q₁, by rw [← Category.assoc, hq₁]; exact q.property⟩⟩, Subtype.ext hq₁⟩
 
 /-- **The counting argument.** If `b` has exactly `n` geometric points over every geometric point,
 every sheet is finite and surjective, and at one geometric point `p₀` every sheet has at most one
@@ -201,13 +202,14 @@ theorem exists_factorisation_of_sheets [Finite κ] (hdisj : ∀ k l, k ≠ l →
   let p' : Spec (.of K) ⟶ O := IsOpenImmersion.lift (Sigma.ι (fun _ : κ => O) k) p hsub
   have hp' : p' ≫ Sigma.ι (fun _ : κ => O) k = p := IsOpenImmersion.lift_fac _ _ _
   -- Every geometric point of `T` over `p` is a geometric point of the sheet `k` over `p'`.
-  have hdesc : ∀ q : GeomFibre g p, ∃ q₁ : GeomFibre ((W k).ι ≫ b) p', q₁.1 ≫ (W k).ι = q.1 := by
+  have hdesc : ∀ q : GeomFibre g p, ∃ q₁ : GeomFibre ((W k).ι ≫ b) p', q₁.val ≫ (W k).ι = q.val :=
+      by
     intro q
-    obtain ⟨l, hl⟩ := hcov (q.1 (IsLocalRing.closedPoint K))
-    obtain ⟨q₁, hq₁⟩ := exists_lift_of_mem q.1 (W l) hl
+    obtain ⟨l, hl⟩ := hcov (q.val (IsLocalRing.closedPoint K))
+    obtain ⟨q₁, hq₁⟩ := exists_lift_of_mem q.val (W l) hl
     have h₁ : (q₁ ≫ (W l).ι ≫ b) ≫ Sigma.ι (fun _ : κ => O) l =
         p' ≫ Sigma.ι (fun _ : κ => O) k := by
-      rw [hp', ← q.2, ← hq₁]
+      rw [hp', ← q.property, ← hq₁]
       simp only [Category.assoc, hιg]
     obtain rfl := eq_of_comp_sigmaι_eq _ _ h₁
     exact ⟨⟨q₁, (cancel_mono _).1 h₁⟩, hq₁⟩
@@ -218,7 +220,7 @@ theorem exists_factorisation_of_sheets [Finite κ] (hdisj : ∀ k l, k ≠ l →
     exact Subtype.ext (by rw [← hq₁, ← hq₁', Subsingleton.elim q₁ q₁'])⟩
   obtain ⟨e⟩ := hone k K p'
   let q₁ := e.symm 0
-  refine nonempty_equiv_fin_one ⟨q₁.1 ≫ (W k).ι, ?_⟩
-  rw [Category.assoc, hιg, ← Category.assoc ((W k).ι) b, ← Category.assoc, q₁.2, hp']
+  refine nonempty_equiv_fin_one ⟨q₁.val ≫ (W k).ι, ?_⟩
+  rw [Category.assoc, hιg, ← Category.assoc ((W k).ι) b, ← Category.assoc, q₁.property, hp']
 
 end Grothendieck.Folder126Sheets

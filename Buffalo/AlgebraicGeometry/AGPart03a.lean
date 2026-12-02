@@ -393,7 +393,7 @@ theorem eq_comap_evL {B : Type*} [CommRing B] [Algebra K B] (a : K)
         Algebra.TensorProduct.includeRight_apply, Algebra.ofId_apply]
       rw [this, ← Polynomial.algebraMap_eq, Algebra.algebraMap_eq_smul_one, smul_tmul,
         Algebra.algebraMap_eq_smul_one]
-    · ext b; simp [evL]
+    · ext b; simp [evL, ← Algebra.TensorProduct.one_def]
   ext x
   have := congrArg (fun φ : K[X] ⊗[K] B →ₐ[K] _ ⧸ P.asIdeal => φ x = 0) hq
   simpa [q, Ideal.Quotient.eq_zero_iff_mem] using this
@@ -722,11 +722,11 @@ injective (mathlib: `Module.eq_of_isLocalized_span`); the gluing half is the she
 @[buffalo "51wmmpHand0-36939"]
 theorem prop_36939 (M : Type*) [AddCommGroup M] [Module A M] (s : Set A)
     (hs : Ideal.span s = ⊤) (x y : M)
-    (h : ∀ r : s, LocalizedModule.mkLinearMap (Submonoid.powers r.1) M x =
-      LocalizedModule.mkLinearMap (Submonoid.powers r.1) M y) : x = y :=
+    (h : ∀ r : s, LocalizedModule.mkLinearMap (Submonoid.powers r.val) M x =
+      LocalizedModule.mkLinearMap (Submonoid.powers r.val) M y) : x = y :=
   Module.eq_of_isLocalized_span s hs
-    (fun r => LocalizedModule (Submonoid.powers r.1) M)
-    (fun r => LocalizedModule.mkLinearMap (Submonoid.powers r.1) M) x y h
+    (fun r => LocalizedModule (Submonoid.powers r.val) M)
+    (fun r => LocalizedModule.mkLinearMap (Submonoid.powers r.val) M) x y h
 
 /-- 51wmmpHand0-37263 (10:21:03) [prop] If `f_1, …, f_n` generate the unit ideal,
 `A → ∏ A_{f_i}` is faithfully flat. -/

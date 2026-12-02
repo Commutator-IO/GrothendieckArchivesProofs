@@ -151,9 +151,9 @@ def eqKer {X Y : CommAlgCat.{u} k ⥤ Type u} (u v : X ⟶ Y) : Subfunctor X whe
 @[buffalo "51wmmpHand0-13331"]
 def prop_13331 {X Y : Type*} (u v : X → Y) :
     {x // u x = v x} ≃ {p : X × Y // (u p.1, v p.1) = (p.2, p.2)} where
-  toFun x := ⟨(x.1, u x.1), by rw [x.2]⟩
-  invFun p := ⟨p.1.1, by
-    have h := p.2
+  toFun x := ⟨(x.val, u x.val), by rw [x.property]⟩
+  invFun p := ⟨p.val.1, by
+    have h := p.property
     simp only [Prod.mk.injEq] at h
     rw [h.1, h.2]⟩
   left_inv _ := rfl
@@ -185,11 +185,11 @@ def prop_13847 {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [Algebra k
       Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span ⟨x, rfl⟩)
     change f (Ideal.Quotient.mk _ (u x)) = f (Ideal.Quotient.mk _ (v x))
     exact sub_eq_zero.1 (by rw [← map_sub, ← map_sub, h, map_zero])⟩
-  invFun w := Ideal.Quotient.liftₐ _ w.1 fun a ha => by
-    have : Ideal.span (Set.range fun x => u x - v x) ≤ RingHom.ker w.1 := Ideal.span_le.2 (by
+  invFun w := Ideal.Quotient.liftₐ _ w.val fun a ha => by
+    have : Ideal.span (Set.range fun x => u x - v x) ≤ RingHom.ker w.val := Ideal.span_le.2 (by
       rintro _ ⟨x, rfl⟩
       rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, sub_eq_zero]
-      exact DFunLike.congr_fun w.2 x)
+      exact DFunLike.congr_fun w.property x)
     exact this ha
   left_inv f := Ideal.Quotient.algHom_ext _ (AlgHom.ext fun _ => rfl)
   right_inv w := Subtype.ext (AlgHom.ext fun _ => rfl)
@@ -323,7 +323,7 @@ def prop_15479 {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [Algebra k
   toFun w := ⟨w.comp (Ideal.Quotient.mkₐ k _), (kills_iff k φ ε _).1 fun a ha => by
     change w (Ideal.Quotient.mk _ a) = 0
     rw [Ideal.Quotient.eq_zero_iff_mem.2 ha, map_zero]⟩
-  invFun g := Ideal.Quotient.liftₐ _ g.1 ((kills_iff k φ ε g.1).2 g.2)
+  invFun g := Ideal.Quotient.liftₐ _ g.val ((kills_iff k φ ε g.val).2 g.property)
   left_inv w := Ideal.Quotient.algHom_ext _ (AlgHom.ext fun _ => rfl)
   right_inv g := Subtype.ext (AlgHom.ext fun _ => rfl)
 
@@ -383,8 +383,8 @@ the `w : C → B` with `u ∘ w = v ∘ w`. -/
 def prop_16789 {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [Algebra k B]
     (u v : B →ₐ[k] A) (C : Type*) [CommRing C] [Algebra k C] :
     (C →ₐ[k] AlgHom.equalizer u v) ≃ {w : C →ₐ[k] B // u.comp w = v.comp w} where
-  toFun f := ⟨(AlgHom.equalizer u v).val.comp f, AlgHom.ext fun c => (f c).2⟩
-  invFun w := w.1.codRestrict _ fun c => DFunLike.congr_fun w.2 c
+  toFun f := ⟨(AlgHom.equalizer u v).val.comp f, AlgHom.ext fun c => (f c).property⟩
+  invFun w := w.val.codRestrict _ fun c => DFunLike.congr_fun w.property c
   left_inv _ := rfl
   right_inv _ := rfl
 

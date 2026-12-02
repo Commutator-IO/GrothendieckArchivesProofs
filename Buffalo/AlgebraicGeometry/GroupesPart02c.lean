@@ -500,7 +500,7 @@ theorem D_zmod_surjective (n : ℕ) (R : Type*) [CommRing R] (ζ : rootsOfUnity 
   let f : ℤ →+ Additive Rˣ := zmultiplesHom (Additive Rˣ) (Additive.ofMul (ζ : Rˣ))
   have hf : f n = 0 := by
     simp only [f, zmultiplesHom_apply, natCast_zsmul]
-    rw [← ofMul_pow, (mem_rootsOfUnity n (ζ : Rˣ)).mp ζ.2, ofMul_one]
+    rw [← ofMul_pow, (mem_rootsOfUnity n (ζ : Rˣ)).mp ζ.property, ofMul_one]
   refine ⟨AddMonoidHom.toMultiplicativeLeft (ZMod.lift n ⟨f, hf⟩), ?_⟩
   simp only [AddMonoidHom.toMultiplicativeLeft_apply_apply, toAdd_ofAdd]
   have : (1 : ZMod n) = ((1 : ℤ) : ZMod n) := by simp

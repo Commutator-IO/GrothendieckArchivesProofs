@@ -192,7 +192,7 @@ theorem naiveFibre_not_invariant :
     Nonempty (f ≅ g) ∧ Nonempty (NaiveFibreObj f f) ∧ IsEmpty (NaiveFibreObj f g) := by
   refine ⟨⟨NatIso.ofComponents (fun _ => ⟨⟨⟩, ⟨⟩, rfl, rfl⟩) (fun _ => rfl)⟩,
     ⟨⟨(⟨⟨⟩⟩, ⟨⟨⟩⟩), rfl⟩⟩, ⟨fun p => ?_⟩⟩
-  have := congrArg Codiscrete.as p.2
+  have := congrArg Codiscrete.as p.property
   exact Bool.noConfusion this
 
 /-- PqCQM3Pcl6Q-21085 (5:51:25) [def] The 2-fibre product: Mathlib's categorical pullback, with
@@ -369,14 +369,15 @@ example (α β : Type u) [Order.Frame α] [Order.Frame β] : Type u := FrameHom 
 /-- PqCQM3Pcl6Q-29754 (8:15:54) [ex] A group is commutative iff `G → G^ab` is an isomorphism. -/
 @[buffalo "PqCQM3Pcl6Q-29754"]
 theorem abelianization_bijective_iff (G : Type u) [Group G] :
-    Function.Bijective (Abelianization.of : G →* Abelianization G) ↔ ∀ a b : G, a * b = b * a := by
+    Function.Bijective (Group.Abelianization.of : G →* Group.Abelianization G) ↔ ∀ a b : G, a * b =
+        b * a := by
   constructor
   · intro h a b
     apply h.1
     rw [map_mul, map_mul, mul_comm]
   · intro h
     refine ⟨?_, fun x => ?_⟩
-    · rw [← MonoidHom.ker_eq_bot_iff, Abelianization.ker_of, commutator_def,
+    · rw [← MonoidHom.ker_eq_bot_iff, Group.Abelianization.ker_of, commutator_def,
         Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro x _ y _
       exact h y x

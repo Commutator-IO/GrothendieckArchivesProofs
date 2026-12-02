@@ -118,13 +118,13 @@ surjective, precomposition with `g` is a bijection from the `Y`-morphisms `Z ⟶
 theorem bijective_comp_of_integral (g : X ⟶ Z) [IsIntegralHom g] [UniversallyInjective g]
     [Surjective g] (h : Z ⟶ Y) {E : Scheme.{u}} (e : E ⟶ Y) [Etale e] :
     Function.Bijective (fun u : {u : Z ⟶ E // u ≫ e = h} =>
-      (⟨g ≫ u.1, by rw [Category.assoc, u.2]⟩ : {v : X ⟶ E // v ≫ e = g ≫ h})) := by
+      (⟨g ≫ u.val, by rw [Category.assoc, u.property]⟩ : {v : X ⟶ E // v ≫ e = g ≫ h})) := by
   refine ⟨fun u₁ u₂ hu => ?_, fun v => ?_⟩
-  · obtain ⟨_, -, huniq⟩ := existsUnique_lift_of_integral g h e (g ≫ u₁.1)
-      (by rw [Category.assoc, u₁.2])
-    exact Subtype.ext ((huniq _ ⟨u₁.2, rfl⟩).trans
-      (huniq _ ⟨u₂.2, (congrArg Subtype.val hu).symm⟩).symm)
-  · obtain ⟨u, ⟨hu₁, hu₂⟩, -⟩ := existsUnique_lift_of_integral g h e v.1 v.2
+  · obtain ⟨_, -, huniq⟩ := existsUnique_lift_of_integral g h e (g ≫ u₁.val)
+      (by rw [Category.assoc, u₁.property])
+    exact Subtype.ext ((huniq _ ⟨u₁.property, rfl⟩).trans
+      (huniq _ ⟨u₂.property, (congrArg Subtype.val hu).symm⟩).symm)
+  · obtain ⟨u, ⟨hu₁, hu₂⟩, -⟩ := existsUnique_lift_of_integral g h e v.val v.property
     exact ⟨⟨u, hu₁⟩, Subtype.ext hu₂⟩
 
 /-- **Folder 126, uniqueness of the radicial–étale factorisation.** Two factorisations

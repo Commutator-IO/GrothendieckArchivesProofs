@@ -116,15 +116,15 @@ theorem prop_16055 {φ : GluingDatum π X'} (hφ : φ.Cocycle) :
 (saturated for `X''`) if and only if it has the same inverse image under `q₁` and `q₂`. -/
 @[buffalo "vuys5SNs2eQ-16510"]
 theorem prop_16510 (φ : GluingDatum π X') (U : Set (Σ s, X' s)) :
-    ((fun r : {p : (Σ s, X' s) × (Σ s, X' s) // φ.rel p.1 p.2} => r.1.1) ⁻¹' U =
-        (fun r : {p : (Σ s, X' s) × (Σ s, X' s) // φ.rel p.1 p.2} => r.1.2) ⁻¹' U) ↔
+    ((fun r : {p : (Σ s, X' s) × (Σ s, X' s) // φ.rel p.1 p.2} => r.val.1) ⁻¹' U =
+        (fun r : {p : (Σ s, X' s) × (Σ s, X' s) // φ.rel p.1 p.2} => r.val.2) ⁻¹' U) ↔
       ∀ a b, φ.rel a b → (a ∈ U ↔ b ∈ U) := by
   constructor
   · intro h a b hab
     exact Set.ext_iff.1 h ⟨(a, b), hab⟩
   · intro h
     ext r
-    exact h _ _ r.2
+    exact h _ _ r.property
 
 end Points
 

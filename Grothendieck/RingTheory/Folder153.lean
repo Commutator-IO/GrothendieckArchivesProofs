@@ -224,7 +224,7 @@ theorem lemme_range [Module.Free k₀ M] :
   let b := Module.Free.chooseBasis k₀ M
   ext F
   rw [SetLike.mem_coe, mem_range_rTensor b, lemme_coordonnees b]
-  exact forall_congr' fun i => ⟨fun ⟨G, hG⟩ => hG ▸ G.2, fun h => ⟨⟨_, h⟩, rfl⟩⟩
+  exact forall_congr' fun i => ⟨fun ⟨G, hG⟩ => hG ▸ G.property, fun h => ⟨⟨_, h⟩, rfl⟩⟩
 
 /-! ### `Ω = Int(k₀)` is stable under composition (pages 3 and 9) -/
 
@@ -341,7 +341,7 @@ theorem values_of_mem_range_Phi {P : K₀[X][X]} (hP : P ∈ LinearMap.range (Ph
   induction t using TensorProduct.inductionOn with
   | tmul G H =>
     rw [Phi_tmul, eval_eval_Phi_tmul]
-    exact mul_mem (mem_Omega.mp G.2 x) (mem_Omega.mp H.2 y)
+    exact mul_mem (mem_Omega.mp G.property x) (mem_Omega.mp H.property y)
   | add t t' ht ht' =>
     rw [map_add, eval_add, eval_add]
     exact add_mem ht ht'
@@ -518,7 +518,7 @@ theorem Phi_injective_of_injective [Module.Free k₀ (Omega k₀ K₀)]
     intro t m
     rw [hΦ, Finsupp.sum_mapRange_index (h := fun j c => c • (e j : K₀[X]))
       (fun j => zero_smul _ _)]
-    simp [Finsupp.sum, finsetSum_coeff, coeff_mul_C, coeff_map, smul_eq_C_mul]
+    simp [Finsupp.sum, coeff_mul_C, coeff_map, smul_eq_C_mul]
   intro t t' h
   apply (coords e (Omega k₀ K₀)).injective
   ext j : 1
@@ -705,7 +705,7 @@ noncomputable def polyaBasis : Module.Basis ℕ ℤ (Omega ℤ ℚ) :=
   Module.Basis.mk (v := fun n => (⟨binom n, binom_mem n⟩ : Omega ℤ ℚ))
     (LinearIndependent.of_comp (Omega ℤ ℚ).val.toLinearMap binom_linearIndependent)
     (fun P _ => by
-      obtain ⟨c, hc⟩ := polya P.2
+      obtain ⟨c, hc⟩ := polya P.property
       have : P = ∑ k ∈ Finset.range ((P : ℚ[X]).natDegree + 1),
           c k • (⟨binom k, binom_mem k⟩ : Omega ℤ ℚ) := by
         refine Subtype.ext (hc.trans ?_)
@@ -843,7 +843,8 @@ theorem isCompl_constants_zeroPart : IsCompl c.constants.toAddSubgroup c.zeroPar
       add_sub_cancel _ _⟩⟩
 
 /-- `Ω → Appl(Ω₀, Ω₀)`, `F ↦ (λ ↦ F ∘ λ)` (page 7). -/
-def toAppl (F : Ω) : c.constants → c.constants := fun l => ⟨c.comp F l, c.comp_mem_constants F l.2⟩
+def toAppl (F : Ω) : c.constants → c.constants := fun l => ⟨c.comp F l, c.comp_mem_constants F
+    l.property⟩
 
 theorem toAppl_add (F G : Ω) : c.toAppl (F + G) = c.toAppl F + c.toAppl G :=
   funext fun l => Subtype.ext (c.add_comp F G l)
@@ -884,9 +885,9 @@ theorem mem_constants_appl {A : Type*} [NonUnitalCommRing A] (l : A → A) :
 /-- `(Ω_A)₀ ≃ A`. -/
 @[montpellier "153, 7"]
 def applConstantsEquiv (A : Type*) [NonUnitalCommRing A] : (appl A).constants ≃+* A where
-  toFun l := l.1 0
+  toFun l := l.val 0
   invFun a := ⟨fun _ => a, (mem_constants_appl _).mpr ⟨a, rfl⟩⟩
-  left_inv l := Subtype.ext <| funext fun x => (congr_fun (l.2 fun _ => x) 0).symm
+  left_inv l := Subtype.ext <| funext fun x => (congr_fun (l.property fun _ => x) 0).symm
   right_inv _ := rfl
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
@@ -943,7 +944,7 @@ elements, `T^q - T ≠ 0` acts as zero on every constant of `k[T]`. -/
 theorem poly_toAppl_not_injective (k : Type*) [Field k] [Fintype k] :
     (X ^ Fintype.card k - X : k[X]) ≠ 0 ∧
       ∀ l ∈ (poly k).constants, (poly k).comp (X ^ Fintype.card k - X) l = 0 := by
-  refine ⟨FiniteField.X_pow_card_sub_X_ne_zero k Fintype.one_lt_card, fun l hl => ?_⟩
+  refine ⟨Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card, fun l hl => ?_⟩
   obtain ⟨a, rfl⟩ := (mem_constants_poly l).mp hl
   simp [poly, comp_C, FiniteField.pow_card]
 

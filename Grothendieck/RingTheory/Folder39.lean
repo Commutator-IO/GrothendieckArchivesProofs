@@ -153,7 +153,7 @@ theorem ideal_nilpotent (F : A⟦X⟧) (N : ℕ) (h1 : ∀ i < N, IsNilpotent (c
   classical
   rw [(Ideal.FG.isNilpotent_iff_le_nilradical
     ⟨Finset.univ.image fun i : Fin N => coeff (i : ℕ) F, by simp⟩), Ideal.span_le]
-  exact Set.range_subset_iff.2 fun i => h1 i i.2
+  exact Set.range_subset_iff.2 fun i => h1 i i.isLt
 
 /-- **Formal preparation, discrete case.** Over any commutative ring, if
 `a₀, …, a_{N-1}` are nilpotent and `a_N` is a unit, `F` is regular and every `G`
@@ -277,9 +277,9 @@ theorem exists_eq_unit_mul_X_sub {A : Type*} [CommRing A] (I : Ideal A) [IsAdicC
     simpa [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_succ] using
       congrArg (PowerSeries.coeff 1) heq
   have hq0 : IsUnit (PowerSeries.coeff 0 q) := by
-    have hj := IsAdicComplete.le_jacobson_bot I
+    have hj := IsAdicComplete.le_jacobson I
       (Ideal.mul_mem_right (PowerSeries.coeff 1 q) _ h0)
-    rw [Ideal.mem_jacobson_bot] at hj
+    rw [Ring.mem_jacobson_iff] at hj
     have := hj (-1)
     rw [show PowerSeries.coeff 0 g * PowerSeries.coeff 1 q * -1 + 1 =
       PowerSeries.coeff 1 g * PowerSeries.coeff 0 q by linear_combination c1] at this
@@ -599,13 +599,13 @@ theorem henselianRing (hA : IsFormalClass A) (n : ℕ) : HenselianRing (A n) (id
       ∃ a : A n, f.IsRoot a ∧ a - a₀ ∈ idealM A n := by
     intro f a₀ h0 h1
     obtain ⟨F, ⟨⟨hF0, hF⟩, hFA⟩, -⟩ := hensel_mem hA (P := f.map (A n).subtype)
-      (fun i => by rw [Polynomial.coeff_map]; exact (f.coeff i).2) a₀.2 h0 h1
+      (fun i => by rw [Polynomial.coeff_map]; exact (f.coeff i).property) a₀.property h0 h1
     refine ⟨⟨F, hFA⟩, ?_, ?_⟩
     · apply Subtype.val_injective
       rw [← hev]; exact hF
     · simp [idealM, hF0]
   refine ⟨fun x hx => ?_, fun f _ a₀ h0 h1 => ?_⟩
-  · rw [Ideal.mem_jacobson_bot]
+  · rw [Ring.mem_jacobson_iff]
     intro y
     have hx0 : constantCoeff (x : MvPowerSeries (Fin n) k) = 0 := hx
     obtain ⟨a, ha, -⟩ := key (Polynomial.C (x * y + 1) * Polynomial.X - 1) 1

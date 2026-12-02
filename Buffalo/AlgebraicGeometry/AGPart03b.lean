@@ -70,8 +70,8 @@ def prop_13646 {C : Type*} [Category C] (A : CommRingCat.{u})
     ((inducedFunctor (fun f : A =>
           (basicOpen f : TopologicalSpace.Opens (AlgebraicGeometry.Spec.topObj A)))).op ⋙ F ⟶
         (inducedFunctor (fun f : A =>
-          (basicOpen f : TopologicalSpace.Opens (AlgebraicGeometry.Spec.topObj A)))).op ⋙ G.1) ≃
-      (F ⟶ G.1) :=
+          (basicOpen f : TopologicalSpace.Opens (AlgebraicGeometry.Spec.topObj A)))).op ⋙ G.obj) ≃
+      (F ⟶ G.obj) :=
   TopCat.Sheaf.restrictHomEquivHom F G isBasis_basic_opens
 
 variable {A : Type*} [CommRing A]
@@ -209,7 +209,7 @@ theorem prop_15206 (f : A) {R : Type*} [Ring R] (g : A →+* R) (hg : IsUnit (g 
     ∃! h : Localization.Away f →+* R, h.comp (algebraMap A _) = g := by
   have hS : ∀ s : Submonoid.powers f, IsUnit (((g : A →* R).comp (Submonoid.powers f).subtype) s) :=
     fun s => by
-      obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1 s.2
+      obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1 s.property
       change IsUnit (g s)
       rw [← hk, map_pow]; exact hg.pow k
   let fS : Submonoid.powers f →* Rˣ := IsUnit.liftRight _ hS
@@ -261,8 +261,8 @@ separation half (`prop_36939`: an element of `M` vanishing in every `M_{f_i}` is
 half is the sheaf property of mathlib's `tilde`. -/
 @[buffalo "_lTf_L0yvrU-15707"]
 theorem thm_15707 (s : Set A) (hs : Ideal.span s = ⊤) (x y : M)
-    (h : ∀ r : s, LocalizedModule.mkLinearMap (Submonoid.powers r.1) M x =
-      LocalizedModule.mkLinearMap (Submonoid.powers r.1) M y) : x = y :=
+    (h : ∀ r : s, LocalizedModule.mkLinearMap (Submonoid.powers r.val) M x =
+      LocalizedModule.mkLinearMap (Submonoid.powers r.val) M y) : x = y :=
   prop_36939 M s hs x y h
 
 /-- _lTf_L0yvrU-15842 (4:24:02) [prop] `A~` is a sheaf of rings and `M~` a sheaf of modules over

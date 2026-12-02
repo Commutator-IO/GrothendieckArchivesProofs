@@ -169,9 +169,11 @@ theorem isNoetherianRing_of_tilde {A P : Type*} [CommRing A] [PartialOrder P] (C
     IsNoetherianRing A := by
   refine isNoetherian_iff_fg_wellFounded.2
     (wellFoundedGT_iff_monotone_chain_condition.2 fun a => ?_)
-  obtain ⟨k₀, hk₀⟩ := hB (fun k => tilde (a k).1)
-    (fun i j hij => htilde_mono _ _ (a i).2 (a j).2 (a.mono hij)) (fun k => htilde_mem _ (a k).2)
-  exact ⟨k₀, fun m hm => Subtype.ext <| by rw [← hΓ _ (a k₀).2, ← hΓ _ (a m).2, hk₀ m hm]⟩
+  obtain ⟨k₀, hk₀⟩ := hB (fun k => tilde (a k).val)
+    (fun i j hij => htilde_mono _ _ (a i).property (a j).property (a.mono hij))
+    (fun k => htilde_mem _ (a k).property)
+  exact ⟨k₀, fun m hm => Subtype.ext <| by
+    rw [← hΓ _ (a k₀).property, ← hΓ _ (a m).property, hk₀ m hm]⟩
 
 /-! ### Without the uniformity, quasi-compactness and stabilisation of germs do not suffice
 
@@ -192,7 +194,7 @@ def accumulating (k : ℕ) : Subsheaf boolFun where
   sections U := {f | ∀ y : U, f y = true → ∃ n < k, (y : OnePoint ℕ) = (n : OnePoint ℕ)}
   restrict h f hf y hy := hf _ hy
   isLocal U f hf y hy := by
-    obtain ⟨V, hVU, hyV, hV⟩ := hf y y.2
+    obtain ⟨V, hVU, hyV, hV⟩ := hf y y.property
     exact hV ⟨y, hyV⟩ hy
 
 theorem accumulating_mono : Monotone accumulating := by
@@ -217,14 +219,14 @@ theorem accumulating_germs (x : Npt) :
         exact OnePoint.coe_ne_infty n hn
       · intro U f hf y hy
         exfalso
-        obtain ⟨n, hn, hyn⟩ := hf ⟨y, y.2.1⟩ hy
-        exact y.2.2 ⟨n, hn, hyn.symm⟩
+        obtain ⟨n, hn, hyn⟩ := hf ⟨y, y.property.1⟩ hy
+        exact y.property.2 ⟨n, hn, hyn.symm⟩
     | coe n =>
       refine ⟨n + 1, fun k => ⟨⟨{(n : OnePoint ℕ)}, ?_⟩, rfl, ?_⟩⟩
       · simpa [Set.image_singleton] using
           (OnePoint.isOpen_image_coe (s := ({n} : Set ℕ))).2 (isOpen_discrete _)
       · intro U f hf y hy
-        exact ⟨n, Nat.lt_succ_self n, y.2.2⟩
+        exact ⟨n, Nat.lt_succ_self n, y.property.2⟩
   obtain ⟨k₀, hkey⟩ := key
   refine ⟨k₀, fun k hk => le_antisymm ?_ (germs_mono (accumulating_mono hk) x)⟩
   rintro g ⟨U, hx, f, hf, rfl⟩

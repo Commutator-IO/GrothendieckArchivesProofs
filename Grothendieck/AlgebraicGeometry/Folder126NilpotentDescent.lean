@@ -334,14 +334,14 @@ an element of `A`. -/
 noncomputable def toBase [Module.FaithfullyFlat A B] : RingHom.eqLocus s t →+* A :=
   (equivRange A B).symm.toRingHom.comp
     ((πB.comp (RingHom.eqLocus s t).subtype).codRestrict (algebraMap A B).range
-      fun b => H.mem_range_of_mem_eqLocus b.2)
+      fun b => H.mem_range_of_mem_eqLocus b.property)
 
 /-- The map `toBase` followed by `A → B` is the reduction `B' → B`. -/
 theorem algebraMap_toBase [Module.FaithfullyFlat A B] (b : RingHom.eqLocus s t) :
     algebraMap A B (H.toBase b) = πB b := by
   have h := congrArg Subtype.val ((equivRange A B).apply_symm_apply
     ((πB.comp (RingHom.eqLocus s t).subtype).codRestrict (algebraMap A B).range
-      (fun b => H.mem_range_of_mem_eqLocus b.2) b))
+      (fun b => H.mem_range_of_mem_eqLocus b.property) b))
   exact h
 
 /-- **Pages 5 to 7: `𝒪_Y → 𝒪_{Y₀}` is surjective** when `J` is nilpotent. -/
@@ -454,8 +454,8 @@ theorem bijective_fibreTensorSMulHomToKer [Module.FaithfullyFlat A B]
     (fun γ => RingHom.congr_fun H.comp_f₂₃ γ)
   -- the invariant elements of `J` are the elements of `I = J ∩ A'`
   let toI : M →+ RingHom.ker H.toBase :=
-    { toFun := fun m => ⟨⟨((m : RingHom.ker πB) : B'), (hM m).1 m.2⟩,
-        (H.mem_ker_toBase_iff _).2 (m : RingHom.ker πB).2⟩
+    { toFun := fun m => ⟨⟨((m : RingHom.ker πB) : B'), (hM m).1 m.property⟩,
+        (H.mem_ker_toBase_iff _).2 (m : RingHom.ker πB).property⟩
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
   have hsmul : ∀ (a' : RingHom.eqLocus s t) (m : M), toI (H.toBase a' • m) = a' • toI m := by
@@ -496,8 +496,8 @@ theorem bijective_fibreTensorSMulHomToKer [Module.FaithfullyFlat A B]
     induction x using TensorProduct.inductionOn with
     | tmul i b =>
       have hi : ((i : RingHom.eqLocus s t) : B') ∈ RingHom.ker πB :=
-        (H.mem_ker_toBase_iff _).1 i.2
-      refine ⟨b ⊗ₜ ⟨⟨_, hi⟩, (hM ⟨_, hi⟩).2 (i : RingHom.eqLocus s t).2⟩, ?_⟩
+        (H.mem_ker_toBase_iff _).1 i.property
+      refine ⟨b ⊗ₜ ⟨⟨_, hi⟩, (hM ⟨_, hi⟩).2 (i : RingHom.eqLocus s t).property⟩, ?_⟩
       rw [hg]
       rfl
     | add x y hx hy =>
@@ -512,7 +512,7 @@ theorem bijective_fibreTensorSMulHomToKer [Module.FaithfullyFlat A B]
       apply Subtype.ext
       rw [← hfg, ← hfg, hxy]
     rw [huv]
-  · obtain ⟨z, hz⟩ := hbc.equiv.surjective ⟨(y : B'), y.2⟩
+  · obtain ⟨z, hz⟩ := hbc.equiv.surjective ⟨(y : B'), y.property⟩
     refine ⟨g z, Subtype.ext ?_⟩
     rw [hfg, hz]
 

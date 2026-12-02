@@ -140,8 +140,8 @@ same as an open subset. -/
 @[buffalo "ORG14LNb5gE-10665"]
 def sierpinski_classifies_opens (X : Type u) [TopologicalSpace X] :
     {p : X → Prop // Continuous p} ≃ Opens X where
-  toFun q := ⟨{x | q.1 x}, continuous_Prop.1 q.2⟩
-  invFun U := ⟨fun x => x ∈ U, continuous_Prop.2 U.2⟩
+  toFun q := ⟨{x | q.val x}, continuous_Prop.1 q.property⟩
+  invFun U := ⟨fun x => x ∈ U, continuous_Prop.2 U.isOpen⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -271,12 +271,12 @@ every sheaf is terminal at every object: only the trivial model. -/
 @[buffalo "ORG14LNb5gE-10145"]
 theorem top_sheaf_terminal {C : Type u} [Category.{v} C]
     (F : Sheaf (⊤ : GrothendieckTopology C) (Type w)) (U : C) :
-    Nonempty (IsTerminal (F.1.obj (op U))) := by
-  have hF := (isSheaf_iff_isSheaf_of_type _ _).1 F.2
+    Nonempty (IsTerminal (F.obj.obj (op U))) := by
+  have hF := (isSheaf_iff_isSheaf_of_type _ _).1 F.property
   have := hF (Sieve.generate (Presieve.ofArrows (X := U) (Empty.elim : Empty → C)
     (fun e => Empty.instIsEmpty.elim e))) (by trivial)
   rw [← Presieve.isSheafFor_iff_generate] at this
-  exact ⟨Presieve.isTerminal_of_isSheafFor_empty_presieve U F.1 this⟩
+  exact ⟨Presieve.isTerminal_of_isSheafFor_empty_presieve U F.obj this⟩
 
 /-- ORG14LNb5gE-16919 (4:41:59) [prop], for affine `X`: the constructible topology on `Spec R` is
 quasi-compact (same points). -/

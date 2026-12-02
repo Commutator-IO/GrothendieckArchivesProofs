@@ -169,14 +169,14 @@ theorem comm_mul_left {z : G} (hz : z ∈ zbar N N') (g h : G) :
 
 /-- For `z ∈ zbar`, `g ↦ ⁅g, z⁆` as a homomorphism `G →* π₁`. -/
 def commHom (z : zbar N N') : G →* ↥(N ⊓ N') where
-  toFun g := ⟨⁅g, z⁆, (mem_zbar.mp z.2).1 g⟩
+  toFun g := ⟨⁅g, z⁆, (mem_zbar.mp z.property).1 g⟩
   map_one' := by ext; simp
-  map_mul' g h := by ext; exact comm_mul_left hN' z.2 g h
+  map_mul' g h := by ext; exact comm_mul_left hN' z.property g h
 
 theorem le_ker_commHom (z : zbar N N') : N ⊔ N' ≤ (commHom hN' z).ker := by
   refine sup_le (fun n hn => ?_) (fun n hn => ?_) <;> rw [MonoidHom.mem_ker] <;>
     apply Subtype.ext <;> change ⁅n, (z : G)⁆ = 1 <;> rw [commutatorElement_eq_one_iff_mul_comm]
-  · exact (mem_zbar.mp z.2).2 n hn
+  · exact (mem_zbar.mp z.property).2 n hn
   · exact (mem_center_iff.mp (hN' hn) z).symm
 
 /-- `φ_G(z) : π₀ → π₁`, `π₀ = G/NN′`: the commutator with `z`, on `π₀`. -/
@@ -211,7 +211,7 @@ theorem Psi_mul (a b : Zfrak N N') (x : G ⧸ (N ⊔ N')) :
   induction x using QuotientGroup.induction_on with | H g => ?_
   apply Subtype.ext
   rw [coe_mul]
-  have hw := comm_mem_center hN' w.2 g
+  have hw := comm_mem_center hN' w.property g
   calc ⁅g, (z : G) * w⁆ = g * z * g⁻¹ * (⁅g, (w : G)⁆ * (z : G)⁻¹) := by
         simp only [commutatorElement_def]; group
     _ = g * z * g⁻¹ * ((z : G)⁻¹ * ⁅g, (w : G)⁆) := by rw [central_comm hw]
@@ -300,7 +300,7 @@ theorem dmk_comm {a b : G} (ha : a ∈ N) (hb : b ∈ N) :
 theorem Dcal_comm (u v : Dcal N) : u * v = v * u := by
   induction u using QuotientGroup.induction_on with | H a => ?_
   induction v using QuotientGroup.induction_on with | H b => ?_
-  exact dmk_comm a.2 b.2
+  exact dmk_comm a.property b.property
 
 omit [N.Normal] in
 theorem comm_mem (hD : _root_.commutator G ≤ N) (x y : G) : ⁅x, y⁆ ∈ N :=
@@ -455,7 +455,7 @@ def fibre : Subgroup (G × E) :=
 def antidiag (hex : q.ker = ι.range) (a : ↥(N ⊓ N')) : fibre q :=
   ⟨((a : G), (ι a)⁻¹), by
     have h1 : ((a : G) : G ⧸ (N ⊔ N')) = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr (mem_sup_left (mem_inf.mp a.2).1)
+      (QuotientGroup.eq_one_iff _).mpr (mem_sup_left (mem_inf.mp a.property).1)
     have h2 : q (ι a)⁻¹ = 1 := by
       rw [map_inv, inv_eq_one, ← MonoidHom.mem_ker, hex]; exact ⟨a, rfl⟩
     change ((a : G) : G ⧸ (N ⊔ N')) = q (ι a)⁻¹
@@ -516,7 +516,8 @@ the commutator pairing of `E`. -/
 theorem commutator_G1 (hex : q.ker = ι.range) (p r : fibre q) :
     (⁅(p : G1 ι q hex), (r : G1 ι q hex)⁆ : G1 ι q hex) =
       ((incN q (mul_mem (comm_mem hD (p : G × E).1 (r : G × E).1)
-        (mem_inf.mp (cE hD ι q hex (p : G × E).2 (r : G × E).2).2).1) : fibre q) : G1 ι q hex) := by
+        (mem_inf.mp (cE hD ι q hex (p : G × E).2 (r : G × E).2).property).1) : fibre q) : G1 ι q
+            hex) := by
   have hm : (⁅(p : G1 ι q hex), (r : G1 ι q hex)⁆ : G1 ι q hex) =
       ((⁅p, r⁆ : fibre q) : G1 ι q hex) :=
     (map_commutatorElement (QuotientGroup.mk' (normalClosure (Set.range (antidiag ι q hex))))
@@ -539,7 +540,7 @@ the classes of `(g, e)` and `(z, f)` is the image of `Ψ_G(z)(ḡ) · c_E(e, f) 
 theorem Psi_G1 (hex : q.ker = ι.range) (p r : fibre q) (hz : (r : G × E).1 ∈ zbar N N') :
     (⁅(p : G1 ι q hex), (r : G1 ι q hex)⁆ : G1 ι q hex) =
       ((incN q (mem_inf.mp ((Psi hN' ((⟨_, hz⟩ : zbar N N') : Zfrak N N')
-        ((p : G × E).1 : G ⧸ (N ⊔ N'))) * cE hD ι q hex (p : G × E).2 (r : G × E).2).2).1
+        ((p : G × E).1 : G ⧸ (N ⊔ N'))) * cE hD ι q hex (p : G × E).2 (r : G × E).2).property).1
           : fibre q) : G1 ι q hex) :=
   commutator_G1 hD ι q hex p r
 
@@ -548,8 +549,9 @@ omit [N'.Normal] in
 given by `commutator_G1` is `λ_G(x̄, ȳ) · β(c_E(e, f))`, `β : π₁ → 𝒟`. -/
 @[montpellier "133, 52"]
 theorem lam_G1 (x y : G) (c : ↥(N ⊓ N')) :
-    dmk (⁅x, y⁆ * c) (mul_mem (comm_mem hD x y) (mem_inf.mp c.2).1) =
-      lam hD hN' (x : G ⧸ (N ⊔ N')) (y : G ⧸ (N ⊔ N')) * dmk (c : G) (mem_inf.mp c.2).1 := rfl
+    dmk (⁅x, y⁆ * c) (mul_mem (comm_mem hD x y) (mem_inf.mp c.property).1) =
+      lam hD hN' (x : G ⧸ (N ⊔ N')) (y : G ⧸ (N ⊔ N')) * dmk (c : G) (mem_inf.mp c.property).1 :=
+          rfl
 
 end Extension
 

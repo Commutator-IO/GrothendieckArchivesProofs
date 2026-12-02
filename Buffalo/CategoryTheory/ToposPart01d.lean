@@ -63,13 +63,13 @@ def lawEquiv (E : C) :
   toFun m := ⟨fun _ a b => prod.lift a b ≫ m, fun Z Z' h a b => by
     change prod.lift (h ≫ a) (h ≫ b) ≫ m = h ≫ prod.lift a b ≫ m
     rw [← prod.comp_lift, Category.assoc]⟩
-  invFun μ := μ.1 (E ⨯ E) prod.fst prod.snd
+  invFun μ := μ.val (E ⨯ E) prod.fst prod.snd
   left_inv m := by simp
   right_inv μ := by
     apply Subtype.ext
     funext Z a b
-    change prod.lift a b ≫ μ.1 (E ⨯ E) prod.fst prod.snd = μ.1 Z a b
-    rw [← μ.2 _ _ (prod.lift a b), prod.lift_fst, prod.lift_snd]
+    change prod.lift a b ≫ μ.val (E ⨯ E) prod.fst prod.snd = μ.val Z a b
+    rw [← μ.property _ _ (prod.lift a b), prod.lift_fst, prod.lift_snd]
 
 end Laws
 

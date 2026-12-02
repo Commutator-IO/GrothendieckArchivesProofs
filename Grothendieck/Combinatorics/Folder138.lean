@@ -202,7 +202,7 @@ theorem connected_iff (M : DartMap n) :
   constructor
   · intro h S hS x hx y
     obtain ⟨g, rfl⟩ := h.exists_smul_eq x y
-    exact hS.mem_closure g.2 x hx
+    exact hS.mem_closure g.property x hx
   · intro h
     refine ⟨fun x y => h {z | ∃ g : Subgroup.closure ({M.σ, M.α} : Set (Perm (Fin n))), g • x = z}
       (fun z ⟨g, hg⟩ => ⟨⟨⟨M.σ, Subgroup.subset_closure (by simp)⟩ * g, by rw [mul_smul, hg]; rfl⟩,
@@ -386,7 +386,7 @@ theorem numCycles_eq (f : Perm (Fin n)) : DartMap.numCycles f = numCyclesL f := 
   rw [numCyclesL, countP_finRange, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card,
     DartMap.numCycles]
   symm
-  refine Nat.card_eq_of_bijective (fun x => (⟦x.1⟧ : Quotient (SameCycle.setoid f))) ⟨?_, ?_⟩
+  refine Nat.card_eq_of_bijective (fun x => (⟦x.val⟧ : Quotient (SameCycle.setoid f))) ⟨?_, ?_⟩
   · rintro ⟨x, hx⟩ ⟨y, hy⟩ h
     have h' : SameCycle f x y := Quotient.exact h
     rw [isMinB_iff] at hx hy
@@ -523,8 +523,8 @@ def SphericalMap (n : ℕ) : Type := {M : DartMap n // M.IsSpherical}
 /-- Two spherical maps are equivalent when some homeomorphism of the sphere, possibly reversing
 its orientation, carries one onto the other. -/
 def homeoSetoid (n : ℕ) : Setoid (SphericalMap n) where
-  r M M' := M.1.Homeo M'.1
-  iseqv := ⟨fun M => homeo_equivalence.refl M.1, homeo_equivalence.symm,
+  r M M' := M.val.Homeo M'.val
+  iseqv := ⟨fun M => homeo_equivalence.refl M.val, homeo_equivalence.symm,
     homeo_equivalence.trans⟩
 
 /-- The classes of spherical maps of `n` darts up to homeomorphism. -/
@@ -692,12 +692,12 @@ theorem card_census [NeZero n] (reps : List (Rep n)) (hok : reps.all Rep.ok = tr
         homeoB_of_homeo (hok' r hr) (hok' r' hr')
       by_contra hik
       rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hik) with hlt | hlt
-      · simpa [hb (List.getElem_mem _) (List.getElem_mem _) hH] using hp i k i.2 k.2 hlt
+      · simpa [hb (List.getElem_mem _) (List.getElem_mem _) hH] using hp i k i.isLt k.isLt hlt
       · simpa [hb (List.getElem_mem _) (List.getElem_mem _) (homeo_equivalence.symm hH)] using
-          hp k i k.2 i.2 hlt
+          hp k i k.isLt i.isLt hlt
     · induction q using Quotient.inductionOn with
       | h M =>
-        obtain ⟨r, hr, hH⟩ := exists_rep reps hok hι hc M.1 M.2
+        obtain ⟨r, hr, hH⟩ := exists_rep reps hok hι hc M.val M.property
         obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hr
         exact ⟨⟨i, hi⟩, Quotient.sound (homeo_equivalence.symm hH)⟩
   rw [← Nat.card_eq_of_bijective F hF, Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -724,8 +724,8 @@ theorem card_isoVia [NeZero n] {σ α σ' α' : Perm (Fin n)} {W : List (Option 
       (List.finRange n).countP fun d => isoB σ α σ' α' (transport W σ' α' d) := by
   classical
   rw [countP_finRange, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
-  refine Nat.card_eq_of_bijective (fun τ => ⟨τ.1 0, ?_⟩) ⟨?_, ?_⟩
-  · rw [transport_eq hW τ.2.1 τ.2.2]; exact isoB_tab τ.2.1 τ.2.2
+  refine Nat.card_eq_of_bijective (fun τ => ⟨τ.val 0, ?_⟩) ⟨?_, ?_⟩
+  · rw [transport_eq hW τ.property.1 τ.property.2]; exact isoB_tab τ.property.1 τ.property.2
   · rintro ⟨τ, h1, h2⟩ ⟨τ', h1', h2'⟩ h
     have := congrArg app (transport_eq hW h1 h2)
     rw [Subtype.mk.inj h, transport_eq hW h1' h2', app_tab,

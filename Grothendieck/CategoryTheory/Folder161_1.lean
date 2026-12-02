@@ -322,25 +322,25 @@ theorem E0_iff (Y : E) : E0 adj Y ↔ ∃ P, F0 adj P ∧ Nonempty (v.obj P ≅ 
 
 /-- `η_Y` as an isomorphism, for `Y ∈ E₀`. -/
 noncomputable def unitIso0 (Y : (E0 adj).FullSubcategory) : Y.obj ≅ v.obj (u.obj Y.obj) :=
-  @asIso _ _ _ _ (adj.unit.app Y.obj) Y.2
+  @asIso _ _ _ _ (adj.unit.app Y.obj) Y.property
 
 @[simp] theorem unitIso0_hom (Y : (E0 adj).FullSubcategory) :
     (unitIso0 adj Y).hom = adj.unit.app Y.obj := rfl
 
 /-- `ε_P` as an isomorphism, for `P ∈ F₀`. -/
 noncomputable def counitIso0 (P : (F0 adj).FullSubcategory) : u.obj (v.obj P.obj) ≅ P.obj :=
-  @asIso _ _ _ _ (adj.counit.app P.obj) P.2
+  @asIso _ _ _ _ (adj.counit.app P.obj) P.property
 
 @[simp] theorem counitIso0_hom (P : (F0 adj).FullSubcategory) :
     (counitIso0 adj P).hom = adj.counit.app P.obj := rfl
 
 /-- `u` restricted and corestricted to `E₀ → F₀`. -/
 def u0 : (E0 adj).FullSubcategory ⥤ (F0 adj).FullSubcategory :=
-  (F0 adj).lift ((E0 adj).ι ⋙ u) fun Y => u_mem_F0 adj Y.2
+  (F0 adj).lift ((E0 adj).ι ⋙ u) fun Y => u_mem_F0 adj Y.property
 
 /-- `v` restricted and corestricted to `F₀ → E₀`. -/
 def v0 : (F0 adj).FullSubcategory ⥤ (E0 adj).FullSubcategory :=
-  (E0 adj).lift ((F0 adj).ι ⋙ v) fun P => v_mem_E0 adj P.2
+  (E0 adj).lift ((F0 adj).ι ⋙ v) fun P => v_mem_E0 adj P.property
 
 /-- **Page 4.** `u` and `v` induce quasi-inverse equivalences `E₀ ≃ F₀`, with
 the unit and counit of the adjunction as the two isomorphisms. -/

@@ -130,10 +130,10 @@ theorem isEtale_weilRestrictionMap {T'' T' T U : BigFppfOver B S hS} (g : T'' �
     [Etale ((BigFppfOver.toScheme B S hS).map g)] :
     ∃ hrep : Space.IsRepresentableByAlgebraicSpaces B S hS
         (Space.restrictionOfScalarsMap (schemeSpaceMap g)
-          (schemeSpaceMap_comp_schemeSpaceMap B S hS g x) (schemeSpaceMap t)).1,
+          (schemeSpaceMap_comp_schemeSpaceMap B S hS g x) (schemeSpaceMap t)).val,
       Space.HasProperty B S hS (fun _ _ f ↦ Space.IsEtale B S hS f.hom)
         (Space.restrictionOfScalarsMap (schemeSpaceMap g)
-          (schemeSpaceMap_comp_schemeSpaceMap B S hS g x) (schemeSpaceMap t)).1 hrep :=
+          (schemeSpaceMap_comp_schemeSpaceMap B S hS g x) (schemeSpaceMap t)).val hrep :=
   ⟨_, Space.hasProperty_isEtale_restrictionOfScalarsMap_of_isFiniteLocallyFree B S hS _ _ _
     (Space.isEtale_of_presheaf_etale B S hS ((Space.presheaf_yoneda_map_etale_iff B S hS g).2 ‹_›))
     (isFiniteLocallyFree_schemeSpaceMap B S hS t)⟩

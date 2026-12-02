@@ -524,7 +524,7 @@ noncomputable abbrev disc (n : ℕ) : ChainComplex (ModuleCat.{u} k) ℕ :=
     split_ifs <;> first | rfl | omega)
 
 /-- The value in `k` of an element of a component of a disc. -/
-def dv {n m : ℕ} (x : (disc k n).X m) : k := (show discS k n m from x).1
+def dv {n m : ℕ} (x : (disc k n).X m) : k := (show discS k n m from x).val
 
 @[simp]
 lemma disc_d_apply (n m : ℕ) (x : (disc k n).X (m + 1)) :
@@ -542,7 +542,7 @@ lemma dv_discD (n m : ℕ) (x : (disc k n).X (m + 1)) :
 @[simp] lemma dv_neg {n m : ℕ} (x : (disc k n).X m) : dv k (-x) = - dv k x := rfl
 
 lemma dv_eq_zero {n m : ℕ} (h : ¬ (m = n ∨ m = n + 1)) (x : (disc k n).X m) : dv k x = 0 :=
-  eq_zero_of_mem_discS k h x.2
+  eq_zero_of_mem_discS k h x.property
 
 @[ext]
 lemma disc_ext {n m : ℕ} {x y : (disc k n).X m} (h : dv k x = dv k y) : x = y :=
@@ -632,7 +632,7 @@ lemma disc_hom_ext {n : ℕ} {X : ChainComplex (ModuleCat.{u} k) ℕ} {f g : dis
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at cf cg
     rw [← cf, ← cg, top]
   · have : x = 0 := disc_ext k (eq_zero_of_mem_discS k (by omega)
-      (show (x : k) ∈ discS k n m from x.2))
+      (show (x : k) ∈ discS k n m from x.property))
     rw [this, map_zero, map_zero]
 
 variable (k) in
@@ -1229,10 +1229,10 @@ def extend (L : Perf k) : F.obj.obj L ⟶ G.obj.obj L :=
     have := lex_mono G (shiftP L)
     rw [← cancel_mono (G.obj.map (ιP (shiftP L))), Category.assoc, Category.assoc, zero_comp,
       ← G.obj.map_comp, ← phi_nat, ← F.obj.map_comp_assoc, ← Category.assoc, ιP_comp_πP,
-      zero_comp, F.obj.map_zero, zero_comp])).1
+      zero_comp, F.obj.map_zero, zero_comp])).val
 
 lemma extend_spec (L : Perf k) : extend φ L ≫ G.obj.map (ιP L) = F.obj.map (ιP L) ≫ PhiI φ L :=
-  (KernelFork.IsLimit.lift' (lexLimit G L) _ _).2
+  (KernelFork.IsLimit.lift' (lexLimit G L) _ _).property
 
 /-- The natural transformation `F ⟶ G` extending `φ`. -/
 def extNat : F ⟶ G :=
@@ -1335,21 +1335,21 @@ variable {C}
 
 @[ext]
 lemma Phi_ext {T : B} {L : ChainComplex (ModuleCat.{u} k) ℕ} {z z' : Phi C T L}
-    (h : ∀ n, z.1 n = z'.1 n) : z = z' :=
+    (h : ∀ n, z.val n = z'.val n) : z = z' :=
   Subtype.ext (funext h)
 
 /-- `Φ_T` on a chain map `g : L → L'`: `z ↦ (g ⊗ 1) z`. -/
 def PhiMap {T : B} {L L' : ChainComplex (ModuleCat.{u} k) ℕ} (g : L ⟶ L') :
     Phi C T L →ₗ[k] Phi C T L' where
-  toFun z := ⟨fun n => (g.f n).hom.rTensor _ (z.1 n), fun n => by
-    rw [lTensor_rTensor_apply, z.2 n, ← LinearMap.rTensor_comp_apply,
+  toFun z := ⟨fun n => (g.f n).hom.rTensor _ (z.val n), fun n => by
+    rw [lTensor_rTensor_apply, z.property n, ← LinearMap.rTensor_comp_apply,
       ← LinearMap.rTensor_comp_apply, ← ModuleCat.hom_comp, ← ModuleCat.hom_comp,
       g.comm (n + 1) n]⟩
-  map_add' a b := Phi_ext fun n => LinearMap.map_add _ (a.1 n) (b.1 n)
-  map_smul' c a := Phi_ext fun n => LinearMap.map_smul _ c (a.1 n)
+  map_add' a b := Phi_ext fun n => LinearMap.map_add _ (a.val n) (b.val n)
+  map_smul' c a := Phi_ext fun n => LinearMap.map_smul _ c (a.val n)
 
 lemma PhiMap_apply {T : B} {L L' : ChainComplex (ModuleCat.{u} k) ℕ} (g : L ⟶ L')
-    (z : Phi C T L) (n : ℕ) : (PhiMap g z).1 n = (g.f n).hom.rTensor _ (z.1 n) := rfl
+    (z : Phi C T L) (n : ℕ) : (PhiMap g z).val n = (g.f n).hom.rTensor _ (z.val n) := rfl
 
 lemma PhiMap_comp {T : B} {L L' L'' : ChainComplex (ModuleCat.{u} k) ℕ} (g : L ⟶ L')
     (g' : L' ⟶ L'') (z : Phi C T L) : PhiMap (g ≫ g') z = PhiMap g' (PhiMap g z) :=
@@ -1381,17 +1381,17 @@ lemma PhiMap_sum {T : B} {L L' : ChainComplex (ModuleCat.{u} k) ℕ} {ι : Type*
 /-- `Φ` on a map `h : T' → T`: `z ↦ (1 ⊗ h^*) z`. -/
 def PhiPre {T T' : B} {L : ChainComplex (ModuleCat.{u} k) ℕ} (h : T' ⟶ T) :
     Phi C T L →ₗ[k] Phi C T' L where
-  toFun z := ⟨fun n => (Linear.leftComp k (C.X n) h).lTensor _ (z.1 n), fun n => by
-    rw [← lTensor_rTensor_apply, ← z.2 n, ← LinearMap.lTensor_comp_apply,
+  toFun z := ⟨fun n => (Linear.leftComp k (C.X n) h).lTensor _ (z.val n), fun n => by
+    rw [← lTensor_rTensor_apply, ← z.property n, ← LinearMap.lTensor_comp_apply,
       ← LinearMap.lTensor_comp_apply]
     congr 2
     exact LinearMap.ext fun x => by simp⟩
-  map_add' a b := Phi_ext fun n => LinearMap.map_add _ (a.1 n) (b.1 n)
-  map_smul' c a := Phi_ext fun n => LinearMap.map_smul _ c (a.1 n)
+  map_add' a b := Phi_ext fun n => LinearMap.map_add _ (a.val n) (b.val n)
+  map_smul' c a := Phi_ext fun n => LinearMap.map_smul _ c (a.val n)
 
 lemma PhiPre_apply {T T' : B} {L : ChainComplex (ModuleCat.{u} k) ℕ} (h : T' ⟶ T)
     (z : Phi C T L) (n : ℕ) :
-    (PhiPre h z).1 n = (Linear.leftComp k (C.X n) h).lTensor _ (z.1 n) := rfl
+    (PhiPre h z).val n = (Linear.leftComp k (C.X n) h).lTensor _ (z.val n) := rfl
 
 lemma PhiPre_PhiMap {T T' : B} {L L' : ChainComplex (ModuleCat.{u} k) ℕ} (h : T' ⟶ T)
     (g : L ⟶ L') (z : Phi C T L) : PhiPre h (PhiMap g z) = PhiMap g (PhiPre h z) :=
@@ -1457,17 +1457,17 @@ lemma IsSigma.rTensor_injective (hs : IsSigma f g) (m : ℕ) (N : Type*) [AddCom
     LinearMap.rTensor_id_apply, LinearMap.rTensor_id_apply] at this
 
 lemma PhiMap_injective (hs : IsSigma f g) : Function.Injective (PhiMap (C := C) (T := T) f.hom) :=
-  fun _ _ h => Phi_ext fun n => hs.rTensor_injective n _ (congrArg (fun z => z.1 n) h)
+  fun _ _ h => Phi_ext fun n => hs.rTensor_injective n _ (congrArg (fun z => z.val n) h)
 
 lemma PhiMap_exact (hs : IsSigma f g) (z : Phi C T L.obj) (hz : PhiMap g.hom z = 0) :
     ∃ z', PhiMap f.hom z' = z := by
-  have hw : ∀ n, ∃ w, (f.hom.f n).hom.rTensor _ w = z.1 n := fun n =>
-    (_root_.rTensor_exact _ (hs.exact' n) (hs.surjective n) (z.1 n)).mp
-      (congrArg (fun z => z.1 n) hz)
+  have hw : ∀ n, ∃ w, (f.hom.f n).hom.rTensor _ w = z.val n := fun n =>
+    (_root_.rTensor_exact _ (hs.exact' n) (hs.surjective n) (z.val n)).mp
+      (congrArg (fun z => z.val n) hz)
   choose w hw using hw
   refine ⟨⟨w, fun n => ?_⟩, Phi_ext fun n => hw n⟩
   apply hs.rTensor_injective n
-  rw [← lTensor_rTensor_apply, hw n, z.2 n, ← hw (n + 1), ← LinearMap.rTensor_comp_apply,
+  rw [← lTensor_rTensor_apply, hw n, z.property n, ← hw (n + 1), ← LinearMap.rTensor_comp_apply,
     ← LinearMap.rTensor_comp_apply, ← ModuleCat.hom_comp, ← ModuleCat.hom_comp,
     f.hom.comm (n + 1) n]
 
@@ -1635,25 +1635,25 @@ def eDisc (T : B) : (T ⟶ C.X n) ≃ Phi C T (disc k n) where
       · rw [ite_eq_left rfl, evD_tmul, dv_gD, ite_eq_left (Or.inr rfl), one_smul, wD_self, wD_succ]
       · rw [ite_eq_right (by omega), wD_succ, Category.assoc, C.d_comp_d, comp_zero]
     · exact (disc_tensor_eq_zero n hj _).trans (disc_tensor_eq_zero n hj _).symm⟩
-  invFun z := evD n n _ (z.1 n)
+  invFun z := evD n n _ (z.val n)
   left_inv x := by
     change evD n n _ (gD n n ⊗ₜ wD n C x n) = x
     rw [evD_tmul, dv_gD, ite_eq_left (Or.inl rfl), one_smul, wD_self]
   right_inv z := by
     ext j
-    change gD n j ⊗ₜ wD n C (evD n n _ (z.1 n)) j = z.1 j
+    change gD n j ⊗ₜ wD n C (evD n n _ (z.val n)) j = z.val j
     by_cases h1 : j = n
     · subst h1
       rw [wD_self, tmul_evD _ (Or.inl rfl)]
     by_cases h2 : j = n + 1
     · subst h2
-      have := congrArg (evD n n _) (z.2 n)
+      have := congrArg (evD n n _) (z.property n)
       rw [evD_lTensor, evD_d, ite_eq_left rfl, Linear.rightComp_apply] at this
       rw [wD_succ, this, tmul_evD _ (Or.inr rfl)]
     · exact (disc_tensor_eq_zero n (by omega) _).trans (disc_tensor_eq_zero n (by omega) _).symm
 
 lemma eDisc_apply {T : B} (x : T ⟶ C.X n) (j : ℕ) :
-    (eDisc k n C T x).1 j = gD n j ⊗ₜ wD n C x j := rfl
+    (eDisc k n C T x).val j = gD n j ⊗ₜ wD n C x j := rfl
 
 lemma eDisc_nat {T T' : B} (h : T' ⟶ T) (x : T ⟶ C.X n) :
     eDisc k n C T' (h ≫ x) = PhiPre h (eDisc k n C T x) :=
@@ -1767,7 +1767,7 @@ section KerRep
 def kernelHomEquiv {X Y : B} (f : X ⟶ Y) [HasKernel f] (T : B) :
     (T ⟶ kernel f) ≃ {x : T ⟶ X // x ≫ f = 0} where
   toFun y := ⟨y ≫ kernel.ι f, by simp⟩
-  invFun x := kernel.lift f x.1 x.2
+  invFun x := kernel.lift f x.val x.property
   left_inv y := by ext; simp
   right_inv x := Subtype.ext (kernel.lift_ι _ _ _)
 

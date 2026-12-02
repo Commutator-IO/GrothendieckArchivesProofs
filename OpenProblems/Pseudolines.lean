@@ -50,7 +50,7 @@ def PartialVtx (X : PseudolineMap D L) (S : Set L) : Type _ :=
 
 /-- Incidence in the partial arrangement formed by the lines of `S`. -/
 def PartialOn (X : PseudolineMap D L) (S : Set L) : PartialVtx X S → S → Prop :=
-  fun v l => X.On v.1 l.1
+  fun v l => X.On v.val l.val
 
 /-- **The numbering lemma** (folder 80, p. 28; the proof is the edition's, in the note's
 Proposition of § Pseudoline arrangements). The lines of a bigon-free pseudoline map can be

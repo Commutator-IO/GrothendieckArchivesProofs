@@ -87,19 +87,19 @@ def prop_15240 (k : CommRingCat.{u}) :
 def ptsOver (k : CommRingCat.{u}) (X : Over (Spec k)) : CommAlgCat.{u} k ⥤ Type u where
   obj k' := {f : Spec (CommRingCat.of k') ⟶ X.left //
     f ≫ X.hom = Spec.map (CommRingCat.ofHom (algebraMap k k'))}
-  map {k' k''} g := ↾fun f => ⟨Spec.map (CommRingCat.ofHom g.hom.toRingHom) ≫ f.1, by
-    rw [Category.assoc, f.2, ← Spec.map_comp]
+  map {k' k''} g := ↾fun f => ⟨Spec.map (CommRingCat.ofHom g.hom.toRingHom) ≫ f.val, by
+    rw [Category.assoc, f.property, ← Spec.map_comp]
     congr 1
     ext c
     exact g.hom.commutes c⟩
   map_id k' := by
     ext f
-    exact (congrArg (· ≫ f.1) (Spec.map_id (CommRingCat.of k'))).trans (Category.id_comp _)
+    exact (congrArg (· ≫ f.val) (Spec.map_id (CommRingCat.of k'))).trans (Category.id_comp _)
   map_comp {k₁ k₂ k₃} g h := by
     ext f
-    change Spec.map (CommRingCat.ofHom (g ≫ h).hom.toRingHom) ≫ f.1 =
+    change Spec.map (CommRingCat.ofHom (g ≫ h).hom.toRingHom) ≫ f.val =
       Spec.map (CommRingCat.ofHom h.hom.toRingHom) ≫ Spec.map (CommRingCat.ofHom g.hom.toRingHom)
-        ≫ f.1
+        ≫ f.val
     rw [← Category.assoc, ← Spec.map_comp]
     rfl
 

@@ -265,19 +265,19 @@ structure DeltaInj where
 instance : Category DeltaInj where
   Hom a b := {f : Fin (a.n + 1) → Fin (b.n + 1) // StrictMono f}
   id _ := ⟨id, strictMono_id⟩
-  comp f g := ⟨g.1 ∘ f.1, g.2.comp f.2⟩
+  comp f g := ⟨g.val ∘ f.val, g.property.comp f.property⟩
 
 /-- (i) for `Δ`: every arrow is a monomorphism. -/
 @[montpellier "104, 6–10"]
 theorem deltaInj_mono {m n : DeltaInj} (f : m ⟶ n) : Mono f :=
   ⟨fun _ _ H => Subtype.ext <| funext fun x =>
-    f.2.injective (congrFun (congrArg Subtype.val H) x)⟩
+    f.property.injective (congrFun (congrArg Subtype.val H) x)⟩
 
 /-- (ii) for `Δ`: every endomorphism is the identity. -/
 @[montpellier "104, 6–10"]
 theorem deltaInj_end {a : DeltaInj} (f : a ⟶ a) : f = 𝟙 a := by
   have hcard : (Finset.univ : Finset (Fin (a.n + 1))).card = a.n + 1 := by simp
-  have h1 := Finset.orderEmbOfFin_unique hcard (f := f.1) (fun _ => Finset.mem_univ _) f.2
+  have h1 := Finset.orderEmbOfFin_unique hcard (f := f.val) (fun _ => Finset.mem_univ _) f.property
   have h2 := Finset.orderEmbOfFin_unique hcard (f := id) (fun _ => Finset.mem_univ _)
     strictMono_id
   exact Subtype.ext (h1.trans h2.symm)
@@ -308,15 +308,15 @@ increasing map that is not surjective misses some `i`, and is `δ_i ∘ g`. -/
 theorem DeltaInj.factorise_face {m n : ℕ} (hmn : m ≤ n)
     (f : DeltaInj.mk m ⟶ DeltaInj.mk (n + 1)) :
     ∃ (i : Fin (n + 2)) (g : DeltaInj.mk m ⟶ DeltaInj.mk n), f = g ≫ DeltaInj.δ i := by
-  have hns : ¬ Function.Surjective f.1 := fun hs => by
+  have hns : ¬ Function.Surjective f.val := fun hs => by
     have := Fintype.card_le_of_surjective _ hs
     simp at this
     omega
   obtain ⟨i, hi⟩ := not_forall.1 hns
-  have hne : ∀ k, f.1 k ≠ i := fun k h => hi ⟨k, h⟩
+  have hne : ∀ k, f.val k ≠ i := fun k h => hi ⟨k, h⟩
   choose g hg using fun k => Fin.exists_succAbove_eq (hne k)
   refine ⟨i, ⟨g, fun a b hab => ?_⟩, Subtype.ext (funext fun k => (hg k).symm)⟩
-  have := f.2 hab
+  have := f.property hab
   rw [← hg a, ← hg b] at this
   exact (Fin.strictMono_succAbove i).lt_iff_lt.1 this
 
@@ -325,8 +325,8 @@ theorem DeltaInj.factorise_face {m n : ℕ} (hmn : m ≤ n)
 @[montpellier "104, 6–10"]
 theorem deltaInj_skeletal : Skeletal DeltaInj := by
   rintro ⟨m⟩ ⟨n⟩ ⟨e⟩
-  have h1 := Fintype.card_le_of_injective _ e.hom.2.injective
-  have h2 := Fintype.card_le_of_injective _ e.inv.2.injective
+  have h1 := Fintype.card_le_of_injective _ e.hom.property.injective
+  have h2 := Fintype.card_le_of_injective _ e.inv.property.injective
   simp only [Fintype.card_fin] at h1 h2
   rw [show m = n by omega]
 
@@ -336,7 +336,7 @@ theorem deltaInj_lt {X Y : DeltaInj} (f : X ⟶ Y)
     (hf : ¬ MorphismProperty.identities DeltaInj f) : X.n < Y.n := by
   obtain ⟨m⟩ := X
   obtain ⟨n⟩ := Y
-  have h := Fintype.card_le_of_injective _ f.2.injective
+  have h := Fintype.card_le_of_injective _ f.property.injective
   simp only [Fintype.card_fin] at h
   refine lt_of_le_of_ne (by simpa using h) fun hmn => hf ?_
   dsimp at hmn
@@ -358,7 +358,7 @@ theorem card_I_simplexe (n : ℕ) :
     ((Finset.univ : Finset (Finset (Fin (n + 1)))).filter (·.Nonempty)).card = 2 ^ (n + 1) - 1 := by
   have : (Finset.univ : Finset (Finset (Fin (n + 1)))).filter (·.Nonempty) =
       Finset.univ.erase ∅ := by
-    ext s; simp [Finset.nonempty_iff_ne_empty]
+    ext s; simp [← Finset.not_nonempty_iff_eq_empty]
   rw [this, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
     Fintype.card_finset, Fintype.card_fin]
 
@@ -765,7 +765,7 @@ instance : (versEpingle hmono hend hsk).Full where
 def versPrefaisceau (K : Epingle M) : Mᵒᵖ ⥤ Type w where
   obj U := {ξ : K.K // K.τ ξ = U.unop}
   map {U V} g := TypeCat.ofHom fun ξ =>
-    ⟨K.u ξ.1 ⟨V.unop, g.unop ≫ eqToHom ξ.2.symm⟩, K.τ_u _ _⟩
+    ⟨K.u ξ.val ⟨V.unop, g.unop ≫ eqToHom ξ.property.symm⟩, K.τ_u _ _⟩
   map_id U := by
     ext ⟨ξ, h⟩
     obtain ⟨D⟩ := U
@@ -786,7 +786,7 @@ lemma versPrefaisceau_nonSingulier (K : Epingle M) : NonSingulier (versPrefaisce
   exact (cancel_mono _).1 (eq_of_heq h')
 
 lemma versPrefaisceau_le_iff (K : Epingle M) (p q : Elem (versPrefaisceau K)) :
-    (ordreElem hend hsk _).le p q ↔ p.2.1 ≤ q.2.1 := by
+    (ordreElem hend hsk _).le p q ↔ p.2.val ≤ q.2.val := by
   obtain ⟨D, ξ, hξ⟩ := p
   obtain ⟨E, η, hη⟩ := q
   dsimp at hξ hη ⊢
@@ -817,12 +817,12 @@ lemma versPrefaisceau_mk_eq (K : Epingle M) (ζ : K.K) (D : M) (h : K.τ ζ = D)
 def isoVersPrefaisceau (K : Epingle M) :
     versEpingleObj hend hsk (versPrefaisceau K) (versPrefaisceau_nonSingulier K) ≅ K where
   hom :=
-    { f := fun p => p.2.1
+    { f := fun p => p.2.val
       strictMono := fun p q hpq => by
         obtain ⟨h1, h2⟩ := lt_iff_le_not_ge.1 hpq
         exact lt_iff_le_not_ge.2 ⟨(versPrefaisceau_le_iff hend hsk K p q).1 h1,
           fun h => h2 ((versPrefaisceau_le_iff hend hsk K q p).2 h)⟩
-      τ_f := fun p => p.2.2
+      τ_f := fun p => p.2.property
       u_f := fun _ _ => rfl }
   inv :=
     { f := fun ξ => ⟨K.τ ξ, ξ, rfl⟩
@@ -1054,22 +1054,22 @@ theorem Epingle.Hom.isLowerSet_range {K L : Epingle M} (φ : K ⟶ L) :
 poset with the induced order, type and pinning `u^S_ξ = u^L_ξ`, which lands in `S`. -/
 def Epingle.restreint (L : Epingle M) (S : Set L.K) (hS : IsLowerSet S) : Epingle M where
   K := S
-  τ s := L.τ s.1
-  τ_strict s t h := L.τ_strict s.1 t.1 h
-  u s y := ⟨L.u s.1 y, hS (L.u_le_self s.1 y) s.2⟩
-  u_top s := Subtype.ext (L.u_top s.1)
-  u_injective s y y' h := L.u_injective s.1 (congrArg Subtype.val h)
+  τ s := L.τ s.val
+  τ_strict s t h := L.τ_strict s.val t.val h
+  u s y := ⟨L.u s.val y, hS (L.u_le_self s.val y) s.property⟩
+  u_top s := Subtype.ext (L.u_top s.val)
+  u_injective s y y' h := L.u_injective s.val (congrArg Subtype.val h)
   u_range s := by
     ext t
     constructor
     · rintro ⟨y, rfl⟩
-      exact L.u_le_self s.1 y
+      exact L.u_le_self s.val y
     · intro ht
-      obtain ⟨y, hy⟩ := (L.u_range s.1).ge ht
+      obtain ⟨y, hy⟩ := (L.u_range s.val).ge ht
       exact ⟨y, Subtype.ext hy⟩
-  u_le s y y' := L.u_le s.1 y y'
-  τ_u s y := L.τ_u s.1 y
-  u_u s y z := Subtype.ext (L.u_u s.1 y z)
+  u_le s y y' := L.u_le s.val y y'
+  τ_u s y := L.τ_u s.val y
+  u_u s y z := Subtype.ext (L.u_u s.val y z)
 
 /-- The inclusion of a closed part, a morphism of pinned posets (« l'inclusion est
 admissible »). -/

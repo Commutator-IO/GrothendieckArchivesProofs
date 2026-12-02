@@ -97,7 +97,8 @@ def Z1 : AddSubgroup (G → M) where
   zero_mem' g h := by simp
   neg_mem' {f} hf g h := by simp only [Pi.neg_apply, hf g h, smul_neg]; abel
 
-lemma Z1_apply_mul (f : Z1 G M) (g h : G) : (f : G → M) (g * h) = g • f.1 h + f.1 g := f.2 g h
+lemma Z1_apply_mul (f : Z1 G M) (g h : G) : (f : G → M) (g * h) = g • f.val h + f.val g :=
+    f.property g h
 
 variable (G M) in
 /-- The 1-coboundaries `g ↦ g m - m`, inside the cocycles. -/
@@ -119,8 +120,8 @@ abbrev Q := Z1 G M ⧸ B1 G M
 
 /-- Mathlib's cocycles are these cocycles. -/
 def cocyclesEquiv : cocycles₁ (R G M) ≃+ Z1 G M where
-  toFun f := ⟨f.1, isCocycle₁_of_mem_cocycles₁ _ f.2⟩
-  invFun f := ⟨f.1, (cocyclesOfIsCocycle₁ (k := ℤ) f.2).2⟩
+  toFun f := ⟨f.val, isCocycle₁_of_mem_cocycles₁ _ f.property⟩
+  invFun f := ⟨f.val, (cocyclesOfIsCocycle₁ (k := ℤ) f.property).property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -138,7 +139,7 @@ noncomputable def H1Equiv : Q G M ≃+ H1 (R G M) :=
     change (H1π (R G M)) (cocyclesEquiv.symm f) = 0 ↔ IsCoboundary₁ (f : G → M)
     rw [H1π_eq_zero_iff]
     exact ⟨isCoboundary₁_of_mem_coboundaries₁ _,
-      fun h => (coboundariesOfIsCoboundary₁ (k := ℤ) h).2⟩
+      fun h => (coboundariesOfIsCoboundary₁ (k := ℤ) h).property⟩
   (QuotientAddGroup.quotientAddEquivOfEq hk.symm).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective ψ hψ)
 
@@ -225,7 +226,7 @@ lemma sum_perm (σ : G3) (x : Fin 3 → ℤ) : ∑ j, x (σ⁻¹ j) = ∑ j, x j
 
 /-- `𝔖₃` permutes the coordinates: `(σ x)_j = x_{σ⁻¹ j}`. -/
 instance : DistribMulAction G3 VJ where
-  smul σ x := ⟨fun j => (x : Fin 3 → ℤ) (σ⁻¹ j), (sum_perm σ x).trans x.2⟩
+  smul σ x := ⟨fun j => (x : Fin 3 → ℤ) (σ⁻¹ j), (sum_perm σ x).trans x.property⟩
   one_smul x := rfl
   mul_smul σ τ x := by ext j; rfl
   smul_zero σ := rfl
@@ -270,7 +271,7 @@ def psi : Z1 G3 VJ →+ ZMod 3 where
     push_cast; ring
 
 lemma psi_eq_zero_iff (f : Z1 G3 VJ) : psi f = 0 ↔ IsCoboundary₁ (f : G3 → VJ) := by
-  have hf : IsCocycle₁ (f : G3 → VJ) := f.2
+  have hf : IsCocycle₁ (f : G3 → VJ) := f.property
   change ((∑ j, pot f j : ℤ) : ZMod 3) = 0 ↔ _
   rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
   constructor
@@ -284,7 +285,7 @@ lemma psi_eq_zero_iff (f : Z1 G3 VJ) : psi f = 0 ↔ IsCoboundary₁ (f : G3 →
     refine ⟨-(v : Fin 3 → ℤ) 0, ?_⟩
     have hp : ∀ j, pot f j = (v : Fin 3 → ℤ) j - (v : Fin 3 → ℤ) 0 := fun j => by
       simp [pot, ← hv, Equiv.swap_inv]
-    have hv0 : ∑ j, (v : Fin 3 → ℤ) j = 0 := v.2
+    have hv0 : ∑ j, (v : Fin 3 → ℤ) j = 0 := v.property
     simp [hp, Finset.sum_sub_distrib, hv0]
 
 /-- The first basis vector of `ℤ^J`. -/
@@ -342,8 +343,8 @@ def mu2 (k : Type) [CommRing k] := {x : Triv k // x + x = 0}
 
 /-- The odd permutations go to `x`, the even ones to `0`. -/
 def signCocycle (x : mu2 k) : Z1 G3 (Triv k) :=
-  ⟨fun g => if Equiv.Perm.sign g = 1 then 0 else x.1, fun g h => by
-    have hx := x.2
+  ⟨fun g => if Equiv.Perm.sign g = 1 then 0 else x.val, fun g h => by
+    have hx := x.property
     simp only [smul_triv, map_mul]
     rcases Int.units_eq_one_or (Equiv.Perm.sign g) with hg | hg <;>
     rcases Int.units_eq_one_or (Equiv.Perm.sign h) with hh | hh <;>
@@ -357,22 +358,22 @@ section Triv
 
 variable (f : Z1 G3 (Triv k))
 
-lemma cocycle_triv_mul (g h : G3) : (f : G3 → Triv k) (g * h) = f.1 h + f.1 g := f.2 g h
+lemma cocycle_triv_mul (g h : G3) : (f : G3 → Triv k) (g * h) = f.val h + f.val g := f.property g h
 
 lemma cocycle_triv_one : (f : G3 → Triv k) 1 = 0 := by simpa using cocycle_triv_mul f 1 1
 
-lemma cocycle_triv_two : (f : G3 → Triv k) (Equiv.swap 0 1) + f.1 (Equiv.swap 0 1) = 0 := by
+lemma cocycle_triv_two : (f : G3 → Triv k) (Equiv.swap 0 1) + f.val (Equiv.swap 0 1) = 0 := by
   rw [← cocycle_triv_mul, show Equiv.swap (0 : Fin 3) 1 * Equiv.swap 0 1 = 1 by decide]
   exact cocycle_triv_one f
 
 /-- A cocycle for the trivial action is the sign cocycle of its value at a transposition. -/
 lemma cocycle_triv_eq : f = signCocycle ⟨_, cocycle_triv_two f⟩ := by
   have h1 := cocycle_triv_one f
-  have haa : f.1 (Equiv.swap 0 1) + f.1 (Equiv.swap 0 1) = 0 := cocycle_triv_two f
-  have e := congrArg f.1 (show Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2 * Equiv.swap 0 1 =
+  have haa : f.val (Equiv.swap 0 1) + f.val (Equiv.swap 0 1) = 0 := cocycle_triv_two f
+  have e := congrArg f.val (show Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2 * Equiv.swap 0 1 =
     Equiv.swap 1 2 * Equiv.swap 0 1 * Equiv.swap 1 2 by decide)
   simp only [cocycle_triv_mul] at e
-  have key : f.1 (Equiv.swap 1 2) = f.1 (Equiv.swap 0 1) := by
+  have key : f.val (Equiv.swap 1 2) = f.val (Equiv.swap 0 1) := by
     linear_combination (norm := module) -e
   have sa : Equiv.Perm.sign (Equiv.swap (0 : Fin 3) 1) = -1 := by decide
   have sb : Equiv.Perm.sign (Equiv.swap (1 : Fin 3) 2) = -1 := by decide
@@ -402,12 +403,12 @@ theorem card_H1_triv : Nat.card (H1 (R G3 (Triv k))) = Nat.card (mu2 k) := by
     QuotientAddGroup.quotientBot).toEquiv, Nat.card_congr cocyclesTrivEquiv]
 
 /-- An element of `μ₂(k)`, as an element of `k`. -/
-def val (x : mu2 k) : k := ((Additive.toMul (show Additive kˣ from x.1) : kˣ) : k)
+def val (x : mu2 k) : k := ((Additive.toMul (show Additive kˣ from x.val) : kˣ) : k)
 
 /-- An element of `μ₂(k)` is `1` or `-1` when `k` is a domain. -/
 lemma mu2_eq [IsDomain k] (x : mu2 k) : val x = 1 ∨ val x = -1 :=
   mul_self_eq_one_iff.1
-    (show val x * val x = 1 from congrArg Units.val (congrArg Additive.toMul x.2))
+    (show val x * val x = 1 from congrArg Units.val (congrArg Additive.toMul x.property))
 
 lemma mu2_ext {x y : mu2 k} (h : val x = val y) : x = y :=
   Subtype.ext (Additive.toMul.injective (Units.ext h))
@@ -469,7 +470,7 @@ lemma wt_key : ∀ σ τ : G3, ∀ j, (wt (σ * τ) j - wt τ j - wt σ (τ j) -
 
 lemma sgnExp_mul (σ τ : G3) (v : VJ) :
     2 ∣ sgnExp (σ * τ) v - (sgnExp τ v + sgnExp σ (τ • v)) := by
-  have hv : ∑ j, (v : Fin 3 → ℤ) j = 0 := v.2
+  have hv : ∑ j, (v : Fin 3 → ℤ) j = 0 := v.property
   have e : sgnExp σ (τ • v) = ∑ j, wt σ (τ j) * (v : Fin 3 → ℤ) j := by
     simp only [sgnExp, smul_VJ]
     rw [← Equiv.sum_comp τ]
@@ -972,7 +973,7 @@ theorem exists_unitOf (u : (O3 k)ˣ) : ∃ c : kˣ, ∃ a b : ℤ, u = unitOf c 
 theorem toUnits_bijective : Function.Bijective (toUnits (k := k)) := by
   refine ⟨(injective_iff_map_eq_zero _).2 fun x hx => ?_, fun u => ?_⟩
   · obtain ⟨hc, ha, hb⟩ := unitOf_eq_one (congrArg Additive.toMul hx)
-    have hs : ∑ j, (x.dv : Fin 3 → ℤ) j = 0 := x.dv.2
+    have hs : ∑ j, (x.dv : Fin 3 → ℤ) j = 0 := x.dv.property
     rw [Fin.sum_univ_three, ha, hb] at hs
     refine Units3.ext (congrArg Additive.ofMul hc) (Subtype.ext (funext fun j => ?_))
     fin_cases j

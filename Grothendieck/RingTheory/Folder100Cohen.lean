@@ -114,7 +114,7 @@ theorem good_mvPowerSeries (n : ℕ) : Good V (MvPowerSeries (Fin n) V) := by
   intro S hS h0
   have := hS.to_subtype
   obtain ⟨a, ha, h⟩ := Folder100Baire.exists_eval_ne_zero
-    (fun s : S => (s : MvPowerSeries (Fin n) V)) fun s hs => h0 (hs ▸ s.2)
+    (fun s : S => (s : MvPowerSeries (Fin n) V)) fun s hs => h0 (hs ▸ s.property)
   exact ⟨(Folder100Baire.eval ha).toRingHom, Folder100Baire.eval_surjective ha,
     fun s hs => h ⟨s, hs⟩⟩
 

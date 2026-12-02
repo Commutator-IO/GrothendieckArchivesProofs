@@ -469,7 +469,7 @@ lemma card_baseChange {P X Y Y' : FintypeCat.{0}} {fst : P ⟶ X} {snd : P ⟶ Y
   obtain ⟨-, hinj, hex⟩ := this
   have hw : ∀ p, f (fst p) = g (snd p) := fun p => by
     simpa using ConcreteCategory.congr_hom sq.w p
-  refine Nat.card_congr (Equiv.ofBijective (fun p => ⟨fst p.1, by rw [hw, p.2]⟩) ⟨?_, ?_⟩)
+  refine Nat.card_congr (Equiv.ofBijective (fun p => ⟨fst p.val, by rw [hw, p.property]⟩) ⟨?_, ?_⟩)
   · rintro ⟨p, hp⟩ ⟨p', hp'⟩ h
     simp only [Subtype.mk.injEq] at h
     exact Subtype.ext (hinj p p' h (hp.trans hp'.symm))
@@ -489,7 +489,8 @@ lemma card_add {X₁ X₂ X Y : FintypeCat.{0}} {i₁ : X₁ ⟶ X} {i₂ : X₂
   obtain ⟨h₁, h₂, hcompl⟩ := this
   rw [← Nat.card_sum]
   refine (Nat.card_congr (Equiv.ofBijective
-    (Sum.elim (fun a => ⟨i₁ a.1, by simpa using a.2⟩) (fun b => ⟨i₂ b.1, by simpa using b.2⟩))
+    (Sum.elim (fun a => ⟨i₁ a.val, by simpa using a.property⟩) (fun b => ⟨i₂ b.val, by simpa using
+        b.property⟩))
     ⟨?_, ?_⟩)).symm
   · rintro (⟨a, ha⟩ | ⟨b, hb⟩) (⟨a', ha'⟩ | ⟨b', hb'⟩) h <;>
       simp only [Sum.elim_inl, Sum.elim_inr, Subtype.mk.injEq] at h
@@ -522,11 +523,11 @@ abbrev pieceTotal {X Y : FintypeCat.{0}} (f : X ⟶ Y) (k : ℕ) : FintypeCat.{0
 
 /-- The inclusion of `X ×_Y Yₖ` in `X`. -/
 def pieceFst {X Y : FintypeCat.{0}} (f : X ⟶ Y) (k : ℕ) : pieceTotal f k ⟶ X :=
-  homMk fun (x : {x : X // Nat.card {x' : X // f x' = f x} = k}) => x.1
+  homMk fun (x : {x : X // Nat.card {x' : X // f x' = f x} = k}) => x.val
 
 /-- The projection `X ×_Y Yₖ ⟶ Yₖ`. -/
 def pieceSnd {X Y : FintypeCat.{0}} (f : X ⟶ Y) (k : ℕ) : pieceTotal f k ⟶ piece f k :=
-  homMk fun (x : {x : X // Nat.card {x' : X // f x' = f x} = k}) => ⟨f x.1, x.2⟩
+  homMk fun (x : {x : X // Nat.card {x' : X // f x' = f x} = k}) => ⟨f x.val, x.property⟩
 
 /-- `X ×_Y Yₖ` is the pullback. -/
 lemma piece_isPullback {X Y : FintypeCat.{0}} (f : X ⟶ Y) (k : ℕ) :
@@ -559,18 +560,18 @@ noncomputable def standard : DegreeAxioms surj where
     obtain ⟨hi, hs⟩ := ConcreteCategory.bijective_of_isIso f
     obtain ⟨x, hx⟩ := hs y
     exact Nat.card_eq_one_iff_unique.2
-      ⟨⟨fun a b => Subtype.ext (hi (a.2.trans b.2.symm))⟩, ⟨⟨x, hx⟩⟩⟩
+      ⟨⟨fun a b => Subtype.ext (hi (a.property.trans b.property.symm))⟩, ⟨⟨x, hx⟩⟩⟩
   decomp f := ⟨piece f, fun k => homMk Subtype.val, ⟨pieceCofanIsColimit f⟩, fun k =>
     ⟨_, _, _, piece_isPullback f k, fun ⟨y, hy⟩ => by
       refine (Nat.card_congr ?_).trans hy
       exact
-        { toFun := fun p => ⟨p.1.1, congrArg Subtype.val p.2⟩
-          invFun := fun x => ⟨⟨x.1, by rw [x.2]; exact hy⟩, Subtype.ext x.2⟩
+        { toFun := fun p => ⟨p.val.val, congrArg Subtype.val p.property⟩
+          invFun := fun x => ⟨⟨x.val, by rw [x.property]; exact hy⟩, Subtype.ext x.property⟩
           left_inv := fun _ => rfl
           right_inv := fun _ => rfl }⟩⟩
   descent f h y := by
     have : Nonempty {x // f x = y} := (Nat.card_pos_iff.1 (by rw [h y]; omega)).1
-    exact ⟨this.some.1, this.some.2⟩
+    exact ⟨this.some.val, this.some.property⟩
   empty f h := ⟨isInitialOfIsEmpty (isEmpty_of_deg_zero h)⟩
   emptySummand f h := by
     have := isEmpty_of_deg_zero h

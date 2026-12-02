@@ -390,11 +390,12 @@ theorem prop_23618 (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X] :
     ∃ s : Finset X.affineOpens, (⋃ U ∈ s, (U : Set X)) = Set.univ ∧
       ∀ U ∈ s, ∀ V ∈ s, IsCompact ((U : Set X) ∩ V) := by
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens => (U : Set X))
-    (fun U => U.1.isOpen) (fun x _ => by
+    (fun U => U.val.isOpen) (fun x _ => by
       obtain ⟨U, hU, hx, -⟩ := exists_isAffineOpen_mem_and_subset (x := x) (U := ⊤) trivial
       exact Set.mem_iUnion.2 ⟨⟨U, hU⟩, hx⟩)
   refine ⟨s, Set.eq_univ_of_univ_subset hs, fun U _ V _ => ?_⟩
-  exact QuasiSeparatedSpace.inter_isCompact _ _ U.1.isOpen U.2.isCompact V.1.isOpen V.2.isCompact
+  exact QuasiSeparatedSpace.inter_isCompact _ _ U.val.isOpen U.property.isCompact V.val.isOpen
+      V.property.isCompact
 
 /-- Oqhr-Gt66es-24145 (6:42:25) [def] An open set is retrocompact if its intersection with every
 quasi-compact open set is quasi-compact (mathlib: `IsRetrocompact`). -/

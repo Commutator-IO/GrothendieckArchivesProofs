@@ -475,7 +475,7 @@ is the point of the degenerate quadrilateral `u_i = 0`. -/
 @[montpellier "73, 6"]
 theorem frame_canonical :
     ∃ e : ((Fin 4 → k) ⧸ (k ∙ (fun _ => (1 : k)))) ≃ₗ[k] plane,
-      ∀ i : Fin 4, (e (Submodule.Quotient.mk (Pi.single i 1))).1 =
+      ∀ i : Fin 4, (e (Submodule.Quotient.mk (Pi.single i 1))).val =
         ((-1 : k) ^ (i : ℕ)) • framePt (k := k) i := by
   have hmem : ∀ c, frameMap (k := k) c ∈ plane := fun c => by
     rw [← frameMap_range]; exact LinearMap.mem_range_self _ c
@@ -957,11 +957,11 @@ def evPair (u : ZMod n → Fin 2 → k) (i : ZMod n) : multSpace u →ₗ[k] (Fi
 
 omit [NeZero n] in
 theorem evPair_zero (u : ZMod n → Fin 2 → k) (i : ZMod n) (l : multSpace u) :
-    evPair u i l 0 = l.1 i := rfl
+    evPair u i l 0 = l.val i := rfl
 
 omit [NeZero n] in
 theorem evPair_one (u : ZMod n → Fin 2 → k) (i : ZMod n) (l : multSpace u) :
-    evPair u i l 1 = l.1 (i + 1) := rfl
+    evPair u i l 1 = l.val (i + 1) := rfl
 
 variable (u : ZMod n → Fin 2 → k) (hu : ∀ i, u i ≠ 0)
 include hu
@@ -969,9 +969,9 @@ include hu
 theorem evPair_injective (i : ZMod n) : Function.Injective (evPair u i) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro l hl
-  have h0 : l.1 i = 0 := by rw [← evPair_zero, hl]; rfl
-  have h1 : l.1 (i + 1) = 0 := by rw [← evPair_one, hl]; rfl
-  exact Subtype.ext (eq_zero_of_consecutive u hu l.1 l.2 i h0 h1)
+  have h0 : l.val i = 0 := by rw [← evPair_zero, hl]; rfl
+  have h1 : l.val (i + 1) = 0 := by rw [← evPair_one, hl]; rfl
+  exact Subtype.ext (eq_zero_of_consecutive u hu l.val l.property i h0 h1)
 
 /-- **Page 23.** `dim N(u_*) ≤ 2`. -/
 @[montpellier "73, 23"]
@@ -989,15 +989,15 @@ theorem collinear_of_finrank_two (h2 : Module.finrank k (multSpace u) = 2) (i : 
     wedge (u i) (u (i + 3)) = 0 ∧ wedge (u i) (u (i + 1) + u (i + 2)) = 0 := by
   obtain ⟨l, hl⟩ := evPair_surjective u hu h2 (i + 1) ![1, 0]
   obtain ⟨l', hl'⟩ := evPair_surjective u hu h2 (i + 1) ![0, 1]
-  have a0 : l.1 (i + 1) = 1 := by rw [← evPair_zero u (i + 1) l, hl]; rfl
-  have a1 : l.1 (i + 1 + 1) = 0 := by rw [← evPair_one u (i + 1) l, hl]; rfl
-  have b0 : l'.1 (i + 1) = 0 := by rw [← evPair_zero u (i + 1) l', hl']; rfl
-  have b1 : l'.1 (i + 1 + 1) = 1 := by rw [← evPair_one u (i + 1) l', hl']; rfl
+  have a0 : l.val (i + 1) = 1 := by rw [← evPair_zero u (i + 1) l, hl]; rfl
+  have a1 : l.val (i + 1 + 1) = 0 := by rw [← evPair_one u (i + 1) l, hl]; rfl
+  have b0 : l'.val (i + 1) = 0 := by rw [← evPair_zero u (i + 1) l', hl']; rfl
+  have b1 : l'.val (i + 1 + 1) = 1 := by rw [← evPair_one u (i + 1) l', hl']; rfl
   have r1 : i + 1 - 1 = i := by ring
   have r2 : i + 1 + 1 = i + 2 := by ring
   have r3 : i + 1 + 2 = i + 3 := by ring
-  have f := (l.2 : IsMult u l.1) (i + 1)
-  have f' := (l'.2 : IsMult u l'.1) (i + 1)
+  have f := (l.property : IsMult u l.val) (i + 1)
+  have f' := (l'.property : IsMult u l'.val) (i + 1)
   rw [a0, a1, r1, r2, r3] at f
   rw [b0, b1, r1, r2, r3] at f'
   have f0 := congrFun f 0
@@ -1010,7 +1010,7 @@ theorem collinear_of_finrank_two (h2 : Module.finrank k (multSpace u) = 2) (i : 
   refine ⟨w1, ?_⟩
   unfold wedge at w1 ⊢
   simp only [Pi.add_apply]
-  linear_combination (-u i 0) * g1 + u i 1 * g0 + l'.1 (i + 3) * w1
+  linear_combination (-u i 0) * g1 + u i 1 * g0 + l'.val (i + 3) * w1
 
 omit hu in
 /-- Two vectors with nonzero wedge are linearly independent, in coordinates. -/
@@ -1232,7 +1232,7 @@ theorem exists_mult_ne_zero (h3 : 3 ∣ n) (hper : ∀ i, u (i + 3) = u i)
 theorem not_le_hyperplane_of_finrank_two (h2 : Module.finrank k (multSpace u) = 2)
     (i : ZMod n) : ∃ l ∈ multSpace u, l i ≠ 0 := by
   obtain ⟨l, hl⟩ := evPair_surjective u hu h2 i ![1, 0]
-  refine ⟨l.1, l.2, ?_⟩
+  refine ⟨l.val, l.property, ?_⟩
   rw [← evPair_zero, hl]
   simp
 
@@ -1244,7 +1244,7 @@ theorem finrank_le_one_of_le_hyperplane (i : ZMod n) (h : ∀ l ∈ multSpace u,
   have he : Function.Injective e := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro l hl
-    exact Subtype.ext (eq_zero_of_consecutive u hu l.1 l.2 i (h l.1 l.2) hl)
+    exact Subtype.ext (eq_zero_of_consecutive u hu l.val l.property i (h l.val l.property) hl)
   simpa using LinearMap.finrank_le_finrank_of_injective he
 
 omit hu in
@@ -1264,7 +1264,7 @@ theorem dichotomy (hk : (n : ℕ∞) < ENat.card k) :
   have hss := Submodule.iUnion_ssubset_of_forall_ne_top_of_card_lt Finset.univ p hp
     (by rw [Finset.card_univ, ZMod.card]; exact hk)
   obtain ⟨x, -, hx⟩ := Set.exists_of_ssubset hss
-  obtain ⟨i, hi⟩ := h1 x.1 x.2
+  obtain ⟨i, hi⟩ := h1 x.val x.property
   exact hx (Set.mem_iUnion₂.2 ⟨i, Finset.mem_univ _, hi⟩)
 
 omit hu in
@@ -1480,13 +1480,13 @@ theorem special_two_span (hb : multSpace u ≠ ⊥) (i : ZMod n)
   have h1 : l (i + 1) ≠ 0 := fun h => hl0 (eq_zero_of_consecutive u hu l hl i (hi l hl) h)
   have hm : (l (i + 1))⁻¹ • l ∈ multSpace u := Submodule.smul_mem _ _ hl
   have hne : (⟨_, hm⟩ : multSpace u) ≠ 0 := fun h => by
-    have := congrArg (fun x : multSpace u => x.1 (i + 1)) h
+    have := congrArg (fun x : multSpace u => x.val (i + 1)) h
     simp [h1] at this
   have hf : Module.finrank k (multSpace u) = 1 :=
     le_antisymm (finrank_le_one_of_le_hyperplane u hu i hi) (Nat.one_le_iff_ne_zero.2
       (finrank_ne_zero_of_mem u hl hl0))
   refine ⟨_, hm, by simp [hi l hl], by simp [h1], fun l' hl' => ?_⟩
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hne).1 hf ⟨l', hl'⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hne).1 hf ⟨l', hl'⟩
   exact ⟨c, (congrArg Subtype.val hc).symm⟩
 
 end FourCases
@@ -1551,7 +1551,7 @@ theorem nonagon_multSpace {b₁ b₂ b₃ y₄ y₆ y₈ : k} (h₁ : b₁ ≠ 0
         Pi.zero_apply, one_ne_zero, u, Finset.sum_range_succ, Nat.cast_one, add_zero,
         Nat.cast_ofNat, add_sub_cancel] at e0
     all_goals ((try ring_nf at e0); simp [h₁, h₂, h₃] at e0)
-  · obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _
+  · obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _
       (fun h => hl0 (congrArg Subtype.val h) : (⟨l, hl⟩ : multSpace u) ≠ 0)).1 hf ⟨l', hl'⟩
     exact ⟨c, (congrArg Subtype.val hc).symm⟩
 

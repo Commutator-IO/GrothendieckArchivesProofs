@@ -76,7 +76,7 @@ theorem board_11441 (A : Type u) [CommRing A] [IsLocalRing A] :
   simp only [LinearMap.rTensor_tmul, Submodule.coe_subtype, LinearMap.zero_apply]
   rw [show (x : A) = (x : A) • (1 : A) by rw [smul_eq_mul, mul_one], TensorProduct.smul_tmul,
     Algebra.smul_def, Ideal.Quotient.algebraMap_eq, ← map_mul, Ideal.Quotient.eq_zero_iff_mem.2
-      (Ideal.mul_mem_right _ _ x.2), TensorProduct.tmul_zero]
+      (Ideal.mul_mem_right _ _ x.property), TensorProduct.tmul_zero]
 
 /-- Board `Oqhr-Gt66es-11767`, t = 12804: two homomorphisms `B ⇉ C` agreeing on generators
 coincide (mathlib: `AlgHom.ext_of_adjoin_eq_top`). -/

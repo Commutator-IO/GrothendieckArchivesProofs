@@ -407,7 +407,7 @@ theorem pdH_pdD_add (f : ℕ → (σ → ℕ) → Finset σ → k) (a : ℕ) (β
       rw [← subset_empty, ← hS]; exact subset_union_left
     subst hI
     simp [pdH_of_empty hS, pdD, pdP, hS]
-  have hne : (pdSupp β I).Nonempty := nonempty_iff_ne_empty.2 hS
+  have hne : (pdSupp β I).Nonempty := ne_empty_iff_nonempty.1 hS
   set j := (pdSupp β I).min' hne with hjdef
   have hjS : j ∈ pdSupp β I := min'_mem _ _
   have hmin : ∀ x ∈ pdSupp β I, j ≤ x := fun x hx => min'_le _ _ hx

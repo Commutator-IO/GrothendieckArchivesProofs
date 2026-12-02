@@ -6,26 +6,48 @@ defaultTargets = ["GrothendieckArchivesProofs"]
 [leanOptions]
 warningAsError = true
 
-# Same Mathlib as the Stacks project (and `lean-toolchain`, Lean v4.35.0).
+# AxiomMath/Mordell (Apache-2.0): abelian varieties and ample sheaves over a field, imported by
+# Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean and the root. Pinned to the head of the
+# bump-v4.36.0 branch of their PR 4 (Lean v4.36.0, Mathlib 6c9a0a0, Stacks ea58435); to be moved to
+# their main once that PR is merged. Built with Mordell's own options.
 [[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+name = "Mordell"
+git = "https://github.com/AxiomMath/Mordell"
+rev = "d4598524f64807adfb258cf1b739e7178c7f9b1d"
+
+# AxiomMath/MMP (Apache-2.0): nef invertible sheaves, Cartier and ℚ-Cartier divisors, numerical
+# equivalence, imported by the root. Pinned to the head of the bump-v4.36.0 branch of their PR 4
+# (Lean v4.36.0, Mathlib 6c9a0a0, Stacks ea58435); to be moved to their main once that PR is
+# merged. Built with MMP's own options.
+[[require]]
+name = "MMP"
+git = "https://github.com/AxiomMath/MMP"
+rev = "c703fbfeaa09eb649303a5b1005c659212feda1a"
 
 # The Stacks Project in Lean (AxiomMath, Apache-2.0); the proofs import from StacksCore and
 # StacksFrontier.
 [[require]]
 name = "Stacks"
 git = "https://github.com/AxiomMath/Stacks"
-rev = "f56a316ddf7a930906d88b78d6f9a2668cffd0cf"
+rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 
-# AxiomMath/Mordell (Apache-2.0): abelian varieties and ample sheaves, for Buffalo/AlgebraicGeometry/AGPart07. It
-# pins Stacks c496df0 and is built here against the Stacks above (same Mathlib and Lean); only the
-# modules this repository imports are compiled, with Mordell's own options.
+# LeanPool/lean-pool (Apache-2.0): classifying topoi of geometric theories (ToposTheoreticBridges)
+# and the general lemmas the Montpellier proofs use (CategoryTheoryToolkit,
+# CommutativeAlgebraToolkit, LinearAlgebraCombinatoricsAndAnalysis), imported module by module, at
+# lean-pool's paths. lean-pool is on Lean v4.36.0 with Mathlib fc4f59e; a workspace has one
+# Mathlib, the one below (6c9a0a0), and only the modules this repository imports are compiled,
+# with lean-pool's own options. Its requirement on Tau Ceti is fetched but not built.
 [[require]]
-name = "Mordell"
-git = "https://github.com/AxiomMath/Mordell"
-rev = "82a30cb7857f6e3cfdb1be91f5533c0ccb57d493"
+name = "lean-pool"
+git = "https://github.com/LeanPool/lean-pool"
+rev = "84d51a262167ea55ac5e999dba244842617a380a"
+
+# Same Mathlib as the Stacks project, Mordell and MMP (and `lean-toolchain`, Lean v4.36.0): the last
+# Mathlib commit on v4.36.0. Declared last, so that this pin is the workspace's.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9"
 
 [[lean_lib]]
 name = "GrothendieckArchivesProofs"
@@ -36,7 +58,7 @@ maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
 # The working notes kept at the University of Montpellier: one file per folder (cote), in topic
-# directories; the general lemmas they use are in LeanPool/ (below).
+# directories; the general lemmas they use come from lean-pool (above).
 [[lean_lib]]
 name = "Grothendieck"
 [lean_lib.leanOptions]
@@ -54,12 +76,6 @@ relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
-# Files copied from AxiomMath/MMP at 1f9ade3 (Apache-2.0, listed in NOTICE; one is ported), with
-# the options of MMP's own lakefile that affect elaboration. Warnings stay errors, as above.
-[[lean_lib]]
-name = "MMP"
-leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
-
 # The open problems of the Montpellier notes and of the Buffalo lectures, stated as `Prop`s
 # (definitions, not theorems): one file per section of the edition's two notes on open problems.
 [[lean_lib]]
@@ -69,18 +85,6 @@ autoImplicit = false
 relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
-
-# Files that also stand in LeanPool/lean-pool (Apache-2.0, Michel Hua's PRs, listed in NOTICE), at
-# lean-pool's paths: ToposTheoreticBridges (classifying topoi of geometric theories, Morita
-# equivalence, Boolean and De Morgan presheaf topoi), copied at cb3d7f8 and ported from Lean v4.36
-# to v4.35, and the general lemmas of CategoryTheoryToolkit, CommutativeAlgebraToolkit and
-# LinearAlgebraCombinatoricsAndAnalysis that the Montpellier proofs use, with the options of
-# lean-pool's lakefile that affect elaboration. Warnings stay errors, as above.
-[[lean_lib]]
-name = "LeanPool"
-[lean_lib.leanOptions]
-relaxedAutoImplicit = false
-maxSynthPendingDepth = 3
 
 # Issue #31, question 3. The trusted statements, in the single file Challenge.lean that imports
 # Mathlib alone (Palomar's rule for a Challenge), left unproved: a `sorry` is expected here, so warnings are not errors in

@@ -124,7 +124,7 @@ theorem exists_algebraMap_eq_smul_of_isIntegral {A : Type*} [CommRing A] [IsDoma
     exact hm
   obtain ⟨y, hy⟩ := RingHom.mem_rangeS.mp (hd _ hm')
   have hm0 : (m : A) ≠ 0 := fun h =>
-    (Ideal.mem_primeCompl_iff.mp m.2) (by rw [h]; exact q.zero_mem)
+    (Ideal.mem_primeCompl_iff.mp m.property) (by rw [h]; exact q.zero_mem)
   have hmK : algebraMap A (FractionRing A) (m : A) ≠ 0 := by
     have := (IsFractionRing.injective A (FractionRing A)).ne hm0
     rwa [map_zero] at this

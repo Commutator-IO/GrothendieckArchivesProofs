@@ -239,7 +239,7 @@ def P : ObjectProperty (Bool → Type) := fun Z => Z false → Nonempty (Z true)
 
 /-- The coreflection `(X, Y) ↦ (X, {y : Y // Nonempty X})`. -/
 def Robj (Z : Bool → Type) : P.FullSubcategory :=
-  ⟨mkObj (Z true) {_y : Z false // Nonempty (Z true)}, fun y => y.2⟩
+  ⟨mkObj (Z true) {_y : Z false // Nonempty (Z true)}, fun y => y.property⟩
 
 /-- The hom-set bijection of the coreflection. -/
 def e (X : P.FullSubcategory) (Z : Bool → Type) : (P.ι.obj X ⟶ Z) ≃ (X ⟶ Robj Z) where
@@ -446,7 +446,8 @@ theorem comult_unique [∀ j, PreservesLimitsOfShape (Discrete I) (f j)] (X : �
     (isLimitOfPreserves (f k) (productIsProduct
       (fun j => (g j).obj ((f j).obj ((gPi g).obj X)))))
   refine Fan.IsLimit.hom_ext hk _ _ fun j => ?_
-  have : PreservesLimitsOfShape (Discrete I) (g j) := (adj j).rightAdjoint_preservesLimits.1
+  have : PreservesLimitsOfShape (Discrete I) (g j) := (adj
+      j).rightAdjoint_preservesLimits.preservesLimitsOfShape
   have hj := (isLimitMapConeFanMkEquiv (f j ⋙ g j ⋙ f k) _ _)
     (isLimitOfPreserves (f j ⋙ g j ⋙ f k) (productIsProduct (fun i => (g i).obj (X i))))
   refine Fan.IsLimit.hom_ext hj _ _ fun i => ?_
@@ -689,10 +690,10 @@ open Classical in
 noncomputable def sep (p : D) : Dᵒᵖ ⥤ Type where
   obj x := {b : Bool // x.unop ≤ p → b = false}
   map {_ y} _ := TypeCat.ofHom fun b =>
-    ⟨if y.unop ≤ p then false else b.1, fun h => by simp [h]⟩
+    ⟨if y.unop ≤ p then false else b.val, fun h => by simp [h]⟩
   map_id x := ConcreteCategory.hom_ext _ _ fun b => Subtype.ext (by
     by_cases h : x.unop ≤ p
-    · simp [h, b.2 h]
+    · simp [h, b.property h]
     · simp [h])
   map_comp {x y z} f g := ConcreteCategory.hom_ext _ _ fun b => Subtype.ext (by
     have hzy := leOfHom g.unop
@@ -730,7 +731,7 @@ theorem not_faithful (u : C ⥤ D) (q p : D) (hqp : ¬ q ≤ p)
       (if u.obj c.unop ≤ p then false else false)
     simp only [h c.unop x.down, ↓reduceIte]
   have h2 := congrArg (fun α : rep q ⟶ sep p =>
-    (α.app (Opposite.op q) (PLift.up (le_refl q) : PLift (q ≤ q))).1) ((pre u).map_injective heq)
+    (α.app (Opposite.op q) (PLift.up (le_refl q) : PLift (q ≤ q))).val) ((pre u).map_injective heq)
   change (if q ≤ p then false else true) = (if q ≤ p then false else false) at h2
   simp only [hqp, ↓reduceIte, Bool.true_eq_false] at h2
 
@@ -793,11 +794,11 @@ category, each right adjoint to the previous, none fully faithful. -/
 @[montpellier "19, 80"]
 theorem proposition_page80 (n : ℕ) :
     ∃ G : Fin n → (((ℤ ⊕ ℤ)ᵒᵖ ⥤ Type) ⥤ ((ℤ ⊕ ℤ)ᵒᵖ ⥤ Type)),
-      (∀ (i : Fin n) (h : i.1 + 1 < n), Nonempty (G i ⊣ G ⟨i.1 + 1, h⟩)) ∧
+      (∀ (i : Fin n) (h : i.val + 1 < n), Nonempty (G i ⊣ G ⟨i.val + 1, h⟩)) ∧
       ∀ i, ¬ ((G i).Full ∧ (G i).Faithful) := by
-  refine ⟨fun i => chain i.1, fun i _ => ?_, fun i => chain_not_fullyFaithful _⟩
-  have := chain_adj (i.1 : ℤ)
-  rwa [show ((i.1 : ℤ) + 1) = ((i.1 + 1 : ℕ) : ℤ) by push_cast; rfl] at this
+  refine ⟨fun i => chain i.val, fun i _ => ?_, fun i => chain_not_fullyFaithful _⟩
+  have := chain_adj (i.val : ℤ)
+  rwa [show ((i.val : ℤ) + 1) = ((i.val + 1 : ℕ) : ℤ) by push_cast; rfl] at this
 
 end ChainesAdjoints
 
@@ -933,7 +934,8 @@ theorem ext_phi2 [∀ j, PreservesLimitsOfShape (Discrete I) (f j)] (X : ∀ i, 
     (isLimitOfPreserves (f k) (productIsProduct
       (fun j => (g j).obj ((f j).obj ((gPi g).obj X)))))
   refine Fan.IsLimit.hom_ext hk _ _ fun j => ?_
-  have : PreservesLimitsOfShape (Discrete I) (g j) := (adj j).rightAdjoint_preservesLimits.1
+  have : PreservesLimitsOfShape (Discrete I) (g j) := (adj
+      j).rightAdjoint_preservesLimits.preservesLimitsOfShape
   have hj := (isLimitMapConeFanMkEquiv (f j ⋙ g j ⋙ f k) _ _)
     (isLimitOfPreserves (f j ⋙ g j ⋙ f k) (productIsProduct (fun i => (g i).obj (X i))))
   refine Fan.IsLimit.hom_ext hj _ _ fun i => ?_

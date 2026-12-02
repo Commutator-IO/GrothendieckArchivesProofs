@@ -281,7 +281,7 @@ def effectiveEpiFamilyStructOfSurjective {B : Type u} {α : Type*} (X : α → T
 /-- ... and universal: its pullback along any map is again jointly surjective. -/
 theorem jointly_surjective_pullback {B B' : Type u} {α : Type*} (X : α → Type u)
     (π : ∀ a, X a ⟶ B) (hπ : ∀ b, ∃ a x, π a x = b) (f : B' → B) (b' : B') :
-    ∃ a, ∃ x : {p : X a × B' // π a p.1 = f p.2}, x.1.2 = b' := by
+    ∃ a, ∃ x : {p : X a × B' // π a p.1 = f p.2}, x.val.2 = b' := by
   obtain ⟨a, x, hx⟩ := hπ (f b')
   exact ⟨a, ⟨(x, b'), hx⟩, rfl⟩
 
@@ -312,14 +312,14 @@ abbrev partialProd (S : Set I) : Type u := ∀ i : S, Y i
 cardinality `< κ` (an ordered set that is `κ`-filtered: Mathlib instance). -/
 @[buffalo "4gynb9uTEE4-16908", simps]
 def partialProdDiagram (κ : Cardinal.{u}) : (HasCardinalLT.Set I κ)ᵒᵖ ⥤ Type u where
-  obj S := partialProd Y S.unop.1
-  map {S T} h := ↾fun z i => z ⟨i.1, leOfHom h.unop i.2⟩
+  obj S := partialProd Y S.unop.val
+  map {S T} h := ↾fun z i => z ⟨i.val, leOfHom h.unop i.property⟩
 
 /-- The cone of restrictions from `∏_{i ∈ I} Y_i`. -/
 @[simps]
 def partialProdCone (κ : Cardinal.{u}) : Cone (partialProdDiagram Y κ) where
   pt := ∀ i, Y i
-  π := { app S := ↾fun z i => z i.1 }
+  π := { app S := ↾fun z i => z i.val }
 
 /-- ... `∏_{i ∈ I} Y_i` is the limit of the partial products (`κ` infinite). -/
 def partialProdConeIsLimit {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
@@ -347,7 +347,7 @@ distinct points, the indicator of a point `y₀` of `∏ Y_i` factors through no
 theorem indicator_not_factor (hY : ∀ i, ∃ a b : Y i, a ≠ b) (y₀ : ∀ i, Y i) {S : Set I}
     {i : I} (hi : i ∉ S) {T : Type*} (g : partialProd Y S → T) {t₁ t₂ : T} (ht : t₁ ≠ t₂)
     (f : (∀ i, Y i) → T) (hf : ∀ z, f z = if z = y₀ then t₁ else t₂)
-    (hfg : ∀ z, f z = g (fun j => z j.1)) : False := by
+    (hfg : ∀ z, f z = g (fun j => z j.val)) : False := by
   classical
   obtain ⟨a, b, hab⟩ := hY i
   let c : Y i := if y₀ i = a then b else a
@@ -357,9 +357,9 @@ theorem indicator_not_factor (hY : ∀ i, ∃ a b : Y i, a ≠ b) (y₀ : ∀ i,
     · simp only [c, h, ite_false]; exact fun e => h e.symm
   let z := Function.update y₀ i c
   have hz : z ≠ y₀ := fun e => hc (by simpa [z] using congrFun e i)
-  have hres : (fun j : S => z j.1) = fun j : S => y₀ j.1 := by
+  have hres : (fun j : S => z j.val) = fun j : S => y₀ j.val := by
     funext j
-    have : j.1 ≠ i := fun e => hi (e ▸ j.2)
+    have : j.val ≠ i := fun e => hi (e ▸ j.property)
     simp [z, Function.update_of_ne this]
   have := (hfg z).trans ((congrArg g hres).trans (hfg y₀).symm)
   rw [hf, hf] at this
@@ -386,8 +386,8 @@ theorem not_isCardinalPresentable_op {X : Type u} {x₁ x₂ : X} (hx : x₁ ≠
   let f : (∀ i, Y i) → X := fun z => if z = y₀ then x₁ else x₂
   obtain ⟨S, g, hg⟩ := IsCardinalPresentable.exists_hom_of_isColimit κ hc (X := op X)
     (Quiver.Hom.op (↾f))
-  have hS := S.unop.unop.2
-  obtain ⟨i, hi⟩ : ∃ i, i ∉ S.unop.unop.1 := by
+  have hS := S.unop.unop.property
+  obtain ⟨i, hi⟩ : ∃ i, i ∉ S.unop.unop.val := by
     by_contra h
     push Not at h
     exact hI (hS.of_injective (fun i => ⟨i, h i⟩) (fun _ _ e => congrArg Subtype.val e))
@@ -583,7 +583,7 @@ theorem locallyPresentable_iff_dense [HasColimitsOfSize.{w, w} E] [LocallySmall.
     refine ⟨P, hP, isStrongGenerator_of_le_isoClosure
       (Functor.isStrongGenerator_of_isDense (isCardinalPresentable E κ).ι) ?_, hle⟩
     rintro _ ⟨x⟩
-    exact hle' _ x.2
+    exact hle' _ x.property
 
 /-- 4gynb9uTEE4-19371 (5:22:51) [prop] (false as stated: "limits" must be "colimits")
 Counterexample: in `E = Set`, `C = {1}` is made of finitely presentable objects, is strictly

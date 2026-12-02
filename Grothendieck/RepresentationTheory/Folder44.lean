@@ -114,7 +114,7 @@ theorem reduced_rat : ∀ a ∈ roots, ∀ b ∈ roots, ∀ q : ℚ,
   obtain ⟨h1, h2⟩ := h
   rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     rcases hb with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    dsimp only at h1 h2 <;> (try push_cast at h1 h2) <;> (try norm_num at h1 h2) <;>
+    dsimp only at h1 h2 <;> (push_cast at h1 h2) <;> (try norm_num at h1 h2) <;>
     first | (left; linarith) | (right; linarith)
 
 /-- The four reflections of the Weyl group of type `B₂`, as automorphisms of `ℤ²`:

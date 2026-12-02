@@ -290,13 +290,15 @@ end Torsors
 
 /-- 4gynb9uTEE4-11448 (3:10:48) [prop] `J → Ĵ` is the envelope under colimits: a cocontinuous
 functor on `Ĵ` is determined by its restriction to `J`, being the left Kan extension of it along
-Yoneda (`Presheaf.uniqueExtensionAlongULiftYoneda`). -/
+Yoneda (`Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits`). -/
 @[buffalo "4gynb9uTEE4-11448"]
 def yoneda_extension_unique {J : Type u} [SmallCategory J] {ℰ : Type u'} [Category.{u} ℰ]
     (A : J ⥤ ℰ) (L : (Jᵒᵖ ⥤ Type u) ⥤ ℰ) (e : A ≅ uliftYoneda.{u} ⋙ L)
     [PreservesColimitsOfSize.{u, u} L] [HasColimitsOfSize.{u, u} ℰ] :
     L ≅ uliftYoneda.{u}.leftKanExtension A :=
-  Presheaf.uniqueExtensionAlongULiftYoneda L e
+  have : L.IsLeftKanExtension e.hom :=
+    Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits e.symm
+  Functor.leftKanExtensionUnique _ e.hom _ (uliftYoneda.leftKanExtensionUnit A)
 
 /-! ## The saturation of a class of arrows -/
 

@@ -190,7 +190,7 @@ theorem natDegree_D_le (n : ℕ) : (D p n).natDegree ≤ p ^ n := by
   rw [D_eq]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
   refine (Polynomial.natDegree_C_mul_X_pow_le _ _).trans ?_
-  exact Nat.pow_le_pow_right hp.out.pos (Nat.lt_succ_iff.1 i.2)
+  exact Nat.pow_le_pow_right hp.out.pos (Nat.lt_succ_iff.1 i.isLt)
 
 theorem finSuccEquiv_Δ (n : ℕ) :
     MvPolynomial.finSuccEquiv (ZMod p) n (Δ p (n + 1)) = D p n := by
@@ -319,7 +319,7 @@ theorem eval_P {n : ℕ} (x : MvPolynomial (Fin n) (ZMod p)) :
     intro m hm
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hm
     exact Finset.mem_range.2 (Nat.lt_succ_of_le
-      (Nat.pow_le_pow_right hp.out.pos (Nat.lt_succ_iff.1 i.2)))
+      (Nat.pow_le_pow_right hp.out.pos (Nat.lt_succ_iff.1 i.isLt)))
   rw [← Finset.sum_subset hsub, Finset.sum_image]
   · rfl
   · intro i _ j _ h; exact Fin.ext (pow_injective p h)
@@ -420,7 +420,7 @@ theorem moore_act [CharP S p] {n : ℕ} (g : Matrix (Fin n) (Fin n) (ZMod p)) (e
     moore p (act p g e) = algebraMap (ZMod p) S g.det * moore p e := by
   have h : mooreMat p (act p g e) = mooreMat p e * (g.map (algebraMap (ZMod p) S))ᵀ := by
     ext i j
-    simp only [mooreMat, act, of_apply, mul_apply, transpose_apply, map_apply]
+    simp only [mooreMat, act, of_apply, Matrix.mul_apply, transpose_apply, map_apply]
     rw [sum_pow_char_pow]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [mul_pow, ← map_pow, ZMod.pow_card_pow, mul_comm]
@@ -440,7 +440,7 @@ theorem eq_algebraMap_of_pow_eq (c : K) (hc : c ^ p = c) :
   classical
   by_contra h
   simp only [not_exists] at h
-  have hQ : (X ^ p - X : K[X]) ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero K hp.out.one_lt
+  have hQ : (X ^ p - X : K[X]) ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hp.out.one_lt
   have hroot : ∀ x : K, x ^ p = x → x ∈ (X ^ p - X : K[X]).roots := fun x hx => by
     rw [mem_roots hQ, IsRoot.def, eval_sub, eval_pow, eval_X, hx, sub_self]
   set s : Finset K := insert c (Finset.univ.image (algebraMap (ZMod p) K))
@@ -456,7 +456,7 @@ theorem eq_algebraMap_of_pow_eq (c : K) (hc : c ^ p = c) :
       Finset.card_image_of_injective _ (algebraMap (ZMod p) K).injective, Finset.card_univ,
       ZMod.card]
   have := (Multiset.card_le_card hs).trans (card_roots' _)
-  rw [Finset.card_val, hcard, FiniteField.X_pow_card_sub_X_natDegree_eq K hp.out.one_lt] at this
+  rw [Finset.card_val, hcard, Polynomial.natDegree_X_pow_sub_X hp.out.one_lt] at this
   omega
 
 /-- **The corrected Corollary, over a field.** For `e ∈ Kⁿ` with `Δₙ(e) ≠ 0` (a basis of an
@@ -759,7 +759,7 @@ theorem mem_field (f : MvPolynomial (Fin n) (ZMod p))
     rw [hcomp, hf _ hg fun a ha => IsFractionRing.injective _ (𝕂 n) <| by
       rw [← hcomp]; exact σ.commutes ⟨_, ha⟩]
   obtain ⟨y, hy⟩ := IntermediateField.mem_bot.1 hfix
-  exact hy ▸ y.2
+  exact hy ▸ y.property
 
 /-- **`𝔽_p[x]` is integrally closed in `𝔽_p[X]` relative to `𝔽_p(x)`**: a polynomial whose image
 lies in `𝔽_p(x)` lies in `𝔽_p[x]`, since `𝔽_p[x]` is a polynomial algebra (hence normal) over
@@ -792,7 +792,7 @@ theorem mem_adjoin_of_mem_field (f : MvPolynomial (Fin n) (ZMod p)) (hf : (ι n)
       ((isIntegral_algHom_iff j j.toRingHom.injective).1 hint)
     rw [← hj, ← hb]
     simp only [j, IsFractionRing.liftAlgHom_apply, IsFractionRing.lift_algebraMap]
-    exact b.2
+    exact b.property
   obtain ⟨c, hc, hcf⟩ := Subalgebra.mem_map.1 (hB ▸ hfB)
   rwa [← hι hcf]
 

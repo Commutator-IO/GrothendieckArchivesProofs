@@ -164,13 +164,13 @@ abbrev Above (y : Y) : Type u := {x : X // φ.base x = y}
 
 /-- `𝒪_{Y,y} → 𝒪_{X,x}` for `x` above `y`. -/
 noncomputable def ringAbove {y : Y} (x : Above φ y) :
-    Y.presheaf.stalk y →+* X.presheaf.stalk x.1 := by
+    Y.presheaf.stalk y →+* X.presheaf.stalk x.val := by
   obtain ⟨x, rfl⟩ := x
   exact (φ.stalkMap x).hom
 
 /-- `G_y → (φ_* F)_y → F_x` for `x` above `y`. -/
 noncomputable def mapAbove (F : X.Modules) (G : Y.Modules) (α : G ⟶ (pushforward φ).obj F)
-    {y : Y} (x : Above φ y) : G.presheaf.stalk y →+ F.presheaf.stalk x.1 := by
+    {y : Y} (x : Above φ y) : G.presheaf.stalk y →+ F.presheaf.stalk x.val := by
   obtain ⟨x, rfl⟩ := x
   exact fibreMap φ F G α x
 
@@ -193,12 +193,12 @@ theorem flat_of_fibre_injective_scheme [AlgebraicGeometry.IsLocallyNoetherian S]
     [Module.Finite (Y.presheaf.stalk y) (G.presheaf.stalk y)] :
     letI : Module (S.presheaf.stalk (p.base y)) (G.presheaf.stalk y) :=
       Module.compHom _ (p.stalkMap y).hom
-    letI : ∀ x : Above φ y, Module (S.presheaf.stalk (p.base y)) (F.presheaf.stalk x.1) :=
+    letI : ∀ x : Above φ y, Module (S.presheaf.stalk (p.base y)) (F.presheaf.stalk x.val) :=
       fun x => Module.compHom _ ((ringAbove φ x).comp (p.stalkMap y).hom)
-    (∀ x : Above φ y, Module.Flat (S.presheaf.stalk (p.base y)) (F.presheaf.stalk x.1)) →
+    (∀ x : Above φ y, Module.Flat (S.presheaf.stalk (p.base y)) (F.presheaf.stalk x.val)) →
     (∀ n : G.presheaf.stalk y, (∀ x : Above φ y, mapAbove φ F G α x n ∈
         maximalIdeal (S.presheaf.stalk (p.base y)) •
-          (⊤ : Submodule (S.presheaf.stalk (p.base y)) (F.presheaf.stalk x.1))) →
+          (⊤ : Submodule (S.presheaf.stalk (p.base y)) (F.presheaf.stalk x.val))) →
       n ∈ maximalIdeal (S.presheaf.stalk (p.base y)) •
         (⊤ : Submodule (S.presheaf.stalk (p.base y)) (G.presheaf.stalk y))) →
     Module.Flat (S.presheaf.stalk (p.base y)) (G.presheaf.stalk y) ∧
@@ -207,7 +207,7 @@ theorem flat_of_fibre_injective_scheme [AlgebraicGeometry.IsLocallyNoetherian S]
   intro hM hu
   let : Module (S.presheaf.stalk (p.base y)) (G.presheaf.stalk y) :=
     Module.compHom _ (p.stalkMap y).hom
-  let : ∀ x : Above φ y, Module (S.presheaf.stalk (p.base y)) (F.presheaf.stalk x.1) :=
+  let : ∀ x : Above φ y, Module (S.presheaf.stalk (p.base y)) (F.presheaf.stalk x.val) :=
     fun x => Module.compHom _ ((ringAbove φ x).comp (p.stalkMap y).hom)
   let : Algebra (S.presheaf.stalk (p.base y)) (Y.presheaf.stalk y) := (p.stalkMap y).hom.toAlgebra
   have : IsScalarTower (S.presheaf.stalk (p.base y)) (Y.presheaf.stalk y) (G.presheaf.stalk y) :=
@@ -217,7 +217,7 @@ theorem flat_of_fibre_injective_scheme [AlgebraicGeometry.IsLocallyNoetherian S]
   have : IsLocalHom (algebraMap (S.presheaf.stalk (p.base y)) (Y.presheaf.stalk y)) :=
     inferInstanceAs (IsLocalHom (p.stalkMap y).hom)
   let u : ∀ x : Above φ y,
-      G.presheaf.stalk y →ₗ[S.presheaf.stalk (p.base y)] F.presheaf.stalk x.1 :=
+      G.presheaf.stalk y →ₗ[S.presheaf.stalk (p.base y)] F.presheaf.stalk x.val :=
     fun x => { mapAbove φ F G α x with
       map_smul' := fun r n => by
         change mapAbove φ F G α x ((p.stalkMap y).hom r • n) = _

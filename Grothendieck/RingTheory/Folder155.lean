@@ -99,7 +99,7 @@ def ringCon {L : AddSubgroup S} (hL : IsRightIdeal L) : RingCon (idealiser L) wh
   mul' {a b c d} h1 h2 := by
     have e : (a : S) * c - b * d = a * (c - d) + (a - b) * d := by noncomm_ring
     simp only [Subring.coe_mul, e]
-    exact L.add_mem (a.2 _ h2) (hL _ h1 _)
+    exact L.add_mem (a.property _ h2) (hL _ h1 _)
 
 /-- `𝕀(L)/L` is a ring. -/
 example {L : AddSubgroup S} (hL : IsRightIdeal L) : Ring (ringCon hL).Quotient := inferInstance

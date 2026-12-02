@@ -288,7 +288,7 @@ instance instCommRingVal (k D K : Type) [CommRing k] [CommRing D] [CommRing K] :
 abbrev Fun (k D K : Type) : TopCat.Presheaf Type Xsp := TopCat.presheafToTypes Xsp (Val k D K)
 
 /-- Sections of `Fun` over `U`. -/
-abbrev Sec (k D K : Type) (U : Opens Xsp) : Type := (y : U) → Val k D K y.1
+abbrev Sec (k D K : Type) (U : Opens Xsp) : Type := (y : U) → Val k D K y.val
 
 variable {k D K : Type} [CommRing k] [CommRing D] [CommRing K]
 
@@ -328,7 +328,7 @@ def CondE (U : Opens Xsp) (s : Sec k D K U) : Prop :=
 
 /-- At `infty`: near `infty`, the section is the constant given by its value at `infty`. -/
 def CondInf (U : Opens Xsp) (s : Sec k D K U) : Prop :=
-  ∀ h : (infty : Xsp) ∈ U, ∃ N, ∀ y : U, InBasic N y.1 → s y = constHom κ ι y.1 (atInf s h)
+  ∀ h : (infty : Xsp) ∈ U, ∃ N, ∀ y : U, InBasic N y.val → s y = constHom κ ι y.val (atInf s h)
 
 /-- **The structure sheaf `𝒪`.** -/
 def O : Folder55.Subsheaf (Fun k D K) where
@@ -338,7 +338,7 @@ def O : Folder55.Subsheaf (Fun k D K) where
     obtain ⟨hC, hE, hI⟩ := hs
     refine ⟨fun n hc => hC n (h hc), fun n he => hE n (h he), fun hi => ?_⟩
     obtain ⟨N, hN⟩ := hI (h hi)
-    exact ⟨N, fun y hy => hN ⟨y.1, h y.2⟩ hy⟩
+    exact ⟨N, fun y hy => hN ⟨y.val, h y.property⟩ hy⟩
   isLocal := by
     intro U s hs
     refine ⟨fun n hc => ?_, fun n he => ?_, fun hi => ?_⟩
@@ -353,8 +353,8 @@ def O : Folder55.Subsheaf (Fun k D K) where
       obtain ⟨N, hN⟩ := hI hiV
       obtain ⟨N', hN'⟩ := (isOpenPt_of_opens V).2.2 hiV
       refine ⟨max N N', fun y hy => ?_⟩
-      have hyV : y.1 ∈ V := hN' (inBasic_anti (le_max_right _ _) _ hy)
-      exact hN ⟨y.1, hyV⟩ (inBasic_anti (le_max_left _ _) _ hy)
+      have hyV : y.val ∈ V := hN' (inBasic_anti (le_max_right _ _) _ hy)
+      exact hN ⟨y.val, hyV⟩ (inBasic_anti (le_max_left _ _) _ hy)
 
 theorem mem_O {U : Opens Xsp} {s : Sec k D K U} :
     s ∈ (O κ ε ι).sections U ↔ CondC ε ι U s ∧ CondE κ ι U s ∧ CondInf κ ι U s :=
@@ -368,8 +368,8 @@ theorem O_one_mem (U : Opens Xsp) : (1 : Sec k D K U) ∈ (O κ ε ι).sections 
     exact map_one ι
   · change ι (κ (1 : k)) = (1 : K)
     rw [map_one, map_one]
-  · change (1 : Val k D K y.1) = constHom κ ι y.1 (1 : k)
-    exact (map_one (constHom κ ι y.1)).symm
+  · change (1 : Val k D K y.val) = constHom κ ι y.val (1 : k)
+    exact (map_one (constHom κ ι y.val)).symm
 
 theorem O_add_mem {U : Opens Xsp} {s t : Sec k D K U} (hs : s ∈ (O κ ε ι).sections U)
     (ht : t ∈ (O κ ε ι).sections U) : s + t ∈ (O κ ε ι).sections U := by
@@ -390,7 +390,7 @@ theorem O_add_mem {U : Opens Xsp} {s t : Sec k D K U} (hs : s ∈ (O κ ε ι).s
   · obtain ⟨N₁, hN₁⟩ := hsI h
     obtain ⟨N₂, hN₂⟩ := htI h
     refine ⟨max N₁ N₂, fun y hy => ?_⟩
-    change s y + t y = constHom κ ι y.1 (atInf s h + atInf t h)
+    change s y + t y = constHom κ ι y.val (atInf s h + atInf t h)
     rw [map_add, hN₁ y (inBasic_anti (le_max_left _ _) _ hy),
       hN₂ y (inBasic_anti (le_max_right _ _) _ hy)]
 
@@ -413,7 +413,7 @@ theorem O_mul_mem {U : Opens Xsp} {s t : Sec k D K U} (hs : s ∈ (O κ ε ι).s
   · obtain ⟨N₁, hN₁⟩ := hsI h
     obtain ⟨N₂, hN₂⟩ := htI h
     refine ⟨max N₁ N₂, fun y hy => ?_⟩
-    change s y * t y = constHom κ ι y.1 (atInf s h * atInf t h)
+    change s y * t y = constHom κ ι y.val (atInf s h * atInf t h)
     rw [map_mul, hN₁ y (inBasic_anti (le_max_left _ _) _ hy),
       hN₂ y (inBasic_anti (le_max_right _ _) _ hy)]
 
@@ -422,24 +422,24 @@ theorem O_mul_mem {U : Opens Xsp} {s t : Sec k D K U} (hs : s ∈ (O κ ε ι).s
 /-- **The Ideal `𝒢_j`**: sections of `𝒪` vanishing at `infty`, at every `d n`, and on the
 pieces `n ≥ j`. -/
 def G (j : ℕ) : Folder55.Subsheaf (Fun k D K) where
-  sections U := {s | s ∈ (O κ ε ι).sections U ∧ ∀ y : U, InBasic j y.1 → (s : Sec k D K U) y = 0}
+  sections U := {s | s ∈ (O κ ε ι).sections U ∧ ∀ y : U, InBasic j y.val → (s : Sec k D K U) y = 0}
   restrict := by
     intro U V h s hs
     obtain ⟨hsO, hs0⟩ := hs
-    exact ⟨(O κ ε ι).restrict h hsO, fun y hy => hs0 ⟨y.1, h y.2⟩ hy⟩
+    exact ⟨(O κ ε ι).restrict h hsO, fun y hy => hs0 ⟨y.val, h y.property⟩ hy⟩
   isLocal := by
     intro U s hs
     refine ⟨(O κ ε ι).isLocal U s fun x hx => ?_, fun y hy => ?_⟩
     · obtain ⟨V, hVU, hxV, hV⟩ := hs x hx
       obtain ⟨hVO, _⟩ := hV
       exact ⟨V, hVU, hxV, hVO⟩
-    · obtain ⟨V, _, hyV, hV⟩ := hs y.1 y.2
+    · obtain ⟨V, _, hyV, hV⟩ := hs y.val y.property
       obtain ⟨_, hV0⟩ := hV
-      exact hV0 ⟨y.1, hyV⟩ hy
+      exact hV0 ⟨y.val, hyV⟩ hy
 
 theorem mem_G {j : ℕ} {U : Opens Xsp} {s : Sec k D K U} :
     s ∈ (G κ ε ι j).sections U ↔
-      s ∈ (O κ ε ι).sections U ∧ ∀ y : U, InBasic j y.1 → s y = 0 :=
+      s ∈ (O κ ε ι).sections U ∧ ∀ y : U, InBasic j y.val → s y = 0 :=
   Iff.rfl
 
 theorem G_le_O (j : ℕ) : G κ ε ι j ≤ O κ ε ι := by
@@ -498,7 +498,7 @@ vanishes on some open neighbourhood `W ⊆ B_M` of `infty` vanishes on `B_M`. -/
 theorem identity_principle (hεκ : ∀ a, ε (κ a) = a) (hι : Function.Injective ι) (M : ℕ)
     {s : Sec k D K (basicOpen M)} (hs : s ∈ (O κ ε ι).sections (basicOpen M))
     {W : Opens Xsp} (hW : (infty : Xsp) ∈ W) (hWM : W ≤ basicOpen M)
-    (h0 : ∀ y : W, s ⟨y.1, hWM y.2⟩ = 0) : s = 0 := by
+    (h0 : ∀ y : W, s ⟨y.val, hWM y.property⟩ = 0) : s = 0 := by
   obtain ⟨N, hN⟩ := (isOpenPt_of_opens W).2.2 hW
   have hdW : ∀ n, d n ∈ W := fun n => hN (show d n ∈ basic N from trivial)
   funext x
@@ -520,7 +520,8 @@ theorem G_sections_basic (hεκ : ∀ a, ε (κ a) = a) (hι : Function.Injectiv
   obtain ⟨hsO, hs0⟩ := (mem_G κ ε ι).1 hs
   exact identity_principle κ ε ι hεκ hι M hsO (W := basicOpen (max M j)) trivial
     (basic_anti (le_max_left M j)) fun y =>
-      hs0 ⟨y.1, basic_anti (le_max_left M j) y.2⟩ (inBasic_anti (le_max_right M j) _ y.2)
+      hs0 ⟨y.val, basic_anti (le_max_left M j) y.property⟩ (inBasic_anti (le_max_right M j) _
+          y.property)
 
 /-! ### Germs stabilise, the sequence does not -/
 
@@ -546,7 +547,7 @@ theorem G_germs_inf (j : ℕ) : (G κ ε ι j).germs infty = (G κ ε ι 0).germ
   refine ⟨U ⊓ basicOpen j, hxW, (Fun k D K).map (homOfLE inf_le_left).op s, ?_,
     (Fun k D K).germ_res_apply (homOfLE inf_le_left) _ hxW s⟩
   obtain ⟨hsO, hs0⟩ := hs
-  exact ⟨(O κ ε ι).restrict inf_le_left hsO, fun y _ => hs0 ⟨y.1, y.2.1⟩ y.2.2⟩
+  exact ⟨(O κ ε ι).restrict inf_le_left hsO, fun y _ => hs0 ⟨y.val, y.property.1⟩ y.property.2⟩
 
 theorem inBasic_iff_of_inPiece {n j : ℕ} (hj : n + 1 ≤ j) :
     ∀ y, InPiece n y → (InBasic j y ↔ InBasic (n + 1) y)
@@ -564,9 +565,9 @@ theorem G_agreeOn_piece {n j : ℕ} (hj : n + 1 ≤ j) :
   ext s
   constructor
   · rintro ⟨hsO, hs0⟩
-    exact ⟨hsO, fun y hy => hs0 y ((inBasic_iff_of_inPiece hj y.1 (hV y.2)).2 hy)⟩
+    exact ⟨hsO, fun y hy => hs0 y ((inBasic_iff_of_inPiece hj y.val (hV y.property)).2 hy)⟩
   · rintro ⟨hsO, hs0⟩
-    exact ⟨hsO, fun y hy => hs0 y ((inBasic_iff_of_inPiece hj y.1 (hV y.2)).1 hy)⟩
+    exact ⟨hsO, fun y hy => hs0 y ((inBasic_iff_of_inPiece hj y.val (hV y.property)).1 hy)⟩
 
 /-- **The germs of the `𝒢_j` stabilise at every point.** -/
 @[montpellier "55, 13"]

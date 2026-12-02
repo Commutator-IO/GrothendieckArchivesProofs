@@ -508,7 +508,7 @@ theorem invariants_not_iff :
     rw [two_eq_C] at hg
     have := congrArg (fun p : ℤ[X] => p.coeff 0) hg
     simp only [coeff_add, coeff_C_mul, coeff_X_mul_zero, zero_mul, add_zero,
-      coeff_one_zero] at this
+      AddMonoidAlgebra.coeff_one_zero] at this
     omega
 
 end Coordinates
@@ -551,7 +551,8 @@ lemma coords_zero {b c a e : R}
   rcases subsingleton_or_nontrivial R with hR | hR
   · exact ⟨Subsingleton.elim _ _, Subsingleton.elim _ _⟩
   by_cases hp : C e * X + C a = 0
-  · exact ⟨by simpa using congrArg (coeff · 0) hp, by simpa using congrArg (coeff · 1) hp⟩
+  · exact ⟨by simpa using congrArg (·.coeff 0) hp,
+      by simpa using congrArg (·.coeff 1) hp⟩
   · refine absurd hm ((qpoly_monic b c).not_dvd_of_natDegree_lt hp ?_)
     rw [qpoly_natDegree]
     exact lt_of_le_of_lt natDegree_linear_le (by norm_num)

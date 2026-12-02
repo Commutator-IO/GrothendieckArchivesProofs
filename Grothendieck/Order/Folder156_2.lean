@@ -185,14 +185,14 @@ theorem tendsto_res {x : X} (hx : x ∈ A) :
 
 /-- The germ at `x ∈ A` of a rive. -/
 def res {x : X} (hx : x ∈ A) (ρ : Riv A) : Stalk A x :=
-  ⟨ρ.1.compTendsto id (tendsto_res hx), by
+  ⟨ρ.val.compTendsto id (tendsto_res hx), by
     obtain ⟨g, hg⟩ := ρ
     obtain ⟨V, hV, f, hf, rfl⟩ := (mem_locSec A).1 hg
     exact ⟨V, nhds_le_nhdsSet hx hV, f, hf, rfl⟩⟩
 
 
-theorem res_coe {x : X} (hx : x ∈ A) {ρ : Riv A} {f : X → ZMod 2} (h : ρ.1 = f) :
-    (res hx ρ).1 = (f : Germ _ _) := by
+theorem res_coe {x : X} (hx : x ∈ A) {ρ : Riv A} {f : X → ZMod 2} (h : ρ.val = f) :
+    (res hx ρ).val = (f : Germ _ _) := by
   simp only [res, h]; rfl
 
 
@@ -223,7 +223,7 @@ noncomputable def evGerm {l : Filter X} (𝒰 : Ultrafilter X) (h𝒰 : (𝒰 : 
 /-! ### The map `(*) : Riv(A, X) → Comp(Ã)` -/
 
 /-- The set of points `(x, χ)` of `Ã` where the germ of `ρ` at `x` takes the value `1`. -/
-def toSpecSet (ρ : Riv A) : Set (Spec A) := {p | p.2 (res p.1.2 ρ) = 1}
+def toSpecSet (ρ : Riv A) : Set (Spec A) := {p | p.2 (res p.1.property ρ) = 1}
 
 theorem toSpecSet_eq_basic (ρ : Riv A) : ∃ W : Set X, IsOpen W ∧ ∃ f : X → ZMod 2,
     LocConst f (W ∩ Aᶜ) ∧ toSpecSet ρ = {p | (p.1 : X) ∈ W ∧ ∃ h, p.2 ⟨(f : Germ _ _), h⟩ = 1} := by
@@ -235,7 +235,7 @@ theorem toSpecSet_eq_basic (ρ : Riv A) : ∃ W : Set X, IsOpen W ∧ ∃ f : X 
   simp only [toSpecSet, Set.mem_ofPred_eq]
   constructor
   · intro h
-    exact ⟨hAW p.1.2, (res p.1.2 ⟨_, hg⟩).2, by rw [← h]; rfl⟩
+    exact ⟨hAW p.1.property, (res p.1.property ⟨_, hg⟩).property, by rw [← h]; rfl⟩
   · rintro ⟨-, _, h⟩
     rw [← h]; rfl
 
@@ -248,12 +248,12 @@ theorem isOpen_toSpecSet (ρ : Riv A) : IsOpen (toSpecSet ρ) := by
 theorem toSpecSet_compl (ρ : Riv A) : (toSpecSet ρ)ᶜ = toSpecSet (1 - ρ) := by
   ext p
   simp only [toSpecSet, Set.mem_compl_iff, Set.mem_ofPred_eq]
-  have : res p.1.2 (1 - ρ) = 1 - res p.1.2 ρ := by
+  have : res p.1.property (1 - ρ) = 1 - res p.1.property ρ := by
     obtain ⟨g, -⟩ := ρ
     apply Subtype.ext
     induction g using Germ.inductionOn with | h f => rfl
   rw [this, map_sub, map_one]
-  rcases zmod2_cases (p.2 (res p.1.2 ρ)) with h | h <;> rw [h] <;> decide
+  rcases zmod2_cases (p.2 (res p.1.property ρ)) with h | h <;> rw [h] <;> decide
 
 /-- The canonical map `(*)` of page 15, `Riv(A, X) → Comp(Ã)`. -/
 @[montpellier "156-2, 15"]
@@ -314,8 +314,8 @@ theorem toComp_mul (ρ ρ' : Riv A) : toComp (ρ * ρ') = toComp ρ ⊓ toComp �
   change toSpecSet (ρ * ρ') = toSpecSet ρ ∩ toSpecSet ρ'
   ext p
   simp only [toSpecSet, Set.mem_ofPred_eq, Set.mem_inter_iff, res_mul, map_mul]
-  rcases zmod2_cases (p.2 (res p.1.2 ρ)) with h1 | h1 <;>
-    rcases zmod2_cases (p.2 (res p.1.2 ρ')) with h2 | h2 <;> simp [h1, h2]
+  rcases zmod2_cases (p.2 (res p.1.property ρ)) with h1 | h1 <;>
+    rcases zmod2_cases (p.2 (res p.1.property ρ')) with h2 | h2 <;> simp [h1, h2]
 
 @[montpellier "156-2, 14–15"]
 theorem toComp_one : toComp (1 : Riv A) = ⊤ := by
@@ -323,7 +323,7 @@ theorem toComp_one : toComp (1 : Riv A) = ⊤ := by
   change toSpecSet 1 = Set.univ
   ext p
   simp only [toSpecSet, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-  have : res p.1.2 (1 : Riv A) = 1 := Subtype.ext rfl
+  have : res p.1.property (1 : Riv A) = 1 := Subtype.ext rfl
   rw [this, map_one]
 
 /-- The correction of the reading (page 15, « A non ouvert » for the page's « A ≠ ∅ »): the

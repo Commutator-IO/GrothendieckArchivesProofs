@@ -238,7 +238,7 @@ lemma F_e_far {i k : ℕ} (h0 : k ≠ i) (h1 : k ≠ i + 1) (h2 : k ≠ i + 2) :
 theorem τ_comm {i j : ℕ} (hij : i + 2 ≤ j) :
     τ n μ β i * τ n μ β j = τ n μ β j * τ n μ β i := by
   refine LinearMap.ext fun x => ?_
-  simp only [Module.End.mul_apply, τ_apply, map_add, map_smul, F_e_far μ β (show j + 1 ≠ i by omega)
+  simp only [mul_apply_eq_comp, τ_apply, map_add, map_smul, F_e_far μ β (show j + 1 ≠ i by omega)
     (show j + 1 ≠ i + 1 by omega) (show j + 1 ≠ i + 2 by omega),
     F_e_far μ β (show i + 1 ≠ j by omega) (show i + 1 ≠ j + 1 by omega)
       (show i + 1 ≠ j + 2 by omega),
@@ -363,7 +363,7 @@ lemma P_apply (x : Fin (n + 2) → R) : P n μ β x = co n 0 x • ct n μ β :=
 
 lemma P_mul_P : P n μ β * P n μ β = ρ n μ β • P n μ β := by
   refine LinearMap.ext fun x => ?_
-  simp only [Module.End.mul_apply, P_apply, LinearMap.smul_apply, map_smul, co_ct_zero, smul_smul]
+  simp only [mul_apply_eq_comp, P_apply, LinearMap.smul_apply, map_smul, co_ct_zero, smul_smul]
   rw [mul_comm]
 
 lemma u_apply (t : R) (x : Fin (n + 2) → R) :
@@ -469,7 +469,7 @@ theorem commute_iff (g : Module.End R (Fin (n + 2) → R)) :
     congr 1
     rcases Nat.eq_zero_or_pos (j : ℕ) with h0 | hpos
     · rw [h0, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-        Module.End.one_apply, P_apply, co_e_self 0 (by omega), one_smul, ← hwct, hw]
+        one_apply_eq_self, P_apply, co_e_self 0 (by omega), one_smul, ← hwct, hw]
       abel
     · rw [hgk j hpos (by omega)]
       simp [P_apply, co_e 0 (j : ℕ) j.isLt, show (0 : ℕ) ≠ j by omega]
@@ -665,7 +665,7 @@ theorem u_e0_injective {x y : U (ρ n μ β)}
 @[montpellier "72, 38"]
 theorem u_u_e0 (x y : U (ρ n μ β)) :
     u n μ β y.val (u n μ β x.val (e n 0)) = u n μ β (x * y).val (e n 0) := by
-  rw [← Module.End.mul_apply, u_mul, U.mul_val]
+  rw [← mul_apply_eq_comp, u_mul, U.mul_val]
   congr 2; ring
 
 /-! ## Invariant subspaces (pages 79–82)
@@ -1103,7 +1103,7 @@ theorem condA_of_condB {n : ℕ} (hB : CondB n a a' s0) : CondA n a a' s0 := by
   have hd := d_eq_ν (fun i j h1 h2 => (h10 i j h1 h2).1) h11
   refine ⟨fun i j hij hj => ?_, fun i h1 h2 => ?_, ?_⟩
   · refine LinearMap.ext fun x => ?_
-    simp only [Module.End.mul_apply, ps_apply, map_add, map_smul, (h10 i j hij hj).1,
+    simp only [mul_apply_eq_comp, ps_apply, map_add, map_smul, (h10 i j hij hj).1,
       (h10 i j hij hj).2, zero_smul, add_zero]
     abel
   · rw [ps_apply, h11 i h1 h2, zero_smul, add_zero]
@@ -1185,7 +1185,7 @@ theorem condB_of_condA {n : ℕ} (hA : CondA n a a' s0) : CondB n a a' s0 := by
       (a' j x * a' i (a j)) • a i = (a' i x * a' j (a i)) • a j := by
     intro i j hij hj x
     have h := congrArg (fun f : Module.End k M => f x) (h7 i j hij hj)
-    simp only [Module.End.mul_apply, ps_apply, map_add, map_smul] at h
+    simp only [mul_apply_eq_comp, ps_apply, map_add, map_smul] at h
     rw [mul_smul, mul_smul]
     linear_combination (norm := module) h
   have h10 : ∀ i j, i + 2 ≤ j → j ≤ n → a' j (a i) = 0 ∧ a' i (a j) = 0 := by
@@ -1268,7 +1268,7 @@ theorem model_isUnit_iff (n : ℕ) (μ β : ℕ → k) {i : ℕ} (hi : i ≤ n) 
   constructor
   · rintro ⟨σ, hσ⟩
     have h := congrArg (fun x => co n (i + 1) ((↑σ⁻¹ : Module.End k _) x)) hτe
-    rw [← hσ, ← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply,
+    rw [← hσ, ← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self,
       co_e_self (i + 1) (by omega)] at h
     simp only [map_smul, smul_eq_mul] at h
     exact IsUnit.of_mul_eq_one _ h.symm
@@ -1277,8 +1277,8 @@ theorem model_isUnit_iff (n : ℕ) (μ β : ℕ → k) {i : ℕ} (hi : i ≤ n) 
     refine ⟨⟨τ n μ β i, 1 - (↑hl.unit⁻¹ : k) • (F n μ β i).smulRight (e n (i + 1)), ?_, ?_⟩, rfl⟩
     all_goals
       refine LinearMap.ext fun x => ?_
-      simp only [τ, Module.End.mul_apply, LinearMap.sub_apply, LinearMap.add_apply,
-        Module.End.one_apply, LinearMap.smul_apply, LinearMap.smulRight_apply, map_add, map_sub,
+      simp only [τ, mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.add_apply,
+        one_apply_eq_self, LinearMap.smul_apply, LinearMap.smulRight_apply, map_add, map_sub,
         map_smul, hF]
       linear_combination (norm := module) hu • ((-F n μ β i x) • (e n (i + 1) : Fin (n + 2) → k))
 
@@ -1867,7 +1867,7 @@ theorem condAs_iff_condBs : CondAs n a a' s0 ↔ CondBs n a a' s0 := by
     have hs : s0 ∈ N := hsN 0 (by omega)
     obtain ⟨h10, h11, hbas, hν⟩ := condB_of_condA (n := n) (a := resA N a) (a' := resA' N a')
       (s0 := ⟨s0, hs⟩) ⟨fun i j hij hj => LinearMap.ext fun x => Subtype.ext (by
-        simpa only [Module.End.mul_apply, coe_ps_res hN (show i ≤ n by omega), coe_ps_res hN hj]
+        simpa only [mul_apply_eq_comp, coe_ps_res hN (show i ≤ n by omega), coe_ps_res hN hj]
           using congrArg (· (x : M)) (h7 i j hij hj)),
         fun i h1 h2 => Subtype.ext (by rw [coe_ps_res hN h2]; exact h8 i h1 h2),
         (isBasisFam_res fun j => coe_sv_res hN hs j (by omega)).2 ⟨hli, rfl⟩⟩
@@ -1888,7 +1888,7 @@ theorem condAs_iff_condBs : CondAs n a a' s0 ↔ CondBs n a a' s0 := by
     obtain ⟨hli', hspan⟩ := (isBasisFam_res fun j => coe_sv_res hN hs j (by omega)).1 hbas
     refine ⟨fun i j hij hj => LinearMap.ext fun x => ?_, fun i h1 h2 => by
       rw [ps_apply, h11 i h1 h2, zero_smul, add_zero], hli', Q, hspan ▸ hQ⟩
-    simp only [Module.End.mul_apply, ps_apply, map_add, map_smul, (h10 i j hij hj).1,
+    simp only [mul_apply_eq_comp, ps_apply, map_add, map_smul, (h10 i j hij hj).1,
       (h10 i j hij hj).2, zero_smul, add_zero]
     abel
 

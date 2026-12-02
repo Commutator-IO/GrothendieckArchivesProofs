@@ -158,7 +158,7 @@ theorem string_end_scalar [CharZero K] {p : ℕ} (hp : p ≠ 0) (n : ℤ) {k : �
   · subst hk
     exact ⟨0, LinearMap.ext fun u => funext fun i => i.elim0⟩
   refine ⟨f (Pi.single ⟨0, hk⟩ 1) ⟨0, hk⟩, (Pi.basisFun K (Fin k)).ext fun j => ?_⟩
-  rw [Pi.basisFun_apply, hsingle j, hconst j j.2]
+  rw [Pi.basisFun_apply, hsingle j, hconst j j.isLt]
   rfl
 
 /-- `e_{n,k}` is indecomposable: an idempotent endomorphism is `0` or the identity. -/
@@ -171,7 +171,7 @@ theorem string_indecomposable [CharZero K] {p : ℕ} (hp : p ≠ 0) (n : ℤ) {k
   · subst hk
     exact .inl <| LinearMap.ext fun u => funext fun i => i.elim0
   have h := congrArg (fun g : Module.End K (Fin k → K) => g (Pi.single ⟨0, hk⟩ 1) ⟨0, hk⟩) hf
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, map_smul,
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, map_smul,
     Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one] at h
   rcases mul_eq_zero.mp (show c * (c - 1) = 0 by linear_combination h) with hc | hc
   · left; rw [hc, zero_smul]
@@ -291,7 +291,7 @@ lemma tY_tX_pow {u : (Fin 2 → K) ⊗[K] (Fin (m + 2) → K)} {c : K} (hu : tY 
   induction j with
   | zero => simpa using hu
   | succ j ih =>
-    rw [pow_succ', Module.End.mul_apply, tY_tX, ih, map_smul]
+    rw [pow_succ', mul_apply_eq_comp, tY_tX, ih, map_smul]
     push_cast
     module
 
@@ -301,12 +301,12 @@ lemma tX_pow_tmul {x : Fin 2 → K} (hx : sX 2 (sX 2 x) = 0) (y : Fin (m + 2) �
   induction c with
   | zero => simp
   | succ c ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, map_add, map_smul, tX_tmul, tX_tmul, hx,
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_smul, tX_tmul, tX_tmul, hx,
       TensorProduct.zero_tmul, zero_add]
     rcases c with _ | c
     · simp [pow_succ']
       abel
-    · simp only [Nat.add_sub_cancel, pow_succ', Module.End.mul_apply]
+    · simp only [Nat.add_sub_cancel, pow_succ', mul_apply_eq_comp]
       push_cast
       module
 
@@ -327,20 +327,20 @@ lemma Z_eq_single {c : ℕ} (h : c < m + 2) : Z (K := K) (m := m) c = Pi.single 
   induction c with
   | zero => rfl
   | succ c ih =>
-    rw [Z, pow_succ', Module.End.mul_apply, ← Z, ih (by omega), sX_single]
+    rw [Z, pow_succ', mul_apply_eq_comp, ← Z, ih (by omega), sX_single]
     simp [h]
 
 lemma Z_eq_zero {c : ℕ} (h : m + 2 ≤ c) : Z (K := K) (m := m) c = 0 := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
   induction d with
   | zero =>
-    rw [Z, pow_succ', Module.End.mul_apply, ← Z, Z_eq_single (by omega), sX_single]
+    rw [Z, pow_succ', mul_apply_eq_comp, ← Z, Z_eq_single (by omega), sX_single]
     simp
   | succ d ih =>
-    rw [Z, ← Nat.add_assoc, pow_succ', Module.End.mul_apply, ← Z, ih (by omega), map_zero]
+    rw [Z, ← Nat.add_assoc, pow_succ', mul_apply_eq_comp, ← Z, ih (by omega), map_zero]
 
 lemma sX_pow_Z (i c : ℕ) : (sX (m + 2) ^ i) (Z (K := K) (m := m) c) = Z (i + c) := by
-  rw [Z, Z, ← Module.End.mul_apply, ← pow_add]
+  rw [Z, Z, ← mul_apply_eq_comp, ← pow_add]
 
 /-- The two strings in `ξ ⊗ e_{n,m+2}`: `vⱼ = X^j (a ⊗ z₀)` (length `m + 3`) and
 `wᵢ = X^i w₀`, `w₀ = a ⊗ z₁ - (m + 1) b ⊗ z₀` (length `m + 1`). -/
@@ -417,7 +417,7 @@ lemma top_le_span (hk : ((m : K) + 2) ≠ 0) :
     (Pi.basisFun K (Fin (m + 2)))).span_eq, Submodule.span_le]
   rintro _ ⟨⟨i, c⟩, rfl⟩
   rw [Module.Basis.tensorProduct_apply, Pi.basisFun_apply, Pi.basisFun_apply,
-    ← Z_eq_single c.2]
+    ← Z_eq_single c.isLt]
   fin_cases i
   exacts [ha c, hb c]
 
@@ -460,10 +460,10 @@ theorem xi_tensor_string (hk : ((m : K) + 2) ≠ 0) :
       split_ifs with h
       · rw [← hsrc_l, he]
         simp only [strings]
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
       · rw [show ((0 : Fin (m + 3) → K), (0 : Fin (m + 1) → K)) = 0 from rfl, map_zero]
         simp only [strings]
-        rw [← Module.End.mul_apply, ← pow_succ', strings_inl, Z_eq_zero (by omega),
+        rw [← mul_apply_eq_comp, ← pow_succ', strings_inl, Z_eq_zero (by omega),
           Z_eq_zero (by omega), TensorProduct.tmul_zero, TensorProduct.tmul_zero, smul_zero,
           add_zero]
     · rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, he, hsrc_r,
@@ -471,11 +471,11 @@ theorem xi_tensor_string (hk : ((m : K) + 2) ≠ 0) :
       split_ifs with h
       · rw [← hsrc_r, he]
         simp only [strings]
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
       · rw [show ((0 : Fin (m + 3) → K), (0 : Fin (m + 1) → K)) = 0 from rfl, map_zero]
         simp only [strings]
         have hi : (i : ℕ) = m := by omega
-        rw [← Module.End.mul_apply, ← pow_succ', strings_inr, hi, Z_eq_zero le_rfl,
+        rw [← mul_apply_eq_comp, ← pow_succ', strings_inr, hi, Z_eq_zero le_rfl,
           TensorProduct.tmul_zero, zero_add]
         rw [show ((m + 1 : ℕ) : K) - (m + 1) = 0 by push_cast; ring, zero_smul]
   · rcases i with j | i
@@ -548,7 +548,7 @@ def indRep : Representation k Γ (M.V × M.V) where
     ext v <;> simp [swapLin_apply]
   map_mul' g h := by
     refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.comp_apply, swapLin_apply, map_mul, Module.End.mul_apply]
+    simp only [LinearMap.comp_apply, swapLin_apply, map_mul, mul_apply_eq_comp]
     rcases Int.units_eq_one_or (χ g) with hg | hg <;>
       rcases Int.units_eq_one_or (χ h) with hh | hh <;> simp [hg, hh]
 
@@ -633,8 +633,8 @@ lemma toCoindFun_apply (v : M.V × M.V) (h : Γ) :
 lemma toCoindFun_mem (v : M.V × M.V) :
     toCoindFun χ M v ∈ Representation.coindV χ.ker.subtype (Rep.res χ.ker.subtype M).ρ := by
   intro s h
-  have hs : χ s = 1 := s.2
-  simp only [toCoindFun_apply, Subgroup.subtype_apply, map_mul, hs, one_mul, Module.End.mul_apply]
+  have hs : χ s = 1 := s.property
+  simp only [toCoindFun_apply, Subgroup.subtype_apply, map_mul, hs, one_mul, mul_apply_eq_comp]
   split_ifs <;> rfl
 
 noncomputable def toCoind :
@@ -644,39 +644,39 @@ noncomputable def toCoind :
     fun g v => by
       ext h
       change toCoindFun χ M (indRep χ M g v) h = toCoindFun χ M v (h * g)
-      simp only [toCoindFun_apply, indRep_apply, map_mul, Module.End.mul_apply]
+      simp only [toCoindFun_apply, indRep_apply, map_mul, mul_apply_eq_comp]
       rcases Int.units_eq_one_or (χ g) with hg | hg <;>
         rcases Int.units_eq_one_or (χ h) with hh | hh <;> simp [hg, hh]
 
-lemma toCoind_apply (v : M.V × M.V) (h : Γ) : (toCoind χ M v).1 h = toCoindFun χ M v h := rfl
+lemma toCoind_apply (v : M.V × M.V) (h : Γ) : (toCoind χ M v).val h = toCoindFun χ M v h := rfl
 
 lemma rho_inv_apply (g : Γ) (x : M.V) : M.ρ g⁻¹ (M.ρ g x) = x := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 lemma toCoind_bijective {τ : Γ} (hτ : χ τ ≠ 1) : Function.Bijective (toCoind χ M) := by
   have hτ' : χ τ = -1 := (Int.units_eq_one_or _).resolve_left hτ
   constructor
   · intro a b hab
-    have h1 : toCoindFun χ M a 1 = toCoindFun χ M b 1 := congrArg (fun f => f.1 1) hab
-    have h2 : toCoindFun χ M a τ = toCoindFun χ M b τ := congrArg (fun f => f.1 τ) hab
-    simp only [toCoindFun_apply, map_one, Module.End.one_apply, ite_true] at h1
+    have h1 : toCoindFun χ M a 1 = toCoindFun χ M b 1 := congrArg (fun f => f.val 1) hab
+    have h2 : toCoindFun χ M a τ = toCoindFun χ M b τ := congrArg (fun f => f.val τ) hab
+    simp only [toCoindFun_apply, map_one, one_apply_eq_self, ite_true] at h1
     simp only [toCoindFun_apply, hτ, ite_false] at h2
     exact Prod.ext h1 (by simpa only [rho_inv_apply] using congrArg (M.ρ τ⁻¹) h2)
   · intro f
-    refine ⟨(f.1 1, M.ρ τ⁻¹ (f.1 τ)), Subtype.ext (funext fun h => ?_)⟩
-    change toCoindFun χ M _ h = f.1 h
+    refine ⟨(f.val 1, M.ρ τ⁻¹ (f.val τ)), Subtype.ext (funext fun h => ?_)⟩
+    change toCoindFun χ M _ h = f.val h
     rw [toCoindFun_apply]
     split_ifs with hh
-    · have := f.2 ⟨h, hh⟩ 1
+    · have := f.property ⟨h, hh⟩ 1
       simp only [Subgroup.subtype_apply, mul_one] at this
       rw [this]; rfl
     · have hm : χ (h * τ⁻¹) = 1 := by
         rw [map_mul, map_inv, hτ', (Int.units_eq_one_or _).resolve_left hh]; rfl
-      have := f.2 ⟨h * τ⁻¹, hm⟩ τ
+      have := f.property ⟨h * τ⁻¹, hm⟩ τ
       simp only [Subgroup.subtype_apply, inv_mul_cancel_right] at this
       rw [this]
-      change M.ρ h (M.ρ τ⁻¹ (f.1 τ)) = M.ρ (h * τ⁻¹) (f.1 τ)
-      rw [map_mul, Module.End.mul_apply]
+      change M.ρ h (M.ρ τ⁻¹ (f.val τ)) = M.ρ (h * τ⁻¹) (f.val τ)
+      rw [map_mul, mul_apply_eq_comp]
 
 /-- Shapiro (`coindIso`): when `χ` is non-trivial, `H^n(Γ, Ind) ≅ H^n(Ker χ, M)`. -/
 noncomputable def indShapiro {τ : Γ} (hτ : χ τ ≠ 1) (n : ℕ) :
@@ -740,7 +740,7 @@ lemma exists_quadChar_ne_one [IsGalois K L] (Z : IntermediateField K L)
   by_contra! h
   have hle : Z ≤ ⊥ := fun z hz => by
     rw [← IsGalois.fixedField_top (F := K) (E := L)]
-    exact fun γ => (quadChar_eq_one_iff K L Z γ.1).1 (h γ.1) z hz
+    exact fun γ => (quadChar_eq_one_iff K L Z γ.val).1 (h γ.val) z hz
   have := IntermediateField.finrank_eq_one_iff.2 (le_antisymm hle bot_le)
   rw [Algebra.IsQuadraticExtension.finrank_eq_two] at this
   exact absurd this (by norm_num)
@@ -801,7 +801,7 @@ lemma Y_X_pow (hR : ∀ u, Y (X u) = X (Y u) + (p : K) • X u) (a : ℕ) (u : V
   induction a with
   | zero => simp
   | succ a ih =>
-    rw [pow_succ', Module.End.mul_apply, hR, ih, map_add, map_smul, Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, hR, ih, map_add, map_smul, mul_apply_eq_comp]
     push_cast
     module
 
@@ -877,21 +877,21 @@ theorem indecomposable_is_string [CharZero K] [FiniteDimensional K V] [Nontrivia
   have hge : g ∘ₗ e = LinearMap.id := by
     refine (Pi.basisFun K _).ext fun l => funext fun l' => ?_
     simp only [LinearMap.comp_apply, Pi.basisFun_apply, he, g, LinearMap.pi_apply,
-      ← Module.End.mul_apply, ← pow_add, hψv, LinearMap.id_apply, Pi.single_apply, Fin.ext_iff]
-    have := l.2
-    have := l'.2
+      ← mul_apply_eq_comp, ← pow_add, hψv, LinearMap.id_apply, Pi.single_apply, Fin.ext_iff]
+    have := l.isLt
+    have := l'.isLt
     split_ifs <;> first | rfl | omega
   have heX : e ∘ₗ sX (k + 1) = X ∘ₗ e := (Pi.basisFun K _).ext fun l => by
     simp only [LinearMap.comp_apply, Pi.basisFun_apply, sX_single, he]
     split_ifs with h
-    · rw [he, pow_succ', Module.End.mul_apply]
-    · rw [map_zero, ← Module.End.mul_apply, ← pow_succ', show (l : ℕ) + 1 = k + 1 by omega, hk,
+    · rw [he, pow_succ', mul_apply_eq_comp]
+    · rw [map_zero, ← mul_apply_eq_comp, ← pow_succ', show (l : ℕ) + 1 = k + 1 by omega, hk,
         LinearMap.zero_apply]
   have heY : e ∘ₗ sY p (w j) (k + 1) = Y ∘ₗ e := (Pi.basisFun K _).ext fun l => by
     simp only [LinearMap.comp_apply, Pi.basisFun_apply, sY_single, map_smul, he, hXa, wt]
     rw [mul_comm]
   have hgX : g ∘ₗ X = sX (k + 1) ∘ₗ g := LinearMap.ext fun u => funext fun l => by
-    simp only [LinearMap.comp_apply, g, LinearMap.pi_apply, sX_apply, ← Module.End.mul_apply,
+    simp only [LinearMap.comp_apply, g, LinearMap.pi_apply, sX_apply, ← mul_apply_eq_comp,
       ← pow_succ]
     split_ifs with h
     · rw [show k - l + 1 = k - (l - 1) by omega]

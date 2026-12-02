@@ -88,7 +88,7 @@ variable {K : Type} [Field K] (p : ℕ) [hp : Fact p.Prime] (a : K)
 `X^p - a` is irreducible, so `L = K[X]/(X^p - a)` is a field. -/
 @[buffalo "3ULFIl_2Wis-10463"]
 theorem insep_irreducible (ha : ∀ b : K, b ^ p ≠ a) : Irreducible (X ^ p - C a : K[X]) :=
-  X_pow_sub_C_irreducible_of_prime hp.out ha
+  irreducible_X_pow_sub_C_of_prime hp.out ha
 
 /-- 3ULFIl_2Wis-10463 (2:54:23) [prop] ... but `L ⊗_K L` is not reduced: `Spec L` is regular (a
 field) and not geometrically regular (nor geometrically normal, nor geometrically reduced), so the
@@ -99,7 +99,7 @@ theorem insep_tensor_not_reduced [CharP K p] (ha : ∀ b : K, b ^ p ≠ a) :
   set f : K[X] := X ^ p - C a
   set L := AdjoinRoot f
   have hmon : f.Monic := monic_X_pow_sub_C a hp.out.ne_zero
-  have hdeg : f.natDegree = p := natDegree_X_pow_sub_C
+  have hdeg : f.natDegree = p := natDegree_X_pow_sub_C _
   let pb := AdjoinRoot.powerBasis' hmon
   have hdim : pb.dim = p := by simp [pb, hdeg]
   have h1 : 1 < pb.dim := hdim ▸ hp.out.one_lt
@@ -197,7 +197,7 @@ presentation (e.g. of a scheme locally of finite type over a field) is open. -/
 @[buffalo "3ULFIl_2Wis-12422"]
 theorem isOpen_smoothLocus {X Y : Scheme} (f : X ⟶ Y) [LocallyOfFinitePresentation f] :
     IsOpen (f.smoothLocus : Set X) :=
-  f.smoothLocus.2
+  f.smoothLocus.isOpen
 
 /-- 3ULFIl_2Wis-12486 (3:28:06) [prop] In a quasi-sober space with finitely many irreducible
 components, an open set is dense iff it contains the generic points of all the components. -/
@@ -239,7 +239,7 @@ theorem dense_smoothLocus_iff {K : Type u} [Field K] {X : Scheme.{u}} (f : X ⟶
       ∀ Z ∈ irreducibleComponents X, ∀ η : X, IsGenericPoint η Z → η ∈ f.smoothLocus := by
   have : IsNoetherian X := { __ := LocallyOfFiniteType.isLocallyNoetherian f }
   exact dense_iff_genericPoints TopologicalSpace.NoetherianSpace.finite_irreducibleComponents
-    f.smoothLocus.2
+    f.smoothLocus.isOpen
 
 /-- 3ULFIl_2Wis-12550 (3:29:10) [prop] A separably generated extension (with a separating
 transcendence basis) is formally smooth, i.e. geometrically regular. -/
@@ -256,7 +256,7 @@ locally of finite type form a dense open set. -/
 theorem smoothLocus_open_dense {K : Type u} [Field K] [PerfectField K] {X : Scheme.{u}}
     [IsReduced X] (f : X ⟶ Spec (.of K)) [LocallyOfFinitePresentation f] :
     IsOpen (f.smoothLocus : Set X) ∧ Dense (f.smoothLocus : Set X) :=
-  ⟨f.smoothLocus.2, f.dense_smoothLocus_of_perfectField⟩
+  ⟨f.smoothLocus.isOpen, f.dense_smoothLocus_of_perfectField⟩
 
 /-! ## Geometric normality -/
 

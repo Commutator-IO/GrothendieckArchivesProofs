@@ -130,7 +130,7 @@ jobs:
       # left by the store or by an earlier job does not count: this read takes ~20 s.
       #
       # - axioms (issue #31): every constant of this repository depends only on propext,
-      #   Classical.choice and Quot.sound, through Mathlib, Stacks and the copied files (no
+      #   Classical.choice and Quot.sound, through Mathlib, Stacks and the other dependencies (no
       #   sorryAx, no added axiom).
       # - definitions (issue #31, questions 1 and 3): the definitions outside Mathlib that the
       #   statements are written with, the list a human review has to cover; and the theorems of

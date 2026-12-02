@@ -240,7 +240,7 @@ variable (P : Type u) [Preorder P]
 /-- The basic open `O_x = {y ≤ x}` of the space `X_C` (opens = sieves = lower sets). -/
 def basicOpen (x : P) : Opens (WithLowerSet P) :=
   ⟨Set.Iic (WithLowerSet.toLowerSet x),
-    (IsLowerSet.isOpen_iff_isLowerSet).2 (isLowerSet_Iic _)⟩
+    (IsLowerSet.isOpen_iff_isLowerSet).2 (IsLowerSet.Iic _)⟩
 
 variable {P}
 
@@ -254,7 +254,7 @@ theorem isOpen_iff_sieve (O : Set (WithLowerSet P)) : IsOpen O ↔ IsLowerSet O 
 theorem basicOpen_smallest (x : P) :
     WithLowerSet.toLowerSet x ∈ basicOpen P x ∧
       ∀ V : Opens (WithLowerSet P), WithLowerSet.toLowerSet x ∈ V → basicOpen P x ≤ V :=
-  ⟨le_refl _, fun V hV _ hy => ((IsLowerSet.isOpen_iff_isLowerSet).1 V.2) hy hV⟩
+  ⟨le_refl _, fun V hV _ hy => ((IsLowerSet.isOpen_iff_isLowerSet).1 V.isOpen) hy hV⟩
 
 /-- PqCQM3Pcl6Q-9878 (2:44:38) [prop] `O_x ⊆ O_y` iff `x ≤ y`, and the `O_x` form a basis. -/
 @[buffalo "PqCQM3Pcl6Q-9878"]
@@ -307,7 +307,7 @@ theorem isVeryDense_iff (E : Set X) :
   · intro h U V hUV x hxU
     by_contra hxV
     obtain ⟨y, ⟨hyU, hyV⟩, hyE⟩ := h ((U : Set X) ∩ (V : Set X)ᶜ)
-      ⟨U, (V : Set X)ᶜ, U.2, V.2.isClosed_compl, rfl⟩ ⟨x, hxU, hxV⟩
+      ⟨U, (V : Set X)ᶜ, U.isOpen, V.isOpen.isClosed_compl, rfl⟩ ⟨x, hxU, hxV⟩
     exact hyV (hUV ⟨hyU, hyE⟩)
   · rintro h L ⟨U, Z, hU, hZ, rfl⟩ ⟨x, hxU, hxZ⟩
     by_contra hne
@@ -320,7 +320,7 @@ theorem isVeryDense_iff (E : Set X) :
 conservative family. -/
 theorem isVeryDense_iff_conservative (E : Set X) : IsVeryDense E ↔
     (ObjectProperty.ofObj
-      (fun e : E => Opens.pointGrothendieckTopology e.1)).IsConservativeFamilyOfPoints := by
+      (fun e : E => Opens.pointGrothendieckTopology e.val)).IsConservativeFamilyOfPoints := by
   rw [isVeryDense_iff]
   constructor
   · intro h
@@ -335,7 +335,7 @@ theorem isVeryDense_iff_conservative (E : Set X) : IsVeryDense E ↔
     have := (hP.jointly_reflect_ofArrows_mem (X := U) (ι := PUnit.{u + 1})
       (fun _ => homOfLE (inf_le_left : U ⊓ V ≤ U))).2 (by
         rintro ⟨_, ⟨e⟩⟩ ⟨⟨he⟩⟩
-        exact ⟨PUnit.unit, ⟨⟨he, hUV ⟨he, e.2⟩⟩⟩, rfl⟩)
+        exact ⟨PUnit.unit, ⟨⟨he, hUV ⟨he, e.property⟩⟩⟩, rfl⟩)
     intro x hx
     obtain ⟨W, f, ⟨Z, g, k, ⟨⟩, -⟩, hxW⟩ := this x hx
     exact ((leOfHom g) hxW).2
@@ -344,12 +344,12 @@ theorem isVeryDense_iff_conservative (E : Set X) : IsVeryDense E ↔
 def HasMinNbhd (x : X) : Prop := ∃ U : Opens X, x ∈ U ∧ ∀ V : Opens X, x ∈ V → U ≤ V
 
 /-- The smallest open neighbourhood of an essential point. -/
-def minNbhd (x : {x : X // HasMinNbhd x}) : Opens X := x.2.choose
+def minNbhd (x : {x : X // HasMinNbhd x}) : Opens X := x.property.choose
 
-theorem mem_minNbhd (x : {x : X // HasMinNbhd x}) : x.1 ∈ minNbhd x := x.2.choose_spec.1
+theorem mem_minNbhd (x : {x : X // HasMinNbhd x}) : x.val ∈ minNbhd x := x.property.choose_spec.1
 
-theorem minNbhd_le (x : {x : X // HasMinNbhd x}) (V : Opens X) (h : x.1 ∈ V) : minNbhd x ≤ V :=
-  x.2.choose_spec.2 V h
+theorem minNbhd_le (x : {x : X // HasMinNbhd x}) (V : Opens X) (h : x.val ∈ V) : minNbhd x ≤ V :=
+  x.property.choose_spec.2 V h
 
 variable (X) in
 /-- The essential points ordered by specialization (`x → y` iff `O_x ⊆ O_y`). -/
@@ -362,7 +362,7 @@ def sheafEquivOfVeryDense (h : IsVeryDense {x : X | HasMinNbhd x}) :
     Sheaf (Opens.grothendieckTopology X) (Type u) ≌ ((EssCat X)ᵒᵖ ⥤ Type u) :=
   sheafEquivPresheafOfMinimalBasis (inducedFunctor _) Subtype.val mem_minNbhd minNbhd_le
     (fun U x hx => by
-      let W : Opens X := sSup {V | ∃ e : {x : X // HasMinNbhd x}, e.1 ∈ U ∧ V = minNbhd e}
+      let W : Opens X := sSup {V | ∃ e : {x : X // HasMinNbhd x}, e.val ∈ U ∧ V = minNbhd e}
       have hW : U ≤ W := (isVeryDense_iff _).1 h U W (fun e ⟨heU, he⟩ =>
         Opens.mem_sSup.2 ⟨_, ⟨⟨e, he⟩, heU, rfl⟩, mem_minNbhd ⟨e, he⟩⟩)
       obtain ⟨V, ⟨e, heU, rfl⟩, hxV⟩ := Opens.mem_sSup.1 (hW hx)
@@ -380,7 +380,8 @@ every presheaf `F`: the stalk functor at `x` is evaluation at `U`, representable
 theorem isIso_germ_of_smallest (F : X.Presheaf (Type u)) {x : X} {U : Opens X} (hx : x ∈ U)
     (hU : ∀ V : Opens X, x ∈ V → U ≤ V) : IsIso (F.germ U x hx) := by
   have hI : IsInitial (⟨U, hx⟩ : OpenNhds x) :=
-    IsInitial.ofUniqueHom (fun V => homOfLE (hU V.1 V.2)) (fun _ _ => Subsingleton.elim _ _)
+    IsInitial.ofUniqueHom (fun V => homOfLE (hU V.val V.property)) (fun _ _ => Subsingleton.elim _
+        _)
   exact (colimit.isColimit _).isIso_ι_app_of_isTerminal _ hI.op
 
 /-- The stalk functor at such a point is isomorphic to evaluation at `U`. -/

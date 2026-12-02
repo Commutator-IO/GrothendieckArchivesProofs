@@ -123,7 +123,7 @@ theorem not_isReduced_tensor :
 omit [CharP k p] in
 /-- For `x ∉ kᵖ`, `k' = k[t]/(tᵖ - x)` is a field, purely inseparable over `k`. -/
 theorem rootPoly_irreducible (hx : ∀ b : k, b ^ p ≠ x) : Irreducible (rootPoly k p x) :=
-  X_pow_sub_C_irreducible_of_prime hp.out hx
+  irreducible_X_pow_sub_C_of_prime hp.out hx
 
 /-- Every element of `k[t]/(tᵖ - x)` has its `p`-th power in `k`. -/
 theorem pow_mem_range (y : AdjoinRoot (rootPoly k p x)) :

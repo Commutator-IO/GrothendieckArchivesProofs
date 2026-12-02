@@ -495,8 +495,8 @@ def Seg (α : Type*) [Preorder α] := {p : α × α // p.1 < p.2}
 /-- The model of page 12's converse: the segment `(x, y)` carries the interval
 `[x, y]` and has extremities `{x, y}`. -/
 def intervals (α : Type*) [Preorder α] : Data α (Seg α) where
-  car p := Icc p.1.1 p.1.2
-  bd p := {p.1.1, p.1.2}
+  car p := Icc p.val.1 p.val.2
+  bd p := {p.val.1, p.val.2}
 
 section Converse
 
@@ -506,18 +506,18 @@ theorem intervals_eq_of_bd {p : Seg α} {u v : α} (hp : (intervals α).bd p = {
     (huv : u < v) : p = ⟨(u, v), huv⟩ := by
   rcases pair_eq_pair_iff.1 hp with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact Subtype.ext (Prod.ext h1 h2)
-  · have := p.2; rw [h1, h2] at this; exact absurd huv (lt_asymm this)
+  · have := p.property; rw [h1, h2] at this; exact absurd huv (lt_asymm this)
 
 theorem intervals_car_of_bd {p : Seg α} {u v : α} (hp : (intervals α).bd p = {u, v})
     (huv : u < v) : (intervals α).car p = Icc u v := by
   rw [intervals_eq_of_bd hp huv]; rfl
 
 theorem intervals_mem_bd {p : Seg α} {x : α} :
-    x ∈ (intervals α).bd p ↔ x = p.1.1 ∨ x = p.1.2 := by
+    x ∈ (intervals α).bd p ↔ x = p.val.1 ∨ x = p.val.2 := by
   simp [intervals]
 
 theorem intervals_intr {p : Seg α} {z : α} :
-    z ∈ (intervals α).intr p ↔ p.1.1 < z ∧ z < p.1.2 := by
+    z ∈ (intervals α).intr p ↔ p.val.1 < z ∧ z < p.val.2 := by
   simp only [Data.intr, intervals, mem_sdiff, mem_Icc, mem_insert_iff, mem_singleton_iff,
     not_or]
   constructor
@@ -560,11 +560,11 @@ needed for this; F4 holds without its regularity hypothesis.) -/
 @[montpellier "156-1, 12"]
 theorem intervals_axioms [DenselyOrdered α] (hd : LocDirDown α) (hu : LocDirUp α) :
     (intervals α).Axioms where
-  bd_pair p := ⟨p.1.1, p.1.2, p.2.ne, rfl⟩
+  bd_pair p := ⟨p.val.1, p.val.2, p.property.ne, rfl⟩
   bd_sub p := by
     rintro x (rfl | rfl)
-    · exact ⟨le_rfl, p.2.le⟩
-    · exact ⟨p.2.le, le_rfl⟩
+    · exact ⟨le_rfl, p.property.le⟩
+    · exact ⟨p.property.le, le_rfl⟩
   F1 := by
     rintro ⟨⟨a, b⟩, hab⟩ x hx z hz hzx
     rcases intervals_mem_bd.1 hx with rfl | rfl
@@ -585,11 +585,11 @@ theorem intervals_axioms [DenselyOrdered α] (hd : LocDirDown α) (hu : LocDirUp
     have side : ∀ J : Seg α, (intervals α).car J ⊆ Icc a b → z ∈ (intervals α).bd J →
         (intervals α).car J ⊆ Icc a z ∨ (intervals α).car J ⊆ Icc z b := by
       intro J hJ hzJ
-      have h2 : J.1.2 ∈ Icc a b := hJ ⟨J.2.le, le_rfl⟩
-      have h1 : J.1.1 ∈ Icc a b := hJ ⟨le_rfl, J.2.le⟩
+      have h2 : J.val.2 ∈ Icc a b := hJ ⟨J.property.le, le_rfl⟩
+      have h1 : J.val.1 ∈ Icc a b := hJ ⟨le_rfl, J.property.le⟩
       rcases intervals_mem_bd.1 hzJ with e | e
-      · right; change Icc J.1.1 J.1.2 ⊆ _; rw [← e]; exact Icc_subset_Icc le_rfl h2.2
-      · left; change Icc J.1.1 J.1.2 ⊆ _; rw [← e]; exact Icc_subset_Icc h1.1 le_rfl
+      · right; change Icc J.val.1 J.val.2 ⊆ _; rw [← e]; exact Icc_subset_Icc le_rfl h2.2
+      · left; change Icc J.val.1 J.val.2 ⊆ _; rw [← e]; exact Icc_subset_Icc h1.1 le_rfl
     have hI : Icc a z ∩ Icc z b = {z} := Icc_inter_Icc_eq_singleton haz.le hzb.le
     rcases pair_eq_pair_iff.1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · rw [intervals_car_of_bd hJx.2 haz,
@@ -681,9 +681,9 @@ theorem intervals_le_iff (a b : α) : (intervals α).le ⊥ a b ↔ a ≤ b := b
   · rintro (rfl | ⟨J, hJ, ha⟩)
     · exact le_rfl
     · rcases pair_eq_pair_iff.1 hJ with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · have : a ∈ Icc J.1.1 J.1.2 := ha
+      · have : a ∈ Icc J.val.1 J.val.2 := ha
         rw [h1, h2] at this; exact this.2
-      · have := J.2; rw [h1, h2] at this; exact absurd this not_lt_bot
+      · have := J.property; rw [h1, h2] at this; exact absurd this not_lt_bot
   · intro hab
     by_cases e : a = b
     · exact Or.inl e
@@ -729,7 +729,7 @@ square standing on a vertex, with its two ends. -/
 def T : Type := {p : ℚ × ℚ // cle lo p ∧ cle p hi}
 
 instance : PartialOrder T where
-  le a b := cle a.1 b.1
+  le a b := cle a.val b.val
   le_refl _ := Or.inl rfl
   le_trans a b c := by
     rintro (h | h) (h' | h')
@@ -747,16 +747,16 @@ instance : PartialOrder T where
 instance : BoundedOrder T where
   bot := ⟨lo, Or.inl rfl, Or.inr cone_lo_hi⟩
   top := ⟨hi, Or.inr cone_lo_hi, Or.inl rfl⟩
-  bot_le a := a.2.1
-  le_top a := a.2.2
+  bot_le a := a.property.1
+  le_top a := a.property.2
 
-theorem lt_iff {a b : T} : a < b ↔ cone a.1 b.1 :=
+theorem lt_iff {a b : T} : a < b ↔ cone a.val b.val :=
   lt_iff_le_and_ne.trans ⟨fun ⟨h, hne⟩ => h.resolve_left fun e => hne (Subtype.ext e),
     fun h => ⟨Or.inr h, by rintro rfl; exact cone_irrefl _ h⟩⟩
 
 /-- A point of `ℚ²` strictly between two points of `T` is in `T`. -/
-def mk (m : ℚ × ℚ) (a b : T) (h1 : cone a.1 m) (h2 : cone m b.1) : T :=
-  ⟨m, Or.inr (cle_cone a.2.1 h1), Or.inr (cone_cle h2 b.2.2)⟩
+def mk (m : ℚ × ℚ) (a b : T) (h1 : cone a.val m) (h2 : cone m b.val) : T :=
+  ⟨m, Or.inr (cle_cone a.property.1 h1), Or.inr (cone_cle h2 b.property.2)⟩
 
 /-- How far `q` is inside the cone at `p`. -/
 def gap (p q : ℚ × ℚ) : ℚ := min (q.1 - p.1 - (q.2 - p.2)) (q.1 - p.1 - (p.2 - q.2))
@@ -778,8 +778,8 @@ theorem shift_down {p q : ℚ × ℚ} {ε : ℚ} (hε : 0 < ε) (hg : ε < gap q
 
 instance : DenselyOrdered T := ⟨fun a b hab => by
   have h := lt_iff.1 hab
-  have hm : cone a.1 ((a.1.1 + b.1.1) / 2, (a.1.2 + b.1.2) / 2) ∧
-      cone ((a.1.1 + b.1.1) / 2, (a.1.2 + b.1.2) / 2) b.1 := by
+  have hm : cone a.val ((a.val.1 + b.val.1) / 2, (a.val.2 + b.val.2) / 2) ∧
+      cone ((a.val.1 + b.val.1) / 2, (a.val.2 + b.val.2) / 2) b.val := by
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> dsimp only <;> linarith [h.1, h.2]
   exact ⟨mk _ a b hm.1 hm.2, lt_iff.2 hm.1, lt_iff.2 hm.2⟩⟩
 
@@ -788,10 +788,10 @@ theorem locDirDown : LocDirDown T := by
   have g₁ := gap_pos (lt_iff.1 h₁)
   have g₂ := gap_pos (lt_iff.1 h₂)
   have m₀ := lt_min g₁ g₂
-  have m₁ := min_le_left (gap x.1 y₁.1) (gap x.1 y₂.1)
-  have m₂ := min_le_right (gap x.1 y₁.1) (gap x.1 y₂.1)
-  obtain ⟨ε, hε, e₁, e₂⟩ : ∃ ε : ℚ, 0 < ε ∧ ε < gap x.1 y₁.1 ∧ ε < gap x.1 y₂.1 :=
-    ⟨min (gap x.1 y₁.1) (gap x.1 y₂.1) / 2, by linarith, by linarith, by linarith⟩
+  have m₁ := min_le_left (gap x.val y₁.val) (gap x.val y₂.val)
+  have m₂ := min_le_right (gap x.val y₁.val) (gap x.val y₂.val)
+  obtain ⟨ε, hε, e₁, e₂⟩ : ∃ ε : ℚ, 0 < ε ∧ ε < gap x.val y₁.val ∧ ε < gap x.val y₂.val :=
+    ⟨min (gap x.val y₁.val) (gap x.val y₂.val) / 2, by linarith, by linarith, by linarith⟩
   obtain ⟨k₁, k₂⟩ := shift_up hε e₁
   exact ⟨mk _ x y₁ k₁ k₂, lt_iff.2 k₁, Or.inr k₂, Or.inr (shift_up hε e₂).2⟩
 
@@ -800,10 +800,10 @@ theorem locDirUp : LocDirUp T := by
   have g₁ := gap_pos (lt_iff.1 h₁)
   have g₂ := gap_pos (lt_iff.1 h₂)
   have m₀ := lt_min g₁ g₂
-  have m₁ := min_le_left (gap y₁.1 x.1) (gap y₂.1 x.1)
-  have m₂ := min_le_right (gap y₁.1 x.1) (gap y₂.1 x.1)
-  obtain ⟨ε, hε, e₁, e₂⟩ : ∃ ε : ℚ, 0 < ε ∧ ε < gap y₁.1 x.1 ∧ ε < gap y₂.1 x.1 :=
-    ⟨min (gap y₁.1 x.1) (gap y₂.1 x.1) / 2, by linarith, by linarith, by linarith⟩
+  have m₁ := min_le_left (gap y₁.val x.val) (gap y₂.val x.val)
+  have m₂ := min_le_right (gap y₁.val x.val) (gap y₂.val x.val)
+  obtain ⟨ε, hε, e₁, e₂⟩ : ∃ ε : ℚ, 0 < ε ∧ ε < gap y₁.val x.val ∧ ε < gap y₂.val x.val :=
+    ⟨min (gap y₁.val x.val) (gap y₂.val x.val) / 2, by linarith, by linarith, by linarith⟩
   obtain ⟨k₁, k₂⟩ := shift_down hε e₁
   exact ⟨mk _ y₁ x k₁ k₂, Or.inr k₁, Or.inr (shift_down hε e₂).1, lt_iff.2 k₂⟩
 

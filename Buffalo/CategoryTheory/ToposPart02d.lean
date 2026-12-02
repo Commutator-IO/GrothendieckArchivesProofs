@@ -70,9 +70,13 @@ theorem iso_of_iso_on_opens {E : Type*} [Category.{u} E]
       J.yoneda.rightUnitor
   let e₂ : uliftYoneda.{u} ⋙ a ⋙ L₁ ≅ uliftYoneda.{u} ⋙ a ⋙ L₂ :=
     Functor.isoWhiskerRight k L₁ ≪≫ e ≪≫ (Functor.isoWhiskerRight k L₂).symm
+  have h₁ : (a ⋙ L₁).IsLeftKanExtension (Iso.refl (uliftYoneda.{u} ⋙ a ⋙ L₁)).hom :=
+    Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits.{u} (Iso.refl _)
+  have h₂ : (a ⋙ L₂).IsLeftKanExtension e₂.hom :=
+    Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits.{u} e₂.symm
   let M : a ⋙ L₁ ≅ a ⋙ L₂ :=
-    Presheaf.uniqueExtensionAlongULiftYoneda.{u} (a ⋙ L₁) (Iso.refl _) ≪≫
-      (Presheaf.uniqueExtensionAlongULiftYoneda.{u} (a ⋙ L₂) e₂).symm
+    Functor.leftKanExtensionUnique (a ⋙ L₁) (Iso.refl (uliftYoneda.{u} ⋙ a ⋙ L₁)).hom (a ⋙ L₂)
+      e₂.hom
   let c := asIso (sheafificationAdjunction J (Type u)).counit
   exact ⟨L₁.leftUnitor.symm ≪≫ Functor.isoWhiskerRight c.symm L₁ ≪≫
     Functor.isoWhiskerLeft (sheafToPresheaf J (Type u)) M ≪≫

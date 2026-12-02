@@ -156,9 +156,9 @@ theorem covering (hG : HypG X) (S : CIdeal X Y) (U : Opens X) (V : Opens Y)
   suffices U ≤ U' from S.mono hU' this le_rfl
   by_contra hne
   obtain ⟨x, ⟨hxU, hxU'⟩, T, hTZ, hT, O, hO, hxO, hOT⟩ :=
-    hG ((U : Set X) \ U') ⟨U, (U' : Set X)ᶜ, U.2, U'.2.isClosed_compl, sdiff_eq _ _⟩
+    hG ((U : Set X) \ U') ⟨U, (U' : Set X)ᶜ, U.isOpen, U'.isOpen.isClosed_compl, sdiff_eq _ _⟩
       (sdiff_nonempty.2 hne)
-  let U'' : Opens X := ⟨O ∩ U, hO.inter U.2⟩
+  let U'' : Opens X := ⟨O ∩ U, hO.inter U.isOpen⟩
   have key : (U' ⊔ U'', V) ∈ S.carrier := by
     refine S.mono (S.sSup_right _ {W | (U' ⊔ U'', W) ∈ S.carrier} fun W hW => hW) le_rfl ?_
     intro y hy
@@ -171,7 +171,7 @@ theorem covering (hG : HypG X) (S : CIdeal X Y) (U : Opens X) (V : Opens Y)
           (S.mono h1' le_rfl inf_le_right), ⟨h2, h2'⟩, union_subset_union h3 h3'⟩
       · intro t ht
         obtain ⟨A, hA, B, hAB, hyB⟩ := by simpa using h (mk_mem_prod (hTZ ht).1 hy)
-        exact ⟨A, mem_nhdsWithin_of_mem_nhds (A.2.mem_nhds hA), A, B, hAB, hyB, subset_rfl⟩
+        exact ⟨A, mem_nhdsWithin_of_mem_nhds (A.isOpen.mem_nhds hA), A, B, hAB, hyB, subset_rfl⟩
     refine Opens.mem_sSup.2 ⟨B ⊓ V, ?_, hyB, hy⟩
     refine S.mono (S.sup_left (S.mono hU' le_rfl inf_le_right) (S.mono hAB le_rfl inf_le_left))
       ?_ le_rfl
@@ -446,7 +446,7 @@ theorem toOpens_comp_inr : toOpens.comp inr = Opens.comap (ContinuousMap.snd : C
 /-- Unconditionally, every open of `X × Y` comes from a C-ideal. -/
 @[montpellier "161-3, 10–11"]
 theorem toOpens_surjective : Function.Surjective (toOpens : CIdeal X Y → Opens (X × Y)) :=
-  fun W => ⟨rect W, Opens.ext <| (coe_toOpens _).trans (iUnion_rect W.2)⟩
+  fun W => ⟨rect W, Opens.ext <| (coe_toOpens _).trans (iUnion_rect W.isOpen)⟩
 
 /-- Under `HypG X`, the comparison map reflects the order. -/
 theorem toOpens_le_toOpens_iff (hG : HypG X) {S T : CIdeal X Y} :
@@ -611,9 +611,9 @@ theorem not_hypI_pi {ι : Type*} [Infinite ι] : ¬ HypI (ι → K) := by
   obtain ⟨j, hj⟩ := Infinite.exists_notMem_finset I
   have hL k : update x j k ∈ N := hON ⟨hIO fun i hi => by
     rw [update_of_ne (ne_of_mem_of_not_mem hi hj)]; exact (hu i hi).2, trivial⟩
-  exact K.not_coreCompact_of_retract (L := fun k => ⟨update x j k, hL k⟩) (q := (·.1 j))
+  exact K.not_coreCompact_of_retract (L := fun k => ⟨update x j k, hL k⟩) (q := (·.val j))
     ((continuous_const.update j continuous_id : Continuous (update x j ·)).subtype_mk hL)
-    ((continuous_apply j).comp continuous_subtype_val) (fun k => update_self ..) hN
+    ((continuous_apply j).comp continuous_subtypeVal) (fun k => update_self ..) hN
 
 /-- (G) is strictly weaker than (I) for sober spaces: `ℕ → K` is sober and satisfies (G) but
 not (I) (a known counterexample, formalised here). -/
@@ -652,7 +652,7 @@ theorem covers_of_locallyCompact [LocallyCompactSpace X] : Covers X Y := by
   intro S U V h
   refine S.mem_of_le_sSup_left (s := {W | (W, V) ∈ S.carrier}) (fun x hxU => ?_)
     fun W hW => S.mono hW inf_le_right le_rfl
-  obtain ⟨K, hKx, hKU, hK⟩ := local_compact_nhds (U.2.mem_nhds hxU)
+  obtain ⟨K, hKx, hKU, hK⟩ := local_compact_nhds (U.isOpen.mem_nhds hxU)
   let K' : Opens X := ⟨interior K, isOpen_interior⟩
   have hK' : (K', V) ∈ S.carrier := by
     refine S.mem_of_le_sSup_right (s := {W | (K', W) ∈ S.carrier}) (fun y hy => ?_)
@@ -666,7 +666,7 @@ theorem covers_of_locallyCompact [LocallyCompactSpace X] : Covers X Y := by
           (S.mono h1' le_rfl inf_le_right), ⟨h2, h2'⟩, union_subset_union h3 h3'⟩
       · intro t ht
         obtain ⟨A, hA, B, hAB, hyB⟩ := by simpa using h (mk_mem_prod (hKU ht) hy)
-        exact ⟨A, mem_nhdsWithin_of_mem_nhds (A.2.mem_nhds hA), A, B, hAB, hyB, subset_rfl⟩
+        exact ⟨A, mem_nhdsWithin_of_mem_nhds (A.isOpen.mem_nhds hA), A, B, hAB, hyB, subset_rfl⟩
     exact Opens.mem_sSup.2 ⟨B, S.mono hAB (interior_subset.trans hKA) le_rfl, hyB⟩
   exact Opens.mem_sSup.2 ⟨K', hK', mem_interior_iff_mem_nhds.2 hKx⟩
 
@@ -774,37 +774,37 @@ open Classical in
 instance : OrderTop (Box X) := Subtype.orderTop (by simp)
 
 open Classical in
-lemma le_def {u v : Box X} : u ≤ v ↔ ∀ i, u.1 i ≤ v.1 i := Iff.rfl
+lemma le_def {u v : Box X} : u ≤ v ↔ ∀ i, u.val i ≤ v.val i := Iff.rfl
 
 open Classical in
-@[simp] lemma inf_apply (u v : Box X) (i : ι) : (u ⊓ v).1 i = u.1 i ⊓ v.1 i := rfl
+@[simp] lemma inf_apply (u v : Box X) (i : ι) : (u ⊓ v).val i = u.val i ⊓ v.val i := rfl
 
 open Classical in
-@[simp] lemma top_apply (i : ι) : (⊤ : Box X).1 i = ⊤ := rfl
+@[simp] lemma top_apply (i : ι) : (⊤ : Box X).val i = ⊤ := rfl
 
 open Classical in
 /-- `u` with its `i`-th coordinate replaced by `W`. -/
 def replace (u : Box X) (i : ι) (W : Opens (X i)) : Box X :=
-  ⟨update u.1 i W, (u.2.insert i).subset fun j hj => by
+  ⟨update u.val i W, (u.property.insert i).subset fun j hj => by
     by_cases h : j = i
     · exact Or.inl h
     · exact Or.inr (by simpa [update_of_ne h] using hj)⟩
 
 open Classical in
 @[simp] lemma replace_apply_self (u : Box X) (i : ι) (W : Opens (X i)) :
-    (u.replace i W).1 i = W := update_self ..
+    (u.replace i W).val i = W := update_self ..
 
 open Classical in
 lemma replace_apply_ne (u : Box X) {i j : ι} (h : j ≠ i) (W : Opens (X i)) :
-    (u.replace i W).1 j = u.1 j := update_of_ne h ..
+    (u.replace i W).val j = u.val j := update_of_ne h ..
 
 open Classical in
-@[simp] lemma replace_self (u : Box X) (i : ι) : u.replace i (u.1 i) = u :=
-  Subtype.ext (update_eq_self i u.1)
+@[simp] lemma replace_self (u : Box X) (i : ι) : u.replace i (u.val i) = u :=
+  Subtype.ext (update_eq_self i u.val)
 
 open Classical in
 lemma replace_le_iff {u v : Box X} {i : ι} {W : Opens (X i)} :
-    u.replace i W ≤ v ↔ W ≤ v.1 i ∧ ∀ j ≠ i, u.1 j ≤ v.1 j := by
+    u.replace i W ≤ v ↔ W ≤ v.val i ∧ ∀ j ≠ i, u.val j ≤ v.val j := by
   refine ⟨fun h => ⟨by simpa using le_def.1 h i, fun j hj => by
     simpa [replace_apply_ne _ hj] using le_def.1 h j⟩, fun h => le_def.2 fun j => ?_⟩
   by_cases hj : j = i
@@ -813,7 +813,7 @@ lemma replace_le_iff {u v : Box X} {i : ι} {W : Opens (X i)} :
 
 open Classical in
 lemma le_replace_iff {u v : Box X} {i : ι} {W : Opens (X i)} :
-    v ≤ u.replace i W ↔ v.1 i ≤ W ∧ ∀ j ≠ i, v.1 j ≤ u.1 j := by
+    v ≤ u.replace i W ↔ v.val i ≤ W ∧ ∀ j ≠ i, v.val j ≤ u.val j := by
   refine ⟨fun h => ⟨by simpa using le_def.1 h i, fun j hj => by
     simpa [replace_apply_ne _ hj] using le_def.1 h j⟩, fun h => le_def.2 fun j => ?_⟩
   by_cases hj : j = i
@@ -822,21 +822,21 @@ lemma le_replace_iff {u v : Box X} {i : ι} {W : Opens (X i)} :
 
 open Classical in
 /-- The box `∏ Uᵢ` as a subset of `∏ Xᵢ`. -/
-def toSet (u : Box X) : Set (∀ i, X i) := univ.pi fun i => (u.1 i : Set (X i))
+def toSet (u : Box X) : Set (∀ i, X i) := univ.pi fun i => (u.val i : Set (X i))
 
 open Classical in
-lemma mem_toSet {u : Box X} {z : ∀ i, X i} : z ∈ u.toSet ↔ ∀ i, z i ∈ u.1 i := by
+lemma mem_toSet {u : Box X} {z : ∀ i, X i} : z ∈ u.toSet ↔ ∀ i, z i ∈ u.val i := by
   simp [toSet]
 
 open Classical in
 lemma isOpen_toSet (u : Box X) : IsOpen u.toSet := by
-  have : u.toSet = {i | u.1 i ≠ ⊤}.pi fun i => (u.1 i : Set (X i)) := by
+  have : u.toSet = {i | u.val i ≠ ⊤}.pi fun i => (u.val i : Set (X i)) := by
     ext z
     simp only [toSet, mem_pi, mem_univ, true_implies, mem_ofPred_eq]
     refine forall_congr' fun i => ⟨fun h _ => h, fun h => ?_⟩
-    by_cases hi : u.1 i = ⊤ <;> simp_all
+    by_cases hi : u.val i = ⊤ <;> simp_all
   rw [this]
-  exact isOpen_set_pi u.2 fun i _ => (u.1 i).2
+  exact isOpen_set_pi u.property fun i _ => (u.val i).isOpen
 
 open Classical in
 lemma toSet_mono {u v : Box X} (h : u ≤ v) : u.toSet ⊆ v.toSet := fun _ hz =>
@@ -860,14 +860,14 @@ variable (S : PIdeal X)
 
 open Classical in
 /-- Closure under `sSup` in the coordinate `i`, in the form used below. -/
-lemma mem_of_le_sSup {u : Box X} {i : ι} {s : Set (Opens (X i))} (hu : u.1 i ≤ sSup s)
-    (h : ∀ W ∈ s, u.replace i (u.1 i ⊓ W) ∈ S.carrier) : u ∈ S.carrier := by
+lemma mem_of_le_sSup {u : Box X} {i : ι} {s : Set (Opens (X i))} (hu : u.val i ≤ sSup s)
+    (h : ∀ W ∈ s, u.replace i (u.val i ⊓ W) ∈ S.carrier) : u ∈ S.carrier := by
   have := S.sSup_mem u i _ (forall_mem_image.2 h)
   rwa [sSup_image, ← inf_sSup_eq, inf_eq_left.2 hu, Box.replace_self] at this
 
 open Classical in
 /-- A box with an empty coordinate belongs to every `PIdeal`. -/
-lemma mem_of_eq_bot {u : Box X} {i : ι} (h : u.1 i = ⊥) : u ∈ S.carrier := by
+lemma mem_of_eq_bot {u : Box X} {i : ι} (h : u.val i = ⊥) : u ∈ S.carrier := by
   simpa [← h] using S.sSup_mem u i ∅ (by simp)
 
 open Classical in
@@ -965,15 +965,15 @@ open Classical in
 those with an empty coordinate. -/
 def inj (i : ι) : FrameHom (Opens (X i)) (PIdeal X) where
   toFun U :=
-    { carrier := {u | u.1 i ≤ U ∨ ∃ j, u.1 j = ⊥}
+    { carrier := {u | u.val i ≤ U ∨ ∃ j, u.val j = ⊥}
       mono := fun h hvu => h.imp (fun h => (Box.le_def.1 hvu i).trans h)
         fun ⟨j, hj⟩ => ⟨j, le_bot_iff.1 (hj ▸ Box.le_def.1 hvu j)⟩
       sSup_mem := fun u j s h => by
-        by_cases hb : ∃ k, k ≠ j ∧ u.1 k = ⊥
+        by_cases hb : ∃ k, k ≠ j ∧ u.val k = ⊥
         · obtain ⟨k, hk, hb⟩ := hb
           exact Or.inr ⟨k, by rw [Box.replace_apply_ne _ hk, hb]⟩
         push Not at hb
-        have key : ∀ W ∈ s, (u.replace j W).1 i ≤ U ∨ W = ⊥ := fun W hW =>
+        have key : ∀ W ∈ s, (u.replace j W).val i ≤ U ∨ W = ⊥ := fun W hW =>
           (h W hW).imp_right fun ⟨k, hk⟩ => by
             by_cases hkj : k = j
             · subst hkj; simpa using hk
@@ -983,7 +983,7 @@ def inj (i : ι) : FrameHom (Opens (X i)) (PIdeal X) where
           refine Or.inl ?_
           simp only [Box.replace_apply_self]
           exact sSup_le fun W hW => (key W hW).elim (by simpa using ·) fun h => h ▸ bot_le
-        · by_cases hu : u.1 i ≤ U
+        · by_cases hu : u.val i ≤ U
           · exact Or.inl (by rwa [Box.replace_apply_ne _ hij])
           · refine Or.inr ⟨j, ?_⟩
             rw [Box.replace_apply_self]
@@ -1003,22 +1003,22 @@ def inj (i : ι) : FrameHom (Opens (X i)) (PIdeal X) where
 
 open Classical in
 @[simp] lemma mem_inj {u : Box X} {i : ι} {U : Opens (X i)} :
-    u ∈ (inj i U : PIdeal X).carrier ↔ u.1 i ≤ U ∨ ∃ j, u.1 j = ⊥ := Iff.rfl
+    u ∈ (inj i U : PIdeal X).carrier ↔ u.val i ≤ U ∨ ∃ j, u.val j = ⊥ := Iff.rfl
 
 open Classical in
 /-- The box `u` lies in `S` exactly when `⨅ i, inj i (u i) ≤ S`. -/
-lemma iInf_inj_le_iff {u : Box X} : ⨅ i, inj i (u.1 i) ≤ S ↔ u ∈ S.carrier := by
+lemma iInf_inj_le_iff {u : Box X} : ⨅ i, inj i (u.val i) ≤ S ↔ u ∈ S.carrier := by
   refine ⟨fun h => h (by simp), fun h v hv => ?_⟩
   simp only [carrier_iInf, mem_iInter, mem_inj] at hv
-  by_cases hb : ∃ j, v.1 j = ⊥
+  by_cases hb : ∃ j, v.val j = ⊥
   · exact hb.elim fun _ => S.mem_of_eq_bot
   · exact S.mono h (Box.le_def.2 fun i => (hv i).resolve_right hb)
 
 open Classical in
 /-- Every `PIdeal` is the join of its boxes. -/
-theorem eq_iSup_box : S = ⨆ u ∈ S.carrier, ⨅ i, inj i (u.1 i) := by
+theorem eq_iSup_box : S = ⨆ u ∈ S.carrier, ⨅ i, inj i (u.val i) := by
   refine le_antisymm (le_def.2 fun u hu => ?_) (iSup₂_le fun _ => (iInf_inj_le_iff S).2)
-  exact mem_of_le (le_biSup (fun u : Box X => ⨅ i, (inj i (u.1 i) : PIdeal X)) hu) (by simp)
+  exact mem_of_le (le_biSup (fun u : Box X => ⨅ i, (inj i (u.val i) : PIdeal X)) hu) (by simp)
 
 open Classical in
 /-- An infinite meet whose terms are `⊤` off a finite set is a finite meet. -/
@@ -1032,7 +1032,7 @@ variable {L : Type*} [Order.Frame L] (f : ∀ i, FrameHom (Opens (X i)) L)
 
 open Classical in
 lemma iInf_replace (u : Box X) (i : ι) (W : Opens (X i)) :
-    ⨅ j, f j ((u.replace i W).1 j) = f i W ⊓ ⨅ (j) (_ : j ≠ i), f j (u.1 j) := by
+    ⨅ j, f j ((u.replace i W).val j) = f i W ⊓ ⨅ (j) (_ : j ≠ i), f j (u.val j) := by
   rw [iInf_split_single _ i, Box.replace_apply_self]
   congr 1
   exact iInf_congr fun j => iInf_congr fun hj => by rw [Box.replace_apply_ne _ hj]
@@ -1041,26 +1041,26 @@ open Classical in
 /-- The sup `⨆_{u ∈ D} ⨅ᵢ fᵢ uᵢ` does not change when `D` is replaced by the `PIdeal` it
 generates. -/
 lemma iSup_span (D : Set (Box X)) :
-    ⨆ u ∈ (span D).carrier, ⨅ i, f i (u.1 i) = ⨆ u ∈ D, ⨅ i, f i (u.1 i) := by
+    ⨆ u ∈ (span D).carrier, ⨅ i, f i (u.val i) = ⨆ u ∈ D, ⨅ i, f i (u.val i) := by
   refine le_antisymm ?_ (biSup_mono (subset_span D))
   let T : PIdeal X :=
-    { carrier := {u | ⨅ i, f i (u.1 i) ≤ ⨆ u ∈ D, ⨅ i, f i (u.1 i)}
+    { carrier := {u | ⨅ i, f i (u.val i) ≤ ⨆ u ∈ D, ⨅ i, f i (u.val i)}
       mono := fun h hvu =>
         (iInf_mono fun i => OrderHomClass.mono (f i) (Box.le_def.1 hvu i)).trans h
       sSup_mem := fun u i s h => by
-        change ⨅ j, f j ((u.replace i (sSup s)).1 j) ≤ _
+        change ⨅ j, f j ((u.replace i (sSup s)).val j) ≤ _
         rw [iInf_replace, map_sSup, sSup_image, iSup₂_inf_eq]
         exact iSup₂_le fun W hW => by
           have := h W hW
           rwa [mem_ofPred_eq, iInf_replace] at this }
   exact iSup₂_le fun u hu =>
-    span_le (S := T) (fun v hv => show ⨅ i, f i (v.1 i) ≤ _ from
-      le_iSup₂ (f := fun v _ => ⨅ i, f i (v.1 i)) v hv) hu
+    span_le (S := T) (fun v hv => show ⨅ i, f i (v.val i) ≤ _ from
+      le_iSup₂ (f := fun v _ => ⨅ i, f i (v.val i)) v hv) hu
 
 open Classical in
 /-- The map out of the coproduct: `S ↦ ⨆_{u ∈ S} ⨅ᵢ fᵢ uᵢ`. -/
 def lift : FrameHom (PIdeal X) L where
-  toFun S := ⨆ u ∈ S.carrier, ⨅ i, f i (u.1 i)
+  toFun S := ⨆ u ∈ S.carrier, ⨅ i, f i (u.val i)
   map_inf' S T := by
     rw [carrier_inf]
     refine le_antisymm (iSup₂_le fun u hu => le_inf (le_iSup₂_of_le u hu.1 le_rfl)
@@ -1073,7 +1073,7 @@ def lift : FrameHom (PIdeal X) L where
   map_sSup' s := by simp only [sSup_eq_span, iSup_span, sSup_image, iSup_iUnion]
 
 open Classical in
-lemma lift_apply (S : PIdeal X) : lift f S = ⨆ u ∈ S.carrier, ⨅ i, f i (u.1 i) := rfl
+lemma lift_apply (S : PIdeal X) : lift f S = ⨆ u ∈ S.carrier, ⨅ i, f i (u.val i) := rfl
 
 open Classical in
 theorem lift_comp_inj (i : ι) : (lift f).comp (inj i) = f i := FrameHom.ext fun U =>
@@ -1092,10 +1092,10 @@ theorem lift_unique (h : FrameHom (PIdeal X) L) (hf : ∀ i, h.comp (inj i) = f 
   conv_lhs => rw [eq_iSup_box S]
   rw [map_iSup₂, lift_apply]
   refine iSup_congr fun u => iSup_congr fun _ => ?_
-  have hF : ∀ i ∉ u.2.toFinset, u.1 i = ⊤ := fun i hi => by simpa using hi
-  rw [iInf_eq_finset_inf _ u.2.toFinset fun i hi => by simp [hF i hi],
-    iInf_eq_finset_inf _ u.2.toFinset fun i hi => by simp [hF i hi], map_finset_inf]
-  exact Finset.inf_congr rfl fun i _ => DFunLike.congr_fun (hf i) (u.1 i)
+  have hF : ∀ i ∉ u.property.toFinset, u.val i = ⊤ := fun i hi => by simpa using hi
+  rw [iInf_eq_finset_inf _ u.property.toFinset fun i hi => by simp [hF i hi],
+    iInf_eq_finset_inf _ u.property.toFinset fun i hi => by simp [hF i hi], map_finset_inf]
+  exact Finset.inf_congr rfl fun i _ => DFunLike.congr_fun (hf i) (u.val i)
 
 open Classical in
 /-- The universal property of the coproduct `⨂ᵢ Opens (X i)` of frames. -/
@@ -1119,9 +1119,9 @@ open Classical in
 def Box.toOpens (u : Box X) : Opens (∀ i, X i) := ⟨u.toSet, u.isOpen_toSet⟩
 
 open Classical in
-lemma iInf_comap_proj (u : Box X) : ⨅ i, Opens.comap (proj i) (u.1 i) = u.toOpens :=
+lemma iInf_comap_proj (u : Box X) : ⨅ i, Opens.comap (proj i) (u.val i) = u.toOpens :=
   le_antisymm (fun _ hz => Box.mem_toSet.2 fun i =>
-      (iInf_le (fun i => Opens.comap (proj i) (u.1 i)) i : _) hz)
+      (iInf_le (fun i => Opens.comap (proj i) (u.val i)) i : _) hz)
     (le_iInf fun i _ hz => Box.mem_toSet.1 hz i)
 
 open Classical in
@@ -1175,7 +1175,7 @@ open Classical in
 @[montpellier "161-3, 11–12"]
 theorem piToOpens_surjective :
     Function.Surjective (piToOpens : PIdeal X → Opens (∀ i, X i)) :=
-  fun W => ⟨piRect W, Opens.ext <| (coe_piToOpens _).trans (iUnion_piRect W.2)⟩
+  fun W => ⟨piRect W, Opens.ext <| (coe_piToOpens _).trans (iUnion_piRect W.isOpen)⟩
 
 open Classical in
 /-- Every box covered set-theoretically by the boxes of a `PIdeal` belongs to it: the spatiality
@@ -1236,12 +1236,12 @@ Induction on the coordinates: for `h` the next one, `IsCompact.induction_on` on 
 the other coordinates frozen at a point by the induction hypothesis. -/
 theorem PIdeal.exists_box_of_finset (S : PIdeal X) (H₀ : Finset ι) (K : ∀ i, Set (X i))
     (hK : ∀ i ∈ H₀, IsCompact (K i)) (hne : ∀ i, (K i).Nonempty)
-    (hcov : ∀ z ∈ univ.pi K, ∃ v ∈ S.carrier, (∀ i ∉ H₀, v.1 i = ⊤) ∧ ∀ i ∈ H₀, z i ∈ v.1 i) :
-    ∃ w ∈ S.carrier, (∀ i ∉ H₀, w.1 i = ⊤) ∧ ∀ i ∈ H₀, K i ⊆ w.1 i := by
+    (hcov : ∀ z ∈ univ.pi K, ∃ v ∈ S.carrier, (∀ i ∉ H₀, v.val i = ⊤) ∧ ∀ i ∈ H₀, z i ∈ v.val i) :
+    ∃ w ∈ S.carrier, (∀ i ∉ H₀, w.val i = ⊤) ∧ ∀ i ∈ H₀, K i ⊆ w.val i := by
   suffices ∀ H : Finset ι, H ⊆ H₀ → ∀ K : ∀ i, Set (X i), (∀ i ∈ H₀, IsCompact (K i)) →
       (∀ i, (K i).Nonempty) → (∀ i ∈ H₀, i ∉ H → (K i).Subsingleton) →
-      (∀ z ∈ univ.pi K, ∃ v ∈ S.carrier, (∀ i ∉ H₀, v.1 i = ⊤) ∧ ∀ i ∈ H₀, z i ∈ v.1 i) →
-      ∃ w ∈ S.carrier, (∀ i ∉ H₀, w.1 i = ⊤) ∧ ∀ i ∈ H₀, K i ⊆ w.1 i from
+      (∀ z ∈ univ.pi K, ∃ v ∈ S.carrier, (∀ i ∉ H₀, v.val i = ⊤) ∧ ∀ i ∈ H₀, z i ∈ v.val i) →
+      ∃ w ∈ S.carrier, (∀ i ∉ H₀, w.val i = ⊤) ∧ ∀ i ∈ H₀, K i ⊆ w.val i from
     this H₀ subset_rfl K hK hne (fun i hi hi' => (hi' hi).elim) hcov
   intro H
   induction H using Finset.induction_on with
@@ -1255,18 +1255,18 @@ theorem PIdeal.exists_box_of_finset (S : PIdeal X) (H₀ : Finset ι) (K : ∀ i
   | insert h H hh ih =>
     intro hH K hK hne hsub hcov
     have hh₀ : h ∈ H₀ := hH (Finset.mem_insert_self _ _)
-    have key : ∃ w ∈ S.carrier, (∀ i ∉ H₀, w.1 i = ⊤) ∧ K h ⊆ w.1 h ∧
-        ∀ i ∈ H₀, i ≠ h → K i ⊆ w.1 i := by
-      refine (hK h hh₀).induction_on (p := fun t => ∃ w ∈ S.carrier, (∀ i ∉ H₀, w.1 i = ⊤) ∧
-        t ⊆ w.1 h ∧ ∀ i ∈ H₀, i ≠ h → K i ⊆ w.1 i) ?_ ?_ ?_ ?_
+    have key : ∃ w ∈ S.carrier, (∀ i ∉ H₀, w.val i = ⊤) ∧ K h ⊆ w.val h ∧
+        ∀ i ∈ H₀, i ≠ h → K i ⊆ w.val i := by
+      refine (hK h hh₀).induction_on (p := fun t => ∃ w ∈ S.carrier, (∀ i ∉ H₀, w.val i = ⊤) ∧
+        t ⊆ w.val h ∧ ∀ i ∈ H₀, i ≠ h → K i ⊆ w.val i) ?_ ?_ ?_ ?_
       · refine ⟨(⊤ : Box X).replace h ⊥, S.mem_of_eq_bot (i := h) (by simp), fun i hi => ?_,
           empty_subset _, fun i _ hih => ?_⟩
         · rw [Box.replace_apply_ne _ (ne_of_mem_of_not_mem hh₀ hi).symm]; rfl
         · simp [Box.replace_apply_ne _ hih]
       · exact fun s t hst ⟨w, h1, h2, h3, h4⟩ => ⟨w, h1, h2, hst.trans h3, h4⟩
       · rintro s t ⟨w, h1, h2, h3, h4⟩ ⟨w', h1', h2', h3', h4'⟩
-        refine ⟨(w ⊓ w').replace h (w.1 h ⊔ w'.1 h), ?_, fun i hi => ?_, ?_, fun i hi hih => ?_⟩
-        · have := S.sSup_mem (w ⊓ w') h {w.1 h, w'.1 h} (by
+        refine ⟨(w ⊓ w').replace h (w.val h ⊔ w'.val h), ?_, fun i hi => ?_, ?_, fun i hi hih => ?_⟩
+        · have := S.sSup_mem (w ⊓ w') h {w.val h, w'.val h} (by
             rintro W (rfl | rfl)
             exacts [S.mono h1 (Box.replace_le_iff.2 ⟨le_rfl, fun j _ => by simp⟩),
               S.mono h1' (Box.replace_le_iff.2 ⟨le_rfl, fun j _ => by simp⟩)])
@@ -1296,8 +1296,8 @@ theorem PIdeal.exists_box_of_finset (S : PIdeal X) (H₀ : Finset ι) (K : ∀ i
             by_cases hih : i = h
             · subst hih; simp only [update_self, mem_singleton_iff] at this; exact this ▸ ha
             · rwa [update_of_ne hih] at this))
-        have haw : a ∈ w.1 h := by simpa using hwK h hh₀
-        refine ⟨w.1 h, mem_nhdsWithin_of_mem_nhds ((w.1 h).2.mem_nhds haw), w, hw, hwt,
+        have haw : a ∈ w.val h := by simpa using hwK h hh₀
+        refine ⟨w.val h, mem_nhdsWithin_of_mem_nhds ((w.val h).isOpen.mem_nhds haw), w, hw, hwt,
           subset_rfl, fun i hi hih => ?_⟩
         have := hwK i hi
         rwa [update_of_ne hih] at this
@@ -1311,7 +1311,7 @@ lie in a finite `H₀`, and `exists_box_of_finset` concludes. -/
 @[montpellier "161-3, 11–12"]
 theorem PIdeal.exists_box_of_isCompact (S : PIdeal X) (K : ∀ i, Set (X i))
     (hK : ∀ i, IsCompact (K i)) (hcov : univ.pi K ⊆ ⋃ v ∈ S.carrier, v.toSet) :
-    ∃ w ∈ S.carrier, ∀ i, K i ⊆ w.1 i := by
+    ∃ w ∈ S.carrier, ∀ i, K i ⊆ w.val i := by
   by_cases hne : ∀ i, (K i).Nonempty
   swap
   · push Not at hne
@@ -1320,14 +1320,14 @@ theorem PIdeal.exists_box_of_isCompact (S : PIdeal X) (K : ∀ i, Set (X i))
     by_cases hj : j = i
     · subst hj; simp [hi]
     · simp [Box.replace_apply_ne _ hj]
-  obtain ⟨t, ht⟩ := (isCompact_univ_pi hK).elim_finite_subcover (fun v : S.carrier => v.1.toSet)
-    (fun v => v.1.isOpen_toSet) (hcov.trans fun z hz => by
+  obtain ⟨t, ht⟩ := (isCompact_univ_pi hK).elim_finite_subcover (fun v : S.carrier => v.val.toSet)
+    (fun v => v.val.isOpen_toSet) (hcov.trans fun z hz => by
       obtain ⟨v, hv, hzv⟩ := mem_iUnion₂.1 hz
       exact mem_iUnion.2 ⟨⟨v, hv⟩, hzv⟩)
-  let H₀ : Finset ι := t.biUnion fun v => v.1.2.toFinset
+  let H₀ : Finset ι := t.biUnion fun v => v.val.property.toFinset
   obtain ⟨w, hw, hwt, hwK⟩ := S.exists_box_of_finset H₀ K (fun i _ => hK i) hne fun z hz => by
     obtain ⟨v, hvt, hzv⟩ := mem_iUnion₂.1 (ht hz)
-    refine ⟨v.1, v.2, fun i hi => ?_, fun i _ => Box.mem_toSet.1 hzv i⟩
+    refine ⟨v.val, v.property, fun i hi => ?_, fun i _ => Box.mem_toSet.1 hzv i⟩
     by_contra hvi
     exact hi (Finset.mem_biUnion.2 ⟨v, hvt, by simpa using hvi⟩)
   refine ⟨w, hw, fun i => ?_⟩
@@ -1347,15 +1347,15 @@ supremum over the coordinates of `G` other than `e`, each through compact neighb
 theorem piCovers_of_forall_ne (e : ι) (hLC : ∀ i, i ≠ e → LocallyCompactSpace (X i))
     (hC : {i | ¬ CompactSpace (X i)}.Finite) : PiCovers X := by
   intro S u hu
-  set G : Finset ι := u.2.toFinset ∪ hC.toFinset
-  have hG : ∀ i ∉ G, u.1 i = ⊤ ∧ CompactSpace (X i) := fun i hi => by
+  set G : Finset ι := u.property.toFinset ∪ hC.toFinset
+  have hG : ∀ i ∉ G, u.val i = ⊤ ∧ CompactSpace (X i) := fun i hi => by
     simpa [G, not_or] using hi
   set G' := G.erase e
   have base : ∀ w : Box X, w ≤ u → (∀ i ∈ G', ∃ K : Set (X i), IsCompact K ∧
-      (w.1 i : Set (X i)) ⊆ K ∧ K ⊆ u.1 i) → w ∈ S.carrier := by
+      (w.val i : Set (X i)) ⊆ K ∧ K ⊆ u.val i) → w ∈ S.carrier := by
     intro w hwu hw
     choose K hK hwK hKu using hw
-    refine S.mem_of_le_sSup (i := e) (s := {B | w.replace e (w.1 e ⊓ B) ∈ S.carrier})
+    refine S.mem_of_le_sSup (i := e) (s := {B | w.replace e (w.val e ⊓ B) ∈ S.carrier})
       (fun y hy => ?_) fun B hB => hB
     let Kt : ∀ i, Set (X i) :=
       update (fun i => if h : i ∈ G' then K i h else (univ : Set (X i))) e {y}
@@ -1379,15 +1379,15 @@ theorem piCovers_of_forall_ne (e : ι) (hLC : ∀ i, i ≠ e → LocallyCompactS
         split_ifs at hz with h
         · exact hKu i h hz
         · rw [(hG i fun hG => h (Finset.mem_erase.2 ⟨hie, hG⟩)).1]; trivial).trans hu)
-    have hwKt : ∀ j, j ≠ e → (w.1 j : Set (X j)) ⊆ Kt j := fun j hj => by
+    have hwKt : ∀ j, j ≠ e → (w.val j : Set (X j)) ⊆ Kt j := fun j hj => by
       rw [hKt j hj]
       split_ifs with h
       exacts [hwK j h, subset_univ _]
-    refine Opens.mem_sSup.2 ⟨w'.1 e, S.mono hw' (Box.replace_le_iff.2 ⟨inf_le_right,
-      fun j hj => show (w.1 j : Set (X j)) ⊆ w'.1 j from (hwKt j hj).trans (hKw' j)⟩), ?_⟩
+    refine Opens.mem_sSup.2 ⟨w'.val e, S.mono hw' (Box.replace_le_iff.2 ⟨inf_le_right,
+      fun j hj => show (w.val j : Set (X j)) ⊆ w'.val j from (hwKt j hj).trans (hKw' j)⟩), ?_⟩
     exact hKw' e (by simp [Kt])
   have step : ∀ H : Finset ι, H ⊆ G' → ∀ w : Box X, w ≤ u → (∀ i ∈ G', i ∉ H →
-      ∃ K : Set (X i), IsCompact K ∧ (w.1 i : Set (X i)) ⊆ K ∧ K ⊆ u.1 i) → w ∈ S.carrier := by
+      ∃ K : Set (X i), IsCompact K ∧ (w.val i : Set (X i)) ⊆ K ∧ K ⊆ u.val i) → w ∈ S.carrier := by
     intro H
     induction H using Finset.induction_on with
     | empty => exact fun _ w hwu hw => base w hwu fun i hi => hw i hi (Finset.notMem_empty i)
@@ -1395,9 +1395,9 @@ theorem piCovers_of_forall_ne (e : ι) (hLC : ∀ i, i ≠ e → LocallyCompactS
       intro hH w hwu hw
       have hhe : h ≠ e := (Finset.mem_erase.1 (hH (Finset.mem_insert_self _ _))).1
       have := hLC h hhe
-      refine S.mem_of_le_sSup (i := h) (s := {W | w.replace h (w.1 h ⊓ W) ∈ S.carrier})
+      refine S.mem_of_le_sSup (i := h) (s := {W | w.replace h (w.val h ⊓ W) ∈ S.carrier})
         (fun x hx => ?_) fun W hW => hW
-      obtain ⟨K, hKx, hKw, hK⟩ := local_compact_nhds ((w.1 h).2.mem_nhds hx)
+      obtain ⟨K, hKx, hKw, hK⟩ := local_compact_nhds ((w.val h).isOpen.mem_nhds hx)
       let W : Opens (X h) := ⟨interior K, isOpen_interior⟩
       refine Opens.mem_sSup.2 ⟨W, ih (fun i hi => hH (Finset.mem_insert_of_mem hi)) _ ?_
         fun i hi hiH => ?_, mem_interior_iff_mem_nhds.2 hKx⟩
@@ -1405,7 +1405,7 @@ theorem piCovers_of_forall_ne (e : ι) (hLC : ∀ i, i ≠ e → LocallyCompactS
       fun j _ => Box.le_def.1 hwu j⟩
       · by_cases hih : i = h
         · subst hih
-          refine ⟨K, hK, fun z hz => interior_subset (show z ∈ (w.1 i : Set (X i)) ∩ interior K by
+          refine ⟨K, hK, fun z hz => interior_subset (show z ∈ (w.val i : Set (X i)) ∩ interior K by
             simpa [W] using hz).2,
             fun z hz => Box.le_def.1 hwu i (hKw hz)⟩
         · rw [Box.replace_apply_ne _ hih]

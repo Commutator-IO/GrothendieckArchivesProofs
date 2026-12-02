@@ -184,10 +184,10 @@ subfunctors `F_i` that are representable (`h_{X_i} → F` relatively representab
 jointly locally surjective) is representable (mathlib: `LocalRepresentability.isRepresentable`). -/
 @[buffalo "thSz9ZHDK9o-27917"]
 theorem prop_27917 (F : Sheaf Scheme.zariskiTopology.{u} (Type u)) {ι : Type u}
-    {X : ι → Scheme.{u}} (f : (i : ι) → yoneda.obj (X i) ⟶ F.1)
+    {X : ι → Scheme.{u}} (f : (i : ι) → yoneda.obj (X i) ⟶ F.obj)
     (hf : ∀ i, IsOpenImmersion.presheaf (f i))
     [Presheaf.IsLocallySurjective Scheme.zariskiTopology (Sigma.desc f)] :
-    F.1.IsRepresentable :=
+    F.obj.IsRepresentable :=
   Scheme.LocalRepresentability.isRepresentable hf
 
 /-- thSz9ZHDK9o-27980 (7:46:20) [prop] Quasi-coherent modules (mathlib:
@@ -252,9 +252,9 @@ def prop_29157 (k : Type u) [CommRing k] (V : Type u) [AddCommGroup V] [Module k
     (k' : Type u) [CommRing k'] [Algebra k k'] :
     {φ : V →ₗ[k] k' // φ e = 1} ≃
       (SymmetricAlgebra k V ⧸ Ideal.span {SymmetricAlgebra.ι k V e - 1} →ₐ[k] k') where
-  toFun φ := Ideal.Quotient.liftₐ _ (SymmetricAlgebra.lift φ.1) fun a ha => by
+  toFun φ := Ideal.Quotient.liftₐ _ (SymmetricAlgebra.lift φ.val) fun a ha => by
     obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.1 ha
-    rw [map_mul, map_sub, SymmetricAlgebra.lift_ι_apply, φ.2, map_one, sub_self, mul_zero]
+    rw [map_mul, map_sub, SymmetricAlgebra.lift_ι_apply, φ.property, map_one, sub_self, mul_zero]
   invFun ψ := ⟨SymmetricAlgebra.lift.symm
       (ψ.comp (Ideal.Quotient.mkₐ k _)), by
     have h : Ideal.Quotient.mk (Ideal.span {SymmetricAlgebra.ι k V e - 1})

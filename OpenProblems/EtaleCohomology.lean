@@ -117,7 +117,7 @@ def CdShiftThree (p : ℕ) [Fact p.Prime] : Prop :=
     etaleCd p (Spec (CommRingCat.of A)) ≤
       max (⨆ P : PrimeSpectrum A, fieldCd p P.asIdeal.ResidueField)
         ((⨆ P : {P : PrimeSpectrum A // P.asIdeal ∈ (Ideal.span {(p : A)}).minimalPrimes},
-            pDegreeExponent p P.1.asIdeal.ResidueField) + 3)
+            pDegreeExponent p P.val.asIdeal.ResidueField) + 3)
 
 /-- **p:cd, conjecture 4°: the henselian local bound** (folder 31, p. 84, « Conjectures sur la
 cohomologie des schémas affines »; inventory dating [1963–1973]; finding

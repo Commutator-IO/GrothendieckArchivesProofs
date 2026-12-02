@@ -158,23 +158,23 @@ abbrev Gen (A : Arrangement V L) (σD : V → SignType) :=
 @[montpellier "154, 153"]
 def genEquiv {σD : V → SignType} (hD : A.IsPosition σD) :
     A.Gen σD ≃ ({v // σD v = 0} → SignType) where
-  toFun σ z := σ.1 z.1
+  toFun σ z := σ.val z.val
   invFun w := ⟨fun v => if h : σD v = 0 then w ⟨v, h⟩ else σD v,
     (isPosition_and_spec_iff hD).2 fun v hv => by simp [hv]⟩
   left_inv σ := by
     refine Subtype.ext (funext fun v => ?_)
-    by_cases h : σD v = 0 <;> simp [h, σ.2.2 v]
-  right_inv w := funext fun z => by simp [z.2]
+    by_cases h : σD v = 0 <;> simp [h, σ.property.2 v]
+  right_inv w := funext fun z => by simp [z.property]
 
 /-- Specialisation among the generisations of `σ_D` is specialisation of the sign vectors on
 the zeros of `σ_D`. -/
 @[montpellier "154, 153"]
 theorem genEquiv_spec_iff {σD : V → SignType} (hD : A.IsPosition σD) (σ τ : A.Gen σD) :
-    Spec σ.1 τ.1 ↔ Spec (genEquiv hD σ) (genEquiv hD τ) := by
-  refine ⟨fun h z hz => h z.1 hz, fun h v hv => ?_⟩
+    Spec σ.val τ.val ↔ Spec (genEquiv hD σ) (genEquiv hD τ) := by
+  refine ⟨fun h z hz => h z.val hz, fun h v hv => ?_⟩
   by_cases hz : σD v = 0
   · exact h ⟨v, hz⟩ hv
-  · rw [τ.2.2 v hz, σ.2.2 v hz]
+  · rw [τ.property.2 v hz, σ.property.2 v hz]
 
 end Arrangement
 
@@ -220,14 +220,14 @@ theorem cubeFace_eq_singleton {w : X → SignType} (hw : ∀ z, w z ≠ 0) :
 
 /-- The unique zero of a sign vector with exactly one zero. -/
 noncomputable def theZero (w : {w : X → SignType // ∃! z, w z = 0}) : X :=
-  w.2.exists.choose
+  w.property.exists.choose
 
-lemma theZero_spec (w : {w : X → SignType // ∃! z, w z = 0}) : w.1 (theZero w) = 0 :=
-  w.2.exists.choose_spec
+lemma theZero_spec (w : {w : X → SignType // ∃! z, w z = 0}) : w.val (theZero w) = 0 :=
+  w.property.exists.choose_spec
 
-lemma eq_theZero (w : {w : X → SignType // ∃! z, w z = 0}) {z : X} (hz : w.1 z = 0) :
+lemma eq_theZero (w : {w : X → SignType // ∃! z, w z = 0}) {z : X} (hz : w.val z = 0) :
     z = theZero w :=
-  w.2.unique hz (theZero_spec w)
+  w.property.unique hz (theZero_spec w)
 
 variable [Fintype X]
 
@@ -252,21 +252,21 @@ other coordinates. -/
 noncomputable def fiberEquiv (z : X) :
     {w : {w : X → SignType // ∃! z, w z = 0} // theZero w = z} ≃
       ({y // y ≠ z} → {s : SignType // s ≠ 0}) where
-  toFun w y := ⟨w.1.1 y.1, fun h => y.2 ((eq_theZero w.1 h).trans w.2)⟩
+  toFun w y := ⟨w.val.val y.val, fun h => y.property ((eq_theZero w.val h).trans w.property)⟩
   invFun g :=
-    have hg : ∃! y, (fun y => if h : y = z then 0 else (g ⟨y, h⟩).1) y = 0 :=
+    have hg : ∃! y, (fun y => if h : y = z then 0 else (g ⟨y, h⟩).val) y = 0 :=
       ⟨z, by simp, fun y hy => by
         by_contra hne
         simp only [hne, dite_false] at hy
-        exact (g ⟨y, hne⟩).2 hy⟩
+        exact (g ⟨y, hne⟩).property hy⟩
     ⟨⟨_, hg⟩, (eq_theZero ⟨_, hg⟩ (by simp)).symm⟩
   left_inv w := by
     refine Subtype.ext (Subtype.ext (funext fun y => ?_))
     by_cases h : y = z
     · subst h
-      simpa [w.2] using (theZero_spec w.1).symm
+      simpa [w.property] using (theZero_spec w.val).symm
     · simp [h]
-  right_inv g := funext fun y => Subtype.ext (by simp [y.2])
+  right_inv g := funext fun y => Subtype.ext (by simp [y.property])
 
 set_option linter.unusedDecidableInType false in
 /-- `ν · 2^(ν−1)` edges: the sign vectors with exactly one zero. -/
@@ -295,30 +295,30 @@ theorem card_gen (hD : A.IsPosition σD) :
 /-- Page 153: the stable generisations of `D` (no zero) are `2^ν`, the vertices of the cube. -/
 @[montpellier "154, 153"]
 theorem card_gen_stable (hD : A.IsPosition σD) :
-    Nat.card {σ : A.Gen σD // ∀ v, σ.1 v ≠ 0} = 2 ^ Fintype.card {v // σD v = 0} := by
+    Nat.card {σ : A.Gen σD // ∀ v, σ.val v ≠ 0} = 2 ^ Fintype.card {v // σD v = 0} := by
   rw [← card_stable]
-  refine Nat.card_congr ((genEquiv hD).subtypeEquiv fun σ => ⟨fun h z => h z.1, fun h v => ?_⟩)
+  refine Nat.card_congr ((genEquiv hD).subtypeEquiv fun σ => ⟨fun h z => h z.val, fun h v => ?_⟩)
   by_cases hz : σD v = 0
   · exact h ⟨v, hz⟩
-  · rwa [σ.2.2 v hz]
+  · rwa [σ.property.2 v hz]
 
 /-- Page 153: the sub-stable generisations of `D` (exactly one zero) are `ν · 2^(ν−1)`, the
 edges of the cube. -/
 @[montpellier "154, 153"]
 theorem card_gen_substable (hD : A.IsPosition σD) :
-    Nat.card {σ : A.Gen σD // ∃! v, σ.1 v = 0} =
+    Nat.card {σ : A.Gen σD // ∃! v, σ.val v = 0} =
       Fintype.card {v // σD v = 0} * 2 ^ (Fintype.card {v // σD v = 0} - 1) := by
   classical
   rw [← card_substable]
   refine Nat.card_congr ((genEquiv hD).subtypeEquiv fun σ => ?_)
-  have hzero : ∀ v, σ.1 v = 0 → σD v = 0 := fun v hv => by
+  have hzero : ∀ v, σ.val v = 0 → σD v = 0 := fun v hv => by
     by_contra h
-    exact h (σ.2.2 v h ▸ hv)
+    exact h (σ.property.2 v h ▸ hv)
   constructor
   · rintro ⟨v, hv, hu⟩
-    exact ⟨⟨v, hzero v hv⟩, hv, fun z hz => Subtype.ext (hu z.1 hz)⟩
+    exact ⟨⟨v, hzero v hv⟩, hv, fun z hz => Subtype.ext (hu z.val hz)⟩
   · rintro ⟨z, hz, hu⟩
-    exact ⟨z.1, hz, fun v hv => congrArg Subtype.val (hu ⟨v, hzero v hv⟩ hv)⟩
+    exact ⟨z.val, hz, fun v hv => congrArg Subtype.val (hu ⟨v, hzero v hv⟩ hv)⟩
 
 end Arrangement
 

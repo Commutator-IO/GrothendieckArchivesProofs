@@ -94,7 +94,7 @@ open Relation
 
 /-- A relation contained in an equivalence closure has its equivalence closure inside. -/
 theorem eqvGen_of_le {α : Type*} {r s : α → α → Prop} (h : ∀ x y, r x y → EqvGen s x y)
-    {a b : α} (hab : EqvGen r a b) : EqvGen s a b := EqvGen.eqvGen_le h _ _ hab
+    {a b : α} (hab : EqvGen r a b) : EqvGen s a b := Relation.eqvGen_le h _ _ hab
 
 /-- A set invariant under the generators of an equivalence closure is invariant under it. -/
 theorem eqvGen_iff {α : Type*} {r : α → α → Prop} (S : α → Prop) (h : ∀ x y, r x y → (S x ↔ S y))
@@ -502,7 +502,7 @@ theorem finrank_Z1_le (hbf : BigonFree X.On) :
   simp only [Module.finrank_fintype_fun_eq_card] at r1 r2 r3
   have he := X.euler
   simp only [GMap.euler, Nat.card_eq_fintype_card] at he
-  unfold Matrix.rank at rt
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin] at rt
   omega
 
 end Chains

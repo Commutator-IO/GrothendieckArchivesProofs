@@ -71,12 +71,12 @@ def representables (J : Type u) [SmallCategory J] : ObjectProperty (Jᵒᵖ ⥤ 
 
 /-- Example of 4gynb9uTEE4-386, and 4gynb9uTEE4-321 dually (`I` cogenerates its envelope
 `Hom(I, Set)ᵒᵖ`, which is the case `J = Iᵒᵖ`): `J` is strictly generating in `Ĵ`, every presheaf
-being the colimit of the representables over it (`Presheaf.isColimitTautologicalCocone`). -/
+being the colimit of the representables over it (`denseAtYoneda`). -/
 theorem representables_isStrictlyGenerating (J : Type u) [SmallCategory J] :
     IsStrictlyGenerating (representables J) := fun P =>
   ⟨CostructuredArrow yoneda P, inferInstance, CostructuredArrow.proj yoneda P ⋙ yoneda,
-    Presheaf.tautologicalCocone P, fun k => ⟨k.left, ⟨Iso.refl _⟩⟩,
-    ⟨Presheaf.isColimitTautologicalCocone P⟩, ⟨Iso.refl _⟩⟩
+    { pt := P, ι := { app X := X.hom } }, fun k => ⟨k.left, ⟨Iso.refl _⟩⟩,
+    ⟨denseAtYoneda P⟩, ⟨Iso.refl _⟩⟩
 
 /-! ## Strict cogeneration is not transitive
 

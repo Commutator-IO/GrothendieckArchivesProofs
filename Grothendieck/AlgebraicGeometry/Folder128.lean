@@ -597,7 +597,7 @@ lemma range_smulMap : LinearMap.range (smulMap I G) = I • (⊤ : Submodule A G
   refine le_antisymm ?_ (Submodule.smul_le.2 fun r hr g _ => ⟨⟨r, hr⟩ ⊗ₜ g, rfl⟩)
   rintro _ ⟨t, rfl⟩
   induction t using TensorProduct.inductionOn with
-  | tmul r g => exact Submodule.smul_mem_smul r.2 trivial
+  | tmul r g => exact Submodule.smul_mem_smul r.property trivial
   | add s t hs ht => rw [map_add]; exact add_mem hs ht
 
 variable {I G}
@@ -656,7 +656,7 @@ lemma rTensor_subtype_injective_of_flat [Module.Flat A G]
         obtain ⟨c, rfl⟩ := Ideal.Quotient.mk_surjective c
         exact ⟨c • x, L.smul_mem c hx, (Module.Quotient.mk_smul_mk G I c x).symm⟩ }
   let r : L →ₗ[A] Lb :=
-    { toFun := fun x => ⟨(I • ⊤ : Submodule A G).mkQ x, x, x.2, rfl⟩
+    { toFun := fun x => ⟨(I • ⊤ : Submodule A G).mkQ x, x, x.property, rfl⟩
       map_add' := fun x y => Subtype.ext (map_add _ _ _)
       map_smul' := fun c x => Subtype.ext (map_smul _ c (x : G)) }
   have hr : Function.Surjective r := by
@@ -728,7 +728,7 @@ lemma rTensor_injective_of_smul_le (h0 : Module.Flat (A ⧸ I) ((A ⧸ I) ⊗[A]
     ext x
     apply hu
     rw [← LinearMap.comp_apply u, ← LinearMap.comp_assoc, huq]
-    simp [ι, LinearMap.mem_ker.1 x.2]
+    simp [ι, LinearMap.mem_ker.1 x.property]
   have hLinj := rTensor_subtype_injective_of_flat h0 h1 L hIL
   rw [injective_iff_map_eq_zero]
   intro x hx
@@ -766,7 +766,7 @@ theorem flat_of_isNilpotent (hI : IsNilpotent I)
       rw [this, LinearMap.rTensor_comp]
       refine ih.comp (rTensor_injective_of_smul_le h0 h1 _ (Submodule.inclusion_injective hle) ?_)
       refine Submodule.smul_le.2 fun c hc x _ => ⟨⟨c * x, ?_⟩, Subtype.ext rfl⟩
-      have hx : c * (x : A) ∈ I * (J ⊔ I ^ k) := Ideal.mul_mem_mul hc x.2
+      have hx : c * (x : A) ∈ I * (J ⊔ I ^ k) := Ideal.mul_mem_mul hc x.property
       rw [Ideal.mul_sup, ← pow_succ'] at hx
       exact (sup_le_sup_right (Ideal.mul_le.2 fun a _ b hb => J.mul_mem_left a hb) _ :
           I * J ⊔ I ^ (k + 1) ≤ J ⊔ I ^ (k + 1)) hx
@@ -1305,15 +1305,15 @@ theorem flat_and_bijective_of_reduce (h : IsConductorIdeal S I) (hI : IsNilpoten
   · -- `I ⊗_A N ≅ I ⊗_S (S ⊗_A N) ≅ I ⊗_S E → E` is injective, `E` being flat over `S`
     set I' := I.map (algebraMap A S)
     let j : I →ₗ[A] I' :=
-      { toFun := fun x => ⟨algebraMap A S x, Ideal.mem_map_of_mem _ x.2⟩
+      { toFun := fun x => ⟨algebraMap A S x, Ideal.mem_map_of_mem _ x.property⟩
         map_add' := fun x y => Subtype.ext (map_add _ _ _)
         map_smul' := fun c x => Subtype.ext (by simp [Algebra.smul_def]) }
     have hj : Function.Bijective j := by
       refine ⟨fun x y hxy => ?_, fun r => ?_⟩
       · have : algebraMap A S ((x : A) - y) = 0 := by
           rw [map_sub, sub_eq_zero]; exact congr_arg Subtype.val hxy
-        exact Subtype.ext (sub_eq_zero.1 (h.inj _ (I.sub_mem x.2 y.2) this))
-      · obtain ⟨x, hx, e⟩ := h.mem_map.1 r.2
+        exact Subtype.ext (sub_eq_zero.1 (h.inj _ (I.sub_mem x.property y.property) this))
+      · obtain ⟨x, hx, e⟩ := h.mem_map.1 r.property
         exact ⟨⟨x, hx⟩, Subtype.ext e⟩
     let αe := LinearEquiv.ofBijective α ⟨hinj, hsurj⟩
     let Φ : I ⊗[A] N →ₗ[A] E :=
@@ -1352,7 +1352,7 @@ theorem isEffective_of_reduce (h : IsConductorIdeal S I) (hI : IsNilpotent I)
     [Module.Flat S E] (d : DescentDatum A S E) (h₀ : (d.reduce I).IsEffective) :
     d.IsEffective := by
   exact flat_and_bijective_of_reduce h hI d h₀ (N := d.invariants)
-    d.invariants.subtype Subtype.val_injective (fun n => n.2) (fun e he => ⟨⟨e, he⟩, rfl⟩)
+    d.invariants.subtype Subtype.val_injective (fun n => n.property) (fun e he => ⟨⟨e, he⟩, rfl⟩)
 
 end DescentDatum
 
@@ -1397,7 +1397,7 @@ theorem isEffectiveDescentFlat_of_quotient (h : IsConductorIdeal S I) (hI : IsNi
       rw [range_smulMap]; exact mk_quot_eq_zero.1 h1
     let ν : I ⊗[A] M →ₗ[A] S ⊗[A] M := (Algebra.linearMap A S ∘ₗ I.subtype).rTensor M
     have hν : Function.Injective ν := Module.Flat.rTensor_preserves_injective_linearMap _
-      (fun x y hxy => Subtype.ext (sub_eq_zero.1 (h.inj _ (I.sub_mem x.2 y.2)
+      (fun x y hxy => Subtype.ext (sub_eq_zero.1 (h.inj _ (I.sub_mem x.property y.property)
         (by rw [map_sub, sub_eq_zero]; exact hxy))))
     have he : TensorProduct.mk A S M 1 ∘ₗ smulMap I M = ν := by
       refine TensorProduct.ext' fun x n => ?_
@@ -2458,7 +2458,7 @@ theorem bijective_of_flat [Module.Flat R S] (d : DescentDatum R S E) :
   refine ⟨fun x y hxy => hj ?_, fun e => ?_⟩
   · have key : ∀ t, j t = d.ψ (LinearMap.liftBaseChange S d.invariants.subtype t) := fun t => by
       induction t using TensorProduct.inductionOn with
-      | tmul b x => simp [j, (mem_invariants d).1 x.2, smul_tmul']
+      | tmul b x => simp [j, (mem_invariants d).1 x.property, smul_tmul']
       | add x y hx hy => simp only [map_add, hx, hy]
     rw [key, key, hxy]
   · have hμ : ∀ t, LinearMap.liftBaseChange S d.invariants.subtype t =

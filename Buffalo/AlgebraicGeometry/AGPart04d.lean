@@ -304,10 +304,10 @@ def prop_25080 (k V k' : Type u) [CommRing k] [AddCommGroup V] [Module k V] [Com
       exact Ideal.subset_span rfl
     change g (Ideal.Quotient.mk _ (SymmetricAlgebra.ι k V e)) = 1
     rw [h, map_one]⟩
-  invFun φ := Ideal.Quotient.liftₐ _ (SymmetricAlgebra.lift φ.1) (by
+  invFun φ := Ideal.Quotient.liftₐ _ (SymmetricAlgebra.lift φ.val) (by
     intro a ha
     obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.1 ha
-    rw [map_mul, map_sub, SymmetricAlgebra.lift_ι_apply, φ.2, map_one, sub_self, mul_zero])
+    rw [map_mul, map_sub, SymmetricAlgebra.lift_ι_apply, φ.property, map_one, sub_self, mul_zero])
   left_inv g := by
     apply Ideal.Quotient.algHom_ext
     apply SymmetricAlgebra.algHom_ext
@@ -356,7 +356,7 @@ def quotXsubOne (k I : Type u) [CommRing k] [DecidableEq I] (i : I) :
     ((Ideal.Quotient.mkₐ k _).comp (MvPolynomial.rename Subtype.val))
     (MvPolynomial.algHom_ext fun j => by
       simp only [AlgHom.comp_apply, MvPolynomial.rename_X, Ideal.Quotient.mkₐ_eq_mk,
-        quotLift_mk, quotPhi_X_ne k I j.2, AlgHom.id_apply])
+        quotLift_mk, quotPhi_X_ne k I j.property, AlgHom.id_apply])
     (Ideal.Quotient.algHom_ext _ (MvPolynomial.algHom_ext fun j => by
       simp only [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk, quotLift_mk, AlgHom.id_apply]
       by_cases h : j = i

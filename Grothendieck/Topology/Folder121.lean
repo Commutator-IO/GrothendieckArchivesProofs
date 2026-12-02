@@ -128,7 +128,7 @@ theorem Tame.rare_bd (hF : Tame F) {Z A : Set X} (hZ : Z ∈ F) (hA : A ∈ F) (
     Rare (bd Z A) Z := by
   intro V hV hVZ
   by_contra hne
-  obtain ⟨u, hu⟩ := nonempty_iff_ne_empty.2 hne
+  obtain ⟨u, hu⟩ := ne_empty_iff_nonempty.1 hne
   set O := (closure (Z \ bd Z A))ᶜ with hO
   have hOo : IsOpen O := isClosed_closure.isOpen_compl
   have hU : Z ∩ O ⊆ bd Z A := by
@@ -290,11 +290,12 @@ theorem pattern_of_closure {Z X' : Set X} {L S T : Finset (Set X)} {x : X}
   · have hS : Y ∈ S := (hx.2.2 Y hY).1 hxY
     refine ⟨fun _ => ?_, fun _ => hS⟩
     by_contra hT
-    exact hb ⟨subset_closure ⟨hxY, hx.1⟩, closure_mono (t := Z \ Y)
+    exact hb ⟨subset_closure ⟨hxY, hx.1⟩, closure_mono (s := cell Z X' L T) (t := Z \ Y)
       (fun y hy => ⟨hy.1, fun h => hT ((hy.2.2 Y hY).1 h)⟩) hxT⟩
   · have hS : Y ∉ S := fun h => hxY ((hx.2.2 Y hY).2 h)
     refine ⟨fun h => absurd h hS, fun hT => ?_⟩
-    exact (hb ⟨closure_mono (t := Y ∩ Z) (fun y hy => ⟨(hy.2.2 Y hY).2 hT, hy.1⟩) hxT,
+    exact (hb ⟨closure_mono (s := cell Z X' L T) (t := Y ∩ Z) (fun y hy => ⟨(hy.2.2 Y hY).2 hT,
+        hy.1⟩) hxT,
       subset_closure ⟨hx.1, hxY⟩⟩).elim
 
 omit [TopologicalSpace X] in

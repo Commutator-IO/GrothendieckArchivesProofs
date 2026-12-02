@@ -90,7 +90,7 @@ structure Frame (E N : Type*) [Ring E] [StarRing E] [AddCommGroup N] (r : ℕ) w
   ξ : N
   ψ_ξ : ψ ξ = 1
   /-- The intersection form of (e). -/
-  I : MultilinearMap ℤ (fun _ : Fin r => N) ℤ
+  I : MultilinearMap (RingHom.id ℤ) (fun _ : Fin r => N) ℤ
   /-- The degree of (e) 3). -/
   ν : E → ℤ
   I_pb : ∀ u (v : Fin r → N), I (fun i => pb u (v i)) = ν u * I v
@@ -163,7 +163,9 @@ theorem I_pb_add_intCast (α : E) (n : ℤ) :
     simp [wt, sel]
   rw [h, MultilinearMap.map_sum]
   refine Finset.sum_congr rfl fun f _ => ?_
-  rw [MultilinearMap.map_smul_univ, prod_pow_eq_pow_sum, smul_eq_mul]
+  rw [MultilinearMap.map_smul_univ]
+  simp only [RingHom.id_apply]
+  rw [prod_pow_eq_pow_sum, smul_eq_mul]
 
 /-- The polynomial `P` with `P(n) = ν(α + n)`, over `ℚ`. -/
 noncomputable def charPoly (α : E) : ℚ[X] :=
@@ -200,7 +202,7 @@ theorem coeff_charPoly (α : E) (k : ℕ) :
     (F.charPoly α).coeff k = ((F.I fun _ => F.ξ : ℤ) : ℚ)⁻¹ *
       ∑ f : Fin r → Fin 3,
         if k = ∑ i, wt (f i) then ((F.I fun i => F.sel α (f i) : ℤ) : ℚ) else 0 := by
-  simp [charPoly, coeff_C_mul, finsetSum_coeff]
+  simp [charPoly, coeff_C_mul]
 
 theorem sum_wt_le (f : Fin r → Fin 3) : ∑ i, wt (f i) ≤ 2 * r := by
   calc ∑ i, wt (f i) ≤ ∑ _i : Fin r, 2 := sum_le_sum fun i _ => wt_le _
@@ -335,7 +337,8 @@ theorem tr_star_mul_self_mul_I {m : ℕ} (F : Frame E N (m + 1))
     (α : E) :
     F.tr (star α * α) * ((F.I fun _ => F.ξ : ℤ) : ℚ) =
       2 * (m + 1) * ((F.I (Function.update (fun _ => F.ξ) 0 (F.pb α F.ξ)) : ℤ) : ℚ) := by
-  rw [tr_mul_I F hsym, Dξ_star_mul_self, MultilinearMap.map_update_smul, smul_eq_mul]
+  rw [tr_mul_I F hsym, Dξ_star_mul_self, MultilinearMap.map_update_smul, RingHom.id_apply,
+    smul_eq_mul]
   push_cast
   ring
 
@@ -394,7 +397,7 @@ theorem tr_star_mul_self_pos {E N : Type*} [Ring E] [StarRing E] [AddCommGroup N
 namespace ModelA
 
 /-- `I(x, y) = x₁ y₂` on `ℤ²`. -/
-def I : MultilinearMap ℤ (fun _ : Fin 2 => ℤ × ℤ) ℤ :=
+def I : MultilinearMap (RingHom.id ℤ) (fun _ : Fin 2 => ℤ × ℤ) ℤ :=
   (MultilinearMap.mkPiAlgebra ℤ (Fin 2) ℤ).compLinearMap
     ![LinearMap.fst ℤ ℤ ℤ, LinearMap.snd ℤ ℤ ℤ]
 
@@ -487,7 +490,8 @@ namespace ModelB
 open Quaternion
 
 /-- `I(x) = x` on `ℤ`, `r = 1`. -/
-def I : MultilinearMap ℤ (fun _ : Fin 1 => ℤ) ℤ := MultilinearMap.mkPiAlgebra ℤ (Fin 1) ℤ
+def I : MultilinearMap (RingHom.id ℤ) (fun _ : Fin 1 => ℤ) ℤ :=
+  MultilinearMap.mkPiAlgebra ℤ (Fin 1) ℤ
 
 theorem I_apply (v : Fin 1 → ℤ) : I v = v 0 := by
   simp [I, MultilinearMap.mkPiAlgebra_apply]

@@ -242,7 +242,7 @@ theorem prop_131 [QuasiSober X] [QuasiSober Y] [T0Space Y] {f : X → Y} (hf : C
     have hξ : closure {hC.1.genericPoint} = C := hC.1.closure_genericPoint hCc
     have hy : closure {hY'.genericPoint} = Y' := hY'.closure_genericPoint hY'c
     have h1 : hY'.genericPoint ⤳ f hC.1.genericPoint := by
-      rw [specializes_iff_mem_closure, hy]; exact hC.1.genericPoint.2
+      rw [specializes_iff_mem_closure, hy]; exact hC.1.genericPoint.property
     obtain ⟨x', hx', hfx'⟩ := hg h1
     have hx'Y : x' ∈ f ⁻¹' Y' := by
       change f x' ∈ Y'
@@ -272,12 +272,12 @@ theorem prop_131 [QuasiSober X] [QuasiSober Y] [T0Space Y] {f : X → Y} (hf : C
       rintro _ ⟨z, hz, rfl⟩
       have hz' : hC.1.genericPoint ⤳ z := by
         rw [specializes_iff_mem_closure]; exact hξ.ge hz
-      exact specializes_iff_mem_closure.1 ((hz'.map continuous_subtype_val).map hf)
+      exact specializes_iff_mem_closure.1 ((hz'.map continuous_subtypeVal).map hf)
     have h1 : f hC.1.genericPoint ⤳ y := by
       rw [specializes_iff_mem_closure]
       exact closure_minimal himg isClosed_closure (hdom (subset_closure rfl))
     have h2 : y ⤳ f hC.1.genericPoint := by
-      rw [specializes_iff_mem_closure]; exact hC.1.genericPoint.2
+      rw [specializes_iff_mem_closure]; exact hC.1.genericPoint.property
     refine ⟨hC.1.genericPoint, ?_, (h1.antisymm h2).eq⟩
     have : hC.1.genericPoint ⤳ (⟨x, hx⟩ : f ⁻¹' closure ({y} : Set Y)) := by
       rw [specializes_iff_mem_closure]; exact hξ.ge hxC

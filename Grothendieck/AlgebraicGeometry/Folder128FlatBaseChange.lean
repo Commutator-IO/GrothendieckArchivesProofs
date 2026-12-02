@@ -89,7 +89,7 @@ theorem isConductorIdeal_baseChange [Module.Flat A B] {I : Ideal A}
       (Algebra.linearMap A S ∘ₗ I.subtype).rTensor B
     have hν : Function.Injective ν := (TensorProduct.comm A S B).injective.comp
       (Module.Flat.rTensor_preserves_injective_linearMap _
-        (fun x y hxy => Subtype.ext (sub_eq_zero.1 (h.inj _ (I.sub_mem x.2 y.2)
+        (fun x y hxy => Subtype.ext (sub_eq_zero.1 (h.inj _ (I.sub_mem x.property y.property)
           (by rw [map_sub, sub_eq_zero]; exact hxy)))))
     have he : ∀ t, algebraMap B (B ⊗[A] S) (smulMap I B t) = ν t := fun t => by
       induction t using TensorProduct.inductionOn with
@@ -235,7 +235,7 @@ variable {k}
 /-- The inclusion `A → S`. -/
 noncomputable abbrev ι (x : ExA k) : ExS k := algebraMap (ExA k) (ExS k) x
 
-lemma ι_fst (x : ExA k) : (pr₁ (ι x)).fst = (pr₂ (ι x)).fst := (show exA k from x).2
+lemma ι_fst (x : ExA k) : (pr₁ (ι x)).fst = (pr₂ (ι x)).fst := (show exA k from x).property
 
 lemma ι_injective : Function.Injective (ι : ExA k → ExS k) := Subtype.val_injective
 

@@ -202,12 +202,13 @@ stationary (well-foundedness of `⊂` on irreducible closed sets). -/
 @[buffalo "51wmmpHand0-30451"]
 theorem prop_30451 (X : Type*) [TopologicalSpace X] :
     NoetherianSpace X ↔ (∀ Z : Set X, IsClosed Z → (irreducibleComponents Z).Finite) ∧
-      WellFounded (fun s t : {s : Set X // IsIrreducible s ∧ IsClosed s} => s.1 ⊂ t.1) := by
-  have h1 : NoetherianSpace X ↔ WellFoundedLT (Closeds X) := (noetherianSpace_TFAE X).out 1 2
+      WellFounded (fun s t : {s : Set X // IsIrreducible s ∧ IsClosed s} => s.val ⊂ t.val) := by
+  have h1 : NoetherianSpace X ↔ WellFoundedLT (Closeds X) := (noetherianSpace_tfae X).out 1 2
   constructor
   · intro hN
     refine ⟨fun Z _ => NoetherianSpace.finite_irreducibleComponents, ?_⟩
-    let f : {s : Set X // IsIrreducible s ∧ IsClosed s} → Closeds X := fun s => ⟨s.1, s.2.2⟩
+    let f : {s : Set X // IsIrreducible s ∧ IsClosed s} → Closeds X := fun s => ⟨s.val,
+        s.property.2⟩
     have hwf : WellFounded ((· < ·) : Closeds X → Closeds X → Prop) := wellFounded_lt
     exact Subrelation.wf (r := InvImage (· < ·) f) (fun {s t} h => h) (InvImage.wf f hwf)
   · rintro ⟨ha, hb⟩
@@ -227,21 +228,21 @@ theorem prop_30451 (X : Type*) [TopologicalSpace X] :
           exact hle (subset_closure ⟨⟨z, hz⟩, hzC, rfl⟩)
         · refine Finset.sup_le fun c hc => ?_
           obtain ⟨C, -, rfl⟩ := Finset.mem_image.1 hc
-          exact closure_minimal (by rintro _ ⟨y, -, rfl⟩; exact y.2) Z.isClosed
+          exact closure_minimal (by rintro _ ⟨y, -, rfl⟩; exact y.property) Z.isClosed
       rw [heq]
       refine acc_finsetSup _ fun c hc => ?_
       obtain ⟨C, hC, rfl⟩ := Finset.mem_image.1 hc
       have hCi : IsIrreducible (closure (Subtype.val '' C)) :=
-        ((hF.mem_toFinset.1 hC).1.image _ continuous_subtype_val.continuousOn).closure
+        ((hF.mem_toFinset.1 hC).1.image _ continuous_subtypeVal.continuousOn).closure
       exact hZ _ hCi isClosed_closure
-        (closure_minimal (by rintro _ ⟨y, -, rfl⟩; exact y.2) Z.isClosed)
+        (closure_minimal (by rintro _ ⟨y, -, rfl⟩; exact y.property) Z.isClosed)
     have L2 : ∀ C : {s : Set X // IsIrreducible s ∧ IsClosed s},
-        Acc (· < ·) (⟨C.1, C.2.2⟩ : Closeds X) := by
+        Acc (· < ·) (⟨C.val, C.property.2⟩ : Closeds X) := by
       intro C
       induction C using hb.induction with
       | _ C ih =>
         refine Acc.intro _ fun W hW => L1 W fun D hD hDc hDW => ?_
-        have hlt : (W : Set X) ⊂ C.1 := hW
+        have hlt : (W : Set X) ⊂ C.val := hW
         exact ih ⟨D, hD, hDc⟩ (Set.ssubset_of_subset_of_ssubset hDW hlt)
     rw [h1]
     exact ⟨fun Z => L1 Z fun D hD hDc _ => L2 ⟨D, hD, hDc⟩⟩
@@ -270,9 +271,9 @@ theorem prop_30897 {X : Type*} [TopologicalSpace X] (U : Set X) (hU : IsOpen U) 
   constructor
   · intro hT
     obtain ⟨Z, hZ, hTZ⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible _
-      (hT.1.image _ continuous_subtype_val.continuousOn)
+      (hT.1.image _ continuous_subtypeVal.continuousOn)
     obtain ⟨t, ht⟩ := hT.1.nonempty
-    have hne : (Z ∩ U).Nonempty := ⟨t, hTZ ⟨t, ht, rfl⟩, t.2⟩
+    have hne : (Z ∩ U).Nonempty := ⟨t, hTZ ⟨t, ht, rfl⟩, t.property⟩
     refine ⟨Z, hZ, hne, ?_⟩
     have hsub : T ⊆ Subtype.val ⁻¹' Z := Set.image_subset_iff.1 hTZ
     exact le_antisymm hsub (hT.2 (hpre Z hZ hne).1 hsub)

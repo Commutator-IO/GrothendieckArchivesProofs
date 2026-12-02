@@ -185,7 +185,7 @@ def YJ.corepresentableBy {A : Type u} [CommRing A] [Algebra k A] (J : Ideal A) :
     { toFun := fun φ => ⟨φ.hom.comp (Ideal.Quotient.mkₐ k J), fun f hf => by
         change φ.hom (Ideal.Quotient.mk J f) = 0
         rw [Ideal.Quotient.eq_zero_iff_mem.2 hf, map_zero]⟩
-      invFun := fun x => CommAlgCat.ofHom (Ideal.Quotient.liftₐ J (pt k x.1) x.2)
+      invFun := fun x => CommAlgCat.ofHom (Ideal.Quotient.liftₐ J (pt k x.val) x.property)
       left_inv := fun φ => by
         apply CommAlgCat.hom_ext
         exact Ideal.Quotient.algHom_ext _ (AlgHom.ext fun _ => rfl)
@@ -469,9 +469,9 @@ theorem def_20208_top (X : Type u) [TopologicalSpace X] :
   rw [preconnectedSpace_iff_clopen]
   constructor
   · intro h s hs
-    let i' : TopCat.of s ⟶ TopCat.of X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    let i' : TopCat.of s ⟶ TopCat.of X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
     let i'' : TopCat.of (sᶜ : Set X) ⟶ TopCat.of X :=
-      TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+      TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
     have hc : Nonempty (IsColimit (BinaryCofan.mk i' i'')) := by
       rw [TopCat.binaryCofan_isColimit_iff]
       refine ⟨hs.isOpen.isOpenEmbedding_subtypeVal, hs.compl.isOpen.isOpenEmbedding_subtypeVal, ?_⟩
@@ -786,7 +786,7 @@ theorem rem_21237 (A : Type*) [CommRing A] :
   rw [preconnectedSpace_iff_clopen]
   constructor
   · intro h s hs
-    rcases h _ (Φ.symm ⟨s, hs⟩).2 with h0 | h0
+    rcases h _ (Φ.symm ⟨s, hs⟩).property with h0 | h0
     · left
       have : Φ.symm ⟨s, hs⟩ = Φ.symm ⊥ := by
         rw [PrimeSpectrum.isIdempotentElemEquivClopens_symm_bot]; exact Subtype.ext h0
@@ -898,13 +898,14 @@ theorem prop_21989 {A : Type*} [CommRing A] (P : Ideal A) [P.IsPrime] (K' : Type
     simp only [j, RingHom.mem_ker, RingHom.comp_apply,
       IsFractionRing.to_map_eq_zero_iff, Ideal.Quotient.eq_zero_iff_mem]
   have hinj : ∀ u : {u : A →+* K' // RingHom.ker u = P},
-      Function.Injective (Ideal.Quotient.lift P u.1 fun a ha => by rw [← u.2] at ha; exact ha) :=
+      Function.Injective (Ideal.Quotient.lift P u.val fun a ha => by rw [← u.property] at ha; exact
+          ha) :=
     fun u => by
       rw [injective_iff_map_eq_zero]
       intro x hx
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
       refine Ideal.Quotient.eq_zero_iff_mem.2 ?_
-      rw [← u.2]; exact hx
+      rw [← u.property]; exact hx
   exact
     { toFun := fun u => IsFractionRing.lift (hinj u)
       invFun := fun φ => ⟨φ.comp j, by rw [ker_comp_field, hj]⟩

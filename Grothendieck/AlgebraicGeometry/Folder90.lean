@@ -139,7 +139,7 @@ noncomputable def rangeEquiv : R ≃+* (algebraMap R K).range :=
 noncomputable def ev0 : B R K →+* R :=
   (rangeEquiv R K).symm.toRingHom.comp
     ((constantCoeff.comp (B R K).val.toRingHom).codRestrict _ fun f => by
-      obtain ⟨r, hr⟩ := mem_B.1 f.2
+      obtain ⟨r, hr⟩ := mem_B.1 f.property
       exact ⟨r, by simpa [coeff_zero_eq_eval_zero] using hr⟩)
 
 omit [IsDomain R] [IsDiscreteValuationRing R] in
@@ -287,7 +287,8 @@ theorem saturation_eq : saturation R K = KT R K := by
   · rintro ⟨c, hc⟩
     obtain ⟨⟨a, s⟩, hcs⟩ := IsLocalization.surj (nonZeroDivisors R) c
     simp only at hcs
-    refine ⟨s, nonZeroDivisors.ne_zero s.2, Submodule.mem_span_singleton.2 ⟨a, Subtype.ext ?_⟩⟩
+    refine ⟨s, nonZeroDivisors.ne_zero s.property, Submodule.mem_span_singleton.2 ⟨a, Subtype.ext
+        ?_⟩⟩
     change a • (X : K[X]) = (s : R) • (b : K[X])
     rw [hc, Algebra.smul_def, Algebra.smul_def, Polynomial.algebraMap_apply,
       Polynomial.algebraMap_apply, ← mul_assoc, ← C_mul, mul_comm (algebraMap R K s), hcs]
@@ -304,7 +305,9 @@ theorem not_fg_saturation : ¬ (KT R K).FG := by
       map_smul' := fun r b => by
         simp [Algebra.smul_def, Polynomial.algebraMap_apply, coeff_C_mul] }
   have hφ : (KT R K).map φ = ⊤ := by
-    refine eq_top_iff.2 fun c _ => ⟨⟨C c * X, C_mul_X_mem c⟩, ⟨c, rfl⟩, by simp [φ]⟩
+    refine eq_top_iff.2 fun c _ => ⟨⟨C c * X, C_mul_X_mem c⟩, ⟨c, rfl⟩, ?_⟩
+    change (C c * X : K[X]).coeff 1 = c
+    simp
   have : Module.Finite R K := ⟨hφ ▸ h.map φ⟩
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible R
   have hϖ0 : algebraMap R K ϖ ≠ 0 :=

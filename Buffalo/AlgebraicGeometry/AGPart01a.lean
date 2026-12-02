@@ -138,7 +138,7 @@ theorem cex_791 : ∃ f : MvPolynomial Unit (ZMod 2), f ≠ 0 ∧ ∀ x : Unit �
   refine ⟨X () ^ 2 - X (), fun h => ?_, fun x => ?_⟩
   · have := congrArg (aeval (R := ZMod 2) (fun _ => (Polynomial.X : Polynomial (ZMod 2)))) h
     simp only [map_sub, map_pow, aeval_X, map_zero] at this
-    have h2 := congrArg (Polynomial.coeff · 1) this
+    have h2 := congrArg (fun q : Polynomial (ZMod 2) => q.coeff 1) this
     simp [Polynomial.coeff_X] at h2
   · simp only [map_sub, map_pow, eval_X]
     generalize x () = a
@@ -230,7 +230,7 @@ def VJ.corepresentableBy (J : Ideal (MvPolynomial I k)) :
         have := aeval_comp_algHom k φ.hom (can k J) f
         simp only [can] at this
         rw [this, aeval_can, Ideal.Quotient.eq_zero_iff_mem.2 hf, map_zero]⟩
-      invFun := fun x => CommAlgCat.ofHom (Ideal.Quotient.liftₐ J (aeval x.1) x.2)
+      invFun := fun x => CommAlgCat.ofHom (Ideal.Quotient.liftₐ J (aeval x.val) x.property)
       left_inv := fun φ => by
         apply CommAlgCat.hom_ext
         apply Ideal.Quotient.algHom_ext
@@ -411,23 +411,23 @@ map `E^I → E^{I'}`, given by `F : I' → P_I`, whose homomorphism `P_{I'} → 
 @[buffalo "51wmmpHand0-4571"]
 theorem prop_4571 {I' : Type u} (J : Ideal (MvPolynomial I k)) (J' : Ideal (MvPolynomial I' k))
     (φ : (VJ k J).toFunctor ⟶ (VJ k J').toFunctor) :
-    ∃ F : I' → MvPolynomial I k, (∀ f ∈ J', bind₁ F f ∈ J) ∧
+    ∃ F : I' → MvPolynomial I k, (∀ f ∈ J', aeval F f ∈ J) ∧
       ∀ (k' : CommAlgCat.{u} k) (x : (VJ k J).toFunctor.obj k'),
-        (φ.app k' x).1 = fun i' => aeval x.1 (F i') := by
+        (φ.app k' x).val = fun i' => aeval x.val (F i') := by
   let K := CommAlgCat.of k (MvPolynomial I k ⧸ J)
   let x0 : (VJ k J).toFunctor.obj K := ⟨can k J, can_mem k J⟩
-  let p : I' → MvPolynomial I k ⧸ J := (φ.app K x0).1
+  let p : I' → MvPolynomial I k ⧸ J := (φ.app K x0).val
   choose F hF using fun i' => Ideal.Quotient.mk_surjective (p i')
   have hp : p = fun i' => Ideal.Quotient.mk J (F i') := funext fun i' => (hF i').symm
   refine ⟨F, fun f hf => ?_, fun k' x => ?_⟩
-  · have h := (φ.app K x0).2 f hf
+  · have h := (φ.app K x0).property f hf
     change aeval p f = 0 at h
     rw [hp] at h
     have := aeval_comp_algHom k (Ideal.Quotient.mkₐ k J) F f
     simp only [Ideal.Quotient.mkₐ_eq_mk] at this
     rw [this, Ideal.Quotient.eq_zero_iff_mem] at h
     exact h
-  · let u : K ⟶ k' := CommAlgCat.ofHom (Ideal.Quotient.liftₐ J (aeval x.1) x.2)
+  · let u : K ⟶ k' := CommAlgCat.ofHom (Ideal.Quotient.liftₐ J (aeval x.val) x.property)
     have hx : (VJ k J).toFunctor.map u x0 = x := by
       apply Subtype.ext
       funext i

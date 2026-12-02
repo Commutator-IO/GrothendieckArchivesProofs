@@ -76,11 +76,11 @@ theorem xor3_eq_right : ∀ a b c : Bool, xor3 a b c = c → a = b := by decide
 /-- The sections of a diagram of copies of `Bool` are closed under the ternary `xor`. -/
 def sectionXor3 {K : Type} [SmallCategory K] (F : K ⥤ Type) (e : ∀ k, F.obj k ≃ Bool)
     (s₁ s₂ s₃ : F.sections) : F.sections :=
-  ⟨fun k => (e k).symm (xor3 (e k (s₁.1 k)) (e k (s₂.1 k)) (e k (s₃.1 k))), by
+  ⟨fun k => (e k).symm (xor3 (e k (s₁.val k)) (e k (s₂.val k)) (e k (s₃.val k))), by
     intro j k f
     have hg := xor3_comm_map (fun b => e k (F.map f ((e j).symm b)))
-      (e j (s₁.1 j)) (e j (s₂.1 j)) (e j (s₃.1 j))
-    simp only [Equiv.symm_apply_apply, s₁.2 f, s₂.2 f, s₃.2 f] at hg
+      (e j (s₁.val j)) (e j (s₂.val j)) (e j (s₃.val j))
+    simp only [Equiv.symm_apply_apply, s₁.property f, s₂.property f, s₃.property f] at hg
     dsimp only
     rw [← hg, Equiv.symm_apply_apply]⟩
 
@@ -94,9 +94,10 @@ theorem no_limit_of_bools {K : Type} [SmallCategory K] (F : K ⥤ Type) (e : ∀
   let φ : Fin 3 ≃ F.sections := E.symm.trans (Types.isLimitEquivSections hc)
   let t := sectionXor3 F e (φ 0) (φ 1) (φ 2)
   obtain ⟨i, hi⟩ := φ.surjective t
-  have key : ∀ k, xor3 (e k ((φ 0).1 k)) (e k ((φ 1).1 k)) (e k ((φ 2).1 k)) = e k ((φ i).1 k) :=
+  have key : ∀ k, xor3 (e k ((φ 0).val k)) (e k ((φ 1).val k)) (e k ((φ 2).val k)) = e k ((φ i).val
+      k) :=
     fun k => by rw [hi]; simp [t, sectionXor3]
-  have sec : ∀ a b : Fin 3, (∀ k, e k ((φ a).1 k) = e k ((φ b).1 k)) → a = b := by
+  have sec : ∀ a b : Fin 3, (∀ k, e k ((φ a).val k) = e k ((φ b).val k)) → a = b := by
     intro a b h
     exact φ.injective (Subtype.ext (funext fun k => (e k).injective (h k)))
   fin_cases i

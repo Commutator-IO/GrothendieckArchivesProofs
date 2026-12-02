@@ -195,7 +195,7 @@ theorem exists_comulI (i : ι) : ∃ d : H.Bi i →ₗ[A] H.Bi i ⊗[A] H.Bi i,
   obtain ⟨d, hd⟩ := Module.projective_lifting_property
     (TensorProduct.map (H.Bi i).subtype (H.Bi i).subtype).rangeRestrict
     ((Coalgebra.comul (R := A) ∘ₗ (H.Bi i).subtype).codRestrict _
-      fun b => H.comul_mem i b b.2) (LinearMap.surjective_rangeRestrict _)
+      fun b => H.comul_mem i b b.property) (LinearMap.surjective_rangeRestrict _)
   exact ⟨d, LinearMap.ext fun b => congrArg Subtype.val (LinearMap.congr_fun hd b)⟩
 
 /-- `Δᵢ`. -/
@@ -463,7 +463,7 @@ theorem closure_fg {F : Submodule A E} (hF : F.FG) : (H.closure F).FG := by
   obtain ⟨S, rfl⟩ := hF
   obtain ⟨i, hi⟩ := H.exists_mem_range_finset (S.image (Comodule.coact (A := A) (B := B)))
   choose y hy using fun f (hf : f ∈ S) => hi _ (Finset.mem_image_of_mem _ hf)
-  let gen : S × Fin (H.dim i) → E := fun p => H.coeff E i (y p.1 p.1.2) (H.dual i p.2)
+  let gen : S × Fin (H.dim i) → E := fun p => H.coeff E i (y p.1 p.1.property) (H.dual i p.2)
   let G := Submodule.span A (Set.range gen)
   have memG : ∀ (f : E) (hf : f ∈ S) u, H.coeff E i (y f hf) u ∈ G := fun f hf u => by
     rw [H.coeff_eq_sum]
@@ -678,7 +678,7 @@ theorem IsSubcomodule.restrictScalars {N : Submodule A' (A' ⊗[A] E)}
   | tmul c n =>
     induction c with
     | tmul a b =>
-      refine ⟨b ⊗ₜ ⟨a • (n : A' ⊗[A] E), N.smul_mem a n.2⟩, ?_⟩
+      refine ⟨b ⊗ₜ ⟨a • (n : A' ⊗[A] E), N.smul_mem a n.property⟩, ?_⟩
       simp [theta]
     | add c c' hc hc' =>
       rw [TensorProduct.add_tmul, map_add, map_add]
@@ -704,7 +704,7 @@ theorem isLeast_closure_baseChange (F : Submodule A E) :
       induction x with
       | tmul a n =>
         rw [LinearMap.baseChange_tmul, ← mul_one a, ← smul_eq_mul, ← TensorProduct.smul_tmul']
-        exact Submodule.smul_mem _ a (Submodule.subset_span ⟨n, n.2, rfl⟩)
+        exact Submodule.smul_mem _ a (Submodule.subset_span ⟨n, n.property, rfl⟩)
       | add x y hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
     · rintro _ ⟨n, hn, rfl⟩
       exact ⟨1 ⊗ₜ ⟨n, hn⟩, rfl⟩
@@ -718,7 +718,7 @@ theorem isLeast_closure_baseChange (F : Submodule A E) :
     clear hx
     induction x with
     | tmul b n =>
-      exact ⟨(1 ⊗ₜ b) ⊗ₜ ⟨1 ⊗ₜ (n : E), Submodule.subset_span ⟨n, n.2, rfl⟩⟩, rfl⟩
+      exact ⟨(1 ⊗ₜ b) ⊗ₜ ⟨1 ⊗ₜ (n : E), Submodule.subset_span ⟨n, n.property, rfl⟩⟩, rfl⟩
     | add x y hx hy =>
       rw [map_add, TensorProduct.tmul_add, map_add]
       exact Submodule.add_mem _ hx hy

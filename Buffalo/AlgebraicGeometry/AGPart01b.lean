@@ -461,7 +461,7 @@ def prop_9910 (J : Ideal (MvPolynomial I k)) :
 
 theorem prop_9910_apply (J : Ideal (MvPolynomial I k)) (f : MvPolynomial I k)
     (k' : CommAlgCat.{u} k) (x : (VJ k J).toFunctor.obj k') :
-    ((prop_9910 k J).symm (Ideal.Quotient.mk J f)).app k' x = aeval x.1 f :=
+    ((prop_9910 k J).symm (Ideal.Quotient.mk J f)).app k' x = aeval x.val f :=
   rfl
 
 /-! ### Products, sums and fibre products -/

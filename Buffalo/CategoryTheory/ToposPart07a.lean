@@ -141,7 +141,7 @@ functor `E → Ĉ` is fully faithful iff `ι` is dense (every `X` is the colimit
 @[buffalo "ORG14LNb5gE-2248"]
 theorem dense_iff_fullyFaithful [ι.Full] :
     ι.IsDense ↔ Nonempty (Presheaf.restrictedULiftYoneda.{w} ι).FullyFaithful :=
-  Functor.isDense_iff_fullyFaithful_restrictedULiftYoneda ι
+  Functor.isDense_iff_fullyFaithful_restrictedULiftYoneda
 
 /-- ORG14LNb5gE-2248 (0:37:28) [prop] (b) ⇒ (c): every `X` is the target of a strictly
 epimorphic family with sources in `C` (all the arrows from `C`). -/

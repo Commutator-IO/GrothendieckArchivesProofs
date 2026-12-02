@@ -208,7 +208,7 @@ def slMk (x y z : R) : Sl2 R :=
 @[simp] theorem slMk_val (x y z : R) : (slMk x y z).val = coord x y z := rfl
 
 theorem slMk_eta (u : Sl2 R) : u = slMk (u.val 0 1) (u.val 1 0) (u.val 0 0) := by
-  have h : u.val.trace = 0 := u.2
+  have h : u.val.trace = 0 := u.property
   rw [trace_fin_two] at h
   apply Subtype.ext
   ext i j; fin_cases i <;> fin_cases j <;> simp [coord]; linear_combination h
@@ -333,7 +333,7 @@ theorem autFun_comp (h2 : (2 : R) = 0) (g g' : Matrix (Fin 2) (Fin 2) R) (a b a'
       (a * g' 0 0 + b * g' 1 0 + g.det * a') (a * g' 0 1 + b * g' 1 1 + g.det * b') := by
   ext1 u
   rw [LieHom.comp_apply, slMk_eta u, autFun_slMk, autFun_slMk, autFun_slMk, det_mul]
-  simp only [mul_apply, Fin.sum_univ_two]
+  simp only [Matrix.mul_apply, Fin.sum_univ_two]
   congr 1 <;> ring
 
 /-- `autFun g a b` is bijective iff `det g` is a unit. -/
@@ -500,14 +500,14 @@ theorem mem_derFix_iff (h2 : (2 : R) = 0) (D : LieDerivation R (Sl2 R) (Sl2 R)) 
 `sl₂ × R²`. -/
 @[montpellier "82, 26–27"]
 def derFixEquiv (h2 : (2 : R) = 0) : derFix R ≃ₗ[R] (R × R × R) × R × R where
-  toFun D := (((derParams D.1).1 0 0, (derParams D.1).1 0 1, (derParams D.1).1 1 0),
-    (derParams D.1).2)
+  toFun D := (((derParams D.val).1 0 0, (derParams D.val).1 0 1, (derParams D.val).1 1 0),
+    (derParams D.val).2)
   map_add' D D' := by
-    have := (derEquiv h2).map_add D.1 D'.1
+    have := (derEquiv h2).map_add D.val D'.val
     simp only [derEquiv, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk] at this
     simp [this]
   map_smul' c D := by
-    have := (derEquiv h2).map_smul c D.1
+    have := (derEquiv h2).map_smul c D.val
     simp only [derEquiv, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk] at this
     simp [this]
   invFun p := ⟨derFun h2 !![p.1.1, p.1.2.1; p.1.2.2, -p.1.1] p.2.1 p.2.2, by

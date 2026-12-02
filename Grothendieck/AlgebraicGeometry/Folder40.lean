@@ -80,7 +80,7 @@ variable {A : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
 theorem irreducible_radical {n : ℕ} (hn : n ≠ 0) {ϖ u : A} (hϖ : Irreducible ϖ)
     (hu : IsUnit u) : Irreducible (X ^ n - C (ϖ * u)) := by
   have hm := monic_X_pow_sub_C (ϖ * u) hn
-  have hdeg : (X ^ n - C (ϖ * u)).natDegree = n := natDegree_X_pow_sub_C
+  have hdeg : (X ^ n - C (ϖ * u)).natDegree = n := natDegree_X_pow_sub_C _
   refine IsEisensteinAt.irreducible (𝓟 := maximalIdeal A) ⟨?_, ?_, ?_⟩
     (maximalIdeal.isMaximal A).isPrime hm.isPrimitive (by omega)
   · rw [hm.leadingCoeff]; exact fun h => (maximalIdeal.isMaximal A).ne_top
@@ -177,9 +177,9 @@ variable {k : Type*} [Field k]
 /-- `k[[X]][T]/(T^n - X)` is a discrete valuation ring. -/
 @[montpellier "40, 26–27"]
 theorem isDVR_root_X {n : ℕ} (hn : n ≠ 0) :
-    have := isDomain_radical hn PowerSeries.X_irreducible (isUnit_one (M := (PowerSeries k)))
+    have := isDomain_radical hn PowerSeries.irreducible_X (isUnit_one (M := (PowerSeries k)))
     IsDiscreteValuationRing (AdjoinRoot (X ^ n - C (PowerSeries.X * 1 : (PowerSeries k)))) :=
-  isDVR_adjoinRoot hn PowerSeries.X_irreducible isUnit_one
+  isDVR_adjoinRoot hn PowerSeries.irreducible_X isUnit_one
 
 theorem isUnit_X_sub_one : IsUnit (PowerSeries.X - 1 : (PowerSeries k)) := by
   rw [PowerSeries.isUnit_iff_constantCoeff]; simp
@@ -187,10 +187,10 @@ theorem isUnit_X_sub_one : IsUnit (PowerSeries.X - 1 : (PowerSeries k)) := by
 /-- `k[[X]][T]/(T^n + X - X²)` is a discrete valuation ring: `-X + X² = X (X - 1)`. -/
 @[montpellier "40, 26–27"]
 theorem isDVR_root_neg_X_add_X_sq {n : ℕ} (hn : n ≠ 0) :
-    have := isDomain_radical hn PowerSeries.X_irreducible (isUnit_X_sub_one (k := k))
+    have := isDomain_radical hn PowerSeries.irreducible_X (isUnit_X_sub_one (k := k))
     IsDiscreteValuationRing
       (AdjoinRoot (X ^ n - C (PowerSeries.X * (PowerSeries.X - 1) : (PowerSeries k)))) :=
-  isDVR_adjoinRoot hn PowerSeries.X_irreducible isUnit_X_sub_one
+  isDVR_adjoinRoot hn PowerSeries.irreducible_X isUnit_X_sub_one
 
 theorem neg_X_add_X_sq : (-PowerSeries.X + PowerSeries.X ^ 2 : (PowerSeries k)) =
     PowerSeries.X * (PowerSeries.X - 1) := by ring
@@ -348,7 +348,7 @@ abbrev C₂ := AdjoinRoot (X ^ p - C (-PowerSeries.X + PowerSeries.X ^ 2 : (Powe
 
 omit [CharP k p] in
 instance isDomain_C₁ : IsDomain (C₁ (k := k) p) := by
-  have := isDomain_radical hp.out.ne_zero PowerSeries.X_irreducible
+  have := isDomain_radical hp.out.ne_zero PowerSeries.irreducible_X
       (isUnit_one (M := PowerSeries k))
   rwa [mul_one] at this
 

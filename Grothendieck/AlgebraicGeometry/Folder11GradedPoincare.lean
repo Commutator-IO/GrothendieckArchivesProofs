@@ -84,7 +84,7 @@ theorem trace_mul_decompose (hD : DiagonalData 𝒜 ℬ p₁ p₂ n η lam l) {j
   rw [Finset.mul_sum, map_sum]
   refine Finset.sum_eq_single (n - j) (fun i _ hi => ?_) (fun h => ?_)
   · exact hD.trace_eq_zero (j + i) (by omega) _
-      (SetLike.GradedMul.mul_mem hy (decompose 𝒜 z i).2)
+      (SetLike.GradedMul.mul_mem hy (decompose 𝒜 z i).property)
   · rw [DFinsupp.notMem_support_iff.1 h]
     simp
 
@@ -94,7 +94,7 @@ theorem eq_zero_of_forall_trace_mul (hD : DiagonalData 𝒜 ℬ p₁ p₂ n η l
   classical
   rw [← DirectSum.sum_support_decompose 𝒜 z]
   refine Finset.sum_eq_zero fun i _ => ?_
-  refine eq_zero_of_trace_mul hD (i := i) (j := n - i) (by omega) (decompose 𝒜 z i).2
+  refine eq_zero_of_trace_mul hD (i := i) (j := n - i) (by omega) (decompose 𝒜 z i).property
     fun y hy => ?_
   have := trace_mul_decompose hD hy z
   rw [show n - (n - i) = i by omega] at this

@@ -524,12 +524,12 @@ variable {k A : Type*} [CommRing k] [CommRing A] [Algebra k A] (D : DiagData k A
 
 /-- The star edges of a partition: each block joined to its least element. -/
 noncomputable def edges (R : Finpartition (Finset.univ : Finset I)) : Multiset (I × I) :=
-  ∑ p ∈ R.parts.attach, (p.1.erase (p.1.min' (R.nonempty_of_mem_parts p.2))).val.map
-    fun v => (p.1.min' (R.nonempty_of_mem_parts p.2), v)
+  ∑ p ∈ R.parts.attach, (p.val.erase (p.val.min' (R.nonempty_of_mem_parts p.property))).val.map
+    fun v => (p.val.min' (R.nonempty_of_mem_parts p.property), v)
 
 /-- `δ_R`: the product of the small diagonals of the blocks of `R`. -/
 noncomputable def δR (R : Finpartition (Finset.univ : Finset I)) : B :=
-  ∏ p ∈ R.parts.attach, δ D ι p.1 (p.1.min' (R.nonempty_of_mem_parts p.2))
+  ∏ p ∈ R.parts.attach, δ D ι p.val (p.val.min' (R.nonempty_of_mem_parts p.property))
 
 theorem P_edges (R : Finpartition (Finset.univ : Finset I)) : P D ι (edges R) = δR D ι R := by
   rw [edges, P_sum]
@@ -539,12 +539,12 @@ theorem card_edges (R : Finpartition (Finset.univ : Finset I)) :
     Multiset.card (edges R) + R.parts.card = Fintype.card I := by
   simp only [edges, Multiset.card_sum, Multiset.card_map, Finset.card_val]
   have h : ∀ p ∈ R.parts.attach,
-      (p.1.erase (p.1.min' (R.nonempty_of_mem_parts p.2))).card = p.1.card - 1 :=
+      (p.val.erase (p.val.min' (R.nonempty_of_mem_parts p.property))).card = p.val.card - 1 :=
     fun p _ => Finset.card_erase_of_mem (Finset.min'_mem _ _)
   rw [Finset.sum_congr rfl h, ← Finset.card_attach (s := R.parts), Finset.card_eq_sum_ones,
     ← Finset.sum_add_distrib]
-  have h2 : ∀ p ∈ R.parts.attach, p.1.card - 1 + 1 = p.1.card := fun p _ =>
-    Nat.sub_add_cancel (Finset.card_pos.2 (R.nonempty_of_mem_parts p.2))
+  have h2 : ∀ p ∈ R.parts.attach, p.val.card - 1 + 1 = p.val.card := fun p _ =>
+    Nat.sub_add_cancel (Finset.card_pos.2 (R.nonempty_of_mem_parts p.property))
   rw [Finset.sum_congr rfl h2, Finset.sum_attach R.parts Finset.card, R.sum_card_parts,
     Finset.card_univ]
 
@@ -1471,8 +1471,8 @@ def nb (R : Finpartition (Finset.univ : Finset I)) (C : Finset I) : ℕ :=
 /-- The star edges of the blocks of `R` and `R'` inside `C`. -/
 noncomputable def edgesIn (R R' : Finpartition (Finset.univ : Finset I)) (C : Finset I) :
     Multiset (I × I) :=
-  ∑ p ∈ R.parts.attach.filter (·.1 ⊆ C), star p.1 (R.nonempty_of_mem_parts p.2) +
-    ∑ p ∈ R'.parts.attach.filter (·.1 ⊆ C), star p.1 (R'.nonempty_of_mem_parts p.2)
+  ∑ p ∈ R.parts.attach.filter (·.val ⊆ C), star p.val (R.nonempty_of_mem_parts p.property) +
+    ∑ p ∈ R'.parts.attach.filter (·.val ⊆ C), star p.val (R'.nonempty_of_mem_parts p.property)
 
 /-- The value of a block with a set `S` of marks. -/
 noncomputable def Fm (S : Finset I) (c : ℕ) (V : Finset I) (r : I) : B :=
@@ -1487,15 +1487,16 @@ theorem sub_block {R R'' : Finpartition (Finset.univ : Finset I)} (h : R ≤ R''
 theorem prod_fiber {R R'' : Finpartition (Finset.univ : Finset I)} (h : R ≤ R'')
     (f : {p // p ∈ R.parts} → B) :
     ∏ p ∈ R.parts.attach, f p =
-      ∏ C ∈ R''.parts.attach, ∏ p ∈ R.parts.attach.filter (·.1 ⊆ C.1), f p := by
+      ∏ C ∈ R''.parts.attach, ∏ p ∈ R.parts.attach.filter (·.val ⊆ C.val), f p := by
   rw [← Finset.prod_fiberwise_of_maps_to (t := R''.parts.attach)
-    (g := fun p => ⟨R''.part (p.1.min' (R.nonempty_of_mem_parts p.2)),
+    (g := fun p => ⟨R''.part (p.val.min' (R.nonempty_of_mem_parts p.property)),
       R''.part_mem.2 (Finset.mem_univ _)⟩) fun _ _ => Finset.mem_attach _ _]
   refine Finset.prod_congr rfl fun C _ => Finset.prod_congr ?_ fun _ _ => rfl
   ext p
   simp only [Finset.mem_filter, Finset.mem_attach, true_and, Subtype.ext_iff,
-    R''.part_eq_iff_mem C.2]
-  exact ⟨sub_block h p.2 C.2 (Finset.min'_mem _ _), fun hp => hp (Finset.min'_mem _ _)⟩
+    R''.part_eq_iff_mem C.property]
+  exact ⟨sub_block h p.property C.property (Finset.min'_mem _ _), fun hp => hp (Finset.min'_mem _
+      _)⟩
 
 theorem card_block {R R'' : Finpartition (Finset.univ : Finset I)} (h : R ≤ R'')
     {C : Finset I} (hC : C ∈ R''.parts) :
@@ -1509,8 +1510,8 @@ theorem card_block {R R'' : Finpartition (Finset.univ : Finset I)} (h : R ≤ R'
   exact ⟨p, ⟨hp, sub_block h hp hC hxp hx⟩, hxp⟩
 
 theorem card_edgesIn (R : Finpartition (Finset.univ : Finset I)) (C : Finset I) :
-    Multiset.card (∑ p ∈ R.parts.attach.filter (·.1 ⊆ C),
-      star p.1 (R.nonempty_of_mem_parts p.2)) + nb R C =
+    Multiset.card (∑ p ∈ R.parts.attach.filter (·.val ⊆ C),
+      star p.val (R.nonempty_of_mem_parts p.property)) + nb R C =
       ∑ p ∈ R.parts.filter (· ⊆ C), p.card := by
   simp only [star, Multiset.card_sum, Multiset.card_map, Finset.card_val, nb]
   rw [Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_filter, Finset.sum_filter,
@@ -1519,7 +1520,7 @@ theorem card_edgesIn (R : Finpartition (Finset.univ : Finset I)) (C : Finset I) 
   refine Finset.sum_congr rfl fun p _ => ?_
   split_ifs
   · rw [Finset.card_erase_of_mem (Finset.min'_mem _ _),
-      Nat.sub_add_cancel (Finset.card_pos.2 (R.nonempty_of_mem_parts p.2))]
+      Nat.sub_add_cancel (Finset.card_pos.2 (R.nonempty_of_mem_parts p.property))]
   · rfl
 
 omit [Fintype I] in
@@ -1565,21 +1566,22 @@ theorem join_rule (R R' R'' : Finpartition (Finset.univ : Finset I)) (hR : R ≤
     (hR' : R' ≤ R'') (hc : ∀ C ∈ R''.parts, ∀ v ∈ C, ∀ w ∈ C, Relation.EqvGen (Rel R R') v w) :
     (∀ C ∈ R''.parts, nb R C + nb R' C ≤ C.card + 1) ∧
     δR D ι R * δR D ι R' = ∏ C ∈ R''.parts.attach,
-      F D ι (C.1.card + 1 - nb R C.1 - nb R' C.1) C.1
-        (C.1.min' (R''.nonempty_of_mem_parts C.2)) := by
+      F D ι (C.val.card + 1 - nb R C.val - nb R' C.val) C.val
+        (C.val.min' (R''.nonempty_of_mem_parts C.property)) := by
   have hg : ∀ C ∈ R''.parts, ∀ r ∈ C, C.card ≤ Multiset.card (edgesIn R R' C) + 1 ∧
       P D ι (edgesIn R R' C) = F D ι (Multiset.card (edgesIn R R' C) + 1 - C.card) C r := by
     intro C hC r hr
     refine graph_rule D ι _ _ _ rfl (fun e he => ?_)
       (fun v hv w hw => (conn_block hR hR' hC (hc C hC v hv w hw)).2 hv) r hr
     obtain ⟨Q, p, hp, he⟩ : ∃ Q : Finpartition (Finset.univ : Finset I), ∃ p ∈ Q.parts.attach.filter
-        (·.1 ⊆ C), e ∈ star p.1 (Q.nonempty_of_mem_parts p.2) := by
+        (·.val ⊆ C), e ∈ star p.val (Q.nonempty_of_mem_parts p.property) := by
       rcases Multiset.mem_add.1 he with he | he <;>
         obtain ⟨p, hp, he⟩ := Multiset.mem_sum.1 he
       exacts [⟨R, p, hp, he⟩, ⟨R', p, hp, he⟩]
     obtain ⟨v, hv, rfl⟩ := Multiset.mem_map.1 he
     have hpC := (Finset.mem_filter.1 hp).2
-    exact ⟨hpC (Finset.min'_mem _ (Q.nonempty_of_mem_parts p.2)), hpC (Finset.mem_of_mem_erase hv)⟩
+    exact ⟨hpC (Finset.min'_mem _ (Q.nonempty_of_mem_parts p.property)), hpC
+        (Finset.mem_of_mem_erase hv)⟩
   have hcard : ∀ C ∈ R''.parts, Multiset.card (edgesIn R R' C) + nb R C + nb R' C =
       2 * C.card := fun C hC => by
     have h1 := card_edgesIn R C
@@ -1593,15 +1595,16 @@ theorem join_rule (R R' R'' : Finpartition (Finset.univ : Finset I)) (hR : R ≤
     have := hcard C hC
     omega
   · have hst : ∀ (Q : Finpartition (Finset.univ : Finset I)) (p : {p // p ∈ Q.parts}),
-        δ D ι p.1 (p.1.min' (Q.nonempty_of_mem_parts p.2)) =
-          P D ι (star p.1 (Q.nonempty_of_mem_parts p.2)) := fun Q p => (P_star D ι _ _).symm
+        δ D ι p.val (p.val.min' (Q.nonempty_of_mem_parts p.property)) =
+          P D ι (star p.val (Q.nonempty_of_mem_parts p.property)) := fun Q p => (P_star D ι _
+              _).symm
     rw [δR, δR, prod_fiber hR, prod_fiber hR', ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun C _ => ?_
-    have hmin := Finset.min'_mem C.1 (R''.nonempty_of_mem_parts C.2)
+    have hmin := Finset.min'_mem C.val (R''.nonempty_of_mem_parts C.property)
     simp only [hst, ← P_sum, ← P_add]
-    rw [← edgesIn, (hg C.1 C.2 _ hmin).2]
+    rw [← edgesIn, (hg C.val C.property _ hmin).2]
     congr 1
-    have := hcard C.1 C.2
+    have := hcard C.val C.property
     omega
 
 omit [Fintype I] in
@@ -1621,7 +1624,7 @@ theorem marks_F (c : ℕ) {V S : Finset I} {r : I} (hS : S ⊆ V) (hr : r ∈ V)
   · obtain ⟨m, rfl⟩ := Finset.card_eq_one.1 h1.1
     rw [Finset.prod_singleton, y_F D ι c (hS (Finset.mem_singleton_self m)) hr]
     simp [h1.2]
-  · obtain ⟨m, hm⟩ := Finset.nonempty_iff_ne_empty.2 h0
+  · obtain ⟨m, hm⟩ := Finset.ne_empty_iff_nonempty.1 h0
     rw [← Finset.mul_prod_erase _ _ hm, mul_right_comm, y_F D ι c (hS hm) hr]
     split_ifs with hc
     · have : (S.erase m).Nonempty := by
@@ -1641,8 +1644,8 @@ theorem join_rule_marked (R R' R'' : Finpartition (Finset.univ : Finset I)) (hR 
     (hR' : R' ≤ R'') (hc : ∀ C ∈ R''.parts, ∀ v ∈ C, ∀ w ∈ C, Relation.EqvGen (Rel R R') v w)
     (M : Finset I) :
     (∏ m ∈ M, yy D ι m) * (δR D ι R * δR D ι R') = ∏ C ∈ R''.parts.attach,
-      Fm D ι (M.filter (· ∈ C.1)) (C.1.card + 1 - nb R C.1 - nb R' C.1) C.1
-        (C.1.min' (R''.nonempty_of_mem_parts C.2)) := by
+      Fm D ι (M.filter (· ∈ C.val)) (C.val.card + 1 - nb R C.val - nb R' C.val) C.val
+        (C.val.min' (R''.nonempty_of_mem_parts C.property)) := by
   rw [(join_rule D ι R R' R'' hR hR' hc).2, ← Finset.prod_fiberwise_of_maps_to
     (t := R''.parts.attach) (g := fun m => ⟨R''.part m, R''.part_mem.2 (Finset.mem_univ _)⟩)
     fun _ _ => Finset.mem_attach _ _, ← Finset.prod_mul_distrib]
@@ -1650,7 +1653,7 @@ theorem join_rule_marked (R R' R'' : Finpartition (Finset.univ : Finset I)) (hR 
   rw [← marks_F D ι _ (fun _ h => (Finset.mem_filter.1 h).2) (Finset.min'_mem _ _)]
   congr 2
   ext m
-  simp [Subtype.ext_iff, R''.part_eq_iff_mem C.2]
+  simp [Subtype.ext_iff, R''.part_eq_iff_mem C.property]
 
 /-- Two marks in one block of `R''` give `0`. -/
 @[montpellier "11, 54"]

@@ -85,8 +85,8 @@ theorem ext_of_le {N : ℕ} (x : Fin N → ℂ) {j : ℕ} (h : N ≤ j) : ext x 
 
 theorem ext_eq_ext {N : ℕ} {x y : Fin N → ℂ} (h : ∀ j < N, ext x j = ext y j) : x = y := by
   funext i
-  have := h i i.2
-  rwa [ext_of_lt x i.2, ext_of_lt y i.2] at this
+  have := h i i.isLt
+  rwa [ext_of_lt x i.isLt, ext_of_lt y i.isLt] at this
 
 theorem ext_zero {N : ℕ} (j : ℕ) : ext (0 : Fin N → ℂ) j = 0 := by
   simp [ext]
@@ -153,7 +153,7 @@ theorem path_shift {N M : ℕ} (p : ℕ → ℕ) (hp : ∀ j < M, p j < N)
     obtain ⟨r₀, hr₀, hr₀max⟩ := Finset.exists_max_image (Finset.univ.filter fun r => g r ≠ 0)
       (fun r : Fin (k + 1) => (r : ℕ)) ⟨r₁, by simp [hr₁]⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hr₀ hr₀max
-    have hr₀k := r₀.2
+    have hr₀k := r₀.isLt
     have hlt : p (q + r₀) < N := hp _ (by omega)
     have h := congrFun hg ⟨p (q + r₀), hlt⟩
     rw [Finset.sum_apply, Finset.sum_eq_single r₀] at h
@@ -318,13 +318,13 @@ theorem GB_mem (hn : 1 ≤ n) (ha : ∀ i, a i ≠ 0) (U : Submodule ℂ (Fin (2
     intro p q hpq
     have h := congrArg (fun z : U => GB n a (z : Fin (2 * n + 1) → ℂ)) hpq
     simp only [f, LinearMap.coe_restrict_apply, Matrix.toLin'_apply] at h
-    rw [hGf _ p.2, hGf _ q.2] at h
+    rw [hGf _ p.property, hGf _ q.property] at h
     exact Subtype.ext h
   obtain ⟨y', hy'⟩ := (LinearMap.injective_iff_surjective.mp hinj) ⟨y, hy⟩
   have h : cyclicElementB n a *ᵥ (y' : Fin (2 * n + 1) → ℂ) = y := by
     simpa [f] using congrArg Subtype.val hy'
-  rw [← h, hGf _ y'.2]
-  exact y'.2
+  rw [← h, hGf _ y'.property]
+  exact y'.property
 
 /-- A `k`-dimensional `E'`-stable subspace of `ℂ^{2n+1}` meets `F_{2n+1-k}` in `0`. -/
 theorem oppositeB (hn : 1 ≤ n) (ha : ∀ i, a i ≠ 0) (W : Submodule ℂ (Fin (2 * n + 1) → ℂ))
@@ -416,7 +416,7 @@ theorem coeffC_ne_zero (n : ℕ) (a : Fin (n + 1) → ℂ) (ha : ∀ i, a i ≠ 
   have hk : ∀ m, m < n + 1 → kostantCoeff n a m ≠ 0 := fun m hm => by
     simp only [kostantCoeff, dite_eq_left hm]
     exact ha _
-  have := i.2
+  have := i.isLt
   unfold coeffC
   split_ifs with h1 h2
   · exact hk _ (by omega)
@@ -585,13 +585,13 @@ theorem GD_mem (hn : 3 ≤ n) (ha : ∀ i, a i ≠ 0) (U : Submodule ℂ (Fin (2
     intro p q hpq
     have h := congrArg (fun z : U => GD n a (z : Fin (2 * n) → ℂ)) hpq
     simp only [f, LinearMap.coe_restrict_apply, Matrix.toLin'_apply] at h
-    rw [hGf _ p.2, hGf _ q.2] at h
+    rw [hGf _ p.property, hGf _ q.property] at h
     exact Subtype.ext h
   obtain ⟨y', hy'⟩ := (LinearMap.injective_iff_surjective.mp hinj) ⟨y, hy⟩
   have h : cyclicElementD n a *ᵥ (y' : Fin (2 * n) → ℂ) = y := by
     simpa [f] using congrArg Subtype.val hy'
-  rw [← h, hGf _ y'.2]
-  exact y'.2
+  rw [← h, hGf _ y'.property]
+  exact y'.property
 
 variable (n) in
 /-- The path `1, …, n - 1, n + 1, …, 2n - 2, 0` through the coordinates of `H`. -/
@@ -685,7 +685,7 @@ theorem eq_zero_of_p2 (hn : 3 ≤ n) (y : Fin (2 * n) → ℂ) (hp : ∀ j < 2 *
 
 theorem antidiag_mulVec {N : ℕ} (y : Fin N → ℂ) (i : Fin N) :
     (antidiagForm N *ᵥ y) i = ext y (N - 1 - i) := by
-  have hi := i.2
+  have hi := i.isLt
   have h : ∀ j : Fin N, (if (i : ℕ) + j + 1 = N then (1 : ℂ) else 0)
       = if (j : ℕ) = N - 1 - i then 1 else 0 := fun j => by
     split_ifs <;> first | rfl | omega
@@ -814,7 +814,7 @@ theorem oppositeD (hn : 3 ≤ n) (ha : ∀ i, a i ≠ 0) (W : Submodule ℂ (Fin
         = ∑ i ∈ Finset.range (2 * n), ext v i * ext v (2 * n - 1 - i) := by
       rw [dotProduct, ← Fin.sum_univ_eq_sum_range (fun i => ext v i * ext v (2 * n - 1 - i))]
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [antidiag_mulVec, ext_of_lt v i.2]
+      rw [antidiag_mulVec, ext_of_lt v i.isLt]
     rw [hsum, Finset.sum_eq_add (n - 1) n (by omega)] at hq
     · rw [hvK' _ (by omega), hvK' _ (by omega), hvK' _ (by omega), hvK' _ (by omega),
         show 2 * n - 1 - (n - 1) = n by omega, show 2 * n - 1 - n = n - 1 by omega,
@@ -836,7 +836,7 @@ below the middle. -/
 @[montpellier "123, 21–22"]
 theorem kostantOppositeTypeD (n : ℕ) : KostantOppositeTypeD n := by
   intro hn a ha V _ hdim hstab hiso k v hv h0
-  exact oppositeD hn ha (V k) k k.2 (hdim k) (hstab k) (hiso k) v hv h0
+  exact oppositeD hn ha (V k) k k.isLt (hdim k) (hstab k) (hiso k) v hv h0
 
 end D
 
@@ -844,8 +844,8 @@ end D
 
 theorem mul_antidiag {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (i j : Fin N) :
     (Aᵀ * antidiagForm N) i j = A ⟨N - 1 - j, by omega⟩ i := by
-  have hj := j.2
-  simp only [mul_apply, transpose_apply, antidiagForm]
+  have hj := j.isLt
+  simp only [Matrix.mul_apply, transpose_apply, antidiagForm]
   rw [Finset.sum_eq_single ⟨N - 1 - j, by omega⟩]
   · simp [show N - 1 - (j : ℕ) + j + 1 = N by omega]
   · intro b _ hb
@@ -854,8 +854,8 @@ theorem mul_antidiag {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (i j : Fin N) :
 
 theorem antidiag_mul {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (i j : Fin N) :
     (antidiagForm N * A) i j = A ⟨N - 1 - i, by omega⟩ j := by
-  have hi := i.2
-  simp only [mul_apply, antidiagForm]
+  have hi := i.isLt
+  simp only [Matrix.mul_apply, antidiagForm]
   rw [Finset.sum_eq_single ⟨N - 1 - i, by omega⟩]
   · simp [show (i : ℕ) + (N - 1 - i) + 1 = N by omega]
   · intro b _ hb
@@ -881,8 +881,8 @@ theorem cyclicElementB_mem_so (n : ℕ) (a : Fin (n + 1) → ℂ) :
       + antidiagForm (2 * n + 1) * cyclicElementB n a = 0 := by
   ext i j
   rw [Matrix.add_apply, mul_antidiag, antidiag_mul, Matrix.zero_apply]
-  have hi := i.2
-  have hj := j.2
+  have hi := i.isLt
+  have hj := j.isLt
   simp only [cyclicElementB]
   split_ifs <;> skew_close
 
@@ -925,16 +925,16 @@ theorem cyclicElementD_mem_so (n : ℕ) (hn : 3 ≤ n) (a : Fin (n + 1) → ℂ)
   refine skew_add _ _ (hskew _ fun i j => ?_) (skew_add _ _ (hskew _ fun i j => ?_)
     (hskew _ fun i j => ?_))
   all_goals
-    have hi := i.2
-    have hj := j.2
+    have hi := i.isLt
+    have hj := j.isLt
     simp only [P, Q, R]
     split_ifs <;> skew_close
 
 theorem mul_symp {n : ℕ} (A : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ) (i j : Fin (2 * n)) :
     (Aᵀ * sympForm n) i j
       = A ⟨2 * n - 1 - j, by omega⟩ i * (if 2 * n - 1 - (j : ℕ) < n then 1 else -1) := by
-  have hj := j.2
-  simp only [mul_apply, transpose_apply, sympForm]
+  have hj := j.isLt
+  simp only [Matrix.mul_apply, transpose_apply, sympForm]
   rw [Finset.sum_eq_single ⟨2 * n - 1 - j, by omega⟩]
   · simp [show 2 * n - 1 - (j : ℕ) + j + 1 = 2 * n by omega]
   · intro b _ hb
@@ -943,8 +943,8 @@ theorem mul_symp {n : ℕ} (A : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ) (i j : F
 
 theorem symp_mul {n : ℕ} (A : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ) (i j : Fin (2 * n)) :
     (sympForm n * A) i j = (if (i : ℕ) < n then 1 else -1) * A ⟨2 * n - 1 - i, by omega⟩ j := by
-  have hi := i.2
-  simp only [mul_apply, sympForm]
+  have hi := i.isLt
+  simp only [Matrix.mul_apply, sympForm]
   rw [Finset.sum_eq_single ⟨2 * n - 1 - i, by omega⟩]
   · simp [show (i : ℕ) + (2 * n - 1 - i) + 1 = 2 * n by omega]
   · intro b _ hb
@@ -954,8 +954,8 @@ theorem symp_mul {n : ℕ} (A : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ) (i j : F
 theorem cyclicElement_apply' {N : ℕ} (c : Fin N → ℂ) (i j : Fin N) :
     cyclicElement N c i j
       = if (j : ℕ) = i + 1 ∨ ((i : ℕ) + 1 = N ∧ (j : ℕ) = 0) then c i else 0 := by
-  have hi := i.2
-  have hj := j.2
+  have hi := i.isLt
+  have hj := j.isLt
   unfold cyclicElement
   congr 1
   apply propext
@@ -968,8 +968,8 @@ theorem cyclicElementC_mem_sp (n : ℕ) (a : Fin (n + 1) → ℂ) :
     (cyclicElementC n a)ᵀ * sympForm n + sympForm n * cyclicElementC n a = 0 := by
   ext i j
   rw [Matrix.add_apply, mul_symp, symp_mul, Matrix.zero_apply]
-  have hi := i.2
-  have hj := j.2
+  have hi := i.isLt
+  have hj := j.isLt
   simp only [cyclicElementC, cyclicElement_apply', coeffC]
   split_ifs <;> skew_close
 

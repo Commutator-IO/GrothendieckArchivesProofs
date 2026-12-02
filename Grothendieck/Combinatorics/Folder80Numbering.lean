@@ -193,7 +193,7 @@ theorem exists_numbering [Finite L] (B late : List L) (hB : B.Nodup) (hl : late.
     rw [List.mem_take_iff_getElem]
     constructor
     · rintro ⟨i, hi, rfl⟩
-      exact ⟨i, lt_min hi i.2, rfl⟩
+      exact ⟨i, lt_min hi i.isLt, rfl⟩
     · rintro ⟨j, hj, rfl⟩
       exact ⟨⟨j, (lt_min_iff.1 hj).2⟩, (lt_min_iff.1 hj).1, rfl⟩
   have hB' : ∀ k, B.length ≤ k → ∀ x ∈ B, x ∈ xs.take k := fun k hk x hx => by
@@ -202,7 +202,7 @@ theorem exists_numbering [Finite L] (B late : List L) (hB : B.Nodup) (hl : late.
       (hj.trans_le (by simp [xs])), by simp [xs, List.getElem_append_left hj]⟩
   refine ⟨xs.length, e, ?_, fun k hk hkn => ⟨fun x hx => (he k x).2 (hB' k hk x hx), ?_⟩⟩
   · ext x
-    rw [Set.mem_ofPred_eq, he, List.take_left' rfl]
+    rw [he, List.take_left' rfl, Set.mem_ofPred_eq]
   · intro x hx hxk y
     rw [he] at hxk ⊢
     rcases hkn.lt_or_eq with hkn | rfl
@@ -237,8 +237,8 @@ theorem gp4_partial {S : Set L} {a b c d : L} (g : GP4 X.On a b c d) (ha : a ∈
     (hc : c ∈ S) (hd : d ∈ S) :
     GP4 (PartialOn X S) ⟨a, ha⟩ ⟨b, hb⟩ ⟨c, hc⟩ ⟨d, hd⟩ := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := g
-  have hC : ∀ {u v w : S}, C (PartialOn X S) u v w → C X.On u.1 v.1 w.1 :=
-    fun ⟨p, hp1, hp2, hp3⟩ => ⟨p.1, hp1, hp2, hp3⟩
+  have hC : ∀ {u v w : S}, C (PartialOn X S) u v w → C X.On u.val v.val w.val :=
+    fun ⟨p, hp1, hp2, hp3⟩ => ⟨p.val, hp1, hp2, hp3⟩
   exact ⟨fun h => h1 (congrArg Subtype.val h), fun h => h2 (congrArg Subtype.val h),
     fun h => h3 (congrArg Subtype.val h), fun h => h4 (congrArg Subtype.val h),
     fun h => h5 (congrArg Subtype.val h), fun h => h6 (congrArg Subtype.val h),
@@ -286,7 +286,7 @@ theorem numbering_iii6 [Finite L] (hbf : BigonFree X.On) (h6 : HasIII6 X.On) :
     ⟨s, m3, M (by simp [B]), m5, M (by simp [B]), d35, h3s, h5s⟩,
     ⟨⟨m1, by simp [B]⟩, h1p, h1q⟩, ⟨⟨m2, by simp [B]⟩, h2p, h2r⟩, ⟨⟨m3, by simp [B]⟩, h3p, h3s⟩,
     ⟨⟨m4, by simp [B]⟩, h4q, h4r⟩, ⟨⟨m5, by simp [B]⟩, h5q, h5s⟩, ⟨⟨m6, by simp [B]⟩, h6r, h6s⟩,
-    fun m => npqr m.1, fun m => npqs m.1, fun m => nprs m.1, fun m => nqrs m.1⟩
+    fun m => npqr m.val, fun m => npqs m.val, fun m => nprs m.val, fun m => nqrs m.val⟩
 
 /-- The case without a complete quadrangle: four lines in general position first, the lone
 diagonal (if any) last. -/

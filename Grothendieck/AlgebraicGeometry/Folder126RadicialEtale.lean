@@ -162,27 +162,28 @@ noncomputable def geomPointsPiEquiv {R : Type*} [CommRing R] {ι : Type*} [Finty
     {B : ι → Type*} [∀ i, CommRing (B i)] [∀ i, Algebra R (B i)] {K : Type*} [Field K]
     (φ : R →+* K) : (Σ i, GeomPoints R (B i) φ) ≃ GeomPoints R (∀ i, B i) φ :=
   Equiv.ofBijective
-    (fun z => ⟨z.2.1.comp (Pi.evalRingHom B z.1), RingHom.ext fun r => RingHom.congr_fun z.2.2 r⟩)
+    (fun z => ⟨z.2.val.comp (Pi.evalRingHom B z.1), RingHom.ext fun r => RingHom.congr_fun
+        z.2.property r⟩)
     (by
       classical
       constructor
       · rintro ⟨i, ψ⟩ ⟨j, ψ'⟩ h
-        have h' : ψ.1.comp (Pi.evalRingHom B i) = ψ'.1.comp (Pi.evalRingHom B j) :=
+        have h' : ψ.val.comp (Pi.evalRingHom B i) = ψ'.val.comp (Pi.evalRingHom B j) :=
           congrArg Subtype.val h
         have hij : i = j := by
           by_contra hne
-          have h1 : (ψ.1.comp (Pi.evalRingHom B i)) (Pi.single i 1) = 1 := by
-            change ψ.1 (Pi.single i 1 i) = 1
+          have h1 : (ψ.val.comp (Pi.evalRingHom B i)) (Pi.single i 1) = 1 := by
+            change ψ.val (Pi.single i 1 i) = 1
             rw [Pi.single_eq_same, map_one]
-          have h2 : (ψ'.1.comp (Pi.evalRingHom B j)) (Pi.single i 1) = 0 := by
-            change ψ'.1 (Pi.single i 1 j) = 0
+          have h2 : (ψ'.val.comp (Pi.evalRingHom B j)) (Pi.single i 1) = 0 := by
+            change ψ'.val (Pi.single i 1 j) = 0
             rw [Pi.single_eq_of_ne' hne, map_zero]
           exact one_ne_zero (h1.symm.trans ((RingHom.congr_fun h' _).trans h2))
         subst hij
         have hψ : ψ = ψ' := by
           apply Subtype.ext
           refine RingHom.ext fun b => ?_
-          have h3 : ψ.1 (Pi.single i b i) = ψ'.1 (Pi.single i b i) :=
+          have h3 : ψ.val (Pi.single i b i) = ψ'.val (Pi.single i b i) :=
             RingHom.congr_fun h' (Pi.single i b)
           rwa [Pi.single_eq_same] at h3
         rw [hψ]
@@ -199,14 +200,14 @@ noncomputable def geomPointsPiEquiv {R : Type*} [CommRing R] {ι : Type*} [Finty
 def geomPointsCongr {R A A' : Type*} [CommRing R] [CommRing A] [CommRing A'] [Algebra R A]
     [Algebra R A'] (e : A ≃ₐ[R] A') {K : Type*} [CommRing K] (φ : R →+* K) :
     GeomPoints R A φ ≃ GeomPoints R A' φ where
-  toFun ψ := ⟨ψ.1.comp e.symm.toRingHom, by
+  toFun ψ := ⟨ψ.val.comp e.symm.toRingHom, by
     have hcomm : e.symm.toRingHom.comp (algebraMap R A') = algebraMap R A :=
       RingHom.ext fun r => e.symm.commutes r
-    rw [RingHom.comp_assoc, hcomm, ψ.2]⟩
-  invFun ψ := ⟨ψ.1.comp e.toRingHom, by
+    rw [RingHom.comp_assoc, hcomm, ψ.property]⟩
+  invFun ψ := ⟨ψ.val.comp e.toRingHom, by
     have hcomm : e.toRingHom.comp (algebraMap R A) = algebraMap R A' :=
       RingHom.ext fun r => e.commutes r
-    rw [RingHom.comp_assoc, hcomm, ψ.2]⟩
+    rw [RingHom.comp_assoc, hcomm, ψ.property]⟩
   left_inv := by
     rintro ⟨ψ, hψ⟩
     apply Subtype.ext

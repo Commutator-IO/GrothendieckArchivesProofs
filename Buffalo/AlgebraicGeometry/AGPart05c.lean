@@ -116,7 +116,7 @@ theorem prop_909 {A O : Type*} [CommRing A] [CommRing O] [IsLocalRing O] (f : A 
   set p := (IsLocalRing.maximalIdeal O).comap f
   have hu : ∀ y : p.primeCompl, IsUnit (f y) := fun y => by
     by_contra h
-    exact y.2 (show f y ∈ IsLocalRing.maximalIdeal O from h)
+    exact y.property (show f y ∈ IsLocalRing.maximalIdeal O from h)
   refine ⟨IsLocalization.lift hu, ⟨IsLocalization.lift_comp hu, ⟨fun a ha => ?_⟩⟩,
     fun g hg => IsLocalization.ringHom_ext p.primeCompl
       (hg.1.trans (IsLocalization.lift_comp hu).symm)⟩
@@ -206,7 +206,7 @@ theorem prop_1429 (A : Type*) [CommRing A] :
     (IsArtinianRing A ↔ IsNoetherianRing A ∧ Ring.KrullDimLE 0 A) ∧
       (IsArtinianRing A → IsNilpotent (Ideal.jacobson (⊥ : Ideal A))) :=
   ⟨isArtinianRing_iff_isNoetherianRing_krullDimLE_zero, fun _ =>
-    IsArtinianRing.isNilpotent_jacobson_bot⟩
+    Ideal.jacobson_bot (R := A) ▸ IsArtinianRing.isNilpotent_jacobson A⟩
 
 /-- Oqhr-Gt66es-1556 (0:25:56) [ex] (the `ℤ/p^n` half, corrected) For `p` prime and `n ≥ 2`,
 `ℤ/p^n` is

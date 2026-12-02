@@ -50,9 +50,10 @@ theorem rootsOfUnity_eq_ker (n : ℕ) (A : Type*) [CommMonoid A] :
 noncomputable def mu_repr (n : ℕ) [NeZero n] (A : Type u) [CommRing A] [Algebra k A] :
     (AdjoinRoot (X ^ n - C 1 : k[X]) →ₐ[k] A) ≃ rootsOfUnity n A :=
   (adjoinRootHomEquiv k _ A).trans
-  { toFun a := ⟨Units.ofPowEqOne a.1 n (by have := a.2; simp_all [sub_eq_zero]) (NeZero.ne n), by
-      rw [mem_rootsOfUnity]; ext; have := a.2; simp_all [sub_eq_zero]⟩
-    invFun ζ := ⟨(ζ : Aˣ), by simpa [sub_eq_zero] using congrArg Units.val ζ.2⟩
+  { toFun a := ⟨Units.ofPowEqOne a.val n (by have := a.property; simp_all [sub_eq_zero]) (NeZero.ne
+      n), by
+      rw [mem_rootsOfUnity]; ext; have := a.property; simp_all [sub_eq_zero]⟩
+    invFun ζ := ⟨(ζ : Aˣ), by simpa [sub_eq_zero] using congrArg Units.val ζ.property⟩
     left_inv _ := Subtype.ext rfl
     right_inv _ := Subtype.ext (Units.ext rfl) }
 
@@ -62,7 +63,7 @@ noncomputable def mu_repr (n : ℕ) [NeZero n] (A : Type u) [CommRing A] [Algebr
 theorem mu_rank [Nontrivial k] (n : ℕ) (hn : n ≠ 0) :
     (AdjoinRoot.powerBasis' (monic_X_pow_sub_C (1 : k) hn)).dim = n := by
   simp only [AdjoinRoot.powerBasis']
-  exact natDegree_X_pow_sub_C
+  exact natDegree_X_pow_sub_C _
 
 /-- _lTf_L0yvrU-6393 (1:46:33) [def] An affine space is finite over `k` when its algebra is a
 finitely generated `k`-module; `μ_n` is finite. -/
@@ -128,7 +129,7 @@ field `K` (indeed every reduced ring)… -/
 @[buffalo "_lTf_L0yvrU-6586"]
 theorem mu_p_trivial {K : Type*} [CommRing K] [IsReduced K] (p : ℕ) [ExpChar K p] (i : ℕ)
     (ζ : rootsOfUnity (p ^ i) K) : ζ = 1 := by
-  have := ζ.2
+  have := ζ.property
   rw [mem_rootsOfUnity, Units.ext_iff, Units.val_pow_eq_pow_val, Units.val_one,
     pow_char_pow_eq_one_iff] at this
   exact Subtype.ext (Units.ext this)
@@ -423,9 +424,9 @@ noncomputable def quotFamHomEquiv {R : Type u} [CommRing R] [Algebra k R] {ι : 
     (R ⧸ Ideal.span (Set.range g) →ₐ[k] A) ≃ {φ : R →ₐ[k] A // ∀ i, φ (g i) = 0} where
   toFun φ := ⟨φ.comp (Ideal.Quotient.mkₐ k _), fun i ↦ by
     simp [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_range_self i))]⟩
-  invFun φ := Ideal.Quotient.liftₐ _ φ.1 (fun x hx ↦ by
+  invFun φ := Ideal.Quotient.liftₐ _ φ.val (fun x hx ↦ by
     induction hx using Submodule.span_induction with
-    | mem x hx => obtain ⟨i, rfl⟩ := hx; exact φ.2 i
+    | mem x hx => obtain ⟨i, rfl⟩ := hx; exact φ.property i
     | zero => simp
     | add x y _ _ hx hy => simp [hx, hy]
     | smul a x _ hx => simp [hx])
@@ -451,8 +452,8 @@ noncomputable def frobKer_repr (n : Type) [DecidableEq n] (p : ℕ) (A : Type u)
       (fun φ ↦ forall_congr' fun q ↦ by
         simp only [frobKerEqs, mvHomEquiv, Equiv.coe_fn_mk, map_sub, map_pow]
         split_ifs <;> simp [sub_eq_zero])).trans
-    { toFun x := ⟨Matrix.of fun i j ↦ x.1 (i, j), fun i j ↦ x.2 (i, j)⟩
-      invFun M := ⟨fun q ↦ M.1 q.1 q.2, fun q ↦ M.2 q.1 q.2⟩
+    { toFun x := ⟨Matrix.of fun i j ↦ x.val (i, j), fun i j ↦ x.property (i, j)⟩
+      invFun M := ⟨fun q ↦ M.val q.1 q.2, fun q ↦ M.property q.1 q.2⟩
       left_inv _ := rfl
       right_inv _ := rfl })
 

@@ -173,7 +173,7 @@ theorem PC.of_mem (hz : C₀ (ModuleCat.of R PUnit.{v + 1})) {L : ModuleCat.{v} 
     ∀ n, PC C₀ n L
   | 0 => ⟨L, hL, LinearMap.id, surjective_id⟩
   | n + 1 => ⟨L, hL, LinearMap.id, surjective_id, PC.of_subsingleton hz n _
-      ⟨fun a b => Subtype.ext ((mem_ker.1 a.2).trans (mem_ker.1 b.2).symm)⟩⟩
+      ⟨fun a b => Subtype.ext ((mem_ker.1 a.property).trans (mem_ker.1 b.property).symm)⟩⟩
 
 /-- The kernel of a short exact sequence is its first term. -/
 noncomputable def IsSES.kerEquiv {A' A A'' : ModuleCat.{v} R} {i : A' →ₗ[R] A}
@@ -195,17 +195,17 @@ theorem isSES_ker_comp {M N P : ModuleCat.{v} R} (f : M →ₗ[R] N) (q : N →�
       (A'' := ModuleCat.of R (ker q))
       (Submodule.inclusion (fun x hx => by simp [mem_ker.1 hx]))
       (LinearMap.codRestrict (ker q) (f ∘ₗ (ker (q ∘ₗ f)).subtype)
-        (fun x => mem_ker.2 (mem_ker.1 x.2))) := by
+        (fun x => mem_ker.2 (mem_ker.1 x.property))) := by
   refine ⟨Submodule.inclusion_injective _, ?_, ?_⟩
   · intro y
-    obtain ⟨m, hm⟩ := hf y.1
-    exact ⟨⟨m, mem_ker.2 (by simp [hm, mem_ker.1 y.2])⟩, Subtype.ext hm⟩
+    obtain ⟨m, hm⟩ := hf y.val
+    exact ⟨⟨m, mem_ker.2 (by simp [hm, mem_ker.1 y.property])⟩, Subtype.ext hm⟩
   · intro z
     constructor
     · intro hz
-      exact ⟨⟨z.1, mem_ker.2 (congrArg Subtype.val hz)⟩, rfl⟩
+      exact ⟨⟨z.val, mem_ker.2 (congrArg Subtype.val hz)⟩, rfl⟩
     · rintro ⟨w, rfl⟩
-      exact Subtype.ext (mem_ker.1 w.2)
+      exact Subtype.ext (mem_ker.1 w.property)
 
 /-- The kernels of a surjection between objects of `C₀`, and their iterates, are pseudo-coherent
 under (C). -/
@@ -230,8 +230,8 @@ variable {M N P : Type v} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module
 abbrev pb (f : M →ₗ[R] P) (g : N →ₗ[R] P) : Submodule R (M × N) :=
   ker (f ∘ₗ LinearMap.fst R M N - g ∘ₗ LinearMap.snd R M N)
 
-theorem pb_spec {f : M →ₗ[R] P} {g : N →ₗ[R] P} (e : pb f g) : f e.1.1 = g e.1.2 := by
-  have := mem_ker.1 e.2
+theorem pb_spec {f : M →ₗ[R] P} {g : N →ₗ[R] P} (e : pb f g) : f e.val.1 = g e.val.2 := by
+  have := mem_ker.1 e.property
   rw [LinearMap.sub_apply, sub_eq_zero] at this
   exact this
 
@@ -293,11 +293,11 @@ theorem horseshoe (hB : CondB C₀) {A' A A'' : ModuleCat.{v} R}
     exact ⟨(x, y), by rw [hΦ, hx, ha', sub_add_cancel]⟩
   · let j : ModuleCat.of R (ker g') →ₗ[R] ModuleCat.of R (ker Φ) :=
       LinearMap.codRestrict (ker Φ) (LinearMap.inl R L' P ∘ₗ (ker g').subtype)
-        (fun x => mem_ker.2 (by simp [hΦ, mem_ker.1 x.2]))
-    have hr : ∀ z : ker Φ, (g'' ∘ₗ s ∘ₗ w) z.1.2 = 0 := by
+        (fun x => mem_ker.2 (by simp [hΦ, mem_ker.1 x.property]))
+    have hr : ∀ z : ker Φ, (g'' ∘ₗ s ∘ₗ w) z.val.2 = 0 := by
       intro z
-      have hz : i (g' z.1.1) + t z.1.2 = 0 := mem_ker.1 z.2
-      have : p (t z.1.2) = 0 := by
+      have hz : i (g' z.val.1) + t z.val.2 = 0 := mem_ker.1 z.property
+      have : p (t z.val.2) = 0 := by
         rw [eq_neg_of_add_eq_zero_right hz, map_neg, hpi, neg_zero]
       rw [← this, ht]; rfl
     let r : ModuleCat.of R (ker Φ) →ₗ[R] ModuleCat.of R (ker (g'' ∘ₗ s ∘ₗ w)) :=
@@ -305,22 +305,22 @@ theorem horseshoe (hB : CondB C₀) {A' A A'' : ModuleCat.{v} R}
         (fun z => mem_ker.2 (hr z))
     refine ⟨j, r, ⟨?_, ?_, ?_⟩⟩
     · intro x x' hxx
-      exact Subtype.ext (congrArg (fun z : ker Φ => z.1.1) hxx)
+      exact Subtype.ext (congrArg (fun z : ker Φ => z.val.1) hxx)
     · intro y
-      have hy : p (t y.1) = 0 := by rw [ht]; exact mem_ker.1 y.2
+      have hy : p (t y.val) = 0 := by rw [ht]; exact mem_ker.1 y.property
       obtain ⟨a', ha'⟩ := (h.exact _).1 hy
       obtain ⟨x, hx⟩ := hg' a'
-      refine ⟨⟨(-x, y.1), mem_ker.2 ?_⟩, rfl⟩
+      refine ⟨⟨(-x, y.val), mem_ker.2 ?_⟩, rfl⟩
       rw [hΦ, map_neg, map_neg, hx, ha', neg_add_cancel]
     · intro z
       constructor
       · intro hz
-        have hz2 : z.1.2 = 0 := congrArg Subtype.val hz
-        have h1 : i (g' z.1.1) + t z.1.2 = 0 := mem_ker.1 z.2
+        have hz2 : z.val.2 = 0 := congrArg Subtype.val hz
+        have h1 : i (g' z.val.1) + t z.val.2 = 0 := mem_ker.1 z.property
         rw [hz2, map_zero, add_zero] at h1
-        have h2 : g' z.1.1 = 0 := h.inj (by rw [h1, map_zero])
-        refine ⟨⟨z.1.1, mem_ker.2 h2⟩, Subtype.ext ?_⟩
-        change (z.1.1, (0 : P)) = z.1
+        have h2 : g' z.val.1 = 0 := h.inj (by rw [h1, map_zero])
+        refine ⟨⟨z.val.1, mem_ker.2 h2⟩, Subtype.ext ?_⟩
+        change (z.val.1, (0 : P)) = z.val
         rw [← hz2]
       · rintro ⟨x, rfl⟩
         rfl

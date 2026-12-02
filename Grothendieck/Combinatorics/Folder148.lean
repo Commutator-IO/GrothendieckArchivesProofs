@@ -434,15 +434,15 @@ theorem descend_mem {P Q : Marking r} {c : ℤ} {F : C(ℝ, ℝ)} (hF : F ∈ gl
 /-- Normalised lifts as homeomorphisms of the circle. -/
 noncomputable def toCircle (P Q : Marking r) (c : ℤ) :
     gluings P Q c → circleGluings P Q c :=
-  fun F => ⟨descend F F.2.2.1, descend_mem F.2⟩
+  fun F => ⟨descend F F.property.2.1, descend_mem F.property⟩
 
 theorem toCircle_injective (P Q : Marking r) (c : ℤ) : Function.Injective (toCircle P Q c) := by
   intro F G h
-  have h' : ∀ x, ((F.1 x : ℝ) : UnitAddCircle) = G.1 x := fun x =>
-    congrArg (fun f : circleGluings P Q c => f.1 x) h
+  have h' : ∀ x, ((F.val x : ℝ) : UnitAddCircle) = G.val x := fun x =>
+    congrArg (fun f : circleGluings P Q c => f.val x) h
   refine Subtype.ext (ContinuousMap.ext fun x => sub_eq_zero.1 ?_)
-  exact eq_zero_of_intValued (D := fun x => F.1 x - G.1 x) (by fun_prop) (a := P.pt 0)
-    (by simp [F.2.2.2, G.2.2.2]) (fun x => coe_eq_coe_iff.1 (h' x)) x
+  exact eq_zero_of_intValued (D := fun x => F.val x - G.val x) (by fun_prop) (a := P.pt 0)
+    (by simp [F.property.2.2, G.property.2.2]) (fun x => coe_eq_coe_iff.1 (h' x)) x
 
 
 theorem coe_add_one (x : ℝ) : ((x + 1 : ℝ) : UnitAddCircle) = x :=
@@ -513,7 +513,7 @@ theorem exists_gluing_of_mem {P Q : Marking r} {c : ℤ} {f : C(UnitAddCircle, U
     exact coe_eq_coe_iff.2 ⟨-m 0, by push_cast; ring⟩
 
 theorem toCircle_surjective (P Q : Marking r) (c : ℤ) : Function.Surjective (toCircle P Q c) :=
-  fun f => let ⟨G, hG, h⟩ := exists_gluing_of_mem f.2; ⟨⟨G, hG⟩, Subtype.ext h⟩
+  fun f => let ⟨G, hG, h⟩ := exists_gluing_of_mem f.property; ⟨⟨G, hG⟩, Subtype.ext h⟩
 
 
 theorem continuous_toCircle (P Q : Marking r) (c : ℤ) : Continuous (toCircle P Q c) := by
@@ -522,16 +522,16 @@ theorem continuous_toCircle (P Q : Marking r) (c : ℤ) : Continuous (toCircle P
     (IsOpenMap.id.prodMap QuotientAddGroup.isOpenMap_coe).isQuotientMap (by fun_prop)
       (Function.surjective_id.prodMap QuotientAddGroup.mk_surjective)
   refine hq.continuous_iff.2 ?_
-  change Continuous fun p : gluings P Q c × ℝ => ((p.1.1 p.2 : ℝ) : UnitAddCircle)
+  change Continuous fun p : gluings P Q c × ℝ => ((p.1.val p.2 : ℝ) : UnitAddCircle)
   fun_prop
 
 /-- Two normalised lifts whose circle maps are uniformly `ε`-close, `ε ≤ 1/2`, are uniformly
 `ε`-close. -/
 theorem abs_sub_lt_of_dist_lt {P Q : Marking r} {c : ℤ} (F G : gluings P Q c) {ε : ℝ}
     (hε : ε ≤ 1 / 2) (h : dist (toCircle P Q c F) (toCircle P Q c G) < ε) (x : ℝ) :
-    |F.1 x - G.1 x| < ε :=
-  abs_lt_of_near_int (D := fun x => F.1 x - G.1 x) (by fun_prop) (a := P.pt 0)
-    (by simp [F.2.2.2, G.2.2.2]) hε (fun y => by
+    |F.val x - G.val x| < ε :=
+  abs_lt_of_near_int (D := fun x => F.val x - G.val x) (by fun_prop) (a := P.pt 0)
+    (by simp [F.property.2.2, G.property.2.2]) hε (fun y => by
       rw [← dist_coe]
       exact (ContinuousMap.dist_apply_le_dist (y : UnitAddCircle)).trans_lt h) x
 
@@ -547,7 +547,7 @@ noncomputable def gluingsHomeomorph (P Q : Marking r) (c : ℤ) :
     set e := Equiv.ofBijective _ ⟨toCircle_injective P Q c, toCircle_surjective P Q c⟩
     refine Continuous.subtype_mk (ContinuousMap.continuous_of_continuous_uncurry _ ?_) _
     refine Metric.continuous_iff.2 fun ⟨f₀, x₀⟩ ε hε => ?_
-    obtain ⟨δ, hδ, hδε⟩ := Metric.continuous_iff.1 (e.symm f₀).1.continuous x₀ (ε / 2)
+    obtain ⟨δ, hδ, hδε⟩ := Metric.continuous_iff.1 (e.symm f₀).val.continuous x₀ (ε / 2)
       (half_pos hε)
     refine ⟨min (min (ε / 2) (1 / 2)) δ, by positivity, fun ⟨f, x⟩ h => ?_⟩
     rw [Prod.dist_eq] at h
@@ -562,7 +562,7 @@ noncomputable def gluingsHomeomorph (P Q : Marking r) (c : ℤ) :
       (add_halves ε)
 
 @[simp] theorem gluingsHomeomorph_apply (P Q : Marking r) (c : ℤ) (F : gluings P Q c) (x : ℝ) :
-    (gluingsHomeomorph P Q c F).1 x = F.1 x := rfl
+    (gluingsHomeomorph P Q c F).val x = F.val x := rfl
 
 /-- **Uniqueness of gluing on the circle (pages 55–58).** The orientation-reversing
 homeomorphisms of `AddCircle 1` between two circles with `r` marked points realising a given
@@ -582,7 +582,7 @@ def circleReversing : Set C(UnitAddCircle, UnitAddCircle) :=
 
 /-- The orientation-reversing homeomorphisms fixing `0`: those respecting the single marked
 point `0` on both sides. -/
-abbrev circleReversing₀ : Set C(UnitAddCircle, UnitAddCircle) :=
+noncomputable abbrev circleReversing₀ : Set C(UnitAddCircle, UnitAddCircle) :=
   circleGluings (Marking.std 1 one_pos) (Marking.std 1 one_pos) 0
 
 theorem sub_const_mem {f : C(UnitAddCircle, UnitAddCircle)} (hf : f ∈ circleReversing) :
@@ -612,10 +612,10 @@ orientation-reversing homeomorphism fixing `0`. -/
 @[montpellier "148, 49, 55–58"]
 noncomputable def circleReversingHomeomorph :
     circleReversing ≃ₜ UnitAddCircle × circleReversing₀ where
-  toFun f := (f.1 0, ⟨_, sub_const_mem f.2⟩)
-  invFun p := ⟨_, add_const_mem p.2.2 p.1⟩
+  toFun f := (f.val 0, ⟨_, sub_const_mem f.property⟩)
+  invFun p := ⟨_, add_const_mem p.2.property p.1⟩
   left_inv f := by ext; simp
-  right_inv p := by ext <;> simp [apply_zero_of_mem₀ p.2.2]
+  right_inv p := by ext <;> simp [apply_zero_of_mem₀ p.2.property]
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
 

@@ -337,9 +337,8 @@ theorem presheaf_topos :
   ⟨inferInstance, inferInstance, ⟨inferInstance⟩, inferInstance⟩
 
 /-- ... (every presheaf is the colimit of the representables over it). -/
-def presheaf_colimit_representables (P : Cᵒᵖ ⥤ Type u) :
-    IsColimit (Presheaf.tautologicalCocone P) :=
-  Presheaf.isColimitTautologicalCocone P
+def presheaf_colimit_representables (P : Cᵒᵖ ⥤ Type u) : yoneda.DenseAt P :=
+  denseAtYoneda P
 
 /-- URU5jgTvjhU-36693 (10:11:33) [prop] / PqCQM3Pcl6Q-9000 (2:30:00) [prop] For `X ∈ C`,
 `F ↦ F(X)` is a point of `Ĉ` (`pointBot X`, whose fibre functor is evaluation at `X`), and these
@@ -374,7 +373,7 @@ has a right adjoint. -/
 @[buffalo "URU5jgTvjhU-37930"]
 theorem presheaf_isLeftAdjoint (L : (Cᵒᵖ ⥤ Type u) ⥤ Type u) [PreservesColimits L] :
     L.IsLeftAdjoint :=
-  Presheaf.isLeftAdjoint_of_preservesColimits.{0} L
+  Presheaf.isLeftAdjoint_of_preservesColimits L
 
 /-- PqCQM3Pcl6Q-3770 (1:02:50) [prop] `u^*` has a left adjoint `u_!` and a right adjoint `u_*`;
 an inverse image with a left adjoint commutes with all limits. -/
