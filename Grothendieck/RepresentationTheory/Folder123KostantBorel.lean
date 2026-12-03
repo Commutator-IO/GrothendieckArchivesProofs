@@ -35,8 +35,9 @@ makes the step from flags to Borel subgroups, on the rational points of `GL_n` o
 ## Implementation notes
 
 The proof of `isOpposite_stab_iff` is the big cell. If `V` is transversal to `F`, the line
-`V_{n-j} ∩ F_{j+1}` is spanned by a vector `w_j` with `(w_j)_j = 1` (`exists_column`); the matrix
-`b` with columns `w_j` (`colGL`) is upper unitriangular, and `V_k = b · F⁻_k` (`eq_act_colGL`). Conversely, a complete flag whose
+`V_{n-j} ∩ F_{j+1}` is spanned by a vector `w_j` with `(w_j)_j = 1` (`exists_column`); the
+matrix `b` with columns `w_j` (`colGL`) is upper unitriangular, and `V_k = b · F⁻_k`
+(`eq_act_colGL`). Conversely, a complete flag whose
 stabiliser contains `borelOpp` is `F⁻` (the lower transvections already force it), so
 `stab V = b · borelOpp · b⁻¹` gives `V = b · F⁻`, which is transversal to `F` because `b` fixes
 `F`.
