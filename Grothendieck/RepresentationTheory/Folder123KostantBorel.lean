@@ -553,6 +553,18 @@ theorem le_stab_iff (hc : ∀ i, c i ≠ 0) {ι : Type*} (V : ι → Submodule �
     rw [hp]
     exact aeval_mulVec_mem c (V k) (h k) p v hv
 
+/-- `T'` fixes every `E'`-stable family of subspaces, for every `n` (also `n = 0`). -/
+theorem torus'_le_stab {N : ℕ} (c : Fin N → ℂ) (hc : ∀ i, c i ≠ 0) {ι : Type*}
+    (V : ι → Submodule ℂ (Fin N → ℂ)) (h : ∀ k, ∀ v ∈ V k, cyclicElement N c *ᵥ v ∈ V k) :
+    torus' c ≤ stab V := by
+  cases N with
+  | zero =>
+    intro g _
+    rw [mem_stab_iff]
+    intro k v hv
+    rwa [Subsingleton.elim ((g : Matrix (Fin 0) (Fin 0) ℂ) *ᵥ v) v]
+  | succ m => exact (le_stab_iff c hc V).2 h
+
 /-- **Theorem 2.1 of the article in type `A`** (folder 123, pp. 21–22): for all `cᵢ ≠ 0`, every
 Borel subgroup of `GL_n(ℂ)` containing `T'`, that is the stabiliser of a complete flag containing
 `T'`, is opposite to the upper triangular Borel. -/

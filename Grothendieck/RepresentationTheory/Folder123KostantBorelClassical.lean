@@ -35,12 +35,16 @@ Let `J` be a matrix of antidiagonal shape (`J a c = 0` unless `a + c + 1 = N`), 
   `kostantOppositeTypeC` and `kostantOppositeTypeD_full`. In type `D` the middle step is the one of
   the two maximal isotropic subspaces through `V_{n-1}` that meets `F_n` in `0`; by
   `kostantOppositeTypeD_full` exactly one of the two does.
+* `torusC_le_stab`: in type `C`, the centraliser `T'` of `E'` in `Sp_{2n}(ℂ)` (`torusC`) fixes
+  every `E'`-stable flag, since `E'` is a type `A_{2n-1}` cyclic element.
 
 ## Not formalised
 
 * That the Borel subgroups of `G_J` containing `T'` (the centraliser of `E'`) are the stabilisers
   of the complete self-orthogonal `E'`-stable flags: here this is the definition of a Borel
-  subgroup through `T'`. Tau Ceti has the symplectic case at the level of group schemes
+  subgroup through `T'`. In type `C` one inclusion is `torusC_le_stab`; the other (a flag fixed by
+  `T'` is `E'`-stable), and both in types `B` and `D` (where `E'` has a kernel), are not proved.
+  Tau Ceti has the symplectic case at the level of group schemes
   (`TauCeti/Algebra/AlgebraicGroup/Symplectic/IsotropicFlag/Borel.lean`), but at the pinned commit
   (0642eae) its modules do not compile against this workspace's Mathlib (6c9a0a0), see
   `Folder123KostantBorel.lean`.
@@ -208,6 +212,20 @@ theorem kostantBorelOppositeTypeB (n : ℕ) (hn : 1 ≤ n) (a : Fin (n + 1) → 
       (stab V ⊓ isomGroup (antidiagForm (2 * n + 1))) :=
   isOppositeIn_of_transversal (antidiagForm_shape _) hV hself fun k =>
     inf_stdFlag_eq_bot (kostantOppositeTypeB n hn a ha V hV.1 hV.2 hstab hself k)
+
+/-- Kostant's torus `T'` in type `C_n`, on points: the centraliser of `E' = cyclicElementC n a` in
+`Sp_{2n}(ℂ)`. -/
+noncomputable def torusC (n : ℕ) (a : Fin (n + 1) → ℂ) : Subgroup (GL (Fin (2 * n)) ℂ) :=
+  torus' (coeffC n a) ⊓ isomGroup (sympForm n)
+
+/-- **`T'` lies in the Borel subgroups of the `E'`-stable flags, type `C_n`.** In the basis
+`e₀, …, e_{2n-1}`, `E'` is a type `A_{2n-1}` cyclic element with all weights nonzero, so a matrix
+commuting with it is a polynomial in it (`le_stab_iff`): `T'` fixes every `E'`-stable flag. -/
+theorem torusC_le_stab (n : ℕ) (a : Fin (n + 1) → ℂ) (ha : ∀ i, a i ≠ 0) {ι : Type*}
+    (V : ι → Submodule ℂ (Fin (2 * n) → ℂ))
+    (hstab : ∀ k, ∀ v ∈ V k, cyclicElementC n a *ᵥ v ∈ V k) :
+    torusC n a ≤ stab V ⊓ isomGroup (sympForm n) :=
+  le_inf (inf_le_left.trans (torus'_le_stab _ (coeffC_ne_zero n a ha) V hstab)) inf_le_right
 
 /-- **Theorem 2.1 of the article in type `C_n`** (folder 123, pp. 21–22): for all `aᵢ ≠ 0`, the
 stabiliser in `Sp_{2n}(ℂ)` of a complete self-orthogonal `E'`-stable flag (a Borel subgroup
