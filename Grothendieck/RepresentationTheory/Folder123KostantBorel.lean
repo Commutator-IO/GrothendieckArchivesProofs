@@ -35,8 +35,8 @@ makes the step from flags to Borel subgroups, on the rational points of `GL_n` o
 ## Implementation notes
 
 The proof of `isOpposite_stab_iff` is the big cell. If `V` is transversal to `F`, the line
-`V_{n-j} ∩ F_{j+1}` is spanned by a vector `w_j` with `(w_j)_j ≠ 0`; the matrix `b` with columns
-`w_j` is upper triangular and invertible, and `V_k = b · F⁻_k`. Conversely, a complete flag whose
+`V_{n-j} ∩ F_{j+1}` is spanned by a vector `w_j` with `(w_j)_j = 1` (`exists_column`); the matrix
+`b` with columns `w_j` (`colGL`) is upper unitriangular, and `V_k = b · F⁻_k` (`eq_act_colGL`). Conversely, a complete flag whose
 stabiliser contains `borelOpp` is `F⁻` (the lower transvections already force it), so
 `stab V = b · borelOpp · b⁻¹` gives `V = b · F⁻`, which is transversal to `F` because `b` fixes
 `F`.
@@ -54,7 +54,8 @@ against this workspace's Mathlib (6c9a0a0): Tau Ceti builds with `warningAsError
 `numericProjections` linter of that Mathlib rejects 22 modules of their import closure. Here the
 Borel subgroups of `GL_n` are therefore taken to be the flag stabilisers, on rational points;
 that every Borel subgroup is of this form is the input from Tau Ceti that stays outside Lean.
-`PGL_n` has the same Borel subgroups modulo the centre. The other types are not covered here.
+`PGL_n` has the same Borel subgroups modulo the centre. The types `B`, `C`, `D` are in
+`Grothendieck/RepresentationTheory/Folder123KostantBorelClassical.lean`.
 
 ## References
 
@@ -312,28 +313,26 @@ theorem eq_oppFlag_of_le_stab {W : Fin (n + 1) → Submodule K (Fin n → K)}
   rw [finrank_oppFlag (by omega), hdim] at this
   omega
 
-/-- **Transversal flags are in the big cell**: if `V_k ∩ F_{n-k} = 0` for every `k`, then
-`V = b · F⁻` for some upper triangular `b`. -/
-theorem exists_borel_act_oppFlag {V : Fin (n + 1) → Submodule K (Fin n → K)}
-    (hV : IsCompleteFlag V) (htr : ∀ k : Fin (n + 1), V k ⊓ stdFlag (n - k) = ⊥) :
-    ∃ b ∈ borel K n, ∀ k, V k = act b (oppFlag k) := by
-  classical
-  -- the vector `w j ∈ V_{n-j} ∩ F_{j+1}` with `(w j)_j ≠ 0`
-  have hw : ∀ j : Fin n, ∃ w : Fin n → K, w ∈ V ⟨n - j, by omega⟩ ∧
-      w ∈ stdFlag (K := K) (n := n) ((j : ℕ) + 1) ∧ w j ≠ 0 := by
-    intro j
-    set k : Fin (n + 1) := ⟨n - j, by omega⟩
-    have hdim := Submodule.finrank_sup_add_finrank_inf_eq (V k)
-      (stdFlag (K := K) (n := n) ((j : ℕ) + 1))
-    have htop := Submodule.finrank_le (V k ⊔ stdFlag (K := K) (n := n) ((j : ℕ) + 1))
-    rw [hV.2, finrank_stdFlag (by omega)] at hdim
-    rw [Module.finrank_fin_fun] at htop
-    have hpos : 0 < finrank K ↥(V k ⊓ stdFlag (K := K) (n := n) ((j : ℕ) + 1)) := by
-      have hk : (k : ℕ) = n - j := rfl
-      omega
-    obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
-      (Submodule.one_le_finrank_iff.1 hpos)
-    refine ⟨w, hw.1, hw.2, fun hwj => hw0 ?_⟩
+/-- The column vectors of the big cell: if `V` is transversal to `F`, the line `V_{n-j} ∩ F_{j+1}`
+contains a vector `w` with `w_j = 1`. -/
+theorem exists_column {V : Fin (n + 1) → Submodule K (Fin n → K)} (hV : IsCompleteFlag V)
+    (htr : ∀ k : Fin (n + 1), V k ⊓ stdFlag (n - k) = ⊥) (j : Fin n) :
+    ∃ w : Fin n → K, w ∈ V ⟨n - j, by omega⟩ ∧
+      w ∈ stdFlag (K := K) (n := n) ((j : ℕ) + 1) ∧ w j = 1 := by
+  set k : Fin (n + 1) := ⟨n - j, by omega⟩
+  have hdim := Submodule.finrank_sup_add_finrank_inf_eq (V k)
+    (stdFlag (K := K) (n := n) ((j : ℕ) + 1))
+  have htop := Submodule.finrank_le (V k ⊔ stdFlag (K := K) (n := n) ((j : ℕ) + 1))
+  rw [hV.2, finrank_stdFlag (by omega)] at hdim
+  rw [Module.finrank_fin_fun] at htop
+  have hpos : 0 < finrank K ↥(V k ⊓ stdFlag (K := K) (n := n) ((j : ℕ) + 1)) := by
+    have hk : (k : ℕ) = n - j := rfl
+    omega
+  obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
+    (Submodule.one_le_finrank_iff.1 hpos)
+  have hwj : w j ≠ 0 := by
+    intro hwj
+    refine hw0 ?_
     have hmem : w ∈ V k ⊓ stdFlag (n - k) := by
       refine ⟨hw.1, mem_stdFlag.2 fun l hl => ?_⟩
       rcases eq_or_lt_of_le (show (j : ℕ) ≤ l by simp [k] at hl; omega) with h | h
@@ -341,29 +340,72 @@ theorem exists_borel_act_oppFlag {V : Fin (n + 1) → Submodule K (Fin n → K)}
       · exact mem_stdFlag.1 hw.2 l h
     rw [htr k] at hmem
     exact hmem
-  choose w hwV hwF hwj using hw
-  let M : Matrix (Fin n) (Fin n) K := Matrix.of fun i j => w j i
-  have hMtri : ∀ i j : Fin n, j < i → M i j = 0 := fun i j hij =>
-    mem_stdFlag.1 (hwF j) i (by simpa using hij)
-  have hdet : IsUnit M.det := by
-    rw [Matrix.det_of_isUpperTriangular (fun i j hij => hMtri i j hij)]
-    exact (Finset.prod_ne_zero_iff.2 fun j _ => hwj j).isUnit
-  let b : GL (Fin n) K := Matrix.GeneralLinearGroup.mk'' M hdet
-  have hb : b ∈ borel K n := mem_borel_iff.2 hMtri
-  refine ⟨b, hb, fun k => (Submodule.eq_of_le_of_finrank_eq ?_ ?_).symm⟩
+  exact ⟨(w j)⁻¹ • w, (V k).smul_mem _ hw.1, Submodule.smul_mem _ _ hw.2,
+    by simp [inv_mul_cancel₀ hwj]⟩
+
+/-- The matrix whose columns are `w₀, …, w_{n-1}`. -/
+def colMat (w : Fin n → Fin n → K) : Matrix (Fin n) (Fin n) K := Matrix.of fun i j => w j i
+
+theorem colMat_isUpperTriangular {w : Fin n → Fin n → K}
+    (hwF : ∀ j : Fin n, w j ∈ stdFlag (K := K) (n := n) ((j : ℕ) + 1)) :
+    (colMat w).IsUpperTriangular := fun i j hij => by
+  simp only [colMat, of_apply]
+  exact mem_stdFlag.1 (hwF j) i (by simpa using hij)
+
+theorem det_colMat {w : Fin n → Fin n → K}
+    (hwF : ∀ j : Fin n, w j ∈ stdFlag (K := K) (n := n) ((j : ℕ) + 1)) (hwj : ∀ j, w j j = 1) :
+    (colMat w).det = 1 := by
+  rw [Matrix.det_of_isUpperTriangular (colMat_isUpperTriangular hwF)]
+  simp [colMat, hwj]
+
+/-- The matrix of columns `w_j`, for `w_j ∈ F_{j+1}` with `w_j(j) = 1`: upper unitriangular, so
+in `GL_n`. -/
+noncomputable def colGL (w : Fin n → Fin n → K)
+    (hwF : ∀ j : Fin n, w j ∈ stdFlag (K := K) (n := n) ((j : ℕ) + 1)) (hwj : ∀ j, w j j = 1) :
+    GL (Fin n) K :=
+  Matrix.GeneralLinearGroup.mk'' (colMat w) (by rw [det_colMat hwF hwj]; exact isUnit_one)
+
+section colGL
+
+variable {w : Fin n → Fin n → K}
+    {hwF : ∀ j : Fin n, w j ∈ stdFlag (K := K) (n := n) ((j : ℕ) + 1)} {hwj : ∀ j, w j j = 1}
+
+theorem coe_colGL : (colGL w hwF hwj : Matrix (Fin n) (Fin n) K) = colMat w :=
+  rfl
+
+theorem det_colGL : (colGL w hwF hwj : Matrix (Fin n) (Fin n) K).det = 1 :=
+  det_colMat hwF hwj
+
+theorem colGL_mem_borel : colGL w hwF hwj ∈ borel K n :=
+  mem_borel_iff.2 (colMat_isUpperTriangular hwF)
+
+/-- If `w_j ∈ V_{n-j}`, the matrix of columns `w_j` carries `F⁻` to `V`. -/
+theorem eq_act_colGL {V : Fin (n + 1) → Submodule K (Fin n → K)} (hV : IsCompleteFlag V)
+    (hwV : ∀ j : Fin n, w j ∈ V ⟨n - j, by omega⟩) (k : Fin (n + 1)) :
+    V k = act (colGL w hwF hwj) (oppFlag k) := by
+  refine (Submodule.eq_of_le_of_finrank_eq ?_ ?_).symm
   · intro v hv
     obtain ⟨x, hx, rfl⟩ := mem_act.1 hv
     rw [← Finset.univ_sum_single x, mulVec_sum]
     refine Submodule.sum_mem _ fun j _ => ?_
     rcases lt_or_ge (j : ℕ) (n - k) with h | h
     · rw [mem_oppFlag.1 hx j h, Pi.single_zero, mulVec_zero]; exact zero_mem _
-    · rw [single_eq_smul, mulVec_smul,
-        mulVec_single_one]
+    · rw [single_eq_smul, mulVec_smul, mulVec_single_one]
       refine Submodule.smul_mem _ _ (hV.1 (show (⟨n - j, by omega⟩ : Fin (n + 1)) ≤ k from ?_) ?_)
       · simp only [Fin.le_def]; omega
       · convert hwV j using 1
         exact funext fun i => rfl
   · rw [finrank_act, finrank_oppFlag (by omega), hV.2]
+
+end colGL
+
+/-- **Transversal flags are in the big cell**: if `V_k ∩ F_{n-k} = 0` for every `k`, then
+`V = b · F⁻` for some upper unitriangular `b`. -/
+theorem exists_borel_act_oppFlag {V : Fin (n + 1) → Submodule K (Fin n → K)}
+    (hV : IsCompleteFlag V) (htr : ∀ k : Fin (n + 1), V k ⊓ stdFlag (n - k) = ⊥) :
+    ∃ b ∈ borel K n, ∀ k, V k = act b (oppFlag k) := by
+  choose w hwV hwF hwj using exists_column hV htr
+  exact ⟨colGL w hwF hwj, colGL_mem_borel, eq_act_colGL hV hwV⟩
 
 /-- **Opposite Borel subgroups and transversal flags.** The stabiliser of a complete flag `V` is
 opposite to the upper triangular Borel if and only if `V_k ∩ F_{n-k} = 0` for every `k`. -/
