@@ -26,8 +26,9 @@ proved; a `def … : Prop` asserts nothing.
   `e_i` with `e_{N-1-i}`, Kostant's cyclic element `cyclicElementC`, `cyclicElementB`,
   `cyclicElementD`). Proved in `Grothendieck/RepresentationTheory/Folder123KostantClassical.lean`:
   in types `C` and `B` every `E'`-stable complete flag is opposite to the standard one; in type `D`
-  the isotropic steps `V_k`, `k < n`, are transverse, and the middle step holds for one of the two
-  maximal isotropic subspaces through `V_{n-1}` only (so it is not in the statement).
+  the isotropic steps `V_k`, `k < n`, are transverse (the statement), and so are their orthogonals,
+  and of the two maximal isotropic subspaces through `V_{n-1}` exactly one meets `F_n` in `0`
+  (`Grothendieck.Folder123KostantClassical.kostantOppositeTypeD_full`).
 
 ## Not formalised
 
@@ -45,9 +46,7 @@ proved; a `def … : Prop` asserts nothing.
   elements in that generality, and no Bruhat decomposition; the classical types are done above
   in matrix models, which the exceptional types do not have. In all types, that general position
   of two Borels is the opposition of their flags, and that the Borels through `T'` are the
-  stabilisers of the `E'`-stable flags, are used in the statements, not proved. In type `D`, the
-  steps `k > n` of the complete flag (the orthogonal duals of the steps `k < n`) are not
-  formalised either. The count of the
+  stabilisers of the `E'`-stable flags, are used in the statements, not proved. The count of the
   quadruples, `|W|²/(h z φ(h))`, is checked as arithmetic in
   `Grothendieck/RepresentationTheory/Folder123Kostant.lean`. The second question (a distinguished
   conjugacy class of quadruples, stable under the outer automorphisms) is not stated either.
@@ -208,8 +207,8 @@ that holds for every flag: for an `E'`-stable isotropic flag `V₀ ⊂ ⋯ ⊂ V
 (`E' = cyclicElementD n a`, all `aᵢ ≠ 0`; a Borel of `SO_{2n}` is the stabiliser of such a flag),
 `V_k ∩ F_{2n-k} = 0` for every `k < n`. The steps `k > n` of the complete flag `V_{2n-k} = V_k^⊥`
 are the orthogonal duals of these. The step `k = n` is not in the statement: `V_{n-1}` lies in two
-maximal isotropic subspaces, and a numerical computation (`n = 3, 4, 5`) finds, for each of the
-`2^{n-1} n!` Borels through `T'`, exactly one of the two opposite to `F_n`.
+maximal isotropic subspaces, and exactly one of the two is opposite to `F_n`. Both are proved in
+`Grothendieck.Folder123KostantClassical.kostantOppositeTypeD_full`.
 
 Status: proved, by `Grothendieck.Folder123KostantClassical.kostantOppositeTypeD`
 (`Grothendieck/RepresentationTheory/Folder123KostantClassical.lean`). Here `E'` has a kernel of

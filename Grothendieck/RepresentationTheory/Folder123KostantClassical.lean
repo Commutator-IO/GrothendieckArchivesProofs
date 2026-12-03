@@ -20,8 +20,8 @@ in type `A`. This file does the classical groups in their standard matrix models
 (`OpenProblems.AbelianVarieties`: the form pairing `e_i` with `e_{N-1-i}`, the diagonal torus, the
 upper triangular Borel, Kostant's cyclic element `E'`, the sum of the simple root vectors and of the
 lowest root vector with nonzero coefficients). The finding: the answer is yes in types `B` and `C`;
-in type `D` the steps below the middle of the flag (which determine the Borel) are transverse, and
-the middle step holds for one of the two maximal isotropic subspaces only.
+in type `D` every step of the complete flag is transverse, the middle step for exactly one of the
+two maximal isotropic subspaces through `V_{n-1}`.
 
 **What is proved.**
 * `kostantOppositeTypeC` (`KostantOppositeTypeC n`, `Sp_{2n}`): every `E'`-stable complete flag of
@@ -31,6 +31,10 @@ the middle step holds for one of the two maximal isotropic subspaces only.
   `E'` is not invertible.
 * `kostantOppositeTypeD` (`KostantOppositeTypeD n`, `SO_{2n}`, `n ≥ 3`): an isotropic
   `E'`-stable subspace of dimension `k < n` meets `F_{2n-k}` in `0` (`oppositeD`).
+* `kostantOppositeTypeD_full` (`SO_{2n}`, `n ≥ 3`): the whole complete flag
+  `V₁ ⊂ ⋯ ⊂ V_{n-1} ⊂ L ⊂ V_{n-1}^⊥ ⊂ ⋯ ⊂ V₁^⊥`: the steps `k < n` as above, the steps `2n - k`
+  (`V_k^⊥ ∩ F_k = 0`, by duality: `orth_inf_stdF`), and, of the two maximal isotropic subspaces
+  `L ≠ L'` containing `V_{n-1}`, exactly one meets `F_n` in `0` (`middle_xor`).
 * `cyclicElementC_mem_sp`, `cyclicElementB_mem_so`, `cyclicElementD_mem_so`: the three cyclic
   elements lie in `𝔰𝔭_{2n}`, `𝔰𝔬_{2n+1}`, `𝔰𝔬_{2n}` (`E'ᵀ J + J E' = 0`), for every `n`.
 
@@ -53,11 +57,11 @@ vector of `W` vanishing on the last `dim W` coordinates of the path vanishes on 
 
 **Not formalised.** That two Borels are in general position exactly when their flags are
 opposite (Mathlib has no Borel subgroups or Bruhat decomposition), and that the Borels through
-`T'` are the stabilisers of the `E'`-stable flags. In type `D`, the steps `k > n` (the orthogonal
-duals of the steps `k < n`) and the middle step `k = n`, which does not hold for every
-maximal isotropic `V_n ⊇ V_{n-1}`: a numerical computation (`n = 3, 4, 5`) finds, for each of the
-`2^{n-1} n!` Borels, exactly one of the two `V_n` opposite to `F_n`. The exceptional types are out
-of reach: the standard models are no longer matrices of a classical form.
+`T'` are the stabilisers of the `E'`-stable flags. In type `D`, that the Borel subgroup picks the
+maximal isotropic subspace `L` through `V_{n-1}` that is opposite to `F_n` is not formalised
+either: `middle_xor` proves that exactly one of the two is (a numerical computation for
+`n = 3, 4, 5` had found the same). The exceptional types are out of reach: the standard models are
+no longer matrices of a classical form.
 -/
 
 @[expose] public section
@@ -972,5 +976,307 @@ theorem cyclicElementC_mem_sp (n : ℕ) (a : Fin (n + 1) → ℂ) :
   have hj := j.isLt
   simp only [cyclicElementC, cyclicElement_apply', coeffC]
   split_ifs <;> skew_close
+
+/-! ### Type `D` in full: the steps `k > n` and the middle step
+
+A Borel subgroup of `SO_{2n}` through `T'` is given by an `E'`-stable isotropic flag
+`V₁ ⊂ ⋯ ⊂ V_{n-1}`; its complete flag in `ℂ^{2n}` is `V₁ ⊂ ⋯ ⊂ V_{n-1} ⊂ L ⊂ V_{n-1}^⊥ ⊂ ⋯ ⊂ V₁^⊥`,
+where `L` is one of the two maximal isotropic subspaces containing `V_{n-1}`. The steps `k < n`
+are `kostantOppositeTypeD`. The steps `2n - k` are their orthogonals, transverse by duality
+(`orth_inf_stdF`). For the middle step, of the two maximal isotropic subspaces `L ≠ L'` through
+`V_{n-1}`, exactly one meets `F_n` in `0` (`middle_xor`): a nonzero isotropic vector of `V_{n-1}^⊥`
+outside `V_{n-1}` lies in exactly one of `L`, `L'` (`xor_mem`), since `V_{n-1}^⊥ = L + L'` and the
+form pairs `L / V_{n-1}` with `L' / V_{n-1}`; and `F_n` is isotropic and meets `V_{n-1}^⊥` outside
+`0`, by dimension. -/
+
+section DFull
+
+/-- The standard flag: `F_m`, the vectors whose coordinates of index `≥ m` vanish. -/
+def stdF (N m : ℕ) : Submodule ℂ (Fin N → ℂ) where
+  carrier := {v | ∀ j : Fin N, m ≤ (j : ℕ) → v j = 0}
+  add_mem' hx hy j hj := by simp [hx j hj, hy j hj]
+  zero_mem' _ _ := rfl
+  smul_mem' c x hx j hj := by simp [hx j hj]
+
+theorem mem_stdF {N m : ℕ} {v : Fin N → ℂ} : v ∈ stdF N m ↔ ∀ j : Fin N, m ≤ (j : ℕ) → v j = 0 :=
+  Iff.rfl
+
+theorem finrank_stdF {N m : ℕ} (h : m ≤ N) : finrank ℂ (stdF N m) = m := by
+  let π : (Fin N → ℂ) →ₗ[ℂ] (Fin (N - m) → ℂ) :=
+    LinearMap.pi fun t => LinearMap.proj (⟨m + t, by omega⟩ : Fin N)
+  have hker : LinearMap.ker π = stdF N m := by
+    ext v
+    simp only [LinearMap.mem_ker, π, funext_iff, LinearMap.pi_apply, LinearMap.coe_proj,
+      Function.eval, Pi.zero_apply, mem_stdF]
+    refine ⟨fun hv j hj => ?_, fun hv t => hv _ (by simp)⟩
+    have := hv ⟨j - m, by omega⟩
+    rwa [show (⟨m + (j - m), by omega⟩ : Fin N) = j from Fin.ext (by simp; omega)] at this
+  have hsurj : LinearMap.range π = ⊤ := by
+    rw [LinearMap.range_eq_top]
+    intro z
+    refine ⟨fun j => if h : m ≤ (j : ℕ) then z ⟨j - m, by omega⟩ else 0, ?_⟩
+    funext t
+    simp [π]
+  have := LinearMap.finrank_range_add_finrank_ker π
+  rw [hsurj, hker, finrank_top] at this
+  simp only [Module.finrank_fin_fun] at this
+  omega
+
+/-- The bilinear form of `antidiagForm N`: `⟨x, y⟩ = x ⬝ᵥ J y`. -/
+noncomputable abbrev bil (N : ℕ) : LinearMap.BilinForm ℂ (Fin N → ℂ) :=
+  Matrix.toBilin' (antidiagForm N)
+
+theorem bil_apply {N : ℕ} (x y : Fin N → ℂ) : bil N x y = x ⬝ᵥ (antidiagForm N *ᵥ y) :=
+  Matrix.toBilin'_apply' _ _ _
+
+theorem antidiag_transpose (N : ℕ) : (antidiagForm N)ᵀ = antidiagForm N := by
+  ext i j
+  simp only [transpose_apply, antidiagForm]
+  rw [Nat.add_comm (j : ℕ)]
+
+theorem bil_comm {N : ℕ} (x y : Fin N → ℂ) : bil N x y = bil N y x := by
+  rw [bil_apply, bil_apply, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
+    antidiag_transpose, dotProduct_comm]
+
+theorem antidiag_mul_self (N : ℕ) : antidiagForm N * antidiagForm N = 1 := by
+  ext i j
+  rw [antidiag_mul, Matrix.one_apply]
+  have hi := i.isLt
+  simp only [antidiagForm, Fin.ext_iff]
+  split_ifs <;> first | rfl | (exfalso; omega)
+
+/-- `⟨x, y⟩ = 0` for every `x` forces `y = 0`. -/
+theorem eq_zero_of_bil {N : ℕ} {y : Fin N → ℂ} (h : ∀ x, bil N x y = 0) : y = 0 := by
+  have hJ : antidiagForm N *ᵥ y = 0 := funext fun i => by
+    simpa [bil_apply] using h (Pi.single i 1)
+  have := congrArg (antidiagForm N *ᵥ ·) hJ
+  simpa [mulVec_mulVec, antidiag_mul_self] using this
+
+theorem finrank_orthogonal_bil {N : ℕ} (W : Submodule ℂ (Fin N → ℂ)) :
+    finrank ℂ ((bil N).orthogonal W) = N - finrank ℂ W := by
+  have hdet : (antidiagForm N).det ≠ 0 := by
+    have := congrArg det (antidiag_mul_self N)
+    rw [det_mul, det_one] at this
+    exact left_ne_zero_of_mul_eq_one this
+  have := LinearMap.BilinForm.finrank_orthogonal
+    (Matrix.Nondegenerate.of_det_ne_zero hdet).toBilin' W
+  simpa using this
+
+theorem mem_orthogonal_bil {N : ℕ} {W : Submodule ℂ (Fin N → ℂ)} {y : Fin N → ℂ} :
+    y ∈ (bil N).orthogonal W ↔ ∀ x ∈ W, bil N x y = 0 :=
+  LinearMap.BilinForm.mem_orthogonal_iff
+
+/-- `F_{m'}` and `F_m` are orthogonal when `m' + m ≤ N`; so `F_n` is isotropic in `ℂ^{2n}`. -/
+theorem bil_stdF {N m m' : ℕ} (h : m' + m ≤ N) {f x : Fin N → ℂ} (hf : f ∈ stdF N m')
+    (hx : x ∈ stdF N m) : bil N f x = 0 := by
+  rw [bil_apply, dotProduct]
+  refine Finset.sum_eq_zero fun i _ => ?_
+  rw [antidiag_mulVec]
+  by_cases hi : m' ≤ (i : ℕ)
+  · rw [hf i hi, zero_mul]
+  · rw [ext_of_lt x (by omega : N - 1 - i < N), hx _ (by simp only; omega), mul_zero]
+
+/-- **The steps `N - k`, by duality.** If `W` of dimension `k` meets `F_{N-k}` in `0`, then its
+orthogonal (of dimension `N - k`) meets `F_k` in `0`: `W + F_{N-k}` is everything, and `F_k` is
+orthogonal to `F_{N-k}`. -/
+theorem orth_inf_stdF {N k : ℕ} (W : Submodule ℂ (Fin N → ℂ)) (hW : finrank ℂ W = k)
+    (hopp : W ⊓ stdF N (N - k) = ⊥) : (bil N).orthogonal W ⊓ stdF N k = ⊥ := by
+  have hkN : k ≤ N := hW ▸ (Submodule.finrank_le W).trans (by simp)
+  have hsup : W ⊔ stdF N (N - k) = ⊤ := by
+    apply Submodule.eq_top_of_finrank_eq
+    have := Submodule.finrank_sup_add_finrank_inf_eq W (stdF N (N - k))
+    rw [hopp, finrank_bot, finrank_stdF (by omega), hW] at this
+    simp only [Module.finrank_fin_fun]
+    omega
+  rw [Submodule.eq_bot_iff]
+  rintro x ⟨hxW, hxF⟩
+  refine eq_zero_of_bil fun z => ?_
+  obtain ⟨w, hw, f, hf, rfl⟩ := Submodule.mem_sup.mp (hsup ▸ Submodule.mem_top : z ∈ _)
+  rw [LinearMap.map_add₂, mem_orthogonal_bil.mp hxW w hw, bil_stdF (by omega) hf hxF, add_zero]
+
+/-- An isotropic subspace of `ℂ^{2n}` has dimension at most `n`. -/
+theorem finrank_le_of_isotropic {n : ℕ} {M : Submodule ℂ (Fin (2 * n) → ℂ)}
+    (hM : ∀ x ∈ M, ∀ y ∈ M, bil (2 * n) x y = 0) : finrank ℂ M ≤ n := by
+  have hle : M ≤ (bil (2 * n)).orthogonal M := fun y hy =>
+    mem_orthogonal_bil.mpr fun x hx => hM x hx y hy
+  have := Submodule.finrank_mono hle
+  rw [finrank_orthogonal_bil] at this
+  omega
+
+section Middle
+
+variable {n : ℕ} {U L L' : Submodule ℂ (Fin (2 * n) → ℂ)}
+  (hUd : finrank ℂ U + 1 = n)
+  (hL : ∀ x ∈ L, ∀ y ∈ L, bil (2 * n) x y = 0) (hL' : ∀ x ∈ L', ∀ y ∈ L', bil (2 * n) x y = 0)
+  (hLd : finrank ℂ L = n) (hL'd : finrank ℂ L' = n) (hUL : U ≤ L) (hUL' : U ≤ L') (hne : L ≠ L')
+include hUd hL hL' hLd hL'd hUL hUL' hne
+
+omit hL hL' in
+/-- Two distinct maximal isotropic subspaces through `U` (of dimension `n - 1`) meet in `U`. -/
+theorem inf_eq_of_maximal : L ⊓ L' = U := by
+  have h1 : finrank ℂ ↥(L ⊓ L') < n := by
+    by_contra h
+    have hle : finrank ℂ ↥(L ⊓ L') ≤ n :=
+      (Submodule.finrank_mono (inf_le_left : L ⊓ L' ≤ L)).trans hLd.le
+    have e1 := Submodule.eq_of_le_of_finrank_le (inf_le_left : L ⊓ L' ≤ L) (by omega)
+    have e2 := Submodule.eq_of_le_of_finrank_le (inf_le_right : L ⊓ L' ≤ L') (by omega)
+    exact hne (e1.symm.trans e2)
+  exact (Submodule.eq_of_le_of_finrank_le (le_inf hUL hUL') (by omega)).symm
+
+/-- **The dichotomy.** A vector `g` of `U^⊥` with `⟨g, g⟩ = 0` and `g ∉ U` lies in exactly one of
+the two maximal isotropic subspaces `L ≠ L'` through `U`. -/
+theorem xor_mem {g : Fin (2 * n) → ℂ} (hg : g ∈ (bil (2 * n)).orthogonal U)
+    (hgg : bil (2 * n) g g = 0) (hgU : g ∉ U) : Xor (g ∈ L) (g ∈ L') := by
+  have hinf := inf_eq_of_maximal hUd hLd hL'd hUL hUL' hne
+  rw [xor_iff_or_and_not_and]
+  refine ⟨?_, fun h => hgU (hinf ▸ Submodule.mem_inf.mpr h)⟩
+  -- `L + L' = U^⊥`
+  have hsup : L ⊔ L' = (bil (2 * n)).orthogonal U := by
+    refine Submodule.eq_of_le_of_finrank_le (sup_le
+      (fun y hy => mem_orthogonal_bil.mpr fun x hx => hL x (hUL hx) y hy)
+      (fun y hy => mem_orthogonal_bil.mpr fun x hx => hL' x (hUL' hx) y hy)) ?_
+    have := Submodule.finrank_sup_add_finrank_inf_eq L L'
+    rw [hinf, hLd, hL'd] at this
+    rw [finrank_orthogonal_bil]
+    omega
+  obtain ⟨l, hl, l', hl', rfl⟩ := Submodule.mem_sup.mp (hsup ▸ hg)
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨hgL, hgL'⟩ := hcon
+  have hl'L : l' ∉ L := fun h => hgL (add_mem hl h)
+  have hlU : l ∉ U := fun h => hgL' (add_mem (hUL' h) hl')
+  -- `⟨l, l'⟩ = 0`
+  have hll' : bil (2 * n) l l' = 0 := by
+    have e : bil (2 * n) (l + l') (l + l') = 2 * bil (2 * n) l l' := by
+      simp only [map_add, LinearMap.add_apply, hL l hl l hl, hL' l' hl' l' hl', bil_comm l' l]
+      ring
+    rw [hgg] at e
+    exact (mul_eq_zero.mp e.symm).resolve_left two_ne_zero
+  -- `L = U + ℂ l`
+  have hLl : U ⊔ ℂ ∙ l = L := by
+    refine Submodule.eq_of_le_of_finrank_le
+      (sup_le hUL ((Submodule.span_singleton_le_iff_mem _ _).mpr hl)) ?_
+    have hlt : U < U ⊔ ℂ ∙ l := lt_of_le_of_ne le_sup_left fun h =>
+      hlU (h ▸ Submodule.mem_sup_right (Submodule.mem_span_singleton_self l))
+    have := Submodule.finrank_lt_finrank_of_lt hlt
+    omega
+  have hLl' : ∀ a ∈ L, bil (2 * n) a l' = 0 := fun a ha => by
+    rw [← hLl] at ha
+    obtain ⟨u, hu, b, hb, rfl⟩ := Submodule.mem_sup.mp ha
+    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hb
+    rw [LinearMap.map_add₂, LinearMap.map_smul₂, hL' u (hUL' hu) l' hl', hll', smul_zero,
+      add_zero]
+  -- `L + ℂ l'` would be isotropic of dimension `n + 1`
+  have hiso : ∀ x ∈ L ⊔ ℂ ∙ l', ∀ y ∈ L ⊔ ℂ ∙ l', bil (2 * n) x y = 0 := by
+    intro x hx y hy
+    obtain ⟨a, ha, x', hx', rfl⟩ := Submodule.mem_sup.mp hx
+    obtain ⟨b, hb, y', hy', rfl⟩ := Submodule.mem_sup.mp hy
+    obtain ⟨s, rfl⟩ := Submodule.mem_span_singleton.mp hx'
+    obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.mp hy'
+    simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul,
+      hL a ha b hb, hLl' a ha, bil_comm l' b, hLl' b hb, hL' l' hl' l' hl', mul_zero, add_zero]
+  have hlt : L < L ⊔ ℂ ∙ l' := lt_of_le_of_ne le_sup_left fun h =>
+    hl'L (h ▸ Submodule.mem_sup_right (Submodule.mem_span_singleton_self l'))
+  have h1 := Submodule.finrank_lt_finrank_of_lt hlt
+  have h2 := finrank_le_of_isotropic hiso
+  omega
+
+/-- **The middle step in type `D`.** Let `U ⊆ ℂ^{2n}` be of dimension `n - 1` with
+`U ∩ F_n = 0`, and `L ≠ L'` two maximal isotropic subspaces containing it (so `U` is isotropic, and
+`L`, `L'` are the two maximal isotropic subspaces through `U`). Exactly one of
+`L`, `L'` meets `F_n` in `0`. -/
+theorem middle_xor (hUF : U ⊓ stdF (2 * n) n = ⊥) :
+    Xor (L ⊓ stdF (2 * n) n = ⊥) (L' ⊓ stdF (2 * n) n = ⊥) := by
+  -- a nonzero vector of `F_n` orthogonal to `U` satisfies the dichotomy
+  have hF : ∀ g ∈ stdF (2 * n) n, g ∈ (bil (2 * n)).orthogonal U → g ≠ 0 →
+      Xor (g ∈ L) (g ∈ L') := fun g hgF hgU hg0 =>
+    xor_mem hUd hL hL' hLd hL'd hUL hUL' hne hgU (bil_stdF (by omega) hgF hgF) fun h =>
+      hg0 ((Submodule.eq_bot_iff _).mp hUF g ⟨h, hgF⟩)
+  have horth : ∀ {M : Submodule ℂ (Fin (2 * n) → ℂ)}, U ≤ M →
+      (∀ x ∈ M, ∀ y ∈ M, bil (2 * n) x y = 0) → ∀ g ∈ M, g ∈ (bil (2 * n)).orthogonal U :=
+    fun hUM hM g hg => mem_orthogonal_bil.mpr fun x hx => hM x (hUM hx) g hg
+  by_cases ha : L ⊓ stdF (2 * n) n = ⊥ <;> by_cases hb : L' ⊓ stdF (2 * n) n = ⊥
+  · -- both trivial: `F_n` meets `U^⊥` outside `0`, by dimension
+    exfalso
+    let ψ : stdF (2 * n) n →ₗ[ℂ] Module.Dual ℂ U :=
+      ((bil (2 * n)).compl₁₂ U.subtype (stdF (2 * n) n).subtype).flip
+    have hlt : finrank ℂ (Module.Dual ℂ U) < finrank ℂ (stdF (2 * n) n) := by
+      rw [Subspace.dual_finrank_eq, finrank_stdF (by omega)]
+      omega
+    obtain ⟨z, hz, hz0⟩ := (Submodule.ne_bot_iff _).mp (LinearMap.ker_ne_bot_of_finrank_lt hlt)
+    have hzU : (z : Fin (2 * n) → ℂ) ∈ (bil (2 * n)).orthogonal U :=
+      mem_orthogonal_bil.mpr fun x hx => by
+        have h0 : ψ z = 0 := LinearMap.mem_ker.mp hz
+        simpa [ψ] using LinearMap.congr_fun h0 ⟨x, hx⟩
+    have hz0' : (z : Fin (2 * n) → ℂ) ≠ 0 := fun h => hz0 (Subtype.ext h)
+    rcases hF z z.property hzU hz0' with ⟨h, _⟩ | ⟨h, _⟩
+    · exact hz0' ((Submodule.eq_bot_iff _).mp ha z ⟨h, z.property⟩)
+    · exact hz0' ((Submodule.eq_bot_iff _).mp hb z ⟨h, z.property⟩)
+  · exact Or.inl ⟨ha, hb⟩
+  · exact Or.inr ⟨hb, ha⟩
+  · -- both nontrivial: `x ∈ L ∩ F_n`, `x' ∈ L' ∩ F_n`, and `x + x'` contradicts the dichotomy
+    exfalso
+    obtain ⟨x, ⟨hxL, hxF⟩, hx0⟩ := (Submodule.ne_bot_iff _).mp ha
+    obtain ⟨x', ⟨hx'L', hx'F⟩, hx'0⟩ := (Submodule.ne_bot_iff _).mp hb
+    have hxL' : x ∉ L' := ((xor_iff_or_and_not_and _ _).mp
+      (hF x hxF (horth hUL hL x hxL) hx0)).2 ∘ And.intro hxL
+    have hx'L : x' ∉ L := fun h => ((xor_iff_or_and_not_and _ _).mp
+      (hF x' hx'F (horth hUL' hL' x' hx'L') hx'0)).2 ⟨h, hx'L'⟩
+    have hs0 : x + x' ≠ 0 := fun h => hxL' (by
+      rw [eq_neg_of_add_eq_zero_left h]; exact neg_mem hx'L')
+    rcases hF (x + x') (add_mem hxF hx'F)
+      (add_mem (horth hUL hL x hxL) (horth hUL' hL' x' hx'L')) hs0 with ⟨h, _⟩ | ⟨h, _⟩
+    · exact hx'L (by simpa using sub_mem h hxL)
+    · exact hxL' (by simpa using sub_mem h hx'L')
+
+end Middle
+
+/-- **p:kostant in type `D_n`, the whole flag** (folder 123, pp. 21–22): for `G = SO_{2n}(ℂ)`,
+`n ≥ 3`, `E' = cyclicElementD n a` with all `aᵢ ≠ 0`, an `E'`-stable isotropic flag
+`V₀ ⊂ ⋯ ⊂ V_{n-1}` (`dim V_k = k`) and the two maximal isotropic subspaces `L ≠ L'` containing
+`V_{n-1}`:
+* `V_k ∩ F_{2n-k} = 0` for `k < n` (`kostantOppositeTypeD`);
+* `V_k^⊥ ∩ F_k = 0` for `k < n`: the steps `2n - k > n` of the complete flag;
+* exactly one of `L`, `L'` meets `F_n` in `0`: the middle step holds for exactly one of the two
+  choices.
+So the complete flag `V₁ ⊂ ⋯ ⊂ V_{n-1} ⊂ L ⊂ V_{n-1}^⊥ ⊂ ⋯ ⊂ V₁^⊥` is opposite to the standard
+flag for exactly one of the two choices of `L`. That the Borel subgroups through `T'` are the
+stabilisers of these flags, and that general position is this opposition, stay outside Lean. -/
+@[montpellier "123, 21–22"]
+theorem kostantOppositeTypeD_full (n : ℕ) (hn : 3 ≤ n) (a : Fin (n + 1) → ℂ) (ha : ∀ i, a i ≠ 0)
+    (V : Fin n → Submodule ℂ (Fin (2 * n) → ℂ)) (hdim : ∀ k, finrank ℂ (V k) = k)
+    (hstab : ∀ k, ∀ v ∈ V k, cyclicElementD n a *ᵥ v ∈ V k)
+    (hiso : ∀ k, ∀ x ∈ V k, ∀ y ∈ V k, x ⬝ᵥ (antidiagForm (2 * n) *ᵥ y) = 0)
+    (L L' : Submodule ℂ (Fin (2 * n) → ℂ))
+    (hL : ∀ x ∈ L, ∀ y ∈ L, x ⬝ᵥ (antidiagForm (2 * n) *ᵥ y) = 0)
+    (hL' : ∀ x ∈ L', ∀ y ∈ L', x ⬝ᵥ (antidiagForm (2 * n) *ᵥ y) = 0)
+    (hLd : finrank ℂ L = n) (hL'd : finrank ℂ L' = n)
+    (hVL : V ⟨n - 1, by omega⟩ ≤ L) (hVL' : V ⟨n - 1, by omega⟩ ≤ L') (hne : L ≠ L') :
+    (∀ k : Fin n, ∀ v ∈ V k, (∀ j : Fin (2 * n), 2 * n - (k : ℕ) ≤ (j : ℕ) → v j = 0) → v = 0) ∧
+    (∀ k : Fin n, ∀ x : Fin (2 * n) → ℂ, (∀ y ∈ V k, y ⬝ᵥ (antidiagForm (2 * n) *ᵥ x) = 0) →
+      (∀ j : Fin (2 * n), (k : ℕ) ≤ (j : ℕ) → x j = 0) → x = 0) ∧
+    Xor (∀ v ∈ L, (∀ j : Fin (2 * n), n ≤ (j : ℕ) → v j = 0) → v = 0)
+      (∀ v ∈ L', (∀ j : Fin (2 * n), n ≤ (j : ℕ) → v j = 0) → v = 0) := by
+  have low : ∀ k : Fin n, ∀ v ∈ V k,
+      (∀ j : Fin (2 * n), 2 * n - (k : ℕ) ≤ (j : ℕ) → v j = 0) → v = 0 := fun k v hv h0 =>
+    oppositeD hn ha (V k) k k.isLt (hdim k) (hstab k) (hiso k) v hv h0
+  have iso : ∀ {M : Submodule ℂ (Fin (2 * n) → ℂ)},
+      (∀ x ∈ M, ∀ y ∈ M, x ⬝ᵥ (antidiagForm (2 * n) *ᵥ y) = 0) →
+      ∀ x ∈ M, ∀ y ∈ M, bil (2 * n) x y = 0 := fun hM x hx y hy => by
+    rw [bil_apply]; exact hM x hx y hy
+  have hbot : ∀ M : Submodule ℂ (Fin (2 * n) → ℂ), ∀ m,
+      M ⊓ stdF (2 * n) m = ⊥ ↔ ∀ v ∈ M, (∀ j : Fin (2 * n), m ≤ (j : ℕ) → v j = 0) → v = 0 :=
+    fun M m => ⟨fun h v hv h0 => (Submodule.eq_bot_iff _).mp h v ⟨hv, h0⟩,
+      fun h => (Submodule.eq_bot_iff _).mpr fun v hv => h v hv.1 hv.2⟩
+  refine ⟨low, fun k x hx h0 => ?_, ?_⟩
+  · have h := orth_inf_stdF (V k) (hdim k) ((hbot _ _).mpr (low k))
+    exact (Submodule.eq_bot_iff _).mp h x
+      ⟨mem_orthogonal_bil.mpr fun y hy => by rw [bil_apply]; exact hx y hy, h0⟩
+  · rw [← hbot, ← hbot]
+    refine middle_xor (U := V ⟨n - 1, by omega⟩) (by rw [hdim]; simp only; omega) (iso hL)
+      (iso hL') hLd hL'd hVL hVL' hne ((hbot _ _).mpr fun v hv h0 =>
+        low _ v hv fun j hj => h0 j (by simp only at hj; omega))
+
+end DFull
 
 end Grothendieck.Folder123KostantClassical
