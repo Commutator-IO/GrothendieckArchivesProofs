@@ -49,7 +49,10 @@ Let `J` be a matrix of antidiagonal shape (`J a c = 0` unless `a + c + 1 = N`), 
   (0642eae) its modules do not compile against this workspace's Mathlib (6c9a0a0), see
   `Folder123KostantBorel.lean`.
 * The converse (opposition inside `G_J` implies transversality) is proved in `GL_N` only
-  (`isOpposite_stab_iff`).
+  (`isOpposite_stab_iff`). In type `D` it fails for complete flags as stated: a Borel subgroup of
+  `SO_{2n}` fixes both maximal isotropic subspaces through `V_{n-1}`, so the two complete flags
+  through `V_{n-1}` have the same stabiliser in `SO_{2n}`, while only one of them is transversal
+  to `F` (`kostantOppositeTypeD_full`).
 * Theorem 2.1 in the exceptional types, through Chevalley groups (Lemmas 2.2 and 2.3 of the
   article): Tau Ceti's Chevalley and Bruhat modules do not compile here either.
 
