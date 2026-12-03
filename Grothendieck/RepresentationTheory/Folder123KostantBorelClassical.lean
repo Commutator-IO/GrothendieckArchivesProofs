@@ -163,8 +163,7 @@ theorem exists_isom_act_oppFlag {V : Fin (N + 1) → Submodule K (Fin N → K)}
       exact hV.1 (show (⟨N - j, by omega⟩ : Fin (N + 1)) ≤ ⟨i, by omega⟩ by
         rw [Fin.le_def]; simp only; omega) (hwV j)
     rw [hself, LinearMap.BilinForm.mem_orthogonal_iff] at hj
-    have := hj (w i) (by convert hwV i using 2)
-    rwa [Matrix.toBilin'_apply'] at this
+    simpa [Matrix.toBilin'_apply'] using hj (w i) (by convert hwV i using 2)
 
 /-- **Opposition inside `G_J`.** The stabiliser in `G_J` of a complete self-orthogonal flag
 transversal to the standard flag is opposite to the upper triangular Borel of `G_J`. -/
@@ -242,8 +241,7 @@ theorem kostantBorelOppositeTypeD (n : ℕ) (hn : 3 ≤ n) (a : Fin (n + 1) → 
     intro k hk x hx y hy
     have hy' : y ∈ V k.rev := hV.1 (show k ≤ k.rev by rw [Fin.le_def, Fin.val_rev]; omega) hy
     rw [hself, LinearMap.BilinForm.mem_orthogonal_iff] at hy'
-    have := hy' x hx
-    rwa [Matrix.toBilin'_apply'] at this
+    simpa [Matrix.toBilin'_apply'] using hy' x hx
   have low : ∀ k : Fin (2 * n + 1), (k : ℕ) < n → V k ⊓ stdFlag (2 * n - k) = ⊥ := by
     intro k hk
     refine inf_stdFlag_eq_bot fun v hv h0 => ?_
@@ -253,8 +251,7 @@ theorem kostantBorelOppositeTypeD (n : ℕ) (hn : 3 ≤ n) (a : Fin (n + 1) → 
   refine isOppositeIn_of_transversal (antidiagForm_shape _) hV hself fun k => ?_
   rcases lt_trichotomy (k : ℕ) n with h | h | h
   · exact low k h
-  · have hk : k = ⟨n, by omega⟩ := Fin.ext h
-    rw [hk, show 2 * n - n = n by omega]
+  · rw [show k = ⟨n, by omega⟩ from Fin.ext h, show 2 * n - n = n by omega]
     exact hmid
   · set k' : Fin (2 * n + 1) := ⟨2 * n - k, by omega⟩
     have hkk : k = k'.rev := by ext; simp only [Fin.val_rev, k']; omega
