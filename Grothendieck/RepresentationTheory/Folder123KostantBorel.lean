@@ -442,21 +442,9 @@ open OpenProblems.AbelianVarieties Grothendieck.Folder123KostantOpposite Polynom
 def torus' {n : ℕ} (c : Fin n → ℂ) : Subgroup (GL (Fin n) ℂ) where
   carrier := {g | (g : Matrix (Fin n) (Fin n) ℂ) * cyclicElement n c =
     cyclicElement n c * (g : Matrix (Fin n) (Fin n) ℂ)}
-  mul_mem' {a b} ha hb := by
-    change (a : Matrix (Fin n) (Fin n) ℂ) * b * _ = _ * (a * b)
-    rw [mul_assoc, hb, ← mul_assoc, ha, mul_assoc]
-  one_mem' := by
-    change (1 : Matrix (Fin n) (Fin n) ℂ) * _ = _ * 1
-    rw [one_mul, mul_one]
-  inv_mem' {g} hg := by
-    change (g : Matrix (Fin n) (Fin n) ℂ) * _ = _ * g at hg
-    change ((g⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) * _ = _ * (g⁻¹ : GL (Fin n) ℂ)
-    calc ((g⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) * cyclicElement n c
-        = (g⁻¹ : GL (Fin n) ℂ) * (cyclicElement n c * g) * (g⁻¹ : GL (Fin n) ℂ) := by
-          rw [mul_assoc, mul_assoc, Units.mul_inv, mul_one]
-      _ = (g⁻¹ : GL (Fin n) ℂ) * (g * cyclicElement n c) * (g⁻¹ : GL (Fin n) ℂ) := by rw [hg]
-      _ = cyclicElement n c * (g⁻¹ : GL (Fin n) ℂ) := by
-          rw [← mul_assoc, Units.inv_mul, one_mul]
+  mul_mem' {a _} ha hb := (Commute.mul_left (a := (a : Matrix (Fin n) (Fin n) ℂ)) ha hb).eq
+  one_mem' := (Commute.one_left (cyclicElement n c)).eq
+  inv_mem' {g} hg := (Commute.units_inv_left (u := g) (a := cyclicElement n c) hg).eq
 
 variable {m : ℕ} (c : Fin (m + 1) → ℂ)
 
