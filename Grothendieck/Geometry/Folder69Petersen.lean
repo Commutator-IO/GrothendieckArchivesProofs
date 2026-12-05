@@ -48,9 +48,10 @@ two `ξ` with disjoint index pairs and carries the fifth index (`rule`).
 
 ## Not formalised
 
-The count `216 × 2 = 432` of hemi-dodecahedra in the 27-line graph, computed by a program on the
-`C(27, 10)` ten-element subsets; a proof would need the transitivity of `W(E₆)` on Petersen
-subgraphs, which is not proved here.
+The count `216 × 2 = 432` of hemi-dodecahedra in the 27-line graph as a single statement. The
+216 induced Petersen subgraphs, in bijection with the skew pairs, are counted in
+`Folder69SkewPairs` (`card_petersenSets`); each has exactly two hemi-dodecahedral face systems by
+`hemi_systems_card`, but the two results are not combined into a count of pairs.
 
 ## References
 
