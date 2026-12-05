@@ -98,13 +98,8 @@ section Irreducible
 /-- A monic polynomial of degree 2 is `X² + a₁ X + a₀`. -/
 theorem eq_X_sq_add_of_monic {R : Type*} [CommRing R] {f : R[X]} (hf : f.Monic)
     (h : f.natDegree = 2) : f = X ^ 2 + C (f.coeff 1) * X + C (f.coeff 0) := by
-  ext n
-  rcases n with _ | _ | _ | n
-  · simp
-  · simp
-  · have : f.coeff 2 = 1 := h ▸ hf.coeff_natDegree
-    simp [this]
-  · simp [coeff_X_pow, coeff_eq_zero_of_natDegree_lt (by omega : f.natDegree < n + 3)]
+  ext (_ | _ | _ | n) <;>
+    simp [coeff_X_pow, h ▸ hf.coeff_natDegree, coeff_eq_zero_of_natDegree_lt, h]
 
 /-- `P` takes only positive values on an ordered ring: `4P = (2t² + t − 8)² + 31t² + 36t + 36`.
 In particular `P` has no real root. -/
@@ -132,17 +127,13 @@ theorem irreducible_weilPoly : Irreducible weilPoly := by
     have e : (X ^ 2 + C a * X + C b) * (X ^ 2 + C c * X + C d) = X ^ 4 + C (a + c) * X ^ 3 +
         C (b + d + a * c) * X ^ 2 + C (a * d + b * c) * X + C (b * d) := by
       simp only [C_add, C_mul]; ring
-    rw [e] at hfg
-    have k0 := congrArg (fun p : ℤ[X] ↦ p.coeff 0) hfg
-    have k1 := congrArg (fun p : ℤ[X] ↦ p.coeff 1) hfg
-    have k2 := congrArg (fun p : ℤ[X] ↦ p.coeff 2) hfg
-    have k3 := congrArg (fun p : ℤ[X] ↦ p.coeff 3) hfg
+    have k i := congrArg (fun p : ℤ[X] ↦ p.coeff i) (e ▸ hfg)
+    obtain ⟨k0, k1, k2, k3⟩ := And.intro (k 0) (And.intro (k 1) (And.intro (k 2) (k 3)))
     simp only [weilPoly, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at k0 k1 k2 k3
     norm_num at k0 k1 k2 k3
     have hb : b.natAbs ≤ 25 :=
       Nat.le_of_dvd (by norm_num) (by simpa using Int.natAbs_dvd_natAbs.2 ⟨d, k0.symm⟩)
-    have : -25 ≤ b ∧ b ≤ 25 := by omega
-    obtain ⟨hb1, hb2⟩ := this
+    obtain ⟨hb1, hb2⟩ : -25 ≤ b ∧ b ≤ 25 := by omega
     interval_cases b <;> first | omega | (
       have : a ≤ 4 := by nlinarith
       have : -3 ≤ a := by nlinarith
@@ -222,9 +213,8 @@ theorem norm_eighty_four : ‖(84 : ℤ_[5])‖ = 1 := by
   simpa using PadicInt.norm_natCast_eq_one_iff (p := 5) (n := 84) |>.2 (by norm_num)
 
 theorem norm_eq_one_of_norm_add_one_lt {x : ℤ_[5]} (h : ‖x + 1‖ < 1) : ‖x‖ = 1 := by
-  have := IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm (x := x + 1) (y := -1)
-    (by rw [norm_neg, norm_one]; exact h.ne)
-  simpa [h.le] using this
+  simpa [h.le] using IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm (x := x + 1) (y := -1)
+    (by simpa using h.ne)
 
 theorem norm_le_inv_five_of_lt_one {x : ℤ_[5]} (h : ‖x‖ < 1) : ‖x‖ ≤ 5⁻¹ := by
   obtain ⟨y, rfl⟩ := (PadicInt.norm_lt_one_iff_dvd x).1 h
@@ -404,14 +394,11 @@ theorem natDegree_minpoly_pow {K : Type*} [Field K] [Algebra ℚ K] {z : K}
     have := congrArg (aeval ρ) hq
     rwa [aeval_mul, aeval_map_algebraMap, hρ, zero_mul, aeval_comp, aeval_X_pow] at this
   obtain ⟨a, b, r, r', hroots, ha, hb, hr, -⟩ := roots_weilPoly L
-  have hmem {x : L} (hx : x ∈ ({a, b, r, r'} : Multiset L)) : aeval x weilPoly = 0 := by
-    rw [← hroots, mem_roots (monic_weilPoly.map _).ne_zero, IsRoot,
-      eval_map_algebraMap] at hx
-    exact hx
   have hm0 : m.map (algebraMap ℚ L) ≠ 0 := ((minpoly.monic (hint.pow n)).map _).ne_zero
   have hin {x : L} (hx : x ∈ ({a, b, r, r'} : Multiset L)) :
       x ^ n ∈ (m.map (algebraMap ℚ L)).roots := by
-    rw [mem_roots hm0, IsRoot, eval_map_algebraMap]; exact key (hmem hx)
+    rw [← hroots, mem_roots (monic_weilPoly.map _).ne_zero, IsRoot, eval_map_algebraMap] at hx
+    rw [mem_roots hm0, IsRoot, eval_map_algebraMap]; exact key hx
   have hlt : (5⁻¹ : ℝ) ^ n < 1 := pow_lt_one₀ (by norm_num) (by norm_num) hn.ne'
   have hlt' : ((5⁻¹ : ℝ) ^ n) ^ 2 < (5⁻¹ : ℝ) ^ n := by
     rw [← pow_mul]; exact pow_lt_pow_right_of_lt_one₀ (by norm_num) (by norm_num) (by omega)
