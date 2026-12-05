@@ -2029,9 +2029,8 @@ theorem exists_of_isIntegral_away_of_smooth {S : Type*} [CommRing S] [Algebra R 
     {z : Localization.Away (algebraMap R S s)} (hz : IsIntegral S z) :
     ∃ w, algebraMap S _ w = z := by
   let Rs := Localization.Away s
-  have : IsLocalization (Algebra.algebraMapSubmonoid S (Submonoid.powers s)) (S ⊗[R] Rs) :=
-    inferInstance
-  rw [Algebra.algebraMapSubmonoid_powers] at this
+  have : IsLocalization (Submonoid.powers (algebraMap R S s)) (S ⊗[R] Rs) :=
+    Algebra.algebraMapSubmonoid_powers (S := S) s ▸ inferInstance
   let e : S ⊗[R] Rs ≃ₐ[S] Localization.Away (algebraMap R S s) :=
     IsLocalization.algEquiv (Submonoid.powers (algebraMap R S s)) _ _
   obtain ⟨u, hu⟩ := (TensorProduct.toIntegralClosure_bijective_of_smooth (R := R) (S := S)
@@ -2041,7 +2040,7 @@ theorem exists_of_isIntegral_away_of_smooth {S : Type*} [CommRing S] [Algebra R 
     intro u
     induction u with
     | add x y hx hy =>
-      obtain ⟨w, hw⟩ := hx; obtain ⟨w', hw'⟩ := hy
+      obtain ⟨⟨w, hw⟩, ⟨w', hw'⟩⟩ := And.intro hx hy
       exact ⟨w + w', by rw [map_add, hw, hw', map_add]; rfl⟩
     | tmul x y =>
       obtain ⟨r, hr⟩ := hR y.val y.property
@@ -2049,10 +2048,8 @@ theorem exists_of_isIntegral_away_of_smooth {S : Type*} [CommRing S] [Algebra R 
       change (algebraMap R S r * x) ⊗ₜ[R] (1 : Rs) = x ⊗ₜ[R] y.val
       rw [← hr, ← Algebra.smul_def, smul_tmul, Algebra.algebraMap_eq_smul_one]
   obtain ⟨w, hw⟩ := key u
-  refine ⟨w, e.symm.injective ?_⟩
   rw [hu] at hw
-  rw [AlgEquiv.commutes]
-  exact hw
+  exact ⟨w, e.symm.injective (by rw [AlgEquiv.commutes]; exact hw)⟩
 
 /-- A finite étale `R`-algebra `B` with `B[1/s] ≅ Q`, `s` regular in `R` and `R` integrally closed
 in `R[1/s]`: `B` maps injectively onto the integral closure of `R` in `Q`. -/
@@ -2108,10 +2105,9 @@ theorem prop85_exists_unique_iso {A : Type*} [CommRing A] {Δ : A}
   obtain ⟨hi', hr'⟩ := range_eq_integralClosure h2nzd hR e'
   let Φ := (AlgEquiv.ofInjective _ hi).trans ((Subalgebra.equivOfEq _ _ (hr.trans hr'.symm)).trans
     (AlgEquiv.ofInjective _ hi').symm)
-  have hΦ : ∀ x, e' (algebraMap B' _ (Φ x)) = prop85Equiv b c h (algebraMap _ _ x) := fun x => by
-    have := congrArg Subtype.val ((AlgEquiv.ofInjective _ hi').apply_symm_apply
+  have hΦ : ∀ x, e' (algebraMap B' _ (Φ x)) = prop85Equiv b c h (algebraMap _ _ x) := fun x =>
+    congrArg Subtype.val ((AlgEquiv.ofInjective _ hi').apply_symm_apply
       ((Subalgebra.equivOfEq _ _ (hr.trans hr'.symm)) (AlgEquiv.ofInjective _ hi x)))
-    exact this
   refine ⟨Φ, hΦ, fun Ψ hΨ => AlgEquiv.coe_toAlgHom_injective (prop85_iso_unique h2 _ _
     (prop85Equiv b c h) e' _ _ hΨ hΦ)⟩
 

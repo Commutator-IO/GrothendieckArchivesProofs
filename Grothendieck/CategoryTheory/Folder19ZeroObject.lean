@@ -105,8 +105,8 @@ theorem isZero_of_id_eq (he : IsZero e) {x : C} (h : 𝟙 x = he.from_ x ≫ he.
 `const_full`, fully faithful) iff every object of `C` is a zero object. So it fails to be
 fully faithful exactly when `C` has an object that is not a zero object. -/
 @[montpellier "19, 79"]
-theorem const_faithful_iff (he : IsZero e) : (constAt e).Faithful ↔ ∀ x : C, IsZero x := by
-  refine ⟨fun _ x => isZero_of_id_eq he ((constAt e).map_injective (he.eq_of_src _ _)),
+theorem const_faithful_iff (he : IsZero e) : (constAt e).Faithful ↔ ∀ x : C, IsZero x :=
+  ⟨fun _ _ => isZero_of_id_eq he ((constAt e).map_injective (he.eq_of_src _ _)),
     fun h => ⟨fun {x _} _ _ _ => (h x).eq_of_src _ _⟩⟩
 
 end General
@@ -131,10 +131,9 @@ at the zero object `e` is not faithful: `yoneda` of `𝟙 x` and of `x → e →
 same map, every map `e → x` being the zero map. -/
 @[montpellier "19, 79–80"]
 theorem zeroChain_not_faithful (he : IsZero e) {x : C} (hx : ¬ IsZero x) (k : ℤ) :
-    ¬ (zeroChain e k).Faithful := by
-  intro _
-  refine hx (isZero_of_id_eq he (yoneda.map_injective ((zeroChain e k).map_injective ?_)))
-  ext c h; exact he.eq_of_src _ _
+    ¬ (zeroChain e k).Faithful := fun _ =>
+  hx (isZero_of_id_eq he (yoneda.map_injective ((zeroChain e k).map_injective
+    (by ext; exact he.eq_of_src _ _))))
 
 /-- **Pages 79–80.** With a zero object `e` and an object that is not a zero object, the chain
 `… ⊣ f^* ⊣ f^* ⊣ …` on presheaves is infinite in both directions, and no term is fully
@@ -225,8 +224,8 @@ def v : (e : Ex) ⟶ a := ()
 /-- `e` is a zero object of the minimal example. -/
 @[montpellier "19, 79"]
 theorem ex_isZero_e : IsZero (e : Ex) :=
-  ⟨fun y => by cases y <;> exact ⟨inferInstanceAs (Unique Unit)⟩,
-    fun y => by cases y <;> exact ⟨inferInstanceAs (Unique Unit)⟩⟩
+  ⟨fun y => by cases y <;> exact ⟨⟨⟨()⟩, fun _ => rfl⟩⟩,
+    fun y => by cases y <;> exact ⟨⟨⟨()⟩, fun _ => rfl⟩⟩⟩
 
 /-- `a` is not a zero object: `id_a ≠ w`. -/
 @[montpellier "19, 79"]
