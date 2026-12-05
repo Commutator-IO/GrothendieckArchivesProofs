@@ -39,6 +39,7 @@ public import Grothendieck.AlgebraicGeometry.Folder14AlbaneseProduct
 public import Grothendieck.AlgebraicGeometry.Folder16
 public import Grothendieck.AlgebraicGeometry.Folder16Problem5
 public import Grothendieck.AlgebraicGeometry.Folder18
+public import Grothendieck.AlgebraicGeometry.Folder18Coboundary
 public import Grothendieck.AlgebraicGeometry.Folder2
 public import Grothendieck.AlgebraicGeometry.Folder27SemicontinuityRanks
 public import Grothendieck.AlgebraicGeometry.Folder29
@@ -177,6 +178,7 @@ public import Grothendieck.RingTheory.Folder22Uniqueness
 public import Grothendieck.RingTheory.Folder23Normalisation
 public import Grothendieck.RingTheory.Folder39
 public import Grothendieck.RingTheory.Folder43
+public import Grothendieck.RingTheory.Folder43LeftExact
 public import Grothendieck.RingTheory.Folder43LocalCohomology
 public import Grothendieck.RingTheory.Folder46
 public import Grothendieck.RingTheory.Folder5
