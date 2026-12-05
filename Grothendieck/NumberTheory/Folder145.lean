@@ -34,6 +34,12 @@ a unit at the odd primes.
   `Rel14 p` iff `p n = 1` for every `n ≠ 0`. `rel14_unit_iff` is the page's form, with
   `p` a unit.
 * `rel14_zero`: the oddness cannot be dropped, `p = 0` satisfies (14).
+* `rel14_iff_of_even`: if `p 2 = 0` — `p` even — then `Rel14 p` iff `p n = 0` for every
+  `n ≠ 0`, by the same dihedral quotient (`dihedral_witness_even`).
+* `rel14_iff_zero_or_one`: for every `p ∈ ℤ̂`, `Rel14 p` iff `p = 0` or `p = 1`. With
+  `xyz = 1`, `x = l₀⁻¹`, `y = l₁⁻¹`, `z = l_∞⁻¹` and `n = -p`, this is the assertion
+  « `xⁿzⁿyⁿ = 1` iff `n = 0` or `-1` » in the proof of Lemma 9 of Lochak–Schneps (1997),
+  for every `n`, not only those with `2n + 1` a unit.
 
 ## Implementation notes
 
@@ -127,6 +133,62 @@ theorem rel14_unit_iff (p : ∀ n : ℕ, ZMod n) (hp : Compatible p)
   have := hu 2 (by norm_num)
   generalize p 2 = a at this
   revert a; decide
+
+lemma pow_even_of_mul_self {G : Type*} [Group G] {x : G} (hx : x * x = 1) {m : ℕ}
+    (hm : Even m) : x ^ m = 1 := by
+  obtain ⟨k, rfl⟩ := hm
+  rw [← two_mul, pow_mul, sq, hx, one_pow]
+
+/-- The dihedral witness for even exponents: for `m` even,
+`(sr 0 · sr 1)⁻¹ ^ m · sr 0 ^ m · sr 1 ^ m = 1` in `DihedralGroup N` iff `m ≡ 0 (mod N)`. -/
+@[montpellier "145, 34–35"]
+theorem dihedral_witness_even (N : ℕ) {m : ℕ} (hm : Even m) :
+    ((sr 0 * sr 1 : DihedralGroup N)⁻¹) ^ m * (sr 0) ^ m * (sr 1) ^ m = 1 ↔
+      (m : ZMod N) = 0 := by
+  rw [pow_even_of_mul_self (sr_mul_self 0) hm, pow_even_of_mul_self (sr_mul_self 1) hm,
+    mul_one, mul_one, sr_mul_sr, sub_zero, inv_pow, r_one_pow, inv_eq_one, one_def]
+  simp only [r.injEq]
+
+lemma val_even_of_two (p : ∀ n : ℕ, ZMod n) (hp : Compatible p) (h2 : p 2 = 0) {n : ℕ}
+    (hn : n ≠ 0) (h : 2 ∣ n) : Even (p n).val := by
+  have hc := hp 2 n hn h
+  have : NeZero n := ⟨hn⟩
+  rw [h2, ZMod.castHom_apply, ZMod.cast_eq_val] at hc
+  rw [Nat.even_iff, ← ZMod.val_natCast, hc]
+  rfl
+
+/-- The even case: for a compatible family `p` with `p` even (`p 2 = 0`), relation (14)
+holds in every finite group iff `p = 0`. -/
+@[montpellier "145, 35"]
+theorem rel14_iff_of_even (p : ∀ n : ℕ, ZMod n) (hp : Compatible p) (h2 : p 2 = 0) :
+    Rel14 p ↔ ∀ n : ℕ, n ≠ 0 → p n = 0 := by
+  constructor
+  · intro h n hn
+    have h2n : 2 * n ≠ 0 := by omega
+    have heven := val_even_of_two p hp h2 h2n (dvd_mul_right 2 n)
+    have : NeZero n := ⟨hn⟩
+    have key := h (DihedralGroup n) (sr 1) (sr 0) (sr 0 * sr 1)⁻¹ (by group)
+    rw [hatPow, hatPow, hatPow, DihedralGroup.card] at key
+    have : NeZero (2 * n) := ⟨h2n⟩
+    rw [← hp n (2 * n) h2n (dvd_mul_left n 2), ZMod.castHom_apply, ZMod.cast_eq_val,
+      (dihedral_witness_even n heven).1 key]
+  · intro h G _ _ x y z _
+    simp [hatPow, h _ Fintype.card_ne_zero]
+
+/-- Every exponent: relation (14) holds in every finite group iff `p = 0` or `p = 1`. -/
+@[montpellier "145, 35"]
+theorem rel14_iff_zero_or_one (p : ∀ n : ℕ, ZMod n) (hp : Compatible p) :
+    Rel14 p ↔ (∀ n : ℕ, n ≠ 0 → p n = 0) ∨ ∀ n : ℕ, n ≠ 0 → p n = 1 := by
+  have h01 : (0 : ZMod 2) ≠ 1 := by decide
+  have h2' : p 2 = 0 ∨ p 2 = 1 := by
+    generalize p 2 = a
+    revert a
+    decide
+  rcases h2' with h2 | h2
+  · rw [rel14_iff_of_even p hp h2]
+    exact ⟨Or.inl, fun h ↦ h.elim id fun h' ↦ absurd (h2.symm.trans (h' 2 two_ne_zero)) h01⟩
+  · rw [rel14_iff p hp h2]
+    exact ⟨Or.inr, fun h ↦ h.elim (fun h' ↦ absurd ((h' 2 two_ne_zero).symm.trans h2) h01) id⟩
 
 /-- The oddness cannot be dropped: `p = 0` satisfies (14). -/
 @[montpellier "145, 34–35"]
