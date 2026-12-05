@@ -1915,4 +1915,173 @@ theorem not_condAw_imp : ∃ (a : ℕ → Fin 2 → ℤ) (a' : ℕ → Module.Du
 theorem free_of_condA (h : CondA n a a' s0) : Module.Free k M := .of_basis (bas h.2.2)
 
 end Strict
+
+/-! ## The box of page 93 and the argument of page 101 for (24)
+
+Finding `72-pinned-realisations-over-base`, revision of 4 December 2026 on the facsimile
+(`docs/review/revision-145/72.md`, eighth round; a machine pass, not checked by a reader).
+
+**Page 93.** In the basis `(sⱼ)` and its dual basis `(s'ⱼ)`, the box writes `aᵢ = s_{i+1} − sᵢ`
+and `a'ᵢ = s'ᵢ + λᵢ s'_{i+1} + (1 + αᵢ)(s'_{i+2} + ⋯ + s'_{n+1})` for `i ≤ n − 1`,
+`a'ₙ = s'ₙ + λₙ s'_{n+1}` (the coefficient read « 1 + αᵢ », doubtful). `boxForm` takes the
+coefficient `cᵢ` as a parameter. `box_matrix`: with `cᵢ = 1 + αᵢ` the pairings are the matrix
+the page writes below, `((λᵢ − 1, 1 + αᵢ − λᵢ), (1, λ_{i+1} − 1))`; `box_ne_underbrace`: the
+underbrace `αᵢ − λᵢ` under the cross term of `τᵢτ_{i+1}` is off by one (over a nonzero ring);
+`box_alt_reading`: with `cᵢ = αᵢ` alone the underbrace is right and the matrix entry is not, so
+the matrix decides for « 1 + αᵢ ». `box_far`, `box_start`: the other pairings vanish, so the box
+is a pinned realisation with `μᵢ = λᵢ − 1`, `βᵢ = 1 + αᵢ − λᵢ` (`⟨a_{i−1}, a'ᵢ⟩ = 1`,
+`⟨s₀, a'₀⟩ = 1`), the conventions of the model `τ n μ β` above.
+
+**Page 101.** For (24) the page shows that `(a'ᵢ, a'_{i+1}) : E → k²` is surjective: its
+restriction to `k a_{i−1} ⊕ k aᵢ` has the triangular matrix
+`((⟨a_{i−1}, a'ᵢ⟩, *), (0, ⟨aᵢ, a'_{i+1}⟩))`, whose diagonal entries are units by (25).
+`surjective_of_triangular` is that step in general; `isUnit_pair` is (25) under (B̄) (with
+`a_{−1} = s₀`, the family `av`); `pair_zero` is the `0` of the matrix (by (10), (11));
+`pair_det` the determinant, a unit; `pair_surjective` the conclusion. The page's argument, read
+on `a_{i−1}, aᵢ` (formerly read `a_{i+1}, aᵢ`), is sound as written. It does not use
+`⟨a_{i+1}, a'ᵢ⟩ = βᵢ`, which the first formula of the page marks `∈ k*` and which (B̄) does not
+make a unit. The rest of (24) (the commutator formula) is not formalised here.
+-/
+
+section Box
+
+variable {n : ℕ}
+
+/-- The form `a'ᵢ = s'ᵢ + λᵢ s'_{i+1} + cᵢ (s'_{i+2} + ⋯ + s'_{n+1})` of the box of page 93
+(`cᵢ = 1 + αᵢ` on the page; for `i = n` the last sum is empty). -/
+@[montpellier "72, 93"]
+def boxForm (n : ℕ) (lam c : ℕ → R) (i : ℕ) : (Fin (n + 2) → R) →ₗ[R] R :=
+  co n i + lam i • co n (i + 1) + c i • ∑ j ∈ Finset.Ico (i + 2) (n + 2), co n j
+
+/-- `aᵢ = s_{i+1} − sᵢ` (box of page 93). -/
+@[montpellier "72, 93"]
+def boxVec (n : ℕ) (i : ℕ) : Fin (n + 2) → R := e n (i + 1) - e n i
+
+variable {lam c : ℕ → R}
+
+lemma boxForm_e (i : ℕ) {m : ℕ} (hm : m < n + 2) :
+    boxForm n lam c i (e n m) = (if i = m then 1 else 0) + lam i * (if i + 1 = m then 1 else 0) +
+      c i * (if i + 2 ≤ m then 1 else 0) := by
+  simp only [boxForm, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply, co_e _ _ hm,
+    Finset.sum_ite_eq', Finset.mem_Ico, smul_eq_mul]
+  simp [hm]
+
+/-- `⟨aᵢ, a'ᵢ⟩ = λᵢ − 1` (page 93). -/
+@[montpellier "72, 93"]
+theorem box_self {i : ℕ} (hi : i ≤ n) : boxForm n lam c i (boxVec n i) = lam i - 1 := by
+  rw [boxVec, map_sub, boxForm_e i (by omega), boxForm_e i (by omega)]
+  split_ifs <;> first | omega | ring
+
+/-- `⟨a_{i+1}, a'ᵢ⟩ = cᵢ − λᵢ` (page 93). -/
+@[montpellier "72, 93"]
+theorem box_succ {i : ℕ} (hi : i + 1 ≤ n) : boxForm n lam c i (boxVec n (i + 1)) = c i - lam i := by
+  rw [boxVec, map_sub, boxForm_e i (by omega), boxForm_e i (by omega)]
+  split_ifs <;> first | omega | ring
+
+/-- `⟨aᵢ, a'_{i+1}⟩ = 1` (page 93). -/
+@[montpellier "72, 93"]
+theorem box_pred {i : ℕ} (hi : i + 1 ≤ n) : boxForm n lam c (i + 1) (boxVec n i) = 1 := by
+  rw [boxVec, map_sub, boxForm_e (i + 1) (by omega), boxForm_e (i + 1) (by omega)]
+  split_ifs <;> first | omega | ring
+
+/-- `⟨aⱼ, a'ᵢ⟩ = 0` for `j ≥ i + 2` and `⟨aᵢ, a'ⱼ⟩ = 0` for `j ≥ i + 2` (page 93). -/
+@[montpellier "72, 93"]
+theorem box_far {i j : ℕ} (hij : i + 2 ≤ j) (hj : j ≤ n) :
+    boxForm n lam c i (boxVec n j) = 0 ∧ boxForm n lam c j (boxVec n i) = 0 := by
+  constructor <;> rw [boxVec, map_sub, boxForm_e _ (by omega), boxForm_e _ (by omega)] <;>
+    split_ifs <;> first | omega | ring
+
+/-- `⟨s₀, a'₀⟩ = 1` and `⟨s₀, a'ᵢ⟩ = 0` for `i ≥ 1`, with `s₀ = e₀` (page 93). -/
+@[montpellier "72, 93"]
+theorem box_start (i : ℕ) : boxForm n lam c i (e n 0) = if i = 0 then 1 else 0 := by
+  rw [boxForm_e i (by omega)]
+  split_ifs <;> simp_all
+
+/-- **The box of page 93 agrees with its matrix.** With the coefficient `1 + αᵢ`, the matrix of
+the pairings of `(aᵢ, a_{i+1})` with `(a'ᵢ, a'_{i+1})` is the page's
+`((λᵢ − 1, 1 + αᵢ − λᵢ), (1, λ_{i+1} − 1))`. -/
+@[montpellier "72, 93"]
+theorem box_matrix (α : ℕ → R) {i : ℕ} (hi : i + 1 ≤ n) :
+    !![boxForm n lam (fun j => 1 + α j) i (boxVec n i),
+        boxForm n lam (fun j => 1 + α j) i (boxVec n (i + 1));
+      boxForm n lam (fun j => 1 + α j) (i + 1) (boxVec n i),
+        boxForm n lam (fun j => 1 + α j) (i + 1) (boxVec n (i + 1))] =
+      !![lam i - 1, 1 + α i - lam i; 1, lam (i + 1) - 1] := by
+  rw [box_self (by omega), box_succ hi, box_pred hi, box_self hi]
+
+/-- The underbrace `αᵢ − λᵢ` under the cross term of `τᵢτ_{i+1}` (page 93) is off by one: with
+the box read « 1 + αᵢ », `⟨a_{i+1}, a'ᵢ⟩ ≠ αᵢ − λᵢ` over any nonzero ring. -/
+@[montpellier "72, 93"]
+theorem box_ne_underbrace [Nontrivial R] (α : ℕ → R) {i : ℕ} (hi : i + 1 ≤ n) :
+    boxForm n lam (fun j => 1 + α j) i (boxVec n (i + 1)) ≠ α i - lam i := by
+  rw [box_succ hi]
+  intro h
+  exact one_ne_zero (by linear_combination h)
+
+/-- The other reading of the box, coefficient `αᵢ` alone: then `⟨a_{i+1}, a'ᵢ⟩ = αᵢ − λᵢ`, the
+underbrace, and not the matrix entry `1 + αᵢ − λᵢ` (over any nonzero ring). -/
+@[montpellier "72, 93"]
+theorem box_alt_reading [Nontrivial R] (α : ℕ → R) {i : ℕ} (hi : i + 1 ≤ n) :
+    boxForm n lam α i (boxVec n (i + 1)) = α i - lam i ∧
+      boxForm n lam α i (boxVec n (i + 1)) ≠ 1 + α i - lam i := by
+  rw [box_succ hi]
+  exact ⟨rfl, fun h => one_ne_zero (by linear_combination -h)⟩
+
+end Box
+
+section Page101
+
+variable {k : Type*} [CommRing k] {M : Type*} [AddCommGroup M] [Module k M]
+  {a : ℕ → M} {a' : ℕ → Module.Dual k M} {s0 : M} {n : ℕ}
+
+/-- **The surjectivity step of page 101, in general.** If two linear forms `f`, `g` have, on two
+vectors `x`, `y`, a triangular matrix `((f x, f y), (0, g y))` with unit diagonal, then
+`(f, g) : M → k²` is surjective. -/
+@[montpellier "72, 101"]
+theorem surjective_of_triangular {f g : Module.Dual k M} {x y : M} (hfx : IsUnit (f x))
+    (hgx : g x = 0) (hgy : IsUnit (g y)) : Function.Surjective (f.prod g) := by
+  rintro ⟨p, q⟩
+  obtain ⟨b, hb⟩ := hfx.exists_left_inv
+  obtain ⟨d, hd⟩ := hgy.exists_left_inv
+  refine ⟨(b * (p - d * q * f y)) • x + (d * q) • y, ?_⟩
+  refine Prod.ext ?_ ?_ <;> simp [hgx]
+  · linear_combination (p - d * q * f y) * hb
+  · linear_combination q * hd
+
+/-- (25) under (B̄): `⟨a_{i−1}, a'ᵢ⟩` is a unit for `0 ≤ i ≤ n`, with `a_{−1} = s₀`. -/
+@[montpellier "72, 100–101"]
+theorem isUnit_pair (hB : CondB n a a' s0) {i : ℕ} (hi : i ≤ n) : IsUnit (a' i (av a s0 i)) := by
+  have h := isUnit_ν_of_le hB.2.2.2 i hi
+  cases i with
+  | zero => exact h
+  | succ i => rw [ν] at h; exact isUnit_of_mul_isUnit_right h
+
+/-- The `0` of the page's matrix: `⟨a_{i−1}, a'_{i+1}⟩ = 0` under (10), (11). -/
+@[montpellier "72, 101"]
+theorem pair_zero (hB : CondB n a a' s0) {i : ℕ} (hi : i + 1 ≤ n) :
+    a' (i + 1) (av a s0 i) = 0 := by
+  cases i with
+  | zero => exact hB.2.1 1 le_rfl hi
+  | succ i => exact (hB.1 i (i + 2) le_rfl hi).1
+
+/-- The page's matrix of `(a'ᵢ, a'_{i+1})` restricted to `k a_{i−1} ⊕ k aᵢ` has determinant
+`⟨a_{i−1}, a'ᵢ⟩⟨aᵢ, a'_{i+1}⟩`, a unit « en vertu de (25) ». -/
+@[montpellier "72, 101"]
+theorem pair_det (hB : CondB n a a' s0) {i : ℕ} (hi : i + 1 ≤ n) :
+    (!![a' i (av a s0 i), a' i (av a s0 (i + 1));
+        a' (i + 1) (av a s0 i), a' (i + 1) (av a s0 (i + 1))]).det =
+      a' i (av a s0 i) * a' (i + 1) (av a s0 (i + 1)) ∧
+    IsUnit (a' i (av a s0 i) * a' (i + 1) (av a s0 (i + 1))) := by
+  refine ⟨by simp [Matrix.det_fin_two_of, pair_zero hB hi], ?_⟩
+  exact (isUnit_pair hB (by omega)).mul (isUnit_pair hB hi)
+
+/-- **Page 101, the surjectivity for (24).** Under (B̄), for `i + 1 ≤ n`,
+`(a'ᵢ, a'_{i+1}) : E → k²` is surjective, by the triangular matrix on `a_{i−1}, aᵢ`. -/
+@[montpellier "72, 101"]
+theorem pair_surjective (hB : CondB n a a' s0) {i : ℕ} (hi : i + 1 ≤ n) :
+    Function.Surjective ((a' i).prod (a' (i + 1))) :=
+  surjective_of_triangular (isUnit_pair hB (by omega)) (pair_zero hB hi) (isUnit_pair hB hi)
+
+end Page101
+
 end Grothendieck.Folder72
