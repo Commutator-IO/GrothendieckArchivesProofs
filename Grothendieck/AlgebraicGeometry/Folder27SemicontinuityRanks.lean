@@ -54,6 +54,10 @@ them by arithmetic (`omega`), and counterexample values for those that do not.
   `SL₃` against `SL₂ × SL₂ × 𝔾_a²`, and `SL₂ × SL₂ × 𝔾_a³` against `SL₂ × 𝔾_a × E` for an
   abelian variety `E` of dimension `5`. (No claim is made that a family with these fibres
   exists.)
+* `not_ineq1_ineq3_ineq9_imp_ineq4` (pp. 29–36): **(4) `d_ss ≤ d′_ss` does not follow** from
+  (1), (3), (9) and `d = d′`: `SL₃` against `SL₂ × SL₂ × E`, `E` an abelian variety of
+  dimension `2`. The semicontinuity of the semisimple *dimension* (SGA 3 X 8.7) is not a
+  consequence of that of the semisimple rank (3) and of `d_rad` (9), proved in the folder.
 * `ineq9_of_ineq1_ineq4`: what the identities do give for (9) is `(1) + (4) ⇒ (9)`.
 * `dRadAff`, `ineq10_iff_ineq4`, `not_ineq1_ineq3_imp_ineq10`,
   `not_ineq1_ineq3_imp_ineq10_ge` (p. 29): `d_radaff` is not defined on the pages; reading the
@@ -195,6 +199,23 @@ theorem not_ineq9_imp_ineq3 :
       ineq1 exSL2SL2Ga3 exSL2GaE5 ∧ ineq9 exSL2SL2Ga3 exSL2GaE5 ∧
       ¬ ineq3 exSL2SL2Ga3 exSL2GaE5 :=
   ⟨⟨rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl, rfl⟩, rfl, by decide, by decide, by decide⟩
+
+/-- The invariants of `SL₂ × SL₂ × E`, `E` an abelian variety of dimension `2`. -/
+def exSL2SL2E2 : Invariants :=
+  { d := 8, rhoAb := 2, dAff := 6, rhoR := 2, rhoSs := 2, dSs := 6, dRad := 0, rhoNa := 2,
+    rhoU := 0, rhoN := 4 }
+
+/-- `27-semicontinuity-proof` (folder 27, pp. 29–36): (4) `d_ss ≤ d′_ss` does not follow from
+(1), (3), (9), the identities of page 28 and `d = d′`: special fibre `SL₃`, generic fibre
+`SL₂ × SL₂ × E`, `dim E = 2` (`ρ_ab = 0 ≤ 2`, `ρ_ss = 2 ≤ 2`, `d_rad = 0 ≥ 0`, `d = 8 = d′`, but
+`d_ss = 8 > 6 = d′_ss`). The invariants are those of actual groups; no claim is made that a family
+with these fibres exists. -/
+@[montpellier "27, 28, 29, 36"]
+theorem not_ineq1_ineq3_ineq9_imp_ineq4 :
+    Chevalley exSL3 ∧ Chevalley exSL2SL2E2 ∧ exSL3.d = exSL2SL2E2.d ∧
+      ineq1 exSL3 exSL2SL2E2 ∧ ineq3 exSL3 exSL2SL2E2 ∧ ineq9 exSL3 exSL2SL2E2 ∧
+      ¬ ineq4 exSL3 exSL2SL2E2 :=
+  ⟨⟨rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl, rfl⟩, rfl, by decide, by decide, by decide, by decide⟩
 
 /-- `d_radaff`, not defined on the pages, read from the braces of page 29 as `d − d_ss`, that is
 `ρ_ab + d_rad`. -/
