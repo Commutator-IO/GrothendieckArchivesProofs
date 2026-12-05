@@ -39,6 +39,7 @@ public import Grothendieck.AlgebraicGeometry.Folder14AlbaneseProduct
 public import Grothendieck.AlgebraicGeometry.Folder16
 public import Grothendieck.AlgebraicGeometry.Folder16Problem5
 public import Grothendieck.AlgebraicGeometry.Folder18
+public import Grothendieck.AlgebraicGeometry.Folder18Coboundary
 public import Grothendieck.AlgebraicGeometry.Folder2
 public import Grothendieck.AlgebraicGeometry.Folder27SemicontinuityRanks
 public import Grothendieck.AlgebraicGeometry.Folder29
