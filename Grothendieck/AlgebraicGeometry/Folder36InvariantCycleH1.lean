@@ -10,7 +10,9 @@ public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Algebra.GCDMonoid.Nat
 public import Mathlib.Algebra.Group.Prod
+public import Mathlib.Data.ZMod.Defs
 public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.Torsion
 public import Mathlib.Tactic.Abel
 import Grothendieck.Attr
 
@@ -65,11 +67,20 @@ homological algebra the pages write, for abelian groups, with `ₙA = {x | n •
   `Σ dᵢ mᵢ`, hence is `1` if one such sum is `1`.
 * `mk_mem_ker_modMap_prod` (p. 70): for `k : T × Γ′ → N` zero on `T`, `(t, g)` is in
   `Ker kₙ` iff `g` is in `Ker (k|Γ′)ₙ`.
+* `map_eq_zero_of_isOfFinAddOrder`, `mk_mem_ker_modMap_prod_of_isTorsion` (p. 70, relative
+  dimension 1): when `NS(X₀)` is torsion-free, `k` kills the torsion `T`, so the splitting formula
+  holds with the hypothesis « `k` zero on `T` » discharged.
+* `not_mk_mem_ker_modMap_prod_zmod_two` (p. 70): the abstract shadow of the Enriques
+  counterexample in relative dimension `≥ 2`: for `Γ = T = ℤ/2` mapped isomorphically onto a
+  `2`-torsion subgroup of `NS(X₀)`, the formula fails for `n = 2`.
 
 ## Not formalised
 
 * Everything geometric listed above, and assertions a), b), d) of the typescript (`Ker w` torsion
   is referred to Raynaud on p. 68).
+* That `NS(X₀)` is torsion-free in relative dimension `1` (the special fibre is a curve, its
+  `NS` is `ℤ^r` by the components' degrees) is a hypothesis; the Enriques quotient of
+  `K3 × ℂ[[t]]` (finding `36-variant-prime-to-p-kernel`) is not formalised, only its shadow.
 * The passage to the limit over `n = ℓ^ν`, `T_ℓ` and `R ⊗ ℤ_ℓ`; Corollaries 9, 10, 15; the case
   `p ∣ n`; on p. 70, the `p`-torsion of `Br(K)` and the identification of `R` with `Tors Γ`.
 
@@ -366,5 +377,44 @@ theorem mk_mem_ker_modMap_prod {T Γ' : Type*} [AddCommGroup T] [AddCommGroup Γ
   have : k (t, g) = k (0, g) := by
     rw [show ((t, g) : T × Γ') = (t, 0) + (0, g) by simp, map_add, hk, zero_add]
   simp [this]
+
+/-- `36-variant-prime-to-p-kernel` (folder 36, p. 70, relative dimension `1`): a homomorphism into
+a torsion-free group (`NS(X₀)` when the special fibre is a curve) kills every element of finite
+order. The torsion-freeness of the target is a hypothesis. -/
+@[montpellier "36, 70"]
+theorem map_eq_zero_of_isOfFinAddOrder [IsAddTorsionFree N] (k : G →+ N) {t : G}
+    (ht : IsOfFinAddOrder t) : k t = 0 := by
+  obtain ⟨m, hm, hmt⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 ht
+  exact eq_of_nsmul_eq_nsmul_of_addCommute hm.ne' (AddCommute.zero_right _)
+    (by rw [← map_nsmul, hmt, map_zero, smul_zero])
+
+/-- `36-variant-prime-to-p-kernel` (folder 36, p. 70, relative dimension `1`): with a splitting
+`Γ ≅ T × Γ′`, `T` torsion and `NS(X₀)` torsion-free, `(t, g)` lies in `Ker kₙ` iff `g` lies in
+`Ker (k|Γ′)ₙ`: the formula `Ker(Γₙ → NS(X₀)ₙ) ≃ Tₙ + Ker(Γ′ₙ → NS(X₀)ₙ)` of the page, with the
+hypothesis « `k` zero on `T` » of `mk_mem_ker_modMap_prod` discharged. The splitting, the
+torsion-freeness of `NS(X₀)` and the geometry stay hypotheses. -/
+@[montpellier "36, 70"]
+theorem mk_mem_ker_modMap_prod_of_isTorsion [IsAddTorsionFree N] {T Γ' : Type*} [AddCommGroup T]
+    [AddCommGroup Γ'] (hT : IsAddTorsion T) (k : T × Γ' →+ N) (t : T) (g : Γ') :
+    ((t, g) : Mod n (T × Γ')) ∈ (modMap n k).ker ↔
+      (g : Mod n Γ') ∈ (modMap n (k.comp (AddMonoidHom.inr T Γ'))).ker :=
+  mk_mem_ker_modMap_prod k (fun t => by
+    simpa using map_eq_zero_of_isOfFinAddOrder (k.comp (AddMonoidHom.inl T Γ')) (hT t)) t g
+
+/-- `36-variant-prime-to-p-kernel` (folder 36, p. 70): without the torsion-freeness of the target
+the formula fails. The abstract shadow of the Enriques quotient of `K3 × ℂ[[t]]` (relative
+dimension `2`, `Tors Γ = ℤ/2`, `R = 0`): `Γ = T = ℤ/2`, `Γ′ = 0`, `k : Γ → NS(X₀)` the
+isomorphism onto a subgroup `ℤ/2`, `n = 2`. The class of `(1, 0)` is not in `Ker k₂`, while
+`Ker (k|Γ′)₂` is everything, so `Ker k₂ ≠ T₂ + Ker (k|Γ′)₂`. -/
+@[montpellier "36, 70"]
+theorem not_mk_mem_ker_modMap_prod_zmod_two :
+    let k : ZMod 2 × Unit →+ ZMod 2 := AddMonoidHom.fst _ _
+    (((0 : Unit) : Mod 2 Unit) ∈ (modMap 2 (k.comp (AddMonoidHom.inr (ZMod 2) Unit))).ker) ∧
+      (((1 : ZMod 2), ()) : Mod 2 (ZMod 2 × Unit)) ∉ (modMap 2 k).ker := by
+  refine ⟨by simp, ?_⟩
+  rw [AddMonoidHom.mem_ker, modMap_mk, mk_eq_zero]
+  rintro ⟨y, hy⟩
+  revert hy
+  decide +revert
 
 end Grothendieck.Folder36
