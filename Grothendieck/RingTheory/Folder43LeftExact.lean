@@ -67,9 +67,8 @@ variable {H : ℤ → C ⥤ D} [∀ i, (H i).PreservesZeroMorphisms]
 theorem mono_map_of_isZero (hH : LongExact H) {S : ShortComplex C} (hS : S.ShortExact) {d : ℤ}
     (h0 : IsZero ((H (d - 1)).obj S.X₃)) : Mono ((H d).map S.f) := by
   obtain ⟨δ, w, hδ⟩ := hH.exists_delta S hS (d - 1)
-  have hd : d - 1 + 1 = d := by omega
-  have := hδ.mono_g (h0.eq_of_src _ _)
-  convert this using 2 <;> rw [hd]
+  rw [show d = d - 1 + 1 by omega]
+  exact hδ.mono_g (h0.eq_of_src _ _)
 
 /-- `43-local-cohomology-concentration` (folder 43, p. 74), the margin note « fait pour
 `H^j_A(G) = 0` si `j < i` »: if `H^{d−1}(G″) = 0`, then `0 → H^d(G′) → H^d(G) → H^d(G″)` is
