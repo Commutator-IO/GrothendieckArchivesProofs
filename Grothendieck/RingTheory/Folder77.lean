@@ -1314,7 +1314,8 @@ again gives `u = c + 2s`, whence `Δ − c² ∈ 4C ∩ R = 4R`. Back in `A` (`e
 root of `Δ₀` in `Frac A₀` is integral, hence in `A₀`, and `τ ∉ 2A`, `τ y ∈ 4A ⇒ y ∈ 4A`.
 Consequences: `B_Δ = ℤ[1/3][U]/(U² − 3)` is not étale (`B3_not_etale`), and an isomorphism
 between two such extensions compatible with the identifications after inverting `2` is unique
-(`prop85_iso_unique`). That such an isomorphism exists, a) ⇒ c), and Corollary 3 (p. 63) are
+(`prop85_iso_unique`). The direction a) ⇒ c) and the existence of the isomorphism are in the
+next part (`prop85_a_imp_c`, `prop85_a_iff_c`, `prop85_exists_unique_iso`); Corollary 3 (p. 63) is
 not formalised.
 -/
 
@@ -1684,5 +1685,436 @@ theorem B3_not_etale : ¬ Algebra.Etale Z3 B3 := by
   exact sq_sub_four_mul_ne_three b c h
 
 end Prop85Consequences
+
+end Grothendieck.Folder77
+
+
+/-!
+## Page 85: a) ⇒ c), and the existence of the isomorphism
+
+Direction a) ⇒ c) of the Proposition of page 85, with « finie étale » as the reading restores it.
+If `Δ = b² − 4c` in `A`, then `B_Δ = A_Δ[U]/(U² + bU + c)` is finite, free and étale over `A_Δ`
+(`prop85_a_imp_c`), and `U ↦ (V − b)/2` gives an isomorphism of `A_Δ`-algebras
+`(B_Δ)₂ ≅ A_{2Δ}[V]/(V² − Δ)` (`prop85Equiv`, `prop85Equiv_root`). Nothing is assumed on `A`:
+neither `2` regular, nor `A/2A` a normal domain, nor `Δ ∉ 2A`. Over any commutative ring `R`,
+`R[U]/(U² + bU + c)` is standard étale as soon as `b² − 4c` is a unit, since
+`(2U + b)² = 4(U² + bU + c) + (b² − 4c)` (`quadAlgBC_etale`); the isomorphism after inverting `2`
+holds with no hypothesis (`quadAlgBCAwayEquiv`). Together with `prop85_c_imp_a` this gives the
+equivalence a) ⇔ c) (`prop85_a_iff_c`).
+
+Existence in the uniqueness clause (`prop85_exists_unique_iso`): if `2` is regular in `A`, `2A`
+is prime and `Δ ∉ 2A`, any finite étale `A_Δ`-algebra `B'_Δ` with `(B'_Δ)₂ ≅ A_{2Δ}[V]/(V² − Δ)`
+is isomorphic to `B_Δ`, by a unique isomorphism compatible with the two identifications. The
+integral-closedness of `A/2A` is not used here. The proof: `2A_Δ` prime and `2` regular make `A_Δ`
+integrally closed in `A_{2Δ}` (`exists_of_isIntegral_away`); étale base change keeps this
+(`exists_of_isIntegral_away_of_smooth`, through Mathlib's theorem that smooth base change commutes
+with integral closure), so `B_Δ` and `B'_Δ` both map onto the integral closure of `A_Δ` in
+`A_{2Δ}[V]/(V² − Δ)` (`range_eq_integralClosure`).
+-/
+
+namespace Grothendieck.Folder77
+
+section Prop85AImpC
+
+open Polynomial TensorProduct
+
+variable {R : Type*} [CommRing R]
+
+/-- The polynomial `U² + bU + c`. -/
+noncomputable abbrev quadPoly (b c : R) : R[X] := X ^ 2 + C b * X + C c
+
+theorem quadPoly_monic (b c : R) : (quadPoly b c).Monic := by
+  unfold quadPoly; monicity!
+
+/-- The quadratic algebra `R[U]/(U² + bU + c)`. -/
+abbrev quadAlgBC (b c : R) : Type _ := AdjoinRoot (quadPoly b c)
+
+instance (b c : R) : Module.Finite R (quadAlgBC b c) :=
+  (AdjoinRoot.powerBasis' (quadPoly_monic b c)).finite
+
+instance (b c : R) : Module.Free R (quadAlgBC b c) :=
+  .of_basis (AdjoinRoot.powerBasis' (quadPoly_monic b c)).basis
+
+/-- The standard étale pair `(U² + bU + c, 1)` when `b² − 4c` is a unit: with `δ` its inverse,
+`f' · (f' δ) + f · (−4δ) = 1` since `f'² = 4f + (b² − 4c)`. -/
+noncomputable def quadPair (b c : R) (h : IsUnit (b ^ 2 - 4 * c)) : StandardEtalePair R where
+  f := quadPoly b c
+  monic_f := quadPoly_monic b c
+  g := 1
+  cond := ⟨derivative (quadPoly b c) * C ↑h.unit⁻¹, -C (4 * ↑h.unit⁻¹), 1, by
+    have hd : derivative (quadPoly b c) = 2 * X + C b := by
+      simp [quadPoly]; ring
+    have hu : C (b ^ 2 - 4 * c) * C (↑h.unit⁻¹ : R) = 1 := by
+      rw [← C_mul, IsUnit.mul_val_inv, C_1]
+    rw [hd, one_pow]
+    simp only [quadPoly, C_mul, C_sub, C_pow, map_ofNat C] at hu ⊢
+    linear_combination hu⟩
+
+/-- **`R[U]/(U² + bU + c)` is étale when `b² − 4c` is a unit.** It is the standard étale algebra
+of `(U² + bU + c, 1)`. -/
+theorem quadAlgBC_etale (b c : R) (h : IsUnit (b ^ 2 - 4 * c)) :
+    Algebra.Etale R (quadAlgBC b c) := by
+  let P := quadPair b c h
+  have hg : AdjoinRoot.mk P.f P.g = 1 := map_one _
+  exact Algebra.Etale.of_equiv (P.equivAwayAdjoinRoot.trans
+    ((IsLocalization.atUnits (AdjoinRoot P.f) (Submonoid.powers (AdjoinRoot.mk P.f P.g))
+      (S := Localization.Away (AdjoinRoot.mk P.f P.g))
+      (by rw [hg, Submonoid.powers_one]; exact bot_le)).symm.restrictScalars R))
+
+/-- `R[1/2][V]/(V² − (b² − 4c))`. -/
+abbrev quadAlgAway (b c : R) : Type _ :=
+  quadAlg (algebraMap R (Localization.Away (2 : R)) (b ^ 2 - 4 * c))
+
+/-- `(R[U]/(U² + bU + c))[1/2]`. -/
+abbrev quadAlgBCAway (b c : R) : Type _ := Localization.Away (algebraMap R (quadAlgBC b c) 2)
+
+theorem two_mul_invSelf (b c : R) :
+    2 * algebraMap (Localization.Away (2 : R)) (quadAlgAway b c)
+      (IsLocalization.Away.invSelf (2 : R)) = 1 := by
+  have := congrArg (algebraMap (Localization.Away (2 : R)) (quadAlgAway b c))
+    (IsLocalization.Away.mul_invSelf (S := Localization.Away (2 : R)) (2 : R))
+  rwa [map_mul, map_one, map_ofNat, map_ofNat] at this
+
+theorem root_sq_quadAlgAway (b c : R) :
+    (AdjoinRoot.root _ : quadAlgAway b c) ^ 2 =
+      algebraMap R (quadAlgAway b c) b ^ 2 - 4 * algebraMap R (quadAlgAway b c) c := by
+  have := AdjoinRoot.eval₂_root
+    (X ^ 2 - C (algebraMap R (Localization.Away (2 : R)) (b ^ 2 - 4 * c)))
+  simp only [eval₂_sub, eval₂_X_pow, eval₂_C] at this
+  rw [sub_eq_zero] at this
+  rw [this, ← AdjoinRoot.algebraMap_eq, ← IsScalarTower.algebraMap_apply]
+  simp only [map_sub, map_mul, map_pow]
+  congr 2
+  exact map_ofNat _ 4
+
+theorem root_quadAlgBC (b c : R) :
+    (AdjoinRoot.root _ : quadAlgBC b c) ^ 2 + algebraMap R (quadAlgBC b c) b * AdjoinRoot.root _ +
+      algebraMap R (quadAlgBC b c) c = 0 := by
+  have := AdjoinRoot.eval₂_root (quadPoly b c)
+  simp only [quadPoly, eval₂_add, eval₂_X_pow, eval₂_mul, eval₂_C, eval₂_X] at this
+  exact this
+
+/-- `(V − b)/2`, a root of `U² + bU + c` in `R[1/2][V]/(V² − (b² − 4c))`. -/
+noncomputable def halfShift (b c : R) : quadAlgAway b c :=
+  (AdjoinRoot.root _ - algebraMap R _ b) *
+    algebraMap (Localization.Away (2 : R)) _ (IsLocalization.Away.invSelf (2 : R))
+
+theorem halfShift_root (b c : R) :
+    (quadPoly b c).eval₂ (Algebra.ofId R (quadAlgAway b c) : R →+* quadAlgAway b c)
+      (halfShift b c) = 0 := by
+  simp only [quadPoly, eval₂_add, eval₂_X_pow, eval₂_mul, eval₂_C, eval₂_X]
+  change halfShift b c ^ 2 + algebraMap R _ b * halfShift b c + algebraMap R _ c = 0
+  rw [halfShift]
+  linear_combination (algebraMap (Localization.Away (2 : R)) (quadAlgAway b c)
+      (IsLocalization.Away.invSelf (2 : R))) ^ 2 * root_sq_quadAlgAway b c -
+    (algebraMap R _ b * algebraMap (Localization.Away (2 : R)) (quadAlgAway b c)
+      (IsLocalization.Away.invSelf (2 : R)) * (AdjoinRoot.root _ - algebraMap R _ b) +
+      algebraMap R _ c * (1 + 2 * algebraMap (Localization.Away (2 : R)) (quadAlgAway b c)
+        (IsLocalization.Away.invSelf (2 : R)))) * two_mul_invSelf b c
+
+/-- `U ↦ (V − b)/2`, from `R[U]/(U² + bU + c)`. -/
+noncomputable def toQuadAlgAway (b c : R) : quadAlgBC b c →ₐ[R] quadAlgAway b c :=
+  AdjoinRoot.liftAlgHom _ (Algebra.ofId R _) (halfShift b c) (halfShift_root b c)
+
+theorem toQuadAlgAway_isUnit (b c : R) :
+    IsUnit (toQuadAlgAway b c (algebraMap R (quadAlgBC b c) 2)) := by
+  rw [AlgHom.commutes, IsScalarTower.algebraMap_apply R (Localization.Away (2 : R))
+    (quadAlgAway b c) 2]
+  exact (IsLocalization.Away.algebraMap_isUnit (2 : R)).map _
+
+/-- `U ↦ (V − b)/2`, from `(R[U]/(U² + bU + c))[1/2]`. -/
+noncomputable def fromQuadAlgBCAway (b c : R) : quadAlgBCAway b c →ₐ[R] quadAlgAway b c :=
+  IsLocalization.Away.liftAlgHom _ (toQuadAlgAway_isUnit b c)
+
+theorem isUnit_two_quadAlgBCAway (b c : R) : IsUnit (Algebra.ofId R (quadAlgBCAway b c) 2) := by
+  rw [Algebra.ofId_apply, IsScalarTower.algebraMap_apply R (quadAlgBC b c) (quadAlgBCAway b c) 2]
+  exact IsLocalization.Away.algebraMap_isUnit _
+
+/-- `R[1/2] → (R[U]/(U² + bU + c))[1/2]`. -/
+noncomputable def awayTwoMap (b c : R) : Localization.Away (2 : R) →ₐ[R] quadAlgBCAway b c :=
+  IsLocalization.Away.liftAlgHom (2 : R) (isUnit_two_quadAlgBCAway b c)
+
+/-- `2U + b`, a square root of `b² − 4c` in `(R[U]/(U² + bU + c))[1/2]`. -/
+noncomputable def twoRootAdd (b c : R) : quadAlgBCAway b c :=
+  2 * algebraMap (quadAlgBC b c) _ (AdjoinRoot.root _) + algebraMap R _ b
+
+theorem twoRootAdd_root (b c : R) :
+    (X ^ 2 - C (algebraMap R (Localization.Away (2 : R)) (b ^ 2 - 4 * c))).eval₂
+      (awayTwoMap b c : Localization.Away (2 : R) →+* quadAlgBCAway b c) (twoRootAdd b c) = 0 := by
+  simp only [eval₂_sub, eval₂_X_pow, eval₂_C]
+  change twoRootAdd b c ^ 2 - awayTwoMap b c (algebraMap R _ (b ^ 2 - 4 * c)) = 0
+  rw [AlgHom.commutes, IsScalarTower.algebraMap_apply R (quadAlgBC b c) (quadAlgBCAway b c)]
+  have := congrArg (algebraMap (quadAlgBC b c) (quadAlgBCAway b c)) (root_quadAlgBC b c)
+  simp only [map_add, map_mul, map_pow, map_zero, ← IsScalarTower.algebraMap_apply] at this
+  simp only [twoRootAdd, map_sub, map_mul, map_pow, map_ofNat, ← IsScalarTower.algebraMap_apply]
+  linear_combination 4 * this
+
+/-- `V ↦ 2U + b`, from `R[1/2][V]/(V² − (b² − 4c))`. -/
+noncomputable def toQuadAlgBCAway (b c : R) : quadAlgAway b c →ₐ[R] quadAlgBCAway b c :=
+  AdjoinRoot.liftAlgHom _ (awayTwoMap b c) (twoRootAdd b c) (twoRootAdd_root b c)
+
+theorem fromQuadAlgBCAway_algebraMap (b c : R) (y : quadAlgBC b c) :
+    fromQuadAlgBCAway b c (algebraMap _ _ y) = toQuadAlgAway b c y :=
+  IsLocalization.Away.lift_eq _ (toQuadAlgAway_isUnit b c) y
+
+/-- **Inverting `2` in `R[U]/(U² + bU + c)`.** For any commutative ring `R` and `b, c ∈ R`,
+`U ↦ (V − b)/2` (inverse `V ↦ 2U + b`) is an isomorphism of `R`-algebras
+`(R[U]/(U² + bU + c))[1/2] ≅ R[1/2][V]/(V² − (b² − 4c))`. -/
+noncomputable def quadAlgBCAwayEquiv (b c : R) : quadAlgBCAway b c ≃ₐ[R] quadAlgAway b c :=
+  AlgEquiv.ofAlgHom (fromQuadAlgBCAway b c) (toQuadAlgBCAway b c)
+    (by
+      refine Ideal.Quotient.algHom_ext R (Polynomial.algHom_ext'
+        (IsLocalization.algHom_ext (Submonoid.powers (2 : R)) (Subsingleton.elim _ _)) ?_)
+      change fromQuadAlgBCAway b c (toQuadAlgBCAway b c (AdjoinRoot.root _)) = AdjoinRoot.root _
+      rw [toQuadAlgBCAway, AdjoinRoot.liftAlgHom_root, twoRootAdd, map_add, map_mul, map_ofNat,
+        fromQuadAlgBCAway_algebraMap, toQuadAlgAway, AdjoinRoot.liftAlgHom_root, AlgHom.commutes,
+        halfShift]
+      linear_combination (AdjoinRoot.root _ - algebraMap R (quadAlgAway b c) b) *
+        two_mul_invSelf b c)
+    (by
+      refine IsLocalization.algHom_ext (Submonoid.powers (algebraMap R (quadAlgBC b c) 2))
+        (AdjoinRoot.algHom_ext ?_)
+      change toQuadAlgBCAway b c (fromQuadAlgBCAway b c (algebraMap _ _ (AdjoinRoot.root _))) =
+        algebraMap _ _ (AdjoinRoot.root _)
+      have hi2 : awayTwoMap b c (IsLocalization.Away.invSelf (2 : R)) * 2 = 1 := by
+        have := congrArg (awayTwoMap b c)
+          (IsLocalization.Away.mul_invSelf (S := Localization.Away (2 : R)) (2 : R))
+        rwa [map_mul, map_one, AlgHom.commutes,
+          map_ofNat (algebraMap R (quadAlgBCAway b c)) 2, mul_comm] at this
+      have hφh : toQuadAlgBCAway b c (algebraMap (Localization.Away (2 : R)) _
+          (IsLocalization.Away.invSelf (2 : R))) =
+          awayTwoMap b c (IsLocalization.Away.invSelf (2 : R)) :=
+        AdjoinRoot.liftAlgHom_of _ _ _ _ _
+      rw [fromQuadAlgBCAway_algebraMap, toQuadAlgAway, AdjoinRoot.liftAlgHom_root, halfShift,
+        map_mul, map_sub, toQuadAlgBCAway, AdjoinRoot.liftAlgHom_root, ← toQuadAlgBCAway, hφh,
+        AlgHom.commutes, twoRootAdd]
+      linear_combination (algebraMap (quadAlgBC b c) (quadAlgBCAway b c) (AdjoinRoot.root _)) *
+        hi2)
+
+/-- The isomorphism of `quadAlgBCAwayEquiv` sends `U` to `(V − b)/2`. -/
+theorem quadAlgBCAwayEquiv_root (b c : R) :
+    quadAlgBCAwayEquiv b c (algebraMap (quadAlgBC b c) _ (AdjoinRoot.root _)) =
+      ((AdjoinRoot.root _ : quadAlgAway b c) - algebraMap R _ b) *
+        algebraMap (Localization.Away (2 : R)) _ (IsLocalization.Away.invSelf (2 : R)) := by
+  change fromQuadAlgBCAway b c _ = _
+  rw [fromQuadAlgBCAway_algebraMap, toQuadAlgAway, AdjoinRoot.liftAlgHom_root, halfShift]
+
+end Prop85AImpC
+
+section Prop85Statement
+
+variable {A : Type*} [CommRing A]
+
+/-- `B_Δ = A_Δ[U]/(U² + bU + c)`. -/
+abbrev prop85Alg (Δ b c : A) : Type _ :=
+  quadAlgBC (algebraMap A (Localization.Away Δ) b) (algebraMap A (Localization.Away Δ) c)
+
+/-- The isomorphism `(B_Δ)₂ ≅ A_{2Δ}[V]/(V² − Δ)` of `A_Δ`-algebras, `U ↦ (V − b)/2`, when
+`Δ = b² − 4c`. -/
+noncomputable def prop85Equiv {Δ : A} (b c : A) (h : b ^ 2 - 4 * c = Δ) :
+    Localization.Away (algebraMap (Localization.Away Δ) (prop85Alg Δ b c) 2) ≃ₐ[Localization.Away Δ]
+      quadAlg (algebraMap A (Localization.Away (2 : Localization.Away Δ)) Δ) :=
+  (quadAlgBCAwayEquiv _ _).trans ((AdjoinRoot.algEquivOfEq
+    (R := Localization.Away (2 : Localization.Away Δ)) _ _ (by
+    subst h
+    rw [IsScalarTower.algebraMap_apply A (Localization.Away (b ^ 2 - 4 * c))
+      (Localization.Away (2 : Localization.Away (b ^ 2 - 4 * c)))]
+    simp only [map_sub, map_mul, map_pow, map_ofNat])).restrictScalars _)
+
+theorem prop85Equiv_root {Δ : A} (b c : A) (h : b ^ 2 - 4 * c = Δ) :
+    prop85Equiv b c h (algebraMap (prop85Alg Δ b c) _ (AdjoinRoot.root _)) =
+      ((AdjoinRoot.root _ : quadAlg (algebraMap A (Localization.Away (2 : Localization.Away Δ)) Δ))
+        - algebraMap A _ b) *
+        algebraMap (Localization.Away (2 : Localization.Away Δ)) _
+          (IsLocalization.Away.invSelf (2 : Localization.Away Δ)) := by
+  rw [prop85Equiv, AlgEquiv.trans_apply, quadAlgBCAwayEquiv_root, map_mul, map_sub,
+    AlgEquiv.commutes, AlgEquiv.restrictScalars_apply, AdjoinRoot.algEquivOfEq_root,
+    AlgEquiv.restrictScalars_apply, AlgEquiv.commutes, ← IsScalarTower.algebraMap_apply]
+
+/-- **Page 85, a) ⇒ c), with « finie étale ».** If `Δ = b² − 4c` with `b, c ∈ A`, then
+`B_Δ = A_Δ[U]/(U² + bU + c)` is finite, free and étale over `A_Δ`, and inverting `2` gives
+`(B_Δ)₂ ≅ A_{2Δ}[V]/(V² − Δ)` as `A_Δ`-algebras (`prop85Equiv`, `U ↦ (V − b)/2`). No hypothesis
+on `A` is needed: `2` regular, `A/2A` a normal domain and `Δ ∉ 2A` serve only for c) ⇒ a). -/
+@[montpellier "77, 85"]
+theorem prop85_a_imp_c {Δ : A} (b c : A) (h : b ^ 2 - 4 * c = Δ) :
+    Module.Finite (Localization.Away Δ) (prop85Alg Δ b c) ∧
+      Module.Free (Localization.Away Δ) (prop85Alg Δ b c) ∧
+      Algebra.Etale (Localization.Away Δ) (prop85Alg Δ b c) ∧
+      Nonempty (Localization.Away (algebraMap (Localization.Away Δ) (prop85Alg Δ b c) 2) ≃ₐ[
+        Localization.Away Δ]
+          quadAlg (algebraMap A (Localization.Away (2 : Localization.Away Δ)) Δ)) :=
+  ⟨inferInstance, inferInstance, quadAlgBC_etale _ _ (by
+    rw [← map_pow, ← map_ofNat (algebraMap A (Localization.Away Δ)) 4, ← map_mul, ← map_sub, h]
+    exact IsLocalization.Away.algebraMap_isUnit Δ), ⟨prop85Equiv b c h⟩⟩
+
+end Prop85Statement
+
+universe u
+
+/-- **Page 85, a) ⇔ c), with « finie étale ».** Let `2` be regular in `A`, `A/2A` an integrally
+closed domain, `Δ ∉ 2A`. Then `Δ = b² − 4c` for some `b, c ∈ A` if and only if there is a finite
+étale `A_Δ`-algebra `B_Δ` with `(B_Δ)₂ ≅ A_{2Δ}[U]/(U² − Δ)` as `A_Δ`-algebras. -/
+@[montpellier "77, 85"]
+theorem prop85_a_iff_c {A : Type u} [CommRing A] {Δ : A} (h2 : ∀ x : A, 2 * x = 0 → x = 0)
+    [(Ideal.span {(2 : A)}).IsPrime] [IsIntegrallyClosed (A ⧸ Ideal.span {(2 : A)})]
+    (hΔ : Δ ∉ Ideal.span {(2 : A)}) :
+    (∃ b c : A, b ^ 2 - 4 * c = Δ) ↔
+      ∃ (B : Type u) (_ : CommRing B) (_ : Algebra (Localization.Away Δ) B),
+        Algebra.Etale (Localization.Away Δ) B ∧ Module.Finite (Localization.Away Δ) B ∧
+        Nonempty (Localization.Away (algebraMap (Localization.Away Δ) B 2) ≃ₐ[Localization.Away Δ]
+          quadAlg (algebraMap A (Localization.Away (2 : Localization.Away Δ)) Δ)) := by
+  constructor
+  · rintro ⟨b, c, h⟩
+    obtain ⟨h₁, -, h₃, h₄⟩ := prop85_a_imp_c b c h
+    exact ⟨_, _, _, h₃, h₁, h₄⟩
+  · rintro ⟨B, _, _, _, _, ⟨e⟩⟩
+    exact prop85_c_imp_a h2 hΔ B e
+
+
+section Prop85Existence
+
+open Polynomial TensorProduct
+
+variable {R : Type*} [CommRing R]
+
+/-- If `s` is regular in `R` and `sR` is prime, an element `y` of `R[1/s]` integral over `R` with
+`sy ∈ R` lies in `R`. -/
+theorem exists_of_isIntegral_away_of_mul {s : R} (hs : ∀ x : R, s * x = 0 → x = 0)
+    [(Ideal.span {s}).IsPrime] {a : R} {y : Localization.Away s} (hy : IsIntegral R y)
+    (h : y * algebraMap R _ s = algebraMap R _ a) : ∃ r, algebraMap R _ r = y := by
+  set f := algebraMap R (Localization.Away s)
+  have hinj : Function.Injective f := IsLocalization.injective _ (Submonoid.powers_le.2
+    (mem_nonZeroDivisors_iff_right.2 fun x hx => hs x (by rw [mul_comm]; exact hx)))
+  obtain ⟨p, hpm, hpy⟩ := hy
+  have h0 : (scaleRoots p s).eval a = 0 := by
+    apply hinj
+    rw [map_zero, ← eval₂_at_apply, ← h, mul_comm, scaleRoots_eval₂_eq_zero f hpy]
+  set I := Ideal.span {s}
+  have hq : (scaleRoots p s).map (Ideal.Quotient.mk I) = X ^ p.natDegree := by
+    ext i
+    rw [coeff_map, coeff_scaleRoots, coeff_X_pow]
+    rcases lt_trichotomy i p.natDegree with hi | rfl | hi
+    · rw [ite_eq_right_iff.2 (fun h => absurd h hi.ne), Ideal.Quotient.eq_zero_iff_mem]
+      exact Ideal.mul_mem_left _ _ (Ideal.pow_mem_of_mem _ (Ideal.mem_span_singleton_self s) _
+        (Nat.sub_pos_of_lt hi))
+    · simp [hpm.coeff_natDegree]
+    · simp [coeff_eq_zero_of_natDegree_lt hi, hi.ne']
+  have ha : Ideal.Quotient.mk I a ^ p.natDegree = 0 := by
+    have := congrArg (Ideal.Quotient.mk I) h0
+    rwa [map_zero, ← eval_map_apply, hq, eval_pow, eval_X] at this
+  obtain ⟨a', ha'⟩ := Ideal.mem_span_singleton'.1
+    (Ideal.Quotient.eq_zero_iff_mem.1 (eq_zero_of_pow_eq_zero ha))
+  refine ⟨a', (IsLocalization.Away.algebraMap_isUnit s).mul_left_inj.1 ?_⟩
+  rw [h, ← ha', map_mul]
+
+/-- **`R` is integrally closed in `R[1/s]`** when `s` is regular and `sR` is prime. -/
+theorem exists_of_isIntegral_away {s : R} (hs : ∀ x : R, s * x = 0 → x = 0)
+    [(Ideal.span {s}).IsPrime] {z : Localization.Away s} (hz : IsIntegral R z) :
+    ∃ r, algebraMap R _ r = z := by
+  obtain ⟨n, a, hza⟩ := IsLocalization.Away.surj s z
+  induction n generalizing a with
+  | zero => exact ⟨a, by simpa using hza.symm⟩
+  | succ n ih =>
+    obtain ⟨a', ha'⟩ := exists_of_isIntegral_away_of_mul hs
+      (hz.mul (isIntegral_algebraMap (x := s ^ n))) (a := a) (by rw [← hza, map_pow]; ring)
+    exact ih a' (by rw [ha', map_pow])
+
+/-- **Smooth base change keeps « `R` is integrally closed in `R[1/s]` ».** If `S` is smooth over
+`R` and every element of `R[1/s]` integral over `R` lies in `R`, every element of `S[1/s]`
+integral over `S` lies in `S`. Through Mathlib's `toIntegralClosure_bijective_of_smooth` and
+`S ⊗[R] R[1/s] ≅ S[1/s]`. -/
+theorem exists_of_isIntegral_away_of_smooth {S : Type*} [CommRing S] [Algebra R S]
+    [Algebra.Smooth R S] (s : R)
+    (hR : ∀ z : Localization.Away s, IsIntegral R z → ∃ r, algebraMap R _ r = z)
+    {z : Localization.Away (algebraMap R S s)} (hz : IsIntegral S z) :
+    ∃ w, algebraMap S _ w = z := by
+  let Rs := Localization.Away s
+  have : IsLocalization (Algebra.algebraMapSubmonoid S (Submonoid.powers s)) (S ⊗[R] Rs) :=
+    inferInstance
+  rw [Algebra.algebraMapSubmonoid_powers] at this
+  let e : S ⊗[R] Rs ≃ₐ[S] Localization.Away (algebraMap R S s) :=
+    IsLocalization.algEquiv (Submonoid.powers (algebraMap R S s)) _ _
+  obtain ⟨u, hu⟩ := (TensorProduct.toIntegralClosure_bijective_of_smooth (R := R) (S := S)
+    (B := Rs)).2 ⟨e.symm z, hz.map e.symm.toAlgHom⟩
+  have key : ∀ u : S ⊗[R] integralClosure R Rs,
+      ∃ w : S, algebraMap S _ w = (TensorProduct.toIntegralClosure R S Rs u).val := by
+    intro u
+    induction u with
+    | add x y hx hy =>
+      obtain ⟨w, hw⟩ := hx; obtain ⟨w', hw'⟩ := hy
+      exact ⟨w + w', by rw [map_add, hw, hw', map_add]; rfl⟩
+    | tmul x y =>
+      obtain ⟨r, hr⟩ := hR y.val y.property
+      refine ⟨algebraMap R S r * x, ?_⟩
+      change (algebraMap R S r * x) ⊗ₜ[R] (1 : Rs) = x ⊗ₜ[R] y.val
+      rw [← hr, ← Algebra.smul_def, smul_tmul, Algebra.algebraMap_eq_smul_one]
+  obtain ⟨w, hw⟩ := key u
+  refine ⟨w, e.symm.injective ?_⟩
+  rw [hu] at hw
+  rw [AlgEquiv.commutes]
+  exact hw
+
+/-- A finite étale `R`-algebra `B` with `B[1/s] ≅ Q`, `s` regular in `R` and `R` integrally closed
+in `R[1/s]`: `B` maps injectively onto the integral closure of `R` in `Q`. -/
+theorem range_eq_integralClosure {s : R} (hs : s ∈ nonZeroDivisors R)
+    (hR : ∀ z : Localization.Away s, IsIntegral R z → ∃ r, algebraMap R _ r = z)
+    {B Q : Type*} [CommRing B] [CommRing Q] [Algebra R B] [Algebra R Q] [Algebra.Etale R B]
+    [Module.Finite R B] (e : Localization.Away (algebraMap R B s) ≃ₐ[R] Q) :
+    Function.Injective (e.toAlgHom.comp (IsScalarTower.toAlgHom R B _)) ∧
+      (e.toAlgHom.comp (IsScalarTower.toAlgHom R B _)).range = integralClosure R Q := by
+  have hr : IsSMulRegular B s := Module.Flat.isSMulRegular_of_nonZeroDivisors hs
+  have hsB : algebraMap R B s ∈ nonZeroDivisors B :=
+    mem_nonZeroDivisors_iff_right.2 fun z hz => hr (by
+      change s • z = s • (0 : B)
+      rw [smul_zero, Algebra.smul_def, mul_comm]; exact hz)
+  refine ⟨e.injective.comp (IsLocalization.injective _ (Submonoid.powers_le.2 hsB)), ?_⟩
+  ext q
+  refine ⟨?_, fun hq => ?_⟩
+  · rintro ⟨x, rfl⟩
+    exact (Algebra.IsIntegral.isIntegral (R := R) x).map
+      (e.toAlgHom.comp (IsScalarTower.toAlgHom R B _))
+  obtain ⟨w, hw⟩ := exists_of_isIntegral_away_of_smooth (S := B) s hR
+    (((hq : IsIntegral R q).map e.symm.toAlgHom).tower_top)
+  exact ⟨w, by simp [hw]⟩
+
+/-- **Page 85, existence and uniqueness of the isomorphism.** Let `2` be regular in `A`, `2A`
+prime, `Δ ∉ 2A`, and `Δ = b² − 4c`. Any finite étale `A_Δ`-algebra `B'_Δ` with an identification
+`e' : (B'_Δ)₂ ≅ A_{2Δ}[V]/(V² − Δ)` is isomorphic to `B_Δ = A_Δ[U]/(U² + bU + c)` by a unique
+`A_Δ`-isomorphism compatible with `e'` and `prop85Equiv`. The integral closedness of `A/2A` is not
+needed. -/
+@[montpellier "77, 85"]
+theorem prop85_exists_unique_iso {A : Type*} [CommRing A] {Δ : A}
+    (h2 : ∀ x : A, 2 * x = 0 → x = 0) [hp : (Ideal.span {(2 : A)}).IsPrime]
+    (hΔ : Δ ∉ Ideal.span {(2 : A)}) (b c : A) (h : b ^ 2 - 4 * c = Δ)
+    (B' : Type*) [CommRing B'] [Algebra (Localization.Away Δ) B']
+    [Algebra.Etale (Localization.Away Δ) B'] [Module.Finite (Localization.Away Δ) B']
+    (e' : Localization.Away (algebraMap (Localization.Away Δ) B' 2) ≃ₐ[Localization.Away Δ]
+      quadAlg (algebraMap A (Localization.Away (2 : Localization.Away Δ)) Δ)) :
+    ∃! Φ : prop85Alg Δ b c ≃ₐ[Localization.Away Δ] B',
+      ∀ x, e' (algebraMap B' _ (Φ x)) = prop85Equiv b c h (algebraMap _ _ x) := by
+  let AΔ := Localization.Away Δ
+  obtain ⟨-, -, hE, -⟩ := prop85_a_imp_c b c h
+  have hdisj : Disjoint (Submonoid.powers Δ : Set A) (Ideal.span {(2 : A)}) := by
+    rw [Set.disjoint_left]; rintro _ ⟨k, rfl⟩ hk; exact hΔ (hp.mem_of_pow_mem k hk)
+  have hP : (Ideal.span {(2 : AΔ)}).IsPrime := by
+    have := IsLocalization.isPrime_of_isPrime_disjoint (Submonoid.powers Δ) AΔ _ hp hdisj
+    rwa [Ideal.map_span, Set.image_singleton, map_ofNat] at this
+  have h2Δ : ∀ z : AΔ, 2 * z = 0 → z = 0 := fun z hz =>
+    isLocalization_mul_regular (Submonoid.powers Δ) h2 z (by rwa [map_ofNat])
+  have h2nzd : (2 : AΔ) ∈ nonZeroDivisors AΔ :=
+    mem_nonZeroDivisors_iff_right.2 fun x hx => h2Δ x (by rw [mul_comm]; exact hx)
+  have hR := fun z (hz : IsIntegral AΔ z) => exists_of_isIntegral_away h2Δ (s := (2 : AΔ)) hz
+  obtain ⟨hi, hr⟩ := range_eq_integralClosure h2nzd hR (prop85Equiv b c h)
+  obtain ⟨hi', hr'⟩ := range_eq_integralClosure h2nzd hR e'
+  let Φ := (AlgEquiv.ofInjective _ hi).trans ((Subalgebra.equivOfEq _ _ (hr.trans hr'.symm)).trans
+    (AlgEquiv.ofInjective _ hi').symm)
+  have hΦ : ∀ x, e' (algebraMap B' _ (Φ x)) = prop85Equiv b c h (algebraMap _ _ x) := fun x => by
+    have := congrArg Subtype.val ((AlgEquiv.ofInjective _ hi').apply_symm_apply
+      ((Subalgebra.equivOfEq _ _ (hr.trans hr'.symm)) (AlgEquiv.ofInjective _ hi x)))
+    exact this
+  refine ⟨Φ, hΦ, fun Ψ hΨ => AlgEquiv.coe_toAlgHom_injective (prop85_iso_unique h2 _ _
+    (prop85Equiv b c h) e' _ _ hΨ hΦ)⟩
+
+end Prop85Existence
 
 end Grothendieck.Folder77

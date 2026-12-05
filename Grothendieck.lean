@@ -96,6 +96,7 @@ public import Grothendieck.CategoryTheory.Folder161_2Classifying
 public import Grothendieck.CategoryTheory.Folder161_3
 public import Grothendieck.CategoryTheory.Folder19
 public import Grothendieck.CategoryTheory.Folder19Topoi
+public import Grothendieck.CategoryTheory.Folder19ZeroObject
 public import Grothendieck.CategoryTheory.Folder98
 public import Grothendieck.CategoryTheory.Ihes2ILL5
 public import Grothendieck.CategoryTheory.IhesSGA6_1_4
