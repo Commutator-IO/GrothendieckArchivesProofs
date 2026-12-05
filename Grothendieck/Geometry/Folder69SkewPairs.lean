@@ -529,8 +529,12 @@ theorem exists_skew_of_emb_zero (φ : Folder69Petersen.petersen ↪g C) (h0 : φ
   refine (hU (φ i)).resolve_left ?_
   simp only [Bool.not_eq_false, inU, Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true,
     Bool.not_eq_true', ← h0, e]
-  rcases hi i with rfl | rfl | rfl | rfl | ⟨h0, h1⟩ <;> simp
-  right; simpa [h0] using h1
+  rcases hi i with rfl | rfl | rfl | rfl | ⟨h0, h1⟩
+  · simp
+  · simp
+  · simp
+  · simp
+  · right; simpa [h0] using h1
 
 /-- An automorphism carries `nbar l m` to `nbar (f l) (f m)`. -/
 theorem nbar_map (f : C ≃g C) (l m : Fin 27) :
