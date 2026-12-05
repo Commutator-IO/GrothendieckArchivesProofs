@@ -410,11 +410,7 @@ isomorphism onto a subgroup `ℤ/2`, `n = 2`. The class of `(1, 0)` is not in `K
 theorem not_mk_mem_ker_modMap_prod_zmod_two :
     let k : ZMod 2 × Unit →+ ZMod 2 := AddMonoidHom.fst _ _
     (((0 : Unit) : Mod 2 Unit) ∈ (modMap 2 (k.comp (AddMonoidHom.inr (ZMod 2) Unit))).ker) ∧
-      (((1 : ZMod 2), ()) : Mod 2 (ZMod 2 × Unit)) ∉ (modMap 2 k).ker := by
-  refine ⟨by simp, ?_⟩
-  rw [AddMonoidHom.mem_ker, modMap_mk, mk_eq_zero]
-  rintro ⟨y, hy⟩
-  revert hy
-  decide +revert
+      (((1 : ZMod 2), ()) : Mod 2 (ZMod 2 × Unit)) ∉ (modMap 2 k).ker :=
+  ⟨by simp, by rw [AddMonoidHom.mem_ker, modMap_mk, mk_eq_zero]; decide⟩
 
 end Grothendieck.Folder36

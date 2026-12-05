@@ -141,11 +141,7 @@ theorem not_isCocycle_conj :
       IsCocycle φ ∧ ¬ IsCocycle (fun σ => g * φ σ * g⁻¹) := by
   refine ⟨fun σ => σ • Equiv.swap 2 3 * 1 * (Equiv.swap 2 3)⁻¹, Equiv.swap 2 3,
     isCocycle_coboundary (fun τ σ => by simp) _, fun H => ?_⟩
-  have := H (ConjAct.toConjAct (Equiv.swap 1 2))
-    (ConjAct.toConjAct (Equiv.swap 0 1 * Equiv.swap 1 2))
-  simp only [ConjAct.smul_def, ← ConjAct.toConjAct_mul, ConjAct.ofConjAct_toConjAct] at this
-  revert this
-  decide
+  exact absurd (H (.toConjAct (.swap 1 2)) (.toConjAct (.swap 0 1 * .swap 1 2))) (by decide)
 
 /-- **The box is not a coboundary for the usual convention.** For `S₄` acting on itself by inner
 automorphisms, `φ = 1` satisfies `φ(τσ) = φ(τ) ^τφ(σ)` and `σ ↦ ^σg g⁻¹` does not
@@ -155,10 +151,6 @@ theorem not_isCocycleStd_coboundary :
     ∃ (φ : ConjAct (Equiv.Perm (Fin 4)) → Equiv.Perm (Fin 4)) (g : Equiv.Perm (Fin 4)),
       IsCocycleStd φ ∧ ¬ IsCocycleStd (fun σ => σ • g * φ σ * g⁻¹) := by
   refine ⟨fun _ => 1, Equiv.swap 2 3, fun τ σ => by simp, fun H => ?_⟩
-  have := H (ConjAct.toConjAct (Equiv.swap 1 2))
-    (ConjAct.toConjAct (Equiv.swap 0 1 * Equiv.swap 1 2))
-  simp only [ConjAct.smul_def, ← ConjAct.toConjAct_mul, ConjAct.ofConjAct_toConjAct] at this
-  revert this
-  decide
+  exact absurd (H (.toConjAct (.swap 1 2)) (.toConjAct (.swap 0 1 * .swap 1 2))) (by decide)
 
 end Grothendieck.Folder18

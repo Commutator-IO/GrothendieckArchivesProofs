@@ -2015,8 +2015,7 @@ the box read « 1 + αᵢ », `⟨a_{i+1}, a'ᵢ⟩ ≠ αᵢ − λᵢ` over an
 theorem box_ne_underbrace [Nontrivial R] (α : ℕ → R) {i : ℕ} (hi : i + 1 ≤ n) :
     boxForm n lam (fun j => 1 + α j) i (boxVec n (i + 1)) ≠ α i - lam i := by
   rw [box_succ hi]
-  intro h
-  exact one_ne_zero (by linear_combination h)
+  exact fun h => one_ne_zero (by linear_combination h)
 
 /-- The other reading of the box, coefficient `αᵢ` alone: then `⟨a_{i+1}, a'ᵢ⟩ = αᵢ − λᵢ`, the
 underbrace, and not the matrix entry `1 + αᵢ − λᵢ` (over any nonzero ring). -/
@@ -2071,9 +2070,8 @@ theorem pair_det (hB : CondB n a a' s0) {i : ℕ} (hi : i + 1 ≤ n) :
     (!![a' i (av a s0 i), a' i (av a s0 (i + 1));
         a' (i + 1) (av a s0 i), a' (i + 1) (av a s0 (i + 1))]).det =
       a' i (av a s0 i) * a' (i + 1) (av a s0 (i + 1)) ∧
-    IsUnit (a' i (av a s0 i) * a' (i + 1) (av a s0 (i + 1))) := by
-  refine ⟨by simp [Matrix.det_fin_two_of, pair_zero hB hi], ?_⟩
-  exact (isUnit_pair hB (by omega)).mul (isUnit_pair hB hi)
+    IsUnit (a' i (av a s0 i) * a' (i + 1) (av a s0 (i + 1))) :=
+  ⟨by simp [pair_zero hB hi], (isUnit_pair hB (by omega)).mul (isUnit_pair hB hi)⟩
 
 /-- **Page 101, the surjectivity for (24).** Under (B̄), for `i + 1 ≤ n`,
 `(a'ᵢ, a'_{i+1}) : E → k²` is surjective, by the triangular matrix on `a_{i−1}, aᵢ`. -/
