@@ -169,6 +169,7 @@ def gTab : List (List ℕ) :=
       22, 3, 5, 8, 7, 16, 14, 6, 20, 18, 23, 21, 4],
     [26, 0, 1, 2, 24, 25, 9, 17, 13, 12, 11, 10, 14, 18,
       21, 4, 5, 8, 7, 16, 15, 6, 20, 19, 23, 22, 3]]
+
 /-- Row `k`: an automorphism fixing `a₀` and sending `a₁` to `k`, for `k` skew to `a₀`
 (the identity otherwise). -/
 def hTab : List (List ℕ) :=
@@ -226,6 +227,7 @@ def hTab : List (List ℕ) :=
       7, 16, 14, 19, 22, 3, 5, 6, 20, 18, 23, 21, 4],
     [0, 26, 1, 2, 24, 25, 17, 9, 13, 12, 11, 10, 14, 8,
       7, 16, 15, 18, 21, 4, 5, 6, 20, 19, 23, 22, 3]]
+
 /-- Row `k`: an automorphism fixing `a₀`, `a₁` and sending the representative `rep k` of the
 type of `k` to `k`. -/
 def tTab : List (List ℕ) :=
@@ -283,7 +285,6 @@ def tTab : List (List ℕ) :=
       7, 16, 14, 19, 6, 20, 18, 22, 3, 5, 23, 21, 4],
     [0, 1, 26, 2, 24, 25, 17, 13, 9, 12, 11, 10, 8, 14,
       7, 16, 15, 18, 6, 20, 19, 21, 4, 5, 23, 22, 3]]
-
 
 theorem gTab_ok : ∀ k u v : Fin 27, mt (row gTab k u) (row gTab k v) = mt u v ∧
     (row gTab k u = row gTab k v → u = v) := by decide +kernel
@@ -389,10 +390,7 @@ theorem labOK_at {l m : Fin 27} (h : Cᶜ.Adj l m) (i j : Fin 10) :
   simp only [labOK, Bool.and_eq_true, List.all_eq_true, List.mem_finRange, List.mem_range,
     beq_iff_eq, forall_const] at this
   obtain ⟨⟨h1, h2⟩, h3⟩ := this.2 i
-  refine ⟨h1, fun c hc => h2 c hc, (h3 j).1, fun e => ?_⟩
-  have := (h3 j).2
-  simp only [Bool.or_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at this
-  exact this.resolve_left (not_not.2 e)
+  exact ⟨h1, h2, (h3 j).1, fun e => by simpa [e] using (h3 j).2⟩
 
 /-- **Each line meeting neither line of a skew pair misses exactly two of the five common
 lines**, the `a`-th and the `b`-th where `{a, b}` is its label. -/
@@ -470,14 +468,8 @@ theorem nbar_injective {l m l' m' : Fin 27} (h : Cᶜ.Adj l m) (h' : Cᶜ.Adj l'
   have r := fun v => (recover h v).symm.trans (e ▸ recover h' v)
   have hl := (r l).1 (Or.inl rfl)
   have hm := (r m).1 (Or.inr rfl)
-  have hl' := (r l').2 (Or.inl rfl)
   have hne := (skew_iff.1 h).1
-  rw [Sym2.eq_iff]
-  rcases hl with rfl | rfl <;> rcases hm with rfl | rfl
-  · exact absurd rfl hne
-  · exact Or.inl ⟨rfl, rfl⟩
-  · exact Or.inr ⟨rfl, rfl⟩
-  · exact absurd rfl hne
+  rcases hl with rfl | rfl <;> rcases hm with rfl | rfl <;> simp_all [Sym2.eq_swap]
 
 /-! ### Every induced Petersen subgraph comes from a skew pair -/
 
@@ -537,12 +529,8 @@ theorem exists_skew_of_emb_zero (φ : Folder69Petersen.petersen ↪g C) (h0 : φ
   refine (hU (φ i)).resolve_left ?_
   simp only [Bool.not_eq_false, inU, Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true,
     Bool.not_eq_true', ← h0, e]
-  rcases hi i with rfl | rfl | rfl | rfl | ⟨h0, h1⟩
-  · simp
-  · simp
-  · simp
-  · simp
-  · right; simpa [h0] using h1
+  rcases hi i with rfl | rfl | rfl | rfl | ⟨h0, h1⟩ <;> simp
+  right; simpa [h0] using h1
 
 /-- An automorphism carries `nbar l m` to `nbar (f l) (f m)`. -/
 theorem nbar_map (f : C ≃g C) (l m : Fin 27) :
