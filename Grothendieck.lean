@@ -99,6 +99,7 @@ public import Grothendieck.CategoryTheory.Folder19Topoi
 public import Grothendieck.CategoryTheory.Folder19ZeroObject
 public import Grothendieck.CategoryTheory.Folder98
 public import Grothendieck.CategoryTheory.Ihes2ILL5
+public import Grothendieck.CategoryTheory.IhesSGA4_1_4
 public import Grothendieck.CategoryTheory.IhesSGA6_1_4
 public import Grothendieck.CategoryTheory.IhesSGA6_1_5
 public import Grothendieck.CategoryTheory.IhesSGA6_2_3
@@ -106,6 +107,7 @@ public import Grothendieck.CategoryTheory.IhesSGA6_2_3Db
 public import Grothendieck.CategoryTheory.IhesSGA6_2_3Euler
 public import Grothendieck.CategoryTheory.IhesSGA6_2_3Verdier
 public import Grothendieck.CategoryTheory.IhesSGA6_2_4
+public import Grothendieck.CategoryTheory.IhesSGA6_2_5
 public import Grothendieck.Combinatorics.Folder138
 public import Grothendieck.Combinatorics.Folder148
 public import Grothendieck.Combinatorics.Folder148Chart
