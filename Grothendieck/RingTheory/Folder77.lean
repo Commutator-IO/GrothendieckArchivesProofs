@@ -2191,11 +2191,10 @@ noncomputable def awayAlgEquiv {R B B' : Type*} [CommRing R] [CommRing B] [CommR
 NB of page 83) is a quadratic extension of `A` as in b): free of rank `2`, `B_Δ` étale over
 `A_Δ`, `B_{2Δ} ≅ A_{2Δ}[U]/(U² − Δ)`. No hypothesis on `A`. -/
 @[montpellier "77, 83–85"]
-theorem prop85_a_imp_b {Δ : A} (b c : A) (h : b ^ 2 - 4 * c = Δ) : Prop85B A Δ := by
-  obtain ⟨-, -, hE, ⟨e'⟩⟩ := prop85_a_imp_c b c h
-  exact ⟨quadAlgBC b c, _, _, inferInstance, inferInstance, rankAtStalk_quadAlgBC b c,
-    Algebra.Etale.of_equiv (prop85TensorEquiv Δ b c).symm,
-    ⟨(awayAlgEquiv (prop85TensorEquiv Δ b c) 2).trans e'⟩⟩
+theorem prop85_a_imp_b {Δ : A} (b c : A) (h : b ^ 2 - 4 * c = Δ) : Prop85B A Δ :=
+  ⟨quadAlgBC b c, _, _, inferInstance, inferInstance, rankAtStalk_quadAlgBC b c,
+    have := (prop85_a_imp_c b c h).2.2.1; .of_equiv (prop85TensorEquiv Δ b c).symm,
+    ⟨(awayAlgEquiv (prop85TensorEquiv Δ b c) 2).trans (prop85Equiv b c h)⟩⟩
 
 /-- **Page 85, b) ⇒ c).** If `B` is as in b), then `B_Δ = A_Δ ⊗_A B` is a finite étale
 `A_Δ`-algebra with `(B_Δ)₂ ≅ A_{2Δ}[U]/(U² − Δ)`. No hypothesis on `A`. -/
@@ -2204,9 +2203,9 @@ theorem prop85_b_imp_c {Δ : A} (hb : Prop85B A Δ) :
     ∃ (B : Type v) (_ : CommRing B) (_ : Algebra (Localization.Away Δ) B),
       Algebra.Etale (Localization.Away Δ) B ∧ Module.Finite (Localization.Away Δ) B ∧
       Nonempty (Localization.Away (algebraMap (Localization.Away Δ) B 2) ≃ₐ[Localization.Away Δ]
-        quadAlg (algebraMap A (Localization.Away (2 : Localization.Away Δ)) Δ)) := by
-  obtain ⟨B, _, _, _, -, -, hE, he⟩ := hb
-  exact ⟨_, _, _, hE, inferInstance, he⟩
+        quadAlg (algebraMap A (Localization.Away (2 : Localization.Away Δ)) Δ)) :=
+  let ⟨_, _, _, _, _, _, hE, he⟩ := hb
+  ⟨_, _, _, hE, inferInstance, he⟩
 
 /-- **Page 85, a) ⇔ b) ⇔ c), with « finie étale » in c).** Let `2` be regular in `A`, `A/2A` an
 integrally closed domain, `Δ ∉ 2A`. The three conditions are equivalent: a) `Δ = b² − 4c` with

@@ -91,16 +91,12 @@ theorem map_mem_hemiSystems (e : G ≃g H) {F : Finset (Finset V)} (hF : F ∈ h
     congr 1
     ext P
     simp only [mem_filter, Function.comp_apply, Function.Embedding.coeFn_mk, mem_map]
-    constructor <;> rintro ⟨hP, h1, h2⟩ <;> refine ⟨hP, ?_, ?_⟩
-    · obtain ⟨a, ha, rfl⟩ := h1; simpa using ha
-    · obtain ⟨a, ha, rfl⟩ := h2; simpa using ha
-    · exact ⟨_, h1, by simp⟩
-    · exact ⟨_, h2, by simp⟩
+    aesop
 
 /-- Isomorphic graphs have as many hemi-dodecahedral face systems. -/
-theorem card_hemiSystems_congr (e : G ≃g H) : (hemiSystems G).card = (hemiSystems H).card := by
-  refine le_antisymm (card_le_card_of_injOn _ (fun F hF => map_mem_hemiSystems e hF)
-    (map_injective _).injOn) (card_le_card_of_injOn _ (fun F hF => map_mem_hemiSystems e.symm hF)
+theorem card_hemiSystems_congr (e : G ≃g H) : (hemiSystems G).card = (hemiSystems H).card :=
+  le_antisymm (card_le_card_of_injOn _ (fun _ => map_mem_hemiSystems e)
+    (map_injective _).injOn) (card_le_card_of_injOn _ (fun _ => map_mem_hemiSystems e.symm)
     (map_injective _).injOn)
 
 end Faces
@@ -126,10 +122,8 @@ hemi-dodecahedral face systems.** -/
 @[montpellier "69, 77, 81"]
 theorem card_hemiSystems_of_isPetersenSet {S : Finset (Fin 27)} (hS : IsPetersenSet S) :
     (hemiSystems (C.induce (S : Set (Fin 27)))).card = 2 := by
-  classical
   obtain ⟨φ, rfl⟩ := hS
-  rw [← card_hemiSystems_congr (isoImg φ)]
-  convert card_hemiSystems_petersen
+  convert (card_hemiSystems_congr (isoImg φ)).symm.trans card_hemiSystems_petersen
 
 /-- **432 ordered pairs of skew lines**, twice the 216 skew pairs. -/
 @[montpellier "69, 61"]
