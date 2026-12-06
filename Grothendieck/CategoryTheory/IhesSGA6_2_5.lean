@@ -87,11 +87,9 @@ theorem full_restrictScalars : (F p).Full where
 /-- **Ext vanishes over `𝔽_p`**: in `ModuleCat (ZMod p)` every object is projective, so every
 class of positive degree is zero. -/
 theorem ext_succ_eq_zero (X Y : ModuleCat.{0} (ZMod p)) (n : ℕ) (e : Ext X Y (n + 1)) :
-    e = 0 := by
-  have : Module.Free (ZMod p) X := Module.Free.of_divisionRing (ZMod p) X
-  have : Module.Projective (ZMod p) X := Module.Projective.of_free
-  have : Projective X := ModuleCat.projective_of_categoryTheory_projective X
-  exact Ext.eq_zero_of_projective e
+    e = 0 :=
+  have : Module.Projective (ZMod p) X := .of_free
+  Ext.eq_zero_of_projective e
 
 /-- `Ext¹(𝔽_p, 𝔽_p) = 0` in `ModuleCat (ZMod p)`. -/
 theorem ext_one_subsingleton : Subsingleton (Ext (Fp p) (Fp p) 1) :=
@@ -139,11 +137,10 @@ theorem extClass_comp_red_ne_zero :
   have h1 := congrArg (fun φ => φ.hom (1 : ℤ)) ((Ext.mk₀_bijective _ _).1 hx₂)
   have h2 := (Ext.homEquiv₀ x₂).hom.map_smul (p : ℤ) (show (ses p).X₂ from (1 : ℤ))
   change (Ext.homEquiv₀ x₂).hom ((p : ℤ) • (1 : ℤ)) = ((1 : ℤ) : ZMod p) at h1
-  have h3 := h1.symm.trans h2
-  rw [ModuleCat.restrictScalars.smul_def] at h3
-  have h4 : ((1 : ℤ) : ZMod p) = ((p : ℤ) : ZMod p) • (Ext.homEquiv₀ x₂).hom (1 : ℤ) := h3
-  simp only [Int.cast_one, Int.cast_natCast, ZMod.natCast_self, zero_smul] at h4
-  exact (one_ne_zero : (1 : ZMod p) ≠ 0) h4
+  have h3 : ((1 : ℤ) : ZMod p) = ((p : ℤ) : ZMod p) • (Ext.homEquiv₀ x₂).hom (1 : ℤ) :=
+    h1.symm.trans h2
+  simp only [Int.cast_one, Int.cast_natCast, ZMod.natCast_self, zero_smul] at h3
+  exact (one_ne_zero : (1 : ZMod p) ≠ 0) h3
 
 /-- `Ext¹(ℤ/p, ℤ/p)` is non-zero in `ModuleCat ℤ` (here `ℤ/p` is `F 𝔽_p`). -/
 theorem ext_one_nontrivial : Nontrivial (Ext ((F p).obj (Fp p)) ((F p).obj (Fp p)) 1) :=

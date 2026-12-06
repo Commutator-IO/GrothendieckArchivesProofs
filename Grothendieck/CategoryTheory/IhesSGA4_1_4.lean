@@ -88,19 +88,16 @@ section Pi0
 variable [BraidedCategory C]
 
 /-- The class of an invertible object is a unit of the monoid of iso classes. -/
-theorem isUnit_toSkeleton (h : AllInvertible C) (X : C) : IsUnit (toSkeleton X) := by
-  obtain ⟨Y, ⟨e⟩⟩ := h X
-  exact IsUnit.of_mul_eq_one (toSkeleton Y)
-    ((Skeleton.toSkeleton_tensorObj X Y).symm.trans (congr_toSkeleton_of_iso e))
+theorem isUnit_toSkeleton (h : AllInvertible C) (X : C) : IsUnit (toSkeleton X) :=
+  let ⟨Y, ⟨e⟩⟩ := h X
+  .of_mul_eq_one _ ((Skeleton.toSkeleton_tensorObj X Y).symm.trans (congr_toSkeleton_of_iso e))
 
 /-- **π₀ is an abelian group**: when every object is invertible, the commutative monoid of iso
 classes of the braided monoidal category `C` (product `[X] * [Y] = [X ⊗ Y]`, unit `[𝟙_ C]`) is
 an abelian group. Its monoid structure is mathlib's `Skeleton.instCommMonoid`. -/
 @[instance_reducible]
 noncomputable def pi0CommGroup (h : AllInvertible C) : CommGroup (Skeleton C) :=
-  commGroupOfIsUnit fun x => by
-    induction x using Quotient.inductionOn with
-    | h X => exact isUnit_toSkeleton h X
+  commGroupOfIsUnit fun x => Quotient.inductionOn x (isUnit_toSkeleton h)
 
 end Pi0
 
@@ -111,15 +108,11 @@ section Pi1
 /-- **Eckmann–Hilton**: the endomorphisms of the unit object commute, in any monoidal
 category. -/
 theorem end_unit_comm (f g : 𝟙_ C ⟶ 𝟙_ C) : f ≫ g = g ≫ f := by
-  have key := whisker_exchange f g
-  simp only [id_whiskerLeft, whiskerRight_id, unitors_equal, unitors_inv_equal,
-    Category.assoc, Iso.inv_hom_id_assoc] at key
-  simpa using key.symm
+  simpa [unitors_equal, unitors_inv_equal] using (whisker_exchange f g).symm
 
 /-- `Aut (𝟙_ C)` is commutative (Eckmann–Hilton). -/
-theorem aut_unit_comm (a b : Aut (𝟙_ C)) : a * b = b * a := by
-  ext
-  exact end_unit_comm _ _
+theorem aut_unit_comm (a b : Aut (𝟙_ C)) : a * b = b * a :=
+  Aut.ext (Iso.ext (end_unit_comm _ _))
 
 /-- The abelian group `π₁ = Aut (𝟙_ C)`. -/
 @[instance_reducible]
@@ -198,11 +191,9 @@ theorem IsPicard.invariants [SymmetricCategory C] (hC : IsPicard C) :
     (∀ x : Skeleton C, IsUnit x) ∧ (∀ a b : Aut (𝟙_ C), a * b = b * a) ∧
       ∀ X : C, Function.Bijective (autUnitToAut X) ∧
         ∀ {X' : C} (f : X ⟶ X') (u : Aut (𝟙_ C)),
-          (autUnitToAut X u).asIso.hom ≫ f = f ≫ (autUnitToAut X' u).asIso.hom := by
-  refine ⟨fun x => ?_, aut_unit_comm, fun X => ⟨?_, autUnitToAut_naturality⟩⟩
-  · induction x using Quotient.inductionOn with
-    | h X => exact isUnit_toSkeleton hC.invertible X
-  · obtain ⟨Y, ⟨e⟩⟩ := hC.invertible X
-    exact (autUnitMulEquiv e).bijective
+          (autUnitToAut X u).asIso.hom ≫ f = f ≫ (autUnitToAut X' u).asIso.hom :=
+  ⟨fun x => Quotient.inductionOn x (isUnit_toSkeleton hC.invertible), aut_unit_comm,
+    fun X => ⟨let ⟨_, ⟨e⟩⟩ := hC.invertible X; (autUnitMulEquiv e).bijective,
+      autUnitToAut_naturality⟩⟩
 
 end Grothendieck.IhesSGA4_1_4
