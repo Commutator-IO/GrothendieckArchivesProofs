@@ -65,8 +65,9 @@ incidence. The type sizes are checked for all 432 ordered skew pairs.
 ## Not formalised
 
 The orders `240` and `120` of the stabilisers in the third column of the page, and the group
-`W(E₆)` itself; the orbit statements do not need them. Whether the 432 ordered skew pairs
-correspond canonically to the 432 hemi-dodecahedra of `Folder69Petersen` stays open.
+`W(E₆)` itself; the orbit statements do not need them. That there are 432 of each is
+`Folder69Count432.count_432`; whether the 432 ordered skew pairs correspond canonically to the 432
+hemi-dodecahedra stays open.
 
 ## References
 

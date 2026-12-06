@@ -1180,8 +1180,9 @@ states a) `Δ = b² − 4c`, b) and c) « il existe une extension finie de `A_Δ
 restores « finie étale ». As the page writes it, c) does not imply a): for `A = ℤ`, `Δ = 3`,
 `B_Δ = ℤ[1/3][U]/(U² − 3)` is finite and free of rank `2`, inverting `2` gives
 `ℤ[1/6][U]/(U² − 3)`, and `3 ≠ b² − 4c` since `b² − 4c ≡ 0, 1 (mod 4)`. This is finding
-`77-discriminant-extension-across-2`. That `B_Δ` is not étale over `ℤ[1/3]` (it ramifies at `2`),
-and the Proposition with « finie étale », are not formalised.
+`77-discriminant-extension-across-2`. That `B_Δ` is not étale over `ℤ[1/3]` (it ramifies at `2`)
+is `B3_not_etale` below; the Proposition with « finie étale », as the reading now has it, is
+`prop85_a_iff_c` and `prop85_tfae`.
 -/
 
 namespace Grothendieck.Folder77
@@ -2112,5 +2113,121 @@ theorem prop85_exists_unique_iso {A : Type*} [CommRing A] {Δ : A}
     (prop85Equiv b c h) e' _ _ hΨ hΦ)⟩
 
 end Prop85Existence
+
+end Grothendieck.Folder77
+
+/-!
+## Page 85: condition b), and a) ⇔ b) ⇔ c)
+
+Condition b) of the Proposition of page 85 reads « ∃ extension quadratique `B` de `A` telle que
+`B_Δ` soit étale sur `A_Δ`, et telle que `B_{2Δ} ≃ A_{2Δ}[U]/(U² − Δ)` ». We take « extension
+quadratique » to mean a finite projective (that is, finite locally free) `A`-algebra of rank `2`
+at every prime (`Module.rankAtStalk`), `B_Δ` to be the base change `A_Δ ⊗_A B`, and
+`B_{2Δ} = (B_Δ)₂`, the isomorphism being one of `A_Δ`-algebras as in c) (`Prop85B`). The NB of
+page 83 suggests `A[T]/(T² + bT + c)`: that is the algebra of a) ⇒ b) (`prop85_a_imp_b`), free of
+rank `2`, whose base change to `A_Δ` is `A_Δ[U]/(U² + bU + c)` (`prop85TensorEquiv`). b) ⇒ c)
+takes `B_Δ` itself (`prop85_b_imp_c`); neither direction uses a hypothesis on `A`. With
+`prop85_a_iff_c` this gives a) ⇔ b) ⇔ c) under the hypotheses of `prop85_c_imp_a`
+(`prop85_tfae`): `2` regular, `A/2A` an integrally closed domain, `Δ ∉ 2A`; the noetherian
+hypothesis of the page is not needed.
+-/
+
+namespace Grothendieck.Folder77
+
+section Prop85B
+
+open TensorProduct
+
+universe v
+
+/-- **Condition b) of page 85.** There is a quadratic extension `B` of `A` (a finite, projective
+`A`-algebra of rank `2` at every prime) such that `B_Δ = A_Δ ⊗_A B` is étale over `A_Δ` and
+`B_{2Δ} = (B_Δ)₂ ≅ A_{2Δ}[U]/(U² − Δ)` as `A_Δ`-algebras. -/
+def Prop85B (A : Type v) [CommRing A] (Δ : A) : Prop :=
+  ∃ (B : Type v) (_ : CommRing B) (_ : Algebra A B),
+    Module.Finite A B ∧ Module.Projective A B ∧ Module.rankAtStalk (R := A) B = 2 ∧
+    Algebra.Etale (Localization.Away Δ) (Localization.Away Δ ⊗[A] B) ∧
+    Nonempty (Localization.Away (algebraMap (Localization.Away Δ) (Localization.Away Δ ⊗[A] B) 2)
+      ≃ₐ[Localization.Away Δ]
+        quadAlg (algebraMap A (Localization.Away (2 : Localization.Away Δ)) Δ))
+
+variable {A : Type v} [CommRing A]
+
+/-- `A[U]/(U² + bU + c)` has rank `2` at every prime. -/
+theorem rankAtStalk_quadAlgBC (b c : A) : Module.rankAtStalk (R := A) (quadAlgBC b c) = 2 := by
+  ext p
+  rcases subsingleton_or_nontrivial A with _ | _
+  · exact absurd (Subsingleton.elim p.asIdeal ⊤) p.isPrime.ne_top
+  have : Module.finrank A (quadAlgBC b c) = 2 := by
+    rw [(AdjoinRoot.powerBasis' (quadPoly_monic b c)).finrank, AdjoinRoot.powerBasis'_dim]
+    unfold quadPoly
+    compute_degree!
+  rw [Module.rankAtStalk_eq_finrank_of_free, this]
+  rfl
+
+/-- Base change of `A[U]/(U² + bU + c)` to `A_Δ`: `A_Δ ⊗_A A[U]/(U² + bU + c) ≅
+A_Δ[U]/(U² + bU + c)`. -/
+noncomputable def prop85TensorEquiv (Δ b c : A) :
+    Localization.Away Δ ⊗[A] quadAlgBC b c ≃ₐ[Localization.Away Δ] prop85Alg Δ b c :=
+  (AdjoinRoot.tensorAlgEquiv (quadPoly b c) _ rfl).trans
+    (AdjoinRoot.mapAlgEquiv (Algebra.TensorProduct.rid A _ _) _ _ (.of_eq (by
+      simp [quadPoly, Algebra.smul_def])))
+
+/-- An isomorphism of `R`-algebras `B ≅ B'` induces `B_s ≅ B'_s` for `s ∈ R`. -/
+noncomputable def awayAlgEquiv {R B B' : Type*} [CommRing R] [CommRing B] [CommRing B']
+    [Algebra R B] [Algebra R B'] (e : B ≃ₐ[R] B') (s : R) :
+    Localization.Away (algebraMap R B s) ≃ₐ[R] Localization.Away (algebraMap R B' s) :=
+  have hM : (Submonoid.powers (algebraMap R B s)).map e.toRingEquiv.toMonoidHom =
+      Submonoid.powers (algebraMap R B' s) := by rw [Submonoid.map_powers]; simp
+  AlgEquiv.ofRingEquiv (f := IsLocalization.ringEquivOfRingEquiv
+    (Localization.Away (algebraMap R B s)) (Localization.Away (algebraMap R B' s))
+    e.toRingEquiv hM) fun r => by
+    rw [IsScalarTower.algebraMap_apply R B (Localization.Away _) r,
+      IsLocalization.ringEquivOfRingEquiv_eq,
+      show e.toRingEquiv (algebraMap R B r) = algebraMap R B' r from e.commutes r,
+      ← IsScalarTower.algebraMap_apply]
+
+/-- **Page 85, a) ⇒ b).** If `Δ = b² − 4c` with `b, c ∈ A`, then `B = A[U]/(U² + bU + c)` (the
+NB of page 83) is a quadratic extension of `A` as in b): free of rank `2`, `B_Δ` étale over
+`A_Δ`, `B_{2Δ} ≅ A_{2Δ}[U]/(U² − Δ)`. No hypothesis on `A`. -/
+@[montpellier "77, 83–85"]
+theorem prop85_a_imp_b {Δ : A} (b c : A) (h : b ^ 2 - 4 * c = Δ) : Prop85B A Δ := by
+  obtain ⟨-, -, hE, ⟨e'⟩⟩ := prop85_a_imp_c b c h
+  exact ⟨quadAlgBC b c, _, _, inferInstance, inferInstance, rankAtStalk_quadAlgBC b c,
+    Algebra.Etale.of_equiv (prop85TensorEquiv Δ b c).symm,
+    ⟨(awayAlgEquiv (prop85TensorEquiv Δ b c) 2).trans e'⟩⟩
+
+/-- **Page 85, b) ⇒ c).** If `B` is as in b), then `B_Δ = A_Δ ⊗_A B` is a finite étale
+`A_Δ`-algebra with `(B_Δ)₂ ≅ A_{2Δ}[U]/(U² − Δ)`. No hypothesis on `A`. -/
+@[montpellier "77, 85"]
+theorem prop85_b_imp_c {Δ : A} (hb : Prop85B A Δ) :
+    ∃ (B : Type v) (_ : CommRing B) (_ : Algebra (Localization.Away Δ) B),
+      Algebra.Etale (Localization.Away Δ) B ∧ Module.Finite (Localization.Away Δ) B ∧
+      Nonempty (Localization.Away (algebraMap (Localization.Away Δ) B 2) ≃ₐ[Localization.Away Δ]
+        quadAlg (algebraMap A (Localization.Away (2 : Localization.Away Δ)) Δ)) := by
+  obtain ⟨B, _, _, _, -, -, hE, he⟩ := hb
+  exact ⟨_, _, _, hE, inferInstance, he⟩
+
+/-- **Page 85, a) ⇔ b) ⇔ c), with « finie étale » in c).** Let `2` be regular in `A`, `A/2A` an
+integrally closed domain, `Δ ∉ 2A`. The three conditions are equivalent: a) `Δ = b² − 4c` with
+`b, c ∈ A`; b) there is a quadratic extension `B` of `A` (finite projective of rank `2`) with
+`B_Δ` étale over `A_Δ` and `B_{2Δ} ≅ A_{2Δ}[U]/(U² − Δ)` (`Prop85B`); c) there is a finite étale
+`A_Δ`-algebra `B_Δ` with `(B_Δ)₂ ≅ A_{2Δ}[U]/(U² − Δ)`. The noetherian hypothesis of the page is
+not used. -/
+@[montpellier "77, 83–85"]
+theorem prop85_tfae {Δ : A} (h2 : ∀ x : A, 2 * x = 0 → x = 0)
+    [(Ideal.span {(2 : A)}).IsPrime] [IsIntegrallyClosed (A ⧸ Ideal.span {(2 : A)})]
+    (hΔ : Δ ∉ Ideal.span {(2 : A)}) :
+    List.TFAE [∃ b c : A, b ^ 2 - 4 * c = Δ, Prop85B A Δ,
+      ∃ (B : Type v) (_ : CommRing B) (_ : Algebra (Localization.Away Δ) B),
+        Algebra.Etale (Localization.Away Δ) B ∧ Module.Finite (Localization.Away Δ) B ∧
+        Nonempty (Localization.Away (algebraMap (Localization.Away Δ) B 2) ≃ₐ[Localization.Away Δ]
+          quadAlg (algebraMap A (Localization.Away (2 : Localization.Away Δ)) Δ))] := by
+  tfae_have 1 → 2 := fun ⟨b, c, h⟩ => prop85_a_imp_b b c h
+  tfae_have 2 → 3 := prop85_b_imp_c
+  tfae_have 3 → 1 := (prop85_a_iff_c h2 hΔ).2
+  tfae_finish
+
+end Prop85B
 
 end Grothendieck.Folder77
