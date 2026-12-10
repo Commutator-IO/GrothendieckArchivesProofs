@@ -363,14 +363,13 @@ theorem fixed_classes_ne :
     ¬ (∃ a b : ℤ, (1 / 3 : ℝ) = a ∧ (2 / 3 : ℝ) = b) ∧
     ¬ (∃ a b : ℤ, (2 / 3 : ℝ) = a ∧ (1 / 3 : ℝ) = b) ∧
     ¬ (∃ a b : ℤ, (1 / 3 : ℝ) - 2 / 3 = a ∧ (2 / 3 : ℝ) - 1 / 3 = b) := by
-  have h : ∀ a : ℤ, (a : ℝ) ≠ 1 / 3 := fun a ha => by
-    have : (3 * a : ℝ) = 1 := by rw [ha]; norm_num
-    have : 3 * a = 1 := by exact_mod_cast this
+  have h : ∀ (a : ℤ) (c : ℕ), c % 3 ≠ 0 → (a : ℝ) ≠ c / 3 := fun a c hc ha => by
+    have : ((3 * a : ℤ) : ℝ) = (c : ℤ) := by push_cast; rw [ha]; ring
+    have := Int.cast_injective this
     omega
-  have h' : ∀ a : ℤ, (a : ℝ) ≠ 2 / 3 := fun a ha => by
-    have : (3 * a : ℝ) = 2 := by rw [ha]; norm_num
-    have : 3 * a = 2 := by exact_mod_cast this
-    omega
+  have h' := fun a => h a 2 (by norm_num)
+  replace h := fun a => h a 1 (by norm_num)
+  push_cast at h h'
   refine ⟨fun ⟨a, _, ha, _⟩ => h a ha.symm, fun ⟨a, _, ha, _⟩ => h' a ha.symm,
     fun ⟨_, b, _, hb⟩ => h b (by rw [← hb]; norm_num)⟩
 

@@ -136,10 +136,8 @@ theorem e_mul_M {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) : e * M e n = 
     | (rw [show 2 * j + 4 - 1 = 2 * j + 3 by omega]; ring)
     | (rw [show 2 * j + 3 - 1 = 2 * j + 2 by omega]; ring)
 
-lemma d_dvd_sub_two {n : ℕ} (hn : 3 ≤ n) : d n ∣ n - 2 := by
-  rcases cases_n hn with ⟨j, rfl⟩ | ⟨j, rfl⟩
-  · simp only [d, show 2 * j + 4 - 2 = 2 * (j + 1) by omega]; simp
-  · simp [d]
+lemma d_dvd_sub_two {n : ℕ} (_hn : 3 ≤ n) : d n ∣ n - 2 :=
+  Nat.dvd_sub (Nat.gcd_dvd_right 2 n) (Nat.gcd_dvd_left 2 n)
 
 /-- `N = M (n − 2)/d` (§ 4). -/
 theorem N_eq_M_mul {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) :
@@ -155,10 +153,11 @@ lemma N_pos {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) : 0 < N e n :=
     rw [h, mul_zero] at this
     exact absurd this.symm (Nat.mul_ne_zero (by omega) (by omega))
 
-lemma M_pos {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) : 0 < M e n := by
-  obtain ⟨j, ⟨-, -, -, -, ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩⟩ |
-    ⟨-, -, -, -, ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩⟩⟩ :=
-    cases_e_n he hn <;> (rw [h]; positivity)
+lemma M_pos {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) : 0 < M e n :=
+  Nat.pos_of_ne_zero fun h => by
+    have := e_mul_M he hn
+    rw [h, mul_zero] at this
+    exact absurd this.symm (Nat.mul_ne_zero (by omega) (by simp [d]))
 
 /-- § 4, mixed characteristic: on a fibre of characteristic two the orders are halved,
 `N(e = 1) = 2 N(e = 2)` and `M(e = 1) = 2 M(e = 2)`. -/
