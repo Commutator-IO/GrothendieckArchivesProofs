@@ -50,9 +50,13 @@ a specialist.
 
 ## Not formalised
 
-* p:classifying (classifying topoi of algebraic structures): Mathlib has no geometric theories,
-  classifying topoi or homotopy types of topoi. The note records the programme as carried out
-  for geometric theories.
+* p:classifying (classifying topoi of algebraic structures): a programme, not a question, so no
+  `Prop` here. Its first two points are theorems for geometric theories, proved in
+  `Buffalo/CategoryTheory/ClassifyingTopoi.lean` from lean-pool's classifying-topoi library:
+  every geometric theory has a classifying topos with a universal model
+  (`exists_classifyingTopos`), and added axioms correspond to subtopoi
+  (`exists_topology_of_quotient`, `exists_quotient_of_topology`). The third point, on the
+  homotopy type of the classifying topos, is not formalised.
 * p:exactness, the rest: the question is for « exactness properties », which is not a formal
   notion. `ExactnessPropertiesAreFactorisationConditions` reads it over all properties invariant
   under equivalence, and `Buffalo/CategoryTheory/ExactnessSequents.lean` refutes that reading
@@ -60,6 +64,8 @@ a specialist.
   category). The property-by-property question is `IsFactorisationProperty P`; it is proved for
   « has a terminal object » (`terminalSequent_holds_iff`). Regularity (Jacqmin and Janelidze,
   Example 1.11) is not written.
+  The side remark that « every semigroup object is a monoid » forces the category to be trivial
+  is elementary, but it answers rather than states the question.
 * p:representable, p:envelope: the 2-category `Cat_D` of categories with `D`-limits, the notion
   of algebraic theory relative to `D` obtained stepwise, and free `D`-completions and
   localisations in `Cat_D` are not in Mathlib.
