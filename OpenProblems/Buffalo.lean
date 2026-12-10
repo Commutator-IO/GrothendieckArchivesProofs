@@ -86,9 +86,10 @@ a specialist.
   but neither quotients nor that limit theory.
 * p:qcoh (descent of quasi-coherent sheaves along universal effective epimorphisms of schemes):
   stated in `OpenProblems/BuffaloQcoh.lean` with Mathlib's `Pseudofunctor.DescentData`
-  (`QcohDescentEffective` and its two companions); the vocabulary is in `Buffalo/AlgebraicGeometry/QcohDescentData.lean`. Mathlib has
-  no sub-pseudofunctor of quasi-coherent sheaves (stability of quasi-coherence under pullback is
-  missing) and no universal effective epimorphisms; both are worked around there.
+  (`QcohDescentEffective` and its two companions); the vocabulary is in
+  `Buffalo/AlgebraicGeometry/QcohDescentData.lean`. Mathlib has no sub-pseudofunctor of
+  quasi-coherent sheaves (stability of quasi-coherence under pullback is missing) and no universal
+  effective epimorphisms; both are worked around there.
   The open part is effectivity along a universal effective epimorphism that is not
   quasi-compact, in ZFC alone. `Buffalo/AlgebraicGeometry/QcohDescent.lean` proves the affine core
   of full faithfulness: if `N → B ⊗_A N ⇉ B ⊗_A B ⊗_A N` is an equaliser, base change on
