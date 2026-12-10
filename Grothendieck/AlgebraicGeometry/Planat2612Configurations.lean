@@ -26,6 +26,9 @@ and `ZMod M` (generator `J_n`), and the pullback `p^*` is the map `pull` of Sect
 ## Main results
 
 * `e_mul_N`, `e_mul_M`, `N_eq_M_mul` (§ 1, § 4): `N` and `M` are integers, `N = M (n − 2)/d`.
+* `coord_at_infinity`, `tangent_multiplier` (§ 3): at `∞`, `(a, b)` acts by `u ↦ u/(a + bu)`,
+  with derivative `a⁻¹` at `0`.
+* `halving` (§ 4): `N` and `M` for `e = 1` are twice those for `e = 2`.
 * `addOrderOf_pL` (§ 3, eq. (3), Theorem 1): the order of `p^* L = −(n − 2)[L_n]` in `ℤ/N` is
   `N / gcd(N, n − 2)` (`N_div_gcd`), and both equal the three cases `ordL` of Theorem 1.
 * `pull`, `pull_injective`, `pull_d`, `addOrderOf_L_Y` (§ 4, Theorem 1): `ℤ/M → ℤ/N`,
@@ -155,7 +158,31 @@ lemma M_pos {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) : 0 < M e n := by
     ⟨-, -, -, -, ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩⟩⟩ :=
     cases_e_n he hn <;> (rw [h]; positivity)
 
+/-- § 4, mixed characteristic: on a fibre of characteristic two the orders are halved,
+`N(e = 1) = 2 N(e = 2)` and `M(e = 1) = 2 M(e = 2)`. -/
+theorem halving {n : ℕ} (hn : 3 ≤ n) : N 1 n = 2 * N 2 n ∧ M 1 n = 2 * M 2 n := by
+  have h1 := e_mul_N (.inl rfl) hn
+  have h2 := e_mul_N (.inr rfl) hn
+  have h3 := e_mul_M (.inl rfl) hn
+  have h4 := e_mul_M (.inr rfl) hn
+  omega
+
 /-! ## The order of `[L]` on `X_n` (§ 3) -/
+
+/-- § 3: in the coordinate `u = 1/x` at `∞`, `x ↦ a x + b` is `u ↦ u/(a + b u)`, … -/
+theorem coord_at_infinity {K : Type*} [Field K] {a b u : K} (hu : u ≠ 0) :
+    1 / (a * (1 / u) + b) = u / (a + b * u) := by
+  field_simp
+
+/-- … whose derivative at `u = 0` is `a⁻¹`: the distinguished tangent multiplier, so
+`[L_n] = −[a]` (§ 3). -/
+theorem tangent_multiplier {𝕜 : Type*} [NontriviallyNormedField 𝕜] {a : 𝕜} (ha : a ≠ 0)
+    (b : 𝕜) : HasDerivAt (fun u : 𝕜 => u / (a + b * u)) a⁻¹ 0 := by
+  have h := (hasDerivAt_id' (0 : 𝕜)).div ((hasDerivAt_const (0 : 𝕜) a).add
+    ((hasDerivAt_id' (0 : 𝕜)).const_mul b)) (by simpa using ha)
+  convert h using 1
+  simp only [Pi.add_apply, mul_zero, add_zero, zero_mul, sub_zero, one_mul]
+  field_simp
 
 /-- `N / gcd(N, n − 2)` is the order `ordL` of Theorem 1, in the three cases (§ 3). -/
 theorem N_div_gcd {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) :
