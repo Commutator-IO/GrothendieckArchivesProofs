@@ -35,12 +35,16 @@ this explicit for `m = 4`.
   `f = x⁴ + c₁x³ + c₂x² + c₃x + c₄ = ∏ (x − rᵢ)`, `∏_{i<j} (rᵢ − rⱼ) = c₁²c₄ + c₁c₂c₃ + c₃²`
   and `disc(f) = (c₁²c₄ + c₁c₂c₃ + c₃²)²`; signs do not matter in characteristic two.
 * `isWeightedHomogeneous_g4`, `g4_smul` (§ 5.2): the three terms have weight `6`.
+* `isUnit_or_associated_of_dvd_vdm`, `vdm_irreducible_symm` (Lemma 4, `e = 2`): over any domain,
+  a symmetric divisor of `D_m` is a unit or an associate of `D_m` (`D_m` is the product of the
+  distinct primes `X_i − X_j`, `prime_fac`, `eq_of_fac_dvd`, and a symmetric divisor takes all
+  or none of them, `exists_associated_subprod`); so `D_m` is irreducible in the symmetric subring.
 
 ## Not formalised
 
-The irreducibility of `D_m` (`e = 2`) and of `disc(f)` (`e = 1`) in the coefficient ring, that
-the zero locus has no vertical component, and the localisation computing `Pic(U_m)` and the
-units `Γ(U_m, O^×) = R^× g_m^ℤ`.
+The irreducibility of `disc(f)` (`e = 1`), the transfer from the symmetric subring to the
+coefficient ring (`esymmAlgEquiv` would do it), that the zero locus has no vertical
+component, and the localisation computing `Pic(U_m)` and the units `Γ(U_m, O^×) = R^× g_m^ℤ`.
 -/
 
 @[expose] public section
@@ -224,5 +228,154 @@ theorem g4_smul (t a b c d : R) :
   simp only [g4]; ring
 
 end MvSection
+
+/-! ## Lemma 4: symmetric divisors of the Vandermonde
+
+Lemma 4 asserts, for `e = 2`, that `D_m` is irreducible in the symmetric subring, by « the same
+argument » as for `e = 1`. The argument needed is this: every symmetric divisor of `D_m` is a
+unit or an associate of `D_m`, because `D_m` is a product of the distinct primes `X_i − X_j` and
+a symmetric divisor contains either none or all of them. It holds over any domain, in any
+characteristic; in characteristic two `D_m` is itself symmetric (`vdm_isSymmetric`). -/
+
+section Factors
+
+open MvPolynomial
+
+/-- A divisor of a product of primes is associated to a subproduct. -/
+theorem exists_associated_subprod {ι M : Type*} [CommMonoidWithZero M]
+    [IsCancelMulZero M] (π : ι → M) (s : Finset ι) (hπ : ∀ i ∈ s, Prime (π i)) {p : M}
+    (h : p ∣ ∏ i ∈ s, π i) : ∃ t ⊆ s, Associated p (∏ i ∈ t, π i) := by
+  classical
+  induction s using Finset.induction_on generalizing p with
+  | empty => exact ⟨∅, subset_rfl, by simpa [associated_one_iff_isUnit] using isUnit_of_dvd_one h⟩
+  | insert a s has ih =>
+    rw [prod_insert has] at h
+    obtain ⟨c, hc⟩ := h
+    have hpa := hπ a (mem_insert_self a s)
+    have hs : ∀ i ∈ s, Prime (π i) := fun i hi => hπ i (mem_insert_of_mem hi)
+    have ha0 := hpa.ne_zero
+    rcases hpa.dvd_or_dvd ⟨_, hc.symm⟩ with ⟨p', rfl⟩ | ⟨c', rfl⟩
+    · obtain ⟨t, hts, ht⟩ := ih hs (p := p') ⟨c, mul_left_cancel₀ ha0 (by rw [hc, mul_assoc])⟩
+      refine ⟨insert a t, insert_subset_insert a hts, ?_⟩
+      rw [prod_insert fun hat => has (hts hat)]
+      exact ht.mul_left (π a)
+    · obtain ⟨t, hts, ht⟩ := ih hs (p := p) ⟨c', mul_left_cancel₀ ha0 (by rw [hc, mul_left_comm])⟩
+      exact ⟨t, hts.trans (subset_insert a s), ht⟩
+
+variable {K : Type*} [CommRing K] [IsDomain K]
+
+/-- The pairs `i < j`. -/
+def pairs (m : ℕ) : Finset (Fin m × Fin m) := univ.filter fun q => q.1 < q.2
+
+lemma pairs_ne {m : ℕ} {q : Fin m × Fin m} (hq : q ∈ pairs m) : q.1 ≠ q.2 := by
+  simp only [pairs, mem_filter] at hq; exact hq.2.ne
+
+/-- The factor `X_i − X_j` of the pair `q = (i, j)`. -/
+noncomputable def fac {m : ℕ} (q : Fin m × Fin m) : MvPolynomial (Fin m) K := X q.1 - X q.2
+
+omit [IsDomain K] in
+lemma vdm_eq_prod_pairs : vdm m K = ∏ q ∈ pairs m, fac q := by
+  rw [pairs, prod_filter, Fintype.prod_prod_type, vdm]
+  refine prod_congr rfl fun i _ => ?_
+  rw [← prod_filter]
+  exact prod_congr (by ext j; simp) fun _ _ => rfl
+
+/-- `X_i − X_j` is prime for `i ≠ j`: it is the image of `X_i` under the automorphism
+`X_i ↦ X_i − X_j`. -/
+theorem prime_fac {m : ℕ} {q : Fin m × Fin m} (hq : q.1 ≠ q.2) :
+    Prime (fac q : MvPolynomial (Fin m) K) := by
+  classical
+  let f : MvPolynomial (Fin m) K →ₐ[K] MvPolynomial (Fin m) K :=
+    aeval fun x => if x = q.1 then X q.1 - X q.2 else X x
+  let g : MvPolynomial (Fin m) K →ₐ[K] MvPolynomial (Fin m) K :=
+    aeval fun x => if x = q.1 then X q.1 + X q.2 else X x
+  have h2 : q.2 ≠ q.1 := Ne.symm hq
+  let e : MvPolynomial (Fin m) K ≃ₐ[K] MvPolynomial (Fin m) K :=
+    AlgEquiv.ofAlgHom f g
+      (algHom_ext fun x => by by_cases hx : x = q.1 <;> simp [f, g, hx, h2])
+      (algHom_ext fun x => by by_cases hx : x = q.1 <;> simp [f, g, hx, h2])
+  have : e (X q.1) = fac q := by simp [e, f, fac]
+  rw [← this]
+  change Prime (e.toMulEquiv (X q.1))
+  exact (MulEquiv.prime_iff e.toMulEquiv).2 prime_X
+
+/-- If `X_k − X_l ∣ X_a − X_b` with `a < b` and `k < l`, the pairs are equal: substitute
+`X_l` for `X_k`. -/
+theorem eq_of_fac_dvd {m : ℕ} {q q' : Fin m × Fin m} (hq : q ∈ pairs m)
+    (hq' : q' ∈ pairs m) (h : (fac q : MvPolynomial (Fin m) K) ∣ fac q') : q = q' := by
+  classical
+  simp only [pairs, mem_filter, mem_univ, true_and] at hq hq'
+  let φ : MvPolynomial (Fin m) K →ₐ[K] MvPolynomial (Fin m) K :=
+    aeval fun x => if x = q.1 then X q.2 else X x
+  have h0 : φ (fac q) = 0 := by simp [φ, fac]
+  obtain ⟨c, hc⟩ := h
+  have e := congrArg φ hc
+  rw [map_mul, h0, zero_mul] at e
+  simp only [φ, fac, map_sub, aeval_X] at e
+  have hne1 : q'.1 ≠ q'.2 := hq'.ne
+  have hne2 : q.1 ≠ q.2 := hq.ne
+  split_ifs at e with h1 h2 h2 <;> rw [sub_eq_zero, X_inj] at e
+  · exact absurd (h1.trans h2.symm) hne1
+  · exact Prod.ext h1.symm e
+  · rw [e, h2] at hq'; exact absurd hq' (lt_asymm hq)
+  · exact absurd e hne1
+
+/-- Two pairs `i < j`, `k < l` are related by a permutation. -/
+lemma exists_perm_pair {m : ℕ} {q q' : Fin m × Fin m} (hq : q ∈ pairs m) (hq' : q' ∈ pairs m) :
+    ∃ σ : Equiv.Perm (Fin m), σ q.1 = q'.1 ∧ σ q.2 = q'.2 := by
+  classical
+  let σ := Equiv.swap q.1 q'.1
+  have h1 : q'.1 ≠ σ q.2 := fun h => pairs_ne hq (σ.injective (by simp [σ, ← h]))
+  refine ⟨Equiv.swap (σ q.2) q'.2 * σ, ?_, by simp⟩
+  simp only [Equiv.Perm.coe_mul, Function.comp_apply, σ, Equiv.swap_apply_left]
+  exact Equiv.swap_apply_of_ne_of_ne h1 (pairs_ne hq')
+
+/-- Lemma 4: a symmetric divisor of `D_m` is a unit or an associate of `D_m`, over any domain. -/
+theorem isUnit_or_associated_of_dvd_vdm {p : MvPolynomial (Fin m) K}
+    (hp : p.IsSymmetric) (hd : p ∣ vdm m K) : IsUnit p ∨ Associated p (vdm m K) := by
+  classical
+  rw [vdm_eq_prod_pairs] at hd ⊢
+  have hpr : ∀ q ∈ pairs m, Prime (fac q : MvPolynomial (Fin m) K) :=
+    fun q hq => prime_fac (pairs_ne hq)
+  obtain ⟨t, hts, ht⟩ := exists_associated_subprod fac (pairs m) hpr hd
+  have key : ∀ q ∈ t, ∀ q' ∈ pairs m, q' ∈ t := by
+    intro q hq q' hq'
+    by_contra hn
+    obtain ⟨σ, h1, h2⟩ := exists_perm_pair (hts hq) hq'
+    have hdvd : (fac q' : MvPolynomial (Fin m) K) ∣ ∏ x ∈ t, fac x := by
+      have e1 := ht.map (rename σ)
+      rw [hp σ] at e1
+      refine (Dvd.dvd.trans ?_ e1.symm.dvd).trans ht.dvd
+      rw [map_prod]
+      have hr : rename σ (fac q : MvPolynomial (Fin m) K) = fac q' := by simp [fac, h1, h2]
+      exact hr ▸ dvd_prod_of_mem _ hq
+    obtain ⟨x, hx, hdx⟩ := (hpr q' hq').exists_mem_finset_dvd hdvd
+    exact hn (eq_of_fac_dvd hq' (hts hx) hdx ▸ hx)
+  rcases t.eq_empty_or_nonempty with rfl | ⟨q, hq⟩
+  · exact .inl (associated_one_iff_isUnit.1 (by simpa using ht))
+  · exact .inr (by rwa [Subset.antisymm hts fun q' hq' => key q hq q' hq'] at ht)
+
+/-- Lemma 4, `e = 2`: `D_m` (`m ≥ 2`) is not a unit, and in every factorisation `D_m = a b` into
+symmetric polynomials one factor is a unit: `D_m` is irreducible in the symmetric subring
+(its units, the nonzero constants, are symmetric). In characteristic two `D_m` is symmetric. -/
+theorem vdm_irreducible_symm (hm : 2 ≤ m) {a b : MvPolynomial (Fin m) K}
+    (ha : a.IsSymmetric) (hab : vdm m K = a * b) :
+    ¬ IsUnit (vdm m K) ∧ (IsUnit a ∨ IsUnit b) := by
+  have hq : ((⟨0, by omega⟩, ⟨1, by omega⟩) : Fin m × Fin m) ∈ pairs m := by
+    simp only [pairs, mem_filter, mem_univ, true_and]; exact Fin.mk_lt_mk.2 zero_lt_one
+  have hpq := prime_fac (K := K) (pairs_ne hq)
+  have h0 : vdm m K ≠ 0 := by
+    rw [vdm_eq_prod_pairs]
+    exact prod_ne_zero_iff.2 fun q hq => (prime_fac (pairs_ne hq)).ne_zero
+  refine ⟨fun hu => hpq.not_isUnit (isUnit_of_dvd_unit ?_ hu), ?_⟩
+  · rw [vdm_eq_prod_pairs]; exact dvd_prod_of_mem _ hq
+  rcases isUnit_or_associated_of_dvd_vdm m ha ⟨b, hab⟩ with h | ⟨u, hu⟩
+  · exact .inl h
+  · refine .inr ?_
+    have ha0 : a ≠ 0 := by rintro rfl; rw [zero_mul] at hab; exact h0 hab
+    have : b = u := mul_left_cancel₀ ha0 (by rw [← hab, hu])
+    exact this ▸ u.isUnit
+
+end Factors
 
 end Grothendieck.Planat2612

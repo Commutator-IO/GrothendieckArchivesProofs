@@ -47,11 +47,17 @@ and `ZMod M` (generator `J_n`), and the pullback `p^*` is the map `pull` of Sect
   characteristics, and which of the six entries of folder 146, p. 70 are right.
 * `trivLi_iff_N`, `trivL_iff_ordL`: for `e = 1` the orders agree with the general formulas
   `Folder146.trivLi_iff`, `Folder146.trivL_iff` already proved for folder 146, p. 70.
+* `cocycle_eq_char`, `iso_iff_weight` (Lemma 6, the algebraic core): given the unit formulas
+  (1)–(2) as hypotheses, a linearisation cocycle `u(z) χ(h)` is `χ`, and two characters give
+  isomorphic linearisations iff they differ by a power of the weight `w`: classes `X*(G)/⟨w⟩`.
+* `castHom_eq_zero_iff`, `fibre_kernel_X`, `fibre_kernel_Y` (§ 4, mixed characteristic): the
+  reductions `ℤ/N(1) → ℤ/N(2)`, `ℤ/M(1) → ℤ/M(2)` are surjective with kernel the sign class.
 
 ## Not formalised
 
-The identifications of the Picard groups themselves (Lemmas 3, 6, 7, the descent of § 4): this
-file takes the cyclic groups and the pullback as given by their generators and characters.
+The identifications of the Picard groups themselves (Lemmas 3, 7, the geometric part of Lemma 6,
+the descent of § 4, that restriction to a fibre sends generators to generators): this file takes
+the cyclic groups and the pullback as given by their generators and characters.
 -/
 
 @[expose] public section
@@ -466,5 +472,94 @@ theorem trivL_iff_ordL {K : Type*} [Field K] {n : ℕ} (hn : 3 ≤ n) {ω : K}
     Folder146.TrivL K n m ↔ ((ordL 1 n : ℕ) : ℤ) ∣ m := by
   rw [Folder146.trivL_iff (by omega) hω]
   simp [ordL]
+
+/-! ## Lemma 6, the algebraic core
+
+Lemma 6 reduces a `G`-linearisation of the trivial bundle on `Z` to a unit `ϕ(h, z)` on `G × Z`
+with `ϕ(gh, z) = ϕ(g, hz) ϕ(h, z)`, and uses the unit formulas (1)–(2), `ϕ = u(z) χ(h)`. What
+follows is the rest of the proof, with the unit formulas as hypotheses: the cocycle identity
+alone forces `u = 1` (no separate normalisation is needed), and two characters give isomorphic
+linearisations iff they differ by a power of the weight `w` of the unit `g` with
+`Γ(Z, O^×) = R^× g^ℤ`. Hence the classes are `X*(G)/⟨w⟩`. -/
+
+section Lemma6
+
+variable {G Z M : Type*} [Group G] [MulAction G Z] [CommGroup M]
+
+/-- Lemma 6: a cocycle of the form `u(z) χ(h)` is `χ`. -/
+theorem cocycle_eq_char (ϕ : G → Z → M) (hcoc : ∀ g h z, ϕ (g * h) z = ϕ g (h • z) * ϕ h z)
+    (u : Z → M) (χ : G →* M) (hform : ∀ h z, ϕ h z = u z * χ h) (h : G) (z : Z) :
+    ϕ h z = χ h := by
+  have h1 : u z = 1 := by
+    have := hcoc 1 1 z
+    rw [one_mul, one_smul, hform, map_one, mul_one] at this
+    simpa using this
+  rw [hform, h1, one_mul]
+
+/-- Lemma 6: with `Γ(Z, O^×) = {c g^k}` (`c` constant, `g(hz) = w(h) g(z)`), the characters
+`χ`, `χ'` give isomorphic linearisations, i.e. `χ'(h) f(z) = f(hz) χ(h)` for a unit `f`, iff
+`χ' = χ w^k` for some `k`. -/
+theorem iso_iff_weight [Nonempty Z] (g : Z → M) (w : G →* M) (hg : ∀ h z, g (h • z) = w h * g z)
+    (χ χ' : G →* M) :
+    (∃ (c : M) (k : ℤ), ∀ h z, χ' h * (c * g z ^ k) = c * g (h • z) ^ k * χ h) ↔
+      ∃ k : ℤ, χ' = χ * w ^ k := by
+  constructor
+  · rintro ⟨c, k, hk⟩
+    obtain ⟨z⟩ := ‹Nonempty Z›
+    refine ⟨k, MonoidHom.ext fun h => ?_⟩
+    have := hk h z
+    rw [hg, mul_zpow] at this
+    change χ' h = χ h * w h ^ k
+    exact mul_right_cancel (b := c * g z ^ k) (by rw [this]; ac_rfl)
+  · rintro ⟨k, rfl⟩
+    exact ⟨1, k, fun h z => by
+      change χ h * w h ^ k * (1 * g z ^ k) = 1 * g (h • z) ^ k * χ h
+      rw [hg, mul_zpow, one_mul, one_mul]; ac_rfl⟩
+
+end Lemma6
+
+/-! ## § 4: restriction to a fibre of characteristic two
+
+On a fibre of characteristic two the orders halve (`halving`); the restriction of the cyclic
+summands is then the reduction `ℤ/2K → ℤ/K`, surjective with kernel `{0, K}`, and `K` is the
+sign class: `q_m` for `X_n`, `(M/2) J_n` for `Y_n`. -/
+
+lemma castHom_eq_zero_iff {a b : ℕ} (hab : a = 2 * b) (hb : 0 < b) (x : ZMod a) :
+    ZMod.castHom (show b ∣ a from ⟨2, by rw [hab, mul_comm]⟩) (ZMod b) x = 0 ↔
+      x = 0 ∨ x = (b : ZMod a) := by
+  have : NeZero a := ⟨by omega⟩
+  rw [ZMod.castHom_apply, ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff]
+  have hb' : (b : ZMod a).val = b := by rw [ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
+  constructor
+  · rintro ⟨c, hc⟩
+    have hlt : b * c < b * 2 := by rw [← hc, mul_comm b 2, ← hab]; exact ZMod.val_lt x
+    have hc2 : c < 2 := Nat.lt_of_mul_lt_mul_left hlt
+    interval_cases c
+    · exact .inl ((ZMod.val_eq_zero x).1 (by rw [hc, mul_zero]))
+    · exact .inr (ZMod.val_injective _ (by rw [hc, hb', mul_one]))
+  · rintro (rfl | rfl)
+    · simp
+    · rw [hb']
+
+/-- § 4, mixed characteristic, `X_n`: the restriction `ℤ/N(1) → ℤ/N(2)` to a fibre of
+characteristic two is surjective with kernel `{0, q_m}`, the sign class. -/
+theorem fibre_kernel_X {n : ℕ} (hn : 3 ≤ n) :
+    Function.Surjective (ZMod.castHom (show N 2 n ∣ N 1 n from ⟨2, by rw [(halving hn).1,
+      mul_comm]⟩) (ZMod (N 2 n))) ∧
+    ∀ x : ZMod (N 1 n), ZMod.castHom (show N 2 n ∣ N 1 n from ⟨2, by rw [(halving hn).1,
+      mul_comm]⟩) (ZMod (N 2 n)) x = 0 ↔ x = 0 ∨ x = ((q (n - 1) : ℕ) : ZMod (N 1 n)) := by
+  refine ⟨ZMod.ringHom_surjective _, fun x => ?_⟩
+  rw [castHom_eq_zero_iff (halving hn).1 (N_pos (.inr rfl) hn), N_two]
+
+/-- § 4, mixed characteristic, `Y_n`: the restriction `ℤ/M(1) → ℤ/M(2)` is surjective with
+kernel `{0, M(1)/2}`, the sign class `(M/2) J_n`. -/
+theorem fibre_kernel_Y {n : ℕ} (hn : 3 ≤ n) :
+    Function.Surjective (ZMod.castHom (show M 2 n ∣ M 1 n from ⟨2, by rw [(halving hn).2,
+      mul_comm]⟩) (ZMod (M 2 n))) ∧
+    ∀ x : ZMod (M 1 n), ZMod.castHom (show M 2 n ∣ M 1 n from ⟨2, by rw [(halving hn).2,
+      mul_comm]⟩) (ZMod (M 2 n)) x = 0 ↔ x = 0 ∨ x = ((M 1 n / 2 : ℕ) : ZMod (M 1 n)) := by
+  refine ⟨ZMod.ringHom_surjective _, fun x => ?_⟩
+  have h2 : M 2 n = M 1 n / 2 := by rw [(halving hn).2, Nat.mul_div_cancel_left _ two_pos]
+  rw [castHom_eq_zero_iff (halving hn).2 (M_pos (.inr rfl) hn), h2]
 
 end Grothendieck.Planat2612
