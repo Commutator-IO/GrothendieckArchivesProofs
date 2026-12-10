@@ -42,9 +42,13 @@ a specialist.
 
 ## Not formalised
 
-* p:classifying (classifying topoi of algebraic structures): Mathlib has no geometric theories,
-  classifying topoi or homotopy types of topoi. The note records the programme as carried out
-  for geometric theories.
+* p:classifying (classifying topoi of algebraic structures): a programme, not a question, so no
+  `Prop` here. Its first two points are theorems for geometric theories, proved in
+  `Buffalo/CategoryTheory/ClassifyingTopoi.lean` from lean-pool's classifying-topoi library:
+  every geometric theory has a classifying topos with a universal model
+  (`exists_classifyingTopos`), and added axioms correspond to subtopoi
+  (`exists_topology_of_quotient`, `exists_quotient_of_topology`). The third point, on the
+  homotopy type of the classifying topos, is not formalised.
 * p:exactness (exactness properties as factorisation conditions): « exactness property » is not
   a formal notion; the note points to the exactness sequents of Jacqmin and Janelidze, which are
   not in Mathlib. The side remark that « every semigroup object is a monoid » forces the category
