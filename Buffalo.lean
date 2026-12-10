@@ -85,6 +85,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03b
 public import Buffalo.AlgebraicGeometry.GroupesPart03boards
 public import Buffalo.AlgebraicGeometry.GroupesPart03c
 public import Buffalo.CategoryTheory.ProblemThree
+public import Buffalo.CategoryTheory.RelativeLimits
 public import Buffalo.AlgebraicGeometry.QcohDescent
 public import Buffalo.CategoryTheory.ToposPart01
 public import Buffalo.CategoryTheory.ToposPart01a
