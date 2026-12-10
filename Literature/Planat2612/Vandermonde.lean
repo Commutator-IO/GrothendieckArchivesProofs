@@ -39,12 +39,18 @@ this explicit for `m = 4`.
   a symmetric divisor of `D_m` is a unit or an associate of `D_m` (`D_m` is the product of the
   distinct primes `X_i − X_j`, `prime_fac`, `eq_of_fac_dvd`, and a symmetric divisor takes all
   or none of them, `exists_associated_subprod`); so `D_m` is irreducible in the symmetric subring.
+* `isUnit_or_associated_of_dvd_vdm_sq`, `vdm_sq_irreducible_symm` (Lemma 4, `e = 1`): if `2 ≠ 0`,
+  a symmetric divisor of `disc = D_m²` is a unit or an associate of `D_m²`: all the `X_i − X_j`
+  have the same multiplicity in it (`emultiplicity_fac`), and multiplicity `1` is excluded
+  because a transposition negates `D_m`.
+* `irreducible_esymm_symm`, `irreducible_g_char_two`, `irreducible_g_disc` (Lemma 4): through
+  `K[c₁, …, c_m] ≃ K[r]^{𝔖_m}` (`MvPolynomial.esymmAlgEquiv`), the equation `g_m` (`D_m` if
+  `2 = 0`, `disc` if `2 ≠ 0`) is irreducible in the coefficient ring, `K` a domain, `m ≥ 2`.
 
 ## Not formalised
 
-The irreducibility of `disc(f)` (`e = 1`), the transfer from the symmetric subring to the
-coefficient ring (`esymmAlgEquiv` would do it), that the zero locus has no vertical
-component, and the localisation computing `Pic(U_m)` and the units `Γ(U_m, O^×) = R^× g_m^ℤ`.
+That the zero locus has no vertical component over `S`, and the localisation computing
+`Pic(U_m)` and the units `Γ(U_m, O^×) = R^× g_m^ℤ`.
 -/
 
 @[expose] public section
@@ -375,6 +381,150 @@ theorem vdm_irreducible_symm (hm : 2 ≤ m) {a b : MvPolynomial (Fin m) K}
     have ha0 : a ≠ 0 := by rintro rfl; rw [zero_mul] at hab; exact h0 hab
     have : b = u := mul_left_cancel₀ ha0 (by rw [← hab, hu])
     exact this ▸ u.isUnit
+
+lemma vdm_ne_zero : vdm m K ≠ 0 := by
+  rw [vdm_eq_prod_pairs]; exact prod_ne_zero_iff.2 fun q hq => (prime_fac (pairs_ne hq)).ne_zero
+
+lemma vdm_not_isUnit (hm : 2 ≤ m) : ¬ IsUnit (vdm m K) := fun hu => by
+  have hq : ((⟨0, by omega⟩, ⟨1, by omega⟩) : Fin m × Fin m) ∈ pairs m := by
+    simp only [pairs, mem_filter, mem_univ, true_and]; exact Fin.mk_lt_mk.2 zero_lt_one
+  refine (prime_fac (K := K) (pairs_ne hq)).not_isUnit (isUnit_of_dvd_unit ?_ hu)
+  rw [vdm_eq_prod_pairs]; exact dvd_prod_of_mem _ hq
+
+/-! ### `e = 1`: symmetric divisors of the discriminant `D_m²` -/
+
+/-- The multiplicity of `X_k − X_l` in `X_a − X_b` (pairs `k < l`, `a < b`) is `1` or `0`. -/
+lemma emultiplicity_fac {m : ℕ} {q q' : Fin m × Fin m} (hq : q ∈ pairs m) (hq' : q' ∈ pairs m) :
+    emultiplicity (fac q : MvPolynomial (Fin m) K) (fac q') = if q' = q then 1 else 0 := by
+  split_ifs with h
+  · subst h; simpa using emultiplicity_pow_self_of_prime (prime_fac (K := K) (pairs_ne hq)) 1
+  · exact emultiplicity_eq_zero.2 fun hd => h (eq_of_fac_dvd hq hq' hd).symm
+
+/-- Lemma 4, `e = 1`: if `2 ≠ 0`, a symmetric divisor of `disc = D_m²` is a unit or an associate
+of `D_m²`. The multiplicity of every `X_i − X_j` in a symmetric divisor is the same, `0`, `1` or
+`2`; the value `1` is excluded because `D_m` changes sign under a transposition. -/
+theorem isUnit_or_associated_of_dvd_vdm_sq (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m)
+    {p : MvPolynomial (Fin m) K} (hp : p.IsSymmetric) (hd : p ∣ vdm m K ^ 2) :
+    IsUnit p ∨ Associated p (vdm m K ^ 2) := by
+  classical
+  have hpr : ∀ q ∈ pairs m, Prime (fac q : MvPolynomial (Fin m) K) :=
+    fun q hq => prime_fac (pairs_ne hq)
+  set s := pairs m ×ˢ (univ : Finset (Fin 2))
+  have hs : vdm m K ^ 2 = ∏ x ∈ s, (fac x.1 : MvPolynomial (Fin m) K) := by
+    rw [prod_product, vdm_eq_prod_pairs, ← prod_pow]
+    exact prod_congr rfl fun q _ => by simp [sq]
+  rw [hs] at hd
+  obtain ⟨t, hts, ht⟩ := exists_associated_subprod (fun x : (Fin m × Fin m) × Fin 2 => fac x.1) s
+    (fun x hx => hpr x.1 (mem_product.1 hx).1) hd
+  -- the multiplicity of `fac q` in `p` is the number of copies of `q` in `t`
+  let c : Fin m × Fin m → ℕ := fun q => #(t.filter fun x => x.1 = q)
+  have hmult : ∀ q ∈ pairs m, emultiplicity (fac q : MvPolynomial (Fin m) K) p = c q := by
+    intro q hq
+    rw [emultiplicity_eq_of_associated_right ht, Finset.emultiplicity_prod (hpr q hq)]
+    rw [sum_congr rfl fun x hx => emultiplicity_fac hq (mem_product.1 (hts hx)).1, sum_ite,
+      sum_const_zero, add_zero, sum_const, nsmul_one]
+  -- symmetry: the multiplicity does not depend on the pair
+  have hconst : ∀ q ∈ pairs m, ∀ q' ∈ pairs m, c q = c q' := by
+    intro q hq q' hq'
+    obtain ⟨σ, h1, h2⟩ := exists_perm_pair hq hq'
+    have hr : renameEquiv K σ (fac q : MvPolynomial (Fin m) K) = fac q' := by
+      simp [fac, h1, h2]
+    have := emultiplicity_map_eq (renameEquiv K σ) (a := (fac q : MvPolynomial (Fin m) K)) (b := p)
+    rw [hr, renameEquiv_apply, hp σ, hmult q' hq', hmult q hq] at this
+    exact_mod_cast this.symm
+  have hq0 : ((⟨0, by omega⟩, ⟨1, by omega⟩) : Fin m × Fin m) ∈ pairs m := by
+    simp only [pairs, mem_filter, mem_univ, true_and]; exact Fin.mk_lt_mk.2 zero_lt_one
+  set k := c (⟨0, by omega⟩, ⟨1, by omega⟩)
+  -- `p ~ D_m^k`
+  have hprod : ∏ x ∈ t, (fac x.1 : MvPolynomial (Fin m) K) = vdm m K ^ k := by
+    rw [← prod_fiberwise_of_maps_to (g := Prod.fst) (t := pairs m)
+      fun x hx => (mem_product.1 (hts hx)).1, vdm_eq_prod_pairs, ← prod_pow]
+    refine prod_congr rfl fun q hq => ?_
+    rw [prod_congr rfl fun x hx => by rw [(mem_filter.1 hx).2], prod_const]
+    congr 1
+    exact hconst q hq _ hq0
+  rw [hprod] at ht
+  have hk : k ≤ 2 := by
+    have : t.filter (fun x => x.1 = (⟨0, by omega⟩, ⟨1, by omega⟩)) ⊆
+        ({(⟨0, by omega⟩, ⟨1, by omega⟩)} : Finset (Fin m × Fin m)) ×ˢ univ := fun x hx => by
+      simp only [mem_filter] at hx; exact mem_product.2 ⟨mem_singleton.2 hx.2, mem_univ _⟩
+    simpa using card_le_card this
+  have h0 : vdm m K ≠ 0 := by
+    rw [vdm_eq_prod_pairs]; exact prod_ne_zero_iff.2 fun q hq => (hpr q hq).ne_zero
+  interval_cases hk' : k
+  · exact .inl (associated_one_iff_isUnit.1 (by simpa using ht))
+  · -- `k = 1` is impossible: `p = D_m v` with `v` constant, and a transposition negates `D_m`
+    exfalso
+    obtain ⟨u, hu⟩ := ht.symm
+    obtain ⟨r, hr, hur⟩ := (isUnit_iff_eq_C_of_isReduced).1 u.isUnit
+    have hpv : p = vdm m K * C r := by rw [← hur, ← hu, pow_one]
+    have e := hp (Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩)
+    rw [hpv, map_mul, rename_swap_vdm m K (by simp [Fin.ext_iff]), rename_C, neg_mul,
+      neg_eq_iff_add_eq_zero, ← two_mul] at e
+    have hC : (C r : MvPolynomial (Fin m) K) ≠ 0 :=
+      (map_ne_zero_iff _ (C_injective _ _)).2 hr.ne_zero
+    have h2' : (2 : MvPolynomial (Fin m) K) ≠ 0 := by
+      rw [← map_ofNat C 2]; exact (map_ne_zero_iff _ (C_injective _ _)).2 h2
+    exact mul_ne_zero h2' (mul_ne_zero h0 hC) e
+  · exact .inr ht
+
+/-- Lemma 4, `e = 1`: if `2 ≠ 0`, `disc = D_m²` (`m ≥ 2`) is not a unit and every factorisation
+into symmetric polynomials has a unit factor. -/
+theorem vdm_sq_irreducible_symm (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m) {a b : MvPolynomial (Fin m) K}
+    (ha : a.IsSymmetric) (hab : vdm m K ^ 2 = a * b) :
+    ¬ IsUnit (vdm m K ^ 2) ∧ (IsUnit a ∨ IsUnit b) := by
+  refine ⟨fun hu => vdm_not_isUnit m hm (isUnit_of_dvd_unit (dvd_pow_self _ two_ne_zero) hu), ?_⟩
+  rcases isUnit_or_associated_of_dvd_vdm_sq m h2 hm ha ⟨b, hab⟩ with h | ⟨u, hu⟩
+  · exact .inl h
+  · refine .inr ?_
+    have ha0 : a ≠ 0 := by
+      rintro rfl; rw [zero_mul] at hab; exact pow_ne_zero 2 (vdm_ne_zero m) hab
+    exact (mul_left_cancel₀ ha0 (by rw [← hab, hu]) : b = u) ▸ u.isUnit
+
+/-! ### The passage to the coefficient ring `K[c]`
+
+By the fundamental theorem (`MvPolynomial.esymmAlgEquiv`), `K[c₁, …, c_m] ≃ K[r]^{𝔖_m}`,
+`c_k ↦ e_k`. (The paper's coefficients are `±e_k`; `c_k ↦ (−1)^k c_k` is an automorphism, so
+irreducibility does not depend on the sign convention.) -/
+
+/-- A symmetric `D` that is not a unit and has a unit factor in every factorisation into
+symmetric polynomials is irreducible as a polynomial in the elementary symmetric ones. -/
+theorem irreducible_esymm_symm {D : MvPolynomial (Fin m) K} (hD : D.IsSymmetric)
+    (hnu : ¬ IsUnit D) (hfac : ∀ a b : MvPolynomial (Fin m) K, a.IsSymmetric → D = a * b →
+      IsUnit a ∨ IsUnit b) :
+    Irreducible ((esymmAlgEquiv (Fin m) K (Fintype.card_fin m)).symm ⟨D, hD⟩) := by
+  set e := esymmAlgEquiv (Fin m) K (Fintype.card_fin m)
+  -- a polynomial whose image under `e` is a unit of the ambient ring is a unit
+  have back : ∀ x, IsUnit ((e x : symmetricSubalgebra (Fin m) K) : MvPolynomial (Fin m) K) →
+      IsUnit x := fun x hx => by
+    obtain ⟨r, hr, h⟩ := (isUnit_iff_eq_C_of_isReduced).1 hx
+    have : e x = algebraMap K _ r := Subtype.ext (by rw [h]; rfl)
+    rw [← e.symm_apply_apply x, this, AlgEquiv.commutes]
+    exact hr.map _
+  refine ⟨fun hu => hnu ?_, fun a b hab => ?_⟩
+  · simpa using hu.map ((symmetricSubalgebra (Fin m) K).val.comp e.toAlgHom)
+  · have h := congrArg (fun x => ((e x : symmetricSubalgebra (Fin m) K) : MvPolynomial (Fin m) K))
+      hab
+    simp only [AlgEquiv.apply_symm_apply, map_mul, Subalgebra.coe_mul] at h
+    rcases hfac _ _ (e a).property h with h' | h'
+    · exact .inl (back a h')
+    · exact .inr (back b h')
+
+/-- Lemma 4, `e = 2`: in characteristic two, `g_m = D_m` written in the `c_k` is irreducible in
+`K[c₁, …, c_m]` (`K` a domain, `m ≥ 2`). -/
+theorem irreducible_g_char_two (h2 : (2 : K) = 0) (hm : 2 ≤ m) :
+    Irreducible ((esymmAlgEquiv (Fin m) K (Fintype.card_fin m)).symm
+      ⟨vdm m K, vdm_isSymmetric m K h2⟩) :=
+  irreducible_esymm_symm m _ (vdm_not_isUnit m hm) fun _ _ ha hab =>
+    (vdm_irreducible_symm m hm ha hab).2
+
+/-- Lemma 4, `e = 1`: if `2 ≠ 0`, `g_m = disc = D_m²` written in the `c_k` is irreducible in
+`K[c₁, …, c_m]` (`K` a domain, `m ≥ 2`). -/
+theorem irreducible_g_disc (h2 : (2 : K) ≠ 0) (hm : 2 ≤ m) :
+    Irreducible ((esymmAlgEquiv (Fin m) K (Fintype.card_fin m)).symm
+      ⟨vdm m K ^ 2, vdm_sq_isSymmetric m K⟩) :=
+  irreducible_esymm_symm m _ (vdm_sq_irreducible_symm m h2 hm (b := 1) (vdm_sq_isSymmetric m K)
+    (mul_one _).symm).1 fun _ _ ha hab => (vdm_sq_irreducible_symm m h2 hm ha hab).2
 
 end Factors
 
