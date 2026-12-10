@@ -148,7 +148,7 @@ jobs:
       #   (comparator.json). lake comparator sandboxes the build with bubblewrap.
       - name: Run the checks (axioms, definitions, duplicates, sources, comparator)
         run: |
-          LIBS="GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Papers Mordell MMP LeanPool"
+          LIBS="GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems ExternalPapers Mordell MMP LeanPool"
           LOGS="$RUNNER_TEMP/checks"
           rm -rf "$LOGS" && mkdir -p "$LOGS"
 
@@ -165,11 +165,11 @@ jobs:
           }
           duplicates() {
             lake env lean --run scripts/FindDuplicates.lean GrothendieckArchivesProofs \
-              duplicates.md Grothendieck Buffalo OpenProblems Papers && cat duplicates.md
+              duplicates.md Grothendieck Buffalo OpenProblems ExternalPapers && cat duplicates.md
           }
           sources() {
             lake env lean --run scripts/SourceIndex.lean GrothendieckArchivesProofs \
-              source-index.md GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Papers &&
+              source-index.md GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems ExternalPapers &&
               cat source-index.md
           }
           comparator() {
