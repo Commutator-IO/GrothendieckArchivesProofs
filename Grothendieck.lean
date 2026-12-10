@@ -78,10 +78,6 @@ public import Grothendieck.AlgebraicGeometry.Folder91WeilRestrictionEtale
 public import Grothendieck.AlgebraicGeometry.Folder93
 public import Grothendieck.AlgebraicGeometry.Folder93Stacks
 public import Grothendieck.AlgebraicGeometry.Folder9SymmetricDeterminant
-public import Grothendieck.AlgebraicGeometry.Planat2612Braid
-public import Grothendieck.AlgebraicGeometry.Planat2612Configurations
-public import Grothendieck.AlgebraicGeometry.Planat2612FourPoints
-public import Grothendieck.AlgebraicGeometry.Planat2612Vandermonde
 public import Grothendieck.AlgebraicTopology.Folder68
 public import Grothendieck.Attr
 public import Grothendieck.CategoryTheory.Folder104

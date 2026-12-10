@@ -58,7 +58,7 @@ jobs:
       - name: Check axioms
         run: >-
           lake env lean --run scripts/CheckAxioms.lean GrothendieckArchivesProofs
-          GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Mordell MMP LeanPool
+          GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Papers Mordell MMP LeanPool
       - name: Save .lake
         if: always()
         uses: actions/cache/save@v4

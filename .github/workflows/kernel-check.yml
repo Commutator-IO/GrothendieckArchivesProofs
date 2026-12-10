@@ -127,7 +127,7 @@ jobs:
         run: |
           set -o pipefail
           lake env lean --run scripts/ReplayOwn.lean GrothendieckArchivesProofs \
-            GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Mordell MMP LeanPool \
+            GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Papers Mordell MMP LeanPool \
             2>&1 | tee kernel-check.log
 
       # Issue #31, question 4: the Challenge/Solution pairs of comparator.json, checked by Lean's

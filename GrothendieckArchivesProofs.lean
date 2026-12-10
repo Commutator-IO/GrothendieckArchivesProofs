@@ -21,5 +21,6 @@ public import Mordell.AlgebraicGeometry.VeryAmple.Twist
 public import MMP.AlgebraicGeometry.Intersection.Nef
 public import Buffalo
 public import OpenProblems
+public import Papers
 
 @[expose] public section
