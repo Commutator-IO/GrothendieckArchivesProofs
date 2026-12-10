@@ -123,11 +123,11 @@ lemma cases_e_n {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) :
 
 /-- `N` is an integer: `e N = (n − 1)(n − 2)` (§ 1). -/
 theorem e_mul_N {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) : e * N e n = (n - 1) * (n - 2) := by
-  obtain ⟨j, ⟨rfl, -, -, -, ⟨rfl, h, -⟩ | ⟨rfl, h, -⟩⟩ |
-    ⟨rfl, -, -, -, ⟨rfl, h, -⟩ | ⟨rfl, h, -⟩⟩⟩ :=
-    cases_e_n he hn <;> rw [h] <;> first
-    | (rw [show 2 * j + 4 - 1 = 2 * j + 3 by omega, show 2 * j + 4 - 2 = 2 * j + 2 by omega]; ring)
-    | (rw [show 2 * j + 3 - 1 = 2 * j + 2 by omega, show 2 * j + 3 - 2 = 2 * j + 1 by omega]; ring)
+  have h2 : 2 ∣ (n - 1) * (n - 2) := by
+    simpa [show n - 2 = n - 1 - 1 by omega] using (Nat.even_mul_pred_self (n - 1)).two_dvd
+  rcases he with rfl | rfl
+  · simp [N]
+  · exact Nat.mul_div_cancel' h2
 
 /-- `M` is an integer: `e M = (n − 1) d` (§ 1). -/
 theorem e_mul_M {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) : e * M e n = (n - 1) * d n := by
@@ -149,9 +149,11 @@ theorem N_eq_M_mul {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) :
     rw [hN, hM, h2]
   ring
 
-lemma N_pos {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) : 0 < N e n := by
-  obtain ⟨j, ⟨-, -, -, -, ⟨-, h, -⟩ | ⟨-, h, -⟩⟩ | ⟨-, -, -, -, ⟨-, h, -⟩ | ⟨-, h, -⟩⟩⟩ :=
-    cases_e_n he hn <;> (rw [h]; positivity)
+lemma N_pos {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) : 0 < N e n :=
+  Nat.pos_of_ne_zero fun h => by
+    have := e_mul_N he hn
+    rw [h, mul_zero] at this
+    exact absurd this.symm (Nat.mul_ne_zero (by omega) (by omega))
 
 lemma M_pos {e n : ℕ} (he : e = 1 ∨ e = 2) (hn : 3 ≤ n) : 0 < M e n := by
   obtain ⟨j, ⟨-, -, -, -, ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩⟩ |
@@ -268,9 +270,7 @@ lemma N_two (n : ℕ) : N 2 n = q (n - 1) := by
 
 /-- Lemma 4 and § 3: the affine weight `2 q_m / e` of the discriminant equation `g_m` is `N`. -/
 theorem weight_g {e n : ℕ} (he : e = 1 ∨ e = 2) : 2 * q (n - 1) / e = N e n := by
-  rcases he with rfl | rfl
-  · rw [N_one, Nat.div_one]
-  · rw [N_two, Nat.mul_div_cancel_left _ (by norm_num)]
+  rcases he with rfl | rfl <;> simp [N_one, N_two]
 
 lemma q_pos {n : ℕ} (hn : 3 ≤ n) : 0 < q (n - 1) := Nat.choose_pos (by omega)
 
