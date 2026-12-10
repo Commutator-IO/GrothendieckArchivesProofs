@@ -48,12 +48,16 @@ a specialist.
 
 ## Not formalised
 
-* p:classifying (classifying topoi of algebraic structures): Mathlib has no geometric theories,
-  classifying topoi or homotopy types of topoi. The note records the programme as carried out
-  for geometric theories. Third point (homotopy types): neither Mathlib nor lean-pool defines the
-  homotopy type of a topos, so Moerdijk's theorem (the presheaf topos on a small category `C`
-  has the weak homotopy type of `|N C|`) cannot be stated. lean-pool has the topos side for
-  groups (the presheaf topos on `SingleObj G` classifies `G`-torsors,
+* p:classifying (classifying topoi of algebraic structures): a programme, not a question, so no
+  `Prop` here. Its first two points are theorems for geometric theories, proved in
+  `Buffalo/CategoryTheory/ClassifyingTopoi.lean` from lean-pool's classifying-topoi library:
+  every geometric theory has a classifying topos with a universal model
+  (`exists_classifyingTopos`), and added axioms correspond to subtopoi
+  (`exists_topology_of_quotient`, `exists_quotient_of_topology`). The third point, on the
+  homotopy type of the classifying topos, cannot be stated: neither Mathlib nor lean-pool defines
+  the homotopy type of a topos, so Moerdijk's theorem (the presheaf topos on a small category `C`
+  has the weak homotopy type of `|N C|`) is out of reach. lean-pool has the topos side for groups
+  (the presheaf topos on `SingleObj G` classifies `G`-torsors,
   `LeanPool.ClassifyingTopoi.isClassifyingSite_genericTorsor`); Mathlib has the space side.
   `Buffalo/CategoryTheory/ClassifyingSpaceNerve.lean` defines `classifyingSpace C = |N C|` and
   records that the homotopy category of `N C` is `C` (`homotopyCategory_nerve`,
