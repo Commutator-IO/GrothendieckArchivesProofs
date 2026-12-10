@@ -14,6 +14,7 @@ public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.CategoryTheory.Sites.Types
 public import Mathlib.RingTheory.TensorProduct.Maps
 public import StacksFrontier.CategoryTheory.Sites.Topos.MorphismOfTopoi
+public import Buffalo.AlgebraicGeometry.QcohDescentData
 import Grothendieck.Attr
 
 /-!
@@ -38,17 +39,34 @@ a specialist.
 * `ReflectiveLimitClosedIsAccessible` (p:reflective): open in ZFC as far as the note knows.
 * `AccessibleSelfDualIsPoint` (p:dual): false.
 * `ImmersionDescendsFpqc` (p:immersion, first question): false.
+* `QcohDescentFullyFaithful` (p:qcoh, second question): true, by the note's own argument.
+* `QcohDescentEffectiveOfQuasiCompact` (p:qcoh, quasi-compact case): true (Mesablishvili).
+* `QcohDescentEffective` (p:qcoh, first question): open in ZFC; false under the continuum
+  hypothesis, by the note's own argument.
 * `FiniteEquivalenceRelationsEffective` (§ Effectivity): false (Venken 1971).
 
 ## Not formalised
 
 * p:classifying (classifying topoi of algebraic structures): Mathlib has no geometric theories,
   classifying topoi or homotopy types of topoi. The note records the programme as carried out
-  for geometric theories.
+  for geometric theories. Third point (homotopy types): neither Mathlib nor lean-pool defines the
+  homotopy type of a topos, so Moerdijk's theorem (the presheaf topos on a small category `C`
+  has the weak homotopy type of `|N C|`) cannot be stated. lean-pool has the topos side for
+  groups (the presheaf topos on `SingleObj G` classifies `G`-torsors,
+  `LeanPool.ClassifyingTopoi.isClassifyingSite_genericTorsor`); Mathlib has the space side.
+  `Buffalo/CategoryTheory/ClassifyingSpaceNerve.lean` defines `classifyingSpace C = |N C|` and
+  records that the homotopy category of `N C` is `C` (`homotopyCategory_nerve`,
+  `homotopyCategory_nerve_singleObj`: « `π₁ (B G) = G` » combinatorially).
 * p:exactness (exactness properties as factorisation conditions): « exactness property » is not
   a formal notion; the note points to the exactness sequents of Jacqmin and Janelidze, which are
-  not in Mathlib. The side remark that « every semigroup object is a monoid » forces the category
-  to be trivial is elementary, but it answers rather than states the question.
+  not in Mathlib. The second question is answered, not stated: « every semigroup object is a
+  monoid » holds only in the trivial category. `Buffalo/CategoryTheory/SemigroupObjects.lean`
+  proves it for a category with a terminal object and binary products
+  (`everySemigroupIsMonoid_iff`: every object is terminal;
+  `nonempty_equivalence_punit_of_everySemigroupIsMonoid`: the category is equivalent to the
+  point), and with units on one side only (`everySemigroupHasLeftUnit_iff`,
+  `everySemigroupHasRightUnit_iff`): a left unit for `pr₁` on each object suffices, and the
+  uniqueness of units is never used.
 * p:representable, p:envelope: the 2-category `Cat_D` of categories with `D`-limits, the notion
   of algebraic theory relative to `D` obtained stepwise, and free `D`-completions and
   localisations in `Cat_D` are not in Mathlib.
@@ -66,7 +84,10 @@ a specialist.
   schemes over a field with affine transition maps; Mathlib has group objects in `Over (Spec k)`
   but neither quotients nor that limit theory.
 * p:qcoh (descent of quasi-coherent sheaves along universal effective epimorphisms of schemes):
-  Mathlib has no category of descent data for quasi-coherent sheaves along a morphism of schemes.
+  stated above with Mathlib's `Pseudofunctor.DescentData` (`QcohDescentEffective` and its two
+  companions); the vocabulary is in `Buffalo/AlgebraicGeometry/QcohDescentData.lean`. Mathlib has
+  no sub-pseudofunctor of quasi-coherent sheaves (stability of quasi-coherence under pullback is
+  missing) and no universal effective epimorphisms; both are worked around there.
   The open part is effectivity along a universal effective epimorphism that is not
   quasi-compact, in ZFC alone. `Buffalo/AlgebraicGeometry/QcohDescent.lean` proves the affine core
   of full faithfulness: if `N → B ⊗_A N ⇉ B ⊗_A B ⊗_A N` is an equaliser, base change on
@@ -217,6 +238,54 @@ Choice: the base change is `pullback.snd i p`, and the hypothesis on `p` is Math
 def ImmersionDescendsFpqc : Prop :=
   ∀ {X X' Z : Scheme.{u}} (p : X' ⟶ X) (i : Z ⟶ X), Flat p → Surjective p → QuasiCompact p →
     IsImmersion (pullback.snd i p) → IsImmersion i
+
+/-! ## Descent of quasi-coherent sheaves -/
+
+open Buffalo.QcohDescentData in
+/-- **p:qcoh**, first question (algebraic geometry session recorded on the group-schemes video
+`3ULFIl_2Wis`, 6:26:20 to 6:27:24). Do quasi-coherent sheaves descend along a universal effective
+epimorphism of schemes? Stated for a family `f i : X i ⟶ S` that is universally an effective
+epimorphic family (`IsUniversalEffectiveEpiFamily`): every descent datum, for Mathlib's
+`Pseudofunctor.DescentData` of the pseudofunctor of sheaves of modules, whose sheaves are
+quasi-coherent is isomorphic to the descent datum of a quasi-coherent sheaf on `S`
+(`QcohDescentEffectiveFor`). A single morphism is the case of a one-element index type.
+
+Status: open in ZFC alone, as far as the note knows. True along quasi-compact universal effective
+epimorphisms (`QcohDescentEffectiveOfQuasiCompact`). False if some nonprincipal ultrafilter `U` on
+the primes is generated by `ℵ₁` sets (for instance under the continuum hypothesis), by the note's
+own argument: along the family `{Spec ℤ_A → Spec ℤ}_{A ∈ U}` (Stacks 0EUG) an extension of `𝒪` by
+`⊕_p ℤ/p` gives a descent datum that is not effective.
+
+Choices: descent data of quasi-coherent sheaves are descent data of sheaves of modules with
+quasi-coherent components, since Mathlib does not have the sub-pseudofunctor of quasi-coherent
+sheaves; families are indexed by `Type u`. -/
+@[buffalo "3ULFIl_2Wis-23180"]
+def QcohDescentEffective : Prop :=
+  ∀ {ι : Type u} {S : Scheme.{u}} {X : ι → Scheme.{u}} (f : ∀ i, X i ⟶ S),
+    IsUniversalEffectiveEpiFamily f → QcohDescentEffectiveFor f
+
+open Buffalo.QcohDescentData in
+/-- **p:qcoh**, second question (video `3ULFIl_2Wis`, 6:26:20). Is pulling quasi-coherent sheaves
+back along a universal effective epimorphic family at least fully faithful, onto descent data?
+
+Status: true, with no quasi-compactness, by the note's own argument (not checked by a
+specialist): test against the square-zero extension `Spec (𝒪_S ⊕ F)` and the affine line. The
+affine core is proved in `Buffalo/AlgebraicGeometry/QcohDescent.lean` (`descend_bijective`). -/
+@[buffalo "3ULFIl_2Wis-23180"]
+def QcohDescentFullyFaithful : Prop :=
+  ∀ {ι : Type u} {S : Scheme.{u}} {X : ι → Scheme.{u}} (f : ∀ i, X i ⟶ S),
+    IsUniversalEffectiveEpiFamily f → QcohDescentFullyFaithfulFor f
+
+open Buffalo.QcohDescentData in
+/-- **p:qcoh**, quasi-compact case (video `3ULFIl_2Wis`, 6:26:20). Descent of quasi-coherent
+sheaves is effective along a quasi-compact universal effective epimorphism `f : X ⟶ S`.
+
+Status: true, by Mesablishvili; the note's companion article gives a proof through a finite
+affine cover, reducing to pure ring maps (Stacks 0EUA, 08XA). -/
+@[buffalo "3ULFIl_2Wis-23180"]
+def QcohDescentEffectiveOfQuasiCompact : Prop :=
+  ∀ {X S : Scheme.{u}} (f : X ⟶ S), IsUniversalEffectiveEpiFamily (fun _ : PUnit.{u + 1} => f) →
+    QuasiCompact f → QcohDescentEffectiveFor (fun _ : PUnit.{u + 1} => f)
 
 /-! ## Effectivity -/
 
