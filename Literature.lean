@@ -8,7 +8,7 @@ module
 -- Lean checks of papers by external contributors that bear on the Montpellier notes: one
 -- directory per paper, named after its author and arXiv number. They may import the
 -- `Grothendieck` library.
-public import ExternalPapers.Planat2612.Braid
-public import ExternalPapers.Planat2612.Configurations
-public import ExternalPapers.Planat2612.FourPoints
-public import ExternalPapers.Planat2612.Vandermonde
+public import Literature.Planat2612.Braid
+public import Literature.Planat2612.Configurations
+public import Literature.Planat2612.FourPoints
+public import Literature.Planat2612.Vandermonde

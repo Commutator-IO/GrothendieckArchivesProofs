@@ -86,10 +86,10 @@ relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
-# Lean checks of papers by external contributors that bear on the notes (one directory per
-# paper); they may import the `Grothendieck` library.
+# Lean checks of papers from the literature that bear on the notes (one directory per paper,
+# named after its author and arXiv number); they may import the `Grothendieck` library.
 [[lean_lib]]
-name = "ExternalPapers"
+name = "Literature"
 [lean_lib.leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
