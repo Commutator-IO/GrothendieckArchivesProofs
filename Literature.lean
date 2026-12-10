@@ -5,7 +5,7 @@ Authors: GrothendieckArchivesProofs contributors
 -/
 module
 
--- Lean checks of papers by external contributors that bear on the Montpellier notes: one
+-- Lean checks of papers from the literature that bear on the Montpellier notes: one
 -- directory per paper, named after its author and arXiv number. They may import the
 -- `Grothendieck` library.
 public import Literature.Planat2612.Braid
