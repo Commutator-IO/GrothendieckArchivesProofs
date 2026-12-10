@@ -67,8 +67,8 @@ a specialist.
   equaliser of maps between powers of `2` (`equivEqualizer`), the saturation of `{2}` under limits
   is everything at its second stage and misses `Fin 3` at its first (`saturation_two`,
   `not_saturation_one`), condition (G) holds (`conditionG`, restated with the definitions of
-  `RelativeLimits.lean` as `conditionG_bool`), and `2` is not presentable in `Setᵒᵖ`
-  (`not_isCardinalPresentable`, `not_isPresentable`). That `Set` is not
+  `RelativeLimits.lean` as `Buffalo.RelativeLimits.conditionG_bool`), and `2` is not presentable
+  in `Setᵒᵖ` (`not_isCardinalPresentable`, `not_isPresentable`). That `Set` is not
   algebraic, which uses Kelly's sketches, is not formalised there.
 * p:perrin (« the main conjecture » on group schemes over a field, proved by Perrin 1976):
   stating it needs fppf quotients of group schemes, or filtered limits in the category of group

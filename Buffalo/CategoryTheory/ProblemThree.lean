@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Buffalo.CategoryTheory.ToposPart05d
+public import Buffalo.CategoryTheory.RelativeLimits
 import Grothendieck.Attr
 
 /-!
@@ -246,3 +247,21 @@ theorem not_isPresentable : ¬ IsPresentable.{0} (op Bool : Typeᵒᵖ) := by
 end
 
 end Buffalo.ProblemThree
+
+namespace Buffalo.RelativeLimits
+
+open CategoryTheory
+
+/-- **Condition (G) for `{2} → Set`** and `D` all small limits, from
+`Buffalo.ProblemThree.conditionG`: every replete class of sets that contains `2` and is closed
+under small limits contains every set. -/
+theorem conditionG_bool :
+    ConditionG ShapeClass.limits.{0} (fun _ : PUnit.{1} => (Bool : Type)) := by
+  intro P hiso h2 hlim _ X
+  refine Buffalo.ProblemThree.conditionG P (fun e hX => P.prop_of_iso e.toIso hX) (h2 ⟨⟩)
+    (fun K _ F c hc hF => ?_) X
+  let k : ShapeClass.limits.{0}.LimIndex := ⟨K, inferInstance⟩
+  let : SmallCategory (ShapeClass.limits.limShape k) := ShapeClass.limCat _ k
+  exact (hlim k).limitsOfShape_le c.pt ⟨⟨⟨F, c.π, hc⟩, hF⟩⟩
+
+end Buffalo.RelativeLimits

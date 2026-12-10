@@ -7,13 +7,14 @@ module
 
 public import Mathlib.CategoryTheory.Category.Cat
 public import Mathlib.CategoryTheory.Grothendieck
+public import Mathlib.CategoryTheory.Limits.FullSubcategory
 public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 public import Mathlib.CategoryTheory.Limits.Shapes.Preorder.PrincipalSeg
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
 public import Mathlib.CategoryTheory.Localization.Predicate
 public import Mathlib.CategoryTheory.ObjectProperty.ColimitsOfShape
+public import Mathlib.Order.Interval.Set.InitialSeg
 public import Mathlib.Order.SuccPred.Limit
-public import Buffalo.CategoryTheory.ProblemThree
 
 /-!
 # Algebraic theories relative to a class `D` of limits and colimits
@@ -57,8 +58,9 @@ of `Cat_D`; hypothesis (H) says that they exist.
   implies that restriction `Hom_D(R, C) → C^I` is faithful.
 * `IsEnvelope.conditionG`: an envelope `I → Ĩ` satisfies (G) (the stage `α = 0` of Theorem 3.2
   of the companion article).
-* `conditionG_bool`: condition (G) for `{2} → Set` and all small limits, in the terms of this
-  file, from `Buffalo.ProblemThree.conditionG`.
+
+Condition (G) for `{2} → Set` and all small limits, in the terms of this file, is
+`Buffalo.RelativeLimits.conditionG_bool` in `Buffalo/CategoryTheory/ProblemThree.lean`.
 
 ## Implementation notes
 
@@ -526,17 +528,5 @@ theorem IsEnvelope.conditionG {j : Discrete I ⥤ R} (hj : IsEnvelope D j) :
     congrArg (fun τ => NatTrans.app τ X) hβα⟩ (r.obj X).property
 
 end ConditionG
-
-/-- **Condition (G) for `{2} → Set`** and `D` all small limits, from
-`Buffalo.ProblemThree.conditionG`: every replete class of sets that contains `2` and is closed
-under small limits contains every set. -/
-theorem conditionG_bool :
-    ConditionG ShapeClass.limits.{0} (fun _ : PUnit.{1} => (Bool : Type)) := by
-  intro P hiso h2 hlim _ X
-  refine Buffalo.ProblemThree.conditionG P (fun e hX => P.prop_of_iso e.toIso hX) (h2 ⟨⟩)
-    (fun K _ F c hc hF => ?_) X
-  let k : ShapeClass.limits.{0}.LimIndex := ⟨K, inferInstance⟩
-  let : SmallCategory (ShapeClass.limits.limShape k) := ShapeClass.limCat _ k
-  exact (hlim k).limitsOfShape_le c.pt ⟨⟨⟨F, c.π, hc⟩, hF⟩⟩
 
 end Buffalo.RelativeLimits
