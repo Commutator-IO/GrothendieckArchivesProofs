@@ -14,6 +14,8 @@ public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.CategoryTheory.Sites.Types
 public import Mathlib.RingTheory.TensorProduct.Maps
 public import StacksFrontier.CategoryTheory.Sites.Topos.MorphismOfTopoi
+public import Buffalo.AlgebraicGeometry.GroupSchemeApproximation
+public import Buffalo.CategoryTheory.ExactnessSequents
 public import Buffalo.CategoryTheory.RelativeLimits
 import Grothendieck.Attr
 
@@ -42,7 +44,13 @@ a specialist.
   categories); false.
 * `ReflectiveLimitClosedIsAccessible` (p:reflective): open in ZFC as far as the note knows.
 * `AccessibleSelfDualIsPoint` (p:dual): false.
+* `ExactnessPropertiesAreFactorisationConditions` (p:exactness, first question): false as
+  literally read, over all properties invariant under equivalence (the trivial category); the
+  definitions are in `Buffalo/CategoryTheory/ExactnessSequents.lean`.
 * `ImmersionDescendsFpqc` (p:immersion, first question): false.
+* `PerrinExtension`, `PerrinApproximation` (p:perrin, « the main conjecture »): true (Perrin
+  1976), not proved here; the definitions are in
+  `Buffalo/AlgebraicGeometry/GroupSchemeApproximation.lean`.
 * `FiniteEquivalenceRelationsEffective` (§ Effectivity): false (Venken 1971).
 
 ## Not formalised
@@ -54,10 +62,15 @@ a specialist.
   (`exists_classifyingTopos`), and added axioms correspond to subtopoi
   (`exists_topology_of_quotient`, `exists_quotient_of_topology`). The third point, on the
   homotopy type of the classifying topos, is not formalised.
-* p:exactness (exactness properties as factorisation conditions): « exactness property » is not
-  a formal notion; the note points to the exactness sequents of Jacqmin and Janelidze, which are
-  not in Mathlib. The side remark that « every semigroup object is a monoid » forces the category
-  to be trivial is elementary, but it answers rather than states the question.
+* p:exactness, the rest: the question is for « exactness properties », which is not a formal
+  notion. `ExactnessPropertiesAreFactorisationConditions` reads it over all properties invariant
+  under equivalence, and `Buffalo/CategoryTheory/ExactnessSequents.lean` refutes that reading
+  (`not_forall_isFactorisationProperty`: every factorisation condition holds in the trivial
+  category). The property-by-property question is `IsFactorisationProperty P`; it is proved for
+  « has a terminal object » (`terminalSequent_holds_iff`). Regularity (Jacqmin and Janelidze,
+  Example 1.11) is not written.
+  The side remark that « every semigroup object is a monoid » forces the category to be trivial
+  is elementary, but it answers rather than states the question.
 * p:representable, p:envelope, p:three: the 2-category `Cat_D` of categories with `D`-limits and
   `D`-colimits, the free constructions in it (envelopes, localisations, equalisations, adjunction
   of arrows, 2-colimits), hypothesis (H), and the notions « basic », « algebraic » and condition
@@ -74,10 +87,10 @@ a specialist.
   `RelativeLimits.lean` as `Buffalo.RelativeLimits.conditionG_bool`), and `2` is not presentable
   in `Setᵒᵖ` (`not_isCardinalPresentable`, `not_isPresentable`). That `Set` is not
   algebraic, which uses Kelly's sketches, is not formalised there.
-* p:perrin (« the main conjecture » on group schemes over a field, proved by Perrin 1976):
-  stating it needs fppf quotients of group schemes, or filtered limits in the category of group
-  schemes over a field with affine transition maps; Mathlib has group objects in `Over (Spec k)`
-  but neither quotients nor that limit theory.
+* p:perrin: Mathlib has group objects in `Over (Spec k)` but no quotients of group schemes; the
+  extension is therefore stated through the quotient map and its kernel (a fibre product), and
+  the limit as a limit of the underlying schemes. Only the trivial case of a group of finite type
+  is proved (`GroupScheme.isAffineExtension_id`).
 * p:qcoh (descent of quasi-coherent sheaves along universal effective epimorphisms of schemes):
   Mathlib has no category of descent data for quasi-coherent sheaves along a morphism of schemes.
   The open part is effectivity along a universal effective epimorphism that is not
@@ -321,6 +334,34 @@ def AccessibleSelfDualIsPoint : Prop :=
   ∀ (E : Type u) [Category.{v} E], IsAccessibleCategory.{v} E → IsAccessibleCategory.{v} Eᵒᵖ →
     Nonempty (E ≌ Discrete PUnit.{u + 1})
 
+/-! ## Exactness properties -/
+
+/-- **p:exactness**, first question (topos course, video `PqCQM3Pcl6Q`, 8:38:47 and 8:46:26, a
+discussion with the room after the session). Can every exactness property be written as « every
+`D`-functor `I → C` factors through a given `D`-functor `I → I'` »? A factorisation condition is
+a `Buffalo.Exactness.Sequent`: sketches `A`, `B` (small categories with designated cones and
+cocones), a functor `u : A → B` carrying the designated ones of `A` to those of `B`, and the
+condition that every model `G` of `A` in `C` is isomorphic to `u ⋙ H` for a model `H` of `B`.
+« Exactness property » is not a formal notion; it is read here as « property of categories
+invariant under equivalence », and the question as: every such property is equivalent to a set
+of factorisation conditions (`IsFactorisationProperty`).
+
+Status: false as read here, and the reading is too wide: every factorisation condition holds in
+the trivial category (take `H` constant), so « some object is not terminal » is not a factorisation
+property (`Buffalo.Exactness.not_forall_isFactorisationProperty`). Jacqmin and Janelidze (2021)
+formalise the question with exactness sequents of finite sketches, which cover the first-order
+exactness properties (regular, exact, Mal'tsev, additive, abelian, extensive, …) and not
+higher-order ones such as having enough projectives; « first-order exactness property » being
+defined that way, the question has become a definition. What can be proved is case by case: «
+has a terminal object » is `terminalSequent` (`terminalSequent_holds_iff`).
+
+Choices: the sketches are in universe `0` (Jacqmin and Janelidze use finite ones); the properties
+are of categories with objects in `Type u` and morphisms in `Type v`. -/
+@[buffalo "PqCQM3Pcl6Q-31127"]
+def ExactnessPropertiesAreFactorisationConditions : Prop :=
+  ∀ P : (E : Type u) → [Category.{v} E] → Prop, Buffalo.Exactness.IsInvariant P →
+    Buffalo.Exactness.IsFactorisationProperty.{0} P
+
 /-! ## Algebraic geometry -/
 
 /-- **p:immersion**, first question (algebraic geometry course, video `vuys5SNs2eQ`, 3:31:11; see
@@ -340,6 +381,50 @@ Choice: the base change is `pullback.snd i p`, and the hypothesis on `p` is Math
 def ImmersionDescendsFpqc : Prop :=
   ∀ {X X' Z : Scheme.{u}} (p : X' ⟶ X) (i : Z ⟶ X), Flat p → Surjective p → QuasiCompact p →
     IsImmersion (pullback.snd i p) → IsImmersion i
+
+section Perrin
+
+open Buffalo.GroupSchemes
+
+/-- **p:perrin**, « the main conjecture », first form (group-schemes course, video `3ULFIl_2Wis`,
+5:04:48). A connected group scheme `G` over a field `k` is an extension of a group of finite
+type by an affine group, the quotient map faithfully flat and quasi-compact: there is a
+homomorphism `φ : G ⟶ Q` of group schemes, flat, surjective and quasi-compact, with `Q` of finite
+type over `k` and kernel `G ×_Q Spec k` affine (`GroupScheme.IsAffineExtension`).
+
+Status: true, proved by Perrin (Bull. Soc. Math. France 104 (1976)) for every quasi-compact group
+scheme over a field; a connected one is quasi-compact, as Grothendieck recalls just after the
+statement. Not proved here; the case of a group of finite type is
+`GroupScheme.isAffineExtension_id`.
+
+Choices: a group scheme over `k` is a group object of `Over (Spec k)` (Mathlib's
+`Grp (Over (Spec k))`). Mathlib has no quotients of group schemes, so the quotient is replaced
+by the quotient map: a faithfully flat quasi-compact homomorphism is the fpqc quotient of `G` by
+its kernel. « Separable » in the note's statement is dropped: if it renders « séparé », every
+group scheme over a field is separated (its unit section, a rational point, is closed). -/
+@[buffalo "3ULFIl_2Wis-18288"]
+def PerrinExtension : Prop :=
+  ∀ (k : Type u) [Field k] (G : GroupScheme k), ConnectedSpace G.scheme →
+    ∃ (Q : GroupScheme k) (φ : G ⟶ Q), GroupScheme.IsAffineExtension φ
+
+/-- **p:perrin**, « the main conjecture », second form (group-schemes course, video `3ULFIl_2Wis`,
+5:04:48): a connected group scheme over a field is a filtered (projective) limit of groups of
+finite type with affine transition maps (`GroupScheme.IsAffineApproximation`: a cofiltered diagram
+of group schemes of finite type with affine transition maps, and a cone of homomorphisms from `G`
+which is a limit cone of the underlying schemes).
+
+Status: true, proved by Perrin (1976): every quasi-compact group scheme over a field is a
+filtered limit of algebraic quotients with affine kernels, the transition maps affine from some
+index on (restricting the diagram below that index, which is initial in a cofiltered category,
+makes them all affine). Not proved here.
+
+Choice: the limit is taken in schemes, not in group schemes; the cone is one of homomorphisms. -/
+@[buffalo "3ULFIl_2Wis-18288"]
+def PerrinApproximation : Prop :=
+  ∀ (k : Type u) [Field k] (G : GroupScheme k), ConnectedSpace G.scheme →
+    G.IsAffineApproximation
+
+end Perrin
 
 /-! ## Effectivity -/
 
