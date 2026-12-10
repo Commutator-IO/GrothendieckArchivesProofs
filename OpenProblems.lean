@@ -17,6 +17,7 @@ public import OpenProblems.ModuliGalois
 public import OpenProblems.Pseudolines
 public import OpenProblems.EtaleTopos
 public import OpenProblems.Buffalo
+public import OpenProblems.BuffaloQcoh
 -- The open findings of the edition (`src/content/findings.ts`) that fall in an area of the Stacks
 -- library, one file per folder (cote): stated as propositions where the libraries can express them,
 -- with the reasons in the module docstring where they cannot.
