@@ -48,6 +48,12 @@ a specialist.
   literally read, over all properties invariant under equivalence (the trivial category); the
   definitions are in `Buffalo/CategoryTheory/ExactnessSequents.lean`.
 * `ImmersionDescendsFpqc` (p:immersion, first question): false.
+* p:qcoh is stated in `OpenProblems/BuffaloQcoh.lean`: `QcohDescentEffective` (first question:
+  open in ZFC; false under the continuum hypothesis, by the note's own argument),
+  `QcohDescentFullyFaithful` (second question: true, by the note's own argument) and
+  `QcohDescentEffectiveOfQuasiCompact` (quasi-compact case: true, Mesablishvili). It is a separate
+  module because the imports it needs (sheaves of modules on schemes) slow the instance search of
+  `PresheafToposConjecture` beyond the default limit.
 * `PerrinExtension`, `PerrinApproximation` (p:perrin, « the main conjecture »): true (Perrin
   1976), not proved here; the definitions are in
   `Buffalo/AlgebraicGeometry/GroupSchemeApproximation.lean`.
@@ -61,7 +67,14 @@ a specialist.
   every geometric theory has a classifying topos with a universal model
   (`exists_classifyingTopos`), and added axioms correspond to subtopoi
   (`exists_topology_of_quotient`, `exists_quotient_of_topology`). The third point, on the
-  homotopy type of the classifying topos, is not formalised.
+  homotopy type of the classifying topos, cannot be stated: neither Mathlib nor lean-pool defines
+  the homotopy type of a topos, so Moerdijk's theorem (the presheaf topos on a small category `C`
+  has the weak homotopy type of `|N C|`) is out of reach. lean-pool has the topos side for groups
+  (the presheaf topos on `SingleObj G` classifies `G`-torsors,
+  `LeanPool.ClassifyingTopoi.isClassifyingSite_genericTorsor`); Mathlib has the space side.
+  `Buffalo/CategoryTheory/ClassifyingSpaceNerve.lean` defines `classifyingSpace C = |N C|` and
+  records that the homotopy category of `N C` is `C` (`homotopyCategory_nerve`,
+  `homotopyCategory_nerve_singleObj`: « `π₁ (B G) = G` » combinatorially).
 * p:exactness, the rest: the question is for « exactness properties », which is not a formal
   notion. `ExactnessPropertiesAreFactorisationConditions` reads it over all properties invariant
   under equivalence, and `Buffalo/CategoryTheory/ExactnessSequents.lean` refutes that reading
@@ -69,8 +82,14 @@ a specialist.
   category). The property-by-property question is `IsFactorisationProperty P`; it is proved for
   « has a terminal object » (`terminalSequent_holds_iff`). Regularity (Jacqmin and Janelidze,
   Example 1.11) is not written.
-  The side remark that « every semigroup object is a monoid » forces the category to be trivial
-  is elementary, but it answers rather than states the question.
+  The second question is answered, not stated: « every semigroup object is a
+  monoid » holds only in the trivial category. `Buffalo/CategoryTheory/SemigroupObjects.lean`
+  proves it for a category with a terminal object and binary products
+  (`everySemigroupIsMonoid_iff`: every object is terminal;
+  `nonempty_equivalence_punit_of_everySemigroupIsMonoid`: the category is equivalent to the
+  point), and with units on one side only (`everySemigroupHasLeftUnit_iff`,
+  `everySemigroupHasRightUnit_iff`): a left unit for `pr₁` on each object suffices, and the
+  uniqueness of units is never used.
 * p:representable, p:envelope, p:three: the 2-category `Cat_D` of categories with `D`-limits and
   `D`-colimits, the free constructions in it (envelopes, localisations, equalisations, adjunction
   of arrows, 2-colimits), hypothesis (H), and the notions « basic », « algebraic » and condition
@@ -92,7 +111,11 @@ a specialist.
   the limit as a limit of the underlying schemes. Only the trivial case of a group of finite type
   is proved (`GroupScheme.isAffineExtension_id`).
 * p:qcoh (descent of quasi-coherent sheaves along universal effective epimorphisms of schemes):
-  Mathlib has no category of descent data for quasi-coherent sheaves along a morphism of schemes.
+  stated in `OpenProblems/BuffaloQcoh.lean` with Mathlib's `Pseudofunctor.DescentData`
+  (`QcohDescentEffective` and its two companions); the vocabulary is in
+  `Buffalo/AlgebraicGeometry/QcohDescentData.lean`. Mathlib has no sub-pseudofunctor of
+  quasi-coherent sheaves (stability of quasi-coherence under pullback is missing) and no universal
+  effective epimorphisms; both are worked around there.
   The open part is effectivity along a universal effective epimorphism that is not
   quasi-compact, in ZFC alone. `Buffalo/AlgebraicGeometry/QcohDescent.lean` proves the affine core
   of full faithfulness: if `N → B ⊗_A N ⇉ B ⊗_A B ⊗_A N` is an equaliser, base change on

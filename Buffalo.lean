@@ -88,6 +88,9 @@ public import Buffalo.CategoryTheory.ClassifyingTopoi
 public import Buffalo.CategoryTheory.ProblemThree
 public import Buffalo.CategoryTheory.RelativeLimits
 public import Buffalo.AlgebraicGeometry.QcohDescent
+public import Buffalo.AlgebraicGeometry.QcohDescentData
+public import Buffalo.CategoryTheory.SemigroupObjects
+public import Buffalo.CategoryTheory.ClassifyingSpaceNerve
 public import Buffalo.AlgebraicGeometry.GroupSchemeApproximation
 public import Buffalo.CategoryTheory.ExactnessSequents
 public import Buffalo.CategoryTheory.ToposPart01
