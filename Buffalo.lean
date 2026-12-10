@@ -86,6 +86,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03boards
 public import Buffalo.AlgebraicGeometry.GroupesPart03c
 public import Buffalo.CategoryTheory.ClassifyingTopoi
 public import Buffalo.CategoryTheory.ProblemThree
+public import Buffalo.CategoryTheory.RelativeLimits
 public import Buffalo.AlgebraicGeometry.QcohDescent
 public import Buffalo.AlgebraicGeometry.QcohDescentData
 public import Buffalo.CategoryTheory.SemigroupObjects

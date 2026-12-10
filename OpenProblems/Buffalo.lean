@@ -14,6 +14,7 @@ public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.CategoryTheory.Sites.Types
 public import Mathlib.RingTheory.TensorProduct.Maps
 public import StacksFrontier.CategoryTheory.Sites.Topos.MorphismOfTopoi
+public import Buffalo.CategoryTheory.RelativeLimits
 import Grothendieck.Attr
 
 /-!
@@ -33,6 +34,10 @@ a specialist.
 
 * `PresheafToposConjecture` (p:presheaf): false.
 * `PushforwardWithRightAdjointIsEquivalence` (p:fshriek): false.
+* `AlgebraicTheoriesAreRepresentable` (p:representable): false (yes for small `R`).
+* `EnvelopeLocalisationSmallClasses` (p:envelope): the answer of the literature for small classes.
+* `ProblemThree` (p:three): false (all small limits); `ProblemThreeFiniteLimitsColimits`, its
+  case of finite limits with all small colimits: open as far as the note knows.
 * `ColimitOfSmallAccessibleIsAccessible` (p:colim): a special case (strict colimits of small
   categories); false.
 * `ReflectiveLimitClosedIsAccessible` (p:reflective): open in ZFC as far as the note knows.
@@ -72,17 +77,21 @@ a specialist.
   point), and with units on one side only (`everySemigroupHasLeftUnit_iff`,
   `everySemigroupHasRightUnit_iff`): a left unit for `pr₁` on each object suffices, and the
   uniqueness of units is never used.
-* p:representable, p:envelope: the 2-category `Cat_D` of categories with `D`-limits, the notion
-  of algebraic theory relative to `D` obtained stepwise, and free `D`-completions and
-  localisations in `Cat_D` are not in Mathlib.
-* p:three (« problem three »): what remains open is the converse for mixed large classes `D`
-  (finite limits together with all colimits, say), which needs the notions « basic » and
-  « algebraic » relative to `D`; they are not formalised. `Buffalo/CategoryTheory/ProblemThree.lean`
-  proves the concrete halves of the counterexample `{2} → Set` for all small limits: every set is in
-  bijection with an equaliser of maps between powers of `2` (`equivEqualizer`), the saturation of
-  `{2}` under limits is everything at its second stage and misses `Fin 3` at its first
-  (`saturation_two`, `not_saturation_one`), condition (G) holds (`conditionG`), and `2` is not
-  presentable in `Setᵒᵖ` (`not_isCardinalPresentable`, `not_isPresentable`). That `Set` is not
+* p:representable, p:envelope, p:three: the 2-category `Cat_D` of categories with `D`-limits and
+  `D`-colimits, the free constructions in it (envelopes, localisations, equalisations, adjunction
+  of arrows, 2-colimits), hypothesis (H), and the notions « basic », « algebraic » and condition
+  (G) are not in Mathlib; they are defined in `Buffalo/CategoryTheory/RelativeLimits.lean`, by
+  their 2-universal properties, and the three problems are stated with them below. That `Set` is
+  not algebraic for all small limits (Kelly's sketches), and the existence results behind
+  p:envelope (Kelly; Blackwell, Kelly and Power), are not formalised; nor is « basic implies (G) »
+  beyond the envelope stage (`IsEnvelope.conditionG`).
+* p:three (« problem three »): `Buffalo/CategoryTheory/ProblemThree.lean` proves the concrete
+  halves of the counterexample `{2} → Set` for all small limits: every set is in bijection with an
+  equaliser of maps between powers of `2` (`equivEqualizer`), the saturation of `{2}` under limits
+  is everything at its second stage and misses `Fin 3` at its first (`saturation_two`,
+  `not_saturation_one`), condition (G) holds (`conditionG`, restated with the definitions of
+  `RelativeLimits.lean` as `Buffalo.RelativeLimits.conditionG_bool`), and `2` is not presentable
+  in `Setᵒᵖ` (`not_isCardinalPresentable`, `not_isPresentable`). That `Set` is not
   algebraic, which uses Kelly's sketches, is not formalised there.
 * p:perrin (« the main conjecture » on group schemes over a field, proved by Perrin 1976):
   stating it needs fppf quotients of group schemes, or filtered limits in the category of group
@@ -109,6 +118,7 @@ a specialist.
 * the Buffalo lectures (1973)
 * the note on the open problems of the Buffalo lectures (`docs/buffalo-open/article.tex`)
 * Venken (1971); Perrin (1976)
+* Kelly (1982), Blackwell, Kelly and Power (1989): envelopes and localisations in `Cat_D`
 -/
 
 @[expose] public section
@@ -178,6 +188,115 @@ def PushforwardWithRightAdjointIsEquivalence : Prop :=
   ∀ (C D : Type u) [SmallCategory C] [SmallCategory D] (J : GrothendieckTopology C)
     (K : GrothendieckTopology D) (f : MorphismOfTopoi (Sheaf J (Type u)) (Sheaf K (Type u))),
     f.pushforward.IsLeftAdjoint → f.pushforward.IsEquivalence
+
+/-! ## Algebraic theories relative to a class of limits -/
+
+section AlgebraicTheories
+
+open _root_.Buffalo.RelativeLimits
+
+/-- **p:representable** (topos course, video `PqCQM3Pcl6Q`, 8:34:57). For a class `D` of limits
+and colimits, Grothendieck calls a theory algebraic if it is built from a set of base objects by
+stepwise rules in `Cat_D` (the free `D`-envelope, adjoining arrows, imposing axioms), and asks
+whether the algebraic theories are exactly the theories `C ↦ Hom_D(R, C)` 2-represented by the
+objects `R` of `Cat_D`. An algebraic theory is represented by the category it builds, so the
+question is whether every `R` in `Cat_D` is algebraic (`IsDAlgebraic`, from
+`Buffalo/CategoryTheory/RelativeLimits.lean`).
+
+Status: false. Yes for small `R`, by his own argument (adjoin the arrows of a skeleton to the
+envelope of its objects, equalise the relations, invert the comparison maps of the small set of
+`D`-diagrams), which is the presentation of small categories with limits by sketches. No in
+general: for `D` all small limits, `R = Set` is representable, with `Setᵒᵖ` as its category of
+models in `Set`, which is not accessible, while stepwise theories have locally presentable
+categories of models; he gives this example himself on 10 July. The proof that `Set` is not
+algebraic uses Kelly's sketches and is not formalised; its concrete half, that `2` is not
+presentable in `Setᵒᵖ`, is `Buffalo.ProblemThree.not_isPresentable`.
+
+Choices: one universe, small = `Type v`, `Cat_D` the categories `R : Type (v + 1)` with
+`[Category.{v} R]`; `D` any class of shapes in `Type v`, possibly large (index in
+`Type (v + 1)`); no hypothesis (H), which an `R` that is algebraic does not need. -/
+@[buffalo "PqCQM3Pcl6Q-30897"]
+def AlgebraicTheoriesAreRepresentable : Prop :=
+  ∀ (D : ShapeClass.{v, v + 1}) (R : Type (v + 1)) [Category.{v} R] [HasDLimits D R],
+    IsDAlgebraic D R
+
+/-- The envelope problem and the localisation problem are solvable in `Cat_D`: every small
+category has a free `D`-completion (`IsEnvelope`), and every object of `Cat_D` has a localisation
+in `Cat_D` at every small family of arrows (`IsDLocalisation`), with values in `Type (v + 1)`. -/
+def EnvelopesAndLocalisationsExist (D : ShapeClass.{v, v + 1}) : Prop :=
+  (∀ (A : Type v) [SmallCategory A],
+    ∃ (R : Type (v + 1)) (_ : Category.{v} R) (j : A ⥤ R), IsEnvelope D j) ∧
+  ∀ (R : Type (v + 1)) [Category.{v} R] [HasDLimits D R] (κ : Type v) (s : κ → Arrow R),
+    ∃ (R' : Type (v + 1)) (_ : Category.{v} R') (F : R ⥤ R'), IsDLocalisation D s F
+
+/-- **p:envelope** (topos course, video `PqCQM3Pcl6Q`, 10:03:06). For which classes `D` are the
+envelope problem (the free `D`-completion of a category) and the localisation problem in `Cat_D`
+solvable? He knows them for finite limits and for topoi, and not for additive, abelian or
+Karoubian categories. Stated as the answer of the note: for every small class `D`
+(`ShapeClass.IsSmall`), `EnvelopesAndLocalisationsExist D`.
+
+Status: settled for small `D` by Kelly's transfinite constructions and two-dimensional monad
+theory (Kelly 1982, Blackwell, Kelly and Power 1989), with explicit answers: the idempotent
+completion for Karoubian categories, the biproduct completion of the free preadditive category
+for additive ones, the free abelian category of Freyd and Adelman, the exact completion of Carboni
+and Celia Magno. For a large class, such as all small limits, the answers depend on size: a
+localisation of a large category need not be locally small. In
+`Buffalo/CategoryTheory/RelativeLimits.lean`, for the empty class, the identity is an envelope
+(`isEnvelope_id`) and Mathlib's localisations are localisations in `Cat_D`
+(`isDLocalisation_of_isLocalization`); for `D` the finite categories, `Cat_D` is that of the
+categories with finite limits and the left exact functors (`hasDLimits_finiteLimits_iff`,
+`isDFunctor_finiteLimits_iff`).
+
+Choices: the index of `D` is in `Type (v + 1)` so that the classes compare with those of the
+other problems, and smallness is `ShapeClass.IsSmall`; envelopes are asked for small categories,
+localisations at small families of arrows, both with values in `Type (v + 1)`. -/
+@[buffalo "PqCQM3Pcl6Q-36186"]
+def EnvelopeLocalisationSmallClasses : Prop :=
+  ∀ D : ShapeClass.{v, v + 1}, D.IsSmall → EnvelopesAndLocalisationsExist D
+
+/-- Problem three for the class `D`, assuming hypothesis (H) (« problems one and two solved »):
+a map `i : I → R` from a small set to an object of `Cat_D` is basic (`IsDBasic`) if and only if
+it satisfies condition (G) (`ConditionG`). -/
+def ProblemThreeFor (D : ShapeClass.{v, v + 1}) : Prop :=
+  HypothesisH.{v, v + 1, v, v + 1} D →
+    ∀ (I : Type v) (R : Type (v + 1)) [Category.{v} R] [HasDLimits D R] (i : I → R),
+      IsDBasic D i ↔ ConditionG D i
+
+/-- **p:three** (« problem three », video `4gynb9uTEE4`, 2:03:54 and 2:10:23). Assuming that the
+free constructions exist in `Cat_D` (hypothesis (H)), is `I → R` basic if and only if every
+strictly full subcategory of `R` stable under `D`-limits and `D`-colimits and containing the
+image of `I` is `R` itself (condition (G))? Stated for every class `D`.
+
+Status: false in this generality, and settled except for mixed large classes, by the companion
+article on problem three (the edition's own, not checked by a specialist). Basic implies (G) for
+every `D`; under (H), `I → R` is basic if and only if (G) holds and `R` is algebraic; for a small
+class `D` the equivalence holds with the base fixed, and also for Grothendieck topoi. For `D` all
+small limits it fails: `{2} → Set` satisfies (G) (`Buffalo.RelativeLimits.conditionG_bool`, from
+`Buffalo.ProblemThree.conditionG`) and `Set` is not algebraic (Kelly's sketches, not
+formalised). Whether (H) itself holds for all small limits is not settled there, so this refutes
+`ProblemThreeFor ShapeClass.limits` only together with (H). Proved here: the envelope stage of
+« basic implies (G) » (`Buffalo.RelativeLimits.IsEnvelope.conditionG`), and that (G) makes
+restriction to `I` faithful (`Buffalo.RelativeLimits.ConditionG.whiskerLeft_injective`).
+
+Choices: as for `AlgebraicTheoriesAreRepresentable`; chains are strict functors to `Cat` with
+2-colimits at limit stages, tested on pseudo-cocones (`Buffalo.RelativeLimits.BasicSequence`). -/
+@[buffalo "4gynb9uTEE4-7434"]
+def ProblemThree : Prop :=
+  ∀ D : ShapeClass.{v, v + 1}, ProblemThreeFor D
+
+/-- **p:three**, the open case (Question 8.1 of the companion article): problem three for the
+mixed large class of finite limits and all small colimits, with no exactness condition. By the
+reduction of the companion article it asks whether every `R` in this `Cat_D` that satisfies (G)
+for some small `I` is algebraic; for instance whether `Setᵒᵖ`, in which `{2}` satisfies (G)
+under colimits alone, is algebraic.
+
+Status: open as far as the note found. For this class it is not even known whether (H) holds:
+localisations and 2-colimits of chains may fail to be locally small. -/
+@[buffalo "4gynb9uTEE4-7434"]
+def ProblemThreeFiniteLimitsColimits : Prop :=
+  ProblemThreeFor ShapeClass.finiteLimitsColimits.{v}
+
+end AlgebraicTheories
 
 /-! ## Accessible categories -/
 
