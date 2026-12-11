@@ -122,13 +122,11 @@ theorem u_pow_ne_one_charZero {K : Type*} [Field K] [CharZero K] {n : ℕ} (hn :
   · rw [show ((2 * j + 1 : ℕ) : ℤ) = 2 * (j : ℤ) + 1 by push_cast; ring]
     rcases hα with rfl | rfl
     · rw [(eval_two_F j).1]; exact_mod_cast Nat.succ_ne_zero (2 * j)
-    · rw [(eval_neg_two_F j).1]; exact pow_ne_zero _ (neg_ne_zero.2 one_ne_zero)
+    · rw [(eval_neg_two_F j).1]; simp
   · rw [show ((2 * j + 2 : ℕ) : ℤ) = 2 * (j : ℤ) + 2 by push_cast; ring]
     rcases hα with rfl | rfl
     · rw [(eval_two_F j).2]; exact_mod_cast Nat.succ_ne_zero j
-    · rw [(eval_neg_two_F j).2]
-      exact mul_ne_zero (pow_ne_zero _ (neg_ne_zero.2 one_ne_zero))
-        (by exact_mod_cast Nat.succ_ne_zero j)
+    · rw [(eval_neg_two_F j).2]; exact mul_ne_zero (by simp) (by exact_mod_cast j.succ_ne_zero)
 
 /-! ## The integer `N_n` -/
 
@@ -153,12 +151,9 @@ theorem Nn_two_mul {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : Nn (2 * p) = 2 := 
   have h1 : ¬(((2 * p).Prime ∧ 2 * p ≠ 2) ∨ 2 * p = 4) := by
     rintro (⟨h, -⟩ | h)
     · exact Nat.not_prime_mul (by norm_num) hp.one_lt.ne' h
-    · exact hp2 (by omega)
-  have h3 : 2 * p % 2 = 0 ∧ (2 * p / 2).Prime ∧ 2 * p / 2 ≠ 2 :=
-    ⟨by omega, by rwa [Nat.mul_div_cancel_left _ two_pos], by
-      rwa [Nat.mul_div_cancel_left _ two_pos]⟩
-  unfold Nn
-  simp only [h1, ite_false]
+    · omega
+  have h3 : 2 * p % 2 = 0 ∧ (2 * p / 2).Prime ∧ 2 * p / 2 ≠ 2 := by simp [hp, hp2]
+  simp only [Nn, h1, ite_false]
   exact ite_eq_left_of_eq_true _ _ (eq_true h3)
 
 /-- A prime `p ∣ n` not dividing `N_n`: the three exceptional cases. -/
@@ -205,6 +200,9 @@ theorem Nn_cast_ne_zero {n : ℕ} (h : (n : K) ≠ 0) : (Nn n : K) ≠ 0 := fun 
   obtain ⟨c, hc⟩ := Nn_dvd n
   exact h (by rw [hc, Nat.cast_mul, h', zero_mul])
 
+theorem add_inv_eq_two_or {ζ : K} (h2 : ζ ^ 2 = 1) : ζ + ζ⁻¹ = 2 ∨ ζ + ζ⁻¹ = -2 := by
+  rcases mul_self_eq_one_iff.1 (by rwa [sq] at h2) with rfl | rfl <;> norm_num
+
 /-- The value of `Ψ` at a point, computed from its reduction mod `p`. -/
 theorem aeval_eq_of_map {p : ℕ} [Fact p.Prime] [CharP K p] {P : ℤ[X]} {e : ℕ} {c : ZMod p}
     (h : P.map (Int.castRingHom (ZMod p)) = (X - C c) ^ e) (x : K) :
@@ -222,11 +220,7 @@ theorem orderOf_u_eq_iff_charZero [CharZero K] {n : ℕ} (hn : 3 ≤ n) (α : K)
   obtain ⟨ζ, hζ, rfl⟩ := exists_eq_add_inv α
   by_cases h2 : ζ ^ 2 = 1
   · have hpow : u (ζ + ζ⁻¹) ^ n = 1 := h ▸ pow_orderOf_eq_one _
-    refine absurd hpow (u_pow_ne_one_charZero (by omega) ?_)
-    have h3 : (ζ - 1) * (ζ + 1) = 0 := by linear_combination h2
-    rcases mul_eq_zero.1 h3 with h | h
-    · left; rw [sub_eq_zero.1 h]; norm_num
-    · right; rw [eq_neg_of_add_eq_zero_left h]; norm_num
+    exact absurd hpow (u_pow_ne_one_charZero (by omega) (add_inv_eq_two_or h2))
   · obtain ⟨hΨ, hn0⟩ := aeval_Psi_of_orderOf hn hζ h2 h
     exact ⟨hΨ, Nn_cast_ne_zero hn0⟩
 
@@ -252,29 +246,21 @@ theorem orderOf_u_eq_iff_charP {p : ℕ} [hp : Fact p.Prime] [CharP K p] {n : �
   · intro h
     obtain ⟨ζ, hζ, rfl⟩ := exists_eq_add_inv α
     by_cases h2 : ζ ^ 2 = 1
-    · have h3 : (ζ - 1) * (ζ + 1) = 0 := by linear_combination h2
-      have hα : ζ + ζ⁻¹ = 2 ∨ ζ + ζ⁻¹ = -2 := by
-        rcases mul_eq_zero.1 h3 with h | h
-        · left; rw [sub_eq_zero.1 h]; norm_num
-        · right; rw [eq_neg_of_add_eq_zero_left h]; norm_num
+    · have hα := add_inv_eq_two_or h2
       by_cases hp2 : p = 2
-      · have h20 : (2 : K) = 0 := by
-          subst hp2; exact CharP.ofNat_eq_zero K 2
-        have h0 : ζ + ζ⁻¹ = 0 := by
-          rcases hα with h' | h' <;> rw [h'] <;> simp [h20]
+      · have h20 : (2 : K) = 0 := by subst hp2; exact CharP.ofNat_eq_zero K 2
+        have h0 : ζ + ζ⁻¹ = 0 := by rcases hα with h' | h' <;> simp [h', h20]
         rw [h0, hu0 hp2] at h
         subst h
-        exact ⟨by rw [h0, Psi_four, aeval_X], by rw [Nn_four, Nat.cast_one]; exact one_ne_zero⟩
+        exact ⟨by rw [h0, Psi_four, aeval_X], by simp [Nn_four]⟩
       · rcases hα with h' | h'
         · rw [h', (orderOf_u_of_one (n := p) (r := 1) (h3p hp2) (pow_one p).symm hp2
             (hΨ2 hp2)).2] at h
           subst h
-          exact ⟨by rw [h']; exact hΨ2 hp2, by
-            rw [Nn_prime hp.out hp2, Nat.cast_one]; exact one_ne_zero⟩
+          exact ⟨h' ▸ hΨ2 hp2, by simp [Nn_prime hp.out hp2]⟩
         · rw [h', strip_orderOf p] at h
           subst h
-          exact ⟨by rw [h']; exact hΨm2 hp2, by
-            rw [Nn_two_mul hp.out hp2, Nat.cast_ofNat]; exact h2ne hp2⟩
+          exact ⟨h' ▸ hΨm2 hp2, by simpa [Nn_two_mul hp.out hp2] using h2ne hp2⟩
     · obtain ⟨hΨ, hn0⟩ := aeval_Psi_of_orderOf hn hζ h2 h
       exact ⟨hΨ, Nn_cast_ne_zero hn0⟩
   · rintro ⟨hΨ, hN⟩
@@ -323,17 +309,15 @@ theorem mem_Pn_of {n : ℕ} (hn : 3 ≤ n) {A : Type v} [CommRing A] {α : A}
   · obtain ⟨H, hH⟩ := Psi_dvd_F hn
     rw [← zpow_natCast, zpow_eq_one_iff, ← aeval_F, hH, map_mul, hΨ, zero_mul]
   · rw [aeval_ringHom, hΨ, map_zero]
-  · rw [← map_natCast φ]
-    exact (hN.map φ).ne_zero
+  · exact map_natCast φ (Nn n) ▸ (hN.map φ).ne_zero
 
 /-- **Theorem A on reduced rings**: for `A` reduced, `α ∈ P_n(A)` iff `Ψ_n(α) = 0` and `N_n` is
 a unit in `A`. -/
 @[montpellier "78, 115–117"]
 theorem mem_Pn_iff {n : ℕ} (hn : 3 ≤ n) {A : Type v} [CommRing A] [IsReduced A] (α : A) :
     α ∈ Pn n A ↔ aeval α (Psi n) = 0 ∧ IsUnit (Nn n : A) := by
-  refine ⟨fun h => ?_, fun h => mem_Pn_of hn h.1 h.2⟩
-  have hg := h.2
-  refine ⟨?_, ?_⟩
+  refine ⟨fun h => ⟨?_, ?_⟩, fun h => mem_Pn_of hn h.1 h.2⟩
+  all_goals have hg := h.2
   · -- `Ψ_n(α)` lies in every prime ideal, hence is nilpotent.
     have hnil : aeval α (Psi n) ∈ nilradical A := by
       rw [nilradical_eq_sInf, Submodule.mem_sInf]
@@ -347,8 +331,8 @@ theorem mem_Pn_iff {n : ℕ} (hn : 3 ≤ n) {A : Type v} [CommRing A] [IsReduced
       have h' : (algebraMap (A ⧸ P) (FractionRing (A ⧸ P))) (Ideal.Quotient.mk P
           (aeval α (Psi n))) = 0 := (algebraMap (FractionRing (A ⧸ P)) K).injective (by
         rw [map_zero]; exact h)
-      rw [← map_zero (algebraMap (A ⧸ P) (FractionRing (A ⧸ P)))] at h'
-      exact Ideal.Quotient.eq_zero_iff_mem.1 (IsFractionRing.injective _ _ h')
+      exact Ideal.Quotient.eq_zero_iff_mem.1
+        (IsFractionRing.injective _ _ (h'.trans (map_zero _).symm))
     exact IsReduced.eq_zero _ (mem_nilradical.1 hnil)
   · by_contra hN
     obtain ⟨m, hm, hNm⟩ := Ideal.exists_le_maximal (Ideal.span {(Nn n : A)})
@@ -377,8 +361,7 @@ theorem aeval_root_Psi (n : ℕ) :
   exact AdjoinRoot.eval₂_root _
 
 theorem isUnit_Nn_Bn (n : ℕ) : IsUnit (Nn n : Bn n) := by
-  have := IsLocalization.Away.algebraMap_isUnit (S := Bn n) ((Nn n : ℤ) : AdjoinRoot (Psi n))
-  simpa using this
+  simpa using IsLocalization.Away.algebraMap_isUnit (S := Bn n) ((Nn n : ℤ) : AdjoinRoot (Psi n))
 
 theorem ringHom_ext_Bn {n : ℕ} {A : Type v} [CommRing A] {φ ψ : Bn n →+* A}
     (h : φ (Bn.root n) = ψ (Bn.root n)) : φ = ψ := by
