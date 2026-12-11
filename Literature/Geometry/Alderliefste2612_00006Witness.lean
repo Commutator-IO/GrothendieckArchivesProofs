@@ -59,8 +59,8 @@ moves `(B, A)`, `(A⁻¹, B)`, `(AB, B)`.
 `E₀ = Aut(F₂)` (Nielsen's theorem, cited by the paper from Satoh), which would make the last
 statement hold for every automorphism of `F₂`; the profinite half: the closed group `E` and
 continuity of its action, the Gaschütz lifting (`lem-lifting`) that puts both pairs in one
-`Aut(F̂₂)`-orbit, Roman'kov's theorem and the index `2^{ℵ₀}`; `H/D ≃ C₄²`; the counts of
-Remark `rem-ops-orbit-refinement` (`24576` generating pairs, two orbits of `12288`).
+`Aut(F̂₂)`-orbit, Roman'kov's theorem and the index `2^{ℵ₀}`. (`H/D ≃ C₄²` and the counts of
+Remark `rem-ops-orbit-refinement` are in `Orbits.lean`.)
 
 ## Discrepancies
 
