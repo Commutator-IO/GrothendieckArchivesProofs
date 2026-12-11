@@ -97,8 +97,8 @@ theorem exists_shift {K L : Subgroup G} (hLK : L ≤ K) (hL : L ⊔ (N ⊓ K) = 
     refine ⟨l, hl, ?_, ?_⟩
     · rw [← e]; simpa using N.inv_mem hn
     · exact K.mul_mem (K.inv_mem (ht i)) (hLK hl)
-  choose s hs using this
-  exact ⟨s, fun i => (hs i).1, fun i => (hs i).2⟩
+  choose s hs hs' using this
+  exact ⟨s, hs, hs'⟩
 
 theorem genMod_shift {K L : Subgroup G} (hLK : L ≤ K) {t s : Fin d → G} (ht : GenMod N K t)
     (hs : ∀ i, s i ∈ L) (hts : ∀ i, (t i)⁻¹ * s i ∈ N ⊓ K) : GenMod N L s := by
@@ -312,13 +312,9 @@ theorem exists_mulEquiv_comp_eq [Finite Γ] {π₀ π₁ : FreeGroup (Fin d) →
   have hai : Function.Injective a := Finite.injective_iff_surjective.2 ha
   refine ⟨MulEquiv.ofBijective a ⟨hai, ha⟩, ?_⟩
   refine QuotientGroup.monoidHom_ext _ (FreeGroup.ext_hom _ _ fun i => ?_)
-  have := congrFun hg i
-  simp only [Function.comp_apply] at this
   change epiBar Γ π₀ h₀ (a (QuotientGroup.mk (FreeGroup.of i))) = _
-  rw [show a (QuotientGroup.mk (FreeGroup.of i)) = g i by
-    simp only [a, β]; rw [QuotientGroup.lift_mk]; simp]
-  rw [this]
-  rfl
+  rw [QuotientGroup.lift_mk, FreeGroup.lift_apply_of]
+  exact congrFun hg i
 
 end Quotient
 
