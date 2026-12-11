@@ -81,14 +81,7 @@ open scoped commutatorElement
 /-- The eight free entries `(a, b, c, d, e, f, g, h)` of the matrix of `eq-H`, over a
 commutative ring `K`; the group law is the product of the matrices (`toMatrix_mul`). -/
 @[ext] structure UT (K : Type*) where
-  a : K
-  b : K
-  c : K
-  d : K
-  e : K
-  f : K
-  g : K
-  h : K
+  (a b c d e f g h : K)
 deriving DecidableEq
 
 namespace UT
@@ -139,7 +132,6 @@ theorem toMatrix_one : toMatrix (1 : UT K) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [toMatrix, one_def]
 
-
 /-- `x ↦ toMatrix x`, into `GL₅(K)`. -/
 def toGL : UT K →* GL (Fin 5) K where
   toFun x := ⟨toMatrix x, toMatrix x⁻¹, by rw [← toMatrix_mul, mul_inv_cancel, toMatrix_one],
@@ -149,18 +141,10 @@ def toGL : UT K →* GL (Fin 5) K where
 
 @[simp] theorem coe_toGL (x : UT K) : (toGL x : Matrix (Fin 5) (Fin 5) K) = toMatrix x := rfl
 
-theorem toMatrix_injective : Function.Injective (toMatrix : UT K → _) := by
-  intro x y h
-  have e : ∀ i j, toMatrix x i j = toMatrix y i j := fun i j => by rw [h]
-  ext
-  · simpa [toMatrix] using e 0 1
-  · simpa [toMatrix] using e 2 3
-  · simpa [toMatrix] using e 0 2
-  · simpa [toMatrix] using e 0 3
-  · simpa [toMatrix] using e 0 4
-  · simpa [toMatrix] using e 1 3
-  · simpa [toMatrix] using e 1 4
-  · simpa [toMatrix] using e 2 4
+theorem toMatrix_injective : Function.Injective (toMatrix : UT K → _) := fun x y h => by
+  have e i j : toMatrix x i j = toMatrix y i j := by rw [h]
+  ext <;> [exact e 0 1; exact e 2 3; exact e 0 2; exact e 0 3; exact e 0 4; exact e 1 3;
+    exact e 1 4; exact e 2 4]
 
 theorem toGL_injective : Function.Injective (toGL : UT K →* GL (Fin 5) K) :=
   fun _ _ h => toMatrix_injective (congrArg Units.val h)
@@ -172,7 +156,6 @@ def equivProd : UT K ≃ K × K × K × K × K × K × K × K where
     p.2.2.2.2.2.2.2⟩
 
 end UT
-
 
 /-! ## `H` in coordinates -/
 
@@ -227,12 +210,12 @@ end ConjOrInv
 /-- The product-one triple `(A, B, (AB)⁻¹)` of a pair. -/
 def tri (A B : G) : Fin 3 → G := ![A, B, (A * B)⁻¹]
 
-/-- Paper, proof of Lemma `lem-invariant`: the commutator of any two entries of a product-one
-triple, in either order, is conjugate to `[A, B]` or to its inverse. -/
 @[simp] theorem tri_zero (A B : G) : tri A B 0 = A := rfl
 @[simp] theorem tri_one (A B : G) : tri A B 1 = B := rfl
 @[simp] theorem tri_two (A B : G) : tri A B 2 = (A * B)⁻¹ := rfl
 
+/-- Paper, proof of Lemma `lem-invariant`: the commutator of any two entries of a product-one
+triple, in either order, is conjugate to `[A, B]` or to its inverse. -/
 theorem conjOrInv_tri (A B : G) {i j : Fin 3} (hij : i ≠ j) :
     ConjOrInv ⁅tri A B i, tri A B j⁆ ⁅A, B⁆ := by
   fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, tri_zero,
@@ -323,11 +306,9 @@ theorem ElemStep.conjOrInv (hG : OddPowCentral G) {p q : G × G} (h : ElemStep p
   | invFst A B => exact ⟨A⁻¹, Or.inr (by simp only [commutatorElement_def]; group)⟩
   | mulFst A B => exact ⟨1, Or.inl (by simp only [commutatorElement_def]; group)⟩
 
-
 end Generic
 
 /-! ## The invariant `ι` -/
-
 
 namespace UT
 theorem e15_mem_center (t : ZMod 2) : e15 t ∈ Subgroup.center W := by
@@ -423,14 +404,10 @@ theorem commutator_X_Y (t : ZMod 2) : ⁅X, Y t⁆ = ⟨0, 0, 0, 0, t, 1, 1, 0�
 theorem iota_X_Y (t : ZMod 2) : iota ⁅X, Y t⁆ = t := by
   rw [commutator_X_Y]; simp [iota]
 
-
 /-- Lemma `lem-invariant`, Theorem `thm-index`: the pairs `(X, Y₀)` and `(X, Y₁)` are not
 related by the elementary operations (nor by simultaneous conjugation, nor by Nielsen moves). -/
-theorem not_eqvGen_X_Y : ¬ Relation.EqvGen ElemStep (X, Y 0) (X, Y 1) := by
-  intro h
-  have := (EqvGen.iota h).2 (by rw [commutator_X_Y])
-  simp only [iota_X_Y] at this
-  exact absurd this (by decide)
+theorem not_eqvGen_X_Y : ¬ Relation.EqvGen ElemStep (X, Y 0) (X, Y 1) := fun h =>
+  absurd ((EqvGen.iota h).2 (by rw [commutator_X_Y])) (by rw [iota_X_Y, iota_X_Y]; decide)
 
 /-- `1 + E₂₄`. -/
 def E24 : W := ⟨0, 0, 0, 0, 0, 1, 0, 0⟩
@@ -482,7 +459,6 @@ theorem closure_X_Y (t : ZMod 2) : Subgroup.closure {X, Y t} = ⊤ := by
     (S.mul_mem (S.mul_mem (S.mul_mem (S.pow_mem h24 _) (S.pow_mem h14 _)) (S.pow_mem h25 _))
       (S.pow_mem h15 _))
 
-
 theorem orderOf_X_mul_Y : orderOf (X * Y 0) = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact orderOf_eq_prime_pow (n := 2) (p := 2) (by decide) (by decide)
@@ -520,8 +496,7 @@ theorem commutator_f_of_closure {A B : W} (h : Subgroup.closure {A, B} = ⊤) : 
 theorem conj_of_iota_eq (d e g d' e' g' : ZMod 2) (h : e + d * g = e' + d' * g') :
     (⟨d + d', g + g', 0, 0, 0, 0, 0, 0⟩ : W) * ⟨0, 0, 0, d, e, 1, g, 0⟩ *
       (⟨d + d', g + g', 0, 0, 0, 0, 0, 0⟩ : W)⁻¹ = ⟨0, 0, 0, d', e', 1, g', 0⟩ := by
-  revert h; revert d e g d' e' g'; decide
-
+  revert d e g d' e' g'; decide
 
 /-! ## Transport along homomorphisms -/
 
@@ -689,14 +664,11 @@ theorem eqvGen_of_mem_E₀ {G : Type*} [Group G] {φ : MulAut F₂} (hφ : φ �
     Relation.EqvGen ElemStep (π gx, π gy) (π (φ gx), π (φ gy)) := by
   induction hφ using Subgroup.closure_induction generalizing π with
   | mem φ hφ =>
-    rcases hφ with ⟨σ, rfl⟩ | hR
-    · refine .rel _ _ ?_
-      simpa only [signedPerm_apply, signedEndo, endo_x, endo_y, map_zpow, map_hh] using
+    refine .rel _ _ ?_
+    rcases hφ with ⟨σ, rfl⟩ | rfl
+    · simpa only [signedPerm_apply, signedEndo, endo_x, endo_y, map_zpow, map_hh] using
         ElemStep.signed σ (π gx) (π gy)
-    · rw [Set.mem_singleton_iff] at hR
-      subst hR
-      refine .rel _ _ ?_
-      simpa [R] using ElemStep.pow01 (π gx) (π gy) (u := -1) (v := 1) ⟨-1, by norm_num⟩
+    · simpa [R] using ElemStep.pow01 (π gx) (π gy) (u := -1) (v := 1) ⟨-1, by norm_num⟩
         ⟨0, by norm_num⟩
   | one => exact .refl _
   | mul φ ψ _ _ ihφ ihψ =>
