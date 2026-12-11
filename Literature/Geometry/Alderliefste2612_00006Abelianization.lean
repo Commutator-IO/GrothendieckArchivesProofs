@@ -25,7 +25,7 @@ determinant of every discrete automorphism is `1` or `-1` »). Montpellier folde
   `det_abMat`: its determinant is `±1`.
 * `exists_mem_E₀_abMat`: every integer matrix of determinant `±1` is the action of an element
   of `E₀` (the image of `E₀` is all of `GL₂(ℤ)`).
-* `mem_E₀_iff_IA`: hence, since `Inn(F₂) ≤ E₀` (`conj_mem_E₀`), `E₀ = Aut(F₂)` holds iff
+* `eq_top_iff_IA`: hence, since `Inn(F₂) ≤ E₀` (`conj_mem_E₀`), `E₀ = Aut(F₂)` holds iff
   every automorphism acting trivially on `ℤ²` lies in `E₀`; what is missing for Nielsen's
   theorem is that such an automorphism is inner (`IA(F₂) = Inn(F₂)`).
 -/
@@ -165,20 +165,6 @@ theorem realized_of_base (M : Matrix (Fin 2) (Fin 2) ℤ) (h10 : M 1 0 = 0)
   · refine Realized.mul_left R_mem (key _ ?_ ?_ ?_) <;> rw [R_mul] <;> simp [h10, h0]
     rw [h0] at hd; omega
 
-theorem natAbs_emod_lt_aux (a : ℤ) {b : ℤ} (hb : b ≠ 0) (hle : b.natAbs ≤ a.natAbs) :
-    b.natAbs + (a % b).natAbs < b.natAbs + a.natAbs := by
-  have h1 := Int.emod_nonneg a hb
-  have h2 := Int.emod_lt_abs a hb
-  rw [Int.abs_eq_natAbs] at h2
-  omega
-
-theorem natAbs_emod_lt_aux' (a : ℤ) {b : ℤ} (hb : b ≠ 0) (hle : ¬ a.natAbs ≤ b.natAbs) :
-    b.natAbs + (a % b).natAbs < a.natAbs + b.natAbs := by
-  have h1 := Int.emod_nonneg a hb
-  have h2 := Int.emod_lt_abs a hb
-  rw [Int.abs_eq_natAbs] at h2
-  omega
-
 /-- `E₀` maps onto `GL₂(ℤ)`: every integer matrix of determinant `±1` is the action of an
 element of `E₀` on `F₂^ab = ℤ²` (by the Euclidean algorithm on the first column). -/
 @[montpellier "85, 87"]
@@ -198,16 +184,16 @@ theorem exists_mem_E₀_abMat (M : Matrix (Fin 2) (Fin 2) ℤ) (hdet : M.det = 1
     simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]
     have e : M 1 0 + -(M 1 0 / M 0 0) * M 0 0 = M 1 0 % M 0 0 := by
       rw [Int.emod_def]; ring
-    rw [e]
-    exact h ▸ natAbs_emod_lt_aux (M 1 0) h00 hle
+    have := Int.emod_lt_abs (M 1 0) h00
+    rw [e, ← h]; rw [Int.abs_eq_natAbs] at this; have := Int.emod_nonneg (M 1 0) h00; omega
   · refine Realized.mul_left St_mem (Realized.mul_left (Mt_zpow_mem (-(M 0 0 / M 1 0)))
       (ih _ ?_ _ (det_mul_abMat (det_mul_abMat hdet _) _) rfl))
     rw [St_mul, Mt_zpow_mul]
     simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]
     have e : M 0 0 + -(M 0 0 / M 1 0) * M 1 0 = M 0 0 % M 1 0 := by
       rw [Int.emod_def]; ring
-    rw [e]
-    exact h ▸ natAbs_emod_lt_aux' (M 0 0) h10 hle
+    have := Int.emod_lt_abs (M 0 0) h10
+    rw [e, ← h]; rw [Int.abs_eq_natAbs] at this; have := Int.emod_nonneg (M 0 0) h10; omega
 
 /-- Every automorphism of `F₂` is an element of `E₀` followed by an automorphism acting
 trivially on `ℤ²`: `Aut(F₂) = E₀ · IA(F₂)`. -/
