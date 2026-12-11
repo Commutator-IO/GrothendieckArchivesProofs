@@ -12,3 +12,4 @@ module
 public import Literature.Geometry.Alderliefste2612_00006Operations
 public import Literature.Geometry.Alderliefste2612_00006Witness
 public import Literature.Geometry.Alderliefste2612_00006Orbits
+public import Literature.Geometry.Alderliefste2612_00006Lifting
