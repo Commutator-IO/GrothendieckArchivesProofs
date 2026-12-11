@@ -104,7 +104,7 @@ theorem abs_a_sub_one (n : ℕ) (x : ℝ) :
     |a n x - 1| = (Iic (1 / n : ℝ)).indicator (fun _ => 1 - Real.exp (-n)) x := by
   rcases le_or_gt x (1 / n) with hx | hx
   · rw [a_of_le hx, indicator_of_mem (show x ∈ Iic (1 / n : ℝ) from hx), abs_sub_comm,
-      abs_of_nonneg (sub_nonneg.2 (Real.exp_le_one_iff.2 (by simp)))]
+      abs_of_nonneg (by simp)]
   · rw [a_of_lt hx, indicator_of_notMem (show x ∉ Iic (1 / n : ℝ) from not_le.2 hx), sub_self,
       abs_zero]
 
@@ -123,9 +123,8 @@ theorem measureReal_Iic {n : ℕ} (hn : 1 ≤ n) :
     rw [div_le_one (by positivity)]; exact_mod_cast hn
   rw [measureReal_def, Measure.restrict_apply measurableSet_Iic,
     show Iic (1 / n : ℝ) ∩ Icc 0 1 = Icc (0 : ℝ) (1 / n) by
-      ext x; simp only [mem_inter_iff, mem_Iic, mem_Icc]; constructor
-      · rintro ⟨h, h0, -⟩; exact ⟨h0, h⟩
-      · rintro ⟨h0, h⟩; exact ⟨h, h0, h.trans h1⟩,
+      ext x; simp only [mem_inter_iff, mem_Iic, mem_Icc]; exact ⟨fun h => ⟨h.2.1, h.1⟩,
+        fun h => ⟨h.2, h.1, h.2.trans h1⟩⟩,
     Real.volume_Icc, sub_zero, ENNReal.toReal_ofReal (by positivity)]
 
 /-- `‖a_n − 1‖₁ = (1 − e^{−n})/n`. -/
@@ -140,24 +139,20 @@ theorem traceNorm_sub_one {n : ℕ} (hn : 1 ≤ n) :
 @[montpellier "1, 28–29"]
 theorem tendsto_traceNorm_sub_one :
     Tendsto (fun n : ℕ => ∫ x in Icc 0 1, |a n x - 1|) atTop (𝓝 0) := by
-  have hle (n : ℕ) : Real.exp (-n) ≤ 1 := Real.exp_le_one_iff.2 (by simp)
   refine (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    tendsto_one_div_atTop_nhds_zero_nat (fun n => ?_) fun n => ?_).congr'
+    tendsto_one_div_atTop_nhds_zero_nat (fun n => div_nonneg (by simp) n.cast_nonneg)
+    fun n => div_le_div_of_nonneg_right (by simp [(Real.exp_pos _).le]) n.cast_nonneg).congr'
     ((eventually_ge_atTop 1).mono fun n hn => (traceNorm_sub_one hn).symm)
-  · exact div_nonneg (sub_nonneg.2 (hle n)) n.cast_nonneg
-  · exact div_le_div_of_nonneg_right (by linarith [Real.exp_pos (-n : ℝ)]) n.cast_nonneg
 
 /-- `Δ(a_n) = e^{−1}` for every `n ≥ 1`. -/
 @[montpellier "1, 28–29"]
 theorem fkDet_a {n : ℕ} (hn : 1 ≤ n) : fkDet (a n) = Real.exp (-1) := by
-  rw [fkDet]
-  simp_rw [log_abs_a]
+  simp_rw [fkDet, log_abs_a]
   rw [integral_indicator_const _ measurableSet_Iic, measureReal_Iic hn, smul_eq_mul,
     one_div_mul_eq_div, neg_div, div_self (by positivity)]
 
 /-- `Δ(1) = 1`. -/
-theorem fkDet_one : fkDet (fun _ => 1) = 1 := by
-  simp [fkDet]
+theorem fkDet_one : fkDet (fun _ => 1) = 1 := by simp [fkDet]
 
 /-- **The example**: `a_n → 1` in trace norm while `Δ(a_n) = e^{−1}` stays away from
 `Δ(1) = 1`. -/
@@ -169,9 +164,7 @@ theorem not_continuous_fkDet :
   have h' : Tendsto (fun n : ℕ => fkDet (a n)) atTop (𝓝 (Real.exp (-1))) :=
     tendsto_const_nhds.congr' ((eventually_ge_atTop 1).mono fun n hn => (fkDet_a hn).symm)
   rw [fkDet_one] at h
-  have := tendsto_nhds_unique h' h
-  rw [Real.exp_eq_one_iff] at this
-  norm_num at this
+  simpa using tendsto_nhds_unique h' h
 
 /-! ## Upper semicontinuity and multiplicativity in the commutative model -/
 
@@ -199,8 +192,7 @@ theorem log_abs_le_add {a b δ : ℝ} (hδ : 0 < δ) (ha : δ ≤ |a|) (hb : b �
     rw [div_sub_one ha0.ne']
     exact div_le_div_of_nonneg_right (abs_sub_abs_le_abs_sub b a) ha0.le
   have h3 : |b - a| / |a| ≤ δ⁻¹ * |b - a| := by
-    rw [div_eq_inv_mul]
-    exact mul_le_mul_of_nonneg_right (inv_anti₀ hδ ha) (abs_nonneg _)
+    rw [div_eq_inv_mul]; gcongr
   linarith
 
 /-- The integrated inequality: `τ(log |g|) ≤ τ(log |f|) + δ⁻¹ ‖g − f‖₁` when `|f| ≥ δ > 0`. -/
@@ -235,8 +227,7 @@ theorem eventually_fkDetμ_lt {μ : Measure α} {f : α → ℝ} {g : ℕ → α
     ∀ᶠ n in atTop, fkDetμ μ (g n) < fkDetμ μ f + ε := by
   have h : Tendsto (fun n => fkDetμ μ f * Real.exp (δ⁻¹ * ∫ x, |g n x - f x| ∂μ)) atTop
       (𝓝 (fkDetμ μ f)) := by
-    have := ((Real.continuous_exp.tendsto _).comp (hlim.const_mul δ⁻¹)).const_mul (fkDetμ μ f)
-    simpa using this
+    simpa using ((Real.continuous_exp.tendsto _).comp (hlim.const_mul δ⁻¹)).const_mul (fkDetμ μ f)
   filter_upwards [h.eventually (eventually_lt_nhds (lt_add_of_pos_right _ hε))] with n hn
   exact (fkDetμ_le hδ hf (hg n) hlf (hlg n) (hgf n)).trans_lt hn
 
@@ -261,10 +252,7 @@ theorem integrable_log_abs_one_add {μ : Measure α} {x : α → ℝ} {δ : ℝ}
       (aemeasurable_const.add hx.aemeasurable)).aestronglyMeasurable (h.mono fun t ht => ?_)
   have hpos : 0 < |1 + x t| := hδ.trans_le ht
   have hup : Real.log |1 + x t| ≤ |x t| := by
-    have := Real.log_le_sub_one_of_pos hpos
-    have := abs_add_le 1 (x t)
-    rw [abs_one] at this
-    linarith
+    linarith [Real.log_le_sub_one_of_pos hpos, abs_add_le 1 (x t), abs_one (α := ℝ)]
   have hlow : -Real.log |1 + x t| ≤ δ⁻¹ * |x t| := by
     have := log_abs_le_add hδ ht one_ne_zero
     rw [abs_one, Real.log_one, show (1 : ℝ) - (1 + x t) = -x t by ring, abs_neg] at this
@@ -291,14 +279,9 @@ theorem integrable_log_abs_of_memLp_top {μ : Measure α} [IsFiniteMeasure μ] {
     exact_mod_cast hCx
   have hpos := hδ.trans_le hx
   rw [Real.norm_eq_abs, abs_le]
-  have hC0 : (0 : ℝ) ≤ C := C.coe_nonneg
   constructor
-  · have := Real.log_le_log hδ hx
-    have := neg_abs_le (Real.log δ)
-    linarith
-  · have := Real.log_le_sub_one_of_pos hpos
-    have := abs_nonneg (Real.log δ)
-    linarith
+  · linarith [Real.log_le_log hδ hx, neg_abs_le (Real.log δ), C.coe_nonneg]
+  · linarith [Real.log_le_sub_one_of_pos hpos, abs_nonneg (Real.log δ)]
 
 end General
 
@@ -335,8 +318,7 @@ theorem eventually_fkDetS_lt {x : ℝ → ℝ} {xs : ℕ → ℝ → ℝ} {δ : 
     exact ae_of_all _ fun t => abs_pos.1 (hδn.trans_le (h t))
   · obtain ⟨δn, hδn, h⟩ := hxs' n
     exact integrable_log_abs_one_add hδn (hxs n) (ae_of_all _ h)
-  · refine ((hxs n).sub hx).congr (ae_of_all _ fun t => ?_)
-    simp
+  · exact ((hxs n).sub hx).congr (ae_of_all _ fun t => by simp)
   · simpa using hlim
 
 /-- In `L^∞[0, 1]`: upper semicontinuity at an invertible `f` for the trace norm. With
