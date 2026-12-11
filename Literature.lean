@@ -12,4 +12,6 @@ module
 public import Literature.Combinatorics.Alderliefste2612_00009Distance
 public import Literature.Combinatorics.Alderliefste2612_00009Flags
 public import Literature.Combinatorics.Alderliefste2612_00009PSL13
+public import Literature.Combinatorics.Alderliefste2612_00481Components
 public import Literature.Combinatorics.Alderliefste2612_00481Envelope
+public import Literature.Combinatorics.Alderliefste2612_00481Symmetries

@@ -13,7 +13,7 @@ import Grothendieck.Attr
 
 *Noncongruence towers of simultaneous triangulations, after Grothendieck*, by Alderliefste
 (AI-produced research programme; not checked by a human), hexagon:2612.00009, version 2
-(3 December 2026), Theorem 8.2, the equivalence of its conditions (2) and (3).
+(3 December 2026), Theorem 8.2.
 
 Folder 79, pages 187–188, (30)–(32): for a homothety `λ` of a regular triangulated
 2-polyhedron, condition a) of (30) (every edge of `A_λ` lies in a star) is reduced to the
@@ -31,17 +31,18 @@ an `H`-equivariant permutation `λ` with the homothety condition (H1)
 
 * `twist_triangle_iff`: `A_λ` has a triangle (three distinct mutually adjacent vertices) iff
   `λ⁻¹ x` is at distance `≤ 3` from `x`, for any one vertex `x`;
-* `dist_le_three_iff`: the distance is `≤ 3` at one vertex iff at every vertex (« kif-kif »).
+* `dist_le_three_iff`: the distance is `≤ 3` at one vertex iff at every vertex (« kif-kif »);
+* `twist_symm`, `twist_irrefl`: `A_λ` is a simple graph;
+* `edgesInStars_iff` (condition (1) ⟺ (2)): every edge of `A_λ` has both ends in one star of
+  `A` iff `A_λ` has a triangle;
+* `strict_conditions`: a strict homothety (`A_λ ≅ A`, `IsStrict`) satisfies (1)–(3);
+* `dist_eq_three`: when `λ ≠ 1` and the stars are not squares, the distance is exactly `3`
+  whenever it is `≤ 3`.
 
 The proof is Grothendieck's (and the paper's): a triangle `{λt, t', x}` of `A_λ` is the path
 `x — t — t' — λ⁻¹x`, and conversely; at distance `≤ 2` with `λ ≠ 1` the polyhedron is the
 octahedron and `λ` its antipody (`Folder79.homothety_dist_le_two`, the double cone of page 275),
 which preserves every star, so `A_λ = A`.
-
-## Not formalised
-
-The condition (1) of Theorem 8.2 (every edge of `A_λ` in an old star), and its
-« strict homothety » clause.
 
 ## References
 

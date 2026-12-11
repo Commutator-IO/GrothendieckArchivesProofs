@@ -57,12 +57,10 @@ most one along edges, each positive level has a neighbour one below), but on all
 instead of the `24` orbits of `⟨z⟩`. The form model, `Φ` and the certificate are this file's,
 not the paper's (the paper lists coset representatives and a membership rule).
 
-## Not formalised
+## See also
 
-That `G × ⟨η⟩` is the full automorphism group and acts regularly on flags (the paper's
-Lemma 4.2 on flags), that `η` reverses orientation, the orientability of the surface (so the
-genus `14 = (2 − χ)/2` is stated only through `χ = −26`), and the closed-surface structure as a
-topological space.
+The full automorphism group, its regularity on flags, the orientation and the behaviour of `η`
+on it are in `Alderliefste2612_00009Flags`.
 
 ## References
 
