@@ -141,8 +141,7 @@ theorem gens3R_evdR (k : Fin 3) (d : Fin 12 → ZMod 5) :
   fin_cases k
   · change s0R (evdR d p) = evdR (gc0 d) p
     simp only [s0R, evdR, evdS, gc0]
-    ext <;> simp
-    ring
+    ext <;> simp; ring
   · change s1R (evdR d p) = evdR (gc1 d) p
     simp [s1R, evdR, evdS, gc1]
   · change s2R (evdR d p) = evdR (gc2 d) p
@@ -211,10 +210,8 @@ theorem mem_orbit_iffR {α : Type*} [MulAction (GR R) α] {x y : α} :
     y ∈ orbit (GR R) x ↔ ∃ i, eqvR R i • x = y := by
   constructor
   · rintro ⟨g, rfl⟩
-    obtain ⟨i, rfl⟩ := exists_eqvR g
-    exact ⟨i, rfl⟩
-  · rintro ⟨i, rfl⟩
-    exact mem_orbit _ _
+    obtain ⟨i, rfl⟩ := exists_eqvR g; exact ⟨i, rfl⟩
+  · rintro ⟨i, rfl⟩; exact mem_orbit _ _
 
 /-! ## The configuration over `R` -/
 
@@ -247,8 +244,7 @@ def planeSetR (k : Fin 25) : Set (R × R × R) :=
 
 theorem f_zeroR (i : Fin 300) : (tGR R).f i 0 = bc (vtx (vI i)) := by
   change evdR _ 0 = _
-  rw [evdR_eq, ← cert_v]
-  simp
+  rw [evdR_eq, ← cert_v]; simp
 
 theorem f_image_xAxisR (i : Fin 300) : (tGR R).f i '' xAxisR R = lineSetR (lI i) := by
   obtain ⟨hc, ha, hl⟩ := cert_l i
@@ -306,27 +302,18 @@ theorem f_image_planeR (i : Fin 300) : (tGR R).f i '' planeR R = planeSetR (pI i
 
 theorem mem_verticesR {v : R × R × R} : v ∈ verticesR R ↔ ∃ j, bc (vtx j) = v := by
   rw [verticesR, mem_orbit_iffR]
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨vI i, by rw [eqvR_smul, f_zeroR]⟩
-  · rintro ⟨j, rfl⟩
-    exact ⟨vW j, by rw [eqvR_smul, f_zeroR, cert_vW]⟩
+  exact ⟨fun ⟨i, h⟩ => ⟨vI i, by rw [← h, eqvR_smul, f_zeroR]⟩,
+    fun ⟨j, h⟩ => ⟨vW j, by rw [← h, eqvR_smul, f_zeroR, cert_vW]⟩⟩
 
 theorem mem_edgesR {e : Set (R × R × R)} : e ∈ edgesR R ↔ ∃ j, lineSetR j = e := by
   rw [edgesR, mem_orbit_iffR]
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨lI i, by rw [eqvR_smul_set, f_image_xAxisR]⟩
-  · rintro ⟨j, rfl⟩
-    exact ⟨lW j, by rw [eqvR_smul_set, f_image_xAxisR, cert_lW]⟩
+  exact ⟨fun ⟨i, h⟩ => ⟨lI i, by rw [← h, eqvR_smul_set, f_image_xAxisR]⟩,
+    fun ⟨j, h⟩ => ⟨lW j, by rw [← h, eqvR_smul_set, f_image_xAxisR, cert_lW]⟩⟩
 
 theorem mem_facesR {f : Set (R × R × R)} : f ∈ facesR R ↔ ∃ k, planeSetR k = f := by
   rw [facesR, mem_orbit_iffR]
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨pI i, by rw [eqvR_smul_set, f_image_planeR]⟩
-  · rintro ⟨k, rfl⟩
-    exact ⟨pW k, by rw [eqvR_smul_set, f_image_planeR, cert_pW]⟩
+  exact ⟨fun ⟨i, h⟩ => ⟨pI i, by rw [← h, eqvR_smul_set, f_image_planeR]⟩,
+    fun ⟨k, h⟩ => ⟨pW k, by rw [← h, eqvR_smul_set, f_image_planeR, cert_pW]⟩⟩
 
 /-! ## Incidences are unchanged by base change (Lemma 12.4) -/
 
@@ -350,8 +337,7 @@ theorem bc_mem_lineSetR {j : Fin 75} {p : V5} : bc (R := R) p ∈ lineSetR j ↔
 
 theorem bc_mem_planeSetR {k : Fin 25} {p : V5} : bc (R := R) p ∈ planeSetR k ↔ p ∈ planeSet k := by
   change dotR _ _ = _ ↔ dot _ _ = _
-  rw [dotR_bc]
-  exact algebraMap_injective.eq_iff
+  rw [dotR_bc, algebraMap_injective.eq_iff]
 
 theorem lineSetR_subset_planeSetR {j : Fin 75} {k : Fin 25} :
     lineSetR (R := R) j ⊆ planeSetR k ↔ LineIn j k := by
@@ -491,10 +477,8 @@ theorem ncard_edgesR_between {v : R × R × R} {f : Set (R × R × R)} (hv : v �
     fun x => ?_, card_lines_between a k (bc_mem_planeSetR.1 hvf)]
   simp only [mem_ofPred_eq, mem_edgesR]
   constructor
-  · rintro ⟨⟨j, rfl⟩, h, h'⟩
-    exact ⟨j, ⟨lineSetR_subset_planeSetR.1 h', bc_mem_lineSetR.1 h⟩, rfl⟩
-  · rintro ⟨j, ⟨h, h'⟩, rfl⟩
-    exact ⟨⟨j, rfl⟩, bc_mem_lineSetR.2 h', lineSetR_subset_planeSetR.2 h⟩
+  · rintro ⟨⟨j, rfl⟩, h, h'⟩; exact ⟨j, ⟨lineSetR_subset_planeSetR.1 h', bc_mem_lineSetR.1 h⟩, rfl⟩
+  · rintro ⟨j, ⟨h, h'⟩, rfl⟩; exact ⟨⟨j, rfl⟩, bc_mem_lineSetR.2 h', lineSetR_subset_planeSetR.2 h⟩
 
 /-- A full flag of selected members over `R`. -/
 def IsFlagR (v : R × R × R) (e f : Set (R × R × R)) : Prop :=
@@ -543,8 +527,7 @@ theorem existsUnique_smul_eq_flagR {v : R × R × R} {e f : Set (R × R × R)} (
 omit [Algebra (ZMod 5) R] [Nontrivial R] in
 theorem smul_mem_orbitR {α : Type*} [MulAction (GR R) α] {x y : α} (g : GR R)
     (h : y ∈ orbit (GR R) x) : g • y ∈ orbit (GR R) x := by
-  obtain ⟨h, rfl⟩ := h
-  exact ⟨g * h, mul_smul _ _ _⟩
+  obtain ⟨h, rfl⟩ := h; exact ⟨g * h, mul_smul _ _ _⟩
 
 omit [Algebra (ZMod 5) R] [Nontrivial R] in
 theorem isFlagR_base : IsFlagR (0 : R × R × R) (xAxisR R) (planeR R) :=
@@ -606,16 +589,14 @@ theorem residue_two_hexagonsR {v : R × R × R} (hv : v ∈ verticesR R) :
   refine ⟨fun a => lineSetR (rL x a.1 a.2), fun a => planeSetR (rP x a.1 a.2),
     lineSetR_injective.comp (cert_res_inj x).1, planeSetR_injective.comp (cert_res_inj x).2,
     fun e => ?_, fun f => ?_, fun a b => ?_⟩
-  · constructor
-    · rintro ⟨he, hxe⟩
-      obtain ⟨j, rfl⟩ := mem_edgesR.1 he
+  · refine ⟨fun ⟨he, hxe⟩ => ?_, ?_⟩
+    · obtain ⟨j, rfl⟩ := mem_edgesR.1 he
       obtain ⟨a, b, rfl⟩ := (cert_res_lines x j).1 (bc_mem_lineSetR.1 hxe)
       exact ⟨(a, b), rfl⟩
     · rintro ⟨a, rfl⟩
       exact ⟨mem_edgesR.2 ⟨_, rfl⟩, bc_mem_lineSetR.2 ((cert_res_lines x _).2 ⟨a.1, a.2, rfl⟩)⟩
-  · constructor
-    · rintro ⟨hf, hxf⟩
-      obtain ⟨k, rfl⟩ := mem_facesR.1 hf
+  · refine ⟨fun ⟨hf, hxf⟩ => ?_, ?_⟩
+    · obtain ⟨k, rfl⟩ := mem_facesR.1 hf
       obtain ⟨a, b, rfl⟩ := (cert_res_planes x k).1 (bc_mem_planeSetR.1 hxf)
       exact ⟨(a, b), rfl⟩
     · rintro ⟨a, rfl⟩
@@ -650,10 +631,7 @@ theorem exists_evdR_of_affine {D : Fin 12 → R} (hV : ∀ v ∈ verticesR R, ev
   rw [bc_vtx_two] at h2
   rw [bc_vtx_one] at h3
   refine ⟨recover4 (vtx a0) (vtx a1) (vtx a2) (vtx a3), ?_⟩
-  have : D = fun j => algebraMap (ZMod 5) R (recover4 (vtx a0) (vtx a1) (vtx a2) (vtx a3) j) := by
-    rw [← recover4_bc, h0, h1, h2, h3, recover4_evdS]
-  rw [this]
-  rfl
+  rw [evdR, ← recover4_bc, h0, h1, h2, h3, recover4_evdS]
 
 /-- **Proposition 12.3** over `R`: an affine bijection of `R³` permuting the selected points,
 lines and planes over `R` lies in `G_R`, which is therefore the full group of Definition 1.3
@@ -669,13 +647,9 @@ theorem mem_GR_of_affine (Φ : Equiv.Perm (R × R × R)) {D : Fin 12 → R} (hΦ
   have himg : Function.Injective (Φ '' · : Set (R × R × R) → Set (R × R × R)) :=
     Set.image_injective.2 Φ.injective
   have hσL_inj : Function.Injective σL := fun j j' h =>
-    lineSetR_injective (R := R) (himg (by
-      change Φ '' lineSetR j = Φ '' lineSetR j'
-      rw [← hσL, ← hσL, h]))
+    lineSetR_injective (R := R) (himg (show Φ '' _ = Φ '' _ by rw [← hσL, ← hσL, h]))
   have hσP_inj : Function.Injective σP := fun k k' h =>
-    planeSetR_injective (R := R) (himg (by
-      change Φ '' planeSetR k = Φ '' planeSetR k'
-      rw [← hσP, ← hσP, h]))
+    planeSetR_injective (R := R) (himg (show Φ '' _ = Φ '' _ by rw [← hσP, ← hσP, h]))
   have hinvL (j : Fin 75) : Function.invFun lineSet (lineSet j) = j :=
     Function.leftInverse_invFun lineSet_injective j
   have hinvP (k : Fin 25) : Function.invFun planeSet (planeSet k) = k :=
@@ -719,9 +693,7 @@ theorem mem_GR_of_affine (Φ : Equiv.Perm (R × R × R)) {D : Fin 12 → R} (hΦ
       hfr 0 (mem_vertices.2 ⟨0, rfl⟩), hfr (1, 0, 0) (mem_vertices.2 ⟨6, rfl⟩),
       hfr (0, 1, 0) (mem_vertices.2 ⟨2, rfl⟩), hfr (0, 0, 1) (mem_vertices.2 ⟨1, rfl⟩)]
     rfl
-  have : Φ = eqvR R i := Equiv.ext fun p => by
-    rw [hΦ, hd, hdi]
-    exact (eqvR_smul i p).symm
+  have : Φ = eqvR R i := Equiv.ext fun p => by rw [hΦ, hd, hdi]; exact (eqvR_smul i p).symm
   exact this ▸ (eqvR R i).property
 
 end Grothendieck.Alderliefste2612_00011
