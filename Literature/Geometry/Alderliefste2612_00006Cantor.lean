@@ -37,18 +37,8 @@ open Cardinal Topology
 theorem mk_le_continuum_of_secondCountable (X : Type*) [TopologicalSpace X]
     [SecondCountableTopology X] [T0Space X] : #X ≤ 𝔠 := by
   obtain ⟨B, hBc, -, hB⟩ := TopologicalSpace.exists_countable_basis X
-  let f : X → Set B := fun x => {s | x ∈ (s : Set X)}
-  have hf : Function.Injective f := by
-    intro x y hxy
-    by_contra hne
-    obtain ⟨U, hU, hxy'⟩ := exists_isOpen_xor_mem hne
-    rcases hxy' with ⟨hx, hy⟩ | ⟨hy, hx⟩
-    · obtain ⟨s, hs, hxs, hsU⟩ := hB.exists_subset_of_mem_open hx hU
-      have : (⟨s, hs⟩ : B) ∈ f y := hxy ▸ hxs
-      exact hy (hsU this)
-    · obtain ⟨s, hs, hys, hsU⟩ := hB.exists_subset_of_mem_open hy hU
-      have : (⟨s, hs⟩ : B) ∈ f x := hxy.symm ▸ hys
-      exact hx (hsU this)
+  have hf : Function.Injective fun x : X => {s : B | x ∈ (s : Set X)} := fun x y h =>
+    (hB.inseparable_iff.2 fun s hs => Set.ext_iff.1 h ⟨s, hs⟩).eq
   calc #X ≤ #(Set B) := mk_le_of_injective hf
     _ = 2 ^ #B := mk_set
     _ ≤ 2 ^ ℵ₀ := power_le_power_left two_ne_zero (mk_le_aleph0_iff.2 hBc.to_subtype)
