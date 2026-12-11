@@ -8,6 +8,7 @@ module
 public import Mathlib
 public import Grothendieck.Geometry.Folder70
 public import Grothendieck.NumberTheory.Folder78
+public import LeanPool.NumberTheoryToolkit.MinpolyTwoCos
 import Grothendieck.Attr
 
 /-!
@@ -29,7 +30,9 @@ characteristic as missing), `78-parabola-p-gon` (`α = 2`, order `p`, and
 `Ψ_n ∈ ℤ[U]` is the monic polynomial with `Φ_n(T) = T^{φ(n)/2} Ψ_n(T + T⁻¹)` (the paper's
 (1.3)). Here it is `Psi n`, the minimal polynomial over `ℤ` of `2 cos(2π/n)`, which satisfies
 (1.3) by `Folder70.recip_minpoly_cos` (`recip_Psi`); `natDegree_Psi` gives its degree
-`φ(n)/2`.
+`φ(n)/2`. Its general properties (monic, degree, roots, reductions modulo `p`) come from lean-pool,
+`LeanPool.NumberTheoryToolkit.MinpolyTwoCos` (from folder 70 and this file); the names used here
+and in the edition are kept as one-line wrappers.
 
 > **Proposition 7.2.** Let `k` be algebraically closed and `Ψ_n(α) = 0`, `n ≥ 3`. In
 > characteristic `0` or `p ∤ n`, `u_α` has exact order `n`. In characteristic `p ∣ n`, write
@@ -45,7 +48,8 @@ characteristic as missing), `78-parabola-p-gon` (`α = 2`, order `p`, and
   (`m = 1`, `p` odd: `α = 2`, order `p`), `orderOf_u_of_two` (`m = 2`: `p` odd, `α = −2`,
   order `2p`), `orderOf_u_of_one_char_two` (`m = 1`, `p = 2`: `α = 0`, order `4`), and
   `orderOf_u_charZero` (characteristic `0`: order `n`).
-* `Psi_mod_p` ((1.6)) and `Psi_two_mul_mod_p` ((1.7)).
+* `Psi_mod_p` ((1.6)) and `Psi_two_mul_mod_p` ((1.7)): lean-pool's
+  `Polynomial.map_minpoly_two_mul_cos_prime` and `Polynomial.map_minpoly_two_mul_cos_two_mul_prime`.
 * On the way: `pow_u_eq_one_iff` (for `ζ ≠ 0`, `ζ² ≠ 1`, over any field,
   `u_{ζ+ζ⁻¹}^N = id ⇔ ζ^N = 1`, through Folder 78's closure criterion) and `eval_two_F`
   (`F_{2j+1}(2) = 2j + 1`, `F_{2j+2}(2) = j + 1`).
@@ -103,13 +107,11 @@ theorem natDegree_recip {S : Type*} [CommRing S] [Nontrivial S] {P : S[X]} (hP :
     rw [coeff_recip_two_mul, hP.leadingCoeff]; exact one_ne_zero))
 
 /-- `Ψ_n` is monic: its leading coefficient is `Φ_n(0) = 1`. -/
-theorem Psi_monic {n : ℕ} (hn : 3 ≤ n) : (Psi n).Monic := by
-  have h := Folder70.eval_zero_recip (Psi n)
-  rwa [recip_Psi hn, ← coeff_zero_eq_eval_zero, cyclotomic_coeff_zero ℤ (by omega), eq_comm] at h
+theorem Psi_monic {n : ℕ} (_hn : 3 ≤ n) : (Psi n).Monic := monic_minpoly_two_mul_cos n
 
 /-- `deg Ψ_n = φ(n)/2`. -/
-theorem natDegree_Psi {n : ℕ} (hn : 3 ≤ n) : 2 * (Psi n).natDegree = n.totient := by
-  rw [← natDegree_recip (Psi_monic hn), recip_Psi hn, natDegree_cyclotomic]
+theorem natDegree_Psi {n : ℕ} (hn : 3 ≤ n) : 2 * (Psi n).natDegree = n.totient :=
+  two_mul_natDegree_minpoly_two_mul_cos hn
 
 /-! ## Roots -/
 
@@ -117,19 +119,8 @@ section Roots
 
 variable {k : Type*} [Field k]
 
-theorem exists_eq_add_inv [IsAlgClosed k] (α : k) : ∃ ζ : k, ζ ≠ 0 ∧ α = ζ + ζ⁻¹ := by
-  obtain ⟨ζ, hζ⟩ := IsAlgClosed.exists_root (X ^ 2 - C α * X + 1 : k[X])
-    (by rw [show (X ^ 2 - C α * X + 1 : k[X]).degree = 2 by compute_degree!]; simp)
-  simp only [IsRoot, eval_add, eval_sub, eval_pow, eval_mul, eval_X, eval_C, eval_one] at hζ
-  have hζ0 : ζ ≠ 0 := by rintro rfl; simp at hζ
-  exact ⟨ζ, hζ0, mul_left_cancel₀ hζ0 (by
-    rw [mul_add, mul_inv_cancel₀ hζ0]; linear_combination -hζ)⟩
-
-/-- If `Ψ_n(ζ + ζ⁻¹) = 0`, then `Φ_n(ζ) = 0`. -/
-theorem isRoot_cyclotomic {n : ℕ} (hn : 3 ≤ n) {ζ : k} (hζ : ζ ≠ 0)
-    (h : aeval (ζ + ζ⁻¹) (Psi n) = 0) : IsRoot (cyclotomic n k) ζ := by
-  have := Folder70.aeval_recip (Psi n) hζ
-  rwa [h, mul_zero, recip_Psi hn, aeval_def, eval₂_eq_eval_map, map_cyclotomic] at this
+theorem exists_eq_add_inv [IsAlgClosed k] (α : k) : ∃ ζ : k, ζ ≠ 0 ∧ α = ζ + ζ⁻¹ :=
+  IsAlgClosed.exists_eq_add_inv α
 
 end Roots
 
@@ -205,7 +196,7 @@ theorem exists_isPrimitiveRoot {n r m : ℕ} (hn : 3 ≤ n) (hnm : n = p ^ r * m
     ∃ ζ : k, ζ ≠ 0 ∧ α = ζ + ζ⁻¹ ∧ IsPrimitiveRoot ζ m := by
   obtain ⟨ζ, hζ, rfl⟩ := exists_eq_add_inv α
   refine ⟨ζ, hζ, rfl, ?_⟩
-  have hroot := isRoot_cyclotomic hn hζ hα
+  have hroot := isRoot_cyclotomic_of_aeval_minpoly_two_mul_cos hn hζ hα
   have hm : IsRoot (cyclotomic m k) ζ := by
     rcases Nat.eq_zero_or_pos r with rfl | hr
     · rwa [hnm, pow_zero, one_mul] at hroot
@@ -277,7 +268,8 @@ theorem orderOf_u_charZero {k : Type*} [Field k] [IsAlgClosed k] [CharZero k] {n
   obtain ⟨ζ, hζ, rfl⟩ := exists_eq_add_inv α
   have : NeZero (n : k) := ⟨Nat.cast_ne_zero.2 (by omega)⟩
   exact orderOf_u_of_isPrimitiveRoot
-    ((isRoot_cyclotomic_iff).1 (isRoot_cyclotomic hn hζ hα)) (by omega)
+    ((isRoot_cyclotomic_iff).1 (isRoot_cyclotomic_of_aeval_minpoly_two_mul_cos hn hζ hα))
+    (by omega)
 
 /-! ## The exceptional fibres (1.6), (1.7) -/
 
@@ -285,68 +277,17 @@ section Fibres
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-/-- Two polynomials over `𝔽_p` agree if `z^e P(z + z⁻¹) = z^e Q(z + z⁻¹)` for every nonzero
-`z` of an algebraic closure. -/
-theorem eq_of_recip_eval {P Q : (ZMod p)[X]} (e : ℕ)
-    (h : ∀ z : AlgebraicClosure (ZMod p), z ≠ 0 →
-      z ^ e * aeval (z + z⁻¹) P = z ^ e * aeval (z + z⁻¹) Q) : P = Q := by
-  set L := AlgebraicClosure (ZMod p)
-  apply map_injective (algebraMap (ZMod p) L) (algebraMap (ZMod p) L).injective
-  refine Polynomial.funext fun w => ?_
-  obtain ⟨z, hz, rfl⟩ := exists_eq_add_inv w
-  rw [eval_map_algebraMap, eval_map_algebraMap]
-  exact mul_left_cancel₀ (pow_ne_zero e hz) (h z hz)
-
-/-- The common step of (1.6) and (1.7): if `Φ_n ≡ (X − s)^{2e}`, `s² = 1`, and
-`deg Ψ_n = e`, then `Ψ_n ≡ (U − 2s)^e`. -/
-theorem map_Psi_of_cyclotomic {n e : ℕ} (hn : 3 ≤ n) (s : ZMod p) (hs : s * s = 1)
-    (hd : (Psi n).natDegree = e) (hc : cyclotomic n (AlgebraicClosure (ZMod p)) =
-      (X - C (algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) s)) ^ (2 * e)) :
-    (Psi n).map (Int.castRingHom (ZMod p)) = (X - C (2 * s)) ^ e := by
-  refine eq_of_recip_eval e fun z hz => ?_
-  have hr := Folder70.aeval_recip (Psi n) hz
-  rw [recip_Psi hn, aeval_def, eval₂_eq_eval_map, map_cyclotomic, hc, hd] at hr
-  rw [show (Psi n).map (Int.castRingHom (ZMod p)) = (Psi n).map (algebraMap ℤ (ZMod p)) from rfl,
-    aeval_map_algebraMap, ← hr]
-  have hσ := congrArg (algebraMap (ZMod p) (AlgebraicClosure (ZMod p))) hs
-  simp only [map_mul, map_one] at hσ
-  simp only [eval_pow, eval_sub, eval_X, eval_C, map_pow, map_sub, aeval_X, aeval_C, map_mul,
-    map_ofNat, pow_mul, ← mul_pow]
-  congr 1
-  field_simp
-  linear_combination hσ
-
 /-- **(1.6)**: `Ψ_p ≡ (U − 2)^{(p−1)/2} mod p`, `p` odd. -/
 @[montpellier "78, 123–124"]
 theorem Psi_mod_p (hp2 : p ≠ 2) :
-    (Psi p).map (Int.castRingHom (ZMod p)) = (X - C 2) ^ ((p - 1) / 2) := by
-  have h3 : 3 ≤ p := by have := hp.out.two_le; omega
-  have he : p - 1 = 2 * ((p - 1) / 2) := by obtain ⟨j, hj⟩ := hp.out.odd_of_ne_two hp2; omega
-  have hc := cyclotomic_mul_prime_pow_eq (AlgebraicClosure (ZMod p))
-    (Nat.Prime.not_dvd_one hp.out) (k := 1) one_pos
-  rw [pow_one, mul_one, pow_zero, cyclotomic_one] at hc
-  have := map_Psi_of_cyclotomic (p := p) (e := (p - 1) / 2) h3 1 (one_mul _)
-    (by have := natDegree_Psi h3; rw [Nat.totient_prime hp.out] at this; omega)
-    (by rw [hc, map_one, C_1, ← he])
-  rwa [mul_one] at this
+    (Psi p).map (Int.castRingHom (ZMod p)) = (X - C 2) ^ ((p - 1) / 2) :=
+  map_minpoly_two_mul_cos_prime hp2
 
 /-- **(1.7)**: `Ψ_{2p} ≡ (U + 2)^{(p−1)/2} mod p`, `p` odd. -/
 @[montpellier "78, 116"]
 theorem Psi_two_mul_mod_p (hp2 : p ≠ 2) :
-    (Psi (2 * p)).map (Int.castRingHom (ZMod p)) = (X + C 2) ^ ((p - 1) / 2) := by
-  have h3 : 3 ≤ 2 * p := by have := hp.out.two_le; omega
-  have he : p - 1 = 2 * ((p - 1) / 2) := by obtain ⟨j, hj⟩ := hp.out.odd_of_ne_two hp2; omega
-  have hc := cyclotomic_mul_prime_pow_eq (AlgebraicClosure (ZMod p))
-    (fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).1 h)) (k := 1) one_pos
-  rw [pow_one, pow_zero, cyclotomic_two, mul_comm] at hc
-  have := map_Psi_of_cyclotomic (p := p) (e := (p - 1) / 2) h3 (-1) (by rw [neg_mul_neg, one_mul])
-    (by
-      have := natDegree_Psi h3
-      rw [Nat.totient_mul (Nat.coprime_comm.1 ((Nat.coprime_primes hp.out Nat.prime_two).2 hp2)),
-        Nat.totient_two, Nat.totient_prime hp.out] at this
-      omega)
-    (by rw [hc, map_neg, map_one, C_neg, C_1, sub_neg_eq_add, ← he])
-  rwa [mul_neg, mul_one, C_neg, sub_neg_eq_add] at this
+    (Psi (2 * p)).map (Int.castRingHom (ZMod p)) = (X + C 2) ^ ((p - 1) / 2) :=
+  map_minpoly_two_mul_cos_two_mul_prime hp2
 
 end Fibres
 
