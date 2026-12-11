@@ -184,19 +184,22 @@ theorem nrm_vec (v : C(X, Sph 𝕜)) : nrm (vec v) (unimod_vec v) = v := by
   change (‖(v x : EuclideanSpace 𝕜 (Fin 2))‖⁻¹ : ℝ) • (v x : EuclideanSpace 𝕜 (Fin 2)) = v x
   rw [mem_sphere_zero_iff_norm.1 (v x).property, inv_one, one_smul]
 
+theorem unimod_J (v : C(X, Sph 𝕜)) : Unimod (J (vec v)) := unimod_of_isUnit (z := -(vec v)) (by
+  rw [det2_neg_right, det2_swap, neg_neg, det2_J]; exact isUnit_one)
+
 variable [Nonempty X]
 
 instance : Nontrivial C(X, 𝕜) := inferInstance
+
+theorem comp_vec_J (v : C(X, Sph 𝕜)) :
+    comp ⟨vec v, unimod_vec v⟩ = comp ⟨J (vec v), unimod_J v⟩ :=
+  comp_eq_of_adj (by rw [det2_J]; exact isUnit_one)
 
 /-- `a` and `â` are in the same component: both are adjacent to `J â`. -/
 theorem comp_nrm (a : Prim C(X, 𝕜)) :
     comp ⟨vec (nrm a.val a.property), unimod_vec _⟩ = comp a := by
   set v := nrm a.val a.property
-  have hJ : Unimod (J (vec v)) := unimod_of_isUnit (z := -(vec v)) (by
-    rw [det2_neg_right, det2_swap, neg_neg, det2_J]; exact isUnit_one)
-  have h1 : comp ⟨vec v, unimod_vec v⟩ = comp ⟨J (vec v), hJ⟩ :=
-    comp_eq_of_adj (by rw [det2_J]; exact isUnit_one)
-  have h2 : comp a = comp ⟨J (vec v), hJ⟩ := comp_eq_of_adj ((isUnit_iff _).2 fun x => by
+  have h2 : comp a = comp ⟨J (vec v), unimod_J v⟩ := comp_eq_of_adj ((isUnit_iff _).2 fun x => by
     rw [det2_J_inner]
     have hx := (unimod_iff a.val).1 a.property x
     have hn : ‖ev a.val x‖ ≠ 0 := norm_ne_zero_iff.2 hx
@@ -204,7 +207,7 @@ theorem comp_nrm (a : Prim C(X, 𝕜)) :
     rw [RCLike.real_smul_eq_coe_smul (K := 𝕜), inner_smul_left, inner_self_eq_norm_sq_to_K,
       RCLike.conj_ofReal]
     exact mul_ne_zero (by exact_mod_cast inv_ne_zero hn) (by exact_mod_cast pow_ne_zero 2 hn))
-  rw [h1, h2]
+  rw [comp_vec_J, h2]
 
 /-! ## Lemma 5.2 -/
 
@@ -230,11 +233,8 @@ theorem homotopic_of_adj {a b : Fin 2 → C(X, 𝕜)} (ha : Unimod a) (hb : Unim
       apply hax
       simpa [f, ht0] using h
     · exact hd ht
-  refine ⟨⟨nrmMap f hf, fun x => ?_, fun x => ?_⟩⟩
-  · apply Subtype.ext
-    simp [nrmMap_apply, nrm, f]
-  · apply Subtype.ext
-    simp [nrmMap_apply, nrm, f]
+  refine ⟨⟨nrmMap f hf, fun x => ?_, fun x => ?_⟩⟩ <;>
+    exact Subtype.ext (by simp [nrmMap_apply, nrm, f])
 
 theorem homotopic_of_comp_eq {a b : Prim C(X, 𝕜)} (h : comp a = comp b) :
     (nrm a.val a.property).Homotopic (nrm b.val b.property) := by
@@ -258,11 +258,7 @@ both are adjacent to `Jv`. -/
 theorem comp_eq_of_close {u v : C(X, Sph 𝕜)}
     (h : ∀ x, ‖(u x : EuclideanSpace 𝕜 (Fin 2)) - v x‖ < 1) :
     comp ⟨vec u, unimod_vec u⟩ = comp ⟨vec v, unimod_vec v⟩ := by
-  have hJ : Unimod (J (vec v)) := unimod_of_isUnit (z := -(vec v)) (by
-    rw [det2_neg_right, det2_swap, neg_neg, det2_J]; exact isUnit_one)
-  have h1 : comp ⟨vec v, unimod_vec v⟩ = comp ⟨J (vec v), hJ⟩ :=
-    comp_eq_of_adj (by rw [det2_J]; exact isUnit_one)
-  have h2 : comp ⟨vec u, unimod_vec u⟩ = comp ⟨J (vec v), hJ⟩ :=
+  have h2 : comp ⟨vec u, unimod_vec u⟩ = comp ⟨J (vec v), unimod_J v⟩ :=
     comp_eq_of_adj ((isUnit_iff _).2 fun x => by
       rw [det2_J_inner, ev_vec]
       -- `|⟨v, u⟩ − 1| = |⟨v, u − v⟩| < 1`
@@ -273,7 +269,7 @@ theorem comp_eq_of_close {u v : C(X, Sph 𝕜)}
       intro h0
       rw [h0, zero_sub, norm_neg, norm_one] at hle
       linarith [h x])
-  rw [h1, h2]
+  rw [comp_vec_J v, h2]
 
 /-- **Lemma 5.2, ⟸**: if the normalised maps are homotopic, the vectors are in the same
 component (a homotopy `I → C(X, S)` is uniformly continuous; cut it into steps of size `< 1`). -/
@@ -290,15 +286,10 @@ theorem comp_eq_of_homotopic {a b : Prim C(X, 𝕜)}
   obtain ⟨N, hN⟩ := exists_nat_gt (1 / δ)
   have hN0 : (0 : ℝ) < N := lt_trans (by positivity) hN
   -- the points `k / N`
-  let pt : ℕ → unitInterval := fun k => ⟨min (k / N : ℝ) 1, by
-    constructor
-    · exact le_min (by positivity) zero_le_one
-    · exact min_le_right _ _⟩
+  let pt : ℕ → unitInterval := fun k =>
+    ⟨min (k / N : ℝ) 1, le_min (by positivity) zero_le_one, min_le_right _ _⟩
   have step : ∀ k, comp ⟨vec (H.curry (pt k)), unimod_vec _⟩ =
-      comp ⟨vec (H.curry (pt (k + 1))), unimod_vec _⟩ := by
-    intro k
-    apply comp_eq_of_close
-    intro x
+      comp ⟨vec (H.curry (pt (k + 1))), unimod_vec _⟩ := fun k => comp_eq_of_close fun x => by
     have hd : dist (pt k) (pt (k + 1)) < δ := by
       rw [Subtype.dist_eq, Real.dist_eq]
       have : |min (k / N : ℝ) 1 - min ((k + 1 : ℕ) / N : ℝ) 1| ≤ 1 / N := by
@@ -314,8 +305,7 @@ theorem comp_eq_of_homotopic {a b : Prim C(X, 𝕜)}
     exact lt_of_le_of_lt (ContinuousMap.dist_apply_le_dist (f := g (pt k)) (g := g (pt (k + 1))) x)
       this
   have chain : ∀ k, comp ⟨vec (H.curry (pt 0)), unimod_vec _⟩ =
-      comp ⟨vec (H.curry (pt k)), unimod_vec _⟩ := by
-    intro k
+      comp ⟨vec (H.curry (pt k)), unimod_vec _⟩ := fun k => by
     induction k with
     | zero => rfl
     | succ k ih => rw [ih, step k]
@@ -323,8 +313,7 @@ theorem comp_eq_of_homotopic {a b : Prim C(X, 𝕜)}
   have pN : pt N = 1 := by ext; simp [pt, div_self hN0.ne']
   have e := chain N
   rw [p0, pN, H.curry_zero, H.curry_one] at e
-  rw [← comp_nrm a, ← comp_nrm b]
-  exact e
+  rwa [← comp_nrm a, ← comp_nrm b]
 
 /-! ## Theorem C -/
 
