@@ -185,10 +185,8 @@ theorem orderOf_eq_ord (x : A) : orderOf x = ord x := by
   rcases h x with h1 | ⟨h1, h2⟩ | ⟨h1, h2, h3⟩
   · simp [ord, h1]
   · rw [show ord x = 2 by simp [ord, h1, h2]]
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by rw [sq, h2]) h1
   · rw [show ord x = 3 by simp [ord, h1, h2]]
-    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact orderOf_eq_prime (by rw [pow_succ, sq, h3]) h1
 
 /-- The type of a Schwarz system `(A, B, (AB)⁻¹)`: the orders of its three entries. -/

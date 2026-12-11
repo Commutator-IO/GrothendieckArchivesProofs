@@ -118,21 +118,17 @@ theorem mk_zero_eq_mk_one :
     mk (σ := sigma) (X := Fin 2) (Set.Iic 1) 0 = mk (Set.Iic 1) 1 :=
   mk_eq_mk.2 ⟨sigma 2, sigma_two_mem, rfl⟩
 
-instance : Subsingleton (F 1) := by
-  refine ⟨fun y z => ?_⟩
+instance : Subsingleton (F 1) := ⟨fun y z => by
   obtain ⟨x, rfl⟩ := mk_surjective _ y
   obtain ⟨x', rfl⟩ := mk_surjective _ z
-  have h : ∀ x : Fin 2, mk (σ := sigma) (X := Fin 2) (Set.Iic 1) x = mk (Set.Iic 1) 0 := by
-    intro x; fin_cases x
-    · rfl
-    · exact mk_zero_eq_mk_one.symm
-  rw [h x, h x']
+  fin_cases x <;> fin_cases x' <;>
+    first | rfl | exact mk_zero_eq_mk_one | exact mk_zero_eq_mk_one.symm⟩
 
 /-- `F₁ = F/⟨σ₂⟩` is a single point. -/
 @[montpellier "76, 38"]
-theorem card_F_one : Nat.card (F 1) = 1 := by
+theorem card_F_one : Nat.card (F 1) = 1 :=
   have : Nonempty (F 1) := ⟨mk _ 0⟩
-  exact Nat.card_unique
+  Nat.card_unique
 
 /-- **(S) fails at `i = 1`.** The unique point of `F₁` is a lower `σ₀`-orbit `O`, and
 `B(1, O) = K₀(O)` is `O × Δ⁰` with no identification, a single point: there is no bijection,
