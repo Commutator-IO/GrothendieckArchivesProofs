@@ -256,10 +256,13 @@ jobs:
             # as the most recent, and record it as main's entry for pull requests with other pins.
             touch "$STORE_ENTRY"
             basename "$STORE_ENTRY" > "$LEAN_CI_STORE/main-pins"
-            # Keep the three most recent entries.
-            ls -1td "$LEAN_CI_STORE"/*/ | grep -v '\.tmp\.' | tail -n +4 | xargs -r rm -rf
+            # Keep only main's entry: pull requests restore it when their pins differ, and older
+            # entries (and leftovers of interrupted saves) only take space on the shared disk.
+            find "$LEAN_CI_STORE" -mindepth 1 -maxdepth 1 -type d ! -path "$STORE_ENTRY" \
+              -exec rm -rf {} +
           ) 9>"$LEAN_CI_STORE/.lock"
           du -sh "$STORE_ENTRY"
+          df -h "$LEAN_CI_STORE" | tail -1
 
       - name: Remove the job's .lake
         if: always()
