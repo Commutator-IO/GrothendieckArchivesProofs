@@ -80,8 +80,7 @@ theorem gen1_xAxis_ne : gen 1 • xAxis ≠ xAxis := by
   exact (by decide : ((0, 1, 0) : V5).2.1 ≠ 0) this.1
 
 theorem gen1_xAxis_subset : gen 1 • xAxis ⊆ plane := by
-  rintro _ ⟨⟨x, y, z⟩, ⟨hy, hz⟩, rfl⟩
-  exact hz
+  rintro _ ⟨_, ⟨-, hz⟩, rfl⟩; exact hz
 
 theorem gen2_zero : gen 2 • (0 : V5) = 0 := rfl
 
@@ -123,9 +122,7 @@ theorem existsUnique_of_incidence {σV : V5 → V5} {σE σF : Set V5 → Set V5
     ⟨hV hb.1, hE hb.2.1, hF hb.2.2.1, hVE _ hb.1 _ hb.2.1 hb.2.2.2.1,
       hEF _ hb.2.1 _ hb.2.2.1 hb.2.2.2.2⟩
   obtain ⟨g, hg⟩ := exists_smul_eq_flag hσb
-  have hg' := hg
-  simp only [Prod.smul_mk, Prod.mk.injEq] at hg'
-  obtain ⟨hg0, hgx, hgp⟩ := hg'
+  obtain ⟨hg0, hgx, hgp⟩ : _ ∧ _ ∧ _ := by simpa only [Prod.smul_mk, Prod.mk.injEq] using hg
   -- `P h`: `σ` agrees with `g` on the flag `h • φ₀`.
   let P : G → Prop := fun h => σV (h • (0 : V5)) = g • h • (0 : V5) ∧
     σE (h • xAxis) = g • h • xAxis ∧ σF (h • plane) = g • h • plane
@@ -184,9 +181,7 @@ theorem existsUnique_of_incidence {σV : V5 → V5} {σE σF : Set V5 → Set V5
     rintro ⟨h, hh⟩
     induction hh using Subgroup.closure_induction_right with
     | one => exact ⟨by simpa using hg0.symm, by simpa using hgx.symm, by simpa using hgp.symm⟩
-    | mul_right x hx y hy ih =>
-      obtain ⟨k, rfl⟩ := hy
-      exact step k ⟨x, hx⟩ ih
+    | mul_right x hx y hy ih => obtain ⟨k, rfl⟩ := hy; exact step k ⟨x, hx⟩ ih
     | mul_inv_cancel x hx y hy ih =>
       obtain ⟨k, rfl⟩ := hy
       have e : (⟨x * (gens3 k)⁻¹, mul_mem hx (inv_mem (Subgroup.subset_closure ⟨k, rfl⟩))⟩ :
