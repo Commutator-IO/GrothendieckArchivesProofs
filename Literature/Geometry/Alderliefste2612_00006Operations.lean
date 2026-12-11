@@ -53,8 +53,10 @@ Commutator-IO/grothendieck-project (`transcripts/85/batch-05.fr.tex`): « `ρ(ε
 
 ## Not formalised
 
-That `E₀` is all of `Aut(F₂)` (Nielsen's generation theorem, which the paper cites from Satoh);
-the profinite groups `E`, `N`, `T` and the index `2^{ℵ₀}`.
+That `E₀` is all of `Aut(F₂)` (Nielsen's generation theorem, which the paper cites from Satoh):
+`Orbits.lean` proves `Inn(F₂) ≤ E₀` and `Abelianization.lean` that `E₀` maps onto `GL₂(ℤ)`, so
+what is missing is `IA(F₂) = Inn(F₂)`; the profinite groups `E`, `N`, `T` and the index `2^{ℵ₀}`
+(`Cantor.lean` proves Lemma `lem-cantor`).
 -/
 
 @[expose] public section

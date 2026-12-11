@@ -57,10 +57,12 @@ moves `(B, A)`, `(A⁻¹, B)`, `(AB, B)`.
 ## Not formalised
 
 `E₀ = Aut(F₂)` (Nielsen's theorem, cited by the paper from Satoh), which would make the last
-statement hold for every automorphism of `F₂`; the profinite half: the closed group `E` and
-continuity of its action, the Gaschütz lifting (`lem-lifting`) that puts both pairs in one
-`Aut(F̂₂)`-orbit, Roman'kov's theorem and the index `2^{ℵ₀}`. (`H/D ≃ C₄²` and the counts of
-Remark `rem-ops-orbit-refinement` are in `Orbits.lean`.)
+statement hold for every automorphism of `F₂` (reduced to `IA(F₂) = Inn(F₂)` in
+`Abelianization.lean`); the profinite half: the closed group `E` and continuity of its action,
+the lift to `Aut(F̂₂)` in `lem-lifting` (the finite Gaschütz lemma and its finite consequence for
+these pairs are in `Lifting.lean`), Roman'kov's theorem and the index `2^{ℵ₀}` (`lem-cantor` is
+in `Cantor.lean`). (`H/D ≃ C₄²` and the counts of Remark `rem-ops-orbit-refinement` are in
+`Orbits.lean`.)
 
 ## Discrepancies
 
