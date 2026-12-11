@@ -33,16 +33,23 @@ A *triangle symmetry* (`IsTriSym`) is a permutation `F` of the primitive vectors
 * `det_type_iff` (Theorem B, determinant types): `F` keeps the determinant type `± a ∧ b` of
   every basis in `c` iff `det L_c = ± 1`.
 * `linear_of_connected` (Theorem B): if the basis graph is connected, `F` is globally linear.
+* `isUnitTriSym_piecewise` (Theorem B, converse): matrices `L_c` carrying each component `c`
+  into `π c`, `π` a permutation of the components, define a unit-equivariant triangle symmetry
+  `a ↦ L_c a` (`a ∈ c`).
+* `linear_iff_connected` (Theorem B): every unit-equivariant triangle symmetry is globally linear
+  iff the basis graph is connected (the shear `I + E₁₂` on the standard component, the identity
+  elsewhere, has determinant `1` and is not linear when there are two components).
 * `field_symmetry`, `int_symmetry`, `zmod_symmetry` (**Corollary 6.6**): over a field every
   unit-equivariant triangle symmetry is induced by a unique element of `GL₂(K)`; over `ℤ` and
   `ℤ/n` (`n ≥ 1`) every (antipodal) triangle symmetry is.
 
 ## Not formalised
 
-The rest of Theorem B: the converse (every family `(L_c)` permuting the components is a
-symmetry), the stabiliser `GE₂(R)` of the standard component (the cited theorem of Blunck and
-Havlicek; `GE₂` is not in Mathlib), the wreath-product description, and the existence of a
-non-linear symmetry when the graph is disconnected (Corollary 4.4).
+The parts of Theorem B and Corollary 4.4 that go through `GE₂(R)`: the stabiliser of the
+standard component is `GE₂(R)` (Proposition 4.3, the cited theorem of Blunck and Havlicek), the
+wreath-product description `GE₂(R)^𝒞 ⋊ Sym(𝒞)`, and « connected iff `GE₂(R) = GL₂(R)` ».
+`GE₂` is not in Mathlib; the statements are proved here with « the basis graph is connected »
+in place of « `GE₂(R) = GL₂(R)` ».
 
 ## References
 
@@ -346,6 +353,207 @@ theorem det_type_iff {F : Prim R ≃ Prim R} {L : (Fin 2 → R) ≃ₗ[R] (Fin 2
   · intro h a b ha hb _
     rw [hL a ha, hL b hb, hdet]
     rcases h with h | h <;> rw [h] <;> simp
+
+/-! ## Theorem B: the converse, and disconnected graphs -/
+
+omit [Nontrivial R] in
+/-- `L a ∧ L b = det L · (a ∧ b)`. -/
+theorem det2_linearEquiv (L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) (a b : Fin 2 → R) :
+    det2 (L a) (L b) = LinearMap.det L.toLinearMap * det2 a b := by
+  have h := det2_mulVec (LinearMap.toMatrix' L.toLinearMap) a b
+  rwa [LinearMap.toMatrix'_mulVec, LinearMap.toMatrix'_mulVec, LinearMap.det_toMatrix'] at h
+
+omit [Nontrivial R] in
+theorem isUnit_det2_linearEquiv_iff (L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) (a b : Fin 2 → R) :
+    IsUnit (det2 (L a) (L b)) ↔ IsUnit (det2 a b) := by
+  rw [det2_linearEquiv, IsUnit.mul_iff]
+  exact ⟨fun h => h.2, fun h => ⟨L.isUnit_det', h⟩⟩
+
+omit [Nontrivial R] in
+theorem unimod_linearEquiv (L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) {x : Fin 2 → R} (hx : Unimod x) :
+    Unimod (L x) := by
+  obtain ⟨y, hy⟩ := hx
+  have h1 : IsUnit (det2 x y) := by rw [hy]; exact isUnit_one
+  exact unimod_of_isUnit (z := L y) ((isUnit_det2_linearEquiv_iff L x y).2 h1)
+
+/-- `L` on primitive vectors. -/
+def primMap (L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) (x : Prim R) : Prim R :=
+  ⟨L x.val, unimod_linearEquiv L x.property⟩
+
+/-- A linear automorphism permutes the components. -/
+theorem comp_primMap (L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) {x y : Prim R} (h : comp x = comp y) :
+    comp (primMap L x) = comp (primMap L y) := by
+  let f : basisGraph R →g basisGraph R :=
+    ⟨primMap L, fun hab => (isUnit_det2_linearEquiv_iff L _ _).2 hab⟩
+  exact SimpleGraph.ConnectedComponent.eq.2 ((SimpleGraph.ConnectedComponent.exact h).map f)
+
+omit [Nontrivial R] in
+theorem primMap_symm (L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) (x : Prim R) :
+    primMap L.symm (primMap L x) = x := Subtype.ext (L.symm_apply_apply x.val)
+
+omit [Nontrivial R] in
+theorem primMap_symm' (L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) (x : Prim R) :
+    primMap L (primMap L.symm x) = x := Subtype.ext (L.apply_symm_apply x.val)
+
+/-- The symmetry `F(a) = L_c a` (`a ∈ c`) of a family of matrices `L_c` carrying `c` into
+`π c`. -/
+noncomputable def piecewise (π : Comp R ≃ Comp R) (L : Comp R → (Fin 2 → R) ≃ₗ[R] (Fin 2 → R))
+    (hL : ∀ x : Prim R, comp (primMap (L (comp x)) x) = π (comp x)) : Prim R ≃ Prim R where
+  toFun x := primMap (L (comp x)) x
+  invFun y := primMap (L (π.symm (comp y))).symm y
+  left_inv x := by
+    simp only [hL, Equiv.symm_apply_apply, primMap_symm]
+  right_inv y := by
+    -- `L_d⁻¹ y` lies in `d = π⁻¹ (comp y)`
+    have key : comp (primMap (L (π.symm (comp y))).symm y) = π.symm (comp y) := by
+      obtain ⟨x₀, hx₀⟩ := (π.symm (comp y)).exists_rep
+      have h1 : comp (primMap (L (π.symm (comp y))) x₀) = comp y := by
+        have := hL x₀
+        rw [show comp x₀ = π.symm (comp y) from hx₀, Equiv.apply_symm_apply] at this
+        exact this
+      have := comp_primMap (L (π.symm (comp y))).symm h1
+      rw [primMap_symm] at this
+      rw [← this]
+      exact hx₀
+    change primMap (L (comp (primMap (L (π.symm (comp y))).symm y)))
+      (primMap (L (π.symm (comp y))).symm y) = y
+    rw [key, primMap_symm']
+
+theorem piecewise_apply (π : Comp R ≃ Comp R) (L : Comp R → (Fin 2 → R) ≃ₗ[R] (Fin 2 → R))
+    (hL : ∀ x : Prim R, comp (primMap (L (comp x)) x) = π (comp x)) (x : Prim R) :
+    (piecewise π L hL x).val = L (comp x) x.val := rfl
+
+/-- A basis triangle lies in one component. -/
+theorem comp_of_basisTriangle {a b c : Prim R} (hab : IsUnit (det2 a.val b.val))
+    (hc : c.val = -a.val - b.val) : comp b = comp a ∧ comp c = comp a := by
+  obtain ⟨hac, -⟩ := tri_pairs hab hc
+  exact ⟨(comp_eq_of_adj hab).symm, (comp_eq_of_adj hac).symm⟩
+
+omit [Nontrivial R] in
+theorem basisTriangle_image {L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)} {G : Prim R → Prim R}
+    {a b c : Prim R} (hab : IsUnit (det2 a.val b.val)) (hc : c.val = -a.val - b.val)
+    (hG : ∀ x ∈ ({a, b, c} : Set (Prim R)), (G x).val = L x.val) :
+    IsBasisTriangle (G '' {a, b, c}) := by
+  refine ⟨G a, G b, G c, ?_, ?_, ?_⟩
+  · rw [hG a (by simp), hG b (by simp), isUnit_det2_linearEquiv_iff]; exact hab
+  · rw [hG a (by simp), hG b (by simp), hG c (by simp), hc, map_sub, map_neg]
+  · rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton]
+
+/-- **Theorem B, converse**: a family of matrices `L_c` carrying each component `c` into `π c`,
+for a permutation `π` of the components, defines a unit-equivariant triangle symmetry. -/
+@[montpellier "79, 81–82"]
+theorem isUnitTriSym_piecewise (π : Comp R ≃ Comp R)
+    (L : Comp R → (Fin 2 → R) ≃ₗ[R] (Fin 2 → R))
+    (hL : ∀ x : Prim R, comp (primMap (L (comp x)) x) = π (comp x)) :
+    IsUnitTriSym (piecewise π L hL) where
+  smul u x := by
+    apply Subtype.ext
+    have hc : comp (primSmul u x) = comp x := comp_smul x u _
+    change L (comp (primSmul u x)) (primSmul u x).val = (u : R) • L (comp x) x.val
+    rw [hc]
+    exact map_smul _ _ _
+  tri s := by
+    rintro ⟨a, b, c, hab, hc, rfl⟩
+    obtain ⟨hb, hc'⟩ := comp_of_basisTriangle hab hc
+    refine basisTriangle_image (L := L (comp a)) hab hc fun x hx => ?_
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+    rcases hx with h | h | h <;> rw [h]
+    · rfl
+    · rw [piecewise_apply, hb]
+    · rw [piecewise_apply, hc']
+  tri_symm s := by
+    rintro ⟨a, b, c, hab, hc, rfl⟩
+    obtain ⟨hb, hc'⟩ := comp_of_basisTriangle hab hc
+    refine basisTriangle_image (L := (L (π.symm (comp a))).symm) hab hc fun x hx => ?_
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+    rcases hx with h | h | h <;> rw [h]
+    · rfl
+    · change (primMap (L (π.symm (comp b))).symm b).val = _
+      rw [hb]; rfl
+    · change (primMap (L (π.symm (comp c))).symm c).val = _
+      rw [hc']; rfl
+
+/-- The shear `(v₀, v₁) ↦ (v₀ + v₁, v₁)`, `I + E₁₂`. -/
+def shear : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R) where
+  toFun v := ![v 0 + v 1, v 1]
+  invFun v := ![v 0 - v 1, v 1]
+  map_add' v w := by ext i; fin_cases i <;> simp [add_add_add_comm]
+  map_smul' r v := by ext i; fin_cases i <;> simp [mul_add]
+  left_inv v := by ext i; fin_cases i <;> simp
+  right_inv v := by ext i; fin_cases i <;> simp
+
+omit [Nontrivial R] in
+theorem shear_e₁ : shear (e₁ : Fin 2 → R) = e₁ := by
+  ext i; fin_cases i <;> simp [shear]
+
+omit [Nontrivial R] in
+theorem shear_e₂ : shear (e₂ : Fin 2 → R) = e₁ + e₂ := by
+  ext i; fin_cases i <;> simp [shear]
+
+section Disconnected
+
+variable (hR : UnitGen R)
+include hR
+
+/-- **Theorem B: every unit-equivariant triangle symmetry is globally linear iff the basis graph
+is connected** (the shear `I + E₁₂` on the standard component and the identity elsewhere is a
+symmetry, of determinant `1`, that no single matrix induces when there are two components). -/
+@[montpellier "79, 81–82"]
+theorem linear_iff_connected :
+    (∀ F : Prim R ≃ Prim R, IsUnitTriSym F →
+      ∃ L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R), ∀ x : Prim R, (F x).val = L x.val) ↔
+      (basisGraph R).Connected := by
+  refine ⟨fun h => ?_, fun hc F hF => (linear_of_connected hR hc hF).exists⟩
+  have e₁p : Unimod (e₁ : Fin 2 → R) := ⟨e₂, det2_e⟩
+  have e₂p : Unimod (e₂ : Fin 2 → R) := unimod_of_isUnit (z := e₁) (by
+    rw [det2_swap, det2_e]; exact isUnit_one.neg)
+  set c₀ := comp (⟨e₁, e₁p⟩ : Prim R)
+  have : Nonempty (Prim R) := ⟨⟨e₁, e₁p⟩⟩
+  by_contra hnc
+  -- a vector `x` outside the standard component
+  obtain ⟨x, hx⟩ : ∃ x : Prim R, comp x ≠ c₀ := by
+    by_contra hall
+    push Not at hall
+    exact hnc ⟨fun u v => SimpleGraph.ConnectedComponent.exact ((hall u).trans (hall v).symm)⟩
+  classical
+  let L : Comp R → (Fin 2 → R) ≃ₗ[R] (Fin 2 → R) := fun c =>
+    if c = c₀ then shear else LinearEquiv.refl R _
+  have hL : ∀ y : Prim R, comp (primMap (L (comp y)) y) = (Equiv.refl _) (comp y) := by
+    intro y
+    by_cases hy : comp y = c₀
+    · simp only [L, hy, ↓reduceIte, Equiv.refl_apply]
+      have := comp_primMap (shear (R := R)) hy
+      rw [this]
+      exact congrArg comp (Subtype.ext (shear_e₁ (R := R)))
+    · simp only [L, hy, ↓reduceIte, Equiv.refl_apply]
+      rfl
+  obtain ⟨M, hM⟩ := h _ (isUnitTriSym_piecewise _ L hL)
+  -- `M` fixes a basis of the component of `x`, so `M = 1`
+  obtain ⟨yv, hyv⟩ := x.property
+  have hyx : IsUnit (det2 yv x.val) := by rw [det2_swap, hyv]; exact isUnit_one.neg
+  have hyp : Unimod yv := unimod_of_isUnit hyx
+  have hxy : IsUnit (det2 x.val yv) := by rw [hyv]; exact isUnit_one
+  have hy : comp ⟨yv, hyp⟩ ≠ c₀ := by rwa [← comp_eq_of_adj (x := x) (y := ⟨yv, hyp⟩) hxy]
+  have fix : ∀ (z : Prim R), comp z ≠ c₀ → M z.val = z.val := fun z hz => by
+    rw [← hM, piecewise_apply]
+    simp [L, hz]
+  have hM1 : M.toLinearMap.toAddMonoidHom = AddMonoidHom.id _ := ext_of_units hR hxy fun u => by
+    have k1 : comp (primSmul u x) ≠ c₀ := by
+      rwa [show comp (primSmul u x) = comp x from comp_smul x u _]
+    have k2 : comp (primSmul u ⟨yv, hyp⟩) ≠ c₀ := by
+      rwa [show comp (primSmul u ⟨yv, hyp⟩) = comp ⟨yv, hyp⟩ from comp_smul _ u _]
+    exact ⟨fix _ k1, fix _ k2⟩
+  have h2 := hM ⟨e₂, e₂p⟩
+  have h12 : IsUnit (det2 (e₂ : Fin 2 → R) e₁) := by
+    rw [det2_swap, det2_e]; exact isUnit_one.neg
+  have hc₂ : comp (⟨e₂, e₂p⟩ : Prim R) = c₀ := comp_eq_of_adj h12
+  rw [piecewise_apply, hc₂] at h2
+  have h3 : M e₂ = e₂ := DFunLike.congr_fun hM1 e₂
+  simp only [L, ↓reduceIte] at h2
+  rw [h3, shear_e₂, add_eq_right] at h2
+  exact one_ne_zero (congrFun h2 0)
+
+end Disconnected
 
 /-! ## Corollary 6.6 -/
 
