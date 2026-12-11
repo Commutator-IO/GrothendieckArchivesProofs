@@ -532,9 +532,8 @@ theorem coe_smul (g : G) (x : V5) : g • x = (g : Equiv.Perm V5) x := rfl
 theorem smul_set_eq_iff (g : G) (S : Set V5) :
     g • S = S ↔ ∀ x ∈ S, (g : Equiv.Perm V5) x ∈ S := by
   refine ⟨fun h x hx => h ▸ Set.smul_mem_smul_set hx, fun h => ?_⟩
-  refine Set.eq_of_subset_of_ncard_le ?_ (Set.ncard_smul_set g S).ge
-  rintro _ ⟨x, hx, rfl⟩
-  exact h x hx
+  exact Set.eq_of_subset_of_ncard_le (by rintro _ ⟨x, hx, rfl⟩; exact h x hx)
+    (Set.ncard_smul_set g S).ge
 
 theorem card_stabilizer_eq (x : V5) :
     Nat.card (MulAction.stabilizer G x) =
@@ -628,11 +627,10 @@ theorem parabolic_le : P₀ ≤ G :=
 /-- `P₀` fixes the origin: it lies in `K₀`. -/
 @[montpellier "70, 117–118"]
 theorem parabolic_le_stabilizer : P₀.subgroupOf G ≤ MulAction.stabilizer G (0 : V5) := by
-  intro g hg
   have hle : P₀ ≤ MulAction.stabilizer (Equiv.Perm V5) (0 : V5) :=
     Subgroup.closure_le _ |>.2 <| Set.range_subset_iff.2 fun k => by
       fin_cases k <;> exact MulAction.mem_stabilizer_iff.2 rfl
-  exact MulAction.mem_stabilizer_iff.2 (MulAction.mem_stabilizer_iff.1 (hle hg))
+  exact fun g hg => hle hg
 
 /-- The `50` cosets of `P₀` in `G`. -/
 @[montpellier "70, 117–118"]
