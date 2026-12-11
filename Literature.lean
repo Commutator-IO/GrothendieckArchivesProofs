@@ -5,10 +5,11 @@ Authors: GrothendieckArchivesProofs contributors
 -/
 module
 
--- Lean checks of papers from the literature that bear on the Montpellier notes: one
--- directory per paper, named after its author and arXiv number. They may import the
--- `Grothendieck` library.
-public import Literature.Planat2612.Braid
-public import Literature.Planat2612.Configurations
-public import Literature.Planat2612.FourPoints
-public import Literature.Planat2612.Vandermonde
+-- Lean checks of papers from the literature that bear on the Montpellier notes, in the topic
+-- directories of `Grothendieck/` (the topic of the folder the paper bears on); a file is named
+-- after the author, the paper's number and its subject. They may import the `Grothendieck`
+-- library.
+public import Literature.AlgebraicGeometry.Planat2612Braid
+public import Literature.AlgebraicGeometry.Planat2612Configurations
+public import Literature.AlgebraicGeometry.Planat2612FourPoints
+public import Literature.AlgebraicGeometry.Planat2612Vandermonde
