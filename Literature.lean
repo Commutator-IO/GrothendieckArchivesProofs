@@ -10,5 +10,6 @@ module
 -- after the author, the paper's number and its subject. They may import the `Grothendieck`
 -- library.
 public import Literature.Combinatorics.Alderliefste2612_00009Distance
+public import Literature.Combinatorics.Alderliefste2612_00009Flags
 public import Literature.Combinatorics.Alderliefste2612_00009PSL13
 public import Literature.Combinatorics.Alderliefste2612_00481Envelope

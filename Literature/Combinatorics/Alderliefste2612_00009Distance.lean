@@ -166,4 +166,106 @@ theorem twist_triangle_iff (hσ : σ * σ ∈ U₀) (hl : ∀ (h : H) x, l (h �
       · exact (H1' t' x).2 h3
       · simpa [twistGraph] using symm _ _ h1
 
+/-! ## Condition (1) and strict homotheties -/
+
+/-- Condition (1) of Theorem 8.2: every edge of `B` has both ends in one star of `A`. -/
+def EdgesInStars {S : Type*} (E B : S → S → Prop) : Prop :=
+  ∀ u t, B u t → ∃ p, E p u ∧ E p t
+
+/-- `λ` is a *strict* homothety: the twisted graph `A_λ` is isomorphic to `A`. -/
+def IsStrict {S : Type*} (E : S → S → Prop) (l : Equiv.Perm S) : Prop :=
+  ∃ f : S ≃ S, ∀ u t, twistGraph E l u t ↔ E (f u) (f t)
+
+/-- The base arc `s₀ → t₀`. -/
+theorem isArc_base : A (s₀ U₀) (t₀ U₀ σ) := ⟨1, one_smul _ _, one_smul _ _⟩
+
+/-- Under (H1), `A_λ` is symmetric. -/
+theorem twist_symm (hσ : σ * σ ∈ U₀) (hH1 : ∀ s t, A s t ↔ A (l s) (l⁻¹ t)) {u t : H ⧸ U₀}
+    (h : twistGraph A l u t) : twistGraph A l t u := by
+  have := (hH1 (l⁻¹ u) t).1 h
+  rw [show l (l⁻¹ u) = u from l.apply_symm_apply u] at this
+  exact this.symm hσ
+
+/-- A homothety `λ` moves no vertex to a neighbour (the stars have two distinct vertices). -/
+theorem not_adj_apply (hl : ∀ (h : H) x, l (h • x) = h • l x) (hn : 2 < n)
+    (hpol : ∀ s, IsPolygon n (onStar A A s)) (x : H ⧸ U₀) : ¬ A x (l x) := by
+  intro h
+  obtain ⟨φ, -⟩ := hpol x
+  have h01 : (0 : ZMod n) ≠ 1 := fun h01 => two_ne_zero_of_lt hn (by
+    rw [show (2 : ZMod n) = 1 + 1 by norm_num, ← h01, add_zero])
+  exact h01 (φ.injective (Subtype.ext ((homothety_adj hl h (φ 0).property).trans
+    (homothety_adj hl h (φ 1).property).symm)))
+
+/-- **Theorem 8.2: `A_λ` is a simple graph**: symmetric (above) and without loops. -/
+theorem twist_irrefl (hl : ∀ (h : H) x, l (h • x) = h • l x) (hn : 2 < n)
+    (hpol : ∀ s, IsPolygon n (onStar A A s)) (u : H ⧸ U₀) : ¬ twistGraph A l u u := by
+  intro h
+  have := not_adj_apply hl hn hpol (l⁻¹ u)
+  rw [show l (l⁻¹ u) = u from l.apply_symm_apply u] at this
+  exact this h
+
+/-- **Theorem 8.2, (1) ⟺ (2), of hexagon:2612.00009 (pages 187–188, (30)).** In the setting of
+`twist_triangle_iff`, every edge of `A_λ` has both ends in one star of `A` iff `A_λ` has a
+triangle. -/
+@[montpellier "79, 187–188"]
+theorem edgesInStars_iff (hσ : σ * σ ∈ U₀) (hl : ∀ (h : H) x, l (h • x) = h • l x)
+    (hH1 : ∀ s t, A s t ↔ A (l s) (l⁻¹ t)) (hn : 2 < n)
+    (hpol : ∀ s, IsPolygon n (onStar A A s)) (hconn : ∀ a b, Relation.ReflTransGen A a b) :
+    EdgesInStars A (twistGraph A l) ↔ HasTriangle (twistGraph A l) := by
+  have H1' : ∀ u t, A (l⁻¹ u) t ↔ A u (l⁻¹ t) := fun u t => by
+    simpa using hH1 (l⁻¹ u) t
+  constructor
+  · -- the edge `λ s₀ — t₀` gives the path `λ s₀ — p — t₀ — s₀`
+    intro h
+    obtain ⟨p, hp1, hp2⟩ := h (l (s₀ U₀)) (t₀ U₀ σ) (by simpa [twistGraph] using isArc_base)
+    refine (twist_triangle_iff hσ hl hH1 hn hpol hconn (l (s₀ U₀))).2 ?_
+    refine Or.inr (Or.inr (Or.inr ⟨p, t₀ U₀ σ, hp1.symm hσ, hp2, ?_⟩))
+    simpa using isArc_base.symm hσ
+  · -- a triangle `{a, b, c}` puts its edge `a — b` in the star of `λ⁻¹ c`; `H` is transitive
+    -- on the edges of `A_λ`
+    rintro ⟨a, b, c, -, -, -, hab, hbc, hac⟩ u t hut
+    have hca : A (l⁻¹ c) a := ((H1' a c).1 hac).symm hσ
+    have hcb : A (l⁻¹ c) b := ((H1' b c).1 hbc).symm hσ
+    obtain ⟨h₁, e₁, e₂⟩ := hab
+    obtain ⟨h₂, e₃, e₄⟩ := hut
+    set g := h₂ * h₁⁻¹
+    have ga : g • a = u := by
+      have : g • l⁻¹ a = l⁻¹ u := by rw [← e₁, ← e₃, smul_smul, inv_mul_cancel_right]
+      apply l⁻¹.injective
+      rw [inv_commute hl, this]
+    have gb : g • b = t := by rw [← e₂, ← e₄, smul_smul, inv_mul_cancel_right]
+    exact ⟨g • l⁻¹ c, ga ▸ hca.smul g, gb ▸ hcb.smul g⟩
+
+/-- **Theorem 8.2, last clause: a strict homothety satisfies (1)–(3).** If `A_λ ≅ A`, then
+`A_λ` has a triangle, every edge of `A_λ` lies in a star of `A`, and `λ⁻¹ x` is at distance
+`≤ 3` from `x`. -/
+@[montpellier "79, 187–188"]
+theorem strict_conditions (hσ : σ * σ ∈ U₀) (hl : ∀ (h : H) x, l (h • x) = h • l x)
+    (hH1 : ∀ s t, A s t ↔ A (l s) (l⁻¹ t)) (hn : 2 < n)
+    (hpol : ∀ s, IsPolygon n (onStar A A s)) (hconn : ∀ a b, Relation.ReflTransGen A a b)
+    (hs : IsStrict A l) (x : H ⧸ U₀) :
+    HasTriangle (twistGraph A l) ∧ EdgesInStars A (twistGraph A l) ∧
+      DistLeThree A x (l⁻¹ x) := by
+  obtain ⟨f, hf⟩ := hs
+  have ht : HasTriangle (twistGraph A l) := by
+    obtain ⟨a, b, c, hab, hbc, hac, h1, h2, h3⟩ := hasTriangle_of_pol hn hpol (s₀ U₀)
+    refine ⟨f.symm a, f.symm b, f.symm c, fun h => hab (f.symm.injective h),
+      fun h => hbc (f.symm.injective h), fun h => hac (f.symm.injective h), ?_, ?_, ?_⟩ <;>
+      simpa [hf]
+  exact ⟨ht, (edgesInStars_iff hσ hl hH1 hn hpol hconn).2 ht,
+    (twist_triangle_iff hσ hl hH1 hn hpol hconn x).1 ht⟩
+
+/-- **Theorem 8.2: when (1)–(3) hold and `λ ≠ 1`, the distance is exactly `3` unless the
+stars are squares** (`n = 4`: the octahedron, `Folder79.homothety_dist_le_two`). -/
+@[montpellier "79, 187–188"]
+theorem dist_eq_three (hσ : σ * σ ∈ U₀) (hl : ∀ (h : H) x, l (h • x) = h • l x)
+    (hl1 : l ≠ 1) (hn : 2 < n) (hn4 : n ≠ 4)
+    (hpol : ∀ s, IsPolygon n (onStar A A s)) (hconn : ∀ a b, Relation.ReflTransGen A a b)
+    (x : H ⧸ U₀) :
+    l⁻¹ x ≠ x ∧ ¬ A x (l⁻¹ x) ∧ ¬ ∃ t, A x t ∧ A t (l⁻¹ x) := by
+  have hl1' : l⁻¹ ≠ 1 := fun h => hl1 (inv_eq_one.1 h)
+  by_contra hx
+  rw [not_and_or, not_and_or, not_not, not_not, not_not] at hx
+  exact hn4 (homothety_dist_le_two hσ (inv_commute hl) hl1' hn hpol hconn hx).1
+
 end Grothendieck.Alderliefste2612_00009
