@@ -58,13 +58,13 @@ under the stronger reading where every residue is connected (the paper's Proposi
 Vince) the vertex residues here, two disjoint six-cycles, are not connected and the example is
 excluded. The paper itself (§ 1) says that page 119 foresees strengthening the definition.
 
-## Not formalised
+## Not formalised here
 
-That the selected lines and planes satisfy the thinness and extension conditions (11) of
-page 115 (Lemma 12.2), that `G` is transitive on all full flags (only the orbit of the base
-flag is counted), the description of each vertex residue as two six-cycles, that `G` is the
-full incidence-automorphism group (Lemma 3.1), the coordinates `(u, v, N(u, v))` of
-Lemma 12.1, and the persistence over every nonzero `𝔽₅`-algebra (Lemma 12.4).
+The thinness and extension conditions, flag transitivity, the vertex residues, `G` as the full
+automorphism group and the persistence over nonzero `𝔽₅`-algebras are in
+`Alderliefste2612_00011IncidenceF5`, `…AutomorphismsF5` and `…BaseChangeF5`. Not formalised:
+the coordinates `(u, v, N(u, v))` of Lemma 12.1 and the identification of `G` with
+`𝔽₅² ⋊ O(N)`.
 
 ## References
 

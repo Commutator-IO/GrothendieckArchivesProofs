@@ -9,5 +9,8 @@ module
 -- directories of `Grothendieck/` (the topic of the folder the paper bears on); a file is named
 -- after the author, the paper's number and its subject. They may import the `Grothendieck`
 -- library.
+public import Literature.Geometry.Alderliefste2612_00011AutomorphismsF5
+public import Literature.Geometry.Alderliefste2612_00011BaseChangeF5
 public import Literature.Geometry.Alderliefste2612_00011ConfigurationF5
+public import Literature.Geometry.Alderliefste2612_00011IncidenceF5
 public import Literature.Geometry.Alderliefste2612_00011RotationOrders
