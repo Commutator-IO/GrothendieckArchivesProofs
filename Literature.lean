@@ -13,4 +13,5 @@ public import Literature.Geometry.Alderliefste2612_00011AutomorphismsF5
 public import Literature.Geometry.Alderliefste2612_00011BaseChangeF5
 public import Literature.Geometry.Alderliefste2612_00011ConfigurationF5
 public import Literature.Geometry.Alderliefste2612_00011IncidenceF5
+public import Literature.Geometry.Alderliefste2612_00011ParameterRings
 public import Literature.Geometry.Alderliefste2612_00011RotationOrders

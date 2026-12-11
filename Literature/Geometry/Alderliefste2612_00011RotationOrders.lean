@@ -52,9 +52,9 @@ characteristic as missing), `78-parabola-p-gon` (`α = 2`, order `p`, and
 
 ## Not formalised
 
-The representability of the functor `P_n` and the rings `B_n` of Theorem A (only the
-reductions (1.6), (1.7) of `Ψ_p`, `Ψ_{2p}` are proved, as identities of polynomials over
-`𝔽_p`), and the statement for `n = 4` in characteristic `2` beyond the order of `u_0`.
+Theorem A itself (the functor `P_n` and the rings `B_n`) is in
+`Alderliefste2612_00011ParameterRings`: there for reduced rings, with what is missing for
+non-reduced ones.
 
 ## References
 
