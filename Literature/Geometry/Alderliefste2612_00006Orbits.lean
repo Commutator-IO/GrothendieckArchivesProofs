@@ -67,10 +67,6 @@ theorem lift4_add (a c a' c' : ZMod 2) :
     lift4 (a + a') (c + c' + a * a') = lift4 a c + lift4 a' c' := by
   revert a c a' c'; decide
 
-theorem lift4_add' (a c a' c' : ZMod 2) :
-    lift4 (a + a') (c + a * a' + c') = lift4 a c + lift4 a' c' := by
-  revert a c a' c'; decide
-
 theorem lift4_inj {a c a' c' : ZMod 2} : lift4 a c = lift4 a' c' ↔ a = a' ∧ c = c' := by
   revert a c a' c'; decide
 
@@ -81,7 +77,7 @@ def psi : W →* Q where
   map_mul' x y := by
     change Multiplicative.ofAdd (lift4 (x.a + y.a) (x.c + y.c + x.a * y.a),
       lift4 (x.b + y.b) (x.h + x.b * y.b + y.h)) = Multiplicative.ofAdd _
-    rw [lift4_add, lift4_add']
+    rw [lift4_add, add_right_comm x.h, lift4_add]
     rfl
 
 theorem psi_apply (w : W) : psi w = Multiplicative.ofAdd (lift4 w.a w.c, lift4 w.b w.h) := rfl
@@ -141,8 +137,7 @@ theorem sq_eq_one_of_mem_D {k : H} (hk : k ∈ D) : k ^ 2 = 1 := by
   revert k hk
   rw [forall_D]
   intro d e f g
-  rw [← map_pow, ← map_one eH]
-  congr 1
+  rw [← map_pow, ← map_one eH, eH.apply_eq_iff_eq]
   revert d e f g; decide
 
 /-- `lem-H`: `D` is abelian. -/
@@ -154,8 +149,7 @@ theorem mul_comm_of_mem_D {k l : H} (hk : k ∈ D) (hl : l ∈ D) : k * l = l * 
   revert l hl
   rw [forall_D]
   intro d' e' f' g'
-  rw [← map_mul, ← map_mul]
-  congr 1
+  rw [← map_mul, ← map_mul, eH.apply_eq_iff_eq]
   revert d e f g d' e' f' g'; decide
 
 /-- `H → C₄²`, with kernel `D`. -/
@@ -455,10 +449,8 @@ theorem reach_region {A B : W} (h : det2 A B = 1) : ∃ d e f g d' e' f' g' : ZM
   obtain ⟨⟨a, b, c, d, e, f, g, h'⟩, ⟨a', b', c', d', e', f', g', h''⟩⟩ := r
   simp only [Prod.mk.injEq, psi_apply, Multiplicative.ofAdd.apply_eq_iff_eq] at hrun
   obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hrun
-  have e1 : (1 : ZMod 4) = lift4 1 0 := rfl
-  have e0 : (0 : ZMod 4) = lift4 0 0 := rfl
-  rw [e1, lift4_inj] at h1 h4
-  rw [e0, lift4_inj] at h2 h3
+  rw [show (1 : ZMod 4) = lift4 1 0 from rfl, lift4_inj] at h1 h4
+  rw [show (0 : ZMod 4) = lift4 0 0 from rfl, lift4_inj] at h2 h3
   obtain ⟨rfl, rfl⟩ := h1; obtain ⟨rfl, rfl⟩ := h2
   obtain ⟨rfl, rfl⟩ := h3; obtain ⟨rfl, rfl⟩ := h4
   exact ⟨d, e, f, g, d', e', f', g', hreach⟩
@@ -485,11 +477,9 @@ theorem reach_X_Y {A B : W} (h : det2 A B = 1) : Reach (A, B) (X, Y (iota ⁅A, 
   obtain ⟨hdet, hA, hB⟩ := conj_region d e f g d' e' f' g'
   have h₂ := Reach.conj (⟨1, 0, 0, d, e, f, g, 0⟩, ⟨0, 1, 0, d', e', f', g', 0⟩)
     (m := conjugator d e f g d' e' f' g') (by rw [closure_eq_top_of_det2 hdet]; trivial)
-  simp only at h₂
-  rw [hA, hB] at h₂
   have hι := (hr.iota h).2
-  simp only at hι
-  rw [hι] at h₂
+  simp only at h₂ hι
+  rw [hA, hB, hι] at h₂
   exact hr.trans h₂
 
 /-- `rem-ops-orbit-refinement`, in `W`. -/
@@ -497,9 +487,8 @@ theorem reach_iff_iota_W {p q : W × W} (hp : det2 p.1 p.2 = 1) (hq : det2 q.1 q
     Reach p q ↔ iota ⁅p.1, p.2⁆ = iota ⁅q.1, q.2⁆ := by
   refine ⟨fun h => (h.iota hp).2.symm, fun h => ?_⟩
   have h₁ := reach_X_Y hp
-  have h₂ := reach_X_Y hq
   rw [h] at h₁
-  exact h₁.trans h₂.symm
+  exact h₁.trans (reach_X_Y hq).symm
 
 /-! ## Back in `H` -/
 
@@ -584,9 +573,8 @@ theorem corr_mul_corr (A : W) : corr A * corr A = 1 := by
   unfold corr; split_ifs <;> decide
 
 theorem E15_comm (B : W) : B * E15 * B⁻¹ = E15 := by
-  have := Subgroup.mem_center_iff.1 (UT.e15_mem_center 1) B
-  rw [show e15 1 = E15 from rfl] at this
-  rw [this, mul_inv_cancel_right]
+  rw [show E15 = e15 1 from rfl, Subgroup.mem_center_iff.1 (UT.e15_mem_center 1) B,
+    mul_inv_cancel_right]
 
 theorem iota_mul_E15 (K : W) : iota (K * E15) = iota K + 1 := by
   simp [iota, UT.mul_def, E15]; ring
@@ -609,30 +597,24 @@ def flipFibre (t : ZMod 2) : {p : W × W // det2 p.1 p.2 = 1 ∧ iota ⁅p.1, p.
     rw [det2_corr, iota_corr p.property.1, p.property.2]; exact ⟨p.property.1, rfl⟩⟩
   invFun p := ⟨(p.val.1, p.val.2 * corr p.val.1), by
     refine ⟨by rw [det2_corr]; exact p.property.1, ?_⟩
-    rw [iota_corr p.property.1, p.property.2]; ring_nf
-    rw [show (2 : ZMod 2) = 0 from rfl]; ring⟩
+    rw [iota_corr p.property.1, p.property.2, CharTwo.add_cancel_right]⟩
   left_inv p := by ext <;> simp [mul_assoc, corr_mul_corr]
   right_inv p := by ext <;> simp [mul_assoc, corr_mul_corr]
 
 theorem card_fibre (t : ZMod 2) :
     Fintype.card {p : W × W // det2 p.1 p.2 = 1 ∧ iota ⁅p.1, p.2⁆ = t} = 12288 := by
+  have h2 : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
   have hsum : Fintype.card {p : W × W // det2 p.1 p.2 = 1 ∧ iota ⁅p.1, p.2⁆ = 0} +
       Fintype.card {p : W × W // det2 p.1 p.2 = 1 ∧ iota ⁅p.1, p.2⁆ = 1} = 24576 := by
     rw [← card_det2, ← Fintype.card_sum]
     refine Fintype.card_congr ((Equiv.subtypeEquivRight fun p => ?_).trans
       (subtypeOrEquiv _ _ ?_)).symm
-    · have : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
-      constructor
-      · intro h; rcases this (iota ⁅p.1, p.2⁆) with h' | h'
-        · exact Or.inl ⟨h, h'⟩
-        · exact Or.inr ⟨h, h'⟩
-      · rintro (h | h) <;> exact h.1
+    · rcases h2 (iota ⁅p.1, p.2⁆) with h | h <;> simp [h]
     · simp only [Pi.disjoint_iff, Prop.disjoint_iff]
-      rintro p ⟨⟨-, h0⟩, -, h1⟩; rw [h0] at h1; exact absurd h1 (by decide)
+      rintro p ⟨⟨-, h0⟩, -, h1⟩; simp [h0] at h1
   have h01 := Fintype.card_congr (flipFibre 0)
   rw [zero_add] at h01
-  have : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
-  rcases this t with rfl | rfl <;> omega
+  rcases h2 t with rfl | rfl <;> omega
 
 /-- The generating pairs of `H` are the images of those of `W`. -/
 noncomputable def genEquiv (P : W × W → Prop) : {p : W × W // det2 p.1 p.2 = 1 ∧ P p} ≃
