@@ -105,8 +105,7 @@ theorem natDegree_recip {S : Type*} [CommRing S] [Nontrivial S] {P : S[X]} (hP :
 /-- `Ψ_n` is monic: its leading coefficient is `Φ_n(0) = 1`. -/
 theorem Psi_monic {n : ℕ} (hn : 3 ≤ n) : (Psi n).Monic := by
   have h := Folder70.eval_zero_recip (Psi n)
-  rw [recip_Psi hn, ← coeff_zero_eq_eval_zero, cyclotomic_coeff_zero ℤ (by omega)] at h
-  exact h.symm
+  rwa [recip_Psi hn, ← coeff_zero_eq_eval_zero, cyclotomic_coeff_zero ℤ (by omega), eq_comm] at h
 
 /-- `deg Ψ_n = φ(n)/2`. -/
 theorem natDegree_Psi {n : ℕ} (hn : 3 ≤ n) : 2 * (Psi n).natDegree = n.totient := by
@@ -130,8 +129,7 @@ theorem exists_eq_add_inv [IsAlgClosed k] (α : k) : ∃ ζ : k, ζ ≠ 0 ∧ α
 theorem isRoot_cyclotomic {n : ℕ} (hn : 3 ≤ n) {ζ : k} (hζ : ζ ≠ 0)
     (h : aeval (ζ + ζ⁻¹) (Psi n) = 0) : IsRoot (cyclotomic n k) ζ := by
   have := Folder70.aeval_recip (Psi n) hζ
-  rw [h, mul_zero, recip_Psi hn, aeval_def, eval₂_eq_eval_map, map_cyclotomic] at this
-  exact this
+  rwa [h, mul_zero, recip_Psi hn, aeval_def, eval₂_eq_eval_map, map_cyclotomic] at this
 
 end Roots
 
@@ -151,12 +149,12 @@ theorem F_eval_eq_zero_iff {ζ : k} (hζ : ζ ≠ 0) (h2 : ζ ^ 2 ≠ 1) (N : �
     · simp [F_zero]
     · have hc := F_even_closed ζ ζ⁻¹ ht j
       rw [show (2 * (j + 1) : ℕ) = ((2 * (j : ℤ) + 2 : ℤ)) by push_cast; ring,
-        show 2 * (j + 1) = 2 * j + 2 by ring]
-      rw [← sub_eq_zero (b := (1 : k)), ← hc, mul_assoc, mul_eq_zero, mul_eq_zero, or_iff_left]
+        show 2 * (j + 1) = 2 * j + 2 by ring, ← sub_eq_zero (b := (1 : k)), ← hc, mul_assoc,
+        mul_eq_zero, mul_eq_zero, or_iff_left]
       · exact not_or.2 ⟨h2', pow_ne_zero _ hζ⟩
   · have hc := F_odd_closed ζ ζ⁻¹ ht j
-    rw [show ((2 * j + 1 : ℕ) : ℤ) = 2 * (j : ℤ) + 1 by push_cast; ring]
-    rw [← sub_eq_zero (b := (1 : k)), ← hc, mul_assoc, mul_eq_zero, mul_eq_zero, or_iff_left]
+    rw [show ((2 * j + 1 : ℕ) : ℤ) = 2 * (j : ℤ) + 1 by push_cast; ring,
+      ← sub_eq_zero (b := (1 : k)), ← hc, mul_assoc, mul_eq_zero, mul_eq_zero, or_iff_left]
     exact not_or.2 ⟨h1, pow_ne_zero _ hζ⟩
 
 /-- For `ζ ≠ 0`, `ζ² ≠ 1`: `u_{ζ+ζ⁻¹}^N = id ⇔ ζ^N = 1`. -/
@@ -238,8 +236,7 @@ theorem orderOf_u_of_one {n r : ℕ} (hn : 3 ≤ n) (hnm : n = p ^ r) (hp2 : p �
     exact_mod_cast (CharP.cast_eq_zero_iff k p _).2 ⟨1, by rw [hj]; ring⟩
   · intro h
     have := congrArg (fun g => g ^ (1 : ℤ)) h
-    simp only [one_zpow] at this
-    rw [zpow_eq_one_iff, F_one, eval_one] at this
+    rw [one_zpow, zpow_eq_one_iff, F_one, eval_one] at this
     exact one_ne_zero this
 
 /-- **Proposition 7.2**, `m = 2`: then `p` is odd, `α = −2`, and `u_α` has order `2p`: the
@@ -262,7 +259,7 @@ theorem orderOf_u_of_one_char_two [CharP k 2] {n r : ℕ} (hn : 3 ≤ n) (hnm : 
   rw [IsPrimitiveRoot.one_right_iff.1 hζ, inv_one, one_add_one_eq_two, h2]
   refine ⟨rfl, ?_⟩
   rw [← h2, show 4 = 2 ^ (1 + 1) by norm_num]
-  refine orderOf_eq_prime_pow ?_ ?_
+  apply orderOf_eq_prime_pow
   · rw [← zpow_natCast, zpow_eq_one_iff, show (((2 ^ 1 : ℕ)) : ℤ) = 2 * ((0 : ℕ) : ℤ) + 2 by
       norm_num, (eval_two_F 0).2]
     simp
