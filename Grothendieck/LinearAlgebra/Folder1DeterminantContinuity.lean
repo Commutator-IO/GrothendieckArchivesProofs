@@ -6,6 +6,7 @@ Authors: GrothendieckArchivesProofs contributors
 module
 
 public import Mathlib
+public import LeanPool.LinearAlgebraCombinatoricsAndAnalysis.FugledeKadisonDetCommutative
 import Grothendieck.Attr
 
 /-!
@@ -45,6 +46,11 @@ In the commutative model `L^∞(μ)`, trace `∫ · ∂μ`, `Δ_μ(f) = exp ∫ 
 * The semifinite algebra `L^∞[0, ∞[`, trace `∫₀^∞`, on `1 + L¹` (`fkDetS`):
   `integrable_log_abs_one_add` (`Δ(1 + x)` is defined for `x ∈ L¹` with `1 + x` invertible),
   `fkDetS_mul` (Prop. 8) and `eventually_fkDetS_lt` (upper semicontinuity for `‖x_n − x‖₁`).
+
+The general lemmas (multiplicativity, the concavity bound, upper semicontinuity, `1 + L¹`) are
+those of `LeanPool.LinearAlgebraCombinatoricsAndAnalysis.FugledeKadisonDetCommutative`
+(`MeasureTheory.fugledeKadisonDet`, for `‖·‖` in place of `|·|`), of which the statements below
+are the real-valued instances.
 
 ## Not formalised
 
@@ -100,22 +106,6 @@ theorem memLp_top_a (n : ℕ) : MemLp (a n) ⊤ (volume.restrict (Icc (0 : ℝ) 
     rw [Real.norm_eq_abs, abs_le]
     exact ⟨by linarith [exp_neg_le_a n x, Real.exp_pos (-n : ℝ)], a_le_one n x⟩)
 
-theorem abs_a_sub_one (n : ℕ) (x : ℝ) :
-    |a n x - 1| = (Iic (1 / n : ℝ)).indicator (fun _ => 1 - Real.exp (-n)) x := by
-  rcases le_or_gt x (1 / n) with hx | hx
-  · rw [a_of_le hx, indicator_of_mem (show x ∈ Iic (1 / n : ℝ) from hx), abs_sub_comm,
-      abs_of_nonneg (by simp)]
-  · rw [a_of_lt hx, indicator_of_notMem (show x ∉ Iic (1 / n : ℝ) from not_le.2 hx), sub_self,
-      abs_zero]
-
-theorem log_abs_a (n : ℕ) (x : ℝ) :
-    Real.log |a n x| = (Iic (1 / n : ℝ)).indicator (fun _ => -(n : ℝ)) x := by
-  rcases le_or_gt x (1 / n) with hx | hx
-  · rw [a_of_le hx, indicator_of_mem (show x ∈ Iic (1 / n : ℝ) from hx),
-      abs_of_pos (Real.exp_pos _), Real.log_exp]
-  · rw [a_of_lt hx, indicator_of_notMem (show x ∉ Iic (1 / n : ℝ) from not_le.2 hx), abs_one,
-      Real.log_one]
-
 /-- `[0, 1/n]` has measure `1/n` in `[0, 1]`. -/
 theorem measureReal_Iic {n : ℕ} (hn : 1 ≤ n) :
     (volume.restrict (Icc (0 : ℝ) 1)).real (Iic (1 / n : ℝ)) = 1 / n := by
@@ -131,8 +121,9 @@ theorem measureReal_Iic {n : ℕ} (hn : 1 ≤ n) :
 @[montpellier "1, 28–29"]
 theorem traceNorm_sub_one {n : ℕ} (hn : 1 ≤ n) :
     ∫ x in Icc 0 1, |a n x - 1| = (1 - Real.exp (-n)) / n := by
-  simp_rw [abs_a_sub_one]
-  rw [integral_indicator_const _ measurableSet_Iic, measureReal_Iic hn, smul_eq_mul]
+  rw [show (∫ x in Icc 0 1, |a n x - 1|) = _ from
+    integral_norm_one_add_indicator_sub_one (μ := volume.restrict (Icc 0 1)) measurableSet_Iic
+      (Nat.cast_nonneg n), measureReal_Iic hn]
   ring
 
 /-- `‖a_n − 1‖₁ → 0`. -/
@@ -147,9 +138,9 @@ theorem tendsto_traceNorm_sub_one :
 /-- `Δ(a_n) = e^{−1}` for every `n ≥ 1`. -/
 @[montpellier "1, 28–29"]
 theorem fkDet_a {n : ℕ} (hn : 1 ≤ n) : fkDet (a n) = Real.exp (-1) := by
-  simp_rw [fkDet, log_abs_a]
-  rw [integral_indicator_const _ measurableSet_Iic, measureReal_Iic hn, smul_eq_mul,
-    one_div_mul_eq_div, neg_div, div_self (by positivity)]
+  rw [show fkDet (a n) = _ from fugledeKadisonDet_one_add_indicator
+    (μ := volume.restrict (Icc 0 1)) measurableSet_Iic (n : ℝ), measureReal_Iic hn,
+    mul_one_div_cancel (Nat.cast_ne_zero.2 (by omega))]
 
 /-- `Δ(1) = 1`. -/
 theorem fkDet_one : fkDet (fun _ => 1) = 1 := by simp [fkDet]
@@ -182,28 +173,16 @@ theorem fkDet_eq_fkDetμ (f : ℝ → ℝ) : fkDet f = fkDetμ (volume.restrict 
 /-- The pointwise inequality behind upper semicontinuity: for `|a| ≥ δ > 0` and `b ≠ 0`,
 `log |b| ≤ log |a| + |b − a| / δ` (concavity of `log`). -/
 theorem log_abs_le_add {a b δ : ℝ} (hδ : 0 < δ) (ha : δ ≤ |a|) (hb : b ≠ 0) :
-    Real.log |b| ≤ Real.log |a| + δ⁻¹ * |b - a| := by
-  have ha0 : 0 < |a| := hδ.trans_le ha
-  have hb0 : 0 < |b| := abs_pos.2 hb
-  have h1 : Real.log |b| - Real.log |a| ≤ |b| / |a| - 1 := by
-    rw [← Real.log_div hb0.ne' ha0.ne']
-    exact Real.log_le_sub_one_of_pos (div_pos hb0 ha0)
-  have h2 : |b| / |a| - 1 ≤ |b - a| / |a| := by
-    rw [div_sub_one ha0.ne']
-    exact div_le_div_of_nonneg_right (abs_sub_abs_le_abs_sub b a) ha0.le
-  have h3 : |b - a| / |a| ≤ δ⁻¹ * |b - a| := by
-    rw [div_eq_inv_mul]; gcongr
-  linarith
+    Real.log |b| ≤ Real.log |a| + δ⁻¹ * |b - a| :=
+  log_norm_le_log_norm_add_inv_mul_norm_sub (a := a) (b := b) hδ ha (abs_pos.2 hb)
 
 /-- The integrated inequality: `τ(log |g|) ≤ τ(log |f|) + δ⁻¹ ‖g − f‖₁` when `|f| ≥ δ > 0`. -/
 theorem integral_log_abs_le {μ : Measure α} {f g : α → ℝ} {δ : ℝ} (hδ : 0 < δ)
     (hf : ∀ᵐ x ∂μ, δ ≤ |f x|) (hg : ∀ᵐ x ∂μ, g x ≠ 0)
     (hlf : Integrable (fun x => Real.log |f x|) μ) (hlg : Integrable (fun x => Real.log |g x|) μ)
     (hgf : Integrable (fun x => g x - f x) μ) :
-    ∫ x, Real.log |g x| ∂μ ≤ ∫ x, Real.log |f x| ∂μ + δ⁻¹ * ∫ x, |g x - f x| ∂μ := by
-  rw [← integral_const_mul, ← integral_add hlf (hgf.abs.const_mul _)]
-  exact integral_mono_ae hlg (hlf.add (hgf.abs.const_mul _))
-    ((hf.and hg).mono fun x hx => log_abs_le_add hδ hx.1 hx.2)
+    ∫ x, Real.log |g x| ∂μ ≤ ∫ x, Real.log |f x| ∂μ + δ⁻¹ * ∫ x, |g x - f x| ∂μ :=
+  integral_log_norm_le hδ hf hg hlf hlg hgf
 
 /-- **Upper semicontinuity, quantitatively** (Fuglede–Kadison, in the commutative model): if `f`
 is invertible, `|f| ≥ δ > 0`, then `Δ(g) ≤ Δ(f) · exp(‖g − f‖₁ / δ)`. -/
@@ -212,9 +191,8 @@ theorem fkDetμ_le {μ : Measure α} {f g : α → ℝ} {δ : ℝ} (hδ : 0 < δ
     (hf : ∀ᵐ x ∂μ, δ ≤ |f x|) (hg : ∀ᵐ x ∂μ, g x ≠ 0)
     (hlf : Integrable (fun x => Real.log |f x|) μ) (hlg : Integrable (fun x => Real.log |g x|) μ)
     (hgf : Integrable (fun x => g x - f x) μ) :
-    fkDetμ μ g ≤ fkDetμ μ f * Real.exp (δ⁻¹ * ∫ x, |g x - f x| ∂μ) := by
-  rw [fkDetμ, fkDetμ, ← Real.exp_add]
-  exact Real.exp_le_exp.2 (integral_log_abs_le hδ hf hg hlf hlg hgf)
+    fkDetμ μ g ≤ fkDetμ μ f * Real.exp (δ⁻¹ * ∫ x, |g x - f x| ∂μ) :=
+  fugledeKadisonDet_le_mul_exp hδ hf hg hlf hlg hgf
 
 /-- **Upper semicontinuity** of `Δ` at an invertible element for the trace norm: if
 `‖g_n − f‖₁ → 0`, then eventually `Δ(g_n) < Δ(f) + ε`. -/
@@ -224,64 +202,29 @@ theorem eventually_fkDetμ_lt {μ : Measure α} {f : α → ℝ} {g : ℕ → α
     (hg : ∀ n, ∀ᵐ x ∂μ, g n x ≠ 0) (hlg : ∀ n, Integrable (fun x => Real.log |g n x|) μ)
     (hgf : ∀ n, Integrable (fun x => g n x - f x) μ)
     (hlim : Tendsto (fun n => ∫ x, |g n x - f x| ∂μ) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, fkDetμ μ (g n) < fkDetμ μ f + ε := by
-  have h : Tendsto (fun n => fkDetμ μ f * Real.exp (δ⁻¹ * ∫ x, |g n x - f x| ∂μ)) atTop
-      (𝓝 (fkDetμ μ f)) := by
-    simpa using ((Real.continuous_exp.tendsto _).comp (hlim.const_mul δ⁻¹)).const_mul (fkDetμ μ f)
-  filter_upwards [h.eventually (eventually_lt_nhds (lt_add_of_pos_right _ hε))] with n hn
-  exact (fkDetμ_le hδ hf (hg n) hlf (hlg n) (hgf n)).trans_lt hn
+    ∀ᶠ n in atTop, fkDetμ μ (g n) < fkDetμ μ f + ε :=
+  eventually_fugledeKadisonDet_lt hδ hf hlf hg hlg hgf hlim hε
 
 /-- **Prop. 8 in the commutative model**: `Δ(ab) = Δ(a) Δ(b)`. -/
 @[montpellier "1, 27–29"]
 theorem fkDetμ_mul {μ : Measure α} {a b : α → ℝ} (ha : ∀ᵐ x ∂μ, a x ≠ 0) (hb : ∀ᵐ x ∂μ, b x ≠ 0)
     (hla : Integrable (fun x => Real.log |a x|) μ) (hlb : Integrable (fun x => Real.log |b x|) μ) :
-    fkDetμ μ (fun x => a x * b x) = fkDetμ μ a * fkDetμ μ b := by
-  rw [fkDetμ, fkDetμ, fkDetμ, ← Real.exp_add, ← integral_add hla hlb]
-  congr 1
-  refine integral_congr_ae ?_
-  filter_upwards [ha, hb] with x hax hbx
-  rw [abs_mul, Real.log_mul (abs_ne_zero.2 hax) (abs_ne_zero.2 hbx)]
+    fkDetμ μ (fun x => a x * b x) = fkDetμ μ a * fkDetμ μ b :=
+  fugledeKadisonDet_mul ha hb hla hlb
 
 /-- On `1 + L¹`: if `x` is integrable and `|1 + x| ≥ δ > 0`, then `log |1 + x|` is integrable,
 with `|log |1 + x|| ≤ (1 + δ⁻¹) |x|`. -/
 theorem integrable_log_abs_one_add {μ : Measure α} {x : α → ℝ} {δ : ℝ} (hδ : 0 < δ)
     (hx : Integrable x μ) (h : ∀ᵐ t ∂μ, δ ≤ |1 + x t|) :
-    Integrable (fun t => Real.log |1 + x t|) μ := by
-  refine (hx.norm.const_mul (1 + δ⁻¹)).mono'
-    ((Real.measurable_log.comp measurable_abs).comp_aemeasurable
-      (aemeasurable_const.add hx.aemeasurable)).aestronglyMeasurable (h.mono fun t ht => ?_)
-  have hpos : 0 < |1 + x t| := hδ.trans_le ht
-  have hup : Real.log |1 + x t| ≤ |x t| := by
-    linarith [Real.log_le_sub_one_of_pos hpos, abs_add_le 1 (x t), abs_one (α := ℝ)]
-  have hlow : -Real.log |1 + x t| ≤ δ⁻¹ * |x t| := by
-    have := log_abs_le_add hδ ht one_ne_zero
-    rw [abs_one, Real.log_one, show (1 : ℝ) - (1 + x t) = -x t by ring, abs_neg] at this
-    linarith
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_le]
-  have : 0 ≤ δ⁻¹ * |x t| := mul_nonneg (inv_nonneg.2 hδ.le) (abs_nonneg _)
-  constructor <;> nlinarith [abs_nonneg (x t)]
+    Integrable (fun t => Real.log |1 + x t|) μ :=
+  integrable_log_norm_one_add hδ hx h
 
 /-- In a finite measure space, an essentially bounded `f` with `|f| ≥ δ > 0` (an invertible
 element of `L^∞(μ)`) has an integrable `log |f|`. -/
 theorem integrable_log_abs_of_memLp_top {μ : Measure α} [IsFiniteMeasure μ] {f : α → ℝ} {δ : ℝ}
     (hδ : 0 < δ) (hf : ∀ᵐ x ∂μ, δ ≤ |f x|) (hfm : MemLp f ⊤ μ) :
-    Integrable (fun x => Real.log |f x|) μ := by
-  have hfin : eLpNormEssSup f μ < ⊤ := by
-    rw [← eLpNorm_exponent_top hfm.aestronglyMeasurable]
-    exact hfm.eLpNorm_lt_top
-  obtain ⟨C, hC⟩ := eLpNormEssSup_lt_top_iff_isBoundedUnder.1 hfin
-  refine (integrable_const ((C : ℝ) + |Real.log δ|)).mono'
-    ((Real.measurable_log.comp measurable_abs).comp_aemeasurable
-      hfm.aestronglyMeasurable.aemeasurable).aestronglyMeasurable ?_
-  filter_upwards [hf, Filter.eventually_map.1 hC] with x hx hCx
-  have hCx' : |f x| ≤ C := by
-    rw [← Real.norm_eq_abs, ← coe_nnNorm]
-    exact_mod_cast hCx
-  have hpos := hδ.trans_le hx
-  rw [Real.norm_eq_abs, abs_le]
-  constructor
-  · linarith [Real.log_le_log hδ hx, neg_abs_le (Real.log δ), C.coe_nonneg]
-  · linarith [Real.log_le_sub_one_of_pos hpos, abs_nonneg (Real.log δ)]
+    Integrable (fun x => Real.log |f x|) μ :=
+  integrable_log_norm_of_memLp_top hδ hf hfm
 
 end General
 
@@ -297,10 +240,7 @@ invertible, `Δ((1 + x)(1 + y)) = Δ(1 + x) Δ(1 + y)`. -/
 theorem fkDetS_mul {x y : ℝ → ℝ} {δ : ℝ} (hδ : 0 < δ) (hx : IntegrableOn x (Ici 0))
     (hy : IntegrableOn y (Ici 0)) (hx' : ∀ t, δ ≤ |1 + x t|) (hy' : ∀ t, δ ≤ |1 + y t|) :
     fkDetμ (volume.restrict (Ici 0)) (fun t => (1 + x t) * (1 + y t)) = fkDetS x * fkDetS y :=
-  fkDetμ_mul (ae_of_all _ fun t => abs_pos.1 (hδ.trans_le (hx' t)))
-    (ae_of_all _ fun t => abs_pos.1 (hδ.trans_le (hy' t)))
-    (integrable_log_abs_one_add hδ hx (ae_of_all _ hx'))
-    (integrable_log_abs_one_add hδ hy (ae_of_all _ hy'))
+  fugledeKadisonDet_one_add_mul hδ hx hy (ae_of_all _ hx') (ae_of_all _ hy')
 
 /-- **Upper semicontinuity, semifinite model**: on `1 + L¹[0, ∞[`, if `1 + x` is invertible,
 `|1 + x| ≥ δ > 0`, and `‖x_n − x‖₁ → 0` with every `1 + x_n` invertible, then eventually
@@ -311,15 +251,9 @@ theorem eventually_fkDetS_lt {x : ℝ → ℝ} {xs : ℕ → ℝ → ℝ} {δ : 
     (hxs : ∀ n, IntegrableOn (xs n) (Ici 0))
     (hxs' : ∀ n, ∃ δn > 0, ∀ t, δn ≤ |1 + xs n t|)
     (hlim : Tendsto (fun n => ∫ t in Ici 0, |xs n t - x t|) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, fkDetS (xs n) < fkDetS x + ε := by
-  refine eventually_fkDetμ_lt hδ (ae_of_all _ hx') (integrable_log_abs_one_add hδ hx
-    (ae_of_all _ hx')) (fun n => ?_) (fun n => ?_) (fun n => ?_) ?_ hε
-  · obtain ⟨δn, hδn, h⟩ := hxs' n
-    exact ae_of_all _ fun t => abs_pos.1 (hδn.trans_le (h t))
-  · obtain ⟨δn, hδn, h⟩ := hxs' n
-    exact integrable_log_abs_one_add hδn (hxs n) (ae_of_all _ h)
-  · exact ((hxs n).sub hx).congr (ae_of_all _ fun t => by simp)
-  · simpa using hlim
+    ∀ᶠ n in atTop, fkDetS (xs n) < fkDetS x + ε :=
+  eventually_fugledeKadisonDet_one_add_lt hδ hx (ae_of_all _ hx') hxs
+    (fun n => (hxs' n).imp fun _ h => ⟨h.1, ae_of_all _ h.2⟩) hlim hε
 
 /-- In `L^∞[0, 1]`: upper semicontinuity at an invertible `f` for the trace norm. With
 `not_continuous_fkDet`, `Δ` is upper semicontinuous but not continuous there. -/
@@ -330,12 +264,7 @@ theorem eventually_fkDet_lt {f : ℝ → ℝ} {g : ℕ → ℝ → ℝ} {δ : �
     (hlim : Tendsto (fun n => ∫ x in Icc 0 1, |g n x - f x|) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, fkDet (g n) < fkDet f + ε := by
   have : IsFiniteMeasure (volume.restrict (Icc (0 : ℝ) 1)) := ⟨by simp⟩
-  refine eventually_fkDetμ_lt hδ (ae_of_all _ hf)
-    (integrable_log_abs_of_memLp_top hδ (ae_of_all _ hf) hfm) (fun n => ?_) (fun n => ?_)
-    (fun n => ((hgm n).integrable le_top).sub (hfm.integrable le_top)) hlim hε
-  · obtain ⟨δn, hδn, h⟩ := hg n
-    exact ae_of_all _ fun t => abs_pos.1 (hδn.trans_le (h t))
-  · obtain ⟨δn, hδn, h⟩ := hg n
-    exact integrable_log_abs_of_memLp_top hδn (ae_of_all _ h) (hgm n)
+  exact eventually_fugledeKadisonDet_lt_of_memLp_top hδ (ae_of_all _ hf) hfm
+    (fun n => (hg n).imp fun _ h => ⟨h.1, ae_of_all _ h.2⟩) hgm hlim hε
 
 end Grothendieck.Folder1DeterminantContinuity
