@@ -91,14 +91,19 @@ jobs:
           fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      # The store entry for these pins if there is one, otherwise the most recent entry (after a
-      # Stacks or Mathlib bump, most of the old build is still valid and Lake rebuilds the rest).
+      # The store entry for these pins if there is one, otherwise the entry of the last green build
+      # of main, named in $LEAN_CI_STORE/main-pins (after a bump of one dependency, the rest of
+      # main's build is still valid and Lake rebuilds only what changed), otherwise the most recent
+      # entry.
       - name: Restore .lake from the machine
         env:
           PINS: ${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}
         run: |
           echo "STORE_ENTRY=$LEAN_CI_STORE/$PINS" >> "$GITHUB_ENV"
           source_dir="$LEAN_CI_STORE/$PINS"
+          if [ ! -d "$source_dir" ] && [ -f "$LEAN_CI_STORE/main-pins" ]; then
+            source_dir="$LEAN_CI_STORE/$(cat "$LEAN_CI_STORE/main-pins")"
+          fi
           if [ ! -d "$source_dir" ]; then
             source_dir=$(ls -1td "$LEAN_CI_STORE"/*/ 2>/dev/null | head -n 1 || true)
           fi
@@ -247,6 +252,10 @@ jobs:
             if [ -d "$STORE_ENTRY" ]; then mv "$STORE_ENTRY" "$STORE_ENTRY.old"; fi
             mv "$tmp" "$STORE_ENTRY"
             rm -rf "$STORE_ENTRY.old"
+            # `cp -a` keeps the copied directory's old mtime: date the entry now, so that it counts
+            # as the most recent, and record it as main's entry for pull requests with other pins.
+            touch "$STORE_ENTRY"
+            basename "$STORE_ENTRY" > "$LEAN_CI_STORE/main-pins"
             # Keep the three most recent entries.
             ls -1td "$LEAN_CI_STORE"/*/ | grep -v '\.tmp\.' | tail -n +4 | xargs -r rm -rf
           ) 9>"$LEAN_CI_STORE/.lock"
