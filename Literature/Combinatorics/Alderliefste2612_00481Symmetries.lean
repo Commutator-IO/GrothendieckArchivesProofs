@@ -311,9 +311,7 @@ theorem linearEquiv_component_unique {F : Prim R ≃ Prim R} (c : Comp R)
     hef fun u => by
       have k1 : comp (primSmul u e) = comp e := comp_smul e _ _
       have k2 : comp (primSmul u ⟨fv, hfp⟩) = comp e := (comp_smul _ _ _).trans hfe
-      have a1 := (hL _ k1).symm.trans (hL' _ k1)
-      have a2 := (hL _ k2).symm.trans (hL' _ k2)
-      exact ⟨a1, a2⟩
+      exact ⟨(hL _ k1).symm.trans (hL' _ k1), (hL _ k2).symm.trans (hL' _ k2)⟩
   exact LinearEquiv.toLinearMap_injective (LinearMap.toAddMonoidHom_injective this)
 
 /-- **Theorem B: if the basis graph is connected, every unit-equivariant triangle symmetry is
@@ -331,6 +329,13 @@ theorem linear_of_connected (hc : (basisGraph R).Connected) {F : Prim R ≃ Prim
 
 end Component
 
+omit [Nontrivial R] in
+/-- `L a ∧ L b = det L · (a ∧ b)`. -/
+theorem det2_linearEquiv (L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) (a b : Fin 2 → R) :
+    det2 (L a) (L b) = LinearMap.det L.toLinearMap * det2 a b := by
+  have h := det2_mulVec (LinearMap.toMatrix' L.toLinearMap) a b
+  rwa [LinearMap.toMatrix'_mulVec, LinearMap.toMatrix'_mulVec, LinearMap.det_toMatrix'] at h
+
 /-- **Theorem B, determinant types.** If `F = L` on the component of a basis `(e, f)` with
 `e ∧ f = 1`, then `F` keeps the determinant type (`a ∧ b` up to sign) of every basis of that
 component iff `det L = ± 1`. -/
@@ -341,10 +346,7 @@ theorem det_type_iff {F : Prim R ≃ Prim R} {L : (Fin 2 → R) ≃ₗ[R] (Fin 2
         det2 (F a).val (F b).val = det2 a.val b.val ∨
           det2 (F a).val (F b).val = -det2 a.val b.val) ↔
       LinearMap.det L.toLinearMap = 1 ∨ LinearMap.det L.toLinearMap = -1 := by
-  have hdet : ∀ a b : Fin 2 → R, det2 (L a) (L b) = LinearMap.det L.toLinearMap * det2 a b := by
-    intro a b
-    have h := det2_mulVec (LinearMap.toMatrix' L.toLinearMap) a b
-    rwa [LinearMap.toMatrix'_mulVec, LinearMap.toMatrix'_mulVec, LinearMap.det_toMatrix'] at h
+  have hdet := det2_linearEquiv L
   constructor
   · intro h
     have hfe : comp f = comp e := (comp_eq_of_adj (by rw [hef]; exact isUnit_one)).symm
@@ -355,13 +357,6 @@ theorem det_type_iff {F : Prim R ≃ Prim R} {L : (Fin 2 → R) ≃ₗ[R] (Fin 2
     rcases h with h | h <;> rw [h] <;> simp
 
 /-! ## Theorem B: the converse, and disconnected graphs -/
-
-omit [Nontrivial R] in
-/-- `L a ∧ L b = det L · (a ∧ b)`. -/
-theorem det2_linearEquiv (L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) (a b : Fin 2 → R) :
-    det2 (L a) (L b) = LinearMap.det L.toLinearMap * det2 a b := by
-  have h := det2_mulVec (LinearMap.toMatrix' L.toLinearMap) a b
-  rwa [LinearMap.toMatrix'_mulVec, LinearMap.toMatrix'_mulVec, LinearMap.det_toMatrix'] at h
 
 omit [Nontrivial R] in
 theorem isUnit_det2_linearEquiv_iff (L : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) (a b : Fin 2 → R) :
@@ -520,13 +515,10 @@ theorem linear_iff_connected :
     if c = c₀ then shear else LinearEquiv.refl R _
   have hL : ∀ y : Prim R, comp (primMap (L (comp y)) y) = (Equiv.refl _) (comp y) := by
     intro y
-    by_cases hy : comp y = c₀
-    · simp only [L, hy, ↓reduceIte, Equiv.refl_apply]
-      have := comp_primMap (shear (R := R)) hy
-      rw [this]
+    by_cases hy : comp y = c₀ <;> simp only [L, hy, ↓reduceIte, Equiv.refl_apply]
+    · rw [comp_primMap shear hy]
       exact congrArg comp (Subtype.ext (shear_e₁ (R := R)))
-    · simp only [L, hy, ↓reduceIte, Equiv.refl_apply]
-      rfl
+    · rfl
   obtain ⟨M, hM⟩ := h _ (isUnitTriSym_piecewise _ L hL)
   -- `M` fixes a basis of the component of `x`, so `M = 1`
   obtain ⟨yv, hyv⟩ := x.property
@@ -603,8 +595,7 @@ theorem field_symmetry {K : Type*} [Field K] {F : Prim K ≃ Prim K} (hF : IsUni
         rw [← h1, hF.smul, ← hL' x hx]
         rfl
     exact DFunLike.congr_fun this v
-  obtain ⟨L₁, h₁⟩ := lin hF
-  obtain ⟨L₂, h₂⟩ := lin hF.symm
+  obtain ⟨⟨L₁, h₁⟩, L₂, h₂⟩ := And.intro (lin hF) (lin hF.symm)
   exact exists_unique_linearEquiv_of L₁ L₂ h₁ h₂
 
 /-- **Corollary 6.6 for `ℤ`**: every antipodal triangle symmetry of `ℤ²` is induced by a unique
@@ -617,8 +608,7 @@ theorem int_symmetry {F : Prim ℤ ≃ Prim ℤ} (hF : IsTriSym F) :
     intro F hF
     obtain ⟨L, hL⟩ := exists_addMonoidHom_int hF.isEnvelopeMap
     exact ⟨L.toIntLinearMap, fun x hx => by rw [← envMap_of F hx, hL x hx]; rfl⟩
-  obtain ⟨L₁, h₁⟩ := lin hF
-  obtain ⟨L₂, h₂⟩ := lin hF.symm
+  obtain ⟨⟨L₁, h₁⟩, L₂, h₂⟩ := And.intro (lin hF) (lin hF.symm)
   exact exists_unique_linearEquiv_of L₁ L₂ h₁ h₂
 
 /-- **Corollary 6.6 for `ℤ/n`** (`n ≥ 1`; the paper has `n ≥ 2`, and needs `Nontrivial`):
@@ -634,8 +624,7 @@ theorem zmod_symmetry (n : ℕ) [NeZero n] [Nontrivial (ZMod n)] {F : Prim (ZMod
     intro F hF
     obtain ⟨L, hL⟩ := exists_addMonoidHom_zmod n hF.isEnvelopeMap
     exact ⟨L.toZModLinearMap n, fun x hx => by rw [← envMap_of F hx, hL x hx]; rfl⟩
-  obtain ⟨L₁, h₁⟩ := lin hF
-  obtain ⟨L₂, h₂⟩ := lin hF.symm
+  obtain ⟨⟨L₁, h₁⟩, L₂, h₂⟩ := And.intro (lin hF) (lin hF.symm)
   exact exists_unique_linearEquiv_of L₁ L₂ h₁ h₂
 
 end Grothendieck.Alderliefste2612_00481
