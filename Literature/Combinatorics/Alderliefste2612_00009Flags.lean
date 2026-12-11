@@ -478,28 +478,14 @@ theorem flag_regular (F₁ F₂ : Flag) : ∃! φ : Aut, φ F₁.val.1 = F₂.va
   obtain ⟨⟨u₁, v₁, w₁⟩, a₁, b₁, c₁⟩ := F₁
   obtain ⟨⟨u₂, v₂, w₂⟩, a₂, b₂, c₂⟩ := F₂
   dsimp only at a₁ b₁ c₁ a₂ b₂ c₂ ⊢
-  obtain ⟨g₁, β₁, e₁, f₁, h₁⟩ := exists_act a₁ b₁ c₁
-  obtain ⟨g₂, β₂, e₂, f₂, h₂⟩ := exists_act a₂ b₂ c₂
-  refine ⟨(actAut g₁ β₁).symm.trans (actAut g₂ β₂), ⟨?_, ?_, ?_⟩, ?_⟩
-  · change act g₂ β₂ ((act g₁ β₁).symm u₁) = u₂
-    rw [← e₁, Equiv.symm_apply_apply, e₂]
-  · change act g₂ β₂ ((act g₁ β₁).symm v₁) = v₂
-    rw [← f₁, Equiv.symm_apply_apply, f₂]
-  · change act g₂ β₂ ((act g₁ β₁).symm w₁) = w₂
-    rw [← h₁, Equiv.symm_apply_apply, h₂]
-  · rintro ψ ⟨k₁, k₂, k₃⟩
-    apply RelIso.ext
-    intro t
-    refine rigid ψ.toEquiv ((actAut g₁ β₁).symm.trans (actAut g₂ β₂)).toEquiv
-      (fun a b => ψ.map_adj_iff)
-      (fun a b => ((actAut g₁ β₁).symm.trans (actAut g₂ β₂)).map_rel_iff) (u := u₁) (v := v₁)
-      (w := w₁) ?_ ?_ ?_ a₁ c₁ b₁ t
-    · change ψ u₁ = act g₂ β₂ ((act g₁ β₁).symm u₁)
-      rw [k₁, ← e₁, Equiv.symm_apply_apply, e₂]
-    · change ψ v₁ = act g₂ β₂ ((act g₁ β₁).symm v₁)
-      rw [k₂, ← f₁, Equiv.symm_apply_apply, f₂]
-    · change ψ w₁ = act g₂ β₂ ((act g₁ β₁).symm w₁)
-      rw [k₃, ← h₁, Equiv.symm_apply_apply, h₂]
+  obtain ⟨g₁, β₁, rfl, rfl, rfl⟩ := exists_act a₁ b₁ c₁
+  obtain ⟨g₂, β₂, rfl, rfl, rfl⟩ := exists_act a₂ b₂ c₂
+  set φ := (actAut g₁ β₁).symm.trans (actAut g₂ β₂)
+  have hφ : ∀ v, φ (act g₁ β₁ v) = act g₂ β₂ v := fun v => by
+    change act g₂ β₂ ((act g₁ β₁).symm _) = _; rw [Equiv.symm_apply_apply]
+  refine ⟨φ, ⟨hφ _, hφ _, hφ _⟩, fun ψ ⟨k₁, k₂, k₃⟩ => RelIso.ext fun t => ?_⟩
+  exact rigid ψ.toEquiv φ.toEquiv (fun a b => ψ.map_adj_iff) (fun a b => φ.map_rel_iff)
+    (k₁.trans (hφ _).symm) (k₂.trans (hφ _).symm) (k₃.trans (hφ _).symm) a₁ c₁ b₁ t
 
 /-- The orientation-preserving automorphisms are exactly the elements of `G`. -/
 @[montpellier "79, 187–188"]
@@ -559,17 +545,15 @@ theorem card_flags : Nat.card Flag = 2184 := by
 @[montpellier "79, 187–188"]
 theorem card_aut : Nat.card Aut = 2184 := by
   obtain ⟨h01, h12, h02⟩ := O_flag O_base
-  let base : Flag := Flag.mk' h01 h12 h02
+  let fl (φ : Aut) : Flag := Flag.mk' (φ.map_adj_iff.2 h01) (φ.map_adj_iff.2 h12)
+    (φ.map_adj_iff.2 h02)
   rw [← card_flags]
-  refine Nat.card_eq_of_bijective (fun φ : Aut => Flag.mk' (u := φ (s₀ C)) (v := φ (y • s₀ C))
-    (w := φ ((y * y) • s₀ C)) (φ.map_adj_iff.2 h01) (φ.map_adj_iff.2 h12)
-    (φ.map_adj_iff.2 h02)) ⟨fun φ ψ h => ?_, fun F => ?_⟩
+  refine Nat.card_eq_of_bijective fl ⟨fun φ ψ h => ?_, fun F => ?_⟩
   · have h' := congrArg Subtype.val h
-    simp only [Flag.mk', Prod.mk.injEq] at h'
-    exact (flag_regular base (Flag.mk' (u := φ (s₀ C)) (v := φ (y • s₀ C))
-      (w := φ ((y * y) • s₀ C)) (φ.map_adj_iff.2 h01) (φ.map_adj_iff.2 h12)
-      (φ.map_adj_iff.2 h02))).unique ⟨rfl, rfl, rfl⟩ ⟨h'.1.symm, h'.2.1.symm, h'.2.2.symm⟩
-  · obtain ⟨φ, ⟨h1, h2, h3⟩, -⟩ := flag_regular base F
+    simp only [fl, Flag.mk', Prod.mk.injEq] at h'
+    exact (flag_regular (Flag.mk' h01 h12 h02) (fl φ)).unique ⟨rfl, rfl, rfl⟩
+      ⟨h'.1.symm, h'.2.1.symm, h'.2.2.symm⟩
+  · obtain ⟨φ, ⟨h1, h2, h3⟩, -⟩ := flag_regular (Flag.mk' h01 h12 h02) F
     exact ⟨φ, Subtype.ext (Prod.ext h1 (Prod.ext h2 h3))⟩
 
 /-- **Genus `14`**: the genus `(2 − χ)/2` of the closed orientable combinatorial surface. -/
