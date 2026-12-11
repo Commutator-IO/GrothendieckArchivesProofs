@@ -58,15 +58,11 @@ theorem smul_mem_faces {f : Set V5} (h : G) (hf : f ∈ faces) : h • f ∈ fac
 
 /-! ### The generators change one member of the base flag each -/
 
-theorem gen0_xAxis : gen 0 • xAxis = xAxis := by
-  rw [smul_set_eq_iff]
-  rintro ⟨x, y, z⟩ ⟨hy, hz⟩
-  exact ⟨hy, hz⟩
+theorem gen0_xAxis : gen 0 • xAxis = xAxis :=
+  (smul_set_eq_iff _ _).2 fun _ h => h
 
-theorem gen0_plane : gen 0 • plane = plane := by
-  rw [smul_set_eq_iff]
-  rintro ⟨x, y, z⟩ hz
-  exact hz
+theorem gen0_plane : gen 0 • plane = plane :=
+  (smul_set_eq_iff _ _).2 fun _ hz => hz
 
 theorem gen0_zero_ne : gen 0 • (0 : V5) ≠ 0 := by decide
 
@@ -74,10 +70,8 @@ theorem gen0_zero_mem : gen 0 • (0 : V5) ∈ xAxis := ⟨rfl, rfl⟩
 
 theorem gen1_zero : gen 1 • (0 : V5) = 0 := rfl
 
-theorem gen1_plane : gen 1 • plane = plane := by
-  rw [smul_set_eq_iff]
-  rintro ⟨x, y, z⟩ hz
-  exact hz
+theorem gen1_plane : gen 1 • plane = plane :=
+  (smul_set_eq_iff _ _).2 fun _ hz => hz
 
 theorem gen1_xAxis_ne : gen 1 • xAxis ≠ xAxis := by
   intro h
@@ -91,10 +85,8 @@ theorem gen1_xAxis_subset : gen 1 • xAxis ⊆ plane := by
 
 theorem gen2_zero : gen 2 • (0 : V5) = 0 := rfl
 
-theorem gen2_xAxis : gen 2 • xAxis = xAxis := by
-  rw [smul_set_eq_iff]
-  rintro ⟨x, y, z⟩ ⟨hy, hz⟩
-  exact ⟨hz, hy⟩
+theorem gen2_xAxis : gen 2 • xAxis = xAxis :=
+  (smul_set_eq_iff _ _).2 fun _ h => ⟨h.2, h.1⟩
 
 theorem gen2_plane_ne : gen 2 • plane ≠ plane := by
   intro h
