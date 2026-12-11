@@ -274,9 +274,9 @@ def ChainGrading.ofGenerators (fam : L → Set (Finset G)) (hchain : ∀ a, IsCh
     refine sum_mem_cone _ fun B _ => ?_
     rw [conv_smul_left, conv_smul_right, smul_smul]
     by_cases hA : c A = 0
-    · simp only [hA, zero_mul, zero_smul]; exact zero_mem_cone
+    · simpa [hA] using zero_mem_cone
     by_cases hB : d B = 0
-    · simp only [hB, mul_zero, zero_smul]; exact zero_mem_cone
+    · simpa [hB] using zero_mem_cone
     exact smul_mem_cone (mul_nonneg (hc A) (hd B)) (hgen a b A (hc' A hA) B (hd' B hB))
 
 /-! ### Lemma 3.5 (2.1): levels in a chain cone -/
@@ -601,21 +601,18 @@ theorem parity_of_mem_cone (𝒢 : ChainGrading L G) (hK : K ≠ ⊤) {v : G}
     (hv : v ∈ Subgroup.normalizer (K : Set G)) {a : L}
     (hf : ind (cosetCompl K v) ∈ cone (𝒢.fam a)) {r : ℕ} (hr : a ^ r = 1) :
     (Even r → v ^ r ∈ K) ∧ (Odd r → v ^ (2 * r) ∈ K ∧ v ^ r ∉ K) := by
-  have hpow : ∀ m, a ^ (m * r + 1) = a := fun m => by rw [pow_succ, pow_mul', hr, one_pow,
-    one_mul]
-  have ha1 : a ^ (r + 1) = a := by simpa using hpow 1
+  have ha1 : a ^ (r + 1) = a := by rw [pow_succ, hr, one_mul]
+  have ha2 : a ^ (2 * r + 1) = a := by rw [pow_succ, pow_mul', hr, one_pow, one_mul]
   have h1 : cosetCompl K v ∈ 𝒢.fam a := by
     simpa using (top_level_mem 𝒢 hK hv hf 0).2 (by decide)
   -- two complements of cosets in the same chain are equal
   have hcompl : ∀ e, cosetCompl K (v ^ e) ∈ 𝒢.fam a → v⁻¹ * v ^ e ∈ K := by
     intro e he
     apply mem_of_cosetCompl_eq
-    have hc : (cosetCompl K v).card ≤ (cosetCompl K (v ^ e)).card := by
+    have hc : (cosetCompl K v).card = (cosetCompl K (v ^ e)).card := by
       rw [card_cosetCompl, card_cosetCompl]
-    have hc' : (cosetCompl K (v ^ e)).card ≤ (cosetCompl K v).card := by
-      rw [card_cosetCompl, card_cosetCompl]
-    exact Finset.Subset.antisymm (subset_of_card_le (𝒢.isChain a) h1 he hc)
-      (subset_of_card_le (𝒢.isChain a) he h1 hc')
+    exact Finset.Subset.antisymm (subset_of_card_le (𝒢.isChain a) h1 he hc.le)
+      (subset_of_card_le (𝒢.isChain a) he h1 hc.ge)
   have hshift : ∀ e, v⁻¹ * v ^ (e + 1) = v ^ e := fun e => by rw [pow_succ', inv_mul_cancel_left]
   constructor
   · intro he
@@ -625,7 +622,7 @@ theorem parity_of_mem_cone (𝒢 : ChainGrading L G) (hK : K ≠ ⊤) {v : G}
   · intro ho
     refine ⟨?_, fun hvr => ?_⟩
     · have := (top_level_mem 𝒢 hK hv hf (2 * r)).2 (by simp)
-      rw [hpow] at this
+      rw [ha2] at this
       simpa [hshift] using hcompl _ this
     · have := (top_level_mem 𝒢 hK hv hf r).1 ho.add_one
       rw [ha1] at this
@@ -667,9 +664,8 @@ theorem conv_J_signed (p : G × Bool) (hK : K ≠ ⊤) :
   have h2 : (2 * Nat.card K : ℝ) ≤ Fintype.card G := by exact_mod_cast card_le_of_ne_top hK
   rcases p with ⟨g, _ | _⟩
   · exact ⟨_, by positivity, conv_J_coset g, conv_coset_J g⟩
-  · refine ⟨_, ?_, conv_J_cosetCompl g, conv_cosetCompl_J g⟩
-    have : (0 : ℝ) ≤ Nat.card K := by positivity
-    linarith
+  · exact ⟨_, by linarith [(Nat.cast_nonneg (Nat.card K) : (0 : ℝ) ≤ _)],
+      conv_J_cosetCompl g, conv_cosetCompl_J g⟩
 
 omit [DecidableEq G] in
 theorem signed_eq_of {g h : G} (σ : Bool) (hgh : g⁻¹ * h ∈ K) :
@@ -817,9 +813,7 @@ theorem reflect_signed {g k : G} (hg : g ∈ Subgroup.normalizer (K : Set G))
     simp
   ext x
   rw [mem_reflect]
-  cases σ
-  · simp [signed, key]
-  · simp [signed, key]
+  cases σ <;> simp [signed, key]
 
 theorem reflect_univ (k : G) :
     (Finset.univ : Finset G) = ((Finset.univ : Finset G).image (·⁻¹)).image (k * ·) := by
