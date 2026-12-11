@@ -96,8 +96,7 @@ theorem mem_orbit_iff' {α : Type*} [MulAction G α] {x y : α} :
     y ∈ orbit G x ↔ ∃ i, eqv i • x = y := by
   constructor
   · rintro ⟨g, rfl⟩
-    obtain ⟨i, rfl⟩ := exists_equiv g
-    exact ⟨i, rfl⟩
+    obtain ⟨i, rfl⟩ := exists_equiv g; exact ⟨i, rfl⟩
   · rintro ⟨i, rfl⟩
     exact mem_orbit _ _
 
@@ -394,8 +393,7 @@ theorem planeSet_injective : Function.Injective planeSet := fun _ _ h =>
 
 theorem f_zero (i : Fin 300) : tG.f i 0 = vtx (vI i) := by
   change evd _ 0 = _
-  rw [evd_eq, ← cert_v]
-  simp
+  rw [evd_eq, ← cert_v]; simp
 
 theorem f_image_xAxis (i : Fin 300) : tG.f i '' xAxis = lineSet (lI i) := by
   obtain ⟨hc, ha, hl⟩ := cert_l i
@@ -448,32 +446,22 @@ def faces : Set (Set V5) := orbit G plane
 
 theorem mem_vertices {v : V5} : v ∈ vertices ↔ ∃ j, vtx j = v := by
   rw [vertices, mem_orbit_iff']
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨vI i, by rw [equiv_smul, f_zero]⟩
-  · rintro ⟨j, rfl⟩
-    exact ⟨vW j, by rw [equiv_smul, f_zero, cert_vW]⟩
+  exact ⟨fun ⟨i, h⟩ => ⟨vI i, by rw [← h, equiv_smul, f_zero]⟩,
+    fun ⟨j, h⟩ => ⟨vW j, by rw [← h, equiv_smul, f_zero, cert_vW]⟩⟩
 
 theorem mem_edges {e : Set V5} : e ∈ edges ↔ ∃ j, lineSet j = e := by
   rw [edges, mem_orbit_iff']
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨lI i, by rw [equiv_smul_set, f_image_xAxis]⟩
-  · rintro ⟨j, rfl⟩
-    exact ⟨lW j, by rw [equiv_smul_set, f_image_xAxis, cert_lW]⟩
+  exact ⟨fun ⟨i, h⟩ => ⟨lI i, by rw [← h, equiv_smul_set, f_image_xAxis]⟩,
+    fun ⟨j, h⟩ => ⟨lW j, by rw [← h, equiv_smul_set, f_image_xAxis, cert_lW]⟩⟩
 
 theorem mem_faces {f : Set V5} : f ∈ faces ↔ ∃ k, planeSet k = f := by
   rw [faces, mem_orbit_iff']
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨pI i, by rw [equiv_smul_set, f_image_plane]⟩
-  · rintro ⟨k, rfl⟩
-    exact ⟨pW k, by rw [equiv_smul_set, f_image_plane, cert_pW]⟩
+  exact ⟨fun ⟨i, h⟩ => ⟨pI i, by rw [← h, equiv_smul_set, f_image_plane]⟩,
+    fun ⟨k, h⟩ => ⟨pW k, by rw [← h, equiv_smul_set, f_image_plane, cert_pW]⟩⟩
 
 theorem smul_mem_orbit' {α : Type*} [MulAction G α] {x y : α} (g : G) (h : y ∈ orbit G x) :
     g • y ∈ orbit G x := by
-  obtain ⟨h, rfl⟩ := h
-  exact ⟨g * h, mul_smul _ _ _⟩
+  obtain ⟨h, rfl⟩ := h; exact ⟨g * h, mul_smul _ _ _⟩
 
 /-- Counting a set enumerated by an injective family. -/
 theorem ncard_eq_card {α : Type*} {n : ℕ} {φ : Fin n → α} (hφ : Function.Injective φ)
@@ -643,20 +631,16 @@ theorem residue_two_hexagons {v : V5} (hv : v ∈ vertices) :
   refine ⟨fun a => lineSet (rL x a.1 a.2), fun a => planeSet (rP x a.1 a.2),
     lineSet_injective.comp (cert_res_inj x).1, planeSet_injective.comp (cert_res_inj x).2,
     fun e => ?_, fun f => ?_, fun a b => ?_⟩
-  · constructor
-    · rintro ⟨he, hxe⟩
-      obtain ⟨j, rfl⟩ := mem_edges.1 he
+  · refine ⟨fun ⟨he, hxe⟩ => ?_, ?_⟩
+    · obtain ⟨j, rfl⟩ := mem_edges.1 he
       obtain ⟨a, b, rfl⟩ := (cert_res_lines x j).1 hxe
       exact ⟨(a, b), rfl⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨mem_edges.2 ⟨_, rfl⟩, (cert_res_lines x _).2 ⟨a.1, a.2, rfl⟩⟩
-  · constructor
-    · rintro ⟨hf, hxf⟩
-      obtain ⟨k, rfl⟩ := mem_faces.1 hf
+    · rintro ⟨a, rfl⟩; exact ⟨mem_edges.2 ⟨_, rfl⟩, (cert_res_lines x _).2 ⟨a.1, a.2, rfl⟩⟩
+  · refine ⟨fun ⟨hf, hxf⟩ => ?_, ?_⟩
+    · obtain ⟨k, rfl⟩ := mem_faces.1 hf
       obtain ⟨a, b, rfl⟩ := (cert_res_planes x k).1 hxf
       exact ⟨(a, b), rfl⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨mem_faces.2 ⟨_, rfl⟩, (cert_res_planes x _).2 ⟨a.1, a.2, rfl⟩⟩
+    · rintro ⟨a, rfl⟩; exact ⟨mem_faces.2 ⟨_, rfl⟩, (cert_res_planes x _).2 ⟨a.1, a.2, rfl⟩⟩
   · exact lineSet_subset_planeSet.trans (cert_res_inc x _ _ _ _)
 
 end Grothendieck.Alderliefste2612_00011
