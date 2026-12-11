@@ -86,6 +86,16 @@ relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
+# Lean checks of papers from the literature that bear on the notes, in the topic directories of
+# `Grothendieck/`, one file per paper and subject; they may import the `Grothendieck` library.
+[[lean_lib]]
+name = "Literature"
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.mathlibStandardSet = true
+
 # Issue #31, question 3. The trusted statements, in the single file Challenge.lean that imports
 # Mathlib alone (Palomar's rule for a Challenge), left unproved: a `sorry` is expected here, so warnings are not errors in
 # this library, which is not a default target. `Solution` proves the same statements through the
