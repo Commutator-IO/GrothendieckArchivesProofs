@@ -27,15 +27,15 @@ folder 85, page 87 (« a-t-on `Ω⁺ = Ω` ? »), as in `Witness.lean`.
   elements, every generating `d`-tuple of `Q` is the image of a generating `d`-tuple of `G`.
   The proof is Gaschütz's count: the number of generating lifts of a generating tuple of `G/N`
   does not depend on the tuple (`count_eq`).
-* `exists_mulEquiv_comp_eq` (the finite core of `lem-lifting`): for a finite group `Γ` and two
-  epimorphisms `π₀, π₁ : F_d ↠ Γ`, let `K` be the intersection of the kernels of all
-  epimorphisms `F_d ↠ Γ` (a characteristic subgroup of finite index). Then some automorphism
-  `α` of the finite group `F_d/K` satisfies `π̄₀ ∘ α = π̄₁`.
+* `kerAll_characteristic`, `exists_mulEquiv_comp_eq` (the finite core of `lem-lifting`): for a
+  finite group `Γ` and two epimorphisms `π₀, π₁ : F_d ↠ Γ`, let `K` be the intersection of the
+  kernels of all epimorphisms `F_d ↠ Γ` (a characteristic subgroup, with `F_d/K` finite). Then
+  some automorphism `α` of the finite group `F_d/K` satisfies `π̄₀ ∘ α = π̄₁`.
 * `exists_mulEquiv_piXY` (Theorem `thm-index`, finite witness): for `π_t : F₂ ↠ H`,
   `(x, y) ↦ (X, Y_t)`, there is such an `α` with `π̄₀ ∘ α = π̄₁`, while no `φ ∈ E₀` has
-  `π₀ ∘ φ = π₁` (`not_exists_mem_E₀`). Every continuous automorphism of `F̂₂` acts on
-  `F̂₂/K̂ = F₂/K` through such an `α`; the converse, that every automorphism of `F₂/K` lifts to
-  `Aut(F̂₂)`, is the profinite part of `lem-lifting` and is not formalised.
+  `π₀ ∘ φ = π₁` (`not_exists_mem_E₀`). That every automorphism of `F₂/K` lifts to `Aut(F̂₂)`,
+  which puts the two pairs in one `Aut(F̂₂)`-orbit, is the profinite part of `lem-lifting` and
+  is not formalised.
 -/
 
 @[expose] public section
@@ -240,6 +240,20 @@ def kerAll : Subgroup (FreeGroup (Fin d)) :=
 instance : (kerAll Γ (d := d)).Normal := by
   rw [kerAll]
   exact normal_iInf_normal fun _ => inferInstance
+
+/-- `K` is characteristic: an automorphism permutes the epimorphisms `F_d ↠ Γ`. -/
+@[montpellier "85, 87"]
+instance kerAll_characteristic : (kerAll Γ (d := d)).Characteristic := by
+  refine Subgroup.characteristic_iff_comap_eq.2 fun φ => le_antisymm (fun w hw => ?_)
+    fun w hw => ?_
+  · rw [mem_comap, kerAll, mem_iInf] at hw
+    rw [kerAll, mem_iInf]
+    intro π
+    have := hw ⟨π.val.comp φ.symm.toMonoidHom, π.property.comp φ.symm.surjective⟩
+    simpa using this
+  · rw [kerAll, mem_iInf] at hw
+    rw [mem_comap, kerAll, mem_iInf]
+    exact fun π => hw ⟨π.val.comp φ.toMonoidHom, π.property.comp φ.surjective⟩
 
 /-- An epimorphism `F_d ↠ Γ`, on `F_d/K`. -/
 def epiBar (π : FreeGroup (Fin d) →* Γ) (hπ : Function.Surjective π) :
