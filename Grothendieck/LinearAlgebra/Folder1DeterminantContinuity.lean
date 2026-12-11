@@ -37,8 +37,9 @@ cannot be the ordinary trace-norm one (Fuglede and Kadison prove upper semiconti
 ## Not formalised
 
 The determinant on a general von Neumann algebra, its multiplicativity (Prop. 8) and the upper
-semicontinuity of Fuglede and Kadison that takes the place of continuity. `L^∞[0, 1]` is modelled by functions on `ℝ` integrated over
-`[0, 1]`; the trace norm `τ(|a − 1|)` by the integral of `|a − 1|`.
+semicontinuity of Fuglede and Kadison that takes the place of continuity. `L^∞[0, 1]` is
+modelled by functions on `ℝ` integrated over `[0, 1]`; the trace norm `τ(|a − 1|)` by the
+integral of `|a − 1|`.
 
 ## References
 
