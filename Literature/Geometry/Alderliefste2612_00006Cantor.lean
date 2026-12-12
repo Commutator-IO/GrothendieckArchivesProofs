@@ -6,6 +6,7 @@ Authors: GrothendieckArchivesProofs contributors
 module
 
 public import Mathlib
+public import LeanPool.TopologyByExample.Theorems.CardinalityBounds
 import Grothendieck.Attr
 
 /-!
@@ -33,17 +34,6 @@ namespace Grothendieck.Alderliefste2612_00006
 
 open Cardinal Topology
 
-/-- A second countable `T₀` space has at most continuum many points. -/
-theorem mk_le_continuum_of_secondCountable (X : Type*) [TopologicalSpace X]
-    [SecondCountableTopology X] [T0Space X] : #X ≤ 𝔠 := by
-  obtain ⟨B, hBc, -, hB⟩ := TopologicalSpace.exists_countable_basis X
-  have hf : Function.Injective fun x : X => {s : B | x ∈ (s : Set X)} := fun x y h =>
-    (hB.inseparable_iff.2 fun s hs => Set.ext_iff.1 h ⟨s, hs⟩).eq
-  calc #X ≤ #(Set B) := mk_le_of_injective hf
-    _ = 2 ^ #B := mk_set
-    _ ≤ 2 ^ ℵ₀ := power_le_power_left two_ne_zero (mk_le_aleph0_iff.2 hBc.to_subtype)
-    _ = 𝔠 := two_power_aleph0
-
 variable {K : Type*} [Group K] [TopologicalSpace K] [IsTopologicalGroup K]
 
 /-- In an infinite homogeneous compact space no point is isolated. -/
@@ -69,7 +59,7 @@ the continuum. -/
 theorem mk_quotient_eq_continuum [CompactSpace K] [T2Space K] [SecondCountableTopology K]
     (L : Subgroup K) (hL : IsClosed (L : Set K)) [Infinite (K ⧸ L)] : #(K ⧸ L) = 𝔠 := by
   have : IsClosed (L : Set K) := hL
-  refine le_antisymm (mk_le_continuum_of_secondCountable _) ?_
+  refine le_antisymm TopologyByExample.cardinal_mk_le_continuum_of_secondCountable_t0 ?_
   let : MetricSpace (K ⧸ L) := TopologicalSpace.metrizableSpaceMetric _
   have hperf : Perfect (Set.univ : Set (K ⧸ L)) := by
     refine ⟨isClosed_univ, fun x _ => ?_⟩
