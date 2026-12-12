@@ -11,7 +11,7 @@ axiom half. Run after `lake build`:
     lake env lean --run scripts/CheckAxioms.lean <root module> <module prefix>...
 
 The CI runs it on `GrothendieckArchivesProofs` with the prefixes of the libraries of this repository
-(`Grothendieck`, `Buffalo`, `OpenProblems`), and the modules of the dependencies Mordell
+(`Grothendieck`, `Buffalo`, `OpenProblems`, `Literature`), and the modules of the dependencies Mordell
 (`Mordell`), MMP (`MMP`) and lean-pool (`LeanPool`) that they import.
 
 Imports the root module and collects every axiom that the constants declared in modules whose
