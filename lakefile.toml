@@ -36,11 +36,12 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # CommutativeAlgebraToolkit, LinearAlgebraCombinatoricsAndAnalysis), imported module by module, at
 # lean-pool's paths. lean-pool is on Lean v4.36.0 with Mathlib fc4f59e; a workspace has one
 # Mathlib, the one below (6c9a0a0), and only the modules this repository imports are compiled,
-# with lean-pool's own options. Its requirement on Tau Ceti is fetched but not built.
+# with lean-pool's own options. Its requirement on Tau Ceti is fetched but not built. Pinned to
+# lean-pool main of 12 December 2026.
 [[require]]
 name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
-rev = "84d51a262167ea55ac5e999dba244842617a380a"
+rev = "8f8cc46fdf762fa4321869ca57151730d2d49e58"
 
 # Same Mathlib as the Stacks project, Mordell and MMP (and `lean-toolchain`, Lean v4.36.0): the last
 # Mathlib commit on v4.36.0. Declared last, so that this pin is the workspace's.
