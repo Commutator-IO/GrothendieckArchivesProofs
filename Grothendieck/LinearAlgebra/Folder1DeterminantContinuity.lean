@@ -37,14 +37,13 @@ cannot be the ordinary trace-norm one (Fuglede and Kadison prove upper semiconti
 
 In the commutative model `L^∞(μ)`, trace `∫ · ∂μ`, `Δ_μ(f) = exp ∫ log |f| ∂μ` (`fkDetμ`):
 
-* `log_abs_le_add`, `integral_log_abs_le`, `fkDetμ_le`: if `|f| ≥ δ > 0` then
+* `fkDetμ_le`: if `|f| ≥ δ > 0` then
   `Δ(g) ≤ Δ(f) · exp(‖g − f‖₁ / δ)` (concavity of `log`), for any measure `μ`.
 * `eventually_fkDetμ_lt`, and for `L^∞[0, 1]` `eventually_fkDet_lt`: the upper semicontinuity of
   `Δ` at invertible elements for the trace norm, the property that takes the place of
   continuity: if `‖g_n − f‖₁ → 0` then eventually `Δ(g_n) < Δ(f) + ε`.
 * `fkDetμ_mul`: Prop. 8, `Δ(ab) = Δ(a) Δ(b)`, in the commutative model.
 * The semifinite algebra `L^∞[0, ∞[`, trace `∫₀^∞`, on `1 + L¹` (`fkDetS`):
-  `integrable_log_abs_one_add` (`Δ(1 + x)` is defined for `x ∈ L¹` with `1 + x` invertible),
   `fkDetS_mul` (Prop. 8) and `eventually_fkDetS_lt` (upper semicontinuity for `‖x_n − x‖₁`).
 
 The general lemmas (multiplicativity, the concavity bound, upper semicontinuity, `1 + L¹`) are
@@ -166,23 +165,9 @@ variable {α : Type*} [MeasurableSpace α]
 /-- The Fuglede–Kadison determinant of the commutative algebra `L^∞(μ)` with the trace
 `τ = ∫ · ∂μ`: `Δ_μ(f) = exp τ(log |f|)`. For `μ` the Lebesgue measure on `[0, 1]` this is
 `fkDet`; for the Lebesgue measure on `[0, ∞[` it is the semifinite determinant of `1 + L¹`. -/
-noncomputable def fkDetμ (μ : Measure α) (f : α → ℝ) : ℝ := Real.exp (∫ x, Real.log |f x| ∂μ)
+noncomputable abbrev fkDetμ (μ : Measure α) (f : α → ℝ) : ℝ := fugledeKadisonDet μ f
 
 theorem fkDet_eq_fkDetμ (f : ℝ → ℝ) : fkDet f = fkDetμ (volume.restrict (Icc 0 1)) f := rfl
-
-/-- The pointwise inequality behind upper semicontinuity: for `|a| ≥ δ > 0` and `b ≠ 0`,
-`log |b| ≤ log |a| + |b − a| / δ` (concavity of `log`). -/
-theorem log_abs_le_add {a b δ : ℝ} (hδ : 0 < δ) (ha : δ ≤ |a|) (hb : b ≠ 0) :
-    Real.log |b| ≤ Real.log |a| + δ⁻¹ * |b - a| :=
-  log_norm_le_log_norm_add_inv_mul_norm_sub (a := a) (b := b) hδ ha (abs_pos.2 hb)
-
-/-- The integrated inequality: `τ(log |g|) ≤ τ(log |f|) + δ⁻¹ ‖g − f‖₁` when `|f| ≥ δ > 0`. -/
-theorem integral_log_abs_le {μ : Measure α} {f g : α → ℝ} {δ : ℝ} (hδ : 0 < δ)
-    (hf : ∀ᵐ x ∂μ, δ ≤ |f x|) (hg : ∀ᵐ x ∂μ, g x ≠ 0)
-    (hlf : Integrable (fun x => Real.log |f x|) μ) (hlg : Integrable (fun x => Real.log |g x|) μ)
-    (hgf : Integrable (fun x => g x - f x) μ) :
-    ∫ x, Real.log |g x| ∂μ ≤ ∫ x, Real.log |f x| ∂μ + δ⁻¹ * ∫ x, |g x - f x| ∂μ :=
-  integral_log_norm_le hδ hf hg hlf hlg hgf
 
 /-- **Upper semicontinuity, quantitatively** (Fuglede–Kadison, in the commutative model): if `f`
 is invertible, `|f| ≥ δ > 0`, then `Δ(g) ≤ Δ(f) · exp(‖g − f‖₁ / δ)`. -/
@@ -211,20 +196,6 @@ theorem fkDetμ_mul {μ : Measure α} {a b : α → ℝ} (ha : ∀ᵐ x ∂μ, a
     (hla : Integrable (fun x => Real.log |a x|) μ) (hlb : Integrable (fun x => Real.log |b x|) μ) :
     fkDetμ μ (fun x => a x * b x) = fkDetμ μ a * fkDetμ μ b :=
   fugledeKadisonDet_mul ha hb hla hlb
-
-/-- On `1 + L¹`: if `x` is integrable and `|1 + x| ≥ δ > 0`, then `log |1 + x|` is integrable,
-with `|log |1 + x|| ≤ (1 + δ⁻¹) |x|`. -/
-theorem integrable_log_abs_one_add {μ : Measure α} {x : α → ℝ} {δ : ℝ} (hδ : 0 < δ)
-    (hx : Integrable x μ) (h : ∀ᵐ t ∂μ, δ ≤ |1 + x t|) :
-    Integrable (fun t => Real.log |1 + x t|) μ :=
-  integrable_log_norm_one_add hδ hx h
-
-/-- In a finite measure space, an essentially bounded `f` with `|f| ≥ δ > 0` (an invertible
-element of `L^∞(μ)`) has an integrable `log |f|`. -/
-theorem integrable_log_abs_of_memLp_top {μ : Measure α} [IsFiniteMeasure μ] {f : α → ℝ} {δ : ℝ}
-    (hδ : 0 < δ) (hf : ∀ᵐ x ∂μ, δ ≤ |f x|) (hfm : MemLp f ⊤ μ) :
-    Integrable (fun x => Real.log |f x|) μ :=
-  integrable_log_norm_of_memLp_top hδ hf hfm
 
 end General
 
