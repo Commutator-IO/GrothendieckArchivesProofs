@@ -1,0 +1,241 @@
+/-
+Copyright (c) 2026 GrothendieckArchivesProofs contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: GrothendieckArchivesProofs contributors
+-/
+module
+
+public import Mathlib
+public import LeanPool.LinearAlgebraCombinatoricsAndAnalysis.FugledeKadisonDetCommutative
+import Grothendieck.Attr
+
+/-!
+# Folder 1, pages 28–29: the determinant is not continuous in trace norm
+
+Folder 1 of the Montpellier notes, pages 27–29 (edition transcription
+`transcripts/1/batch-02.fr.tex`): Prop. 8, `Δ(AB) = Δ(A) Δ(B)` for `A, B ∈ 1 + 𝔞`, with
+`Δ(A) = exp ∫ log φ_{|A|}` (page 27, (1)), the determinant later defined by Fuglede and Kadison;
+page 29 reduces the proof « par raison de continuité » to the case of a finite trace. No finding
+row of Commutator-IO/grothendieck-project covers this page yet.
+
+In `L^∞[0, 1]` with the trace `τ(f) = ∫₀¹ f`, the Fuglede–Kadison determinant is
+`Δ(a) = exp τ(log |a|)`. For `n ≥ 1` let `a_n = e^{−n}` on `[0, 1/n]` and `1` on `(1/n, 1]`.
+
+> **Example.** Every `a_n` is invertible, `‖a_n − 1‖₁ = (1 − e^{−n})/n → 0`, and
+> `Δ(a_n) = e^{−1} ≠ 1 = Δ(1)`.
+
+So `Δ` is not continuous for the trace norm on `1 + L¹`, and the continuity argument of page 29
+cannot be the ordinary trace-norm one (Fuglede and Kadison prove upper semicontinuity instead).
+
+## Main results
+
+* `a`, `exp_neg_le_a`, `a_le_one`, `memLp_top_a`: `a_n` is an element of `L^∞[0, 1]` with
+  values in `[e^{−n}, 1]`, so invertible there.
+* `traceNorm_sub_one` and `tendsto_traceNorm_sub_one`: `∫₀¹ |a_n − 1| = (1 − e^{−n})/n → 0`.
+* `fkDet_a` and `fkDet_one`: `Δ(a_n) = e^{−1}` for every `n ≥ 1`, `Δ(1) = 1`.
+* `not_continuous_fkDet`: hence `Δ(a_n) ↛ Δ(1)` although `a_n → 1` in trace norm.
+
+In the commutative model `L^∞(μ)`, trace `∫ · ∂μ`, `Δ_μ(f) = exp ∫ log |f| ∂μ` (`fkDetμ`):
+
+* `fkDetμ_le`: if `|f| ≥ δ > 0` then
+  `Δ(g) ≤ Δ(f) · exp(‖g − f‖₁ / δ)` (concavity of `log`), for any measure `μ`.
+* `eventually_fkDetμ_lt`, and for `L^∞[0, 1]` `eventually_fkDet_lt`: the upper semicontinuity of
+  `Δ` at invertible elements for the trace norm, the property that takes the place of
+  continuity: if `‖g_n − f‖₁ → 0` then eventually `Δ(g_n) < Δ(f) + ε`.
+* `fkDetμ_mul`: Prop. 8, `Δ(ab) = Δ(a) Δ(b)`, in the commutative model.
+* The semifinite algebra `L^∞[0, ∞[`, trace `∫₀^∞`, on `1 + L¹` (`fkDetS`):
+  `fkDetS_mul` (Prop. 8) and `eventually_fkDetS_lt` (upper semicontinuity for `‖x_n − x‖₁`).
+
+The general lemmas (multiplicativity, the concavity bound, upper semicontinuity, `1 + L¹`) are
+those of `LeanPool.LinearAlgebraCombinatoricsAndAnalysis.FugledeKadisonDetCommutative`
+(`MeasureTheory.fugledeKadisonDet`, for `‖·‖` in place of `|·|`), of which the statements below
+are the real-valued instances.
+
+## Not formalised
+
+The determinant on a general (noncommutative) von Neumann algebra, through the spectral
+measure `φ_{|A|}` of page 27, and Prop. 8 and the upper semicontinuity there: Mathlib has no
+von Neumann algebra traces or spectral measures of unbounded type. In the commutative model,
+`L^∞` is modelled by functions with `MemLp f ⊤` (on `[0, 1]`) or by functions with
+`|1 + x| ≥ δ`, `x ∈ L¹` (on `[0, ∞[`); the trace norm `τ(|a − b|)` by `∫ |a − b|`.
+
+## References
+
+* B. Fuglede and R. V. Kadison, *Determinant theory in finite factors*, Ann. of Math. (2) 55
+  (1952), 520–530: the determinant `Δ`, its multiplicativity, and its upper semicontinuity, the
+  property that takes the place of continuity. The example below is elementary.
+* A. Grothendieck, folder 1, pp. 27–29, edition transcription `transcripts/1/batch-02.fr.tex`.
+-/
+
+@[expose] public section
+
+namespace Grothendieck.Folder1DeterminantContinuity
+
+open MeasureTheory Set Filter Topology
+
+/-- `a_n = e^{−n}` on `[0, 1/n]` (and below), `1` elsewhere. -/
+noncomputable def a (n : ℕ) : ℝ → ℝ :=
+  fun x => 1 + (Iic (1 / n : ℝ)).indicator (fun _ => Real.exp (-n) - 1) x
+
+/-- The Fuglede–Kadison determinant of `L^∞[0, 1]`, `Δ(f) = exp ∫₀¹ log |f|`. -/
+noncomputable def fkDet (f : ℝ → ℝ) : ℝ := Real.exp (∫ x in Icc 0 1, Real.log |f x|)
+
+theorem a_of_le {n : ℕ} {x : ℝ} (hx : x ≤ 1 / n) : a n x = Real.exp (-n) := by
+  rw [a, indicator_of_mem (show x ∈ Iic (1 / n : ℝ) from hx)]; ring
+
+theorem a_of_lt {n : ℕ} {x : ℝ} (hx : 1 / n < x) : a n x = 1 := by
+  rw [a, indicator_of_notMem (show x ∉ Iic (1 / n : ℝ) from not_le.2 hx), add_zero]
+
+theorem exp_neg_le_a (n : ℕ) (x : ℝ) : Real.exp (-n) ≤ a n x := by
+  rcases le_or_gt x (1 / n) with hx | hx
+  · rw [a_of_le hx]
+  · rw [a_of_lt hx]; exact Real.exp_le_one_iff.2 (by simp)
+
+theorem a_le_one (n : ℕ) (x : ℝ) : a n x ≤ 1 := by
+  rcases le_or_gt x (1 / n) with hx | hx
+  · rw [a_of_le hx]; exact Real.exp_le_one_iff.2 (by simp)
+  · rw [a_of_lt hx]
+
+theorem measurable_a (n : ℕ) : Measurable (a n) :=
+  measurable_const.add (measurable_const.indicator measurableSet_Iic)
+
+/-- `a_n ∈ L^∞[0, 1]`. -/
+theorem memLp_top_a (n : ℕ) : MemLp (a n) ⊤ (volume.restrict (Icc (0 : ℝ) 1)) :=
+  memLp_top_of_bound (measurable_a n).aestronglyMeasurable 1 (ae_of_all _ fun x => by
+    rw [Real.norm_eq_abs, abs_le]
+    exact ⟨by linarith [exp_neg_le_a n x, Real.exp_pos (-n : ℝ)], a_le_one n x⟩)
+
+/-- `[0, 1/n]` has measure `1/n` in `[0, 1]`. -/
+theorem measureReal_Iic {n : ℕ} (hn : 1 ≤ n) :
+    (volume.restrict (Icc (0 : ℝ) 1)).real (Iic (1 / n : ℝ)) = 1 / n := by
+  have h1 : (1 / n : ℝ) ≤ 1 := by
+    rw [div_le_one (by positivity)]; exact_mod_cast hn
+  rw [measureReal_def, Measure.restrict_apply measurableSet_Iic,
+    show Iic (1 / n : ℝ) ∩ Icc 0 1 = Icc (0 : ℝ) (1 / n) by
+      ext x; simp only [mem_inter_iff, mem_Iic, mem_Icc]; exact ⟨fun h => ⟨h.2.1, h.1⟩,
+        fun h => ⟨h.2, h.1, h.2.trans h1⟩⟩,
+    Real.volume_Icc, sub_zero, ENNReal.toReal_ofReal (by positivity)]
+
+/-- `‖a_n − 1‖₁ = (1 − e^{−n})/n`. -/
+@[montpellier "1, 28–29"]
+theorem traceNorm_sub_one {n : ℕ} (hn : 1 ≤ n) :
+    ∫ x in Icc 0 1, |a n x - 1| = (1 - Real.exp (-n)) / n := by
+  rw [show (∫ x in Icc 0 1, |a n x - 1|) = _ from
+    integral_norm_one_add_indicator_sub_one (μ := volume.restrict (Icc 0 1)) measurableSet_Iic
+      (Nat.cast_nonneg n), measureReal_Iic hn]
+  ring
+
+/-- `‖a_n − 1‖₁ → 0`. -/
+@[montpellier "1, 28–29"]
+theorem tendsto_traceNorm_sub_one :
+    Tendsto (fun n : ℕ => ∫ x in Icc 0 1, |a n x - 1|) atTop (𝓝 0) := by
+  refine (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    tendsto_one_div_atTop_nhds_zero_nat (fun n => div_nonneg (by simp) n.cast_nonneg)
+    fun n => div_le_div_of_nonneg_right (by simp [(Real.exp_pos _).le]) n.cast_nonneg).congr'
+    ((eventually_ge_atTop 1).mono fun n hn => (traceNorm_sub_one hn).symm)
+
+/-- `Δ(a_n) = e^{−1}` for every `n ≥ 1`. -/
+@[montpellier "1, 28–29"]
+theorem fkDet_a {n : ℕ} (hn : 1 ≤ n) : fkDet (a n) = Real.exp (-1) := by
+  rw [show fkDet (a n) = _ from fugledeKadisonDet_one_add_indicator
+    (μ := volume.restrict (Icc 0 1)) measurableSet_Iic (n : ℝ), measureReal_Iic hn,
+    mul_one_div_cancel (Nat.cast_ne_zero.2 (by omega))]
+
+/-- `Δ(1) = 1`. -/
+theorem fkDet_one : fkDet (fun _ => 1) = 1 := by simp [fkDet]
+
+/-- **The example**: `a_n → 1` in trace norm while `Δ(a_n) = e^{−1}` stays away from
+`Δ(1) = 1`. -/
+@[montpellier "1, 28–29"]
+theorem not_continuous_fkDet :
+    Tendsto (fun n : ℕ => ∫ x in Icc 0 1, |a n x - 1|) atTop (𝓝 0) ∧
+      ¬Tendsto (fun n : ℕ => fkDet (a n)) atTop (𝓝 (fkDet fun _ => 1)) := by
+  refine ⟨tendsto_traceNorm_sub_one, fun h => ?_⟩
+  have h' : Tendsto (fun n : ℕ => fkDet (a n)) atTop (𝓝 (Real.exp (-1))) :=
+    tendsto_const_nhds.congr' ((eventually_ge_atTop 1).mono fun n hn => (fkDet_a hn).symm)
+  rw [fkDet_one] at h
+  simpa using tendsto_nhds_unique h' h
+
+/-! ## Upper semicontinuity and multiplicativity in the commutative model -/
+
+section General
+
+variable {α : Type*} [MeasurableSpace α]
+
+/-- The Fuglede–Kadison determinant of the commutative algebra `L^∞(μ)` with the trace
+`τ = ∫ · ∂μ`: `Δ_μ(f) = exp τ(log |f|)`. For `μ` the Lebesgue measure on `[0, 1]` this is
+`fkDet`; for the Lebesgue measure on `[0, ∞[` it is the semifinite determinant of `1 + L¹`. -/
+noncomputable abbrev fkDetμ (μ : Measure α) (f : α → ℝ) : ℝ := fugledeKadisonDet μ f
+
+theorem fkDet_eq_fkDetμ (f : ℝ → ℝ) : fkDet f = fkDetμ (volume.restrict (Icc 0 1)) f := rfl
+
+/-- **Upper semicontinuity, quantitatively** (Fuglede–Kadison, in the commutative model): if `f`
+is invertible, `|f| ≥ δ > 0`, then `Δ(g) ≤ Δ(f) · exp(‖g − f‖₁ / δ)`. -/
+@[montpellier "1, 28–29"]
+theorem fkDetμ_le {μ : Measure α} {f g : α → ℝ} {δ : ℝ} (hδ : 0 < δ)
+    (hf : ∀ᵐ x ∂μ, δ ≤ |f x|) (hg : ∀ᵐ x ∂μ, g x ≠ 0)
+    (hlf : Integrable (fun x => Real.log |f x|) μ) (hlg : Integrable (fun x => Real.log |g x|) μ)
+    (hgf : Integrable (fun x => g x - f x) μ) :
+    fkDetμ μ g ≤ fkDetμ μ f * Real.exp (δ⁻¹ * ∫ x, |g x - f x| ∂μ) :=
+  fugledeKadisonDet_le_mul_exp hδ hf hg hlf hlg hgf
+
+/-- **Upper semicontinuity** of `Δ` at an invertible element for the trace norm: if
+`‖g_n − f‖₁ → 0`, then eventually `Δ(g_n) < Δ(f) + ε`. -/
+@[montpellier "1, 28–29"]
+theorem eventually_fkDetμ_lt {μ : Measure α} {f : α → ℝ} {g : ℕ → α → ℝ} {δ : ℝ} (hδ : 0 < δ)
+    (hf : ∀ᵐ x ∂μ, δ ≤ |f x|) (hlf : Integrable (fun x => Real.log |f x|) μ)
+    (hg : ∀ n, ∀ᵐ x ∂μ, g n x ≠ 0) (hlg : ∀ n, Integrable (fun x => Real.log |g n x|) μ)
+    (hgf : ∀ n, Integrable (fun x => g n x - f x) μ)
+    (hlim : Tendsto (fun n => ∫ x, |g n x - f x| ∂μ) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, fkDetμ μ (g n) < fkDetμ μ f + ε :=
+  eventually_fugledeKadisonDet_lt hδ hf hlf hg hlg hgf hlim hε
+
+/-- **Prop. 8 in the commutative model**: `Δ(ab) = Δ(a) Δ(b)`. -/
+@[montpellier "1, 27–29"]
+theorem fkDetμ_mul {μ : Measure α} {a b : α → ℝ} (ha : ∀ᵐ x ∂μ, a x ≠ 0) (hb : ∀ᵐ x ∂μ, b x ≠ 0)
+    (hla : Integrable (fun x => Real.log |a x|) μ) (hlb : Integrable (fun x => Real.log |b x|) μ) :
+    fkDetμ μ (fun x => a x * b x) = fkDetμ μ a * fkDetμ μ b :=
+  fugledeKadisonDet_mul ha hb hla hlb
+
+end General
+
+/-! ## The semifinite algebra `L^∞[0, ∞[` -/
+
+/-- The determinant of the semifinite algebra `L^∞[0, ∞[` (trace `∫₀^∞`) on `1 + L¹`:
+`Δ(1 + x) = exp ∫₀^∞ log |1 + x|`. -/
+noncomputable def fkDetS (x : ℝ → ℝ) : ℝ := fkDetμ (volume.restrict (Ici 0)) fun t => 1 + x t
+
+/-- **Prop. 8, semifinite commutative model**: for `x, y ∈ L¹[0, ∞[` with `1 + x`, `1 + y`
+invertible, `Δ((1 + x)(1 + y)) = Δ(1 + x) Δ(1 + y)`. -/
+@[montpellier "1, 27–29"]
+theorem fkDetS_mul {x y : ℝ → ℝ} {δ : ℝ} (hδ : 0 < δ) (hx : IntegrableOn x (Ici 0))
+    (hy : IntegrableOn y (Ici 0)) (hx' : ∀ t, δ ≤ |1 + x t|) (hy' : ∀ t, δ ≤ |1 + y t|) :
+    fkDetμ (volume.restrict (Ici 0)) (fun t => (1 + x t) * (1 + y t)) = fkDetS x * fkDetS y :=
+  fugledeKadisonDet_one_add_mul hδ hx hy (ae_of_all _ hx') (ae_of_all _ hy')
+
+/-- **Upper semicontinuity, semifinite model**: on `1 + L¹[0, ∞[`, if `1 + x` is invertible,
+`|1 + x| ≥ δ > 0`, and `‖x_n − x‖₁ → 0` with every `1 + x_n` invertible, then eventually
+`Δ(1 + x_n) < Δ(1 + x) + ε`. -/
+@[montpellier "1, 28–29"]
+theorem eventually_fkDetS_lt {x : ℝ → ℝ} {xs : ℕ → ℝ → ℝ} {δ : ℝ} (hδ : 0 < δ)
+    (hx : IntegrableOn x (Ici 0)) (hx' : ∀ t, δ ≤ |1 + x t|)
+    (hxs : ∀ n, IntegrableOn (xs n) (Ici 0))
+    (hxs' : ∀ n, ∃ δn > 0, ∀ t, δn ≤ |1 + xs n t|)
+    (hlim : Tendsto (fun n => ∫ t in Ici 0, |xs n t - x t|) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, fkDetS (xs n) < fkDetS x + ε :=
+  eventually_fugledeKadisonDet_one_add_lt hδ hx (ae_of_all _ hx') hxs
+    (fun n => (hxs' n).imp fun _ h => ⟨h.1, ae_of_all _ h.2⟩) hlim hε
+
+/-- In `L^∞[0, 1]`: upper semicontinuity at an invertible `f` for the trace norm. With
+`not_continuous_fkDet`, `Δ` is upper semicontinuous but not continuous there. -/
+@[montpellier "1, 28–29"]
+theorem eventually_fkDet_lt {f : ℝ → ℝ} {g : ℕ → ℝ → ℝ} {δ : ℝ} (hδ : 0 < δ)
+    (hf : ∀ x, δ ≤ |f x|) (hfm : MemLp f ⊤ (volume.restrict (Icc (0 : ℝ) 1)))
+    (hg : ∀ n, ∃ δn > 0, ∀ x, δn ≤ |g n x|) (hgm : ∀ n, MemLp (g n) ⊤ (volume.restrict (Icc 0 1)))
+    (hlim : Tendsto (fun n => ∫ x in Icc 0 1, |g n x - f x|) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, fkDet (g n) < fkDet f + ε := by
+  have : IsFiniteMeasure (volume.restrict (Icc (0 : ℝ) 1)) := ⟨by simp⟩
+  exact eventually_fugledeKadisonDet_lt_of_memLp_top hδ (ae_of_all _ hf) hfm
+    (fun n => (hg n).imp fun _ h => ⟨h.1, ae_of_all _ h.2⟩) hgm hlim hε
+
+end Grothendieck.Folder1DeterminantContinuity
