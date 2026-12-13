@@ -15,8 +15,10 @@ import Grothendieck.Attr
 Alderliefste (AI-produced research programme; not checked by a human), *Contact positions in the
 alternating arrangement are half the Boolean intervals of the higher Bruhat order `B(n, n − 3)`,
 rank by rank*, hexagon:2612.00475, version 2 (https://hexagonmath.org/2612.00475v2), and version 3
-of 9 December 2026 (https://hexagonmath.org/2612.00475v3), retitled « Contact polynomials of
-pseudoline arrangements count Boolean intervals in `B(n,n-3)` and determine Grothendieck's
+of 10 December 2026 (https://hexagonmath.org/2612.00475v3; its internal identifier on Hexagon is
+2612.00475v4, a package of 9 December having been cancelled and never made public), retitled
+« Contact polynomials of pseudoline arrangements count Boolean intervals in `B(n,n-3)` and
+determine Grothendieck's
 relative-position surfaces », which names GPT-6 Astra, Claude Fable 5.2 and Gemini 4 Neon as
 authors and says no human has checked it: Theorem A (formula (3), its specialisations, the
 polynomials `F₆`, Table 1), the identities (6) of Theorem D, and the crosscap numbers of
