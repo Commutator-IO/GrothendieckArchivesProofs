@@ -38,6 +38,8 @@ edition's, not the lecturer's. This file checks its two concrete halves, with `S
   chain of tails `[α, κ)` of `κ.ord.ToType` in `Setᵒᵖ` (`tailChain`), whose colimit is the empty
   set (`tailCoconeIsColimit`); the constant maps to `true` and to `false` agree on the colimit and
   at no stage.
+* `isDAlgebraic_type_of_conditionG_imp_isDBasic`: in the terms of `RelativeLimits.lean`, if (G)
+  implied « basic » for all small limits (no hypothesis (H)), `Set` would be algebraic.
 
 ## Not formalised
 
@@ -47,10 +49,11 @@ What is not formalised stays on paper.
   categories, has all its objects presentable. It rests on Kelly's sketches (Thms 5.56, 6.5,
   6.11, 6.23 of his book) and on a coherence for chains argued there at the level of universal
   properties. Hence the conclusions « `Setᵒᵖ` is not algebraic » and « `{2} → Set` satisfies (G)
-  without being basic » are not checked here.
-* The notions « basic » and « algebraic » themselves, the hypothesis (H) (envelopes,
-  localisations, adjunction of arrows in `Cat_D`), and the transfinite saturation of
-  Proposition 2.4: only the finite stages are defined, which suffices since `I₂` is everything.
+  without being basic » are not checked here; the first is stated, unproved, as
+  `OpenProblems.Buffalo.SetIsNotAlgebraic`.
+* The transfinite saturation of Proposition 2.4: only the finite stages are defined, which
+  suffices since `I₂` is everything. (« Basic », « algebraic » and (H) are defined in
+  `RelativeLimits.lean`.)
 * The dual statement, (G) for `{2} → Setᵒᵖ` under colimits, which is (G) above read in `Setᵒᵖ`.
 
 ## References
@@ -263,5 +266,20 @@ theorem conditionG_bool :
   let k : ShapeClass.limits.{0}.LimIndex := ⟨K, inferInstance⟩
   let : SmallCategory (ShapeClass.limits.limShape k) := ShapeClass.limCat _ k
   exact (hlim k).limitsOfShape_le c.pt ⟨⟨⟨F, c.π, hc⟩, hF⟩⟩
+
+/-- `Set` is an object of `Cat_D` for `D` all small limits. -/
+instance hasDLimits_limits_type.{v} : HasDLimits ShapeClass.limits.{v} (Type v) :=
+  (hasDLimits_limits_iff _).2 inferInstance
+
+/-- **The counterexample reduced to algebraicity.** If, for `D` all small limits, condition (G)
+implies « basic » (with no hypothesis (H)), then `Set` is algebraic: `{2} → Set` satisfies (G)
+(`conditionG_bool`). The companion article proves that `Set` is not algebraic (Theorem 7.5, by
+Kelly's sketches), which is not formalised; with it, this refutes the converse of problem three
+for all small limits. -/
+theorem isDAlgebraic_type_of_conditionG_imp_isDBasic
+    (h : ∀ (I : Type) (R : Type 1) [Category.{0} R] [HasDLimits ShapeClass.limits.{0} R]
+      (i : I → R), ConditionG ShapeClass.limits.{0} i → IsDBasic ShapeClass.limits.{0} i) :
+    IsDAlgebraic ShapeClass.limits.{0} Type :=
+  ⟨PUnit, _, h _ _ _ conditionG_bool⟩
 
 end Buffalo.RelativeLimits
