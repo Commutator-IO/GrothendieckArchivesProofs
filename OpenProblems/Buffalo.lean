@@ -24,8 +24,9 @@ import Grothendieck.Attr
 
 The source is the note on the open problems of the Buffalo lectures
 (`docs/buffalo-open/article.tex` in the edition's repository): thirteen `problem` environments and
-its section « Effectivity ». Each question that the libraries can express is a `def … : Prop`;
-nothing here is proved, and a `def` asserts nothing. Each docstring gives the question in our
+its section « Effectivity ». Each question that the libraries can express is a `def … : Prop`,
+and a `def` asserts nothing; the only theorems here relate the readings of problem three to one
+another. Each docstring gives the question in our
 words, its label, its source (YouTube video id and time), its status as the note gives it, and the
 choices made in writing it down. Most of these questions are settled, several against the
 lecturer's expectation; the `Prop` then states *his* expectation, and the docstring says that it
@@ -38,8 +39,13 @@ a specialist.
 * `PushforwardWithRightAdjointIsEquivalence` (p:fshriek): false.
 * `AlgebraicTheoriesAreRepresentable` (p:representable): false (yes for small `R`).
 * `EnvelopeLocalisationSmallClasses` (p:envelope): the answer of the literature for small classes.
-* `ProblemThree` (p:three): false (all small limits); `ProblemThreeFiniteLimitsColimits`, its
-  case of finite limits with all small colimits: open as far as the note knows.
+* `ProblemThree` (p:three, under hypothesis (H), as on the board): refuted by the note only
+  where (H) holds, which for all small limits is not known; `ProblemThreeFiniteLimitsColimits`,
+  its case of finite limits with all small colimits: open as far as the note knows.
+* `ProblemThreeUnconditional` (p:three with (H) dropped), `ProblemThreeUnconditionalLimits` (its
+  case of all small limits): false by the companion article; refuted in Lean modulo
+  `SetIsNotAlgebraic` (`not_problemThreeUnconditional`,
+  `Buffalo/CategoryTheory/ProblemThreeUnconditional.lean`), which is stated and not proved.
 * `ColimitOfSmallAccessibleIsAccessible` (p:colim): a special case (strict colimits of small
   categories); false.
 * `ReflectiveLimitClosedIsAccessible` (p:reflective): open in ZFC as far as the note knows.
@@ -96,8 +102,8 @@ a specialist.
   (G) are not in Mathlib; they are defined in `Buffalo/CategoryTheory/RelativeLimits.lean`, by
   their 2-universal properties, and the three problems are stated with them below. That `Set` is
   not algebraic for all small limits (Kelly's sketches), and the existence results behind
-  p:envelope (Kelly; Blackwell, Kelly and Power), are not formalised; nor is « basic implies (G) »
-  beyond the envelope stage (`IsEnvelope.conditionG`).
+  p:envelope (Kelly; Blackwell, Kelly and Power), are not formalised. « Basic implies (G) » is
+  proved for every `D` and without (H) (`Buffalo.RelativeLimits.IsDBasic.conditionG`).
 * p:three (« problem three »): `Buffalo/CategoryTheory/ProblemThree.lean` proves the concrete
   halves of the counterexample `{2} → Set` for all small limits: every set is in bijection with an
   equaliser of maps between powers of `2` (`equivEqualizer`), the saturation of `{2}` under limits
@@ -105,7 +111,9 @@ a specialist.
   `not_saturation_one`), condition (G) holds (`conditionG`, restated with the definitions of
   `RelativeLimits.lean` as `Buffalo.RelativeLimits.conditionG_bool`), and `2` is not presentable
   in `Setᵒᵖ` (`not_isCardinalPresentable`, `not_isPresentable`). That `Set` is not
-  algebraic, which uses Kelly's sketches, is not formalised there.
+  algebraic (`SetIsNotAlgebraic`), which uses Kelly's sketches, is not formalised; the rest of
+  the refutation, without (H), is (`isDAlgebraic_type_of_conditionG_imp_isDBasic`,
+  `not_problemThreeUnconditionalLimits`).
 * p:perrin: Mathlib has group objects in `Over (Spec k)` but no quotients of group schemes; the
   extension is therefore stated through the quotient map and its kernel (a fibre product), and
   the limit as a limit of the underlying schemes. Only the trivial case of a group of finite type
@@ -287,9 +295,11 @@ class `D` the equivalence holds with the base fixed, and also for Grothendieck t
 small limits it fails: `{2} → Set` satisfies (G) (`Buffalo.RelativeLimits.conditionG_bool`, from
 `Buffalo.ProblemThree.conditionG`) and `Set` is not algebraic (Kelly's sketches, not
 formalised). Whether (H) itself holds for all small limits is not settled there, so this refutes
-`ProblemThreeFor ShapeClass.limits` only together with (H). Proved here: the envelope stage of
-« basic implies (G) » (`Buffalo.RelativeLimits.IsEnvelope.conditionG`), and that (G) makes
-restriction to `I` faithful (`Buffalo.RelativeLimits.ConditionG.whiskerLeft_injective`).
+`ProblemThreeFor ShapeClass.limits` only together with (H): where (H) fails, `ProblemThreeFor D`
+holds vacuously. The question with (H) dropped, which the counterexample refutes outright, is
+`ProblemThreeUnconditional`. Proved: « basic implies (G) » for every `D`, without (H)
+(`Buffalo.RelativeLimits.IsDBasic.conditionG`), and that (G) makes restriction to `I` faithful
+(`Buffalo.RelativeLimits.ConditionG.whiskerLeft_injective`).
 
 Choices: as for `AlgebraicTheoriesAreRepresentable`; chains are strict functors to `Cat` with
 2-colimits at limit stages, tested on pseudo-cocones (`Buffalo.RelativeLimits.BasicSequence`). -/
@@ -308,6 +318,86 @@ localisations and 2-colimits of chains may fail to be locally small. -/
 @[buffalo "4gynb9uTEE4-7434"]
 def ProblemThreeFiniteLimitsColimits : Prop :=
   ProblemThreeFor ShapeClass.finiteLimitsColimits.{v}
+
+/-- The converse direction of problem three for the class `D`, with no hypothesis (H): every map
+`i : I → R` from a small set to an object of `Cat_D` that satisfies condition (G) is basic. -/
+def ConditionGImpliesBasic (D : ShapeClass.{v, v + 1}) : Prop :=
+  ∀ (I : Type v) (R : Type (v + 1)) [Category.{v} R] [HasDLimits D R] (i : I → R),
+    ConditionG D i → IsDBasic D i
+
+/-- Problem three for the class `D` with hypothesis (H) dropped: `i : I → R` is basic if and only
+if it satisfies (G). `ProblemThreeFor D` is `HypothesisH D → ProblemThreeUnconditionalFor D`
+(`problemThreeFor_iff`), so this is stronger, and it does not become vacuous where (H) fails. Its
+forward half is a theorem for every `D` (`Buffalo.RelativeLimits.IsDBasic.conditionG`), so it is
+equivalent to `ConditionGImpliesBasic D` (`problemThreeUnconditionalFor_iff`). -/
+def ProblemThreeUnconditionalFor (D : ShapeClass.{v, v + 1}) : Prop :=
+  ∀ (I : Type v) (R : Type (v + 1)) [Category.{v} R] [HasDLimits D R] (i : I → R),
+    IsDBasic D i ↔ ConditionG D i
+
+/-- **p:three without (H)** (video `4gynb9uTEE4`, 2:03:54). The question of `ProblemThree` with
+« problems one and two solved » removed from the hypotheses: for every class `D`, every small `I`
+and every `i : I → R` in `Cat_D`, is `i` basic if and only if it satisfies (G)? On the board the
+question is asked under (H) (`ProblemThree`); this is the reading in which the counterexample of
+the companion article refutes it without knowing whether (H) holds, since « basic » only asks
+that the steps actually used exist. It implies `ProblemThree`
+(`ProblemThreeUnconditional.problemThree`).
+
+Status: false, by the companion article (Theorem 7.5, the edition's own, not checked by a
+specialist): for `D` all small limits, `{2} → Set` satisfies (G) and `Set` is not algebraic. Proved
+here: the forward half for every `D`, without (H) (`Buffalo.RelativeLimits.IsDBasic.conditionG`),
+and the reduction of the counterexample to « `Set` is not algebraic »
+(`not_problemThreeUnconditional`, from `SetIsNotAlgebraic`, in
+`Buffalo/CategoryTheory/ProblemThreeUnconditional.lean`). Not proved: `SetIsNotAlgebraic` itself,
+which needs Kelly's sketches; see `ProblemThreeUnconditionalLimits`. -/
+@[buffalo "4gynb9uTEE4-7434"]
+def ProblemThreeUnconditional : Prop :=
+  ∀ D : ShapeClass.{v, v + 1}, ProblemThreeUnconditionalFor D
+
+/-- **p:three without (H), for all small limits**: `ProblemThreeUnconditionalFor` at
+`D = ShapeClass.limits`, the class of the counterexample `{2} → Set`.
+
+Status: false, by Theorem 7.5 of the companion article, which uses no part of (H). In Lean it is
+refuted modulo one statement: `not_problemThreeUnconditionalLimits`
+(`Buffalo/CategoryTheory/ProblemThreeUnconditional.lean`) derives its negation (in the universe of
+`Type`) from `SetIsNotAlgebraic`, using condition (G) for `{2} → Set`
+(`Buffalo.RelativeLimits.conditionG_bool`) and nothing about (H). So this proposition is open in
+Lean exactly as far as `SetIsNotAlgebraic` is. -/
+@[buffalo "4gynb9uTEE4-7434"]
+def ProblemThreeUnconditionalLimits : Prop :=
+  ProblemThreeUnconditionalFor ShapeClass.limits.{v}
+
+/-- **`Set` is not algebraic** for `D` all small limits: no map from a small set to `Set` (here
+`Type v`, an object of `Cat_D`) is basic. This is the missing ingredient of the refutation of
+`ProblemThreeUnconditionalLimits`; it is a statement left unproved, not a question of the lectures.
+
+Status: true, by the companion article (Proposition 7.4 and Theorem 7.5, dually: an algebraic
+cocomplete category is a full reflective subcategory of a presheaf category closed under
+`λ`-filtered colimits, by Kelly's sketches, so its objects are presentable, while `2` is not
+presentable in `Setᵒᵖ`). Only the last fact is formalised
+(`Buffalo.ProblemThree.not_isPresentable`); the sketch argument, which follows a basic sequence
+step by step through Kelly's Theorems 5.56, 6.5, 6.11 and 6.23, is not, as Mathlib has neither
+Kelly's sketches nor locally presentable categories as orthogonality classes in presheaves. -/
+def SetIsNotAlgebraic : Prop :=
+  ¬ IsDAlgebraic ShapeClass.limits.{v} (Type v)
+
+/-- `ProblemThreeFor D` is `ProblemThreeUnconditionalFor D` under (H). -/
+theorem problemThreeFor_iff (D : ShapeClass.{v, v + 1}) :
+    ProblemThreeFor D ↔ (HypothesisH.{v, v + 1, v, v + 1} D → ProblemThreeUnconditionalFor D) :=
+  Iff.rfl
+
+/-- Without (H), problem three for `D` is its converse direction: basic implies (G) always. -/
+theorem problemThreeUnconditionalFor_iff (D : ShapeClass.{v, v + 1}) :
+    ProblemThreeUnconditionalFor D ↔ ConditionGImpliesBasic D :=
+  ⟨fun h I R _ _ i => (h I R i).2,
+    fun h I R _ _ i => ⟨fun hi => hi.conditionG D, h I R i⟩⟩
+
+theorem ProblemThreeUnconditionalFor.problemThreeFor {D : ShapeClass.{v, v + 1}}
+    (h : ProblemThreeUnconditionalFor D) : ProblemThreeFor D :=
+  fun _ => h
+
+theorem ProblemThreeUnconditional.problemThree (h : ProblemThreeUnconditional.{v}) :
+    ProblemThree.{v} :=
+  fun D => (h D).problemThreeFor
 
 end AlgebraicTheories
 
@@ -501,7 +591,8 @@ a local Artin algebra of dimension 33. The repository checks Venken's example in
 `Grothendieck/AlgebraicGeometry/EffectiveVenken.lean` (`venken_not_effective`, there for the
 specific algebra `B K` and its ideal `venkenRel K`, with the same projections and invariants as
 here); the deduction of `¬ FiniteEquivalenceRelationsEffective` from it, which needs `B K` finite
-over `K`, is not written. A second example, of length 15, is in the edition's note on effectivity.
+over `K`, is not written. A second example, of length 15 (16 in characteristic 2), is in the
+edition's note on effectivity.
 -/
 @[buffalo "3ULFIl_2Wis-25190"]
 def FiniteEquivalenceRelationsEffective : Prop :=
