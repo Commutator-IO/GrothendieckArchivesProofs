@@ -39,3 +39,4 @@ public import Literature.Geometry.Alderliefste2612_00011RotationOrders
 public import Literature.Order.Alderliefste2612_00411IntervalLogic
 public import Literature.RepresentationTheory.Alderliefste2612_01513CoprimeFactorizations
 public import Literature.RepresentationTheory.Alderliefste2612_01515OppositeBorels
+public import Literature.RingTheory.Alderliefste2612_00979SurjectiveTowers
