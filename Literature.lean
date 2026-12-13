@@ -6,8 +6,8 @@ Authors: GrothendieckArchivesProofs contributors
 module
 
 -- Lean checks of papers from the literature that bear on the Montpellier notes, in the topic
--- directories of `Grothendieck/` (the topic of the folder the paper bears on); a file is named
--- after the author, the paper's number and its subject. They may import the `Grothendieck`
--- library.
+-- directories of `Grothendieck/`; a file is named after the author, the paper's number and its
+-- subject. They may import the `Grothendieck` library.
+public import Literature.AlgebraicTopology.Alderliefste2612_00472CosetGradings
 public import Literature.Combinatorics.Alderliefste2612_00478TwoDarts
 public import Literature.Geometry.Alderliefste2612_00006A4Counts

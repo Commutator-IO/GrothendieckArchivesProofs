@@ -177,9 +177,18 @@ page's (2)).
   has an empty base.
 * `deg_imp_triv`: with it, the page's induction through the diagonal: degree `n` implies
   `Triv E n` (trivialised by a member of `E` into `n` copies of the base, `IsTrivial`).
-* `triv_imp_deg`: the converse, which the page does not write, for any degree `D` with unique
-  degrees, whatever its own descent class, once members of `E` are universal epimorphisms.
+* `triv_imp_deg`: the converse, for any degree `D` with unique degrees, whatever its own descent
+  class, once members of `E` are universal epimorphisms. The page states it but does not prove
+  it (see below).
 * `deg_iff_triv`, `unique` (the Conclusion, repaired): two degrees with unique degrees agree.
+* `deg_iff_triv_universalEpi`: the Conclusion in the page's own form, trivialisation by a
+  universal epimorphism.
+
+On the whole re-reading of 12 December 2026 (a machine pass on the facsimile, not checked by a
+reader), page 214 states the Conclusion with « ∃ Y′ → Y épimorphisme (même effectif universel,
+et de descente effective) », « même » doubtful: the weak form, trivialisation by an
+epimorphism, is the page's statement, and the strong one a remark. The page proves only the
+direct sense, by the induction through the « monomorphisme diagonal ».
 -/
 
 namespace Folder29.Degree
@@ -348,8 +357,8 @@ lemma deg_of_isTrivial (D : DegreeAxioms E) {n : ℕ} {P B : C} {p : P ⟶ B}
     rw [Nat.add_comm]
     exact D.add p hc (by rw [hi]; exact D.iso _) (by rw [hj]; exact ih)
 
-/-- **The converse**, not on the page: a morphism trivialised into `n` sheets by a universal
-epimorphism has degree `n`, for any degree with unique degrees. -/
+/-- **The converse**, stated on page 214 but not proved there: a morphism trivialised into `n`
+sheets by a universal epimorphism has degree `n`, for any degree with unique degrees. -/
 @[montpellier "29, 212, 214"]
 theorem triv_imp_deg [HasPullbacks C] [FinitaryExtensive C] {E' : MorphismProperty C}
     (hE : ∀ {A B Y' Y : C} {a : A ⟶ Y'} {b : A ⟶ B} {g : Y' ⟶ Y} {k : B ⟶ Y},
@@ -434,6 +443,32 @@ theorem atMost_ne (D : DegreeAxioms E) (hu : D.UniqueDegree) (Y : C)
   intro h
   have h2 : D.atMost.deg 2 (𝟙 Y) := ⟨1, by omega, by omega, D.iso _⟩
   exact hY.false (hu _ (D.iso (𝟙 Y)) (h ▸ h2) (by omega)).some
+
+/-- The universal epimorphisms: morphisms all of whose pullbacks are epimorphisms. -/
+def universalEpi : MorphismProperty C := fun _ Y g =>
+  ∀ ⦃A B : C⦄ (a : A ⟶ _) (b : A ⟶ B) (k : B ⟶ Y), IsPullback a b g k → Epi b
+
+/-- `Triv` is monotone in the class of trivialising morphisms. -/
+theorem Triv.mono {E E' : MorphismProperty C} (h : ∀ ⦃X Y : C⦄ (g : X ⟶ Y), E g → E' g)
+    {n : ℕ} {X Y : C} {f : X ⟶ Y} (hf : Triv E n f) : Triv E' n f := by
+  obtain ⟨Y', g, hg, rest⟩ := hf
+  exact ⟨Y', g, h g hg, rest⟩
+
+/-- **The Conclusion of page 214 in the page's form**: a morphism has degree `n` iff it becomes
+`[1, n]` after a universal epimorphism (« ∃ Y′ → Y épimorphisme »). The direct sense is the
+page's induction (`deg_imp_triv`), the descent class `E` of the degree consisting of universal
+epimorphisms; the converse is `triv_imp_deg`. -/
+@[montpellier "29, 214"]
+theorem deg_iff_triv_universalEpi [HasPullbacks C] [FinitaryExtensive C] [E.ContainsIdentities]
+    [E.IsStableUnderComposition]
+    (hmono : ∀ {A B : C} (m : A ⟶ B) [Mono m],
+      ∃ (Z : C) (c : Z ⟶ B), Nonempty (IsColimit (BinaryCofan.mk m c)))
+    (hE : ∀ {A B Y' Y : C} {a : A ⟶ Y'} {b : A ⟶ B} {g : Y' ⟶ Y} {k : B ⟶ Y},
+      E g → IsPullback a b g k → Epi b)
+    (D : DegreeAxioms E) (hu : D.UniqueDegree) (n : ℕ) {X Y : C} (f : X ⟶ Y) :
+    D.deg n f ↔ Triv universalEpi n f :=
+  ⟨fun h => (deg_imp_triv hmono D hu n f h).mono fun _ _ _ hg _ _ _ _ _ hp => hE hg hp,
+    triv_imp_deg (E := universalEpi) (fun hg hp => hg _ _ _ hp) D hu⟩
 
 end Folder29.Degree
 

@@ -1,0 +1,79 @@
+name: Clean runner
+
+# Frees the disk of the self-hosted runner of build.yml when it is full. Its job uses no action
+# (`uses:`), only shell steps, so it still runs when a full disk makes the runner unable to unpack
+# the actions of the other workflows. It removes the `.lake` directories left in the job
+# workspaces, the runner's temporary action archives, and every entry of the machine store except
+# main's (named in $LEAN_CI_STORE/main-pins, else MAIN_PINS below), which it keeps and dates.
+# Runs when this file changes on main, or by hand.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/clean-runner.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  start-runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Start the runner VM
+        env:
+          RG: ${{ vars.LEAN_CI_RESOURCE_GROUP }}
+          VM: ${{ vars.LEAN_CI_VM }}
+        run: |
+          state=$(az vm get-instance-view -g "$RG" -n "$VM" \
+            --query "instanceView.statuses[?starts_with(code,'PowerState')].code | [0]" -o tsv)
+          echo "Power state: $state"
+          if [ "$state" != "PowerState/running" ]; then
+            az vm start -g "$RG" -n "$VM"
+          fi
+
+  clean:
+    needs: start-runner
+    concurrency:
+      group: build-refs/heads/main
+      cancel-in-progress: false
+    runs-on: [self-hosted, linux, x64, lean]
+    timeout-minutes: 30
+    env:
+      LEAN_CI_STORE: ${{ vars.LEAN_CI_STORE || '/var/lib/lean-ci/store' }}
+      LEAN_CI_WORK: /var/lib/lean-ci/work
+      # hashFiles('lake-manifest.json', 'lean-toolchain') of main on 2026-12-11 (4709cc8).
+      MAIN_PINS: 8a69b9d2b4a697b4f623c26a6c27a9c31b00ac12ed746ce54cd319f1669d721c
+    steps:
+      - name: Disk before
+        run: |
+          df -h /var/lib/lean-ci
+          du -sh "$LEAN_CI_STORE"/* "$LEAN_CI_WORK"/* 2>/dev/null || true
+      - name: Remove job leftovers
+        run: |
+          find "$LEAN_CI_WORK" -maxdepth 3 -name .lake -type d -prune -print -exec rm -rf {} +
+          rm -rf "$LEAN_CI_WORK"/_actions/_temp_* "$LEAN_CI_WORK"/_temp/* 2>/dev/null || true
+      - name: Keep only main's store entry
+        run: |
+          keep=$(cat "$LEAN_CI_STORE/main-pins" 2>/dev/null || echo "$MAIN_PINS")
+          if [ ! -d "$LEAN_CI_STORE/$keep" ]; then keep="$MAIN_PINS"; fi
+          if [ -d "$LEAN_CI_STORE/$keep" ]; then
+            find "$LEAN_CI_STORE" -mindepth 1 -maxdepth 1 -type d ! -name "$keep" -print \
+              -exec rm -rf {} +
+            touch "$LEAN_CI_STORE/$keep"
+            echo "$keep" > "$LEAN_CI_STORE/main-pins"
+          else
+            echo "::warning::main's entry $keep is not in the store; store left as it is"
+          fi
+      - name: Disk after
+        run: |
+          df -h /var/lib/lean-ci
+          du -sh "$LEAN_CI_STORE"/* 2>/dev/null || true
