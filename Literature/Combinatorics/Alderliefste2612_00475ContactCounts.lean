@@ -14,11 +14,16 @@ import Grothendieck.Attr
 
 Alderliefste (AI-produced research programme; not checked by a human), *Contact positions in the
 alternating arrangement are half the Boolean intervals of the higher Bruhat order `B(n, n − 3)`,
-rank by rank*, hexagon:2612.00475, version 2 (https://hexagonmath.org/2612.00475v2): Theorem A
-(formula (3), its specialisations, the polynomials `F₆`, Table 1) and the identities (6) of
-Theorem D, for the alternating arrangement. Version 3 (retitled « Contact polynomials of
+rank by rank*, hexagon:2612.00475, version 2 (https://hexagonmath.org/2612.00475v2), and version 3
+of 9 December 2026 (https://hexagonmath.org/2612.00475v3), retitled « Contact polynomials of
 pseudoline arrangements count Boolean intervals in `B(n,n-3)` and determine Grothendieck's
-relative-position surfaces ») states Theorem A, (6) and Table 1 unchanged.
+relative-position surfaces », which names GPT-6 Astra, Claude Fable 5.2 and Gemini 4 Neon as
+authors and says no human has checked it: Theorem A (formula (3), its specialisations, the
+polynomials `F₆`, Table 1), the identities (6) of Theorem D, and the crosscap numbers of
+Theorem E, (9), for the alternating arrangement. Theorem A, (3), (6) and the rows `n ≤ 7` of
+Table 1 are the same in both versions; version 3 states the specialisation `c_m(2m) = m + 1`
+for `m ≥ 2` and gives the crosscap number `n + 1 + 4 Σ_{k ≥ 1} k c_{2k+1}` (the column `h(X₂)`
+of Table 1) as part of Theorem E.
 
 Montpellier folder 154, page 153 (« Les générisations stables de `D` correspondent aux sommets
 d'un cube de dimension `ν` »: the positions of an added pseudoline through `ν` vertices, which
@@ -63,6 +68,9 @@ vertex is the cocircuit `εᵢ · χ(ℓ, jᵢ, ·)` of the contraction at `ℓ`
   `c_m(2m) = m + 1`, `c_m(2m + 1) = (2m + 1)(m + 1)`, for `n ≤ 7`.
 * `F_neg_one`, `F_deriv_neg_one` (Theorem D, (6), alternating case): `F_n(−1) = 1 − n` and
   `F_n'(−1) = b = n(n − 1)` for `3 ≤ n ≤ 7`.
+* `crosscap_table` (Theorem E, the column `h(X₂)` of Table 1, version 3): the crosscap numbers
+  `n + 1 + 4 Σ_{k ≥ 1} k c_{2k+1}(n)` are `4, 5, 6, 23, 120` for `n = 3, …, 7`; this is the
+  arithmetic of the counts, not the surface.
 
 ## Method
 
@@ -76,7 +84,7 @@ then evaluated by `decide +kernel` (no `native_decide`).
 ## Discrepancies
 
 None found: for `3 ≤ n ≤ 7` every coefficient of Table 1, formula (3), the four specialisations,
-`F₆` and both identities (6) hold in the model.
+`F₆`, both identities (6) and the column `h(X₂)` hold in the model.
 
 ## Not formalised
 
@@ -84,7 +92,8 @@ That `altχ` satisfies the Grassmann–Plücker relations and is realised by the
 Las Vergnas's theorem and the topological representation, which make the sign model the space of
 positions (the model is the edition's); Theorem A for `n ≥ 8` and its proof; Theorem B (the
 Boolean intervals of `B(n, n − 3)`), Theorem C, Theorem D for arbitrary arrangements, and the
-surface of Theorem E with its crosscap number `n + 1 + 4 Σ_k k c_{2k+1}`.
+surface of Theorem E (its gluing, that it is a closed nonorientable surface, and that its
+crosscap number is `n + 1 + 4 Σ_k k c_{2k+1}`; only the values of that expression are checked).
 -/
 
 @[expose] public section
@@ -650,5 +659,23 @@ theorem F_deriv_neg_one {n : ℕ} (hn : 3 ≤ n) (hn' : n ≤ 7) :
   obtain ⟨h30, h31, h40, h41, h42, h50, h51, h52, h60, h61, h62, h63, h70, h71, h72, h73⟩ :=
     c_table
   interval_cases n <;> simp [Finset.sum_range_succ, *]
+
+/-- Theorem E of version 3, the column `h(X₂)` of Table 1: for `n = 3, …, 7` the crosscap numbers
+`n + 1 + 4 Σ_{k ≥ 1} k c_{2k+1}(n)` of the relative-position surfaces are `4, 5, 6, 23, 120`. -/
+@[montpellier "154, 119"]
+theorem crosscap_table :
+    3 + 1 + 4 * ∑ k ∈ Finset.range 2, k * c 3 (2 * k + 1) = 4 ∧
+    4 + 1 + 4 * ∑ k ∈ Finset.range 3, k * c 4 (2 * k + 1) = 5 ∧
+    5 + 1 + 4 * ∑ k ∈ Finset.range 3, k * c 5 (2 * k + 1) = 6 ∧
+    6 + 1 + 4 * ∑ k ∈ Finset.range 4, k * c 6 (2 * k + 1) = 23 ∧
+    7 + 1 + 4 * ∑ k ∈ Finset.range 4, k * c 7 (2 * k + 1) = 120 := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h63, -, -, -, h73⟩ := c_table
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
+  rw [c_eq_zero (n := 3) (j := 3) (by norm_num), c_eq_zero (n := 4) (j := 3) (by norm_num),
+    c_eq_zero (n := 4) (j := 5) (by norm_num), c_eq_zero (n := 5) (j := 3) (by norm_num),
+    c_eq_zero (n := 5) (j := 5) (by norm_num), c_eq_zero (n := 6) (j := 5) (by norm_num),
+    c_eq_zero (n := 6) (j := 7) (by norm_num), c_eq_zero (n := 7) (j := 5) (by norm_num),
+    c_eq_zero (n := 7) (j := 7) (by norm_num), h63, h73]
+  norm_num
 
 end Grothendieck.Alderliefste2612_00475
