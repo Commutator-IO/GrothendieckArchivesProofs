@@ -15,6 +15,12 @@ import Grothendieck.Attr
 programme; not checked by a human), hexagon:2612.00011, version 3, Lemma 12.2, Proposition 12.3
 and Theorem C. It bears on folder 70, pages 117–118 (the maps (26) and their bijectivity).
 
+Version 4 (10 December 2026, https://hexagonmath.org/2612.00011v4), retitled « Odd-level Farey
+polyhedra have distinct face planes exactly at levels 3, 5, 7 », keeps only the support theorem (the
+point, line and plane stabilisers over `ℤ/N`, the count `C(N)` of `r² + 3s² = 1`, the Farey-covering
+degree); it no longer contains Theorems A and C nor any statement checked in this file, which are
+those of version 3, still posted at https://hexagonmath.org/2612.00011v3.
+
 The configuration of `ConfigurationF5`: `vertices`, `edges`, `faces` are the orbits under
 `G = ⟨s₀, s₁, s₂⟩` of the origin, of the `x`-axis and of the plane `z = 0`, as subsets of `𝔽₅³`;
 incidence is membership and inclusion.

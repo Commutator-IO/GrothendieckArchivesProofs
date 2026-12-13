@@ -15,6 +15,12 @@ import Grothendieck.Attr
 programme; not checked by a human), hexagon:2612.00011, version 3, Lemma 3.1 and
 Proposition 12.3. It bears on folder 70, pages 117–118.
 
+Version 4 (10 December 2026, https://hexagonmath.org/2612.00011v4), retitled « Odd-level Farey
+polyhedra have distinct face planes exactly at levels 3, 5, 7 », keeps only the support theorem (the
+point, line and plane stabilisers over `ℤ/N`, the count `C(N)` of `r² + 3s² = 1`, the Farey-covering
+degree); it no longer contains Theorems A and C nor any statement checked in this file, which are
+those of version 3, still posted at https://hexagonmath.org/2612.00011v3.
+
 Lemma 3.1 says that in a thin, flag-connected incidence structure whose partial flags extend, an
 automorphism fixing a full flag is the identity, so a group regular on the full flags is the
 whole automorphism group. Here it is proved for the configuration of Theorem C.

@@ -20,6 +20,12 @@ programme; not checked by a human), hexagon:2612.00011, version 3 (Hexagon, 7 De
 contributor of record Floris Alderliefste), Proposition 7.2 and the exceptional fibres (1.6),
 (1.7) of Theorem A, proved in § 8.
 
+Version 4 (10 December 2026, https://hexagonmath.org/2612.00011v4), retitled « Odd-level Farey
+polyhedra have distinct face planes exactly at levels 3, 5, 7 », keeps only the support theorem (the
+point, line and plane stabilisers over `ℤ/N`, the count `C(N)` of `r² + 3s² = 1`, the Farey-covering
+degree); it no longer contains Theorems A and C nor any statement checked in this file, which are
+those of version 3, still posted at https://hexagonmath.org/2612.00011v3.
+
 It bears on folders 70 and 78: the rotation `u_α (x, y) = (1 − y + α x, x)` of folder 78,
 pp. 109–113, and the criterion « `ρ^p = id ⇔ Ψ_p(α) = 0` » of folder 70, p. 67, in positive
 characteristic. Finding rows of Commutator-IO/grothendieck-project:
