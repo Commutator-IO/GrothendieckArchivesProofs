@@ -37,7 +37,8 @@ a specialist.
 
 * `PresheafToposConjecture` (p:presheaf): false.
 * `PushforwardWithRightAdjointIsEquivalence` (p:fshriek): false.
-* `AlgebraicTheoriesAreRepresentable` (p:representable): false (yes for small `R`).
+* `AlgebraicTheoriesAreRepresentable` (p:representable): false (yes for small `R`); refuted in
+  Lean modulo `SetIsNotAlgebraic` (`not_algebraicTheoriesAreRepresentable`).
 * `EnvelopeLocalisationSmallClasses` (p:envelope): the answer of the literature for small classes.
 * `ProblemThree` (p:three, under hypothesis (H), as on the board): refuted by the note only
   where (H) holds, which for all small limits is not known; `ProblemThreeFiniteLimitsColimits`,
@@ -49,10 +50,11 @@ a specialist.
 * `ColimitOfSmallAccessibleIsAccessible` (p:colim): a special case (strict colimits of small
   categories); false.
 * `ReflectiveLimitClosedIsAccessible` (p:reflective): open in ZFC as far as the note knows.
-* `AccessibleSelfDualIsPoint` (p:dual): false.
+* `AccessibleSelfDualIsPoint` (p:dual): false; refuted in Lean (`not_accessibleSelfDualIsPoint`).
 * `ExactnessPropertiesAreFactorisationConditions` (p:exactness, first question): false as
   literally read, over all properties invariant under equivalence (the trivial category); the
-  definitions are in `Buffalo/CategoryTheory/ExactnessSequents.lean`.
+  definitions are in `Buffalo/CategoryTheory/ExactnessSequents.lean`; refuted in Lean
+  (`not_exactnessPropertiesAreFactorisationConditions`).
 * `ImmersionDescendsFpqc` (p:immersion, first question): false.
 * p:qcoh is stated in `OpenProblems/BuffaloQcoh.lean`: `QcohDescentEffective` (first question:
   open in ZFC; false under the continuum hypothesis, by the note's own argument),
@@ -235,7 +237,9 @@ general: for `D` all small limits, `R = Set` is representable, with `Setᵒᵖ` 
 models in `Set`, which is not accessible, while stepwise theories have locally presentable
 categories of models; he gives this example himself on 10 July. The proof that `Set` is not
 algebraic uses Kelly's sketches and is not formalised; its concrete half, that `2` is not
-presentable in `Setᵒᵖ`, is `Buffalo.ProblemThree.not_isPresentable`.
+presentable in `Setᵒᵖ`, is `Buffalo.ProblemThree.not_isPresentable`; the reduction of the
+refutation to « `Set` is not algebraic » is `not_algebraicTheoriesAreRepresentable`
+(`Buffalo/CategoryTheory/ShortRefutations.lean`).
 
 Choices: one universe, small = `Type v`, `Cat_D` the categories `R : Type (v + 1)` with
 `[Category.{v} R]`; `D` any class of shapes in `Type v`, possibly large (index in
@@ -445,7 +449,9 @@ def ReflectiveLimitClosedIsAccessible : Prop :=
 
 Status: false: the two-element chain is small and idempotent complete, as is its opposite, so
 both are accessible. With small colimits in `E` (his setting) `E` is a complete lattice
-(Gabriel and Ulmer, Satz 7.13). -/
+(Gabriel and Ulmer, Satz 7.13). Refuted in Lean, with the discrete category on two objects,
+which is its own opposite up to `IsDiscrete` (`not_accessibleSelfDualIsPoint`,
+`Buffalo/CategoryTheory/ShortRefutations.lean`). -/
 @[buffalo "4gynb9uTEE4-17297"]
 def AccessibleSelfDualIsPoint : Prop :=
   ∀ (E : Type u) [Category.{v} E], IsAccessibleCategory.{v} E → IsAccessibleCategory.{v} Eᵒᵖ →
@@ -469,8 +475,10 @@ property (`Buffalo.Exactness.not_forall_isFactorisationProperty`). Jacqmin and J
 formalise the question with exactness sequents of finite sketches, which cover the first-order
 exactness properties (regular, exact, Mal'tsev, additive, abelian, extensive, …) and not
 higher-order ones such as having enough projectives; « first-order exactness property » being
-defined that way, the question has become a definition. What can be proved is case by case: «
-has a terminal object » is `terminalSequent` (`terminalSequent_holds_iff`).
+defined that way, the question has become a definition. The refutation as read here is
+`not_exactnessPropertiesAreFactorisationConditions`, in
+`Buffalo/CategoryTheory/ShortRefutations.lean`. What can be proved is case by case: « has a
+terminal object » is `terminalSequent` (`terminalSequent_holds_iff`).
 
 Choices: the sketches are in universe `0` (Jacqmin and Janelidze use finite ones); the properties
 are of categories with objects in `Type u` and morphisms in `Type v`. -/
