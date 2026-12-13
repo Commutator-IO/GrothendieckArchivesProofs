@@ -12,8 +12,10 @@ import Grothendieck.Attr
 # Alderliefste, hexagon:2612.00006: the 96 generating pairs of `𝔄₄`
 
 Alderliefste (AI-produced research programme; not checked by a human), *Grothendieck's
-elementary operations: continuum index and the tetrahedral action*, hexagon:2612.00006,
-version 3 (https://hexagonmath.org/2612.00006v3): the counts of Theorem `thm-A4` and Lemma
+elementary operations on the free profinite group of rank two: continuum index by Roman'kov's
+theorem and index nine on tetrahedral pairs*, hexagon:2612.00006, version 4 of 11 December 2026 (https://hexagonmath.org/2612.00006v4; the statements used here are those of
+version 3, https://hexagonmath.org/2612.00006v3, unchanged in version 4, which cites Lubotzky,
+Prop. 7.3, for the lifting lemma instead of proving it): the counts of Theorem `thm-A4` and Lemma
 `lem-A4counts` (Section 5, « The tetrahedral operation group »), which are already in versions 1
 and 2.
 
@@ -52,7 +54,7 @@ pairs, `GL₂(𝔽₃)` on the `8` classes, `PGL₂(𝔽₃) ≃ 𝔖₄` on the
 
 ## References
 
-* Alderliefste, hexagon:2612.00006 v3, Theorem `thm-A4`, Lemma `lem-A4counts`.
+* Alderliefste, hexagon:2612.00006 v4 (= v3), Theorem `thm-A4`, Lemma `lem-A4counts`.
 * A. Grothendieck, folder 85, p. 89; modernised reading `transcripts/85/85.modern.tex`.
 -/
 
