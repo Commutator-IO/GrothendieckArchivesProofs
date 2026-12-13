@@ -10,9 +10,10 @@ public import Mathlib
 /-!
 # Venken's non-effective equivalence relation (1971)
 
-J. Venken, « Non-effectivité de la descente des modules plats et de la descente des
-morphismes », C. R. Acad. Sci. Paris Sér. A 272 (1971), A1553–A1554, Corollary 3.1, answers
-the question of `docs/effective/article.tex` (Sections 2 and 3): a closed equivalence relation
+J. Venken, « Non effectivité de la descente de modules plats par un morphisme fini d'anneaux
+locaux artiniens », C. R. Acad. Sci. Paris Sér. A 272 (1971), A1553–A1554, Corollary 3.1,
+answers the question of `docs/effective/article.tex` (Section 1; Venken's example is its
+Section 4, the linear-algebra criterion its Section 2): a closed equivalence relation
 on a finite scheme over a field need not be effective.
 
 ## Main definitions
@@ -66,9 +67,9 @@ handled through its ideal).
 
 ## References
 
-* J. Venken, « Non-effectivité de la descente des modules plats et de la descente des
-  morphismes », C. R. Acad. Sci. Paris Sér. A 272 (1971), A1553–A1554, Corollary 3.1
-* `docs/effective/article.tex`, Sections 2 and 3
+* J. Venken, « Non effectivité de la descente de modules plats par un morphisme fini d'anneaux
+  locaux artiniens », C. R. Acad. Sci. Paris Sér. A 272 (1971), A1553–A1554, Corollary 3.1
+* `docs/effective/article.tex`, Sections 1, 2 and 4
 -/
 
 @[expose] public section

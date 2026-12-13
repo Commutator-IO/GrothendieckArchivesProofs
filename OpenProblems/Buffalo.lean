@@ -591,7 +591,8 @@ a local Artin algebra of dimension 33. The repository checks Venken's example in
 `Grothendieck/AlgebraicGeometry/EffectiveVenken.lean` (`venken_not_effective`, there for the
 specific algebra `B K` and its ideal `venkenRel K`, with the same projections and invariants as
 here); the deduction of `¬ FiniteEquivalenceRelationsEffective` from it, which needs `B K` finite
-over `K`, is not written. A second example, of length 15, is in the edition's note on effectivity.
+over `K`, is not written. A second example, of length 15 (16 in characteristic 2), is in the
+edition's note on effectivity.
 -/
 @[buffalo "3ULFIl_2Wis-25190"]
 def FiniteEquivalenceRelationsEffective : Prop :=
