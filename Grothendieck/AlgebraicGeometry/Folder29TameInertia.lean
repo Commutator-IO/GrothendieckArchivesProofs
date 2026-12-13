@@ -19,6 +19,10 @@ and `Ē = Σ_{c' ∈ C'} Ē_{c'}`, `f*(Ē_{c'}) = Σ_c n_{c,c'} D̄_c`, the map 
 `∏_{ℓ ≠ p} ℤ_ℓ(1)^C → ∏_{ℓ ≠ p} ℤ_ℓ(1)^{C'}` is the matrix `N = (n_{c,c'})`, and `N` is an
 isomorphism iff `card C = card C'` and `det N = ± p^k`.
 
+The star of `f*(Ē_{c'})` is the edition's notation: page 120 types `f̄ (Ē_{c'})` without it, and
+« card C = card C' » is a typed interline insertion on a first state that had the determinant
+condition alone (whole re-reading of 12 December 2026, a machine pass not checked by a reader).
+
 `Grothendieck/AlgebraicGeometry/Folder29.lean` proved the criterion over each `ℤ_ℓ`
 (`Folder29.criterion`). This file adds, from AxiomMath/Stacks (Apache-2.0), the local algebraic core
 of the Kummer computation through Abhyankar's lemma, and the criterion on the finite quotients
