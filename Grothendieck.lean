@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Grothendieck.AlgebraicGeometry.EffectiveVenken
+public import Grothendieck.AlgebraicGeometry.EffectiveVenkenQuestion
 public import Grothendieck.AlgebraicGeometry.EffectiveVenkenRelation
 public import Grothendieck.AlgebraicGeometry.Folder101
 public import Grothendieck.AlgebraicGeometry.Folder101DimTwo

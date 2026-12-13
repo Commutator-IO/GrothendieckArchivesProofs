@@ -40,6 +40,12 @@ Its invariants are `B^R = {b | b ⊗ 1 - 1 ⊗ b ∈ I_V}` (`invariants`), and `
 * `mxy ⊗ w ∈ I_V` but `mxy ⊗ w ∉ J_{B^R}` when `K` is nontrivial, so `J_{B^R} ≠ I_V`
   (`not_effective`).
 
+`B` is finite over `K`, as the span of the 33 standard monomials (`span_monB`), so this refutes
+the question as Grothendieck asked it, `OpenProblems.Buffalo.FiniteEquivalenceRelationsEffective`:
+`not_finiteEquivalenceRelationsEffective`, in
+`Grothendieck/AlgebraicGeometry/EffectiveVenkenQuestion.lean` (a separate module, which imports
+`OpenProblems.Buffalo`).
+
 ## Implementation notes
 
 `B` has the basis of the 33 standard monomials `bas` (they span, `span_monB`, and the
