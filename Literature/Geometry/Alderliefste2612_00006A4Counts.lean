@@ -11,13 +11,13 @@ import Grothendieck.Attr
 /-!
 # Alderliefste, hexagon:2612.00006: the 96 generating pairs of `𝔄₄`
 
-Alderliefste (AI-produced research programme; not checked by a human), *Grothendieck's
-elementary operations on the free profinite group of rank two: continuum index by Roman'kov's
-theorem and index nine on tetrahedral pairs*, hexagon:2612.00006, version 4 of 11 December 2026 (https://hexagonmath.org/2612.00006v4; the statements used here are those of
-version 3, https://hexagonmath.org/2612.00006v3, unchanged in version 4, which cites Lubotzky,
-Prop. 7.3, for the lifting lemma instead of proving it): the counts of Theorem `thm-A4` and Lemma
-`lem-A4counts` (Section 5, « The tetrahedral operation group »), which are already in versions 1
-and 2.
+Alderliefste (AI-produced research programme; not checked by a human), *Grothendieck's elementary
+operations on the free profinite group of rank two: continuum index by Roman'kov's theorem and index
+nine on tetrahedral pairs*, hexagon:2612.00006, version 4 of 11 December 2026
+(https://hexagonmath.org/2612.00006v4; the statements used here are those of version 3,
+https://hexagonmath.org/2612.00006v3, unchanged in version 4, which cites Lubotzky, Prop. 7.3, for
+the lifting lemma instead of proving it): the counts of Theorem `thm-A4` and Lemma `lem-A4counts`
+(Section 5, « The tetrahedral operation group »), which are already in versions 1 and 2.
 
 Montpellier folder **85**, page 89 (the paper's « scans 089–091 » are pages 88–90), in the
 reading of Commutator-IO/grothendieck-project (`transcripts/85/85.modern.tex`, « Les `96`
