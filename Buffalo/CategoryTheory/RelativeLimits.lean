@@ -5,6 +5,7 @@ Authors: Michel Hua
 -/
 module
 
+public import Mathlib.CategoryTheory.Adjunction.Limits
 public import Mathlib.CategoryTheory.Category.Cat
 public import Mathlib.CategoryTheory.Grothendieck
 public import Mathlib.CategoryTheory.Limits.FullSubcategory
@@ -58,6 +59,11 @@ of `Cat_D`; hypothesis (H) says that they exist.
   implies that restriction `Hom_D(R, C) → C^I` is faithful.
 * `IsEnvelope.conditionG`: an envelope `I → Ĩ` satisfies (G) (the stage `α = 0` of Theorem 3.2
   of the companion article).
+* `IsDBasic.conditionG` (Theorem 3.2 of the companion article): basic implies (G), for every
+  class `D` and without hypothesis (H); the steps are `IsStep.conditionG` (successor stages) and
+  `IsBicolimitD.conditionG` (limit stages), and the induction is
+  `BasicSequence.conditionG_stage`. The proof uses only the universal properties of the stages of
+  the given basic sequence, tested against full subcategories of those stages.
 
 Condition (G) for `{2} → Set` and all small limits, in the terms of this file, is
 `Buffalo.RelativeLimits.conditionG_bool` in `Buffalo/CategoryTheory/ProblemThree.lean`.
@@ -528,5 +534,211 @@ theorem IsEnvelope.conditionG {j : Discrete I ⥤ R} (hj : IsEnvelope D j) :
     congrArg (fun τ => NatTrans.app τ X) hβα⟩ (r.obj X).property
 
 end ConditionG
+
+/-! ## Basic implies (G) -/
+
+section BasicConditionG
+
+variable {R : Type u} [Category.{v} R]
+
+/-- Condition (G) depends on the objects `i x` only up to isomorphism. -/
+lemma ConditionG.of_iso {I : Type w} {i i' : I → R} (hi : ConditionG D i)
+    (e : ∀ x, i x ≅ i' x) : ConditionG D i' :=
+  fun P _ hI hlim hcolim X => hi P inferInstance (fun x => P.prop_of_iso (e x).symm (hI x))
+    hlim hcolim X
+
+/-- Condition (G) is carried along an equivalence. -/
+lemma ConditionG.map_equivalence {R' : Type u'} [Category.{v'} R'] {I : Type w} {i : I → R}
+    (hi : ConditionG D i) (E : R ≌ R') : ConditionG D (fun x => E.functor.obj (i x)) := by
+  intro P _ hI hlim hcolim X
+  have hP : ∀ Y, P (E.functor.obj Y) := hi (P.inverseImage E.functor) inferInstance hI
+    (fun k => have := hlim k; inferInstance) (fun k => have := hcolim k; inferInstance)
+  exact P.prop_of_iso (E.counitIso.app X) (hP _)
+
+lemma IsDFunctor.of_iso {X : Type u'} [Category.{v'} X] {Y : Type u₀} [Category.{v₀} Y]
+    {F F' : X ⥤ Y} (e : F ≅ F') (h : IsDFunctor D F) : IsDFunctor D F' :=
+  ⟨fun k => have := h.1 k; preservesLimitsOfShape_of_natIso e,
+    fun k => have := h.2 k; preservesColimitsOfShape_of_natIso e⟩
+
+/-- A functor into a full subcategory is a `D`-functor as soon as its composite with the
+inclusion is one: the fully faithful inclusion reflects limits and colimits. -/
+lemma isDFunctor_of_comp_ι {X : Type u'} [Category.{v'} X] {P : ObjectProperty R}
+    {F : X ⥤ P.FullSubcategory} (h : IsDFunctor D (F ⋙ P.ι)) : IsDFunctor D F :=
+  ⟨fun k => have := h.1 k; preservesLimitsOfShape_of_reflects_of_preserves F P.ι,
+    fun k => have := h.2 k; preservesColimitsOfShape_of_reflects_of_preserves F P.ι⟩
+
+lemma isDFunctor_lift {X : Type u'} [Category.{v'} X] (P : ObjectProperty R) {F : X ⥤ R}
+    (hP : ∀ Y, P (F.obj Y)) (hF : IsDFunctor D F) : IsDFunctor D (P.lift F hP) :=
+  isDFunctor_of_comp_ι D (hF.of_iso D (P.liftCompιIso F hP).symm)
+
+lemma hasDLimits_fullSubcategory [hR : HasDLimits D R] (P : ObjectProperty R)
+    (hlim : ∀ k, P.IsClosedUnderLimitsOfShape (D.limShape k))
+    (hcolim : ∀ k, P.IsClosedUnderColimitsOfShape (D.colimShape k)) :
+    HasDLimits D P.FullSubcategory :=
+  ⟨fun k => have := hR.hasLimitsOfShape k; have := hlim k; inferInstance,
+    fun k => have := hR.hasColimitsOfShape k; have := hcolim k; inferInstance⟩
+
+lemma isDFunctor_ι [hR : HasDLimits D R] (P : ObjectProperty R)
+    (hlim : ∀ k, P.IsClosedUnderLimitsOfShape (D.limShape k))
+    (hcolim : ∀ k, P.IsClosedUnderColimitsOfShape (D.colimShape k)) : IsDFunctor D P.ι :=
+  ⟨fun k => have := hR.hasLimitsOfShape k; have := hlim k; inferInstance,
+    fun k => have := hR.hasColimitsOfShape k; have := hcolim k; inferInstance⟩
+
+/-- If restriction along `F` is fully faithful on the `D`-functors `R ⥤ R`, two `D`-functors
+`R ⥤ R` that are isomorphic after restriction along `F` are isomorphic. -/
+lemma WhiskerBijective.nonempty_iso {R₀ : Type u₀} [Category.{v₀} R₀] {F : R₀ ⥤ R}
+    (hF : WhiskerBijective D F R) {G H : R ⥤ R} (hG : IsDFunctor D G) (hH : IsDFunctor D H)
+    (e : F ⋙ G ≅ F ⋙ H) : Nonempty (G ≅ H) := by
+  obtain ⟨α, hα⟩ := (hF G H hG hH).2 e.hom
+  obtain ⟨β, hβ⟩ := (hF H G hH hG).2 e.inv
+  dsimp only at hα hβ
+  refine ⟨⟨α, β, (hF G G hG hG).1 ?_, (hF H H hH hH).1 ?_⟩⟩
+  · change whiskerLeft F (α ≫ β) = whiskerLeft F (𝟙 G)
+    rw [whiskerLeft_comp, hα, hβ, e.hom_inv_id, whiskerLeft_id']
+  · change whiskerLeft F (β ≫ α) = whiskerLeft F (𝟙 H)
+    rw [whiskerLeft_comp, hα, hβ, e.inv_hom_id, whiskerLeft_id']
+
+/-- The same for an adjunction of arrows, whose universal property only reaches the
+isomorphisms compatible with the adjoined arrows. -/
+lemma IsArrowAdjunction.nonempty_iso [HasDLimits D R] {R₀ : Type u} [Category.{v} R₀]
+    {κ : Type w'} {a b : κ → R₀} {F : R₀ ⥤ R} {γ : ∀ k, F.obj (a k) ⟶ F.obj (b k)}
+    (hF : IsArrowAdjunction D a b F γ) {G H : R ⥤ R} (hG : IsDFunctor D G)
+    (hH : IsDFunctor D H) (e : F ⋙ G ≅ F ⋙ H)
+    (he : ∀ k, G.map (γ k) ≫ e.hom.app (b k) = e.hom.app (a k) ≫ H.map (γ k)) :
+    Nonempty (G ≅ H) := by
+  have he' (k : κ) : H.map (γ k) ≫ e.inv.app (b k) = e.inv.app (a k) ≫ G.map (γ k) := by
+    rw [← cancel_epi (e.hom.app (a k)), ← reassoc_of% (he k)]
+    simp
+  obtain ⟨α, hα⟩ := hF.surjective R G H e.hom hG hH he
+  obtain ⟨β, hβ⟩ := hF.surjective R H G e.inv hH hG he'
+  refine ⟨⟨α, β, hF.injective R G G hG hG ?_, hF.injective R H H hH hH ?_⟩⟩
+  · change whiskerLeft F (α ≫ β) = whiskerLeft F (𝟙 G)
+    rw [whiskerLeft_comp, hα, hβ, e.hom_inv_id, whiskerLeft_id']
+  · change whiskerLeft F (β ≫ α) = whiskerLeft F (𝟙 H)
+    rw [whiskerLeft_comp, hα, hβ, e.inv_hom_id, whiskerLeft_id']
+
+/-- The iso `F ⋙ (r ⋙ P.ι) ≅ F ⋙ 𝟭 R` given by an iso `F ⋙ r ≅ P.lift F hP`. -/
+def liftIso {X : Type u'} [Category.{v'} X] {P : ObjectProperty R} {F : X ⥤ R}
+    (hP : ∀ Y, P (F.obj Y)) {r : R ⥤ P.FullSubcategory} (e : F ⋙ r ≅ P.lift F hP) :
+    F ⋙ r ⋙ P.ι ≅ F ⋙ 𝟭 R :=
+  (Functor.associator _ _ _).symm ≪≫ isoWhiskerRight e P.ι ≪≫ P.liftCompιIso F hP ≪≫
+    (Functor.rightUnitor F).symm
+
+@[simp]
+lemma liftIso_hom_app {X : Type u'} [Category.{v'} X] {P : ObjectProperty R} {F : X ⥤ R}
+    (hP : ∀ Y, P (F.obj Y)) {r : R ⥤ P.FullSubcategory} (e : F ⋙ r ≅ P.lift F hP) (Y : X) :
+    (liftIso hP e).hom.app Y = P.ι.map (e.hom.app Y) := by
+  simp [liftIso, ObjectProperty.liftCompιIso]
+
+/-- The successor step of « basic implies (G) »: if `i₀ : I → R₀` satisfies (G) and `F : R₀ ⥤ R`
+is a localisation, an equalisation or an adjunction of arrows, then `F ∘ i₀` satisfies (G). -/
+theorem IsStep.conditionG [HasDLimits D R] {R₀ : Type u} [Category.{v} R₀] {I : Type w}
+    {i₀ : I → R₀} (hi : ConditionG D i₀) {F : R₀ ⥤ R} (hF : IsStep D F) :
+    ConditionG D (fun x => F.obj (i₀ x)) := by
+  intro P _ hI hlim hcolim X
+  have hFD : IsDFunctor D F := by
+    rcases hF with ⟨_, _, h⟩ | ⟨_, _, _, _, _, h⟩ | ⟨_, _, _, _, h⟩ <;> exact h.isDFunctor
+  have hP : ∀ Y, P (F.obj Y) := hi (P.inverseImage F) inferInstance hI
+    (fun k => have := hlim k; have := hFD.1 k; inferInstance)
+    (fun k => have := hcolim k; have := hFD.2 k; inferInstance)
+  have := hasDLimits_fullSubcategory D P hlim hcolim
+  have hι := isDFunctor_ι D P hlim hcolim
+  have hψ := isDFunctor_lift D P hP hFD
+  have key : ∀ r : R ⥤ P.FullSubcategory, Nonempty (r ⋙ P.ι ≅ 𝟭 R) → P X :=
+    fun r ⟨e⟩ => P.prop_of_iso (e.app X) (r.obj X).property
+  rcases hF with ⟨κ, s, h⟩ | ⟨κ, a, b, f, g, h⟩ | ⟨κ, a, b, γ, h⟩
+  · obtain ⟨r, hr, ⟨e⟩⟩ := h.exists_lift P.FullSubcategory (P.lift F hP) hψ fun k =>
+      (isIso_iff_of_reflects_iso _ P.ι).1 (h.isIso_map k)
+    exact key r ((h.bijective R).nonempty_iso D (hr.comp D hι) (isDFunctor_id D R)
+      (liftIso hP e))
+  · obtain ⟨r, hr, ⟨e⟩⟩ := h.exists_lift P.FullSubcategory (P.lift F hP) hψ fun k =>
+      P.ι.map_injective (h.map_eq k)
+    exact key r ((h.bijective R).nonempty_iso D (hr.comp D hι) (isDFunctor_id D R)
+      (liftIso hP e))
+  · let β (k : κ) : (P.lift F hP).obj (a k) ⟶ (P.lift F hP).obj (b k) :=
+      P.fullyFaithfulι.preimage (γ k)
+    obtain ⟨r, e, hr, he⟩ := h.exists_lift P.FullSubcategory (P.lift F hP) β hψ
+    refine key r (h.nonempty_iso D (hr.comp D hι) (isDFunctor_id D R) (liftIso hP e) ?_)
+    intro k
+    have := congrArg P.ι.map (he k)
+    simp only [Functor.map_comp] at this
+    simpa [β] using this
+
+/-- The limit stage of « basic implies (G) »: if `G : ∫ Ψ ⥤ R` is a 2-colimit in `Cat_D` and,
+on each fibre `Ψ k`, a family `i' k : I → Ψ k` satisfies (G) and is carried by `G` to `i` up to
+isomorphism, then `i` satisfies (G). -/
+theorem IsBicolimitD.conditionG {K : Type*} [Category K] {Ψ : K ⥤ Cat.{v, u}}
+    {G : Grothendieck Ψ ⥤ R} (hG : IsBicolimitD D Ψ R G) {I : Type w} {i : I → R}
+    (i' : ∀ k, I → Ψ.obj k) (hi' : ∀ k, ConditionG D (i' k))
+    (e : ∀ k x, G.obj ⟨k, i' k x⟩ ≅ i x) : ConditionG D i := by
+  intro P _ hI hlim hcolim X
+  have := hG.hasDLimits
+  have hP : ∀ p, P (G.obj p) := by
+    rintro ⟨k, y⟩
+    have hk := hG.isPseudoCocone.2 k
+    exact hi' k (P.inverseImage (Grothendieck.ι Ψ k ⋙ G)) inferInstance
+      (fun x => P.prop_of_iso (e k x).symm (hI x))
+      (fun k' => have := hlim k'; have := hk.1 k'; inferInstance)
+      (fun k' => have := hcolim k'; have := hk.2 k'; inferInstance) y
+  have hι := isDFunctor_ι D P hlim hcolim
+  have := hasDLimits_fullSubcategory D P hlim hcolim
+  have hG' : IsPseudoCoconeD D Ψ (P.lift G hP) := by
+    refine ⟨fun f hf => ?_, fun k => isDFunctor_of_comp_ι D ?_⟩
+    · have : IsIso (P.ι.map ((P.lift G hP).map f)) := hG.isPseudoCocone.1 f hf
+      exact isIso_of_reflects_iso _ P.ι
+    · exact (hG.isPseudoCocone.2 k).of_iso D
+        (isoWhiskerLeft _ (P.liftCompιIso G hP).symm ≪≫ (Functor.associator _ _ _).symm)
+  obtain ⟨r, hr, ⟨e'⟩⟩ := hG.exists_lift P.FullSubcategory (P.lift G hP) hG'
+  obtain ⟨f⟩ := (hG.bijective R).nonempty_iso D (hr.comp D hι) (isDFunctor_id D R)
+    (liftIso hP e')
+  exact P.prop_of_iso (f.app X) (r.obj X).property
+
+lemma obj_map_comp_eq {J : Type*} [Preorder J] (Φ : J ⥤ Cat.{v, u}) {a b c : J} (h₁ : a ⟶ b)
+    (h₂ : b ⟶ c) (h : a ⟶ c) (y : Φ.obj a) :
+    (Φ.map h₂).toFunctor.obj ((Φ.map h₁).toFunctor.obj y) = (Φ.map h).toFunctor.obj y := by
+  rw [Subsingleton.elim h (h₁ ≫ h₂), Φ.map_comp, Cat.Hom.comp_toFunctor]
+  rfl
+
+namespace BasicSequence
+
+attribute [local instance] linearOrder orderBot orderTop succOrder wellFoundedLT
+
+variable {D} {I : Type w} {i : I → R} (s : BasicSequence D i)
+
+/-- The image of the base in the stage `j`. -/
+def stage (j : s.J) (x : I) : s.Φ.obj j :=
+  (s.Φ.map (homOfLE bot_le : ⊥ ⟶ j)).toFunctor.obj (s.base.obj ⟨x⟩)
+
+/-- Every stage of a basic sequence satisfies (G) (the induction of Theorem 3.2 of the companion
+article). -/
+theorem conditionG_stage (j : s.J) : ConditionG D (s.stage j) := by
+  induction j using SuccOrder.limitRecOn with
+  | isMin j hj =>
+    obtain rfl := hj.eq_bot
+    refine (s.isEnvelope.conditionG D).of_iso D fun x => eqToIso ?_
+    simp [stage]
+  | succ j hj ih =>
+    have := s.hasDLimits (Order.succ j)
+    refine (IsStep.conditionG D (R := s.Φ.obj (Order.succ j)) ih (s.isStep j hj)).of_iso D
+      fun x => eqToIso (obj_map_comp_eq _ _ _ _ _)
+  | isSuccLimit j hj ih =>
+    refine IsBicolimitD.conditionG D (s.isBicolimit j hj) (fun k => s.stage k.val)
+      (fun k => ih k.val k.property) fun k x => eqToIso ?_
+    exact obj_map_comp_eq _ _ _ _ _
+
+include s in
+/-- **Basic implies (G)** (Theorem 3.2 of the companion article), with no hypothesis (H): the
+proof uses only the universal properties of the stages of the given basic sequence. -/
+theorem conditionG : ConditionG D i := by
+  obtain ⟨e⟩ := s.compat
+  exact ((s.conditionG_stage ⊤).map_equivalence D s.equiv).of_iso D fun x => e.app ⟨x⟩
+
+end BasicSequence
+
+/-- **Basic implies (G)**, for every class `D`, without hypothesis (H). -/
+theorem IsDBasic.conditionG {I : Type w} {i : I → R} (hi : IsDBasic D i) : ConditionG D i :=
+  hi.some.conditionG
+
+end BasicConditionG
 
 end Buffalo.RelativeLimits
