@@ -13,8 +13,10 @@ import Grothendieck.Attr
 # Alderliefste, hexagon:2612.00006: Gaschütz lifting, finite form
 
 Alderliefste (AI-produced research programme; not checked by a human), *Grothendieck's
-elementary operations: continuum index and the tetrahedral action*, hexagon:2612.00006,
-version 3 (https://hexagonmath.org/2612.00006v3), Section 3, Lemma `lem-lifting` and its
+elementary operations on the free profinite group of rank two: continuum index by Roman'kov's
+theorem and index nine on tetrahedral pairs*, hexagon:2612.00006, version 4 of 11 December 2026 (https://hexagonmath.org/2612.00006v4; the statements used here are those of
+version 3, https://hexagonmath.org/2612.00006v3, unchanged in version 4, which cites Lubotzky,
+Prop. 7.3, for the lifting lemma instead of proving it), Section 3, Lemma `lem-lifting` and its
 proof: « the finite Gaschütz theorem in the form stated by Lubotzky, Lemma 7.1: for a
 surjection of finite groups `D → Q`, any generating `d`-tuple of `Q` lifts to a generating
 `d`-tuple of `D` if `d ≥ d(D)` », and its use in the proof of Theorem `thm-index` (finite

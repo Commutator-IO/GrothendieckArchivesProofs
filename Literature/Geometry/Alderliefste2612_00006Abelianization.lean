@@ -13,8 +13,10 @@ import Grothendieck.Attr
 # Alderliefste, hexagon:2612.00006: `E₀` on the abelianization
 
 Alderliefste (AI-produced research programme; not checked by a human), *Grothendieck's
-elementary operations: continuum index and the tetrahedral action*, hexagon:2612.00006,
-version 3 (https://hexagonmath.org/2612.00006v3), Proposition `prop-discrete` (`E₀ = Aut(F₂)`,
+elementary operations on the free profinite group of rank two: continuum index by Roman'kov's
+theorem and index nine on tetrahedral pairs*, hexagon:2612.00006, version 4 of 11 December 2026 (https://hexagonmath.org/2612.00006v4; the statements used here are those of
+version 3, https://hexagonmath.org/2612.00006v3, unchanged in version 4, which cites Lubotzky,
+Prop. 7.3, for the lifting lemma instead of proving it), Proposition `prop-discrete` (`E₀ = Aut(F₂)`,
 cited from Nielsen's theorem) and the proof of the abelianization assertion of Theorem
 `thm-index` (« the image of the discrete group on abelianization contains `SL₂(ℤ)` »; « the
 determinant of every discrete automorphism is `1` or `-1` »). Montpellier folder 85, page 87.

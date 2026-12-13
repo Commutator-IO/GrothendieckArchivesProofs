@@ -13,8 +13,10 @@ import Grothendieck.Attr
 # Alderliefste, hexagon:2612.00006: a finite obstruction of order 256
 
 Alderliefste (AI-produced research programme; not checked by a human), *Grothendieck's
-elementary operations: continuum index and the tetrahedral action*, hexagon:2612.00006,
-version 3 (https://hexagonmath.org/2612.00006v3): the finite witness of Theorem `thm-index`
+elementary operations on the free profinite group of rank two: continuum index by Roman'kov's
+theorem and index nine on tetrahedral pairs*, hexagon:2612.00006, version 4 of 11 December 2026 (https://hexagonmath.org/2612.00006v4; the statements used here are those of
+version 3, https://hexagonmath.org/2612.00006v3, unchanged in version 4, which cites Lubotzky,
+Prop. 7.3, for the lifting lemma instead of proving it): the finite witness of Theorem `thm-index`
 (`eq-H`, `eq-seeds`), Lemmas `lem-H`, `lem-seeds`, `lem-invariant` (Section 4, « A finite
 obstruction of order 256 »).
 
