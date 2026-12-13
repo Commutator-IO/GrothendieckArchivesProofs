@@ -15,4 +15,5 @@ public import Literature.AlgebraicGeometry.Planat2612FourPoints
 public import Literature.AlgebraicGeometry.Planat2612Vandermonde
 public import Literature.AlgebraicTopology.Alderliefste2612_00472CosetGradings
 public import Literature.Combinatorics.Alderliefste2612_00475ContactCounts
+public import Literature.Geometry.Alderliefste2612_00011v4SupportPlanes
 public import Literature.RepresentationTheory.Alderliefste2612_01515OppositeBorels
