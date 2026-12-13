@@ -11,13 +11,13 @@ import Grothendieck.Attr
 /-!
 # Alderliefste, hexagon:2612.00006: the signed permutations and the six involutions
 
-Alderliefste (AI-produced research programme; not checked by a human), *Grothendieck's
-elementary operations on the free profinite group of rank two: continuum index by Roman'kov's
-theorem and index nine on tetrahedral pairs*, hexagon:2612.00006, version 4 of 11 December 2026 (https://hexagonmath.org/2612.00006v4; the statements used here are those of
-version 3, https://hexagonmath.org/2612.00006v3, unchanged in version 4, which cites Lubotzky,
-Prop. 7.3, for the lifting lemma instead of proving it). Section 1 (`eq-signed`), Section 3
-(`R`, `P`, `C`, Proposition `prop-discrete`) and Proposition `prop-six` (« The six
-involutions », Section 5.2).
+Alderliefste (AI-produced research programme; not checked by a human), *Grothendieck's elementary
+operations on the free profinite group of rank two: continuum index by Roman'kov's theorem and index
+nine on tetrahedral pairs*, hexagon:2612.00006, version 4 of 11 December 2026
+(https://hexagonmath.org/2612.00006v4; the statements used here are those of version 3,
+https://hexagonmath.org/2612.00006v3, unchanged in version 4, which cites Lubotzky, Prop. 7.3, for
+the lifting lemma instead of proving it). Section 1 (`eq-signed`), Section 3 (`R`, `P`, `C`,
+Proposition `prop-discrete`) and Proposition `prop-six` (« The six involutions », Section 5.2).
 
 Montpellier folder 85, page 93 (the paper's « scan 094 »), in the reading of
 Commutator-IO/grothendieck-project (`transcripts/85/batch-05.fr.tex`): « `ρ(ε)` commute à

@@ -12,14 +12,15 @@ import Grothendieck.Attr
 /-!
 # Alderliefste, hexagon:2612.00006: infinite coset spaces have the cardinality of the continuum
 
-Alderliefste (AI-produced research programme; not checked by a human), *Grothendieck's
-elementary operations on the free profinite group of rank two: continuum index by Roman'kov's
-theorem and index nine on tetrahedral pairs*, hexagon:2612.00006, version 4 of 11 December 2026 (https://hexagonmath.org/2612.00006v4; the statements used here are those of
-version 3, https://hexagonmath.org/2612.00006v3, unchanged in version 4, which cites Lubotzky,
-Prop. 7.3, for the lifting lemma instead of proving it), Section 3, Lemma `lem-cantor`: « An
-infinite coset space `K/L`, where `K` is a countably based profinite group and `L` is closed,
-has cardinality `2^{ℵ₀}` », the last step of the index `[Aut(F̂₂) : E] = 2^{ℵ₀}` of
-Theorem `thm-index`. Montpellier folder 85, page 87 (« a-t-on `Ω⁺ = Ω` ? »).
+Alderliefste (AI-produced research programme; not checked by a human), *Grothendieck's elementary
+operations on the free profinite group of rank two: continuum index by Roman'kov's theorem and index
+nine on tetrahedral pairs*, hexagon:2612.00006, version 4 of 11 December 2026
+(https://hexagonmath.org/2612.00006v4; the statements used here are those of version 3,
+https://hexagonmath.org/2612.00006v3, unchanged in version 4, which cites Lubotzky, Prop. 7.3, for
+the lifting lemma instead of proving it), Section 3, Lemma `lem-cantor`: « An infinite coset space
+`K/L`, where `K` is a countably based profinite group and `L` is closed, has cardinality `2^{ℵ₀}` »,
+the last step of the index `[Aut(F̂₂) : E] = 2^{ℵ₀}` of Theorem `thm-index`. Montpellier folder 85,
+page 87 (« a-t-on `Ω⁺ = Ω` ? »).
 
 ## Main results
 
