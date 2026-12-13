@@ -23,7 +23,10 @@ asks whether, for maximal tori `T`, `T'` in apposition, Borel subgroups `B ⊇ T
 in general position for some or for all choices. Hua's theorem (Theorem 2.1 of hexagon:2611.01016,
 « Michel Hua's theorem » in the paper) fixes `B`, the Borel defining the cyclic element, and lets
 `B'` vary; in type `A` it is `Folder123KostantBorel.borel_through_torus_isOpposite`. The paper
-lets both vary.
+lets both vary, as the letter does: in type `A` that question is
+`OpenProblems.AbelianVarieties.KostantAllPairsOppositeTypeA`, refuted here for `n = 4`
+(`not_kostantAllPairsOppositeTypeA_four`) and proved for `n ≤ 3` in
+`Grothendieck/RepresentationTheory/Folder123KostantAllPairs.lean`.
 
 ## Setting
 
@@ -57,6 +60,11 @@ rather than `PGL_n` (same Borels modulo the centre).
   `smallFailure_not_areOpposite` (the two Borels are not opposite); `smallFailure_not_isOpposite`
   (the same through `Folder123KostantBorel.isOpposite_stab_iff`: after `e_{π j} ↦ e_j`, which
   makes `E^π` the standard flag, the transported Fourier flag is not opposite to `B`).
+* `not_kostantAllPairsOppositeTypeA_four`: the same example refutes
+  `OpenProblems.AbelianVarieties.KostantAllPairsOppositeTypeA 4`, the letter's question with
+  both Borels varying, stated with flags (`c = 1`; `cyclicElement_mulVec_mem_fourierFlag`: the
+  Fourier flags are stable under `cyclicElement n 1`). It lives here, not under `Grothendieck/`
+  or `OpenProblems/`, because these do not import `Literature/`.
 * Proposition 2.2, last assertion, for every `n` and every primitive `n`-th root `ζ`:
   `isOpposite_stab_fourierFlag` (the standard coordinate ordering is opposite to every Fourier
   ordering; this is Hua's theorem in type `A`, obtained from
@@ -314,16 +322,11 @@ theorem cyclicElement_mulVec_fourierVec (hζ : IsPrimitiveRoot ζ n) (a : Fin n)
       fourierVec, Fin.val_add, Fin.val_one', Nat.add_mod_mod, ← pow_eq_pow_mod _ h1, pow_succ,
       Pi.smul_apply, smul_eq_mul, mul_comm, fourierVec]
 
-/-- **The standard coordinate ordering is opposite to every Fourier ordering** (Proposition 2.2,
-last assertion, second half): the Fourier flags are the flags fixed by the centraliser of `E'`,
-so this is the type `A` case of Theorem 2.1 of Hua's article,
-`Folder123KostantBorel.borel_through_torus_isOpposite`. -/
-@[montpellier "123, 21–22"]
-theorem isOpposite_stab_fourierFlag (hζ : IsPrimitiveRoot ζ n) (σ : Equiv.Perm (Fin n)) :
-    IsOpposite (stab (fourierFlag ζ σ)) := by
-  refine borel_through_torus_isOpposite n 1 (fun _ => one_ne_zero)
-    (isCompleteFlag_fourierFlag hζ σ) (torus'_le_stab 1 (fun _ => one_ne_zero) _ ?_)
-  intro k v hv
+/-- The Fourier flags are stable under the cyclic element `E'` (all `cᵢ = 1`) of
+`OpenProblems.AbelianVarieties`: they are spanned by eigenvectors. -/
+theorem cyclicElement_mulVec_mem_fourierFlag (hζ : IsPrimitiveRoot ζ n) (σ : Equiv.Perm (Fin n))
+    (k : Fin (n + 1)) {v : Fin n → ℂ} (hv : v ∈ fourierFlag ζ σ k) :
+    OpenProblems.AbelianVarieties.cyclicElement n 1 *ᵥ v ∈ fourierFlag ζ σ k := by
   have : fourierFlag ζ σ k ≤ (fourierFlag ζ σ k).comap
       (Matrix.toLin' (OpenProblems.AbelianVarieties.cyclicElement n 1)) := by
     refine span_le.2 ?_
@@ -332,6 +335,17 @@ theorem isOpposite_stab_fourierFlag (hζ : IsPrimitiveRoot ζ n) (σ : Equiv.Per
       cyclicElement_mulVec_fourierVec hζ]
     exact smul_mem _ _ (subset_span ⟨c, rfl⟩)
   simpa using this hv
+
+/-- **The standard coordinate ordering is opposite to every Fourier ordering** (Proposition 2.2,
+last assertion, second half): the Fourier flags are the flags fixed by the centraliser of `E'`,
+so this is the type `A` case of Theorem 2.1 of Hua's article,
+`Folder123KostantBorel.borel_through_torus_isOpposite`. -/
+@[montpellier "123, 21–22"]
+theorem isOpposite_stab_fourierFlag (hζ : IsPrimitiveRoot ζ n) (σ : Equiv.Perm (Fin n)) :
+    IsOpposite (stab (fourierFlag ζ σ)) :=
+  borel_through_torus_isOpposite n 1 (fun _ => one_ne_zero)
+    (isCompleteFlag_fourierFlag hζ σ) (torus'_le_stab 1 (fun _ => one_ne_zero) _
+      (cyclicElement_mulVec_mem_fourierFlag hζ σ))
 
 /-- The `k`-th Fourier step of the standard ordering meets the coordinate step of dimension
 `n - k` of any ordering in `0`: a vector `∑_{a<k} c_a v_a` vanishing at the `k` coordinates
@@ -528,6 +542,25 @@ theorem smallFailure_not_isOpposite :
   rw [mem_bot] at this
   have := congrFun this 0
   simp [x₄, π₄] at this
+
+/-- **Grothendieck's question to Kostant, both Borels varying, fails for `n = 4`** (folder 123,
+pp. 21–22): `OpenProblems.AbelianVarieties.KostantAllPairsOppositeTypeA 4` is false. Example 2.3
+read in the flags of that proposition: `c = 1` (all coefficients of `E' = cyclicElement 4 1`
+equal to `1`), the coordinate flag of `π = (1, 3, 0, 2)` and the Fourier flag `V^σ` of
+`σ = (0, 2, 1, 3)`, `ζ = i`. The Fourier vectors are eigenvectors of `cyclicElement 4 1` itself
+(`cyclicElement_mulVec_fourierVec`, the transpose of the paper's shift has the same eigenlines),
+so `V^σ` is `E'`-stable, and `e₁ + e₃ ∈ V^σ_2` vanishes at the coordinates `π 2 = 0` and
+`π 3 = 2`. -/
+@[montpellier "123, 21–22"]
+theorem not_kostantAllPairsOppositeTypeA_four :
+    ¬ OpenProblems.AbelianVarieties.KostantAllPairsOppositeTypeA 4 := by
+  intro h
+  have hV := isCompleteFlag_fourierFlag Complex.isPrimitiveRoot_I σ₄
+  have hx := h 1 (fun _ => one_ne_zero) π₄ (fourierFlag Complex.I σ₄) hV.1 hV.2
+    (fun k _ hv => cyclicElement_mulVec_mem_fourierFlag Complex.isPrimitiveRoot_I σ₄ k hv) 2 x₄
+    x₄_mem.2 (fun j hj => by fin_cases j <;> simp_all [x₄, π₄])
+  have := congrFun hx 1
+  simp [x₄] at this
 
 end Four
 
