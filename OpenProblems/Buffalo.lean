@@ -36,7 +36,8 @@ a specialist.
 ## Main definitions
 
 * `PresheafToposConjecture` (p:presheaf): false.
-* `PushforwardWithRightAdjointIsEquivalence` (p:fshriek): false.
+* `PushforwardWithRightAdjointIsEquivalence` (p:fshriek): false; refuted in Lean
+  (`not_pushforwardWithRightAdjointIsEquivalence`).
 * `AlgebraicTheoriesAreRepresentable` (p:representable): false (yes for small `R`); refuted in
   Lean modulo `SetIsNotAlgebraic` (`not_algebraicTheoriesAreRepresentable`).
 * `EnvelopeLocalisationSmallClasses` (p:envelope): the answer of the literature for small classes.
@@ -211,7 +212,10 @@ library: an adjunction `f⁻¹ ⊣ f_*` with `f⁻¹` left exact) between sheaf 
 Status: false. For the open point of the Sierpiński space, `j_*` is the diagonal `A ↦ (A → A)`
 and has the global-sections functor as right adjoint; more generally the global-sections functor
 of presheaves on a category with a terminal object has a right adjoint (local topoi, Johnstone and
-Moerdijk 1989). -/
+Moerdijk 1989). Refuted in Lean on the two-element chain with the topology `⊥`, by the morphism
+`Sh → Set → Sh` whose direct image is `F ↦ const F(⊤)`
+(`not_pushforwardWithRightAdjointIsEquivalence`,
+`Buffalo/CategoryTheory/PushforwardRightAdjoint.lean`). -/
 @[buffalo "PqCQM3Pcl6Q-14750"]
 def PushforwardWithRightAdjointIsEquivalence : Prop :=
   ∀ (C D : Type u) [SmallCategory C] [SmallCategory D] (J : GrothendieckTopology C)
