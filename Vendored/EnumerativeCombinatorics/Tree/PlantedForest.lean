@@ -250,7 +250,7 @@ theorem numPlantedForestsWithRoots_eq_of_card_eq {n : ℕ} {S S' : Finset (Fin n
     simp only [mem_map_equiv]
     by_cases hy : y ∈ S'
     · simp [e, Equiv.subtypeCongr, Equiv.sumCompl, hy]
-    · simpa [e, Equiv.subtypeCongr, Equiv.sumCompl, hy] using (e₂.symm ⟨y, hy⟩).2
+    · simpa [e, Equiv.subtypeCongr, Equiv.sumCompl, hy] using (e₂.symm ⟨y, hy⟩).property
   refine card_equiv (PlantedForest.congr e) fun σ => ?_
   simp only [mem_filter, mem_univ, true_and, PlantedForest.roots_congr, ← hS]
   exact (map_injective e.toEmbedding).eq_iff.symm

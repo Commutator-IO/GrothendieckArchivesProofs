@@ -64,4 +64,5 @@ licensed under the Apache License, Version 2.0.
    PowerSeries/CompositionalInverse, Tree/Catalan, Tree/PlaneForestWord, Tree/PlantedForest,
    Tree/SBracketing and Tree/Dissection/{Basic,Glue,TreeInvariants,Bijection}, the chain of
    dissections of polygons and their dual trees used for folder 152. They are ported to Lean
-   v4.36.0 in later commits, which record each change.
+   v4.36.0: Definitions is cut down to the declarations the chain uses, and the other changes
+   are listed in Vendored/EnumerativeCombinatorics/README.md.

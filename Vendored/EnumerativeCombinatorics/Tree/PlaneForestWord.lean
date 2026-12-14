@@ -376,7 +376,7 @@ theorem exists_eq_flatten_take_append_of_append_eq_flatten {α : Type*} (L : Lis
 /-- The set `𝓑` of Łukasiewicz words is uniquely decodable: every word of `𝓑*` factors uniquely
 as a product of Łukasiewicz words. -/
 theorem uniquelyDecodable_lukasiewicz :
-    InformationTheory.UniquelyDecodable (lukasiewicz : Set (List ℕ)) := by
+    InformationTheory.IsUniquelyDecodable (lukasiewicz : Set (List ℕ)) := by
   intro L₁
   induction L₁ with
   | nil =>

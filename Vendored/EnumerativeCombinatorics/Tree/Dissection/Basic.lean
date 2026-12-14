@@ -71,7 +71,7 @@ noncomputable def dissectionTree (D : Finset (ℕ × ℕ)) (μ : ℕ × ℕ →�
       ((((visibleVertices D c).sort (· ≤ ·)).zip ((visibleVertices D c).sort (· ≤ ·)).tail).map
         fun p => if p.2 - p.1 < c.2 - c.1 then dissectionTree D μ p else PlaneTree.node []))
 termination_by c.2 - c.1
-decreasing_by all_goals assumption
+decreasing_by assumption
 
 end EnumerativeCombinatorics
 

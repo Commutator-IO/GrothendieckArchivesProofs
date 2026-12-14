@@ -336,12 +336,12 @@ theorem exists_dissectionTree_eq_of_isSTree {S : Set ℕ} {σ : PlaneTree} (hσ 
           Finset.mem_singleton]
         omega
       simp only [hvis]
-      rw [if_pos (by simp), Finsupp.single_eq_same]
+      rw [ite_eq_left (by simp), Finsupp.single_eq_same]
       exact hpath.symm
   · obtain ⟨p, hp, htree⟩ := ih hℓ
     obtain ⟨ha, hb, hc, hd, he, hf⟩ := hp
     refine ⟨p, ha, hb, hc, fun _ => hd, he, ?_, htree⟩
-    rw [if_pos hℓ]
+    rw [ite_eq_left hℓ]
     omega
 
 /-! ### Gluing dissections along a root region -/
@@ -500,7 +500,7 @@ theorem exists_of_mapDomain_chordShift_ne_zero {μ : ℕ × ℕ →₀ ℕ} {s :
     (hd : μ.mapDomain (chordShift s) d ≠ 0) : ∃ e, μ e ≠ 0 ∧ d = (e.1 + s, e.2 + s) := by
   by_cases hr : d ∈ Set.range (chordShift s)
   · obtain ⟨e, rfl⟩ := hr
-    rw [Finsupp.mapDomain_apply (chordShift s).injective] at hd
+    rw [Finsupp.mapDomain_apply_of_injective (chordShift s).injective] at hd
     exact ⟨e, hd, rfl⟩
   · exact absurd (Finsupp.mapDomain_of_notMem_range _ _ hr) hd
 
@@ -536,8 +536,8 @@ theorem glueMult_apply_add (hℓ : ∀ j, 1 ≤ ℓ j) (hk : 2 ≤ k)
     intro h
     simp only [Prod.mk.injEq] at h
     exact not_glueInterval_root hℓ hk hj (by omega)
-  rw [glueMult_apply, if_neg hne, zero_add, Finset.sum_eq_single j]
-  · rw [← chordShift_apply, Finsupp.mapDomain_apply (chordShift _).injective]
+  rw [glueMult_apply, ite_eq_right hne, zero_add, Finset.sum_eq_single j]
+  · rw [← chordShift_apply, Finsupp.mapDomain_apply_of_injective (chordShift _).injective]
   · intro i hi hij
     by_contra hne'
     rw [Finset.mem_range] at hi
@@ -550,7 +550,7 @@ theorem glueMult_root (hℓ : ∀ j, 1 ≤ ℓ j) (hk : 2 ≤ k)
     (hB1 : ∀ j < k, ∀ d ∈ E j, IsPolygonDiagonal (ℓ j) d)
     (hB3 : ∀ j < k, ∀ c ∈ (ν j).support, c ∈ E j ∨ IsPolygonEdge (ℓ j) c) :
     glueMult ℓ ν k r (0, glueVertex ℓ k) = r := by
-  rw [glueMult_apply, if_pos rfl, Finset.sum_eq_zero, add_zero]
+  rw [glueMult_apply, ite_eq_left rfl, Finset.sum_eq_zero, add_zero]
   intro i hi
   by_contra hne
   rw [Finset.mem_range] at hi
@@ -634,7 +634,7 @@ theorem mem_glueChords_or_isPolygonEdge (hℓ : ∀ j, 1 ≤ ℓ j)
   rw [Finsupp.mem_support_iff] at hc
   by_cases hc0 : c = (0, glueVertex ℓ k)
   · exact Or.inr (Or.inr hc0)
-  rw [glueMult_apply, if_neg hc0, zero_add] at hc
+  rw [glueMult_apply, ite_eq_right hc0, zero_add] at hc
   obtain ⟨j, hj, hjc⟩ := Finset.exists_ne_zero_of_sum_ne_zero hc
   rw [Finset.mem_range] at hj
   obtain ⟨e, he, rfl⟩ := exists_of_mapDomain_chordShift_ne_zero hjc
@@ -761,15 +761,15 @@ theorem dissectionTree_glue (hℓ : ∀ j, 1 ≤ ℓ j) (hk : 2 ≤ k)
     rfl
   rw [dissectionTree.eq_def]
   simp only
-  rw [hsort, glueMult_root hℓ hk hB1 hB3, List.length_map, List.length_range, if_neg (by omega),
-    zip_tail_map_range, List.map_map]
+  rw [hsort, glueMult_root hℓ hk hB1 hB3, List.length_map, List.length_range,
+    ite_eq_right (by omega), zip_tail_map_range, List.map_map]
   congr 2
   refine List.map_congr_left fun j hj => ?_
   rw [List.mem_range] at hj
   simp only [Function.comp_apply]
   have hvj := glueVertex_succ ℓ j
   have hvk1 := hv.monotone (show j + 1 ≤ k by omega)
-  rw [if_pos ?_]
+  rw [ite_eq_left ?_]
   · rw [dissectionTree_shift (D' := glueChords ℓ E k) (μ' := glueMult ℓ ν k r) (a := 0)
       (b := ℓ j) (glueVertex ℓ j) (hℓ j)
       (fun d _ hd12 hd2 hne => mem_iff_add_mem_glueChords hℓ hB1 hj hd12 hd2 hne)

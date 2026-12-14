@@ -93,7 +93,7 @@ theorem isSTree_dissectionTree {S : Set ℕ} {D : Finset (ℕ × ℕ)}
   · rw [dissectionTree_of_add_two_le hD μ (by omega), typeCount_iterate_node, hμc,
       add_zero, PlaneTree.typeCount.eq_1, forestTypeCount_map]
     have hS := hsides (a, b) (self_mem_chordsBelow D hab) (by simp only; omega)
-    rw [if_neg, List.map_congr_left (g := fun _ => 0)]
+    rw [ite_eq_right, List.map_congr_left (g := fun _ => 0)]
     · simp
     · intro p hp
       obtain ⟨-, hp1, -, hp2⟩ := consecutive_visible_bounds hD (by omega) hp
@@ -164,23 +164,23 @@ theorem exists_dissectionTree_eq {S : Set ℕ} {n m : ℕ} (hm : 2 ≤ m) {τ : 
   have hk0 : k ≠ 0 := by
     intro h0
     have := htype 0
-    rw [hm0, if_pos h0, h0, Finset.sum_range_zero, if_neg (by omega)] at this
+    rw [hm0, ite_eq_left h0, h0, Finset.sum_range_zero, ite_eq_right (by omega)] at this
     omega
   have hk2 : 2 ≤ k := by omega
   have hkS : k ∈ S := by
     by_contra h
     have := htype k
-    rw [hS k (by omega) h, if_pos rfl] at this
+    rw [hS k (by omega) h, ite_eq_left rfl] at this
     omega
   have hrS : r ≠ 0 → 1 ∈ S := by
     intro hr
     by_contra h
     have := htype 1
-    rw [hS 1 le_rfl h, if_pos rfl] at this
+    rw [hS 1 le_rfl h, ite_eq_left rfl] at this
     omega
   have hmsum : ∑ j ∈ Finset.range k, (σs.getD j (.node [])).typeCount 0 = m := by
     have := htype 0
-    rw [hm0, if_neg (by omega), if_neg (by omega)] at this
+    rw [hm0, ite_eq_right (by omega), ite_eq_right (by omega)] at this
     omega
   have hnsum : 1 + r + ∑ j ∈ Finset.range k, (σs.getD j (.node [])).numVertices = n := by
     rw [← hn, hnum]
@@ -284,7 +284,7 @@ theorem mem_sDissections_one_iff {S : Set ℕ} {n : ℕ} (hn : 2 ≤ n)
       simp only [card_empty, hsum] at hcard
       simp only [Finsupp.single_eq_same]
       omega
-    · rw [Finsupp.single_apply, if_neg (Ne.symm hc)]
+    · rw [Finsupp.single_apply, ite_eq_right (Ne.symm hc)]
       by_contra h
       exact hc (hsupp c (Finsupp.mem_support_iff.2 h))
   · rintro ⟨h1, rfl⟩

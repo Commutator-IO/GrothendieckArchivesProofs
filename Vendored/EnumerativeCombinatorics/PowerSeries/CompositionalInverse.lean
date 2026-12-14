@@ -8,9 +8,9 @@ module
 public import EnumerativeCombinatorics.Definitions
 
 /-!
-# Compositional inverses of power series (Proposition 5.4.1)
+# Compositional inverses of power series (Proposition 5.4.val)
 
-## Proposition 5.4.1
+## Proposition 5.4.val
 
 Section 5.4 of Stanley, *Enumerative Combinatorics* Vol. 2 (Cambridge, 1999), pp. 36-37: a power
 series `f = a₁x + a₂x² + ⋯` has a compositional inverse if and only if `a₁ ≠ 0`; the inverse is
@@ -33,9 +33,9 @@ namespace EnumerativeCombinatorics
 
 open PowerSeries
 
-/-! ### Composition of power series (Sections 5.1-5.4) -/
+/-! ### Composition of power series (Sections 5.val-5.4) -/
 
-/-- `xK[[x]]`: the power series with zero constant term (EC2 p. 36; p. 8, Theorem 5.1.11). -/
+/-- `xK[[x]]`: the power series with zero constant term (EC2 p. 36; p. 8, Theorem 5.val.11). -/
 @[enumerative_combinatorics "def_5_4_p36_comp_monoid"]
 def CompSeries (K : Type*) [CommRing K] : Type _ := {f : PowerSeries K // constantCoeff f = 0}
 
@@ -45,10 +45,10 @@ variable {K : Type*} [CommRing K]
 
 /-- The composition `f(g(x))` of two series with zero constant term. -/
 noncomputable def comp (f g : CompSeries K) : CompSeries K :=
-  ⟨f.1.subst g.1, constantCoeff_subst_eq_zero g.2 f.1 f.2⟩
+  ⟨f.val.subst g.val, constantCoeff_subst_eq_zero g.property f.val f.property⟩
 
 /-- The underlying series of `comp f g` is the substitution of `g` into `f`. -/
-@[simp] theorem comp_val (f g : CompSeries K) : (comp f g).1 = f.1.subst g.1 := rfl
+@[simp] theorem comp_val (f g : CompSeries K) : (comp f g).val = f.val.subst g.val := rfl
 
 /-- `xK[[x]]` is a monoid under composition, `f * g = f(g(x))`, with identity `x`. -/
 noncomputable instance : Monoid (CompSeries K) where
@@ -56,20 +56,20 @@ noncomputable instance : Monoid (CompSeries K) where
   one := ⟨X, by simp⟩
   mul_assoc f g h := Subtype.ext <| by
     simp only [HMul.hMul, Mul.mul, comp_val]
-    exact subst_comp_subst_apply (HasSubst.of_constantCoeff_zero' g.2)
-      (HasSubst.of_constantCoeff_zero' h.2) f.1
+    exact subst_comp_subst_apply (HasSubst.of_constantCoeff_zero' g.property)
+      (HasSubst.of_constantCoeff_zero' h.property) f.val
   one_mul f := Subtype.ext <| by
     simp only [HMul.hMul, Mul.mul, comp_val]
-    exact subst_X (HasSubst.of_constantCoeff_zero' f.2)
+    exact subst_X (HasSubst.of_constantCoeff_zero' f.property)
   mul_one f := Subtype.ext <| by
     simp only [HMul.hMul, Mul.mul, comp_val]
-    exact X_subst f.1
+    exact X_subst f.val
 
 /-- The underlying series of the product `f * g` is the substitution of `g` into `f`. -/
-@[simp] theorem mul_val (f g : CompSeries K) : (f * g).1 = f.1.subst g.1 := rfl
+@[simp] theorem mul_val (f g : CompSeries K) : (f * g).val = f.val.subst g.val := rfl
 
 /-- The underlying series of the identity `1` is `X`. -/
-@[simp] theorem one_val : (1 : CompSeries K).1 = X := rfl
+@[simp] theorem one_val : (1 : CompSeries K).val = X := rfl
 
 end CompSeries
 
@@ -104,7 +104,7 @@ theorem isCompInverse_substInvOfIsUnit {f : PowerSeries K} (hf : constantCoeff f
   ⟨hf, f.constantCoeff_substInvOfIsUnit h, f.subst_substInvOfIsUnit_right hf h,
     f.subst_substInvOfIsUnit_left hf h⟩
 
-/-- **Proposition 5.4.1(a).** A power series `f = a₁x + a₂x² + ⋯` has a compositional inverse if
+/-- **Proposition 5.4.val(a).** A power series `f = a₁x + a₂x² + ⋯` has a compositional inverse if
 and only if `a₁ ≠ 0`. -/
 @[enumerative_combinatorics "prop_5_4_1a"]
 theorem exists_isCompInverse_iff {f : PowerSeries K} (hf : constantCoeff f = 0) :
@@ -112,7 +112,7 @@ theorem exists_isCompInverse_iff {f : PowerSeries K} (hf : constantCoeff f = 0) 
   ⟨fun ⟨_, _, hg, hfg, _⟩ => coeff_one_ne_zero_of_subst_eq_X hg hfg,
     fun h => ⟨_, isCompInverse_substInvOfIsUnit hf (isUnit_iff_ne_zero.mpr h)⟩⟩
 
-/-- **Proposition 5.4.1(b).** A compositional inverse is unique. -/
+/-- **Proposition 5.4.val(b).** A compositional inverse is unique. -/
 @[enumerative_combinatorics "prop_5_4_1b"]
 theorem IsCompInverse.eq {f g g' : PowerSeries K} (hg : IsCompInverse f g)
     (hg' : IsCompInverse f g') : g = g' := by
@@ -131,7 +131,7 @@ theorem subst_eq_X_of_subst_eq_X {f g : PowerSeries K} (hf : constantCoeff f = 0
   rw [← show f.substInvOfIsUnit hu = g from congrArg Subtype.val hIG]
   exact f.subst_substInvOfIsUnit_left hf hu
 
-/-- **Proposition 5.4.1(c).** If `f(0) = g(0) = 0` and `f(g(x)) = x` or `g(f(x)) = x`, then `g`
+/-- **Proposition 5.4.val(c).** If `f(0) = g(0) = 0` and `f(g(x)) = x` or `g(f(x)) = x`, then `g`
 is the compositional inverse of `f`. -/
 @[enumerative_combinatorics "prop_5_4_1c"]
 theorem isCompInverse_of_subst_eq_X {f g : PowerSeries K} (hf : constantCoeff f = 0)

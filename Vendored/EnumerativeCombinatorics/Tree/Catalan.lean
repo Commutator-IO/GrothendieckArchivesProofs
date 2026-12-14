@@ -185,7 +185,7 @@ theorem sTrees_two_eq (n : ℕ) :
     refine ⟨hS, hn, ?_⟩
     rw [← treeToPlaneTree_planeTreeToTree τ hS] at hn ⊢
     rw [numVertices_treeToPlaneTree] at hn
-    rw [typeCount_treeToPlaneTree, if_pos rfl]
+    rw [typeCount_treeToPlaneTree, ite_eq_left rfl]
     omega
 
 end EnumerativeCombinatorics
@@ -480,7 +480,7 @@ theorem ncard_lowerDiagPaths (n : ℕ) :
     {p : List (ℤ × ℤ) | (∀ s ∈ p, s = (1, 0) ∨ s = (0, 1)) ∧ p.sum = ((n : ℤ), (n : ℤ)) ∧
       ∀ j, (p.take j).sum.2 ≤ (p.take j).sum.1}.ncard = catalan n := by
   rw [← (bijOn_map_dyckWord lowerDiagStep (by decide) n _
-    (fun l hl => hl.1) (map_lowerDiagStep_mem n)).ncard_eq,
+    (fun l hl => by exact hl.1) (map_lowerDiagStep_mem n)).ncard_eq,
     ncard_semilength_eq]
 
 end EnumerativeCombinatorics

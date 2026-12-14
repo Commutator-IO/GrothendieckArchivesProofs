@@ -248,7 +248,7 @@ theorem consecutive_visible_bounds {D : Finset (ℕ × ℕ)} (hD : ∀ d ∈ D, 
 theorem dissectionTree_of_length_le (D : Finset (ℕ × ℕ)) (μ : ℕ × ℕ →₀ ℕ) (c : ℕ × ℕ)
     (h : ((visibleVertices D c).sort (· ≤ ·)).length ≤ 2) :
     dissectionTree D μ c = (fun t => PlaneTree.node [t])^[μ c] (PlaneTree.node []) := by
-  rw [dissectionTree.eq_1, if_pos h]
+  rw [dissectionTree.eq_1, ite_eq_left h]
 
 /-- `τ_{D,μ}(a, b)` for `a + 2 ≤ b`: the root of the tree below the unary chain has the trees of
 the chords joining consecutive visible vertices as subtrees. -/
@@ -257,10 +257,10 @@ theorem dissectionTree_of_add_two_le {D : Finset (ℕ × ℕ)}
     dissectionTree D μ (a, b) = (fun t => PlaneTree.node [t])^[μ (a, b)] (PlaneTree.node
       ((((visibleVertices D (a, b)).sort (· ≤ ·)).zip
         ((visibleVertices D (a, b)).sort (· ≤ ·)).tail).map (dissectionTree D μ))) := by
-  rw [dissectionTree.eq_1, if_neg]
+  rw [dissectionTree.eq_1, ite_eq_right]
   · congr 2
     exact List.map_congr_left fun p hp => by
-      rw [if_pos (consecutive_visible_bounds hD hab hp).2.2.2]
+      rw [ite_eq_left (consecutive_visible_bounds hD hab hp).2.2.2]
   · have := (sort_visibleVertices_props hD hab).2.2.2.2
     omega
 
@@ -345,7 +345,7 @@ theorem typeCount_zero_dissectionTree {D : Finset (ℕ × ℕ)}
         exact ih _ (by omega) hp1 rfl
     rw [hmap, sum_map_zip_tail_sub hl ha hb hbd]
     simp only [List.length_map, List.length_zip, List.length_tail]
-    rw [if_neg (by omega), if_neg (by omega), zero_add, add_zero]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), zero_add, add_zero]
   · obtain rfl : b = a + 1 := by omega
     rw [dissectionTree_of_length_le D μ _ (length_sort_visibleVertices_succ D a),
       typeCount_iterate_node]

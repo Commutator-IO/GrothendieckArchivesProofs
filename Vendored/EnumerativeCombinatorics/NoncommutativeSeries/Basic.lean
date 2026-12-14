@@ -60,7 +60,7 @@ theorem ofWord_mul (u v : FreeMonoid X) :
   simp only [coeff, ofWord, mem_splits]
   by_cases h : w = u * v
   · simp [h]
-  · rw [if_neg h, if_neg (fun h' => h h'.symm)]
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h h'.symm)]
 
 /-- The monomials as a monoid homomorphism `X* → K⟨⟨X⟩⟩`. -/
 def ofWordHom : FreeMonoid X →* NCPowerSeries X K where
@@ -97,7 +97,7 @@ theorem mem_wordsWithContent {n : X →₀ ℕ} {w : FreeMonoid X} :
     w ∈ wordsWithContent n ↔ content w = n := by
   classical
   simp only [wordsWithContent, Finset.mem_map, Multiset.mem_toFinset, Multiset.mem_lists_iff,
-    Function.Embedding.coeFn_mk, content, Multiset.toFinsupp_eq_iff]
+    content, Multiset.toFinsupp_eq_iff]
   constructor
   · rintro ⟨l, hl, rfl⟩
     rw [FreeMonoid.toList_ofList, hl]
