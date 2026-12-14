@@ -1,6 +1,6 @@
 name = "GrothendieckArchivesProofs"
 version = "0.1.0"
-defaultTargets = ["GrothendieckArchivesProofs"]
+defaultTargets = ["GrothendieckArchivesProofs", "EnumerativeCombinatorics"]
 
 # A `sorry` is a warning, and a proof with a warning in it proves nothing: the build fails on either.
 [leanOptions]
@@ -91,6 +91,20 @@ weak.linter.mathlibStandardSet = true
 # `Grothendieck/`, one file per paper and subject; they may import the `Grothendieck` library.
 [[lean_lib]]
 name = "Literature"
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.mathlibStandardSet = true
+
+# Code vendored from AxiomMath/EnumerativeCombinatorics (Stanley, Enumerative Combinatorics; Apache
+# 2.0), commit 21382f1, on Lean v4.33.0 there: the chain of `Tree/Dissection/Bijection` (dissections
+# of polygons and their dual trees, folder 152), being ported to Lean v4.36.0 and our Mathlib.
+# Module names are kept (`EnumerativeCombinatorics.*`), sources under `Vendored/`. Issue #133.
+[[lean_lib]]
+name = "EnumerativeCombinatorics"
+srcDir = "Vendored"
+globs = ["EnumerativeCombinatorics.+"]
 [lean_lib.leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
