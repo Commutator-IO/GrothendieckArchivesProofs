@@ -14,7 +14,8 @@ import Grothendieck.Attr
 # Folder 123: from flags to Borel subgroups in type `A`
 
 `Grothendieck/RepresentationTheory/Folder123KostantOpposite.lean` proves the flag statement of the
-letter to Kostant (folder 123, pp. 21–22) in type `A`: a complete flag `V` stable under the cyclic
+letter to Kostant (folder 123, pp. 21–22) in type `A` with the first Borel fixed (the upper
+triangular one, which defines the cyclic element): a complete flag `V` stable under the cyclic
 element `E'` meets the standard flag transversally, `V_k ∩ F_{n-k} = 0` for every `k`. This file
 makes the step from flags to Borel subgroups, on the rational points of `GL_n` over a field.
 
@@ -30,7 +31,9 @@ makes the step from flags to Borel subgroups, on the rational points of `GL_n` o
   `E'` (all `cᵢ ≠ 0`) if and only if the flag is `E'`-stable.
 * `borel_through_torus_isOpposite`: the type `A` case of Theorem 2.1 of the article. Every Borel
   subgroup through `T'` (the stabiliser of a complete flag, containing `T'`) is opposite to the
-  upper triangular Borel.
+  upper triangular Borel. Not « up to conjugacy » every pair: a Borel through the diagonal torus
+  other than the upper triangular one need not be opposite to every Borel through `T'` (`n = 4`,
+  `Literature/RepresentationTheory/Alderliefste2612_01515OppositeBorels.lean`).
 
 ## Implementation notes
 

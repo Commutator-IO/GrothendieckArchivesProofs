@@ -63,7 +63,9 @@ a specialist.
 * `PerrinExtension`, `PerrinApproximation` (p:perrin, « the main conjecture »): true (Perrin
   1976), not proved here; the definitions are in
   `Buffalo/AlgebraicGeometry/GroupSchemeApproximation.lean`.
-* `FiniteEquivalenceRelationsEffective` (§ Effectivity): false (Venken 1971).
+* `FiniteEquivalenceRelationsEffective` (§ Effectivity): false (Venken 1971); refuted in Lean
+  (`Grothendieck.EffectiveVenken.not_finiteEquivalenceRelationsEffective`,
+  `Grothendieck/AlgebraicGeometry/EffectiveVenkenQuestion.lean`).
 
 ## Not formalised
 
@@ -173,18 +175,22 @@ def ProductsDistributeOverCoproducts [HasLimitsOfSize.{v, v} E] [HasColimitsOfSi
 
 end Topoi
 
-/-- **p:presheaf** (topos course, video `PqCQM3Pcl6Q`, 1:26:22 and 7:31:23). Grothendieck
-suspected that the presheaf topoi are exactly the topoi sharing all the exactness properties of
-`Set`, including the infinitary ones: products of epimorphisms epimorphic, products distributive
-over sums. Stated here for the Grothendieck topoi `Sheaf J (Type u)` on a small site: if they
-satisfy (A) `ProductsOfEpisAreEpi` and (B) `ProductsDistributeOverCoproducts`, they are
-equivalent to presheaves on a small category.
+/-- **p:presheaf** (topos course, video `PqCQM3Pcl6Q`, 1:24:13–1:28:00 and 7:31:49–7:33:15).
+Grothendieck suspected that the presheaf topoi are characterised by two infinitary exactness
+properties of `Set`: products of epimorphisms epimorphic, products distributive over sums. The
+two are the conditions he means, not examples; at 7:31:49 he calls the topoi with both his
+« essential topoi » (his own name, not the essential geometric morphisms of later usage) and
+conjectures that they are the presheaf topoi, « at least when they have generators ». Stated here
+for the Grothendieck topoi `Sheaf J (Type u)` on a small site: if they satisfy (A)
+`ProductsOfEpisAreEpi` and (B) `ProductsDistributeOverCoproducts`, they are equivalent to
+presheaves on a small category.
 
 Status: false, by the note's own argument (not checked by a specialist). The sheaves on `[0,1)`
 for the topology of the intervals `[0,a)` satisfy (A) and (B), since that frame is a complete
-chain, but have no nonzero projective object. The note identifies the topoi with (A) and (B) as
-the essential subtopoi of presheaf topoi, and the totally distributive topoi of Rosebrugh and
-Wood (Lucyshyn-Wright, 1.5.5).
+chain, but have no nonzero projective object. What (A) and (B) together characterise is not
+settled by the note: Lucyshyn-Wright (1.5.5) shows that the totally distributive topoi of
+Rosebrugh and Wood with a small dense generator are exactly the essential subtopoi of presheaf
+topoi, but that (A) and (B) amount to total distributivity is neither in the lecture nor proved.
 
 Choice: the exactness properties « of `Set` » are read as exactly (A) and (B), the two the
 lecture names; universes are those of the site (`C : Type u`, sheaves of `Type u`). -/
@@ -587,12 +593,13 @@ scheme over a field effective? He suspected not. Stated for `X = Spec B`, `B` a 
 and the quotient `X/R = Spec B^R` exists, so effectivity is `I = J_{B^R}`.
 
 Status: false over every field, by Venken (C. R. Acad. Sci. Paris 272 (1971), Corollary 3.1), on
-a local Artin algebra of dimension 33. The repository checks Venken's example in
-`Grothendieck/AlgebraicGeometry/EffectiveVenken.lean` (`venken_not_effective`, there for the
-specific algebra `B K` and its ideal `venkenRel K`, with the same projections and invariants as
-here); the deduction of `¬ FiniteEquivalenceRelationsEffective` from it, which needs `B K` finite
-over `K`, is not written. A second example, of length 15 (16 in characteristic 2), is in the
-edition's note on effectivity.
+a local Artin algebra of dimension 33; refuted in Lean as
+`Grothendieck.EffectiveVenken.not_finiteEquivalenceRelationsEffective`
+(`Grothendieck/AlgebraicGeometry/EffectiveVenkenQuestion.lean`), from Venken's example checked in
+`Grothendieck/AlgebraicGeometry/EffectiveVenken.lean` (`venken_not_effective`, for the algebra
+`B K` and its ideal `venkenRel K`, with the same projections and invariants as here) and the
+finiteness of `B K` over `K` (`module_finite`). A second example, of length 15 (16 in
+characteristic 2), is in the edition's note on effectivity; it is not formalised.
 -/
 @[buffalo "3ULFIl_2Wis-25190"]
 def FiniteEquivalenceRelationsEffective : Prop :=
