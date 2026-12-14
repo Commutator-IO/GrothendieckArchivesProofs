@@ -45,6 +45,16 @@ rev = "8f8cc46fdf762fa4321869ca57151730d2d49e58"
 
 # Same Mathlib as the Stacks project, Mordell and MMP (and `lean-toolchain`, Lean v4.36.0): the last
 # Mathlib commit on v4.36.0. Declared last, so that this pin is the workspace's.
+# Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
+# on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is
+# lean-pool's pin 0642eae plus eight one-line linter fixes (numeric projections, zero_lt_iff).
+# Its root requirement takes precedence over the one lean-pool brings. Back to TauCetiProject
+# at the move to Lean v4.37.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/mycaule/TauCeti"
+rev = "d4c2a5ef227ff8ac8260e1cb13ce81252743a3d9"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
