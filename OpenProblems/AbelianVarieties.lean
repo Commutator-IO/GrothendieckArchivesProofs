@@ -20,8 +20,10 @@ proved; a `def … : Prop` asserts nothing.
 * `KostantAllPairsOppositeTypeA` (p:kostant): the question of the letter as it is asked, in type
   `A_{n-1}` (`G = PGL_n(ℂ)`): both Borel subgroups `B ⊇ T` and `B' ⊇ T'` vary. False for `n = 4`:
   `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_four`
-  (`Literature/RepresentationTheory/Alderliefste2612_01515OppositeBorels.lean`); true for
-  `n ≤ 3`: `Grothendieck.Folder123KostantAllPairs.kostantAllPairsOppositeTypeA_of_le_three`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515OppositeBorels.lean`), and for every
+  composite `n`: `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_of_not_prime`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`); true for `n ≤ 3`:
+  `Grothendieck.Folder123KostantAllPairs.kostantAllPairsOppositeTypeA_of_le_three`
   (`Grothendieck/RepresentationTheory/Folder123KostantAllPairs.lean`).
 * `KostantOppositeTypeA` (p:kostant): the case `B` fixed (the Borel defining the cyclic element),
   `B'` varying, for the groups of type `A_{n-1}` only. A special case of the question, not the
@@ -57,9 +59,9 @@ proved; a `def … : Prop` asserts nothing.
   `Grothendieck/RepresentationTheory/Folder123Kostant.lean`. The question with both Borels varying
   is stated in type `A` only (`KostantAllPairsOppositeTypeA`); for every `n` it is answered in
   hexagon:2612.01515 (Theorem A, AI-produced, unchecked: true exactly for `n` prime), which rests
-  on Chebotarev's theorem on the minors of the prime Fourier matrix and is not formalised beyond
-  `n ≤ 4`. The second question (a distinguished conjugacy class of quadruples, stable under the
-  outer automorphisms) is not stated either.
+  on Chebotarev's theorem on the minors of the prime Fourier matrix; the composite case is
+  formalised for every `n`, the prime case only for `n ≤ 3`. The second question (a distinguished
+  conjugacy class of quadruples, stable under the outer automorphisms) is not stated either.
 
 ## References
 
@@ -144,8 +146,12 @@ Status:
   (`Grothendieck/RepresentationTheory/Folder123KostantAllPairs.lean`): a coordinate subspace of
   dimension `n - k`, `k ∈ {0, 1, n - 1, n}`, is the image of the standard one `F_{n-k}` under a
   cyclic rotation of the coordinates, which maps `E'` to another cyclic element;
-* per Theorem A of hexagon:2612.01515 (AI-produced, not checked by a human), true exactly when `n`
-  is prime (Chebotarev's theorem on the minors of the prime Fourier matrix); not formalised.
+* false for every composite `n`, by
+  `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_of_not_prime`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`): Proposition 2.2 of
+  hexagon:2612.01515, negative half, the indicator of the multiples of `a` for `n = a b`;
+* per Theorem A of hexagon:2612.01515 (AI-produced, not checked by a human), true when `n` is
+  prime (Chebotarev's theorem on the minors of the prime Fourier matrix); not formalised.
 
 `KostantOppositeTypeA` (`B` fixed) is what Theorems 2.1 and 3.1 of the edition's article answer;
 it implies a positive answer to the « for some » reading, not to this one
