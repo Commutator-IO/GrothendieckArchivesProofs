@@ -54,3 +54,14 @@ licensed under the Apache License, Version 2.0.
    lean-pool's warnings-as-errors; this repository's version needs no DavisKahan module. Its
    declarations are in Grothendieck/LinearAlgebra/Folder1.lean, their only user, under the
    heading "Backport of the mathlib4 branch `mycaule/singularValues-sigma-two`".
+
+5. EnumerativeCombinatorics, https://github.com/AxiomMath/EnumerativeCombinatorics (Apache
+   License, Version 2.0; its LICENSE is copied in Vendored/EnumerativeCombinatorics/LICENSE)
+   Not required as a Lake dependency: it is on Lean v4.33.0 and does not build against this
+   repository's Mathlib (issue #133). Thirteen of its files, at commit 21382f1, are copied
+   verbatim under Vendored/EnumerativeCombinatorics/, with their module names and their copyright
+   headers (Colin Defant): Attr, Definitions, Digraph/FreeMonoidGF, NoncommutativeSeries/Basic,
+   PowerSeries/CompositionalInverse, Tree/Catalan, Tree/PlaneForestWord, Tree/PlantedForest,
+   Tree/SBracketing and Tree/Dissection/{Basic,Glue,TreeInvariants,Bijection}, the chain of
+   dissections of polygons and their dual trees used for folder 152. They are ported to Lean
+   v4.36.0 in later commits, which record each change.
