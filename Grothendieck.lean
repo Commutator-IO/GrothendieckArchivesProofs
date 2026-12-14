@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Grothendieck.AlgebraicGeometry.EffectiveVenken
+public import Grothendieck.AlgebraicGeometry.EffectiveVenkenQuestion
 public import Grothendieck.AlgebraicGeometry.EffectiveVenkenRelation
 public import Grothendieck.AlgebraicGeometry.Folder101
 public import Grothendieck.AlgebraicGeometry.Folder101DimTwo
@@ -125,6 +126,7 @@ public import Grothendieck.Combinatorics.Folder80Maps1
 public import Grothendieck.Combinatorics.Folder80Maps2
 public import Grothendieck.Combinatorics.Folder80Maps3
 public import Grothendieck.Combinatorics.Folder80Numbering
+public import Grothendieck.Combinatorics.Folder80Page24
 public import Grothendieck.Combinatorics.Folder80Signs
 public import Grothendieck.Combinatorics.Folder81
 public import Grothendieck.Combinatorics.Folder88
@@ -141,6 +143,7 @@ public import Grothendieck.Geometry.Folder85
 public import Grothendieck.Geometry.Folder86
 public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.LinearAlgebra.Folder1
+public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder75
 public import Grothendieck.NumberTheory.Folder145
 public import Grothendieck.NumberTheory.Folder6
@@ -159,9 +162,11 @@ public import Grothendieck.Order.Folder156_9
 public import Grothendieck.Order.Folder161_2Join
 public import Grothendieck.RepresentationTheory.Folder10
 public import Grothendieck.RepresentationTheory.Folder123Kostant
+public import Grothendieck.RepresentationTheory.Folder123KostantAllPairs
 public import Grothendieck.RepresentationTheory.Folder123KostantBorel
 public import Grothendieck.RepresentationTheory.Folder123KostantBorelClassical
 public import Grothendieck.RepresentationTheory.Folder123KostantClassical
+public import Grothendieck.RepresentationTheory.Folder123KostantCoxeterPlane
 public import Grothendieck.RepresentationTheory.Folder123KostantOpposite
 public import Grothendieck.RepresentationTheory.Folder123KostantOuter
 public import Grothendieck.RepresentationTheory.Folder44
