@@ -125,6 +125,7 @@ public import Grothendieck.Combinatorics.Folder80Maps1
 public import Grothendieck.Combinatorics.Folder80Maps2
 public import Grothendieck.Combinatorics.Folder80Maps3
 public import Grothendieck.Combinatorics.Folder80Numbering
+public import Grothendieck.Combinatorics.Folder80Page24
 public import Grothendieck.Combinatorics.Folder80Signs
 public import Grothendieck.Combinatorics.Folder81
 public import Grothendieck.Combinatorics.Folder88

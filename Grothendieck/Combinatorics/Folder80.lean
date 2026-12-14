@@ -27,7 +27,10 @@ This is finding `80-crucial-arrangements-theorem`.
 
 **What the formalisation finds.** The Théorème fails as written, already for straight lines:
 the counterexample contains `II′_{3,2}`, so the version with that extra hypothesis
-(`II′_{3,2}` and `II_5` excluded, conclusion `II_4` or `III_6`) is untouched.
+(`II′_{3,2}` and `II_5` excluded, conclusion `II_4` or `III_6`) is untouched. The Théorème is
+stated as `OpenProblems.Pseudolines.Page24Theorem`, over combinatorial pseudoline maps, and
+refuted by the map of `six` in `Grothendieck/Combinatorics/Folder80Page24.lean`
+(`not_page24Theorem`).
 
 ## Main results
 
