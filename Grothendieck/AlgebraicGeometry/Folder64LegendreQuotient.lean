@@ -111,7 +111,8 @@ theorem exists_anharmonic_of_perm (σ : Perm (Fin 3)) :
     simp only [AlgEquiv.mul_apply, oneSubAut_lambda, map_sub, map_one]
     simp [scale, numer, swap_apply_def, -invAut_lambda]
     linear_combination -hk
-  · exact ⟨invAut R, hT, by simp [scale, numer, swap_apply_def, -invAut_lambda]; linear_combination hi⟩
+  · exact ⟨invAut R, hT, by
+      simp [scale, numer, swap_apply_def, -invAut_lambda]; linear_combination hi⟩
   · refine ⟨invAut R * oneSubAut R, mul_mem hT hS, ?_⟩
     simp only [AlgEquiv.mul_apply, oneSubAut_lambda, hinv]
     simp [scale, numer, swap_apply_def, Perm.mul_apply, -invAut_lambda]
@@ -158,7 +159,7 @@ substitutions of the roots is a polynomial in `j(E_λ)` with coefficients in `R`
 theorem exists_eq_aeval_j_of_fixed [Invertible (2 : R)] (h6 : (6 : R) ∈ nonZeroDivisors R)
     (a : LegendreRing R) (ha : ∀ g ∈ anharmonicGroup R, g a = a) :
     ∃ P : R[X], a = aeval (legendre (lambda R)).j P := by
-  obtain ⟨c, hc⟩ := (isInvariant_anharmonicGroup R h6).isInvariant a fun g => ha g g.2
+  obtain ⟨c, hc⟩ := (isInvariant_anharmonicGroup R h6).isInvariant a fun g => ha g g.property
   refine ⟨c.comp (C ((⅟(2 : R)) ^ 8) * X), ?_⟩
   have hu : aeval (legendre (lambda R)).j (C ((⅟(2 : R)) ^ 8) * X) = u R := by
     rw [map_mul, aeval_C, aeval_X, legendre_lambda_j, ← mul_assoc, map_pow]
