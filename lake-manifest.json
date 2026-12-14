@@ -11,7 +11,7 @@
    "inputRev": "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9",
    "inherited": false,
    "configFile": "lakefile.lean"},
-  {"url": "https://github.com/LeanPool/lean-pool",
+  {"url": "https://github.com/mycaule/lean-pool",
    "type": "git",
    "subDir": null,
    "scope": "",
