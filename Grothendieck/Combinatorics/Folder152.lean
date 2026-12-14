@@ -63,11 +63,16 @@ connectivity step holds as stated (`connexe_of_une_face`).
 mathlib has no topological surfaces, no embeddings of CW-complexes and no
 classification of surfaces, so the Proposition of page 4 (embeddings of a graph
 in an oriented surface and rotation systems) is out of reach without building
-the theory; it is not formalised. Nor is the boxed *Critère* of page 9 (a
-circularised graph is a non-trivial tree iff its contour is one polygon whose
-gluing involution is non-crossing): its proof in the reading goes through
-Euler's formula and the genus of the glued surface, i.e. the theory of genus
-for combinatorial maps, which mathlib also lacks. Morphisms are not examined.
+the theory; it is not formalised. The boxed *Critère* of page 9 is formalised in
+combinatorial form in `Grothendieck/Combinatorics/Folder152Criterion.lean`, without
+the genus of the glued surface that the reading's proof goes through: when the
+contour is one polygon with `2n` sides (`ρ_C = finRotate (2n)`) and `σ_C` is a
+fixed-point-free involution, the graph has at most `n + 1` vertices (orbits of
+`ρ_Γ = ρ_C σ_C`), and exactly `n + 1`, that is, it is a tree (it is connected by
+`connexe_of_une_face` and has `n` edges), iff `σ_C` is non-crossing
+(`Grothendieck.Folder152.numCycles_finRotate_mul_eq_iff`). The direction « tree ⇒
+one polygon » would need the genus bound for maps with several faces; it is not
+formalised. Morphisms are not examined.
 
 ## References
 
