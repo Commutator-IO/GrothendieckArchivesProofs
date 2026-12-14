@@ -13,11 +13,17 @@ import Grothendieck.Attr
 # Folder 123: Kostant's opposite Borels in type `A`
 
 The letter to Kostant of 22 October 1969 (folder 123, pp. 21–22) asks whether, for maximal tori
-`T, T'` in apposition and Borel subgroups `B ⊇ T`, `B' ⊇ T'`, the Borels `B` and `B'` are always in
-general position. Problem p:kostant of the note on the open problems (`docs/problems/article.tex`)
-states it for `PGL_n(ℂ)` as `OpenProblems.AbelianVarieties.KostantOppositeTypeA`; this file proves
-that proposition for every `n` (`kostantOppositeTypeA`). The classical types `B`, `C`, `D` are in
-`Grothendieck/RepresentationTheory/Folder123KostantClassical.lean`; the exceptional types stay open.
+`T, T'` in apposition and Borel subgroups `B ⊇ T`, `B' ⊇ T'`, the Borels `B` and `B'` are in
+general position « for some or for all » such quadruples. Problem p:kostant of the note on the
+open problems (`docs/problems/article.tex`) states, for `PGL_n(ℂ)`, the special case where `B` is
+the Borel defining the cyclic element and only `B'` varies, as
+`OpenProblems.AbelianVarieties.KostantOppositeTypeA`; this file proves that proposition for every
+`n` (`kostantOppositeTypeA`). A special case of the question, not the question: with `B` varying
+too (`OpenProblems.AbelianVarieties.KostantAllPairsOppositeTypeA`) the answer is no for `n = 4`
+(`Literature/RepresentationTheory/Alderliefste2612_01515OppositeBorels.lean`) and yes for
+`n ≤ 3` (`Grothendieck/RepresentationTheory/Folder123KostantAllPairs.lean`). The classical types
+`B`, `C`, `D` (`B` fixed) are in `Grothendieck/RepresentationTheory/Folder123KostantClassical.lean`;
+the exceptional types stay open.
 
 ## Main results
 
@@ -180,8 +186,10 @@ theorem opposite (hc : ∀ i, c i ≠ 0) (W : Submodule ℂ (Fin (m + 1) → ℂ
   rw [finrank_span_eq_card hli, hW, Fintype.card_fin] at h
   omega
 
-/-- **p:kostant in type `A_{n-1}`** (folder 123, pp. 21–22): for `G = PGL_n(ℂ)`, the upper
-triangular Borel and any Borel containing the centraliser of a cyclic element are opposite. -/
+/-- **p:kostant in type `A_{n-1}`, `B` fixed** (folder 123, pp. 21–22): for `G = PGL_n(ℂ)`, the
+upper triangular Borel and any Borel containing the centraliser of a cyclic element are opposite.
+The upper triangular Borel is the one defining the cyclic element; for an arbitrary Borel through
+the diagonal torus the statement fails for `n = 4` (`KostantAllPairsOppositeTypeA`). -/
 @[montpellier "123, 21–22"]
 theorem kostantOppositeTypeA (n : ℕ) : KostantOppositeTypeA n := by
   intro c hc V _ hdim hstab k v hv h0
