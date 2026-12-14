@@ -63,7 +63,9 @@ a specialist.
 * `PerrinExtension`, `PerrinApproximation` (p:perrin, « the main conjecture »): true (Perrin
   1976), not proved here; the definitions are in
   `Buffalo/AlgebraicGeometry/GroupSchemeApproximation.lean`.
-* `FiniteEquivalenceRelationsEffective` (§ Effectivity): false (Venken 1971).
+* `FiniteEquivalenceRelationsEffective` (§ Effectivity): false (Venken 1971); refuted in Lean
+  (`Grothendieck.EffectiveVenken.not_finiteEquivalenceRelationsEffective`,
+  `Grothendieck/AlgebraicGeometry/EffectiveVenkenQuestion.lean`).
 
 ## Not formalised
 
@@ -591,12 +593,13 @@ scheme over a field effective? He suspected not. Stated for `X = Spec B`, `B` a 
 and the quotient `X/R = Spec B^R` exists, so effectivity is `I = J_{B^R}`.
 
 Status: false over every field, by Venken (C. R. Acad. Sci. Paris 272 (1971), Corollary 3.1), on
-a local Artin algebra of dimension 33. The repository checks Venken's example in
-`Grothendieck/AlgebraicGeometry/EffectiveVenken.lean` (`venken_not_effective`, there for the
-specific algebra `B K` and its ideal `venkenRel K`, with the same projections and invariants as
-here); the deduction of `¬ FiniteEquivalenceRelationsEffective` from it, which needs `B K` finite
-over `K`, is not written. A second example, of length 15 (16 in characteristic 2), is in the
-edition's note on effectivity.
+a local Artin algebra of dimension 33; refuted in Lean as
+`Grothendieck.EffectiveVenken.not_finiteEquivalenceRelationsEffective`
+(`Grothendieck/AlgebraicGeometry/EffectiveVenkenQuestion.lean`), from Venken's example checked in
+`Grothendieck/AlgebraicGeometry/EffectiveVenken.lean` (`venken_not_effective`, for the algebra
+`B K` and its ideal `venkenRel K`, with the same projections and invariants as here) and the
+finiteness of `B K` over `K` (`module_finite`). A second example, of length 15 (16 in
+characteristic 2), is in the edition's note on effectivity; it is not formalised.
 -/
 @[buffalo "3ULFIl_2Wis-25190"]
 def FiniteEquivalenceRelationsEffective : Prop :=
