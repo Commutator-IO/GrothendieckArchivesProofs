@@ -104,6 +104,7 @@ weak.linter.mathlibStandardSet = true
 [[lean_lib]]
 name = "EnumerativeCombinatorics"
 srcDir = "Vendored"
+globs = ["EnumerativeCombinatorics.+"]
 [lean_lib.leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
