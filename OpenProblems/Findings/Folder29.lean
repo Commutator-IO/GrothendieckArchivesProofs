@@ -16,15 +16,16 @@ each, what is missing. The neighbouring problem p:domram (folder 29, p. 197) is 
 ## Not formalised
 
 * `29-ramification-domain-axioms` (pp. 190–193): a « domaine de ramification » is a stack of
-  multigaloisian categories over `Ét(S)` with a continuous geometric realisation `r` into relative
-  schemes, subject to axioms R1–R4, and given R1, R3, R4, axiom R2 (direct subobjects of `X`
+  multigaloisian categories over `Ét(S)` with a cartesian geometric realisation `r` into relative
+  schemes (a cartesian functor; the word over the struck « de champs » of p. 190 was read
+  « continu » until the whole re-reading of 12 December 2026, a machine pass), subject to axioms R1–R4, and given R1, R3, R4, axiom R2 (direct subobjects of `X`
   correspond to open-and-closed parts of `r(X)`) is equivalent to `r` faithful. Status:
   candidate (nothing found; the closest is Lieblich–Olsson 2010, Appendix A). Missing:
   multigaloisian categories, stacks of categories over the small étale site with a realisation
   functor into relative schemes, and the axioms themselves. Mathlib has Galois categories
   without fibre functor (`PreGaloisCategory`) and Stacks has stacks over a site, but the setting
-  would be new definitions, and axiom R4 is partly illegible and page 193 is struck, so the
-  statement being compared is itself uncertain.
+  would be new definitions, and axiom R4 is read only in machine passes (partly doubtful) and
+  parts of page 193 are struck, so the statement being compared is itself uncertain.
 * `29-h1-five-classes-infinite-group` (pp. 170–171): for a discrete, possibly infinite group
   `G`, the comparison of `H¹_C(S, G) = lim_{T/S} H¹(π₀(K_{T/S}), G)` across five classes `C` of
   covering families, with four comparison statements (in general, over a Dedekind ring, over a

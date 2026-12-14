@@ -17,9 +17,17 @@ proved; a `def … : Prop` asserts nothing.
 
 ## Main definitions
 
-* `KostantOppositeTypeA` (p:kostant): the question of general position, for the groups of type
-  `A_{n-1}` (`G = PGL_n(ℂ)`) only. A special case. Proved for every `n`:
-  `Grothendieck.Folder123KostantOpposite.kostantOppositeTypeA`
+* `KostantAllPairsOppositeTypeA` (p:kostant): the question of the letter as it is asked, in type
+  `A_{n-1}` (`G = PGL_n(ℂ)`): both Borel subgroups `B ⊇ T` and `B' ⊇ T'` vary. False for `n = 4`:
+  `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_four`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515OppositeBorels.lean`), and for every
+  composite `n`: `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_of_not_prime`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`); true for `n ≤ 3`:
+  `Grothendieck.Folder123KostantAllPairs.kostantAllPairsOppositeTypeA_of_le_three`
+  (`Grothendieck/RepresentationTheory/Folder123KostantAllPairs.lean`).
+* `KostantOppositeTypeA` (p:kostant): the case `B` fixed (the Borel defining the cyclic element),
+  `B'` varying, for the groups of type `A_{n-1}` only. A special case of the question, not the
+  question. Proved for every `n`: `Grothendieck.Folder123KostantOpposite.kostantOppositeTypeA`
   (`Grothendieck/RepresentationTheory/Folder123KostantOpposite.lean`).
 * `KostantOppositeTypeC`, `KostantOppositeTypeB`, `KostantOppositeTypeD` (p:kostant): the same
   question for `Sp_{2n}`, `SO_{2n+1}`, `SO_{2n}` in their standard matrix models (the form pairing
@@ -48,7 +56,11 @@ proved; a `def … : Prop` asserts nothing.
   of two Borels is the opposition of their flags, and that the Borels through `T'` are the
   stabilisers of the `E'`-stable flags, are used in the statements, not proved. The count of the
   quadruples, `|W|²/(h z φ(h))`, is checked as arithmetic in
-  `Grothendieck/RepresentationTheory/Folder123Kostant.lean`. The second question (a distinguished
+  `Grothendieck/RepresentationTheory/Folder123Kostant.lean`. The question with both Borels varying
+  is stated in type `A` only (`KostantAllPairsOppositeTypeA`); for every `n` it is answered in
+  hexagon:2612.01515 (Theorem A, AI-produced, unchecked: true exactly for `n` prime), which rests
+  on Chebotarev's theorem on the minors of the prime Fourier matrix; the composite case is
+  formalised for every `n`, the prime case only for `n ≤ 3`. The second question (a distinguished
   conjugacy class of quadruples, stable under the outer automorphisms) is not stated either.
 
 ## References
@@ -92,7 +104,16 @@ coordinates up by one; a nonzero vector of an `E'`-stable `V_k` vanishing on the
 coordinates would give, by `k` applications of that shift, `k + 1` linearly independent vectors of
 `V_k`. The classical types `B`, `C`, `D` are `KostantOppositeTypeB`, `KostantOppositeTypeC`,
 `KostantOppositeTypeD` below; the exceptional types are open (the note found nothing on the general
-position). A special case of the problem, not the problem. -/
+position).
+
+A special case of the problem, not the problem. The letter asks about all quadruples
+`(T, B, T', B')`. Up to conjugacy one may take `T` diagonal and `T'` the centraliser of the cyclic
+element defined by the upper triangular Borel `B₀ ⊇ T`, but the Borel `B` of the quadruple is then
+any Borel through `T`: moving it to `B₀` by an element of the normaliser of `T` moves `T'` to
+another torus. This proposition is the case `B` fixed (the Borel defining the cyclic element),
+which is what Theorems 2.1 and 3.1 of the edition's article answer; with `B` varying too the
+question is `KostantAllPairsOppositeTypeA`, false for `n = 4`. In the « for some quadruple »
+reading of the letter, this proposition answers yes (take `B` standard, any `B'`). -/
 @[montpellier "123, 21–22"]
 def KostantOppositeTypeA (n : ℕ) : Prop :=
   ∀ c : Fin n → ℂ, (∀ i, c i ≠ 0) →
@@ -100,6 +121,51 @@ def KostantOppositeTypeA (n : ℕ) : Prop :=
       (∀ k, Module.finrank ℂ (V k) = k) →
       (∀ k, ∀ v ∈ V k, (cyclicElement n c) *ᵥ v ∈ V k) →
       ∀ k : Fin (n + 1), ∀ v ∈ V k, (∀ j : Fin n, n - (k : ℕ) ≤ (j : ℕ) → v j = 0) → v = 0
+
+/-- **p:kostant, type `A_{n-1}`, as the letter asks it** (folder 123, pp. 21–22, letter to Kostant
+of 22 October 1969): for maximal tori `T, T'` in apposition and Borel subgroups `B ⊇ T`,
+`B' ⊇ T'`, are `B` and `B'` in general position « for some or for all » such quadruples? This is
+the « for all » question: both Borels vary.
+
+Stated for `G = PGL_n(ℂ)`, `T` the diagonal torus and `T'` the centraliser of a cyclic element
+`E' = cyclicElement n c`, all `cᵢ ≠ 0`, as in `KostantOppositeTypeA`. The Borels through `T` are
+the stabilisers of the complete flags stable under `T`, that is of the coordinate flags
+`F^π_m = ⟨e_{π 0}, …, e_{π (m-1)}⟩` for a permutation `π` of the coordinates (the vectors whose
+coordinates of index `π j`, `j ≥ m`, vanish); the Borels through `T'` are the stabilisers of the
+`E'`-stable complete flags `V`. The conclusion is `V_k ∩ F^π_{n-k} = 0` for every `k`: the two
+flags are opposite. With `π = 1` this is `KostantOppositeTypeA`, the case `B` fixed; that the
+`T`-stable complete flags are exactly the `F^π` is used in the statement, not proved.
+
+Status:
+* false for `n = 4`, by `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_four`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515OppositeBorels.lean`): Example 2.3 of
+  hexagon:2612.01515, `c = 1`, `π = (1, 3, 0, 2)` and the Fourier flag of the ordering
+  `(0, 2, 1, 3)`, whose second steps meet in `e₁ + e₃`;
+* true for `n ≤ 3`, by
+  `Grothendieck.Folder123KostantAllPairs.kostantAllPairsOppositeTypeA_of_le_three`
+  (`Grothendieck/RepresentationTheory/Folder123KostantAllPairs.lean`): a coordinate subspace of
+  dimension `n - k`, `k ∈ {0, 1, n - 1, n}`, is the image of the standard one `F_{n-k}` under a
+  cyclic rotation of the coordinates, which maps `E'` to another cyclic element;
+* false for every composite `n`, by
+  `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_of_not_prime`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`): Proposition 2.2 of
+  hexagon:2612.01515, negative half, the indicator of the multiples of `a` for `n = a b`;
+* per Theorem A of hexagon:2612.01515 (AI-produced, not checked by a human), true when `n` is
+  prime (Chebotarev's theorem on the minors of the prime Fourier matrix); not formalised.
+
+`KostantOppositeTypeA` (`B` fixed) is what Theorems 2.1 and 3.1 of the edition's article answer;
+it implies a positive answer to the « for some » reading, not to this one
+(`Grothendieck.Folder123KostantAllPairs.kostantOppositeTypeA_of_allPairs` is the implication from
+this proposition to that one). The second question of the letter (is there a distinguished
+conjugacy class of quadruples, stable under the outer automorphisms?) is not stated. -/
+@[montpellier "123, 21–22"]
+def KostantAllPairsOppositeTypeA (n : ℕ) : Prop :=
+  ∀ c : Fin n → ℂ, (∀ i, c i ≠ 0) → ∀ π : Equiv.Perm (Fin n),
+    ∀ V : Fin (n + 1) → Submodule ℂ (Fin n → ℂ), Monotone V →
+      (∀ k, Module.finrank ℂ (V k) = k) →
+      (∀ k, ∀ v ∈ V k, (cyclicElement n c) *ᵥ v ∈ V k) →
+      ∀ k : Fin (n + 1), ∀ v ∈ V k,
+        (∀ j : Fin n, n - (k : ℕ) ≤ (j : ℕ) → v (π j) = 0) → v = 0
 
 /-! ### The classical types `B`, `C`, `D`
 
