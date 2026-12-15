@@ -21,6 +21,7 @@ public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 public import Mathlib.FieldTheory.Relrank
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+public import LeanPool.NumberTheoryToolkit.MinpolyTwoCos
 import Grothendieck.Attr
 
 /-!
@@ -1506,94 +1507,28 @@ theorem chi_dvd_iff {L : Type*} [Field L] [CharZero L] {ζ : L} (hζ : ζ ≠ 0)
       inv_eq_one]), Multiset.cons_subset, Multiset.cons_subset, Multiset.singleton_subset]
     exact ⟨(hr 1).2 (one_pow m), (hr ζ).2 h1, (hr _).2 (by rw [inv_pow, h1, inv_one])⟩
 
-/-- `P ↦ X^d P(X + X⁻¹)`, `d = deg P`, as a polynomial. -/
-noncomputable def recip {S : Type*} [CommRing S] (P : S[X]) : S[X] :=
-  ∑ i ∈ Finset.range (P.natDegree + 1), C (P.coeff i) * X ^ (P.natDegree - i) * (X ^ 2 + 1) ^ i
+/-- `P ↦ X^d P(X + X⁻¹)`, `d = deg P`, as a polynomial: lean-pool's `Polynomial.compAddInv`
+(`LeanPool.NumberTheoryToolkit.MinpolyTwoCos`, adapted from this file). -/
+noncomputable abbrev recip {S : Type*} [CommRing S] (P : S[X]) : S[X] := compAddInv P
 
 theorem aeval_recip {S L : Type*} [CommRing S] [Field L] [Algebra S L] (P : S[X]) {z : L}
-    (hz : z ≠ 0) : aeval z (recip P) = z ^ P.natDegree * aeval (z + z⁻¹) P := by
-  rw [recip, map_sum, aeval_eq_sum_range, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i hi => ?_
-  have hi : i ≤ P.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
-  have : z ^ 2 + 1 = z * (z + z⁻¹) := by field_simp
-  rw [map_mul, map_mul, map_pow, map_pow, aeval_C, aeval_X, map_add, map_pow, aeval_X, map_one,
-    this, mul_pow, Algebra.smul_def, ← Nat.sub_add_cancel hi, pow_add, Nat.add_sub_cancel]
-  ring
+    (hz : z ≠ 0) : aeval z (recip P) = z ^ P.natDegree * aeval (z + z⁻¹) P :=
+  aeval_compAddInv P hz
 
 theorem eval_zero_recip {S : Type*} [CommRing S] (P : S[X]) :
-    (recip P).eval 0 = P.leadingCoeff := by
-  rw [recip, eval_finsetSum, Finset.sum_range_succ, Finset.sum_eq_zero fun i hi => ?_]
-  · rw [leadingCoeff]; simp
-  · simp [zero_pow (Nat.sub_ne_zero_of_lt (Finset.mem_range.1 hi))]
+    (recip P).eval 0 = P.leadingCoeff :=
+  eval_zero_compAddInv P
 
 theorem natDegree_recip_le {S : Type*} [CommRing S] (P : S[X]) :
-    (recip P).natDegree ≤ 2 * P.natDegree := by
-  refine natDegree_sum_le_of_forall_le _ _ fun i hi => ?_
-  have hi : i ≤ P.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
-  refine natDegree_mul_le.trans ?_
-  have h1 := (natDegree_C_mul_le (P.coeff i) (X ^ (P.natDegree - i) : S[X])).trans
-    (natDegree_X_pow_le _)
-  have h2 : ((X ^ 2 + 1 : S[X]) ^ i).natDegree ≤ 2 * i :=
-    (natDegree_pow_le_of_le i (by compute_degree)).trans_eq (mul_comm _ _)
-  omega
+    (recip P).natDegree ≤ 2 * P.natDegree :=
+  natDegree_compAddInv_le P
 
-open Complex IntermediateField in
 /-- **The minimal polynomial of `2cos(2π/p)`**, `p ≥ 3`: `X^d Ψ(X + X⁻¹)` is the cyclotomic
-polynomial `Φ_p` (`d = deg Ψ = φ(p)/2`). -/
+polynomial `Φ_p` (`d = deg Ψ = φ(p)/2`); Lehmer's theorem, lean-pool's
+`Polynomial.compAddInv_minpoly_two_mul_cos`. -/
 theorem recip_minpoly_cos {p : ℕ} (hp : 3 ≤ p) :
-    recip (minpoly ℤ (2 * Real.cos (2 * Real.pi / p))) = cyclotomic p ℤ := by
-  have hpos : 0 < p := by omega
-  set x : ℝ := 2 * Real.pi / p
-  set ζ : ℂ := exp (x * I)
-  have hζ : IsPrimitiveRoot ζ p := by
-    convert isPrimitiveRoot_exp p hpos.ne' using 2; simp only [x]; push_cast; ring
-  have hc : ((2 * Real.cos x : ℝ) : ℂ) = ζ + ζ⁻¹ := by
-    rw [show ζ⁻¹ = cos x - sin x * I by rw [cos_sub_sin_I, neg_mul, exp_neg],
-      show ζ = cos x + sin x * I from (cos_add_sin_I _).symm]
-    push_cast; ring
-  have hint : IsIntegral ℤ (ζ + ζ⁻¹) := (hζ.isIntegral hpos).add (hζ.inv.isIntegral hpos)
-  have hΨ : minpoly ℤ (2 * Real.cos x) = minpoly ℤ (ζ + ζ⁻¹) := by
-    rw [← hc]; exact (minpoly.algebraMap_eq (algebraMap ℝ ℂ).injective _).symm
-  rw [hΨ]
-  set Ψ := minpoly ℤ (ζ + ζ⁻¹)
-  have hmon : Ψ.Monic := minpoly.monic hint
-  -- `2 deg Ψ ≤ φ(p)`: `ℚ⟮ζ + ζ⁻¹⟯` is real, so `ℚ⟮ζ⟯` has degree `≥ 2` over it.
-  have hdeg : 2 * Ψ.natDegree ≤ p.totient := by
-    have hA : Module.finrank ℚ ℚ⟮ζ + ζ⁻¹⟯ = Ψ.natDegree := by
-      rw [adjoin.finrank hint.tower_top, minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint,
-        hmon.natDegree_map]
-    have hB : Module.finrank ℚ ℚ⟮ζ⟯ = p.totient := by
-      rw [adjoin.finrank (hζ.isIntegral hpos).tower_top, ← cyclotomic_eq_minpoly_rat hζ hpos,
-        natDegree_cyclotomic]
-    have hle : ℚ⟮ζ + ζ⁻¹⟯ ≤ ℚ⟮ζ⟯ := adjoin_simple_le_iff.2
-      (add_mem (mem_adjoin_simple_self ℚ ζ) (inv_mem (mem_adjoin_simple_self ℚ ζ)))
-    have hmul := finrank_bot_mul_relfinrank hle
-    have hne : relfinrank ℚ⟮ζ + ζ⁻¹⟯ ℚ⟮ζ⟯ ≠ 1 := fun h => by
-      have hR : ℚ⟮ζ + ζ⁻¹⟯ ≤ (ofRealAm.restrictScalars ℚ).fieldRange :=
-        adjoin_simple_le_iff.2 ⟨2 * Real.cos x, hc⟩
-      obtain ⟨r, hr⟩ := hR (relfinrank_eq_one_iff.1 h (mem_adjoin_simple_self ℚ ζ))
-      have him := congrArg im (show (r : ℂ) = ζ from hr)
-      rw [ofReal_im, exp_ofReal_mul_I_im] at him
-      have h3 := mul_le_mul_of_nonneg_left (by exact_mod_cast hp : (3 : ℝ) ≤ p) Real.pi_pos.le
-      exact (Real.sin_pos_of_pos_of_lt_pi (by positivity) (by
-        rw [div_lt_iff₀ (by positivity)]; linarith [Real.pi_pos])).ne him
-    have h0 : relfinrank ℚ⟮ζ + ζ⁻¹⟯ ℚ⟮ζ⟯ ≠ 0 := fun h => by
-      rw [h, mul_zero, hB] at hmul; exact (Nat.totient_pos.2 hpos).ne hmul
-    rw [hA, hB] at hmul
-    rw [← hmul, mul_comm]; exact Nat.mul_le_mul_left _ (by omega)
-  have hroot : aeval ζ (recip Ψ) = 0 := by
-    rw [aeval_recip _ (exp_ne_zero _), minpoly.aeval, mul_zero]
-  obtain ⟨g, hg⟩ := cyclotomic_eq_minpoly hζ hpos ▸
-    minpoly.isIntegrallyClosed_dvd (hζ.isIntegral hpos) hroot
-  have h1 := eval_zero_recip Ψ
-  rw [hmon.leadingCoeff] at h1
-  have hg0 : g ≠ 0 := by rintro rfl; simp [hg] at h1
-  have h2 := natDegree_recip_le Ψ
-  rw [hg, natDegree_mul (cyclotomic_ne_zero p ℤ) hg0, natDegree_cyclotomic] at h2
-  rw [hg, eq_C_of_natDegree_eq_zero (show g.natDegree = 0 by omega)] at h1 ⊢
-  rw [eval_mul, eval_C, ← coeff_zero_eq_eval_zero, cyclotomic_coeff_zero ℤ (by omega),
-    one_mul] at h1
-  rw [h1, C_1, mul_one]
+    recip (minpoly ℤ (2 * Real.cos (2 * Real.pi / p))) = cyclotomic p ℤ :=
+  compAddInv_minpoly_two_mul_cos hp
 
 /-- **Page 67's criterion for every `p ≥ 3`.** Over a field of characteristic `0`, for every
 `n` and `k + 1 ≤ n`, `σₖσₖ₊₁` has order exactly `p` iff `αₖ` is a root of the minimal
