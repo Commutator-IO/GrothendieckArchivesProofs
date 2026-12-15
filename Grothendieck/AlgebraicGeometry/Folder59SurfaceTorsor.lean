@@ -50,6 +50,8 @@ subtractions give `χ^0 − χ^0 = 0`), and the page is in that range.
   (`δ″ = χ^{n−2} δ`), `χ^{n−2}(χ − 1) • c = 0`.
 * `eq_zero_of_comp_of_even` (pp. 11–13, `n = 2`): the same hypotheses with `n = 2`, `2 • c = 0`
   and `χ` even give `c = 0`.
+* `dvd_forall_pow_mul_sub_one_iff` (p. 13, the struck passage): for `n ≥ 2`, the gcd of the
+  `λ^{n−1}(λχ − 1)`, `λ ∈ ℤ`, is `1` if `χ` is even and `2` if `χ` is odd.
 
 ## Implementation notes
 
@@ -130,5 +132,45 @@ theorem eq_zero_of_comp_of_even {χ : ℤ} (hχ : Even χ) (f' : G →+ G') (f''
   have h := zsmul_sub_one_eq_zero_of_comp (n := 2) le_rfl f' f'' (by simpa using hf) h' h''
     (by simpa using hδ)
   exact eq_zero_of_even hχ (by simpa using h) h₂
+
+/-- **The struck passage of page 13**, issue #282 of the edition. Letting `λ` range over `ℤ`
+gives nothing beyond `λ = ±1`: for `n ≥ 2`, an integer `d` divides `λ^{n−1}(λχ − 1)` for every
+`λ ∈ ℤ` exactly when it divides `1` if `χ` is even and `2` if `χ` is odd, that is, the gcd of
+these exponents is `1` or `2`. The page writes « p.p.c.m. », but its argument (a prime `p`
+divides `α` iff the congruence holds for every `λ`) is the one for a gcd. Hence the method of the
+passage cannot reach beyond `2c = 0` when `χ` is odd, which may be why it is circled and struck.
+-/
+@[montpellier "59, 13"]
+theorem dvd_forall_pow_mul_sub_one_iff {χ : ℤ} {n : ℕ} (hn : 2 ≤ n) (d : ℤ) :
+    (∀ l : ℤ, d ∣ l ^ (n - 1) * (l * χ - 1)) ↔ d ∣ if Even χ then 1 else 2 := by
+  constructor
+  · intro h
+    have h1 : d ∣ χ - 1 := by simpa using h 1
+    have h2 : d ∣ χ + 1 := by
+      have h' := (h (-1)).mul_left ((-1) ^ (n - 1))
+      have hsq : ((-1 : ℤ) ^ (n - 1)) * ((-1) ^ (n - 1)) = 1 := by
+        rw [← mul_pow]; norm_num
+      have : (-1 : ℤ) ^ (n - 1) * ((-1) ^ (n - 1) * (-1 * χ - 1)) = -(χ + 1) := by
+        rw [← mul_assoc, hsq]; ring
+      rw [this] at h'
+      exact (dvd_neg).1 h'
+    have h3 : d ∣ 2 := by
+      have := dvd_sub h2 h1
+      ring_nf at this
+      exact this
+    split_ifs with hχ
+    · obtain ⟨m, rfl⟩ := hχ
+      have := dvd_sub h1 (dvd_mul_of_dvd_right h3 (m - 1))
+      ring_nf at this
+      exact this
+    · exact h3
+  · intro hd l
+    split_ifs at hd with hχ
+    · exact dvd_trans hd (one_dvd _)
+    · refine dvd_trans hd ?_
+      rcases Int.even_or_odd l with hl | hl
+      · exact dvd_mul_of_dvd_left (even_iff_two_dvd.1 (hl.pow_of_ne_zero (by omega))) _
+      · have hodd : Odd χ := Int.not_even_iff_odd.1 hχ
+        exact dvd_mul_of_dvd_right (even_iff_two_dvd.1 ((hl.mul hodd).sub_odd odd_one)) _
 
 end Grothendieck.Folder59
