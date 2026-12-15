@@ -6,7 +6,6 @@ Authors: GrothendieckArchivesProofs contributors
 module
 
 public import Mathlib
-public import LeanPool.NumberTheoryToolkit.SqAddMulSqEqOne
 public import LeanPool.NumberTheoryToolkit.SquareRootsOfOne
 import Grothendieck.Attr
 
@@ -313,18 +312,63 @@ theorem ne_zero_of_prime_ne {p n : ℕ} [hp : Fact p.Prime] (hn : n.Prime) (hpn 
   rw [Ne, ZMod.natCast_eq_zero_iff]
   exact fun h => hpn ((Nat.prime_dvd_prime_iff_eq hp.out hn).1 h)
 
-/-- `C(p) = p − (−3/p)` for a prime `p ≠ 2, 3`, by the Jacobi sum `J(η, η) = −η(−1)`; the count
-of the points of `x² + d y² = 1` mod `p` is lean-pool's `ZMod.card_sq_add_mul_sq_eq_one`
-(LeanPool/lean-pool#1349, adapted from this file). -/
+/-- `C(p) = p − (−3/p)` for a prime `p ≠ 2, 3`, by the Jacobi sum `J(η, η) = −η(−1)`. -/
 theorem card_sol_prime {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
     (Fintype.card (Sol (ZMod p)) : ℤ) = p - legendreSym p (-3) := by
   classical
-  have h3 : ((3 : ℤ) : ZMod p) ≠ 0 := by
-    exact_mod_cast ne_zero_of_prime_ne Nat.prime_three hp3
-  have := ZMod.card_sq_add_mul_sq_eq_one hp2 h3
-  rw [Fintype.card_subtype]
-  push_cast at this ⊢
-  exact this
+  set η := quadraticChar (ZMod p) with hη
+  have hF : ringChar (ZMod p) ≠ 2 := by rw [ZMod.ringChar_zmod_n]; exact hp2
+  have h3 : (3 : ZMod p) ≠ 0 := by exact_mod_cast ne_zero_of_prime_ne Nat.prime_three hp3
+  have hsq : ∀ u : ZMod p,
+      ((Finset.univ.filter fun r : ZMod p => r ^ 2 = u).card : ℤ) = η u + 1 := fun u => by
+    have := quadraticChar_card_sqrts hF u
+    convert this using 3
+    ext; simp
+  have hinv : η 3⁻¹ = η 3 := by
+    rw [← MulChar.inv_apply', (quadraticChar_isQuadratic (ZMod p)).inv]
+  have hsq3 : ∀ w : ZMod p,
+      ((Finset.univ.filter fun s : ZMod p => 3 * s ^ 2 = w).card : ℤ) = η 3 * η w + 1 :=
+        fun w => by
+    have : (Finset.univ.filter fun s : ZMod p => 3 * s ^ 2 = w) =
+        Finset.univ.filter fun s => s ^ 2 = w * 3⁻¹ := by
+      ext s
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor <;> intro h
+      · rw [← h]; field_simp
+      · rw [h]; field_simp
+    rw [this, hsq, map_mul, hinv, mul_comm]
+  have hfib : ∀ u : ZMod p,
+      ((Finset.univ.filter fun x : ZMod p × ZMod p => x.1 ^ 2 + 3 * x.2 ^ 2 = 1).filter
+        fun x => x.1 ^ 2 = u) =
+      (Finset.univ.filter fun r : ZMod p => r ^ 2 = u) ×ˢ
+        (Finset.univ.filter fun s : ZMod p => 3 * s ^ 2 = 1 - u) := by
+    intro u
+    ext ⟨r, s⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product]
+    constructor
+    · rintro ⟨h1, h2⟩; exact ⟨h2, by rw [← h2, ← h1]; ring⟩
+    · rintro ⟨h1, h2⟩; exact ⟨by rw [h1, h2]; ring, h1⟩
+  have hsum1 : ∑ u : ZMod p, η (1 - u) = ∑ u : ZMod p, η u :=
+    (Equiv.subLeft (1 : ZMod p)).sum_comp (fun x => η x)
+  have hJ : ∑ u : ZMod p, η u * η (1 - u) = -η (-1) := by
+    have := jacobiSum_nontrivial_inv (quadraticChar_ne_one hF)
+    rw [(quadraticChar_isQuadratic (ZMod p)).inv] at this
+    exact this
+  rw [Fintype.card_subtype, Finset.card_eq_sum_card_fiberwise (f := fun x => x.1 ^ 2)
+    (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
+  push_cast
+  simp_rw [hfib, Finset.card_product]
+  push_cast
+  simp_rw [hsq, hsq3]
+  have expand : ∀ u : ZMod p, (η u + 1) * (η 3 * η (1 - u) + 1) =
+      η 3 * (η u * η (1 - u)) + η u + η 3 * η (1 - u) + 1 := fun u => by ring
+  simp_rw [expand, Finset.sum_add_distrib, ← Finset.mul_sum]
+  have hs0 : ∑ u : ZMod p, η u = 0 := quadraticChar_sum_zero hF
+  rw [hsum1, hJ, hs0]
+  simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, mul_one, mul_zero,
+    add_zero, legendreSym]
+  rw [show ((-3 : ℤ) : ZMod p) = -1 * 3 by push_cast; ring, map_mul]
+  ring
 
 /-- `C(p^(k+1)) = p^k C(p)` for every odd prime `p`. -/
 theorem C_prime_pow_succ {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (k : ℕ) :
