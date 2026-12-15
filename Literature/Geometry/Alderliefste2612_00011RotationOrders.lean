@@ -87,31 +87,6 @@ noncomputable def Psi (n : ℕ) : ℤ[X] := minpoly ℤ (2 * Real.cos (2 * Real.
 theorem recip_Psi {n : ℕ} (hn : 3 ≤ n) : Folder70.recip (Psi n) = cyclotomic n ℤ :=
   Folder70.recip_minpoly_cos hn
 
-theorem coeff_recip_two_mul {S : Type*} [CommRing S] (P : S[X]) :
-    (Folder70.recip P).coeff (2 * P.natDegree) = P.leadingCoeff := by
-  have hq : ((X ^ 2 + 1 : S[X]) ^ P.natDegree).coeff (2 * P.natDegree) = 1 := by
-    nontriviality S
-    have hm : (X ^ 2 + 1 : S[X]).Monic := monic_X_pow_add_C 1 two_ne_zero
-    have hd : ((X ^ 2 + 1 : S[X]) ^ P.natDegree).natDegree = 2 * P.natDegree := by
-      rw [hm.natDegree_pow, show (X ^ 2 + 1 : S[X]) = X ^ 2 + C 1 by simp,
-        natDegree_X_pow_add_C, mul_comm]
-    rw [← hd]; exact (hm.pow _).coeff_natDegree
-  rw [Folder70.recip, finsetSum_coeff, Finset.sum_range_succ, Finset.sum_eq_zero, zero_add]
-  · rw [Nat.sub_self, pow_zero, mul_one, coeff_C_mul, hq, mul_one, leadingCoeff]
-  · intro i hi
-    have hi := Finset.mem_range.1 hi
-    refine coeff_eq_zero_of_natDegree_lt (natDegree_mul_le.trans_lt ?_)
-    have h1 := (natDegree_C_mul_le (P.coeff i) (X ^ (P.natDegree - i) : S[X])).trans
-      (natDegree_X_pow_le _)
-    have h2 : ((X ^ 2 + 1 : S[X]) ^ i).natDegree ≤ 2 * i :=
-      (natDegree_pow_le_of_le i (by compute_degree)).trans_eq (mul_comm _ _)
-    omega
-
-theorem natDegree_recip {S : Type*} [CommRing S] [Nontrivial S] {P : S[X]} (hP : P.Monic) :
-    (Folder70.recip P).natDegree = 2 * P.natDegree :=
-  le_antisymm (Folder70.natDegree_recip_le P) (le_natDegree_of_ne_zero (by
-    rw [coeff_recip_two_mul, hP.leadingCoeff]; exact one_ne_zero))
-
 /-- `Ψ_n` is monic: its leading coefficient is `Φ_n(0) = 1`. -/
 theorem Psi_monic {n : ℕ} (_hn : 3 ≤ n) : (Psi n).Monic := monic_minpoly_two_mul_cos n
 
