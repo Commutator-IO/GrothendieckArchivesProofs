@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Tactic.IntervalCases
 public import Grothendieck.RepresentationTheory.Folder123Kostant
+public import LeanPool.LinearAlgebraCombinatoricsAndAnalysis.RealMatrixComplexEigenvector
 import Grothendieck.Attr
 
 /-!
@@ -113,21 +114,20 @@ theorem im_exp_two_pi_I_div_ne_zero_iff (h : ℕ) :
     have : (3 : ℝ) ≤ h := by exact_mod_cast hh
     nlinarith [Real.pi_pos]
 
-/-! ### Real and imaginary parts of an eigenvector -/
+/-! ### Real and imaginary parts of an eigenvector
+
+These are now in lean-pool, module
+`LeanPool.LinearAlgebraCombinatoricsAndAnalysis.RealMatrixComplexEigenvector` (LeanPool/lean-pool
+#1350, adapted and generalised from this file); the statements below keep the names used in this
+file and in the edition's article, and their proofs are lean-pool's. -/
 
 /-- For a real matrix `M` and a complex eigenvector `v` for `ζ`, the real and imaginary parts
 `x`, `y` of `v` satisfy `M x = Re ζ • x - Im ζ • y` and `M y = Im ζ • x + Re ζ • y`. -/
 theorem re_im_of_mulVec_eq_smul {n : Type*} [Fintype n] (M : Matrix n n ℝ) (v : n → ℂ) (ζ : ℂ)
     (hv : (M.map ((↑) : ℝ → ℂ)).mulVec v = ζ • v) :
     M.mulVec (fun i ↦ (v i).re) = ζ.re • (fun i ↦ (v i).re) - ζ.im • (fun i ↦ (v i).im) ∧
-      M.mulVec (fun i ↦ (v i).im) = ζ.im • (fun i ↦ (v i).re) + ζ.re • (fun i ↦ (v i).im) := by
-  constructor <;> ext i <;> have := congrFun hv i
-  · have := congrArg re this
-    simpa [Matrix.mulVec, dotProduct, re_sum] using this
-  · have := congrArg im this
-    simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, im_sum,
-      Pi.smul_apply, smul_eq_mul, mul_im] at this
-    simpa [Matrix.mulVec, dotProduct, add_comm] using this
+      M.mulVec (fun i ↦ (v i).im) = ζ.im • (fun i ↦ (v i).re) + ζ.re • (fun i ↦ (v i).im) :=
+  ⟨M.mulVec_re_of_mulVec_eq_smul hv, M.mulVec_im_of_mulVec_eq_smul hv⟩
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
@@ -136,54 +136,16 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 non-real eigenvalue span a plane. -/
 theorem linearIndependent_of_rotation (c : V →ₗ[ℝ] V) {x y : V} {a b : ℝ} (hb : b ≠ 0)
     (hx : c x = a • x - b • y) (hy : c y = b • x + a • y) (hxy : x ≠ 0 ∨ y ≠ 0) :
-    LinearIndependent ℝ ![x, y] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have h1 : c (s • x + t • y) = 0 := by rw [hst, map_zero]
-  rw [map_add, map_smul, map_smul, hx, hy] at h1
-  -- `t x - s y = 0`
-  have h2 : b • (t • x - s • y) = 0 := by
-    have : b • (t • x - s • y) = (s • (a • x - b • y) + t • (b • x + a • y)) - a • (s • x + t • y)
-      := by module
-    rw [this, h1, hst, smul_zero, sub_zero]
-  have h3 : t • x - s • y = 0 := (smul_eq_zero.mp h2).resolve_left hb
-  have hx0 : (s ^ 2 + t ^ 2) • x = 0 := by
-    have : (s ^ 2 + t ^ 2) • x = s • (s • x + t • y) + t • (t • x - s • y) := by module
-    rw [this, hst, h3, smul_zero, smul_zero, add_zero]
-  have hy0 : (s ^ 2 + t ^ 2) • y = 0 := by
-    have : (s ^ 2 + t ^ 2) • y = t • (s • x + t • y) - s • (t • x - s • y) := by module
-    rw [this, hst, h3, smul_zero, smul_zero, sub_zero]
-  have hst0 : s ^ 2 + t ^ 2 = 0 := by
-    rcases hxy with h | h
-    · exact (smul_eq_zero.mp hx0).resolve_right h
-    · exact (smul_eq_zero.mp hy0).resolve_right h
-  constructor <;> nlinarith [sq_nonneg s, sq_nonneg t]
+    LinearIndependent ℝ ![x, y] :=
+  c.linearIndependent_pair_of_rotation hb hx hy hxy
 
 /-- In the situation of `linearIndependent_of_rotation`, `c` maps the span of `x`, `y` to
 itself. -/
 theorem mapsTo_span_of_rotation (c : V →ₗ[ℝ] V) {x y : V} {a b : ℝ}
     (hx : c x = a • x - b • y) (hy : c y = b • x + a • y) :
     ∀ v ∈ Submodule.span ℝ (Set.range ![x, y]),
-      c v ∈ Submodule.span ℝ (Set.range ![x, y]) := by
-  intro v hv
-  have hxm : x ∈ Submodule.span ℝ (Set.range ![x, y]) :=
-    Submodule.subset_span ⟨0, rfl⟩
-  have hym : y ∈ Submodule.span ℝ (Set.range ![x, y]) :=
-    Submodule.subset_span ⟨1, rfl⟩
-  have : Submodule.span ℝ (Set.range ![x, y]) ≤
-      (Submodule.span ℝ (Set.range ![x, y])).comap c := by
-    rw [Submodule.span_le]
-    rintro _ ⟨i, rfl⟩
-    fin_cases i
-    · simp only [SetLike.mem_coe, Submodule.mem_comap]
-      change c x ∈ Submodule.span ℝ (Set.range ![x, y])
-      rw [hx]
-      exact Submodule.sub_mem _ (Submodule.smul_mem _ _ hxm) (Submodule.smul_mem _ _ hym)
-    · simp only [SetLike.mem_coe, Submodule.mem_comap]
-      change c y ∈ Submodule.span ℝ (Set.range ![x, y])
-      rw [hy]
-      exact Submodule.add_mem _ (Submodule.smul_mem _ _ hxm) (Submodule.smul_mem _ _ hym)
-  exact this hv
+      c v ∈ Submodule.span ℝ (Set.range ![x, y]) :=
+  fun _ hv ↦ c.mapsTo_span_pair_of_rotation hx hy hv
 
 /-- The matrix of `c` on the plane spanned by `x`, `y`, in the basis `(x, y)`, is the
 rotation-scaling matrix `!![a, b; -b, a]`: for `a = cos θ`, `b = sin θ`, a rotation through
@@ -191,65 +153,23 @@ rotation-scaling matrix `!![a, b; -b, a]`: for `a = cos θ`, `b = sin θ`, a rot
 theorem toMatrix_restrict_span (c : V →ₗ[ℝ] V) {x y : V} {a b : ℝ}
     (hx : c x = a • x - b • y) (hy : c y = b • x + a • y) (hli : LinearIndependent ℝ ![x, y]) :
     LinearMap.toMatrix (Module.Basis.span hli) (Module.Basis.span hli)
-        (c.restrict (mapsTo_span_of_rotation c hx hy)) = !![a, b; -b, a] := by
-  set B := Module.Basis.span hli
-  have e0 : c.restrict (mapsTo_span_of_rotation c hx hy) (B 0) = a • B 0 - b • B 1 := by
-    apply Subtype.ext
-    simp [B, hx]
-  have e1 : c.restrict (mapsTo_span_of_rotation c hx hy) (B 1) = b • B 0 + a • B 1 := by
-    apply Subtype.ext
-    simp [B, hy]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [LinearMap.toMatrix_apply, e0, e1]
+        (c.restrict (mapsTo_span_of_rotation c hx hy)) = !![a, b; -b, a] :=
+  c.toMatrix_restrict_span_pair_of_rotation hx hy hli
 
 /-! ### The rotation through `2π/h` has order `h` -/
 
-/-- The rotation matrix in the convention of `toMatrix_restrict_span`. -/
-noncomputable def rotation (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![Real.cos θ, Real.sin θ; -Real.sin θ, Real.cos θ]
+/-- The rotation matrix in the convention of `toMatrix_restrict_span`: Tau Ceti's
+`Matrix.planeRotation`, `!![cos θ, sin θ; -sin θ, cos θ]`, through lean-pool. -/
+noncomputable abbrev rotation (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.planeRotation θ
 
-theorem rotation_add (θ φ : ℝ) : rotation θ * rotation φ = rotation (θ + φ) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [rotation, Matrix.mul_apply, Fin.sum_univ_two, Real.cos_add, Real.sin_add] <;> ring
-
-theorem rotation_pow (θ : ℝ) (k : ℕ) : rotation θ ^ k = rotation (k * θ) := by
-  induction k with
-  | zero =>
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [rotation]
-  | succ k ih => rw [pow_succ, ih, rotation_add]; push_cast; ring_nf
-
-theorem rotation_eq_one_iff {θ : ℝ} (h₁ : -(2 * π) < θ) (h₂ : θ < 2 * π) :
-    rotation θ = 1 ↔ θ = 0 := by
-  constructor
-  · intro h
-    have := congrFun (congrFun h 0) 0
-    simp only [rotation, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-      Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.one_apply_eq] at this
-    exact (Real.cos_eq_one_iff_of_lt_of_lt h₁ h₂).mp this
-  · rintro rfl
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [rotation]
+theorem rotation_pow (θ : ℝ) (k : ℕ) : rotation θ ^ k = rotation (k * θ) :=
+  Matrix.planeRotation_pow θ k
 
 /-- The rotation through `2π/h` has order exactly `h`: its `k`-th power is `1`, for `k ≤ h`,
 exactly when `k = 0` or `k = h`. -/
 theorem rotation_pow_eq_one_iff {h k : ℕ} (hh : 0 < h) (hk : k ≤ h) :
-    rotation (2 * π / h) ^ k = 1 ↔ k = 0 ∨ k = h := by
-  have hpos : (0 : ℝ) < h := by exact_mod_cast hh
-  rcases eq_or_lt_of_le hk with rfl | hlt
-  · simp only [rotation_pow, or_true, iff_true]
-    rw [mul_div_cancel₀ _ hpos.ne']
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [rotation]
-  · have hlt' : (k : ℝ) < h := by exact_mod_cast hlt
-    rw [rotation_pow, rotation_eq_one_iff]
-    · simp [Real.pi_ne_zero, hpos.ne', hlt.ne]
-    · have : 0 ≤ (k : ℝ) * (2 * π / h) := by positivity
-      linarith [Real.pi_pos]
-    · rw [mul_div_assoc', div_lt_iff₀ hpos]
-      nlinarith [Real.pi_pos]
+    rotation (2 * π / h) ^ k = 1 ↔ k = 0 ∨ k = h :=
+  Matrix.planeRotation_pow_eq_one_iff hh hk
 
 /-! ### Free actions: the number of orbits -/
 
