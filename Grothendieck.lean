@@ -132,6 +132,7 @@ public import Grothendieck.Combinatorics.Folder80Page24
 public import Grothendieck.Combinatorics.Folder80Signs
 public import Grothendieck.Combinatorics.Folder81
 public import Grothendieck.Combinatorics.Folder88
+public import Grothendieck.Combinatorics.Folder88Hyperbolic
 public import Grothendieck.Combinatorics.Folder89
 public import Grothendieck.Geometry.Folder161_6
 public import Grothendieck.Geometry.Folder69
