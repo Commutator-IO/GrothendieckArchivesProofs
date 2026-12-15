@@ -125,6 +125,19 @@ relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
+# Code vendored from AxiomMath/StableAdams (Kitchloo's p-local stable Adams conjecture; Apache 2.0),
+# commit 7c47f82, on Lean v4.37.0-rc1 there (Mathlib 31ce06e, one commit after ours): the 22 files
+# behind the path components of X(C) for X locally of finite type over C (Buffalo entry 26013) and
+# the simplicial homotopy between refinement maps of Cech nerves (Buffalo entry 37068). Module names
+# are kept (`StableAdams.*`), sources under `Vendored/`.
+[[lean_lib]]
+name = "StableAdams"
+srcDir = "Vendored"
+globs = ["StableAdams.+"]
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
 # Issue #31, question 3. The trusted statements, in the single file Challenge.lean that imports
 # Mathlib alone (Palomar's rule for a Challenge), left unproved: a `sorry` is expected here, so warnings are not errors in
 # this library, which is not a default target. `Solution` proves the same statements through the
