@@ -6,6 +6,7 @@ Authors: GrothendieckArchivesProofs contributors
 module
 
 public import Mathlib
+public import LeanPool.CommutativeAlgebraToolkit.ProjectiveSameRange
 import Grothendieck.Attr
 
 /-!
@@ -40,9 +41,9 @@ realization is a finitely presented `N` with surjections `φₙ : N → Mₙ` of
 
 ## Main results
 
-* `comp_fourStep`, `exists_equiv_of_range_eq`: the four block operations of Lemma 2.1 carry
-  `(g, 0)` to `(h, 0)` when `gB = h`, `hC = g`; hence two maps from a projective `P` with the
-  same image differ, after padding, by an automorphism of `P × P`.
+* `exists_equiv_of_range_eq`: two maps from a projective `P` with the same image differ, after
+  padding, by an automorphism of `P × P` (the four block operations of Lemma 2.1, which carry
+  `(g, 0)` to `(h, 0)` when `gB = h`, `hC = g`, are lean-pool's `LinearEquiv.prodShearSwap`).
 * `exists_compatible_doubling` (Lemma 2.1, over `A`): unrelated covers `gₙ : P → Xₙ` of a tower
   of modules become compatible after doubling, `uₙ = (gₙ, 0) ∘ Eₙ`, `Eₙ ∈ Aut(P × P)`.
 * `exists_relations`: compatible relation columns, the limit of the second application of the
@@ -106,58 +107,16 @@ section Stabilization
 
 variable {P X : Type*} [AddCommGroup P] [Module A P] [AddCommGroup X] [Module A X]
 
-/-- The block upper unipotent automorphism `(x, y) ↦ (x + f y, y)` of `P × P`. -/
-def blockUpper (f : P →ₗ[A] P) : (P × P) ≃ₗ[A] (P × P) :=
-  LinearEquiv.ofLinearMap ((LinearMap.fst A P P + f ∘ₗ LinearMap.snd A P P).prod
-      (LinearMap.snd A P P))
-    ((LinearMap.fst A P P - f ∘ₗ LinearMap.snd A P P).prod (LinearMap.snd A P P))
-    (LinearMap.ext fun v => by simp) (LinearMap.ext fun v => by simp)
-
-/-- The block lower unipotent automorphism `(x, y) ↦ (x, y + f x)` of `P × P`. -/
-def blockLower (f : P →ₗ[A] P) : (P × P) ≃ₗ[A] (P × P) :=
-  LinearEquiv.ofLinearMap ((LinearMap.fst A P P).prod
-      (LinearMap.snd A P P + f ∘ₗ LinearMap.fst A P P))
-    ((LinearMap.fst A P P).prod (LinearMap.snd A P P - f ∘ₗ LinearMap.fst A P P))
-    (LinearMap.ext fun v => by simp) (LinearMap.ext fun v => by simp)
-
-@[simp] lemma blockUpper_apply (f : P →ₗ[A] P) (v : P × P) :
-    blockUpper f v = (v.1 + f v.2, v.2) := rfl
-
-@[simp] lemma blockLower_apply (f : P →ₗ[A] P) (v : P × P) :
-    blockLower f v = (v.1, v.2 + f v.1) := rfl
-
-/-- The four block operations of Lemma 2.1, `(g,0) ↦ (g,h) ↦ (0,h) ↦ (h,h) ↦ (h,0)`, as one
-automorphism of `P × P` (rows act on the right, so the composite is `E₁ E₂ E₃ E₄`). -/
-def fourStep (B C : P →ₗ[A] P) : (P × P) ≃ₗ[A] (P × P) :=
-  (blockUpper (-LinearMap.id)).trans
-    ((blockLower LinearMap.id).trans ((blockLower (-C)).trans (blockUpper B)))
-
-/-- The identity behind Lemma 2.1: if `g B = h` and `h C = g`, the four block operations
-carry the padded row `(g, 0)` to `(h, 0)`. -/
-theorem comp_fourStep {g h : P →ₗ[A] X} {B C : P →ₗ[A] P} (hB : g ∘ₗ B = h)
-    (hC : h ∘ₗ C = g) :
-    (g ∘ₗ LinearMap.fst A P P) ∘ₗ (fourStep B C).toLinearMap = h ∘ₗ LinearMap.fst A P P := by
-  have hB' : ∀ z, g (B z) = h z := fun z => LinearMap.congr_fun hB z
-  have hC' : ∀ z, h (C z) = g z := fun z => LinearMap.congr_fun hC z
-  refine LinearMap.ext fun v => ?_
-  simp only [fourStep, LinearMap.coe_comp, LinearEquiv.coe_coe, comp_apply,
-    LinearEquiv.trans_apply, blockUpper_apply, blockLower_apply, LinearMap.fst_apply,
-    LinearMap.neg_apply, LinearMap.id_apply, map_add, map_neg, hB', hC']
-  abel
-
 /-- One step of Lemma 2.1: two maps `g, h : P → X` from a projective module with the same
-image differ, after padding by `P`, by an automorphism of `P × P`. -/
+image differ, after padding by `P`, by an automorphism of `P × P`, the composite of the four block
+operations of the paper. The block operations and their identity are in lean-pool
+(`LinearEquiv.prodShearSwap`, `LinearMap.comp_fst_comp_prodShearSwap`,
+LeanPool/lean-pool#1348, adapted from this file). -/
 theorem exists_equiv_of_range_eq [Module.Projective A P] {g h : P →ₗ[A] X}
     (hgh : range g = range h) :
     ∃ e : (P × P) ≃ₗ[A] (P × P),
-      (g ∘ₗ LinearMap.fst A P P) ∘ₗ e.toLinearMap = h ∘ₗ LinearMap.fst A P P := by
-  obtain ⟨B, hB⟩ := Module.projective_lifting_property g.rangeRestrict
-    (h.codRestrict (range g) fun x => hgh ▸ mem_range_self h x) g.surjective_rangeRestrict
-  obtain ⟨C, hC⟩ := Module.projective_lifting_property h.rangeRestrict
-    (g.codRestrict (range h) fun x => hgh ▸ mem_range_self g x) h.surjective_rangeRestrict
-  refine ⟨fourStep B C, comp_fourStep (LinearMap.ext fun x => ?_) (LinearMap.ext fun x => ?_)⟩
-  · simpa using congrArg Subtype.val (LinearMap.congr_fun hB x)
-  · simpa using congrArg Subtype.val (LinearMap.congr_fun hC x)
+      (g ∘ₗ LinearMap.fst A P P) ∘ₗ e.toLinearMap = h ∘ₗ LinearMap.fst A P P :=
+  LinearMap.range_eq_range_iff_exists_linearEquiv_prod.1 hgh
 
 /-- **Lemma 2.1** (compatible generators after stabilization), over a fixed ring. Let
 `τₙ : X_{n+1} → Xₙ` be maps of modules and `gₙ : P → Xₙ` maps from a projective module with
