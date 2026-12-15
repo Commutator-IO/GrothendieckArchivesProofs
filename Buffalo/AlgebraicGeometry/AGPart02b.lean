@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Buffalo.AlgebraicGeometry.AGPart02a
+public import StableAdams.AlgebraicGeometry.Analytification.Connected.IrreducibleAffine
 import Grothendieck.Attr
 
 /-!
@@ -217,6 +218,57 @@ theorem prop_25949 (A : Type) [CommRing A] [Algebra ℂ A] [Algebra.FiniteType �
       (fun c => ⟨algebraMap ℂ A c, u.commutes c⟩)⟩ : {m : Ideal A // m.IsMaximal})) ∧
       ∀ x : PrimeSpectrum A, IsClosed ({x} : Set (PrimeSpectrum A)) ↔ x.asIdeal.IsMaximal :=
   ⟨prop_8452, isClosed_singleton_iff_isMaximal⟩
+
+/-- 51wmmpHand0-26013 (7:13:33) [prop] For `X` of finite type over `ℂ`, `X` is connected iff
+`X(ℂ)`, with its complex topology, is connected; and `X(ℂ)` is then even path connected.
+
+`X(ℂ)` is `Pt s`, the sections of `s : X ⟶ Spec ℂ`, topologised by the affine charts with the
+topology of evaluation; local finite type suffices. The comparison is the vendored StableAdams'
+`AffineCore.analyticPathComponents_lft`: every Zariski connected component contains a complex point,
+and two complex points are joined by a path iff they lie in the same Zariski component (the
+complex points of an irreducible affine variety are path connected, `affineDomainJoined`).
+`ptEval` being continuous, the image of a connected `X(ℂ)` lies in one component. -/
+@[buffalo "51wmmpHand0-26013"]
+theorem prop_26013 {X : AlgebraicGeometry.Scheme.{0}}
+    (s : X ⟶ StableAdams.AlgebraicPermutativeCategories.SpecC)
+    [AlgebraicGeometry.LocallyOfFiniteType s] :
+    (ConnectedSpace X ↔ ConnectedSpace (StableAdams.AlgebraicPermutativeCategories.Pt s)) ∧
+      (ConnectedSpace (StableAdams.AlgebraicPermutativeCategories.Pt s) ↔
+        PathConnectedSpace (StableAdams.AlgebraicPermutativeCategories.Pt s)) := by
+  open StableAdams.AlgebraicPermutativeCategories in
+  have : AlgebraicGeometry.LocallyOfFiniteType (Over.mk s).hom := ‹_›
+  have hA := AffineCore.analyticPathComponents_lft (Over.mk s)
+  have hsurj : Function.Surjective fun x : Pt s => ConnectedComponents.mk (ptEval s x) := hA.1
+  have hjoin : ∀ x y : Pt s, Joined x y ↔
+      ConnectedComponents.mk (ptEval s x) = ConnectedComponents.mk (ptEval s y) := hA.2
+  -- `X` connected: all complex points are joined.
+  have h1 : ConnectedSpace X → PathConnectedSpace (Pt s) := by
+    intro hX
+    obtain ⟨z⟩ := hX.toNonempty
+    obtain ⟨x, -⟩ := hsurj (ConnectedComponents.mk z)
+    exact ⟨⟨x⟩, fun a b => (hjoin a b).2 (Subsingleton.elim _ _)⟩
+  -- `X(ℂ)` connected: its image is in one component, and it meets every component.
+  have h2 : ConnectedSpace (Pt s) → ConnectedSpace X := by
+    intro hP
+    obtain ⟨p⟩ := hP.toNonempty
+    have hS : _root_.IsPreconnected (Set.range (ptEval s)) :=
+      isPreconnected_range (continuous_ptEval s)
+    have hsub := hS.subset_connectedComponent (Set.mem_range_self p)
+    have key : ∀ y : X, connectedComponent y = connectedComponent (ptEval s p) := by
+      intro y
+      obtain ⟨q, hq⟩ := hsurj (ConnectedComponents.mk y)
+      have hq' : connectedComponent (ptEval s q) = connectedComponent y :=
+        ConnectedComponents.coe_eq_coe.1 hq
+      rw [← hq']
+      exact connectedComponent_eq (hsub (Set.mem_range_self q)) |>.symm
+    refine { toPreconnectedSpace := preconnectedSpace_iff_connectedComponent.2 fun y => ?_,
+             toNonempty := ⟨ptEval s p⟩ }
+    rw [key y, Set.eq_univ_iff_forall]
+    intro z
+    rw [← key z]
+    exact mem_connectedComponent
+  exact ⟨⟨fun h => (h1 h).connectedSpace, h2⟩,
+    ⟨fun h => h1 (h2 h), fun h => h.connectedSpace⟩⟩
 
 /-- 51wmmpHand0-26144 (7:15:44) [prop] A space is irreducible iff it has exactly one irreducible
 component; the empty space has none. -/

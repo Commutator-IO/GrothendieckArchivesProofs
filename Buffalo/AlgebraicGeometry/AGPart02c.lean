@@ -23,8 +23,8 @@ Notation as in `Buffalo.AlgebraicGeometry.AGPart02a`.
 ## Not formalised
 
 No carrier in mathlib: smoothness of reduced affine algebraic groups over an algebraically closed
-field and the rationality of connected ones (entry 29738), and the comparison of Zariski and
-complex-analytic connectedness of `X(ℂ)` (entry 26013, in `Part02b`).
+field and the rationality of connected ones (entry 29738). The comparison of Zariski and
+complex-analytic connectedness of `X(ℂ)` (entry 26013) is `prop_26013` in `Part02b`.
 
 ## References
 
