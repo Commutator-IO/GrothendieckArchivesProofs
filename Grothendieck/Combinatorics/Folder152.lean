@@ -74,6 +74,15 @@ fixed-point-free involution, the graph has at most `n + 1` vertices (orbits of
 one polygon » would need the genus bound for maps with several faces; it is not
 formalised. Morphisms are not examined.
 
+The trees of the *Énoncé final* (pages 10 and 12) are counted in
+`Grothendieck/Combinatorics/Folder152Catalan.lean`, with the plane trees of the vendored
+*Enumerative Combinatorics*: plane trees with `n + 1` vertices are the non-crossing
+fixed-point-free involutions of `Fin (2n)` (`forestEquivMatching`, `dualTree`), both are counted
+by the Catalan number `C_n` (a remark of the edition), and, with the criterion, so are the
+involutions of the sides of one polygon that glue to a tree (`card_numCycles_eq_succ`). Stanley's
+dissections by diagonals are linked through the tree (`nonempty_sDissections_equiv`). Statement
+(ii) as an equivalence of categories, with discs not necessarily oriented, is not formalised.
+
 ## References
 
 * A. Grothendieck, folder 152, pp. 4, 7, 9; modernised reading
