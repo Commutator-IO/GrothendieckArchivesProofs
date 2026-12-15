@@ -61,8 +61,8 @@ rev = "41f6f4a270db0509abd63be59525801d32a7b203"
 # https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), on Lean v4.36.0 with
 # Mathlib v4.36.0 (fc4f59e), built here against the Mathlib below. Only the modules this
 # repository imports are compiled: the hyperbolic triangle reflection groups for folder 88, which
-# need none of its External/ copies of lean-pool and Tau Ceti but six Moise files of its lean-pool
-# copy (issue #146).
+# need none of its External/ copies of Tau Ceti, but nine files of its copy of lean-pool's
+# ClassificationOfSurfaces (issue #146).
 [[require]]
 name = "low_dimensional_topology"
 git = "https://github.com/shuxuezhuyi/lean-low-dimensional-topology"

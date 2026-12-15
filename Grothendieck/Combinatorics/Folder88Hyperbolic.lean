@@ -8,6 +8,7 @@ module
 public import Grothendieck.Combinatorics.Folder88
 public import LowDimensionalTopology.Geometry.Fuchsian.TriangleGroup.TriangleTypeGeometry
 public import LowDimensionalTopology.Geometry.Fuchsian.TriangleGroup.TriangleIntegralDiscreteness
+public import LowDimensionalTopology.Geometry.Fuchsian.TriangleGroup.Hecke.HeckeMaximality
 import Grothendieck.Attr
 
 /-!
@@ -34,6 +35,13 @@ The hyperbolic geometry is that of shuxuezhuyi/lean-low-dimensional-topology (Be
   `2(p + q) < pq`, for `p, q ≥ 2`.
 * `discrete_of_hyperbolique`: in the hyperbolic case, such a triangle exists and its reflection
   group is discrete.
+* `exists_triangle_iff_enat`: the same with orders in `ℕ ∪ {∞}` (an ideal vertex for an infinite
+  order, `triangleOrderAngle ⊤ = 0`), the hyperbolic or parabolic types `HyperbolicType`; folder 88
+  allows infinite `n_ij` (`proposition_ordre`).
+* `oriented_of_hyperbolicType`: the orientation-preserving part, the group of the oriented maps, is
+  a triangle group of orders `(2, p, q)`, of index 2 in the reflection group, and discrete.
+* `hecke_isMaximal`: for `n ≥ 3`, the triangle group of orders `(2, n, ∞)` (the Hecke group; the
+  modular group for `n = 3`) is a maximal Fuchsian group.
 
 ## Not formalised
 
@@ -100,5 +108,108 @@ theorem discrete_of_hyperbolique (p q : ℕ) (hp : 2 ≤ p) (hq : 2 ≤ q)
   · exact Or.inr ⟨2, le_rfl, by rw [ha]; norm_num⟩
   · exact Or.inr ⟨p, hp, hb⟩
   · exact Or.inr ⟨q, hq, hc⟩
+
+/-- The hyperbolic or parabolic types `(p, q)`, orders in `ℕ ∪ {∞}`. -/
+def HyperbolicType (p q : ℕ∞) : Prop :=
+  (p = ⊤ ∧ 3 ≤ q) ∨ (q = ⊤ ∧ 3 ≤ p) ∨ ∃ a b : ℕ, p = a ∧ q = b ∧ 2 * (a + b) < a * b
+
+theorem half_add_lt_pi_iff (b : ℕ) (hb : 1 ≤ b) :
+    Real.pi / 2 + Real.pi / b < Real.pi ↔ 3 ≤ b := by
+  have hb' : (0 : ℝ) < b := by exact_mod_cast hb
+  rw [show Real.pi / 2 + Real.pi / b < Real.pi ↔ Real.pi / b < Real.pi / 2 by
+    constructor <;> intro h <;> linarith,
+    div_lt_div_iff_of_pos_left Real.pi_pos hb' (by norm_num)]
+  constructor
+  · intro h; exact_mod_cast (show (2 : ℝ) < b from h)
+  · intro h; exact_mod_cast (show 2 < b by omega)
+
+theorem three_le_coe (b : ℕ) : (3 : ℕ∞) ≤ b ↔ 3 ≤ b := by exact_mod_cast Iff.rfl
+
+theorem angle_lt_iff (p q : ℕ∞) (hp : 2 ≤ p) (hq : 2 ≤ q) :
+    Real.pi / 2 + triangleOrderAngle p + triangleOrderAngle q < Real.pi ↔ HyperbolicType p q := by
+  induction p using ENat.recTopCoe with
+  | top =>
+    induction q using ENat.recTopCoe with
+    | top =>
+      simp only [triangleOrderAngle_top, add_zero, HyperbolicType]
+      exact ⟨fun _ => Or.inl ⟨trivial, le_top⟩, fun _ => by linarith [Real.pi_pos]⟩
+    | coe b =>
+      have hb : 2 ≤ b := by exact_mod_cast hq
+      rw [triangleOrderAngle_top, triangleOrderAngle_nat, add_zero,
+        half_add_lt_pi_iff b (by omega)]
+      simp only [HyperbolicType, three_le_coe, true_and]
+      constructor
+      · exact Or.inl
+      · rintro (h | ⟨h, -⟩ | ⟨x, y, hx, -⟩)
+        · exact h
+        · exact absurd h (ENat.natCast_ne_top b)
+        · exact absurd hx.symm (ENat.natCast_ne_top x)
+  | coe a =>
+    have ha : 2 ≤ a := by exact_mod_cast hp
+    induction q using ENat.recTopCoe with
+    | top =>
+      rw [triangleOrderAngle_top, triangleOrderAngle_nat, add_zero,
+        half_add_lt_pi_iff a (by omega)]
+      simp only [HyperbolicType, three_le_coe, true_and]
+      constructor
+      · exact fun h => Or.inr (Or.inl h)
+      · rintro (⟨h, -⟩ | h | ⟨x, y, -, hy, -⟩)
+        · exact absurd h (ENat.natCast_ne_top a)
+        · exact h
+        · exact absurd hy.symm (ENat.natCast_ne_top y)
+    | coe b =>
+      have hb : 2 ≤ b := by exact_mod_cast hq
+      rw [triangleOrderAngle_nat, triangleOrderAngle_nat,
+        angle_sum_lt_pi_iff a b (by omega) (by omega)]
+      simp only [HyperbolicType]
+      constructor
+      · exact fun h => Or.inr (Or.inr ⟨a, b, rfl, rfl, h⟩)
+      · rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨x, y, hx, hy, h⟩)
+        · exact absurd h (ENat.natCast_ne_top a)
+        · exact absurd h (ENat.natCast_ne_top b)
+        · rw [Nat.cast_inj.1 hx, Nat.cast_inj.1 hy]; exact h
+
+theorem triangleOrderAngle_nonneg (p : ℕ∞) : 0 ≤ triangleOrderAngle p := by
+  unfold triangleOrderAngle; split_ifs <;> positivity
+
+theorem triangleOrderAngle_two : triangleOrderAngle 2 = Real.pi / 2 := by
+  have := triangleOrderAngle_nat 2; norm_num at this; exact this
+
+/-- **With infinite orders**: for `p, q ∈ ℕ ∪ {∞}`, `p, q ≥ 2`, a triangle reflection group with
+angles `π/2`, `π/p`, `π/q` (an ideal vertex for an infinite order) exists iff `(p, q)` is of
+hyperbolic or parabolic type. -/
+theorem exists_triangle_iff_enat (p q : ℕ∞) (hp : 2 ≤ p) (hq : 2 ≤ q) :
+    (∃ G : Subgroup (ℍ ≃ᵢ ℍ), IsTriangleReflectionType G (Real.pi / 2)
+      (triangleOrderAngle p) (triangleOrderAngle q)) ↔ HyperbolicType p q := by
+  rw [triangle_reflection_type_exists_iff, ← angle_lt_iff p q hp hq]
+  exact ⟨fun h => h.2.2.2, fun h => ⟨by positivity, triangleOrderAngle_nonneg p,
+    triangleOrderAngle_nonneg q, h⟩⟩
+
+/-- **The oriented group**: in the hyperbolic or parabolic case, the orientation-preserving
+elements of the reflection group of the triangle `(π/2, π/p, π/q)` form a triangle group of
+orders `(2, p, q)`, of index 2 in the reflection group, and discrete. -/
+theorem oriented_of_hyperbolicType (p q : ℕ∞) (hp : 2 ≤ p) (hq : 2 ≤ q)
+    (h : HyperbolicType p q) :
+    ∃ T : ClosedHTriangle, T.alpha = Real.pi / 2 ∧ T.beta = triangleOrderAngle p ∧
+      T.gamma = triangleOrderAngle q ∧ IsTriangleGroupOfOrders (triangleConformalGroup T) 2 p q ∧
+      (triangleConformalKernel T).index = 2 ∧ DiscreteTopology (triangleConformalGroup T) := by
+  obtain ⟨G, T, ha, hb, hc, -⟩ := (exists_triangle_iff_enat p q hp hq).2 h
+  have hG : IsTriangleGroupOfOrders (triangleConformalGroup T) 2 p q :=
+    ⟨le_rfl, hp, hq, T, by rw [ha, triangleOrderAngle_two], hb, hc, rfl⟩
+  exact ⟨T, ha, hb, hc, hG, triangleConformalKernel_index_two T, hG.discrete⟩
+
+/-- **The Hecke groups are maximal**: for `n ≥ 3` there is a triangle group of orders
+`(2, n, ∞)` (for `n = 3`, the modular group `PSL₂(ℤ)` acting on `ℍ`), and every Fuchsian group
+containing its image in the Möbius group equals it. -/
+theorem hecke_isMaximal (n : ℕ) (hn : 3 ≤ n) :
+    ∃ (K : Subgroup (ℍ ≃ᵢ ℍ)) (hK : IsTriangleGroupOfOrders K 2 n ⊤),
+      ∀ G : Subgroup LowDimensionalTopology.Geometry.Mobius.complexMobiusGroup,
+        LowDimensionalTopology.Geometry.Surfaces.IsFuchsianGroup G →
+        (nativeConformalSubgroupMobiusHom K (triangleOrders_conformal_le n hK)).range ≤ G →
+        G = (nativeConformalSubgroupMobiusHom K (triangleOrders_conformal_le n hK)).range := by
+  obtain ⟨T, -, -, -, hK, -, -⟩ := oriented_of_hyperbolicType n ⊤
+    (by exact_mod_cast (by omega : 2 ≤ n)) le_top (Or.inr (Or.inl ⟨rfl, by exact_mod_cast hn⟩))
+  exact ⟨_, hK, fun G hG hsub =>
+    triangleGroup_two_order_cusp_isMaximal_fuchsian _ n hn hK G hG hsub⟩
 
 end Grothendieck.Folder88
