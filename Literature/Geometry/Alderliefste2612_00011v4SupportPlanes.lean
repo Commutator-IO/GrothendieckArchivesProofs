@@ -6,6 +6,8 @@ Authors: GrothendieckArchivesProofs contributors
 module
 
 public import Mathlib
+public import LeanPool.NumberTheoryToolkit.SqAddMulSqEqOne
+public import LeanPool.NumberTheoryToolkit.SquareRootsOfOne
 import Grothendieck.Attr
 
 /-!
@@ -311,63 +313,18 @@ theorem ne_zero_of_prime_ne {p n : ℕ} [hp : Fact p.Prime] (hn : n.Prime) (hpn 
   rw [Ne, ZMod.natCast_eq_zero_iff]
   exact fun h => hpn ((Nat.prime_dvd_prime_iff_eq hp.out hn).1 h)
 
-/-- `C(p) = p − (−3/p)` for a prime `p ≠ 2, 3`, by the Jacobi sum `J(η, η) = −η(−1)`. -/
+/-- `C(p) = p − (−3/p)` for a prime `p ≠ 2, 3`, by the Jacobi sum `J(η, η) = −η(−1)`; the count
+of the points of `x² + d y² = 1` mod `p` is lean-pool's `ZMod.card_sq_add_mul_sq_eq_one`
+(LeanPool/lean-pool#1349, adapted from this file). -/
 theorem card_sol_prime {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
     (Fintype.card (Sol (ZMod p)) : ℤ) = p - legendreSym p (-3) := by
   classical
-  set η := quadraticChar (ZMod p) with hη
-  have hF : ringChar (ZMod p) ≠ 2 := by rw [ZMod.ringChar_zmod_n]; exact hp2
-  have h3 : (3 : ZMod p) ≠ 0 := by exact_mod_cast ne_zero_of_prime_ne Nat.prime_three hp3
-  have hsq : ∀ u : ZMod p,
-      ((Finset.univ.filter fun r : ZMod p => r ^ 2 = u).card : ℤ) = η u + 1 := fun u => by
-    have := quadraticChar_card_sqrts hF u
-    convert this using 3
-    ext; simp
-  have hinv : η 3⁻¹ = η 3 := by
-    rw [← MulChar.inv_apply', (quadraticChar_isQuadratic (ZMod p)).inv]
-  have hsq3 : ∀ w : ZMod p,
-      ((Finset.univ.filter fun s : ZMod p => 3 * s ^ 2 = w).card : ℤ) = η 3 * η w + 1 :=
-        fun w => by
-    have : (Finset.univ.filter fun s : ZMod p => 3 * s ^ 2 = w) =
-        Finset.univ.filter fun s => s ^ 2 = w * 3⁻¹ := by
-      ext s
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      constructor <;> intro h
-      · rw [← h]; field_simp
-      · rw [h]; field_simp
-    rw [this, hsq, map_mul, hinv, mul_comm]
-  have hfib : ∀ u : ZMod p,
-      ((Finset.univ.filter fun x : ZMod p × ZMod p => x.1 ^ 2 + 3 * x.2 ^ 2 = 1).filter
-        fun x => x.1 ^ 2 = u) =
-      (Finset.univ.filter fun r : ZMod p => r ^ 2 = u) ×ˢ
-        (Finset.univ.filter fun s : ZMod p => 3 * s ^ 2 = 1 - u) := by
-    intro u
-    ext ⟨r, s⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product]
-    constructor
-    · rintro ⟨h1, h2⟩; exact ⟨h2, by rw [← h2, ← h1]; ring⟩
-    · rintro ⟨h1, h2⟩; exact ⟨by rw [h1, h2]; ring, h1⟩
-  have hsum1 : ∑ u : ZMod p, η (1 - u) = ∑ u : ZMod p, η u :=
-    (Equiv.subLeft (1 : ZMod p)).sum_comp (fun x => η x)
-  have hJ : ∑ u : ZMod p, η u * η (1 - u) = -η (-1) := by
-    have := jacobiSum_nontrivial_inv (quadraticChar_ne_one hF)
-    rw [(quadraticChar_isQuadratic (ZMod p)).inv] at this
-    exact this
-  rw [Fintype.card_subtype, Finset.card_eq_sum_card_fiberwise (f := fun x => x.1 ^ 2)
-    (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
-  push_cast
-  simp_rw [hfib, Finset.card_product]
-  push_cast
-  simp_rw [hsq, hsq3]
-  have expand : ∀ u : ZMod p, (η u + 1) * (η 3 * η (1 - u) + 1) =
-      η 3 * (η u * η (1 - u)) + η u + η 3 * η (1 - u) + 1 := fun u => by ring
-  simp_rw [expand, Finset.sum_add_distrib, ← Finset.mul_sum]
-  have hs0 : ∑ u : ZMod p, η u = 0 := quadraticChar_sum_zero hF
-  rw [hsum1, hJ, hs0]
-  simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, mul_one, mul_zero,
-    add_zero, legendreSym]
-  rw [show ((-3 : ℤ) : ZMod p) = -1 * 3 by push_cast; ring, map_mul]
-  ring
+  have h3 : ((3 : ℤ) : ZMod p) ≠ 0 := by
+    exact_mod_cast ne_zero_of_prime_ne Nat.prime_three hp3
+  have := ZMod.card_sq_add_mul_sq_eq_one hp2 h3
+  rw [Fintype.card_subtype]
+  push_cast at this ⊢
+  exact this
 
 /-- `C(p^(k+1)) = p^k C(p)` for every odd prime `p`. -/
 theorem C_prime_pow_succ {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (k : ℕ) :
@@ -493,13 +450,14 @@ theorem C_eq_three_mul_two_pow_iff {N : ℕ} (hodd : Odd N) (h3 : 3 ≤ N) :
 
 /-- Theorem A: the edge fibre `2^{ω(N)}/2` is `1` exactly when `N` is a prime power. -/
 @[montpellier "70, 117–118"]
-theorem two_pow_omega_eq_two_iff {N : ℕ} : 2 ^ ω N = 2 ↔ IsPrimePow N := by
-  rw [← cardDistinctFactors_eq_one_iff]
-  constructor
-  · intro h; exact Nat.pow_right_injective le_rfl (h.trans (pow_one 2).symm)
-  · intro h; rw [h, pow_one]
+theorem two_pow_omega_eq_two_iff {N : ℕ} : 2 ^ ω N = 2 ↔ IsPrimePow N :=
+  ArithmeticFunction.two_pow_cardDistinctFactors_eq_two_iff
 
-/-! ## The square roots of one and the idempotents -/
+/-! ## The square roots of one and the idempotents
+
+The counts of square roots of one modulo `N` (`s_mul`, `s_prime_pow`, `s_eq_two_pow`) and
+`sq_eq_one_iff_of_prime_pow` are lean-pool's (`LeanPool.NumberTheoryToolkit.SquareRootsOfOne`,
+LeanPool/lean-pool#1349, adapted from this file); the statements keep their names here. -/
 
 /-- The square roots of one in `R`. -/
 abbrev Sqrt1 (R : Type*) [CommRing R] : Type _ := {u : R // u ^ 2 = 1}
@@ -508,24 +466,9 @@ abbrev Sqrt1 (R : Type*) [CommRing R] : Type _ := {u : R // u ^ 2 = 1}
 `g ↦ det(g) Ad(g)` (Lemma `lem-ring-adjoint-group`). -/
 noncomputable def s (N : ℕ) : ℕ := Nat.card (Sqrt1 (ZMod N))
 
-/-- A ring isomorphism carries square roots of one to square roots of one. -/
-def sqrt1Equiv {R S : Type*} [CommRing R] [CommRing S] (e : R ≃+* S) : Sqrt1 R ≃ Sqrt1 S :=
-  e.toEquiv.subtypeEquiv fun u => by
-    simp only [RingEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-    rw [← map_pow, ← map_one e, e.injective.eq_iff]
-
-/-- Square roots of one in a product ring are pairs of square roots of one. -/
-def sqrt1Prod (R S : Type*) [CommRing R] [CommRing S] : Sqrt1 (R × S) ≃ Sqrt1 R × Sqrt1 S where
-  toFun x := (⟨x.val.1, by have := congrArg Prod.fst x.property; simpa using this⟩,
-    ⟨x.val.2, by have := congrArg Prod.snd x.property; simpa using this⟩)
-  invFun y := ⟨(y.1.val, y.2.val), by ext <;> simp [y.1.property, y.2.property]⟩
-  left_inv x := rfl
-  right_inv y := rfl
-
 /-- `s` is multiplicative. -/
-theorem s_mul {m n : ℕ} (h : m.Coprime n) : s (m * n) = s m * s n := by
-  rw [s, Nat.card_congr ((sqrt1Equiv (ZMod.chineseRemainder h)).trans (sqrt1Prod _ _)),
-    Nat.card_prod]; rfl
+theorem s_mul {m n : ℕ} (h : m.Coprime n) : s (m * n) = s m * s n :=
+  ZMod.natCard_sq_eq_one_mul h
 
 /-- `s(1) = 1`. -/
 theorem s_one : s 1 = 1 := by rw [s, Nat.card_eq_fintype_card]; decide
@@ -533,64 +476,17 @@ theorem s_one : s 1 = 1 := by rw [s, Nat.card_eq_fintype_card]; decide
 /-- At an odd prime power the only square roots of one are `±1`: the factors `u − 1`,
 `u + 1` differ by the unit `2`. -/
 theorem sq_eq_one_iff_of_prime_pow {p k : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
-    (u : ZMod (p ^ k)) : u ^ 2 = 1 ↔ u = 1 ∨ u = -1 := by
-  have : NeZero p := ⟨hp.out.ne_zero⟩
-  refine ⟨fun h => ?_, by rintro (rfl | rfl) <;> ring⟩
-  have hu : u = ((u.val : ℤ) : ZMod (p ^ k)) := by simp
-  set U : ℤ := (u.val : ℤ)
-  have hprod : ((p ^ k : ℕ) : ℤ) ∣ (U - 1) * (U + 1) := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]; push_cast; rw [← hu]; linear_combination h
-  have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.1 hp.out
-  have hnot : ¬ (p : ℤ) ∣ U - 1 ∨ ¬ (p : ℤ) ∣ U + 1 := by
-    by_contra hc
-    push Not at hc
-    have h2 : (p : ℤ) ∣ 2 := by
-      have := dvd_sub hc.2 hc.1; ring_nf at this; exact this
-    have : p ∣ 2 := by exact_mod_cast h2
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).1 this)
-  push_cast at hprod
-  rcases hnot with h1 | h1
-  · have hc : IsCoprime ((p : ℤ) ^ k) (U - 1) :=
-      ((hpz.irreducible.coprime_iff_not_dvd).2 h1).pow_left
-    have := hc.dvd_of_dvd_mul_left hprod
-    right
-    rw [hu, eq_neg_iff_add_eq_zero]
-    exact_mod_cast (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 (by exact_mod_cast this)
-  · have hc : IsCoprime ((p : ℤ) ^ k) (U + 1) :=
-      ((hpz.irreducible.coprime_iff_not_dvd).2 h1).pow_left
-    have := hc.dvd_of_dvd_mul_right hprod
-    left
-    rw [hu, ← sub_eq_zero]
-    exact_mod_cast (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 (by exact_mod_cast this)
+    (u : ZMod (p ^ k)) : u ^ 2 = 1 ↔ u = 1 ∨ u = -1 :=
+  ZMod.sq_eq_one_iff_of_prime_pow hp2 u
 
 /-- `s(p^k) = 2` for an odd prime `p` and `k ≥ 1`. -/
-theorem s_prime_pow {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 1 ≤ k) : s (p ^ k) = 2 := by
-  classical
+theorem s_prime_pow {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 1 ≤ k) : s (p ^ k) = 2 :=
   have : Fact p.Prime := ⟨hp⟩
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have h2 : (2 : ZMod (p ^ k)) ≠ 0 := by
-    intro h
-    have : ((2 : ℕ) : ZMod (p ^ k)) = 0 := by exact_mod_cast h
-    rw [ZMod.natCast_eq_zero_iff] at this
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1
-      ((dvd_pow_self p (by omega)).trans this))
-  have hne : (1 : ZMod (p ^ k)) ≠ -1 := by
-    intro h; apply h2; linear_combination h
-  rw [s, Nat.card_eq_fintype_card, Fintype.card_subtype,
-    show (Finset.univ.filter fun u : ZMod (p ^ k) => u ^ 2 = 1) = {1, -1} by
-      ext u; simp [sq_eq_one_iff_of_prime_pow hp2 u], Finset.card_pair hne]
+  ZMod.natCard_sq_eq_one_prime_pow hp2 (by omega)
 
 /-- `s(N) = 2^{ω(N)}`: the scalar kernel of Lemma `lem-ring-adjoint-group`. -/
-theorem s_eq_two_pow {N : ℕ} (hodd : Odd N) : s N = 2 ^ ω N := by
-  have hN : N ≠ 0 := by rintro rfl; exact (Nat.not_even_iff_odd.2 hodd) Even.zero
-  rw [Nat.multiplicative_factorization s (fun _ _ h => s_mul h) s_one hN, Finsupp.prod,
-    Nat.support_factorization, cardDistinctFactors_eq_card_primeFactors, ← Finset.prod_const]
-  refine Finset.prod_congr rfl fun p hp => ?_
-  have hpp := Nat.prime_of_mem_primeFactors hp
-  have hpd := Nat.dvd_of_mem_primeFactors hp
-  refine s_prime_pow hpp ?_ (hpp.factorization_pos_of_dvd hN hpd)
-  rintro rfl
-  exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hpd)
+theorem s_eq_two_pow {N : ℕ} (hodd : Odd N) : s N = 2 ^ ω N :=
+  ZMod.natCard_sq_eq_one_of_odd hodd
 
 /-- For `N` odd, `e ↦ 2e − 1` is a bijection from the idempotents of `ℤ/N` onto its square
 roots of one. -/
