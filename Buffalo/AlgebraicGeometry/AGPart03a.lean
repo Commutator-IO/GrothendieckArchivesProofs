@@ -6,6 +6,8 @@ Authors: Michel Hua
 module
 
 public import Buffalo.AlgebraicGeometry.AGPart01
+public import StableAdams.CategoryTheory.Sites.Hypercover.CechNerveRefinementHomotopy
+public import Mathlib.AlgebraicTopology.SimplicialObject.ChainHomotopy
 import Grothendieck.Attr
 
 /-!
@@ -727,6 +729,67 @@ theorem prop_36939 (M : Type*) [AddCommGroup M] [Module A M] (s : Set A)
   Module.eq_of_isLocalized_span s hs
     (fun r => LocalizedModule (Submonoid.powers r.val) M)
     (fun r => LocalizedModule.mkLinearMap (Submonoid.powers r.val) M) x y h
+
+section CechNerve
+
+open Limits
+
+variable {C : Type*} [Category C]
+  [∀ (n : ℕ) (f : Arrow C), HasWidePullback f.right (fun _ : Fin (n + 1) => f.left) fun _ => f.hom]
+
+/-- The Čech complex of a morphism `p : X' ⟶ X` with values in a functor `P : C ⥤ D` to a
+preadditive category: the alternating face map complex of `P` applied degreewise to the Čech nerve
+`X' ×_X ⋯ ×_X X'`. For a presheaf of abelian groups `F` on `C`, `P = F.rightOp : C ⥤ Abᵒᵖ` gives
+the Čech cochain complex of `F`, in the opposite category. -/
+noncomputable abbrev cechNerveComplex {D : Type*} [Category D] [Preadditive D] (P : C ⥤ D) :
+    Arrow C ⥤ ChainComplex D ℕ :=
+  SimplicialObject.cechNerve ⋙ (SimplicialObject.whiskering C D).obj P ⋙
+    AlgebraicTopology.alternatingFaceMapComplex D
+
+/-- Two maps of arrows with the same base give homotopic maps of Čech complexes: the vendored
+StableAdams' `cechNerveHomotopy`, whiskered by `P` and made a chain homotopy by mathlib's
+`SimplicialObject.Homotopy.toChainHomotopy`. -/
+noncomputable def cechNerveComplexHomotopy {D : Type*} [Category D] [Preadditive D] (P : C ⥤ D)
+    {F G : Arrow C} (a b : F ⟶ G) (hr : a.right = b.right) :
+    Homotopy ((cechNerveComplex P).map a) ((cechNerveComplex P).map b) :=
+  ((StableAdams.EtaleHomotopyType.cechNerveHomotopy a b hr).whiskerRight P).toChainHomotopy
+
+/-- 51wmmpHand0-37068 (10:17:48) [prop] Two morphisms `X′ → X″` over `X` induce homotopic
+morphisms between the Čech nerves (simplicially homotopic, by
+`h_i(u₀, …, u_n) = (f u₀, …, f u_i, g u_i, …, g u_n)`); if `X′` and `X″` dominate each other over
+`X`, their Čech complexes with values in any `P` are homotopy equivalent, hence have the same
+homology. For a presheaf `F` of abelian groups, `P = F.rightOp` gives the Čech cochain complex
+`cechComplex` of entry 36021, read in `Abᵒᵖ`; the identification of the two complexes is not
+formalised here.
+Stated in any category with the fibre products `X′ ×_X ⋯ ×_X X′`, for single morphisms `X′ → X`,
+as the lecture does. -/
+@[buffalo "51wmmpHand0-37068"]
+theorem prop_37068 {X X' X'' : C} (p' : X' ⟶ X) (p'' : X'' ⟶ X) :
+    (∀ (f g : X' ⟶ X'') (hf : f ≫ p'' = p') (hg : g ≫ p'' = p'),
+      Nonempty (SimplicialObject.Homotopy
+        (Arrow.mapCechNerve (Arrow.homMk' (f := p') (g := p'') f (𝟙 X) (by simp [hf])))
+        (Arrow.mapCechNerve (Arrow.homMk' (f := p') (g := p'') g (𝟙 X) (by simp [hg]))))) ∧
+    ∀ (u : X' ⟶ X'') (v : X'' ⟶ X') (_ : u ≫ p'' = p') (_ : v ≫ p' = p'')
+      {D : Type*} [Category D] [Preadditive D] (P : C ⥤ D),
+      Nonempty (HomotopyEquiv ((cechNerveComplex P).obj (Arrow.mk p'))
+        ((cechNerveComplex P).obj (Arrow.mk p''))) := by
+  refine ⟨fun f g hf hg => ⟨StableAdams.EtaleHomotopyType.cechNerveHomotopy
+    (Arrow.homMk' (f := p') (g := p'') f (𝟙 X) (by simp [hf]))
+    (Arrow.homMk' (f := p') (g := p'') g (𝟙 X) (by simp [hg])) rfl⟩,
+    fun u v hu hv D _ _ P => ?_⟩
+  let U : Arrow.mk p' ⟶ Arrow.mk p'' := Arrow.homMk' u (𝟙 X) (by simp [hu])
+  let V : Arrow.mk p'' ⟶ Arrow.mk p' := Arrow.homMk' v (𝟙 X) (by simp [hv])
+  have h1 : Homotopy ((cechNerveComplex P).map U ≫ (cechNerveComplex P).map V) (𝟙 _) :=
+    (Homotopy.ofEq ((cechNerveComplex P).map_comp U V).symm).trans
+      ((cechNerveComplexHomotopy P (U ≫ V) (𝟙 _) (by simp [U, V])).trans
+        (Homotopy.ofEq ((cechNerveComplex P).map_id _)))
+  have h2 : Homotopy ((cechNerveComplex P).map V ≫ (cechNerveComplex P).map U) (𝟙 _) :=
+    (Homotopy.ofEq ((cechNerveComplex P).map_comp V U).symm).trans
+      ((cechNerveComplexHomotopy P (V ≫ U) (𝟙 _) (by simp [U, V])).trans
+        (Homotopy.ofEq ((cechNerveComplex P).map_id _)))
+  exact ⟨⟨(cechNerveComplex P).map U, (cechNerveComplex P).map V, h1, h2⟩⟩
+
+end CechNerve
 
 /-- 51wmmpHand0-37263 (10:21:03) [prop] If `f_1, …, f_n` generate the unit ideal,
 `A → ∏ A_{f_i}` is faithfully flat. -/

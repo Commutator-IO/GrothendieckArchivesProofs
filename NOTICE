@@ -66,3 +66,15 @@ licensed under the Apache License, Version 2.0.
    dissections of polygons and their dual trees used for folder 152. They are ported to Lean
    v4.36.0: Definitions is cut down to the declarations the chain uses, and the other changes
    are listed in Vendored/EnumerativeCombinatorics/README.md.
+
+6. StableAdams, https://github.com/AxiomMath/StableAdams (Apache License, Version 2.0; its
+   LICENSE is copied in Vendored/StableAdams/LICENSE)
+   Not required as a Lake dependency: it is on Lean v4.37.0-rc1. Sixteen of its files, at
+   commit 7c47f82, are copied under Vendored/StableAdams/, with their module names and the
+   copyright headers upstream keeps (three files by Chris Elliott, Resolution): what
+   AlgebraicGeometry/Analytification/Connected/IrreducibleAffine (the path
+   components of the complex points of a scheme locally of finite type over C) and
+   CategoryTheory/Sites/Hypercover/CechNerveRefinementHomotopy (homotopies between refinement
+   maps of Cech nerves) need, used for Buffalo entries 26013 and 37068; one file is cut down and
+   six of its imports dropped. They are ported to Lean
+   v4.36.0; the changes are listed in Vendored/StableAdams/README.md.
