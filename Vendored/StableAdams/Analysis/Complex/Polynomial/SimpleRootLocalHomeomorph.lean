@@ -60,7 +60,7 @@ theorem exists_root_norm_pow_le {p : ℂ[X]} (hp : p.Monic) (hd : 0 < p.natDegre
   rw [Multiset.card_map, hcard] at hle
   have hn : ‖p.eval t‖₊ = (p.roots.map fun a => ‖t - a‖₊).prod := by
     rw [heval]
-    have := map_multiset_prod (nnnormHom : ℂ →*₀ NNReal) (p.roots.map fun a => t - a)
+    have := map_multiset_prod (nnNormHom : ℂ →*₀ NNReal) (p.roots.map fun a => t - a)
     rw [Multiset.map_map] at this
     exact this
   rw [← hn] at hle
@@ -130,6 +130,7 @@ variable (φ d) in
 def divDiff (b : B) (x y : ℂ) : ℂ :=
   ∑ i ∈ Finset.range (d + 1), (φ b).coeff i * ∑ j ∈ Finset.range i, x ^ j * y ^ (i - 1 - j)
 
+omit [TopologicalSpace B] in
 theorem eval_sub_eval_eq (hdeg : ∀ b, (φ b).natDegree = d) (b : B) (x y : ℂ) :
     (φ b).eval x - (φ b).eval y = divDiff φ d b x y * (x - y) := by
   rw [eval_eq_sum_range' (n := d + 1) (by rw [hdeg]; omega), eval_eq_sum_range' (n := d + 1) (by rw [hdeg]; omega),
@@ -137,6 +138,7 @@ theorem eval_sub_eval_eq (hdeg : ∀ b, (φ b).natDegree = d) (b : B) (x y : ℂ
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [mul_assoc, (Commute.all x y).geom_sum₂_mul, mul_sub]
 
+omit [TopologicalSpace B] in
 theorem divDiff_self (hdeg : ∀ b, (φ b).natDegree = d) (b : B) (t : ℂ) :
     divDiff φ d b t t = (φ b).derivative.eval t := by
   rw [derivative_eval, sum_over_range' _ (fun n => by simp) (d + 1) (by rw [hdeg]; omega), divDiff]
@@ -184,12 +186,12 @@ theorem isLocalHomeomorph_rootFst (hmon : ∀ b, (φ b).Monic) (hdeg : ∀ b, (�
   obtain ⟨O, hO, hbO, ε, hε, huniq⟩ := exists_nhds_root_unique hdeg hcoef (hder q.1 q.2)
   let U : Set (RootSet φ h) := {q' | q'.1.1 ∈ O ∧ q'.1.2 ∈ Metric.ball q.1.2 ε}
   have hU : IsOpen U :=
-    (hO.preimage (continuous_fst.comp continuous_subtype_val)).inter
-      (Metric.isOpen_ball.preimage (continuous_snd.comp continuous_subtype_val))
+    (hO.preimage (continuous_fst.comp continuous_subtypeVal)).inter
+      (Metric.isOpen_ball.preimage (continuous_snd.comp continuous_subtypeVal))
   refine ⟨U, hU.mem_nhds ⟨hbO, Metric.mem_ball_self hε⟩, ?_⟩
   refine IsOpenEmbedding.of_continuous_injective_isOpenMap
-    ((continuous_fst.comp continuous_subtype_val).comp continuous_subtype_val) ?_
-    ((isOpenMap_rootFst hmon hdeg hcoef hh).comp hU.isOpenMap_subtype_val)
+    ((continuous_fst.comp continuous_subtypeVal).comp continuous_subtypeVal) ?_
+    ((isOpenMap_rootFst hmon hdeg hcoef hh).comp hU.isOpenMap_subtypeVal)
   rintro ⟨⟨⟨b₁, t₁⟩, h₁⟩, hU₁⟩ ⟨⟨⟨b₂, t₂⟩, h₂⟩, hU₂⟩ he
   change b₁ = b₂ at he
   subst he

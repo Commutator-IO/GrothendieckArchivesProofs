@@ -71,7 +71,7 @@ lemma chart_injective {U : X.Opens} (hU : IsAffineOpen U) : Function.Injective (
   intro φ ψ h
   have := (cancel_mono hU.fromSpec).mp (congrArg Subtype.val h)
   have := congrArg CommRingCat.Hom.hom (Spec.map_injective this)
-  exact @AlgHom.coe_ringHom_injective ℂ Γ(X, U) ℂ _ _ _ (secAlg s U) _ _ _ this
+  exact @AlgHom.toRingHom_injective ℂ Γ(X, U) ℂ _ _ _ (secAlg s U) _ _ _ this
 
 end StableAdams.AlgebraicPermutativeCategories
 
@@ -174,7 +174,7 @@ theorem isOpenEmbedding_res_basicOpen {U : X.Opens} (hU : IsAffineOpen U) (f : �
       apply IsLocalization.ringHom_ext (Submonoid.powers f)
       ext a
       exact congrArg (fun φ => ChartPt.toRingHom s φ a) h
-    exact @AlgHom.coe_ringHom_injective ℂ _ ℂ _ _ _ (secAlg s _) _ _ _ this
+    exact @AlgHom.toRingHom_injective ℂ _ ℂ _ _ _ (secAlg s _) _ _ _ this
   have hrange : Set.range (ChartPt.res s (X.basicOpen_le f)) =
       {φ | ChartPt.toRingHom s φ f ≠ 0} := by
     ext φ
@@ -187,7 +187,7 @@ theorem isOpenEmbedding_res_basicOpen {U : X.Opens} (hU : IsAffineOpen U) (f : �
       change (ψ.comp ρ.hom).comp (coef s U).hom = _
       rw [hψρ]
       exact congrArg CommRingCat.Hom.hom (comp_coef s φ)
-    · apply @AlgHom.coe_ringHom_injective ℂ _ ℂ _ _ _ (secAlg s U) _ _ _
+    · apply @AlgHom.toRingHom_injective ℂ _ ℂ _ _ _ (secAlg s U) _ _ _
       exact hψρ
   refine ⟨?_, hrange⟩
   -- inducing, via the continuous inverse on the nonvanishing locus
@@ -200,10 +200,10 @@ theorem isOpenEmbedding_res_basicOpen {U : X.Opens} (hU : IsAffineOpen U) (f : �
     refine continuous_pi fun b => ?_
     have h1 : Continuous fun φ : {φ : ChartPt s U // ChartPt.toRingHom s φ f ≠ 0} =>
         ChartPt.toRingHom s φ.1 (a b) :=
-      (continuous_toRingHom_apply s (a b)).comp continuous_subtype_val
+      (continuous_toRingHom_apply s (a b)).comp continuous_subtypeVal
     have h2 : Continuous fun φ : {φ : ChartPt s U // ChartPt.toRingHom s φ f ≠ 0} =>
         ChartPt.toRingHom s φ.1 f ^ n b :=
-      ((continuous_toRingHom_apply s f).comp continuous_subtype_val).pow _
+      ((continuous_toRingHom_apply s f).comp continuous_subtypeVal).pow _
     exact h1.mul (h2.inv₀ fun φ => pow_ne_zero _ φ.2)
   have hgr : g ∘ r = fun ψ b => ChartPt.toRingHom s ψ b := by
     funext ψ b
@@ -244,7 +244,7 @@ lemma isOpen_Pt_iff (O : Set (Pt s)) :
 /-- The common principal-open refinement of two charts at a point of their overlap. -/
 lemma exists_common_chart {U V : X.Opens} (hU : IsAffineOpen U) (hV : IsAffineOpen V)
     (x : Pt s) (hxU : x.1 default ∈ U) (hxV : x.1 default ∈ V) :
-    ∃ (g : Γ(X, V)) (hWU : X.basicOpen g ≤ U), x.1 default ∈ X.basicOpen g := by
+    ∃ (g : Γ(X, V)) (_ : X.basicOpen g ≤ U), x.1 default ∈ X.basicOpen g := by
   obtain ⟨f, g, hfg, hx⟩ := exists_basicOpen_le_affine_inter hU hV _ ⟨hxU, hxV⟩
   exact ⟨g, hfg ▸ X.basicOpen_le f, hfg ▸ hx⟩
 
@@ -390,7 +390,7 @@ theorem analytic_chart_of_locallyOfFiniteType [LocallyOfFiniteType s] {U : X.Ope
     ∃ (n : ℕ) (q : MvPolynomial (Fin n) ℂ →ₐ[ℂ] Γ(X, U)), Function.Surjective q ∧
       IsClosedEmbedding (AffPt.coordMap q) ∧ Set.range (AffPt.coordMap q) = AffPt.zeroLocus q ∧
       Nonempty (Set.range (chart s hU) ≃ₜ AffPt.zeroLocus q) := by
-  letI := secAlg s U
+  let := secAlg s U
   have hft : Algebra.FiniteType ℂ Γ(X, U) := finiteType_chart s hU
   obtain ⟨n, q, hq⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp hft
   obtain ⟨hce, hrange, -, -, -⟩ := AffPt.finite_type_affine_point_closed_locus q hq

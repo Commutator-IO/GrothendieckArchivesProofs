@@ -85,7 +85,7 @@ theorem exists_open_irrLinked [IsLocallyNoetherian X] (w : X) :
   let F : Set (Set V) := {C | C ∈ irreducibleComponents V ∧ w0 ∉ C}
   have hF : F.Finite := TopologicalSpace.NoetherianSpace.finite_irreducibleComponents.subset fun C hC => hC.1
   have hFc : IsClosed (⋃₀ F) := hF.isClosed_sUnion fun C hC => isClosed_of_mem_irreducibleComponents C hC.1
-  refine ⟨Subtype.val '' (⋃₀ F)ᶜ, V.isOpen.isOpenMap_subtype_val _ hFc.isOpen_compl, ⟨w0, ?_, rfl⟩, ?_⟩
+  refine ⟨Subtype.val '' (⋃₀ F)ᶜ, V.isOpen.isOpenMap_subtypeVal _ hFc.isOpen_compl, ⟨w0, ?_, rfl⟩, ?_⟩
   · rintro ⟨C, hC, hwC⟩; exact hC.2 hwC
   · rintro _ ⟨w', hw', rfl⟩
     obtain ⟨C, hC, hw'C⟩ := Set.mem_sUnion.1
@@ -94,7 +94,7 @@ theorem exists_open_irrLinked [IsLocallyNoetherian X] (w : X) :
       by_contra h
       exact hw' (Set.mem_sUnion.2 ⟨C, ⟨hC, h⟩, hw'C⟩)
     refine ⟨closure (Subtype.val '' C),
-      (hC.1.image _ continuous_subtype_val.continuousOn).closure,
+      (hC.1.image _ continuous_subtypeVal.continuousOn).closure,
       isClosed_closure, subset_closure ⟨w0, hwC, rfl⟩, subset_closure ⟨w', hw'C, rfl⟩⟩
 
 /-- **The irreducible core**: complex points in a common irreducible closed subset are analytically joined. -/
@@ -161,19 +161,19 @@ lemma comap_asIdeal_eq_ker {A : Type} [CommRing A] (φ : A →+* ℂ) (q : Prime
 theorem chart_joined [LocallyOfFiniteType s] (hcore : AffineDomainJoined) {U : X.Opens} (hU : IsAffineOpen U)
     {T : Set X} (hT : IsIrreducible T) (φ ψ : ChartPt s U) (hφ : ptEval s (chart s hU φ) ∈ T)
     (hψ : ptEval s (chart s hU ψ) ∈ T) : Joined (chart s hU φ) (chart s hU ψ) := by
-  letI := secAlg s U
+  let := secAlg s U
   let S : Set (PrimeSpectrum Γ(X, U)) := hU.fromSpec ⁻¹' T
   have hS : IsIrreducible S :=
     ⟨⟨_, hφ⟩, hT.2.preimage hU.isOpenImmersion_fromSpec.base_open⟩
   let 𝔭 := PrimeSpectrum.vanishingIdeal S
-  haveI : 𝔭.IsPrime := PrimeSpectrum.isIrreducible_iff_vanishingIdeal_isPrime.1 hS
+  have : 𝔭.IsPrime := PrimeSpectrum.isIrreducible_iff_vanishingIdeal_isPrime.1 hS
   have hle : ∀ (χ : ChartPt s U), ptEval s (chart s hU χ) ∈ T → ∀ a ∈ 𝔭, χ a = 0 := by
     intro χ hχ a ha
     have := (PrimeSpectrum.mem_vanishingIdeal S a).1 ha _ hχ
     have h2 : a ∈ RingHom.ker (ChartPt.toRingHom s χ) :=
       (comap_asIdeal_eq_ker (ChartPt.toRingHom s χ) (default : SpecC)) ▸ this
     exact h2
-  haveI : Algebra.FiniteType ℂ (Γ(X, U) ⧸ 𝔭) :=
+  have : Algebra.FiniteType ℂ (Γ(X, U) ⧸ 𝔭) :=
     @Algebra.FiniteType.of_surjective ℂ Γ(X, U) _ _ _ _ _ _ (finiteType_chart s hU) (Ideal.Quotient.mkₐ ℂ 𝔭)
       Ideal.Quotient.mk_surjective
   have hj := hcore (Γ(X, U) ⧸ 𝔭) (Ideal.Quotient.liftₐ 𝔭 φ (hle φ hφ)) (Ideal.Quotient.liftₐ 𝔭 ψ (hle ψ hψ))

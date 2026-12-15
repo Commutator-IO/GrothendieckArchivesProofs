@@ -36,7 +36,7 @@ variable {A : Type u} {B : Type v} {C : Type w} [CommRing A] [Algebra ℂ A] [Co
 def eval (x : AffPt A) : A → ℂ := fun a => x a
 
 lemma eval_injective : Function.Injective (eval : AffPt A → A → ℂ) :=
-  fun x y h => AlgHom.ext (congrFun h)
+  fun _ _ h => AlgHom.ext (congrFun h)
 
 /-- The topology induced by `x ↦ (a ↦ x a)` into `ℂ^A`. -/
 noncomputable instance : TopologicalSpace (AffPt A) := TopologicalSpace.induced eval inferInstance
@@ -163,7 +163,7 @@ theorem finite_type_affine_point_closed_locus {n : ℕ}
     intro a
     obtain ⟨p, rfl⟩ := hq a
     simp only [ofCoord_q]
-    exact (MvPolynomial.continuous_eval p).comp continuous_subtype_val
+    exact (MvPolynomial.continuous_eval p).comp continuous_subtypeVal
   have hemb : IsEmbedding (coordMap q) := by
     refine ⟨⟨?_⟩, coordMap_injective q hq⟩
     apply le_antisymm
@@ -208,7 +208,7 @@ lemma restrictAway_ne_zero (y : AffPt (Localization.Away f)) : restrictAway f y 
 
 lemma restrictAway_injective : Function.Injective (restrictAway f) := by
   intro y z h
-  apply AlgHom.coe_ringHom_injective
+  apply AlgHom.toRingHom_injective
   apply IsLocalization.ringHom_ext (Submonoid.powers f)
   ext a
   exact congrArg (fun x : AffPt A => x a) h
@@ -247,9 +247,9 @@ theorem isOpenEmbedding_restrictAway :
   have hg : Continuous g := by
     refine continuous_pi fun b => ?_
     have h1 : Continuous fun x : {x : AffPt A // x f ≠ 0} => x.1 (a b) :=
-      (continuous_apply (a b)).comp continuous_subtype_val
+      (continuous_apply (a b)).comp continuous_subtypeVal
     have h2 : Continuous fun x : {x : AffPt A // x f ≠ 0} => x.1 f ^ n b :=
-      ((continuous_apply f).comp continuous_subtype_val).pow _
+      ((continuous_apply f).comp continuous_subtypeVal).pow _
     exact h1.mul (h2.inv₀ fun x => pow_ne_zero _ x.2)
   have hgr : g ∘ r = eval := by
     funext y b

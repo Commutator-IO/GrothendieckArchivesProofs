@@ -32,7 +32,7 @@ namespace RigidCover
 
 /-- A component map into a component neighborhood. -/
 noncomputable def toCompNbhd {X Y T : Scheme.{u}} {x : Spec (.of Ω) ⟶ X}
-    [IsLocallyNoetherian Y] (A : SepEtaleNbhd Ω x) (f : X ⟶ Y) (q : T ⟶ Y) [Etale q]
+    [IsLocallyNoetherian Y] (A : SepEtaleNbhd Ω x) (_f : X ⟶ Y) (q : T ⟶ Y) [Etale q]
     [IsSeparated q] (t : Spec (.of Ω) ⟶ T) (y : Spec (.of Ω) ⟶ Y) (hy : t ≫ q = y)
     (g : A.U ⟶ T) (hg : A.u ≫ g = t) : A.U ⟶ (compNbhd q t y hy).U :=
   compNbhdLift q t y hy g A.u hg
@@ -87,7 +87,7 @@ instance : Category (SimplicialRigidCover Ω X) where
     (f ≫ g).app n = f.app n ≫ g.app n := rfl
 
 instance (S T : SimplicialRigidCover Ω X) : Subsingleton (S ⟶ T) :=
-  ⟨fun f g => Hom.ext (funext fun _ => Subsingleton.elim _ _)⟩
+  ⟨fun _ _ => Hom.ext (funext fun _ => Subsingleton.elim _ _)⟩
 
 section noetherian
 
@@ -129,11 +129,11 @@ noncomputable def inter (S T : SimplicialRigidCover Ω X) : SimplicialRigidCover
 
 /-- The first projection of the common refinement. -/
 noncomputable def interFst (S T : SimplicialRigidCover Ω X) : inter S T ⟶ S :=
-  ⟨fun n => RigidCover.interFst _ _⟩
+  ⟨fun _ => RigidCover.interFst _ _⟩
 
 /-- The second projection of the common refinement. -/
 noncomputable def interSnd (S T : SimplicialRigidCover Ω X) : inter S T ⟶ T :=
-  ⟨fun n => RigidCover.interSnd _ _⟩
+  ⟨fun _ => RigidCover.interSnd _ _⟩
 
 instance : IsCofiltered (SimplicialRigidCover Ω X) where
   cone_objs S T := ⟨inter S T, interFst S T, interSnd S T, trivial⟩

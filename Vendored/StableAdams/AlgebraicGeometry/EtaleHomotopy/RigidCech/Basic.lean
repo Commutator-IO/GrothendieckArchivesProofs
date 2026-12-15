@@ -51,7 +51,7 @@ noncomputable def totalMap (A : RigidCover Ω X) : A.total ⟶ X :=
 @[reassoc (attr := simp)]
 lemma ι_totalMap (A : RigidCover Ω X) (x) :
     Sigma.ι (fun x => (A.nbhd x).U) x ≫ A.totalMap = (A.nbhd x).p :=
-  Sigma.ι_desc _ _
+  Sigma.ι_comp_desc _ _
 
 /-- The map of total spaces induced by a map over `f`. -/
 noncomputable def HomOver.total {f : X ⟶ Y} {A : RigidCover Ω X} {B : RigidCover Ω Y}
@@ -63,7 +63,7 @@ lemma ι_HomOver_total {f : X ⟶ Y} {A : RigidCover Ω X} {B : RigidCover Ω Y}
     (φ : HomOver f A B) (x) :
     Sigma.ι (fun x => (A.nbhd x).U) x ≫ φ.total =
       φ.a x ≫ Sigma.ι (fun y => (B.nbhd y).U) (x ≫ f) :=
-  Sigma.ι_desc _ _
+  Sigma.ι_comp_desc _ _
 
 @[reassoc (attr := simp)]
 lemma HomOver.total_totalMap {f : X ⟶ Y} {A : RigidCover Ω X} {B : RigidCover Ω Y}
@@ -77,7 +77,7 @@ noncomputable def totalHom {A B : RigidCover Ω X} (h : A ⟶ B) : A.total ⟶ B
 @[reassoc (attr := simp)]
 lemma ι_totalHom {A B : RigidCover Ω X} (h : A ⟶ B) (x) :
     Sigma.ι (fun x => (A.nbhd x).U) x ≫ totalHom h = h.a x ≫ Sigma.ι (fun y => (B.nbhd y).U) x :=
-  Sigma.ι_desc _ _
+  Sigma.ι_comp_desc _ _
 
 @[reassoc (attr := simp)]
 lemma totalHom_totalMap {A B : RigidCover Ω X} (h : A ⟶ B) :

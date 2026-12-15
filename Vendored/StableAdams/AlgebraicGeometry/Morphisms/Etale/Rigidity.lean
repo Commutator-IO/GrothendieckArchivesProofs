@@ -101,9 +101,9 @@ theorem locally_noetherian_components_open :
     have hD := isOpen_connectedComponent_of_noetherianSpace y'
     refine ⟨Subtype.val '' connectedComponent y', ?_, ?_, ⟨y', mem_connectedComponent, rfl⟩⟩
     · rw [connectedComponent_eq hy]
-      exact (isConnected_connectedComponent.image _ continuous_subtype_val.continuousOn
+      exact (isConnected_connectedComponent.image _ continuous_subtypeVal.continuousOn
         ).isPreconnected.subset_connectedComponent ⟨y', mem_connectedComponent, rfl⟩
-    · exact O.2.isOpenMap_subtype_val _ hD
+    · exact O.2.isOpenMap_subtypeVal _ hD
   refine ⟨hopen, ?_⟩
   have : ConnectedSpace (connectedComponent x) :=
     Subtype.connectedSpace isConnected_connectedComponent

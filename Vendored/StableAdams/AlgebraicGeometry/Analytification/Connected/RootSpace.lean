@@ -187,7 +187,7 @@ include hQ in
 lemma norm_le_rootBound {y : Fin d → ℂ} {t : ℂ} (ht : (fib Q y).eval t = 0) : ‖t‖ ≤ rootBound Q y := by
   have hlt := IsRoot.norm_lt_cauchyBound (monic_fib hQ y).ne_zero ht
   have hc : (cauchyBound (fib Q y) : ℝ) ≤ rootBound Q y := by
-    rw [cauchyBound, (monic_fib hQ y).leadingCoeff, nnnorm_one, div_one, NNReal.coe_add, NNReal.coe_one,
+    rw [cauchyBound, (monic_fib hQ y).leadingCoeff, nnNorm_one, div_one, NNReal.coe_add, NNReal.coe_one,
       add_comm, rootBound, natDegree_fib hQ]
     refine add_le_add_right ?_ 1
     have : (Finset.range Q.natDegree).sup (fun i => ‖(fib Q y).coeff i‖₊) ≤
@@ -196,7 +196,7 @@ lemma norm_le_rootBound {y : Fin d → ℂ} {t : ℂ} (ht : (fib Q y).eval t = 0
         (fun _ _ => by positivity) hi
     refine (NNReal.coe_le_coe.2 this).trans (le_of_eq ?_)
     rw [NNReal.coe_sum]
-    simp_rw [coe_nnnorm, coeff_fib]
+    simp_rw [coe_nnNorm, coeff_fib]
   exact (show (‖t‖ : ℝ) < cauchyBound (fib Q y) from by exact_mod_cast hlt).le.trans hc
 
 lemma rootBound_growth : ∃ D : ℝ, 0 ≤ D ∧ ∃ N : ℕ, ∀ y : Fin d → ℂ, rootBound Q y ≤ D * (1 + ‖y‖) ^ N := by
@@ -439,7 +439,8 @@ theorem preconnectedSpace_roots (hQi : Irreducible Q) (hg : g ≠ 0) : Preconnec
         simp only [coeff_map, coeff_zero] at this
         rw [this, zero_mul]
     exact (mul_eq_zero.1 h0).resolve_right hg
-  have hdvd : G ∣ Q := (modByMonic_eq_zero_iff_dvd hGm).1 (Polynomial.ext fun j => by simp [hcoef j])
+  have hdvd : G ∣ Q := (modByMonic_eq_zero_iff_dvd hGm).1 (by
+    set_option linter.deprecated false in exact Polynomial.ext fun j => by simp [hcoef j])
   obtain ⟨H, hH⟩ := hdvd
   have hGdeg : G.natDegree = k₁ := by
     rw [← hGm.natDegree_map (MvPolynomial.eval y₁), hGmap y₁ hy₁, hdegF]
@@ -494,7 +495,7 @@ theorem exists_pathConnected_nhds (q : roots Q g) : ∃ N ∈ 𝓝 q, IsPathConn
   · have hT : {p : (Fin d → ℂ) × ℂ | p.1 ∈ Metric.ball y₀ r} ∩
         {p | (fib Q p.1).eval p.2 = 0 → p.2 = τ p.1} ∈ 𝓝 (y₀, t₀) :=
       inter_mem ((Metric.isOpen_ball.preimage continuous_fst).mem_nhds (Set.mem_preimage.2 (Metric.mem_ball_self hr0))) hτ.uniq
-    refine mem_of_superset (continuous_subtype_val.continuousAt.preimage_mem_nhds hT) ?_
+    refine mem_of_superset (continuous_subtypeVal.continuousAt.preimage_mem_nhds hT) ?_
     rintro ⟨⟨y, t⟩, hr'⟩ ⟨hy, hu⟩
     exact ⟨y, hy, Prod.ext rfl (hu hr'.1).symm⟩
   · rw [Topology.IsInducing.subtypeVal.isPathConnected_iff, Subtype.image_preimage_coe,

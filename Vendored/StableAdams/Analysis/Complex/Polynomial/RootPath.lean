@@ -47,14 +47,14 @@ theorem norm_le_of_root {p : ℂ[X]} (hp : p.Monic) {t : ℂ} (ht : p.eval t = 0
     ‖t‖ ≤ 1 + ∑ i ∈ Finset.range p.natDegree, ‖p.coeff i‖ := by
   have hlt := IsRoot.norm_lt_cauchyBound hp.ne_zero ht
   have hc : (cauchyBound p : ℝ) ≤ 1 + ∑ i ∈ Finset.range p.natDegree, ‖p.coeff i‖ := by
-    rw [cauchyBound, hp.leadingCoeff, nnnorm_one, div_one, NNReal.coe_add, NNReal.coe_one, add_comm]
+    rw [cauchyBound, hp.leadingCoeff, nnNorm_one, div_one, NNReal.coe_add, NNReal.coe_one, add_comm]
     refine add_le_add_right ?_ 1
     have : (Finset.range p.natDegree).sup (fun i => ‖p.coeff i‖₊) ≤
         ∑ i ∈ Finset.range p.natDegree, ‖p.coeff i‖₊ :=
       Finset.sup_le fun i hi => Finset.single_le_sum (f := fun i => ‖p.coeff i‖₊) (fun _ _ => by positivity) hi
     refine (NNReal.coe_le_coe.2 this).trans (le_of_eq ?_)
     rw [NNReal.coe_sum]
-    simp_rw [coe_nnnorm]
+    simp_rw [coe_nnNorm]
   exact (show (‖t‖ : ℝ) < cauchyBound p from by exact_mod_cast hlt).le.trans hc
 
 variable {m : ℕ} {φ : ℝ → ℂ[X]} {φi : ℂ[X]}
@@ -73,7 +73,7 @@ lemma isClosed_E (hdeg : ∀ s, (φ s).natDegree = m) (hcoef : ∀ i, Continuous
 theorem isCoveringMap_rootFst (hmon : ∀ s, (φ s).Monic) (hdeg : ∀ s, (φ s).natDegree = m)
     (hcoef : ∀ i, Continuous fun s => (φ s).coeff i) (hsep : ∀ s, (φ s).Separable) :
     IsCoveringMap fun q : E φ => q.1.1 := by
-  have hcont : Continuous fun q : E φ => q.1.1 := continuous_fst.comp continuous_subtype_val
+  have hcont : Continuous fun q : E φ => q.1.1 := continuous_fst.comp continuous_subtypeVal
   have hproper : IsProperMap fun q : E φ => q.1.1 := by
     refine isProperMap_iff_isCompact_preimage.2 ⟨hcont, fun K hK => ?_⟩
     obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn (f := fun s => 1 + ∑ i ∈ Finset.range m, ‖(φ s).coeff i‖)
@@ -239,7 +239,7 @@ theorem exists_root_path (hmon : ∀ s, (φ s).Monic) (hdeg : ∀ s, (φ s).natD
   choose! F hF0 hFp using hlift
   have hbase : ∀ a ∈ Z₀, ∀ s, (F a s).1.1 = s := fun a ha s => congrFun (hFp a ha) s
   set br : ℂ → ℝ → ℂ := fun a s => (F a s).1.2
-  have hbrc : ∀ a, Continuous (br a) := fun a => continuous_snd.comp (continuous_subtype_val.comp (F a).continuous)
+  have hbrc : ∀ a, Continuous (br a) := fun a => continuous_snd.comp (continuous_subtypeVal.comp (F a).continuous)
   have hbrr : ∀ a ∈ Z₀, ∀ s, (φ s).eval (br a s) = 0 := fun a ha s => by
     have := (F a s).2.1
     rwa [hbase a ha] at this

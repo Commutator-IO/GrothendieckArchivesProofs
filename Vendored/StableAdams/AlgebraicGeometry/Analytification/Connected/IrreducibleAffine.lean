@@ -321,8 +321,8 @@ theorem exists_section (hP : Pres f q γ Q a δ) :
     refine (MvPolynomial.continuous_eval p).comp (continuous_pi fun i => ?_)
     have hnum : Continuous fun z : (Fin d → ℂ) × ℂ => ((B i).map (MvPolynomial.eval z.1)).eval z.2 :=
       continuous_iff_continuousAt.2 fun z => (RootConnected.analyticAt_fibEval (B i) z).continuousAt
-    exact (hnum.comp continuous_subtype_val).div
-      ((MvPolynomial.continuous_eval a).comp (continuous_fst.comp continuous_subtype_val))
+    exact (hnum.comp continuous_subtypeVal).div
+      ((MvPolynomial.continuous_eval a).comp (continuous_fst.comp continuous_subtypeVal))
       fun w => ha _ w.2.2
   · have hroot : (RootConnected.fib Q (AffPt.coordMap f x)).eval (x γ) = 0 := by
       show (Q.map _).eval _ = 0
@@ -374,7 +374,7 @@ theorem joined_of_tendsto {X : Type*} [TopologicalSpace X] {u : ℝ → X} (hu :
       set ε : ℝ := (max S 0 + 2)⁻¹
       have hε : 0 < ε := by positivity
       have hmem : {σ : unitInterval | (σ : ℝ) < ε} ∈ 𝓝 σ₀ :=
-        (isOpen_lt continuous_subtype_val continuous_const).mem_nhds (by
+        (isOpen_lt continuous_subtypeVal continuous_const).mem_nhds (by
           show (σ₀ : ℝ) < ε
           rw [h0]; exact hε)
       rw [Filter.mem_map]
@@ -389,11 +389,11 @@ theorem joined_of_tendsto {X : Type*} [TopologicalSpace X] {u : ℝ → X} (hu :
         rw [inv_inv] at this
         linarith [le_max_left S 0]
     · have hev : Γ =ᶠ[𝓝 σ₀] fun σ => u ((σ : ℝ)⁻¹ - 1) := by
-        filter_upwards [(isOpen_ne_fun continuous_subtype_val continuous_const).mem_nhds h0] with σ hσ
+        filter_upwards [(isOpen_ne_fun continuous_subtypeVal continuous_const).mem_nhds h0] with σ hσ
         exact ite_eq_right hσ
       refine ContinuousAt.congr ?_ hev.symm
       exact hu.continuousAt.comp
-        (((continuousAt_inv₀ h0).comp continuous_subtype_val.continuousAt).sub continuousAt_const)
+        (((continuousAt_inv₀ h0).comp continuous_subtypeVal.continuousAt).sub continuousAt_const)
   exact ⟨⟨⟨Γ, hΓ⟩, by simp [Γ], by simp [Γ]⟩⟩
 
 /-! ### Singular points are joined to the generic locus -/
