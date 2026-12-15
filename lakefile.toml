@@ -1,6 +1,6 @@
 name = "GrothendieckArchivesProofs"
 version = "0.1.0"
-defaultTargets = ["GrothendieckArchivesProofs", "EnumerativeCombinatorics"]
+defaultTargets = ["GrothendieckArchivesProofs", "EnumerativeCombinatorics", "StableAdams"]
 
 # A `sorry` is a warning, and a proof with a warning in it proves nothing: the build fails on either.
 [leanOptions]
