@@ -759,8 +759,8 @@ morphisms between the Čech nerves (simplicially homotopic, by
 `h_i(u₀, …, u_n) = (f u₀, …, f u_i, g u_i, …, g u_n)`); if `X′` and `X″` dominate each other over
 `X`, their Čech complexes with values in any `P` are homotopy equivalent, hence have the same
 homology. For a presheaf `F` of abelian groups, `P = F.rightOp` gives the Čech cochain complex
-`cechComplex` of entry 36021, read in `Abᵒᵖ`; the identification of the two complexes is not
-formalised here.
+`cechComplex` of entry 36021, read in `Abᵒᵖ` (`cechComplexIso`); on those cochain complexes the
+statement is `cechComplex_homotopyEquiv`.
 Stated in any category with the fibre products `X′ ×_X ⋯ ×_X X′`, for single morphisms `X′ → X`,
 as the lecture does. -/
 @[buffalo "51wmmpHand0-37068"]
@@ -790,6 +790,64 @@ theorem prop_37068 {X X' X'' : C} (p' : X' ⟶ X) (p'' : X'' ⟶ X) :
   exact ⟨⟨(cechNerveComplex P).map U, (cechNerveComplex P).map V, h1, h2⟩⟩
 
 end CechNerve
+
+section CechCohomology
+
+open Limits Opposite AlgebraicTopology
+
+/-- A homotopy equivalence of complexes in `Vᵒᵖ` gives one between their `unop`s (in the
+opposite direction, and on the symmetric shape). -/
+noncomputable def homotopyEquivUnop {V : Type*} [Category V] [Preadditive V] {ι : Type*}
+    {c : ComplexShape ι} {K L : HomologicalComplex Vᵒᵖ c} (e : HomotopyEquiv K L) :
+    HomotopyEquiv L.unop K.unop where
+  hom := (HomologicalComplex.unopFunctor V c).map e.hom.op
+  inv := (HomologicalComplex.unopFunctor V c).map e.inv.op
+  homotopyHomInvId :=
+    (Homotopy.ofEq (by rw [← Functor.map_comp, ← op_comp])).trans
+      (e.homotopyInvHomId.unop.trans (Homotopy.ofEq (by simp)))
+  homotopyInvHomId :=
+    (Homotopy.ofEq (by rw [← Functor.map_comp, ← op_comp])).trans
+      (e.homotopyHomInvId.unop.trans (Homotopy.ofEq (by simp)))
+
+variable {C : Type*} [Category C]
+  [∀ (n : ℕ) (f : Arrow C), HasWidePullback.{0} f.right (fun _ : Fin (n + 1) => f.left)
+    fun _ => f.hom]
+
+theorem cechComplex_d_eq (f : Arrow C) (F : Cᵒᵖ ⥤ AddCommGrpCat.{0}) (i : ℕ) :
+    (cechComplex f F).d i (i + 1) = (((cechNerveComplex F.rightOp).obj f).d (i + 1) i).unop := by
+  let Y := ((SimplicialObject.whiskering C AddCommGrpCat.{0}ᵒᵖ).obj F.rightOp).obj
+    (SimplicialObject.cechNerve.obj f)
+  let X : CosimplicialObject AddCommGrpCat.{0} := Functor.rightOp f.cechNerve ⋙ F
+  change (AlternatingCofaceMapComplex.obj X).d i (i + 1) =
+    ((AlternatingFaceMapComplex.obj Y).d (i + 1) i).unop
+  rw [AlternatingFaceMapComplex.obj_d_eq]
+  dsimp only [AlternatingCofaceMapComplex.obj]
+  rw [CochainComplex.of_d, AlternatingCofaceMapComplex.objD, unop_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [unop_zsmul]
+  rfl
+
+/-- The Čech cochain complex of entry 36021 is the `unop` of the Čech complex with values in
+`F.rightOp`. -/
+noncomputable def cechComplexIso (f : Arrow C) (F : Cᵒᵖ ⥤ AddCommGrpCat.{0}) :
+    cechComplex f F ≅ ((cechNerveComplex F.rightOp).obj f).unop :=
+  HomologicalComplex.Hom.isoOfComponents (fun n => Iso.refl _) (by
+    rintro i j (rfl : i + 1 = j)
+    exact (Category.id_comp _).trans ((cechComplex_d_eq f F i).symm.trans
+      (Category.comp_id _).symm))
+
+/-- **Entry 37068, second half, on the Čech cochain complexes of entry 36021**: if `X′` and `X″`
+dominate each other over `X`, their Čech complexes with coefficients in a presheaf `F` of abelian
+groups are homotopy equivalent, hence have the same Čech cohomology. -/
+theorem cechComplex_homotopyEquiv {X X' X'' : C} (p' : X' ⟶ X) (p'' : X'' ⟶ X)
+    (u : X' ⟶ X'') (v : X'' ⟶ X') (hu : u ≫ p'' = p') (hv : v ≫ p' = p'')
+    (F : Cᵒᵖ ⥤ AddCommGrpCat.{0}) :
+    Nonempty (HomotopyEquiv (cechComplex (Arrow.mk p') F) (cechComplex (Arrow.mk p'') F)) := by
+  obtain ⟨e⟩ := (prop_37068 p' p'').2 u v hu hv F.rightOp
+  exact ⟨((HomotopyEquiv.ofIso (cechComplexIso (Arrow.mk p') F)).trans
+    (homotopyEquivUnop e).symm).trans (HomotopyEquiv.ofIso (cechComplexIso (Arrow.mk p'') F).symm)⟩
+
+end CechCohomology
 
 /-- 51wmmpHand0-37263 (10:21:03) [prop] If `f_1, …, f_n` generate the unit ideal,
 `A → ∏ A_{f_i}` is faithfully flat. -/
