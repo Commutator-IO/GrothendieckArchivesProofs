@@ -43,7 +43,9 @@ of pp. 60–63 states, for `n` prime to `p`, the exact sequence
 exact sequence `0 → Γ → Pic X → Pic X_η → 0`, the lemma `Pic(X)ₙ ↪ Pic(X₀)ₙ`, the divisibility
 of `Pic⁰(X₀)`, the 0-cycle and the intersection numbers are **hypotheses**. What is proved is the
 homological algebra the pages write, for abelian groups, with `ₙA = {x | n • x = 0}` (`tors`) and
-`Aₙ = A/nA` (`Mod`).
+`Aₙ = A/nA` (`Mod`). The first Kummer identification, `H¹(X, μₙ) ≃ ₙH¹(X, 𝐆ₘ)`, is built from the
+Stacks project in `Grothendieck/AlgebraicGeometry/Folder36Kummer.lean` (`kummerEquiv`,
+`exact_sequence_six_kummer`).
 
 ## Main definitions
 
