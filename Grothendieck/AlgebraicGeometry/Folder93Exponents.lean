@@ -13,29 +13,45 @@ import Grothendieck.Attr
 /-!
 # Folder 93: exponents at a logarithmic pole, and the `p`-curvature of an extension
 
-Two complements to the `p`-curvature of `Folder93.lean` and `Folder93Connections.lean`, on the
-reductions of pages 191–197 (rank one, then extensions).
+Two complements to the `p`-curvature of `Folder93.lean` and `Folder93Connections.lean`.
 
-## Exponents (pages 191–194; Katz, *Nilpotent connections*, 13.0)
+## What pages 191–197 say (read on the transcription, 19 December 2026)
 
-At a logarithmic pole the derivation is `D = x d/dx`, and in characteristic `p` it satisfies
-`Dᵖ = D` (`xDx_iterate_p` on `𝔽_p[x]`), so the `p`-curvature is `ψ = ∇ᵖ - ∇` (`∇_{Dᵖ} = ∇_D`). For
-`∇ = D + Γ` with `Γ` a matrix of constants (the residue):
+Pages 191–192 treat invertible modules with integrable stratification: in characteristic `0` a
+connection on `𝒪_X` is a closed form `ω`, it is trivial iff `ω` is a logarithmic differential, and
+integrable iff some `nω` is one. Page 193 asks the `p`-curvature question; page 194 splits its
+rank-one case into a) (torsion in `Pic`) and b): if the `ω_s` are locally logarithmic
+differentials for almost all `s` of characteristic `p > 0`, is a multiple of `ω_η` a logarithmic
+differential? The margin of b) reads this through Cartier, `C̃ω_s = ω_s`. Pages 195–197 are about
+**group schemes**, not extensions of connections: a section `ω` of a group scheme `E` whose
+reductions lie in subgroups of a given kind (unipotent rank zero, affine, unipotent; Chevalley),
+the universal vector extension of the dual abelian scheme (question c), question d), and e) on
+lifting through Verschiebung. « Fin 1ère partie » closes page 197.
 
-* `curvMat_const`, `logPCurv_apply`: `ψ = Γᵖ - Γ`;
-* `logPCurv_eq_zero_iff`: `ψ = 0` iff `Γᵖ = Γ`;
-* `pow_eq_self_iff`: in a domain of characteristic `p`, `λᵖ = λ` iff `λ` lies in the prime field;
-* `eigenvalue_mem_primeField`: if `ψ` is nilpotent, every eigenvalue of `Γ` lies in `𝔽_p`;
-* `logPCurv_scalar_iff`: in rank one, `ψ = 0` iff the residue `a` lies in `𝔽_p`.
+## Exponents (the model case of question b) of page 194, and its higher-rank complement)
 
-This is the characteristic-`p` core of Katz's theorem that global nilpotence forces rational
-exponents: a residue lying in `𝔽_p` for almost all `p` (after reduction) is rational. That last
-step, through reduction modulo almost all `p`, is not formalised.
+For `ω = a dx/x` the connection `d + ω`, written along `D = x d/dx`, is `D + a`. In characteristic
+`p`, `Dᵖ = D` (`xDx_iterate_p` on `𝔽_p[x]`), so the `p`-curvature is `ψ = ∇ᵖ - ∇` (`∇_{Dᵖ} = ∇_D`).
 
-## Extensions (pages 195–197)
+* `logPCurv_scalar_iff` (page 194, b), case `ω = a dx/x`): `ψ = 0` iff the residue `a` lies in
+  `𝔽_p`, which is when `ω = d(xᵃ)/xᵃ` is locally logarithmic;
+* `pow_eq_self_iff`: in a domain of characteristic `p`, `λᵖ = λ` iff `λ` lies in the prime field.
 
-For `∇ = D + Γ` on `A²` with `Γ = [[α, f], [0, β]]`, the line `A × 0` is stable, with the
-connection `D + α`, and the quotient carries `D + β`:
+The edition's complement, not on the pages (Katz, *Nilpotent connections*, 13.0): for
+`∇ = D + Γ` with `Γ` a matrix of constants,
+
+* `curvMat_const`, `logPCurv_apply`, `logPCurv_eq_zero_iff`: `ψ = Γᵖ - Γ`;
+* `eigenvalue_mem_primeField`: if `ψ` is nilpotent, every eigenvalue of `Γ` lies in `𝔽_p`.
+
+Not formalised: the passage from « `a ∈ 𝔽_p` for almost all `p` » to « `a ∈ ℚ` », which would
+answer b) in this model case and needs reduction modulo almost all `p`.
+
+## Extensions (the edition's complement, not on the pages)
+
+Pages 195–197 do not treat extensions of connections. The nearest point is page 193's remark that
+the question can be asked for torsors under any group scheme `G`; a torsor under `𝐆_a` with
+connection is an extension of `𝒪` by `𝒪`. For `∇ = D + Γ` on `A²` with `Γ = [[α, f], [0, β]]`,
+the line `A × 0` is stable, with the connection `D + α`, and the quotient carries `D + β`:
 
 * `curvMat_triangular`, `curvMat_triangular_char`: `ψ` is upper triangular, with diagonal the
   rank-one `p`-curvatures `αᵖ + D^{p-1} α` of the sub-object and `βᵖ + D^{p-1} β` of the quotient;
@@ -120,7 +136,6 @@ variable (p : ℕ) [hp : Fact p.Prime] [CharP A p]
 
 /-- **The `p`-curvature at a logarithmic pole.** If `Dᵖ = D` (as `x d/dx` in characteristic `p`)
 and `Γ` is constant, `ψ = ∇ᵖ - ∇_{Dᵖ} = ∇ᵖ - ∇` is the matrix `Γᵖ - Γ`. -/
-@[montpellier "93, 191–194"]
 theorem logPCurv_apply (hD : ∀ y, D^[p] y = D y) (Γ : Matrix (Fin n) (Fin n) A)
     (hΓ : ∀ i j, D (Γ i j) = 0) (v : Fin n → A) :
     (nabla D Γ ^ p) v - nabla D Γ v = (Γ ^ p - Γ).mulVec v := by
@@ -156,7 +171,6 @@ lemma pow_mulVec_eigen (Γ : Matrix (Fin n) (Fin n) A) (l : A) (v : Fin n → A)
 
 /-- **Rational exponents in characteristic `p`.** If `ψ = Γᵖ - Γ` is nilpotent, every eigenvalue of
 the residue `Γ` lies in the prime field. -/
-@[montpellier "93, 191–194"]
 theorem eigenvalue_mem_primeField [IsDomain A] (Γ : Matrix (Fin n) (Fin n) A) (m : ℕ)
     (hψ : (Γ ^ p - Γ) ^ m = 0) (l : A) (v : Fin n → A) (hv0 : v ≠ 0)
     (hv : Γ.mulVec v = l • v) : l ∈ Set.range (ZMod.castHom (dvd_refl p) A) := by
@@ -171,9 +185,9 @@ theorem eigenvalue_mem_primeField [IsDomain A] (Γ : Matrix (Fin n) (Fin n) A) (
   have h0 : (l ^ p - l) ^ m = 0 := (mul_eq_zero.1 this.symm).resolve_right hi
   exact (pow_eq_self_iff p l).1 (sub_eq_zero.1 (IsNilpotent.eq_zero ⟨m, h0⟩))
 
-/-- **Rank one.** For `∇ = x d/dx + a` with `a` constant, `ψ = 0` iff the residue `a` lies in
-`𝔽_p`. -/
-@[montpellier "93, 191–194"]
+/-- **Rank one (page 194, question b), case `ω = a dx/x`).** For `∇ = x d/dx + a` with `a`
+constant, `ψ = 0` iff the residue `a` lies in `𝔽_p`. -/
+@[montpellier "93, 194"]
 theorem logPCurv_scalar_iff [IsDomain A] (hD : ∀ y, D^[p] y = D y) (a : A) (ha : D a = 0) :
     (∀ v, (nabla D (Matrix.diagonal fun _ : Fin 1 => a) ^ p) v =
       nabla D (Matrix.diagonal fun _ : Fin 1 => a) v) ↔
@@ -236,7 +250,6 @@ variable (p : ℕ) [hp : Fact p.Prime] [CharP A p]
 
 /-- **`ψ` of an extension, at `p`**: upper triangular, with diagonal the rank-one
 `p`-curvatures `αᵖ + D^{p-1} α` (the sub-object) and `βᵖ + D^{p-1} β` (the quotient). -/
-@[montpellier "93, 195–197"]
 theorem curvMat_triangular_char (α β f : A) :
     curvMat D !![α, f; 0, β] p 1 0 = 0 ∧
       curvMat D !![α, f; 0, β] p 0 0 = α ^ p + D^[p - 1] α ∧
@@ -247,7 +260,6 @@ theorem curvMat_triangular_char (α β f : A) :
   · rw [h11]; simp [jacobson, pow_apply_eq_iterate, iterate_one]
 
 /-- If an extension has `ψ = 0`, so have its sub-object and its quotient. -/
-@[montpellier "93, 195–197"]
 theorem pCurv_of_extension_eq_zero (α β f : A) (h : curvMat D !![α, f; 0, β] p = 0) :
     α ^ p + D^[p - 1] α = 0 ∧ β ^ p + D^[p - 1] β = 0 := by
   obtain ⟨-, h00, h11⟩ := curvMat_triangular_char D p α β f
@@ -274,7 +286,6 @@ theorem pCurv_mem {x : M} (hx : x ∈ S) : pCurv p N N' x ∈ S := by
 
 include hN hN' in
 /-- On a stable sub-object, `ψ` restricts to the `p`-curvature of the induced connections. -/
-@[montpellier "93, 195–197"]
 theorem pCurv_restrict (x : S) :
     (pCurv p N N').restrict (fun _ hy => pCurv_mem p S hN hN' hy) x =
       pCurv p (N.restrict hN) (N'.restrict hN') x := by
@@ -294,7 +305,6 @@ theorem pCurv_restrict (x : S) :
 include hN hN' in
 /-- On the quotient by a stable sub-object, `ψ` induces the `p`-curvature of the induced
 connections. -/
-@[montpellier "93, 195–197"]
 theorem pCurv_mapQ :
     S.mapQ S (pCurv p N N') (fun _ hx => pCurv_mem p S hN hN' hx) =
       pCurv p (S.mapQ S N hN) (S.mapQ S N' hN') := by
