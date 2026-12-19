@@ -9,6 +9,7 @@ module
 -- directories of `Grothendieck/` (the topic of the folder the paper bears on); a file is named
 -- after the author, the paper's number and its subject. They may import the `Grothendieck`
 -- library.
+public import Literature.AlgebraicGeometry.Alderliefste2612_02987VerticalCorrection
 public import Literature.AlgebraicGeometry.Planat2612Braid
 public import Literature.AlgebraicGeometry.Planat2612Configurations
 public import Literature.AlgebraicGeometry.Planat2612FourPoints
