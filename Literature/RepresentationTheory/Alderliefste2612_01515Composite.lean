@@ -37,8 +37,9 @@ flags are not opposite. For `n = 4` (`a = b = 2`) this is Example 2.3 with `e₀
 * `not_kostantAllPairsOppositeTypeA_mul`: the question fails for `n = a b`, `2 ≤ b ≤ a`.
 * `not_kostantAllPairsOppositeTypeA_of_not_prime`: it fails for every composite `n ≥ 2`.
 
-The positive half, every pair opposite for `n` prime, needs Chebotarev's theorem on the minors
-of the Fourier matrix of prime order and is not formalised.
+The positive half, every pair opposite for `n` prime, is
+`kostantAllPairsOppositeTypeA_of_prime` in `Alderliefste2612_01515Prime.lean`, through
+Chebotarev's theorem on the minors of the Fourier matrix of prime order.
 -/
 
 @[expose] public section

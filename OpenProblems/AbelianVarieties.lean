@@ -22,7 +22,11 @@ proved; a `def … : Prop` asserts nothing.
   `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_four`
   (`Literature/RepresentationTheory/Alderliefste2612_01515OppositeBorels.lean`), and for every
   composite `n`: `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_of_not_prime`
-  (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`); true for `n ≤ 3`:
+  (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`); true for every prime
+  `n`: `Grothendieck.Alderliefste2612_01515.kostantAllPairsOppositeTypeA_of_prime`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515Prime.lean`, with Chebotarev's theorem),
+  so that for `n ≥ 2` it holds iff `n` is prime (`kostantAllPairsOppositeTypeA_iff_prime`); true
+  for `n ≤ 3` by a direct argument:
   `Grothendieck.Folder123KostantAllPairs.kostantAllPairsOppositeTypeA_of_le_three`
   (`Grothendieck/RepresentationTheory/Folder123KostantAllPairs.lean`).
 * `KostantOppositeTypeA` (p:kostant): the case `B` fixed (the Borel defining the cyclic element),
@@ -60,7 +64,8 @@ proved; a `def … : Prop` asserts nothing.
   is stated in type `A` only (`KostantAllPairsOppositeTypeA`); for every `n` it is answered in
   hexagon:2612.01515 (Theorem A, AI-produced, unchecked: true exactly for `n` prime), which rests
   on Chebotarev's theorem on the minors of the prime Fourier matrix; the composite case is
-  formalised for every `n`, the prime case only for `n ≤ 3`. The second question (a distinguished
+  formalised for every `n`, and so is the prime case (with Chebotarev's theorem). The second
+  question (a distinguished
   conjugacy class of quadruples, stable under the outer automorphisms) is not stated either.
 
 ## References
@@ -150,8 +155,11 @@ Status:
   `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_of_not_prime`
   (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`): Proposition 2.2 of
   hexagon:2612.01515, negative half, the indicator of the multiples of `a` for `n = a b`;
-* per Theorem A of hexagon:2612.01515 (AI-produced, not checked by a human), true when `n` is
-  prime (Chebotarev's theorem on the minors of the prime Fourier matrix); not formalised.
+* true when `n` is prime, by
+  `Grothendieck.Alderliefste2612_01515.kostantAllPairsOppositeTypeA_of_prime`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515Prime.lean`): Theorem A of
+  hexagon:2612.01515 in type `A`, through Chebotarev's theorem on the minors of the prime Fourier
+  matrix, proved there after Frenkel.
 
 `KostantOppositeTypeA` (`B` fixed) is what Theorems 2.1 and 3.1 of the edition's article answer;
 it implies a positive answer to the « for some » reading, not to this one
