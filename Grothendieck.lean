@@ -49,6 +49,7 @@ public import Grothendieck.AlgebraicGeometry.Folder2KCoherent
 public import Grothendieck.AlgebraicGeometry.Folder32FiniteEtaleTrace
 public import Grothendieck.AlgebraicGeometry.Folder32PullbackKernelIndex
 public import Grothendieck.AlgebraicGeometry.Folder36InvariantCycleH1
+public import Grothendieck.AlgebraicGeometry.Folder36Kummer
 public import Grothendieck.AlgebraicGeometry.Folder37
 public import Grothendieck.AlgebraicGeometry.Folder40
 public import Grothendieck.AlgebraicGeometry.Folder41
