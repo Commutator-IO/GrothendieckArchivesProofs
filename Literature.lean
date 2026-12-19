@@ -10,6 +10,7 @@ module
 -- after the author, the paper's number and its subject. They may import the `Grothendieck`
 -- library.
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987VerticalCorrection
+public import Literature.AlgebraicGeometry.Alderliefste2612_02987Quadric
 public import Literature.AlgebraicGeometry.Planat2612Braid
 public import Literature.AlgebraicGeometry.Planat2612Configurations
 public import Literature.AlgebraicGeometry.Planat2612FourPoints
