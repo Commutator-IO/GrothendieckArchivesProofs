@@ -19,7 +19,9 @@ concentration*): Definition 1.2, Theorem A, Lemma 3.5, Example 4.1 and Corollary
 the source posted on Hexagon. Version 4, the current one (*Cyclic convolution gradings of coset
 complements exist exactly under a quotient parity condition*), keeps only this part, with the
 same statements: Definition 1.1, Theorem A, Lemma 2.1, Example 2.2, Corollary 3.1. Below, the
-version 4 numbers are given in parentheses; equation numbers are those of version 4.
+version 4 numbers are given in parentheses; equation numbers are those of version 4. Version 5
+(18 December 2026, the current one) keeps these numbers and takes in the two remarks below
+(« Discrepancies »): Theorem A (i) under `aʳ = e`, and Remark 3.2.
 
 Montpellier folder 68, pages 14–21, in the reading of Commutator-IO/grothendieck-project
 (`transcripts/68/batch-01.fr.tex`, `batch-02.fr.tex`, `68.modern.tex` § IV): the paper's
@@ -73,7 +75,8 @@ paper's definition allows an infinite `G`; every statement checked here is about
 
 None found: every statement listed above holds as the paper states it. Theorem A (i) needs only
 `aʳ = e`, not that `a` has order exactly `r` (`parity_of_mem_cone`); the corollary's last
-assertion needs only a bijection `T(G) ≃ ker ρ`, and no finiteness of `G̃`.
+assertion needs only a bijection `T(G) ≃ ker ρ`, and no finiteness of `G̃`. Version 5 states
+both (Theorem A (i) with `aʳ = e`, Remark 3.2).
 
 ## Not formalised
 
