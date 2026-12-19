@@ -177,6 +177,7 @@ public import Grothendieck.RepresentationTheory.Folder123KostantClassical
 public import Grothendieck.RepresentationTheory.Folder123KostantCoxeterPlane
 public import Grothendieck.RepresentationTheory.Folder123KostantOpposite
 public import Grothendieck.RepresentationTheory.Folder123KostantOuter
+public import Grothendieck.RepresentationTheory.Folder123KostantOuterTwo
 public import Grothendieck.RepresentationTheory.Folder44
 public import Grothendieck.RingTheory.Folder100
 public import Grothendieck.RingTheory.Folder100Baire
