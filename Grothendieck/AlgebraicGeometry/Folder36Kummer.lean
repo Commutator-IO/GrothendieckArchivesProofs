@@ -99,11 +99,11 @@ theorem exact_sequence_six_kummer (hn0 : n ≠ 0) (hX : IsUnit ((n : ℕ) : Γ(X
 /-- An additive isomorphism restricts to the `n`-torsion. -/
 def torsEquiv {A B : Type*} [AddCommGroup A] [AddCommGroup B] (e : A ≃+ B) :
     tors n A ≃+ tors n B where
-  toFun x := ⟨e x, by rw [mem_tors, ← map_nsmul, (mem_tors.1 x.2), map_zero]⟩
-  invFun y := ⟨e.symm y, by rw [mem_tors, ← map_nsmul, (mem_tors.1 y.2), map_zero]⟩
-  left_inv x := Subtype.ext (e.symm_apply_apply x)
-  right_inv y := Subtype.ext (e.apply_symm_apply y)
-  map_add' x y := Subtype.ext (map_add e x y)
+  toFun x := ⟨e (x : A), by rw [mem_tors, ← map_nsmul, mem_tors.1 x.property, map_zero]⟩
+  invFun y := ⟨e.symm (y : B), by rw [mem_tors, ← map_nsmul, mem_tors.1 y.property, map_zero]⟩
+  left_inv x := Subtype.ext (e.symm_apply_apply (x : A))
+  right_inv y := Subtype.ext (e.apply_symm_apply (y : B))
+  map_add' x y := Subtype.ext (map_add e (x : A) (y : A))
 
 /-- The Kummer identification `H¹(X, μₙ) ≃ ₙPic X` of page 64: `kummerEquiv` followed by the
 étale identification `H¹(X, 𝐆ₘ) ≃ Pic X` of `StacksFrontier` (tag 03P8). -/
