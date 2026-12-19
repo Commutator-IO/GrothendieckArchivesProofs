@@ -90,7 +90,9 @@ with Chebotarev's theorem) and `Alderliefste2612_01515Composite.lean`. Also not 
 equivalence of
 Lemma 2.1 in full (here only the direction « common unipotent ⇒ not opposite » and, through
 `isOpposite_stab_iff`, « transversal ⇒ opposite »); Kostant's conjugacy theorem (Proposition 1.1)
-that reduces every pair in apposition to the coordinate and Fourier tori; Sections 3–5 (Theorem
+in general (its type-`A` content, that `(T, Z(E'))` is conjugate by an element of `T` to the
+coordinate and Fourier tori, is `commute_cyclicElement_iff_fourier` in
+`Alderliefste2612_01515Conjugacy.lean`); Sections 3–5 (Theorem
 B on digit orders, the unipotent dimensions, the counting recurrence, the classical and
 exceptional types).
 
