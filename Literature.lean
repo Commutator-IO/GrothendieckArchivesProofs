@@ -15,6 +15,7 @@ public import Literature.AlgebraicGeometry.Planat2612Configurations
 public import Literature.AlgebraicGeometry.Planat2612FourPoints
 public import Literature.AlgebraicGeometry.Planat2612Vandermonde
 public import Literature.AlgebraicTopology.Alderliefste2612_00472CosetGradings
+public import Literature.CategoryTheory.Alderliefste2611_01026Sifted
 public import Literature.Combinatorics.Alderliefste2612_00009Distance
 public import Literature.Combinatorics.Alderliefste2612_00009Flags
 public import Literature.Combinatorics.Alderliefste2612_00009PSL13
