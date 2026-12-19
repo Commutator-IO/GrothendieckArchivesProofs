@@ -28,6 +28,7 @@ public import LeanPool.CommutativeAlgebraToolkit.HasseDerivXPowMul
 public import LeanPool.CommutativeAlgebraToolkit.PolynomialIsCoprimeX
 public import LeanPool.CommutativeAlgebraToolkit.DerivationLieMulLeft
 public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.RingTheory.Norm.Defs
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.FiniteType
 public import Mathlib.RingTheory.Algebraic.Defs
@@ -99,9 +100,12 @@ is the divided derivative `D⁽ᵏ⁾ = (1/k!) dᵏ/dtᵏ`, defined without divi
 
 ## Not formalised
 
-Not proved: the reduction from `T^(p^N) − α` to `T^(p^N)` for `α ≠ 0` (it is where
-`Pic(A) = 0` would enter), the torsor `Conn₀`, uniqueness of `G₀` up to sign over `ℤ`
-(page 72), and the passage from the local model to a smooth curve.
+Not proved: the torsor `Conn₀`, uniqueness of `G₀` up to sign over `ℤ` (page 72), and the
+passage from the local model to a smooth curve. The reduction from `T^(p^N) − α` to `T^(p^N)`
+and the case `Pic(A) = 0` of pages 121–123 are proved below (`rigidity_alpha`,
+`rigidity_alpha_pic`), with `ad − bc` a unit and the quadruple unique up to a unit scalar
+(`isUnit_det`, `homography_unique_B`); `ad − bc = 1` itself holds up to the square class of
+`ad − bc` in `Aˣ`.
 
 ## References
 
@@ -1714,8 +1718,9 @@ section proves the reduction, with `B = AdjoinRoot (T^(p^N) − α)`.
   for `A` local (hence `Pic(A) = 0`), `s = (aT + b)/(cT + d)` in `B` with `a, b, c, d ∈ A` and
   `cT + d` a unit of `B`: one of `c^(p^N)`, `(1 − cT)^(p^N) = 1 − c^(p^N) α` is a unit of `A`.
 
-Not proved: the case of a non-local `A` with `Pic(A) = 0` (the vectors `ℓ^(p^N − 1) v` lie in
-`A⁴` and span a rank-one module; that it is free is where `Pic(A) = 0` would enter).
+The case of a non-local `A` with `Pic(A) = 0` is `rigidity_alpha_pic` below, through the
+invertible submodule of denominators; `isUnit_det` and `homography_unique_B` add that `ad − bc` is
+a unit and that the quadruple is unique up to a unit scalar.
 -/
 
 
@@ -2216,5 +2221,135 @@ theorem rigidity_alpha_pic_nine [Subsingleton (CommRing.Pic A)] [CharP A 3] (s :
   rigidity_alpha_pic 3 2 α (by norm_num) (fun k hk3 hk9 => natCast_isUnit 3 <| by
     norm_num at hk9; interval_cases k <;> decide) s hs hN
 
+
+/-!
+## The determinant and the uniqueness of the homography (page 121)
+
+The Proposition of page 121 gives `a, b, c, d ∈ A` « uniques à mult. près par un scalaire » with
+`ad − bc = 1` and `s = (at + b)/(ct + d)`. Two complements to `rigidity_alpha_pic`:
+
+* `isUnit_det`: whenever `s (cT + d) = aT + b` in `B` with `D⁽¹⁾s` and `cT + d` units, `ad − bc`
+  is a unit of `A`, since `D⁽¹⁾s · (cT + d)² = ad − bc` in `B` and `B` is free of rank `p^N` over
+  `A` (`isUnit_of_isUnit_of`, through the norm). Scaling `(a, b, c, d)` by a unit `λ` multiplies
+  `ad − bc` by `λ²`, so `ad − bc = 1` can be reached exactly when `ad − bc` is the square of a
+  unit; over a general `A` the page's normalisation holds up to that square class.
+* `homography_unique`, `homography_unique_B`: two such quadruples differ by a unit scalar, as the
+  page says, as soon as `p^N > 2`.
+-/
+
+variable {p n α}
+
+/-- An element of `A` that becomes a unit in `B` is a unit: the norm of `B` over `A` sends it to
+its `p^n`-th power. -/
+theorem isUnit_of_isUnit_of [Fact p.Prime] {x : A} (h : IsUnit (AdjoinRoot.of (P p n α) x)) :
+    IsUnit x := by
+  rcases subsingleton_or_nontrivial A with hA | hA
+  · exact isUnit_of_subsingleton x
+  let pb := AdjoinRoot.powerBasis' (P_monic p n α)
+  have hn := Algebra.norm_algebraMap_of_basis pb.basis x
+  rw [Fintype.card_fin] at hn
+  have hu : IsUnit (Algebra.norm A (algebraMap A (B p n α) x)) := h.map _
+  rw [hn] at hu
+  have hd : pb.dim ≠ 0 := by
+    simp only [pb, AdjoinRoot.powerBasis'_dim, P, natDegree_X_pow_sub_C]
+    exact (q_pos p n).ne'
+  exact (isUnit_pow_iff hd).1 hu
+
+variable (p n α)
+
+/-- **`ad − bc` is a unit.** If `s (cT + d) = aT + b` in `B`, with `D⁽¹⁾s` a unit, then
+`D⁽¹⁾s · (cT + d)² = ad − bc` in `B`, and `ad − bc` is a unit of `A`. -/
+@[montpellier "93, 121"]
+theorem isUnit_det [Fact p.Prime] [CharP A p] (hn : n ≠ 0) (s : A[X]) (a b c d : A)
+    (h : AdjoinRoot.mk (P p n α) (s * (C c * X + C d)) = AdjoinRoot.mk (P p n α) (C a * X + C b))
+    (hs : IsUnit (AdjoinRoot.mk (P p n α) (D 1 s)))
+    (hu : IsUnit (AdjoinRoot.mk (P p n α) (C c * X + C d))) : IsUnit (a * d - b * c) := by
+  obtain ⟨q, hq⟩ := (AdjoinRoot.mk_eq_mk).1 h
+  have h0 : ((p ^ n : ℕ) : A) = 0 := by rw [Nat.cast_pow, CharP.cast_eq_zero, zero_pow hn]
+  have hP' : derivative (P p n α) = 0 := by
+    simp only [P, derivative_sub, derivative_X_pow, derivative_C, sub_zero, h0, C_0, zero_mul]
+  have hd := congrArg derivative hq
+  simp only [derivative_mul, derivative_sub, derivative_add, derivative_C, derivative_X,
+    hP', zero_mul, zero_add, mul_one, add_zero] at hd
+  have hd' : AdjoinRoot.mk (P p n α) (derivative s * (C c * X + C d) + s * C c) =
+      AdjoinRoot.mk (P p n α) (C a) := by
+    rw [AdjoinRoot.mk_eq_mk]
+    exact ⟨derivative q, by linear_combination hd⟩
+  have key : AdjoinRoot.of (P p n α) (a * d - b * c) =
+      AdjoinRoot.mk (P p n α) (D 1 s) * AdjoinRoot.mk (P p n α) (C c * X + C d) ^ 2 := by
+    rw [hasseDeriv_one']
+    have e1 := congrArg (· * AdjoinRoot.mk (P p n α) (C c * X + C d)) hd'
+    simp only [map_add, map_mul, AdjoinRoot.mk_C, AdjoinRoot.mk_X, map_sub] at h e1 ⊢
+    linear_combination -e1 + (AdjoinRoot.of (P p n α) c) * h
+  refine isUnit_of_isUnit_of (p := p) (n := n) (α := α) ?_
+  rw [key]
+  exact hs.mul (hu.pow 2)
+
+omit [CommRing A] in
+/-- **Uniqueness up to a scalar, the algebra.** If `ad − bc` is a unit and the homographies
+`(a, b, c, d)` and `(a', b', c', d')` agree, `(aX + b)(c'X + d') = (a'X + b')(cX + d)`, then
+`(a', b', c', d') = λ (a, b, c, d)`. -/
+theorem homography_unique {A : Type*} [CommRing A] {a b c d a' b' c' d' : A}
+    (hΔ : IsUnit (a * d - b * c)) (h1 : a * c' = a' * c) (h2 : b * d' = b' * d)
+    (h3 : a * d' + b * c' = a' * d + b' * c) :
+    ∃ l : A, a' = l * a ∧ b' = l * b ∧ c' = l * c ∧ d' = l * d := by
+  obtain ⟨u, hu⟩ := hΔ
+  have hinv : (a * d - b * c) * ↑u⁻¹ = 1 := by rw [← hu, Units.mul_inv]
+  have hab : a * b' - a' * b = 0 := (IsUnit.mul_right_eq_zero ⟨u, hu⟩).1 (by
+    linear_combination (-b ^ 2) * h1 + (-a ^ 2) * h2 + (a * b) * h3)
+  have had : a * d' - a' * d = 0 := (IsUnit.mul_right_eq_zero ⟨u, hu⟩).1 (by
+    linear_combination (-(b * d)) * h1 + (-(a * c)) * h2 + (a * d) * h3)
+  have hbc : b * c' - b' * c = 0 := (IsUnit.mul_right_eq_zero ⟨u, hu⟩).1 (by
+    linear_combination (b * d) * h1 + (a * c) * h2 + (-(b * c)) * h3)
+  refine ⟨(a' * d - b' * c) * ↑u⁻¹, ?_, ?_, ?_, ?_⟩
+  · linear_combination (-a') * hinv + (↑u⁻¹ * c) * hab
+  · linear_combination (-b') * hinv + (↑u⁻¹ * d) * hab
+  · linear_combination (-c') * hinv + (-(↑u⁻¹ * c)) * hbc + (↑u⁻¹ * d) * h1
+  · linear_combination (-d') * hinv + (↑u⁻¹ * d) * had + (-(↑u⁻¹ * c)) * h2
+
+/-- **Uniqueness up to a scalar in `B`** (page 121, « uniques à mult. près par un scalaire »):
+two quadruples with `s (cT + d) = aT + b`, unit denominators and `D⁽¹⁾s` a unit differ by a scalar
+of `A`, when `p^n > 2`. -/
+@[montpellier "93, 121"]
+theorem homography_unique_B [Fact p.Prime] [CharP A p] (hq : 2 < p ^ n) (s : A[X])
+    (hs : IsUnit (AdjoinRoot.mk (P p n α) (D 1 s))) (a b c d a' b' c' d' : A)
+    (h : AdjoinRoot.mk (P p n α) (s * (C c * X + C d)) = AdjoinRoot.mk (P p n α) (C a * X + C b))
+    (h' : AdjoinRoot.mk (P p n α) (s * (C c' * X + C d')) =
+      AdjoinRoot.mk (P p n α) (C a' * X + C b'))
+    (hu : IsUnit (AdjoinRoot.mk (P p n α) (C c * X + C d))) :
+    ∃ l : A, a' = l * a ∧ b' = l * b ∧ c' = l * c ∧ d' = l * d := by
+  set π := AdjoinRoot.mk (P p n α)
+  have hB : π ((C a * X + C b) * (C c' * X + C d') - (C a' * X + C b') * (C c * X + C d)) = 0 := by
+    simp only [map_sub, map_mul] at h h' ⊢
+    rw [← h, ← h']; ring
+  have e : (C a * X + C b) * (C c' * X + C d') - (C a' * X + C b') * (C c * X + C d) =
+      C (a * c' - a' * c) * X ^ 2 + C (a * d' + b * c' - a' * d - b' * c) * X +
+        C (b * d' - b' * d) := by
+    simp only [C_sub, C_add, C_mul]; ring
+  have cf : ∀ m, ((C a * X + C b) * (C c' * X + C d') -
+      (C a' * X + C b') * (C c * X + C d)).coeff m =
+      (if m = 2 then a * c' - a' * c else 0) +
+        (if m = 1 then a * d' + b * c' - a' * d - b' * c else 0) +
+          (if m = 0 then b * d' - b' * d else 0) := fun m => by
+    rw [e, coeff_add, coeff_add, coeff_C_mul_X_pow, coeff_C_mul_X, coeff_C]
+  have hpoly := eq_zero_of_P_dvd p n α (AdjoinRoot.mk_eq_zero.1 hB) fun m hm => by
+    rw [cf]; simp [show m ≠ 2 by omega, show m ≠ 1 by omega, show m ≠ 0 by omega]
+  have k : ∀ m, ((C a * X + C b) * (C c' * X + C d') -
+      (C a' * X + C b') * (C c * X + C d)).coeff m = 0 := fun m => by rw [hpoly, coeff_zero]
+  have k0 : b * d' - b' * d = 0 := by
+    have h := k 0
+    simp only [cf, Nat.reduceEqDiff, ↓reduceIte, zero_add] at h
+    exact h
+  have k1 : a * d' + b * c' - a' * d - b' * c = 0 := by
+    have h := k 1
+    simp only [cf, Nat.reduceEqDiff, ↓reduceIte, zero_add, add_zero] at h
+    exact h
+  have k2 : a * c' - a' * c = 0 := by
+    have h := k 2
+    simp only [cf, Nat.reduceEqDiff, ↓reduceIte, add_zero] at h
+    exact h
+  have hn : n ≠ 0 := by rintro rfl; simp at hq
+  exact homography_unique (isUnit_det p n α hn s a b c d h hs hu)
+    (by linear_combination k2) (by linear_combination k0) (by linear_combination k1)
 
 end Grothendieck.Folder93.Alpha
