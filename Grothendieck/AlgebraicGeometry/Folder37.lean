@@ -321,7 +321,9 @@ A typed exercise on page 22, pencilled « SGA 4 VI 2 », states without proof th
 small category `C` with Karoubi envelope `C'` the following are equivalent, among
 others: (i) `Ind C` is a topos; (ii) `C'` has finite colimits and its canonical functor
 to the sheaves for the topology of finite epimorphic (or effective universal epimorphic)
-families preserves them. It is Problem 8 of `docs/problems/article.tex`.
+families preserves them. It was Problem 8 of earlier versions of the problems note
+(`docs/problems/article.tex`), which no longer lists it since it is refuted below; the name
+« Problem 8 » is kept here.
 
 Only the statement is here, as a `Prop`, with no proof and no `sorry`. Two choices are
 the edition's: « topos » is read as Grothendieck topos (equivalent to sheaves of sets on

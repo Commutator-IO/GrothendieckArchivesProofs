@@ -19,7 +19,7 @@ the Montpellier notes (`docs/problems/article.tex`): problem p:etrec. Nothing he
 ## Main definitions
 
 * `EtaleToposFaithful`: the page's « 1-faithful », over a locally noetherian base. Faithful to
-  the page; probably false as it stands (see its docstring).
+  the page; open over a general base (see its docstring).
 * `EtaleToposFaithfulCharZero`: the same over a base of characteristic `0`, as the margin asks.
 
 ## Implementation notes
@@ -76,11 +76,12 @@ for finite-type schemes over a finitely generated infinite field, with pinned mo
 universal homeomorphisms inverted (their Theorem 0.1; faithfulness for `S` qcqs, Jacobson, `X`
 reduced with reduced fibres, Theorem 3.9 and Corollary 3.10). The general base is open.
 
-Our remark, unchecked by a specialist: as stated, without a condition on the characteristic, it
-looks false over `S = Spec 𝔽_p`, since the absolute Frobenius of a reduced `𝔽_p`-scheme of finite
-type is an `𝔽_p`-morphism acting on the small étale topos as the identity (compatibly with the
-base, whose Frobenius is the identity); this may be why the margin asks « `S` de car. 0 ? ». See
-`EtaleToposFaithfulCharZero`. -/
+An earlier version of this docstring suggested that the statement fails over `S = Spec 𝔽_p`,
+the absolute Frobenius acting on the small étale topos as the identity. That does not follow:
+for `X = Spec 𝔽_{p²}` over `S = Spec 𝔽_p`, `X_et ≃ S_et/X`, geometric morphisms over `S_et`
+between such slices are the maps over `S`, and the Frobenius of `X` is not the identity; and
+faithfulness holds for `S` Jacobson by Carlson, Haine and Wolf (Theorem 3.9). The margin's
+« `S` de car. 0 ? » is stated as `EtaleToposFaithfulCharZero`. -/
 @[montpellier "149, 50–51"]
 def EtaleToposFaithful : Prop :=
   ∀ (S X Y : Scheme.{u}) [IsLocallyNoetherian S] (p : X ⟶ S) (q : Y ⟶ S) [IsReduced X]
