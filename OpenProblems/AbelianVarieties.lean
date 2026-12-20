@@ -22,7 +22,11 @@ proved; a `def … : Prop` asserts nothing.
   `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_four`
   (`Literature/RepresentationTheory/Alderliefste2612_01515OppositeBorels.lean`), and for every
   composite `n`: `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_of_not_prime`
-  (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`); true for `n ≤ 3`:
+  (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`); true for every prime
+  `n`: `Grothendieck.Alderliefste2612_01515.kostantAllPairsOppositeTypeA_of_prime`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515Prime.lean`, with Chebotarev's theorem),
+  so that for `n ≥ 2` it holds iff `n` is prime (`kostantAllPairsOppositeTypeA_iff_prime`); true
+  for `n ≤ 3` by a direct argument:
   `Grothendieck.Folder123KostantAllPairs.kostantAllPairsOppositeTypeA_of_le_three`
   (`Grothendieck/RepresentationTheory/Folder123KostantAllPairs.lean`).
 * `KostantOppositeTypeA` (p:kostant): the case `B` fixed (the Borel defining the cyclic element),
@@ -60,7 +64,8 @@ proved; a `def … : Prop` asserts nothing.
   is stated in type `A` only (`KostantAllPairsOppositeTypeA`); for every `n` it is answered in
   hexagon:2612.01515 (Theorem A, AI-produced, unchecked: true exactly for `n` prime), which rests
   on Chebotarev's theorem on the minors of the prime Fourier matrix; the composite case is
-  formalised for every `n`, the prime case only for `n ≤ 3`. The second question (a distinguished
+  formalised for every `n`, and so is the prime case (with Chebotarev's theorem). The second
+  question (a distinguished
   conjugacy class of quadruples, stable under the outer automorphisms) is not stated either.
 
 ## References
@@ -150,14 +155,18 @@ Status:
   `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_of_not_prime`
   (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`): Proposition 2.2 of
   hexagon:2612.01515, negative half, the indicator of the multiples of `a` for `n = a b`;
-* per Theorem A of hexagon:2612.01515 (AI-produced, not checked by a human), true when `n` is
-  prime (Chebotarev's theorem on the minors of the prime Fourier matrix); not formalised.
+* true when `n` is prime, by
+  `Grothendieck.Alderliefste2612_01515.kostantAllPairsOppositeTypeA_of_prime`
+  (`Literature/RepresentationTheory/Alderliefste2612_01515Prime.lean`): Theorem A of
+  hexagon:2612.01515 in type `A`, through Chebotarev's theorem on the minors of the prime Fourier
+  matrix, proved there after Frenkel.
 
 `KostantOppositeTypeA` (`B` fixed) is what Theorems 2.1 and 3.1 of the edition's article answer;
 it implies a positive answer to the « for some » reading, not to this one
 (`Grothendieck.Folder123KostantAllPairs.kostantOppositeTypeA_of_allPairs` is the implication from
 this proposition to that one). The second question of the letter (is there a distinguished
-conjugacy class of quadruples, stable under the outer automorphisms?) is not stated. -/
+conjugacy class of quadruples, stable under the outer automorphisms?) is stated below as
+`KostantOuterInvariantClassTypeA`. -/
 @[montpellier "123, 21–22"]
 def KostantAllPairsOppositeTypeA (n : ℕ) : Prop :=
   ∀ c : Fin n → ℂ, (∀ i, c i ≠ 0) → ∀ π : Equiv.Perm (Fin n),
@@ -166,6 +175,61 @@ def KostantAllPairsOppositeTypeA (n : ℕ) : Prop :=
       (∀ k, ∀ v ∈ V k, (cyclicElement n c) *ᵥ v ∈ V k) →
       ∀ k : Fin (n + 1), ∀ v ∈ V k,
         (∀ j : Fin n, n - (k : ℕ) ≤ (j : ℕ) → v (π j) = 0) → v = 0
+
+/-! ### The second question of the letter, in type `A`
+
+A quadruple `(T, B, T', B')` of `PGL_n(ℂ)` is recorded by two ordered decompositions of `ℂⁿ` into
+lines: `(T, B)` by the `T`-stable lines `L 0, …, L (n-1)`, ordered so that the flag of `B` is
+`L 0 ⊕ ⋯ ⊕ L (k-1)` (the ordering is unique, since the flag of `B` is `T`-stable), and `(T', B')`
+by the lines `L'` of `T'` in the same way. `T'` is in apposition to `(T, B)` when it is the
+centraliser of a cyclic element written in a basis `P` adapted to `L`: its lines are the images
+under `P` of the eigenlines of `cyclicElement n c`, all `c i ≠ 0` (`KostantQuadrupleTypeA`).
+
+The outer automorphism `g ↦ (gᵀ)⁻¹` sends the stabiliser of a subspace `W` to that of its
+orthogonal `W^⊥` for the standard dot product, so it sends the flag `F_k` to `F_{n-k}^⊥`; on
+ordered lines it sends `L` to `outerLines L`, `outerLines L i = (⨁_{j ≠ rev i} L j)^⊥`. A
+conjugacy class of quadruples is stable under it when some `g ∈ GL_n(ℂ)` carries the image back
+(`KostantOuterInvariantClassTypeA`). -/
+
+/-- The orthogonal, for the standard dot product, of the sum of the lines `L j`, `j ≠ rev i`: the
+`i`-th line of the image of the ordered decomposition `L` under the outer automorphism. -/
+noncomputable def outerLines {n : ℕ} (L : Fin n → Submodule ℂ (Fin n → ℂ)) (i : Fin n) :
+    Submodule ℂ (Fin n → ℂ) :=
+  (⨆ (j : Fin n) (_ : j ≠ i.rev), L j).orthogonalBilin
+    (Matrix.toLinearMap₂' ℂ (1 : Matrix (Fin n) (Fin n) ℂ))
+
+/-- `(L, L')` records a quadruple `(T, B, T', B')` with `T'` in apposition to `(T, B)`: in a basis
+`P` whose columns span the lines `L i`, the lines `L'` are the images of the `n` eigenlines of a
+cyclic element `cyclicElement n c`, all `c i ≠ 0`. -/
+def KostantQuadrupleTypeA (n : ℕ) (L L' : Fin n → Submodule ℂ (Fin n → ℂ)) : Prop :=
+  ∃ (P : Matrix (Fin n) (Fin n) ℂ) (c : Fin n → ℂ), IsUnit P.det ∧ (∀ i, c i ≠ 0) ∧
+    (∀ i, L i = ℂ ∙ fun k => P k i) ∧ Function.Injective L' ∧
+    ∀ j, ∃ w : Fin n → ℂ, w ≠ 0 ∧ (∃ μ : ℂ, cyclicElement n c *ᵥ w = μ • w) ∧
+      L' j = ℂ ∙ (P *ᵥ w)
+
+/-- **p:kostant, second question, type `A_{n-1}`** (folder 123, pp. 21–22): is there a conjugacy
+class of quadruples `(T, B, T', B')` of `PGL_n(ℂ)`, `T'` in apposition to `(T, B)`, stable under
+the outer automorphism? Stated as: some quadruple is carried back to itself by some `g ∈ GL_n(ℂ)`
+after the outer automorphism.
+
+Status:
+* false for `n = 2l + 1 ≥ 3`, by the edition's Kostant article (Theorem 10.1): no class is
+  invariant. Its arithmetic is
+  `Grothendieck.Folder123KostantOuter.outer_fixes_no_class`; the group theory that produces its
+  data (`T ∩ N(T')` cyclic of order `n`, generated by a regular diagonal element, and the action of
+  the outer automorphism on it and on the eigenlines of `T'`) is argued there, not formalised, so
+  the negation is not proved here;
+* for `n` even the article finds invariant classes (by computation in types `A_{2l+1}`), so the
+  question as asked, « distinguished », is not settled by invariance; « distinguished » is not
+  stated.
+
+The Prop asks for stability only; it does not ask for uniqueness. -/
+@[montpellier "123, 21–22"]
+def KostantOuterInvariantClassTypeA (n : ℕ) : Prop :=
+  ∃ L L' : Fin n → Submodule ℂ (Fin n → ℂ), KostantQuadrupleTypeA n L L' ∧
+    ∃ g : (Fin n → ℂ) ≃ₗ[ℂ] (Fin n → ℂ), ∀ i,
+      (outerLines L i).map (g : (Fin n → ℂ) →ₗ[ℂ] (Fin n → ℂ)) = L i ∧
+        (outerLines L' i).map (g : (Fin n → ℂ) →ₗ[ℂ] (Fin n → ℂ)) = L' i
 
 /-! ### The classical types `B`, `C`, `D`
 

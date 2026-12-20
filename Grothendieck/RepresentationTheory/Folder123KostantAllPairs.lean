@@ -40,9 +40,12 @@ it for `n ≤ 3`.
 
 ## Not formalised
 
-The case `n` prime in general (Theorem A of hexagon:2612.01515, AI-produced and unchecked, which
-rests on Chebotarev's theorem that every square minor of the prime Fourier matrix is nonzero), and
-the failure for every composite `n` (only `n = 4` is checked, in the Literature file above).
+Nothing for type `A`: the case `n` prime in general is
+`Grothendieck.Alderliefste2612_01515.kostantAllPairsOppositeTypeA_of_prime`, through Chebotarev's
+theorem on the minors of the prime Fourier matrix
+(`Literature/RepresentationTheory/Alderliefste2612_01515Prime.lean`), and the failure for every
+composite `n` is `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_of_not_prime`
+(`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`).
 
 ## References
 

@@ -84,13 +84,15 @@ coordinate labels `0, a`, first two Fourier labels `0, b`), with `x = (v₀ − 
 
 ## Not formalised
 
-Theorem A (all Borel pairs are opposite exactly in types `A_{p−1}`, `p` prime, `B₂`, `G₂`) and
-the prime case of Proposition 2.2, which rests on Chebotarev's theorem that every square minor
-of the prime Fourier matrix is nonzero (Tao, Lemma 1.3); the negative assertion of
-Proposition 2.2 for every composite `n = ab` (only `n = 4` is checked); the equivalence of
+Theorem A outside type `A` (types `B₂` and `G₂` and the failures in the other types); in type `A`
+it is proved in `Alderliefste2612_01515Prime.lean` (`kostantAllPairsOppositeTypeA_iff_prime`,
+with Chebotarev's theorem) and `Alderliefste2612_01515Composite.lean`. Also not formalised: the
+equivalence of
 Lemma 2.1 in full (here only the direction « common unipotent ⇒ not opposite » and, through
 `isOpposite_stab_iff`, « transversal ⇒ opposite »); Kostant's conjugacy theorem (Proposition 1.1)
-that reduces every pair in apposition to the coordinate and Fourier tori; Sections 3–5 (Theorem
+in general (its type-`A` content, that `(T, Z(E'))` is conjugate by an element of `T` to the
+coordinate and Fourier tori, is `commute_cyclicElement_iff_fourier` in
+`Alderliefste2612_01515Conjugacy.lean`); Sections 3–5 (Theorem
 B on digit orders, the unipotent dimensions, the counting recurrence, the classical and
 exceptional types).
 

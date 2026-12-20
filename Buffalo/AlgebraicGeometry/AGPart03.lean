@@ -28,8 +28,10 @@ framework of `Buffalo.AG.Part01`. The status of each entry is in
 
 ## Not formalised
 
-No carrier in mathlib: homotopies between Čech complexes of two coverings (`37068`), complex
-analytic spaces and `X^an` (`37782`, `37848`).
+No carrier in mathlib: complex analytic spaces and `X^an` (`37782`, `37848`). The homotopies
+between Čech complexes of two coverings (`37068`) are `prop_37068` in `Part03a`, through code
+vendored from AxiomMath/StableAdams (`Vendored/StableAdams`); the equal Čech cohomology, on the
+cochain complexes of entry 36021, is `cechComplex_homotopyEquiv`.
 
 ## References
 

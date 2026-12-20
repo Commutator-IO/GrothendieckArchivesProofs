@@ -13,8 +13,10 @@ public import OpenProblems.AlgebraicCycles
 public import OpenProblems.AbelianVarieties
 public import OpenProblems.TopoiStacks
 public import OpenProblems.TopoiStacksNoncoh
+public import OpenProblems.TopoiStacksNoncohRn
 public import OpenProblems.ModuliGalois
 public import OpenProblems.Pseudolines
+public import OpenProblems.Tangent
 public import OpenProblems.EtaleTopos
 public import OpenProblems.Buffalo
 public import OpenProblems.BuffaloQcoh

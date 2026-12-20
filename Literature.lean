@@ -9,11 +9,14 @@ module
 -- directories of `Grothendieck/` (the topic of the folder the paper bears on); a file is named
 -- after the author, the paper's number and its subject. They may import the `Grothendieck`
 -- library.
+public import Literature.AlgebraicGeometry.Alderliefste2612_02987VerticalCorrection
+public import Literature.AlgebraicGeometry.Alderliefste2612_02987Quadric
 public import Literature.AlgebraicGeometry.Planat2612Braid
 public import Literature.AlgebraicGeometry.Planat2612Configurations
 public import Literature.AlgebraicGeometry.Planat2612FourPoints
 public import Literature.AlgebraicGeometry.Planat2612Vandermonde
 public import Literature.AlgebraicTopology.Alderliefste2612_00472CosetGradings
+public import Literature.CategoryTheory.Alderliefste2611_01026Sifted
 public import Literature.Combinatorics.Alderliefste2612_00009Distance
 public import Literature.Combinatorics.Alderliefste2612_00009Flags
 public import Literature.Combinatorics.Alderliefste2612_00009PSL13
@@ -38,10 +41,16 @@ public import Literature.Geometry.Alderliefste2612_00011ParameterRings
 public import Literature.Geometry.Alderliefste2612_00011RotationOrders
 public import Literature.Geometry.Alderliefste2612_00011v4SupportPlanes
 public import Literature.NumberTheory.Alderliefste2612_00023LubinTateLattices
+public import Literature.NumberTheory.Alderliefste2612_00260DegreeTwo
 public import Literature.Order.Alderliefste2612_00411IntervalLogic
+public import Literature.Order.Alderliefste2612_02941EventStructures
+public import Literature.Order.Alderliefste2612_02941PrimeStrata
 public import Literature.RepresentationTheory.Alderliefste2612_01512MultiplierSections
 public import Literature.RepresentationTheory.Alderliefste2612_01513CoprimeFactorizations
 public import Literature.RepresentationTheory.Alderliefste2612_01514CyclotomicCovers
+public import Literature.RepresentationTheory.Alderliefste2612_01515Chebotarev
+public import Literature.RepresentationTheory.Alderliefste2612_01515Conjugacy
 public import Literature.RepresentationTheory.Alderliefste2612_01515OppositeBorels
 public import Literature.RepresentationTheory.Alderliefste2612_01515Composite
+public import Literature.RepresentationTheory.Alderliefste2612_01515Prime
 public import Literature.RingTheory.Alderliefste2612_00979SurjectiveTowers
