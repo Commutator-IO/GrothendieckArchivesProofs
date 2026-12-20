@@ -19,9 +19,14 @@ name: Build
 # pull request builds when the `ci` label is added to it (remove and add it again to rebuild); a
 # `pull_request` event keeps the OIDC identity that may start the VM, which a `workflow_dispatch`
 # on a branch other than main does not have.
+# A push that only touches documentation (`docs/`, Markdown files) does not build: no Lean file
+# reads them.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
     types: [labeled]
   workflow_dispatch:
@@ -70,12 +75,12 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.start-runner.result != 'failure' &&
       (github.event_name != 'pull_request' || github.event.label.name == 'ci') }}
-    # One run per branch: a new run of a pull request cancels its previous one; runs of main are
-    # never cancelled, so that the store is always written. At job level, so that adding another
-    # label (a skipped job) cancels nothing.
+    # One run per branch: a new run cancels the previous one, on main too, so that only the latest
+    # commit builds; the store is written by the run that completes. At job level, so that adding
+    # another label (a skipped job) cancels nothing.
     concurrency:
       group: build-${{ github.event.pull_request.number || github.ref }}
-      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+      cancel-in-progress: true
     runs-on: [self-hosted, linux, x64, lean]
     timeout-minutes: 240
     env:
