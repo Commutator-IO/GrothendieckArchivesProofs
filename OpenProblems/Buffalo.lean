@@ -68,7 +68,8 @@ a specialist.
   `Buffalo/AlgebraicGeometry/GroupSchemeApproximation.lean`.
 * `FiniteEquivalenceRelationsEffective` (§ Effectivity): false (Venken 1971); refuted in Lean
   (`Grothendieck.EffectiveVenken.not_finiteEquivalenceRelationsEffective`,
-  `Grothendieck/AlgebraicGeometry/EffectiveVenkenQuestion.lean`).
+  `Grothendieck/AlgebraicGeometry/EffectiveVenkenQuestion.lean`), and again, on an algebra of
+  dimension 12, by `Grothendieck.EffectiveNagata12.not_finiteEquivalenceRelationsEffective`.
 
 ## Not formalised
 
@@ -611,7 +612,11 @@ a local Artin algebra of dimension 33; refuted in Lean as
 `Grothendieck/AlgebraicGeometry/EffectiveVenken.lean` (`venken_not_effective`, for the algebra
 `B K` and its ideal `venkenRel K`, with the same projections and invariants as here) and the
 finiteness of `B K` over `K` (`module_finite`). A second example, of length 15 (16 in
-characteristic 2), is in the edition's note on effectivity; it is not formalised.
+characteristic 2), is in the edition's note on effectivity; it is not formalised. A third, of
+length 12, `k[m, n, x]/(m², mn, n², x⁴)` with `I = J_C + (nx³ ⊗ x² − nx² ⊗ x³)`,
+`C = k[m, n, mx + nx²]` (hexagon:2612.04453, Theorem dim12-nagata, AI-produced and checked by no
+person), is formalised in `Grothendieck/AlgebraicGeometry/EffectiveNagata12.lean` and
+`EffectiveNagata12Question.lean`: equivalence relation, invariants exactly `C`, not effective.
 -/
 @[buffalo "3ULFIl_2Wis-25190"]
 def FiniteEquivalenceRelationsEffective : Prop :=
