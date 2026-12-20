@@ -49,7 +49,9 @@ and the groups of points of `G` taken as an abstract group.
 ## Readings
 
 On p. 4 the two transcriptions differ on the word before « définie positive » in (**): struck in
-ours, inserted (« symétrique ») in Book II. `polarisation_parity` uses the symmetric form (Book
+ours, inserted (« symétrique ») in Book II. The facsimile leans to Book II: the word is written
+above the line with a loop to « (définie », and the stroke at its foot looks like the underlining
+of « définie positive sur », not a deletion. `polarisation_parity` uses the symmetric form (Book
 II's reading, and the usual sense of a positive definite form); `not_parity_of_pos` shows that
 without it the bracket of p. 5 would not follow. The page writes « `ℚ(1)` est de bidegré
 `(1,1)` » for the object on which `G` acts by `ε`, which it has just called `ℚ(-1)` (both
@@ -200,7 +202,8 @@ noncomputable def skewForm : LinearMap.BilinForm ℝ (Fin 2 → ℝ) :=
     (fun _ _ _ => by simp only [Pi.add_apply]; ring)
     (fun _ _ _ => by simp only [Pi.smul_apply, smul_eq_mul]; ring)
 
-/-- **The symmetry in (**) is needed** (p. 4, our reading, where « symétrique » is struck). In
+/-- **The symmetry in (**) is needed** (p. 4, under a reading where « symétrique » is struck; the
+facsimile leans to its being inserted, as in Book II). In
 weight `n = 0`, with `C = id` (the Hodge structure of type `(0,0)` on `ℝ²`), the form
 `x₀y₀ + x₁y₁ + x₀y₁ - x₁y₀` is `C`-invariant with `φ(x, Cx) > 0` for `x ≠ 0`, and is not
 symmetric. So positivity of `φ(x, Cx)` alone does not give the bracket of p. 5. -/
