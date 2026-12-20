@@ -65,15 +65,17 @@ Totals, recomputed from the nine status tables by `scripts/check_register.py`:
 | 156-3 | 6 | 3 | · | · | · | · | · | · | 9 |
 | 156-4 | 7 | 7 | 3 | 1 | 2 | · | · | · | 20 |
 | 156-5 | 11 | 1 | · | 1 | · | · | · | · | 13 |
-| 156-6 | 20 | 1 | · | · | · | · | · | · | 21 |
-| 156-7 | 24 | 2 | 4 | 2 | · | · | · | · | 32 |
-| 156-8 | 30 | 3 | · | 1 | · | · | · | · | 34 |
-| 156-9 | 23 | 6 | 1 | · | · | · | · | · | 30 |
-| **Total** | **124** | **24** | **8** | **11** | **2** | **·** | **·** | **·** | **169** |
+| 156-6 | 31 | 2 | · | 1 | 2 | 1 | 1 | 1 | 39 |
+| 156-7 | 36 | 7 | 3 | 3 | 4 | 3 | 5 | · | 61 |
+| 156-8 | 32 | 1 | · | 2 | · | 1 | · | · | 36 |
+| 156-9 | 25 | 5 | 1 | · | · | · | · | · | 31 |
+| **Total** | **151** | **27** | **7** | **14** | **8** | **5** | **6** | **1** | **219** |
 
 The register had 168 rows: the 165 of the inventory and 8.20a–c, added by #207. Row 8.25a
 (156-8, p. 112, a lemma on supports missing from the inventory) was added by #220, hence 169.
-Added rows take a letter so that the other numbers do not change.
+Added rows take a letter so that the other numbers do not change. After the review of 20 December,
+the labelled statements the inventory had left out were added with new numbers after the
+existing ones, placed at their page: 6.22–6.39, 7.33–7.61, 8.31–8.32, 9.31 (50 rows).
 
 Statements outside the count — unlabelled results, scholies — appear in the chapter documents at
 their page, marked « not in the count ».

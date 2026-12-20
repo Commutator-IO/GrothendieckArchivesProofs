@@ -163,3 +163,28 @@ checked by hand. *Action*: add both rows.
 $\mathrm{cosupp}^\circ$, $\mathrm{supp}^\circ$ with no reference. *Action*: cite a standard source
 for the closure of a polarity (e.g. G. Birkhoff, *Lattice Theory*, 3rd ed., AMS Colloquium
 Publications 25, 1967, ch. V, on polarities and Galois connections). Not needed for any verdict.
+
+## Answers (21 December 2026)
+
+- **8.2, M1.** Fixed: Book V's reading is proved (`prop2_p9`) and 8.2 is *proved*; our reading
+  stays refuted (`twoSegments_not_compat`); errata, divergence 1 and `review/transcriptions.md`
+  amended.
+- **8.3.** Fixed: both transcriptions read `X ≤ Y`.
+- **8.7.** Fixed: « dropped (not used) », not « struck ».
+- **8.20, M3.** Fixed in the register: the added hypothesis `IsFaithfulSupport` is named (8.20
+  and divergence 21). Replied on the margin: as a condition on all `X`, `Y`, faithfulness cannot
+  follow from full faithfulness for one figure `F`; whether the proofs need it only on `F` is left
+  open.
+- **8.24, M4.** Fixed: read « up to exchange », *proved*; divergence 14 and the errata row
+  reclassified as misprint. The `≶` reading of the sign was not checked on the facsimile.
+- **8.25.** Replied: the criterion for « ouverte » is already in the row; the sense « segment
+  fermé, semi-ouvert, ouvert » of p. 103 is now cited.
+- **Cor. 3, p. 50, M2.** Fixed: row 8.32, *ready* (not struck; b) read in Book V). #234 is not
+  edited here.
+- **Cor. 2, p. 13.** Fixed: row 8.31, *partial* (`cor2_p13` proves the first assertion).
+- **pp. 14–29 and 61, M5.** Fixed: a « not in the count » paragraph names the statements of
+  pp. 15, 16, 17, 22, 26, 61 with the reason (earlier axiomatics replaced on p. 30).
+- **Cor. 3, p. 125.** Fixed: labelled in the « not in the count » paragraph.
+- **p. 38.** Fixed: the remark is proved (`lieux_not_dis`).
+- **M6.** Fixed: rows for p. 9 (margin) and p. 30 (Mag 4′) in `review/transcriptions.md`.
+- **M7.** Fixed: Birkhoff, *Lattice Theory*, ch. V, cited.
