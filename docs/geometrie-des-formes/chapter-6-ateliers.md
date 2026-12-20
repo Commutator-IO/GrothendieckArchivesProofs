@@ -7,7 +7,9 @@
 `Grothendieck/Order/Folder156_6Scholie.lean` (the Théorème-scholie of pp. 32–33, corrected),
 `Grothendieck/Order/Folder156_6Answers.lean` (the counterexample to the second corollary of p. 62,
 the statements 6.22–6.39, a model of At 1–At 13, the Remarque of p. 44),
-`Grothendieck/Order/Folder156_6Finish.lean` (6.26, 6.30, 6.31 (ii), 6.39).
+`Grothendieck/Order/Folder156_6Finish.lean` (6.26, 6.30, 6.31 (ii), 6.39),
+`Grothendieck/Order/Folder156_6Open.lean` (the two open questions: Cor. Main from At 1–At 11, and
+At 14 from At 1–At 13).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -327,14 +329,27 @@ applies.
 
 **6.32 — Cor. Main (p. 76), for figures.** For $G \le F$, $F' \ll F$ inducing $F'_G = F' \vert G$,
 and $G' \ll G$ with $F'_G \le G'$: $F' \between G'$ and $F' \cap G' = F'_G$.
-**Lean:** `Atelier.corMain_76` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*, under At 12. The page
+**Lean:** `Atelier.corMain_76` in `Grothendieck/Order/Folder156_6Answers.lean`;
+`Atelier.CorMain`, `Atelier.corMain_not_of_at11`, `Ex6.not_corMain` in
+`Grothendieck/Order/Folder156_6Open.lean`. Status: *proved*, under At 12. The page
 asks « Est-ce que ça résulte des autres axiomes ? » and posits At 12, which implies it (p. 77);
-here through 6.18. Whether At 1–At 11 imply it is not settled.
+here through 6.18. The answer to his question is no: the atelier `Ex6` (six multistrates,
+thirteen figures) satisfies At 1–At 11, and At 13 too, and not the Cor. Main
+(`Atelier.corMain_not_of_at11`). In it a refinement $u \ll x$ restricts on the face $y < x$ to a
+lieu $w \le y$, yet $u$ and $y$ are not compatible; $u$ and $y$ share the lieu $w$, so At 9 is
+silent, At 10 concerns lieux only, and At 11 cannot produce a common refinement of the single
+strate $x$. A search over all finite ateliers with at most five multistrates found no smaller
+countermodel.
 
 **6.33 — Corollaire Main (p. 76), for multistrates.** For $Y \le X$, $X' \mathring{\ll} X$, $Y'
 \mathring{\ll} Y$ and $X'_Y = X' \vert Y$: $X'_Y \between Y'$ implies $X' \between Y'$.
-**Lean:** `Atelier.corMain_76_mult` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*, under At 12, as
-p. 77 says (with $K = Y$); only $\ll$ is used, not $\mathring{\ll}$.
+**Lean:** `Atelier.corMain_76_mult` in `Grothendieck/Order/Folder156_6Answers.lean`;
+`Atelier.CorMainMult`, `Atelier.corMainMult_not_of_at11`, `Ex6.not_corMainMult`, `Ex6.not_at12`
+in `Grothendieck/Order/Folder156_6Open.lean`. Status: *proved*, under At 12, as
+p. 77 says (with $K = Y$); only $\ll$ is used, not $\mathring{\ll}$. Not from At 1–At 11
+(nor with At 13): it fails in `Ex6`, even with the interior refinements $u \mathring{\ll} x$,
+$y \mathring{\ll} y$ of the page (`Atelier.corMainMult_not_of_at11`); so At 12 is independent of
+At 1–At 11 and At 13 (`Ex6.not_at12`).
 
 **6.34 — Corollaire 1 (p. 78), « ancien At 9'' ».** Under At $9_\Sigma$, (i) of At $9_\Sigma$ and
 $K = X \cap Y \in \mathcal{M}$ give $X \between Y$.
@@ -397,8 +412,13 @@ subdivisions » before At 14. Read as that title says, the corollary is: for $F 
 F_i$, a compatible system of subdivisions $F'_i \preccurlyeq F_i$ glues to a unique refinement
 $F' \preccurlyeq F$; proved from 6.30 and 6.38, under At 9–At 11 and At 13. The extension
 statement that follows ($G \le F$, $G' \preccurlyeq G$ ⇒ a subdivision of $F$ induces $G'$)
-is the axiom At 14, posited by the page and not derived; the reading calls it « recollement des
-subdivisions » too.
+is the axiom At 14, posited by the page; the reading calls it « recollement des
+subdivisions » too. At 14 is derivable in every finite atelier, from At 9, At 10, At 11 and At 13
+(`Atelier.At14`, `Atelier.at14_of_finite` in `Grothendieck/Order/Folder156_6Open.lean`), and more
+generally when pairwise compatible families are majorised (`Atelier.at14_of_coherent`): the
+subdivision is $G'$ together with a maximal family of pairwise compatible lieux of $F$ not
+refining $G$. Not his route (he reduces to $F \in \mathcal{M}$ by gluing). For ateliers with
+infinite pairwise compatible families not majorised, open.
 
 *Unlabelled, p. 44 (not in the count).* The Remarque: an ordered set with At 1–At 3 and $\ll :=
 \le$ satisfies At 1–At 7. **Lean:** `Atelier.ofLe` in `Grothendieck/Order/Folder156_6Answers.lean`. With it, 6.5 and 6.9 hold
@@ -442,8 +462,8 @@ model, not a geometric one.
 | 6.16 | 71–72 | Corollaire 4 | At 11 | `Atelier.cor4_72` | proved | Stated without proof; ours by At 11. |
 | 6.17 | 72 | Corollaire 5 | At 2, At 3, At 5, At 8–At 10 | `Atelier.cor5_72` | proved | The page's first route (At 9, At 10). At 10 is the reading's restitution of the oblique note of p. 64. |
 | 6.18 | 73 | Proposition (?) | At 4, then At 12 | `Atelier.prop73_of_compat`, `Atelier.prop73` | proved | Both senses; the converse under At 12 (passage to figures by At 3, ours). |
-| 6.32 | 76 | Cor. Main | At 12 | `Atelier.corMain_76` | proved | Under At 12, which the page posits for it. From At 1–At 11: not settled. |
-| 6.33 | 76 | Corollaire Main | At 12 | `Atelier.corMain_76_mult` | proved | Under At 12, as p. 77 says. |
+| 6.32 | 76 | Cor. Main | At 12 | `Atelier.corMain_76`, `Atelier.corMain_not_of_at11` | proved | Under At 12, which the page posits for it. His question answered no: false in `Ex6`, which satisfies At 1–At 11 and At 13. |
+| 6.33 | 76 | Corollaire Main | At 12 | `Atelier.corMain_76_mult`, `Atelier.corMainMult_not_of_at11` | proved | Under At 12, as p. 77 says. Not from At 1–At 11, At 13 (`Ex6`, with `≪̊`); At 12 is independent (`Ex6.not_at12`). |
 | 6.34 | 78 | Corollaire 1 | At 9_Σ | — | not formalised | Σ-ateliers not encoded. |
 | 6.35 | 78 | Corollaire 2 | At 9_Σ | — | not formalised | Σ-ateliers not encoded. |
 | 6.19 | 81 | Proposition | At 9–At 11, At 13 | `Atelier.prop81`, `Atelier.exists_lieu_disj` | proved | The figure found is a lieu of `F`. |
@@ -452,7 +472,7 @@ model, not a geometric one.
 | 6.36 | 85 | Proposition | — | `Atelier.Subdiv`, `Atelier.subdiv_refl`, `Atelier.subdiv_trans`, `Atelier.subdiv_antisymm` | proved | `≼` as condition (i) of 6.21. |
 | 6.37 | 85 | Proposition | At 9–At 11, At 13 | `Atelier.subdiv_restr` | proved | His proof (Lemme of p. 82). |
 | 6.38 | 85–86 | Corollaire | At 9–At 11, At 13 | `Atelier.subdiv_iff_restr` | proved | His proof. |
-| 6.39 | 86 | Corollaire 2 | At 9–At 11, At 13 | `Atelier.cor2_86` | proved | Read as its title, the gluing of subdivisions (6.30 + 6.38). The extension At 14 that follows is posited, not derived. |
+| 6.39 | 86 | Corollaire 2 | At 9–At 11, At 13 | `Atelier.cor2_86` | proved | Read as its title, the gluing of subdivisions (6.30 + 6.38). The extension At 14 that follows, posited by the page, holds in finite ateliers from At 9–At 11, At 13 (`Atelier.at14_of_finite`). |
 
 Rows 6.22–6.39 were added after the review of 20 December (labelled statements the first
 inventory left out); they are numbered after the existing rows and placed at their page.
@@ -487,4 +507,13 @@ inventory left out); they are numbered after the existing rows and placed at the
    statement, need $\mathrm{omb}\,F$ (`Atelier.cor83`). Checked by hand.
 10. **Gap** (6.32, 6.33, p. 76). The page asks whether the two « Cor. Main » follow from the other
     axioms and posits At 12. They hold under At 12 (`Atelier.corMain_76`,
-    `Atelier.corMain_76_mult`); whether At 1–At 11 imply them is not settled.
+    `Atelier.corMain_76_mult`). They do not follow from At 1–At 11, nor with At 13: the atelier
+    `Ex6` is a countermodel to both (`Atelier.corMain_not_of_at11`,
+    `Atelier.corMainMult_not_of_at11`), so At 12 is a new axiom, as the page treats it. This
+    answers his question; it refutes nothing he asserts.
+11. **Gap** (At 14, p. 86). The page posits At 14 (a subdivision of a sub-figure extends to a
+    subdivision of the figure). It is not independent in finite ateliers: it follows from At 9,
+    At 10, At 11 and At 13 (`Atelier.at14_of_finite`), and in any atelier whose pairwise
+    compatible families are majorised (`Atelier.at14_of_coherent`). A search over all finite
+    ateliers with at most five multistrates satisfying At 1–At 13 found At 14 everywhere, as the
+    proof predicts. Without the majorisation (infinite ateliers), not settled.
