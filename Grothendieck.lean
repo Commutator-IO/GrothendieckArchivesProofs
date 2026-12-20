@@ -58,6 +58,7 @@ public import Grothendieck.AlgebraicGeometry.Folder36InvariantCycleH1
 public import Grothendieck.AlgebraicGeometry.Folder36Kummer
 public import Grothendieck.AlgebraicGeometry.Folder37
 public import Grothendieck.AlgebraicGeometry.Folder40
+public import Grothendieck.AlgebraicGeometry.Folder40FibreProduct
 public import Grothendieck.AlgebraicGeometry.Folder41
 public import Grothendieck.AlgebraicGeometry.Folder49Flatness
 public import Grothendieck.AlgebraicGeometry.Folder50
