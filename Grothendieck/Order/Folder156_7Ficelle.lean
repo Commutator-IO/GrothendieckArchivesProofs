@@ -73,7 +73,8 @@ failure of orthomodularity is a failure of the modular law. The `Fin` computatio
 ## Not formalised
 
 The general claim of the edition on the grids `m × n` with `m, n ≥ 2` other than `2 × 2` (neither
-modular nor orthomodular) is proved only for `5 × 5`; the reading of `<` strict on both
+modular nor orthomodular) is proved here only for `5 × 5`, and in general in
+`Grothendieck/Order/Folder156_7Grid.lean`; the reading of `<` strict on both
 coordinates only on that grid; and the dense case `]0, 1[ × ]0, 1[` only through
 `not_distrib_of_noMinOrder` (non-distributivity), not for orthomodularity or modularity.
 
