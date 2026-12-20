@@ -281,7 +281,7 @@ end Extension
 
 section Module
 
-open Connection
+open Grothendieck.Folder93.Connection
 
 variable {M : Type*} [AddCommGroup M] (p : ℕ)
   {N N' : Module.End ℤ M} (S : Submodule ℤ M) (hN : ∀ x ∈ S, N x ∈ S) (hN' : ∀ x ∈ S, N' x ∈ S)
