@@ -211,6 +211,7 @@ public import Grothendieck.Order.Folder156_8Supports
 public import Grothendieck.Order.Folder156_8Data
 public import Grothendieck.Order.Folder156_8Completions
 public import Grothendieck.Order.Folder156_8Answers
+public import Grothendieck.Order.Folder156_8Finish
 public import Grothendieck.Order.Folder156_9
 public import Grothendieck.Order.Folder156_9Spatios
 public import Grothendieck.Order.Folder156_9Strates
