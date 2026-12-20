@@ -2,7 +2,8 @@
 
 *Vers une géométrie des formes (topologiques)*, chapter I, handwritten notes of 5–7 June 1986,
 folder 156-1 (26 pages). Lean: `Grothendieck/Order/Folder156_1.lean`,
-`Grothendieck/Order/Folder156_1Orientation.lean` (Corollaire 1 and digons, the orientation theorem).
+`Grothendieck/Order/Folder156_1Orientation.lean` (Corollaire 1 and digons, the orientation theorem),
+`Grothendieck/Order/Folder156_1Completions.lean` (the shape of a failure of Corollaire 1).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -77,6 +78,12 @@ initial piece with $I_{x,u}$, which $K_{x,v}$ avoids. So Corollaire 1 holds in e
 a segment is determined by its extremities (the hypothesis `NoDigon`, ours), in particular in
 the segment model and the interval models. The natural candidate for a countermodel (the
 quotient by $t \mapsto t + 1$ of the line with doubled integers) breaks F1.
+Narrowed again by #239 (`Data.Axioms.interleave_of_not_cor1At`,
+`Data.Axioms.not_sub_of_branch_disjoint` in `Grothendieck/Order/Folder156_1Completions.lean`): in a failure at $(I, x)$, every
+initial piece of the $K_{x,v}$ of F3 contains both a lieu of $I \smallsetminus \{x\}$ and a lieu
+off $I$. A countermodel would have no first point where $K$ meets or leaves $I$ (crossings at
+gaps, as over $\mathbb{Q}$, since F5 forbids lieux of order three). A model of this shape was
+sketched by hand, not checked; no proof was found.
 
 **1.3 — Corollaire 2 (p. 8).** If both extremities of $I$ are regular, $\tilde I \subset J^\circ$
 for some segment $J$.
@@ -123,7 +130,8 @@ two extremities of a single segment lying in distinct classes (`orientable_iff`)
 statement the page proposes to make an axiom. Proved in full for regular connected interval
 models, the linear case (`theorem16_intervals`), where the orientation is the order. Not proved
 and not refuted in general: a loop of overlapping segments reversing the order would give a
-non-orientable model, and none was found or excluded. The page has no proof; ours for the bound:
+non-orientable model, and none was found or excluded; #239 did not advance it (nothing built
+or excluded). The page has no proof; ours for the bound:
 a sub-segment carries the classes of $I$; at a regular $z$ inside $L_0$, F3 compares a segment
 issued from $z$ with $L_0{}_{a,z}$ and $L_0{}_{b,z}$, and it shares an initial piece with one of
 them, since three segments meeting pairwise only in $z$ contradict F5 and F′3; connectedness
@@ -134,7 +142,7 @@ propagates. Only a) and b) are used, not $R_x$.
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
 | 1.1 | 5–6 | Corollaires 1–4 | F1, F2 | `Data.SegModel.bd_inj` | partial | Injectivity of `J ↦ ∂J` only, in a single-segment model. The page proves only the first corollary; the reading's footnote proves all four. |
-| 1.2 | 7 | Corollaire 1 | F1–F4 | `Data.Cor1`, `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint`, `Data.Axioms.cor1At_of_shrink`, `Data.Axioms.exists_digon_of_not_cor1At`, `Data.Axioms.cor1_of_noDigon`, `Data.SegModel.cor1`, `intervals_cor1` | partial | Gap located: Cor. 1 at `(I, x)` ⇔ some `K` issued from `x` with `K ∩ I = {x}`. A failure forces a digon, so Cor. 1 holds without digons (segment and interval models) and under `Shrink`. No model of F1–F5 where it fails found. |
+| 1.2 | 7 | Corollaire 1 | F1–F4 | `Data.Cor1`, `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint`, `Data.Axioms.cor1At_of_shrink`, `Data.Axioms.exists_digon_of_not_cor1At`, `Data.Axioms.cor1_of_noDigon`, `Data.SegModel.cor1`, `intervals_cor1`, `Data.Axioms.interleave_of_not_cor1At` | partial | Gap located: Cor. 1 at `(I, x)` ⇔ some `K` issued from `x` with `K ∩ I = {x}`. A failure forces a digon, and `K` interleaves with `I` near `x`, so Cor. 1 holds without digons (segment and interval models) and under `Shrink`. No model of F1–F5 where it fails found. |
 | 1.3 | 8 | Corollaire 2 | F1–F4 | `Data.Cor2`, `Data.Axioms.cor2_of_cor1`, `Data.Axioms.cor2_of_noDigon` | partial | Cor. 1 ⇒ Cor. 2 proved, so it holds under `Shrink` and without digons; same gap as 1.2. |
 | 1.4 | 11 | Proposition | F1, F2, F′3, F4 | `Data.SegModel.le_iff`, `Data.SegModel.car_sub`, `Data.SegModel.le_swap`, `Data.SegModel.toPartialOrder` | proved | In pieces; one statement gathering the four conditions would be better. |
 | 1.5 | 12–13 | Proposition | F1–F5, F′3 | `Data.SegModel.biorder`, `intervals_axioms`, `intervals_segModel`, `intervals_le_iff` | proved | Not total in general: `Diamond.example_segModel`. F3, F5 not used. |

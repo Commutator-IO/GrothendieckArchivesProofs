@@ -4,7 +4,8 @@
 (139 pages). Lean: `Grothendieck/Order/Folder156_9Strates.lean` (pp. 4–15),
 `Grothendieck/Order/Folder156_9Spatios.lean` (pp. 71–110),
 `Grothendieck/Order/Folder156_9.lean` (pp. 107–110), `Grothendieck/Order/Folder156_9Transposes.lean`
-(p. 49 and pp. 83–121: density, transposes, comorphisms, commensurable families).
+(p. 49 and pp. 83–121: density, transposes, comorphisms, commensurable families),
+`Grothendieck/Order/Folder156_9Completions.lean` (the Proposition of p. 49 with At 4).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -137,10 +138,19 @@ On the way (p. 47), $X \mathring{\ll} Y$ defined by condition (R) is a preorder,
 Atspat 3 holds.
 **Lean:** `AtspatData`, `AtspatData.Atspat3`, `AtspatData.At4`, `AtspatData.dep`,
 `AtspatData.RingLE`, `ringLE_preorder`, `ringLE_antisymm_iff`, `atspat2_page_false` in
-`Grothendieck/Order/Folder156_9Transposes.lean`. Status: *partial*. Proved: the preorder (`ringLE_preorder`), and under At 4 (two
-distinct faces of a stratum are disjoint, which the page says must be imposed in advance,
-pp. 46, 48) antisymmetry iff Atspat 3 (`ringLE_antisymm_iff`). Not proved: the « same thing »
-itself, because the chapter's atelier axioms At 1–At 4 are not encoded. Atspat 2 as our
+`Grothendieck/Order/Folder156_9Transposes.lean`; `prop49`, `prop49_page_false`,
+`AtspatData.CondR`, `Spatial`, `toAtspatData`, `condR_of_ref`, `AtspatData.isMagasin_condR`,
+`AtspatData.intLe_condR_iff`, `AtspatData.atspat3_of_injective` in `Grothendieck/Order/Folder156_9Completions.lean`. Status:
+*corrected*. As listed on p. 49 (« avec les seuls axiomes » Atspat 1–3) it is false: four strata,
+a stratum with two faces that are not disjoint, satisfy Atspat 1–3 and carry no atelier
+structure, At 4 failing (`prop49_page_false`). With At 4 added (two distinct faces of a stratum
+are disjoint, « il faut bien sûr l'imposer d'avance », pp. 46, 48) it holds (`prop49`): a spatial
+atelier structure on $(\mathcal{A}, \trianglelefteq, \mathbin{\vert o\vert})$ exists iff
+Atspat 1–3 and At 4 hold, and it is unique, $\ll$ being condition (R). At 1–At 4 are
+`IsMagasin` of 156-8 (Mag 1–4 renamed on p. 40). His route: necessity of (R) (pp. 44–45); for
+data with Atspat 1–3 and At 4, (R) satisfies At 1–At 4, antisymmetry being p. 47 (ii).
+Before #239: the preorder (`ringLE_preorder`), and under At 4 antisymmetry iff Atspat 3
+(`ringLE_antisymm_iff`). Atspat 2 as our
 transcription reads it, with the non-strict $X \trianglelefteq Y$, contradicts antireflexivity:
 it leaves no stratum at all (`atspat2_page_false`); the strict form, which Book V reads, is the
 one formalised. His route for p. 47 (antisymmetry ⇔ injectivity): under At 4, distinct elements
@@ -385,7 +395,7 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
 | 9.5 | 11 | Lemme | `𝒜̂(L)` | `Strates.lemme_p11`, `Strates.lemme_p11_page_false` | proved | All cases. With `X ≤ a` on p. 9 (ours) it is false; read `X < a` (Book V). |
 | 9.6 | 15 | Théorème | `𝒜̂(L)` | `Strates.theoreme_p15` | proved | The reading's proof. |
 | 9.7 | 15 | Corollaire 1 | `𝒜̂(L)` | `Strates.cor1_page_false`, `Strates.cor1_p15` | corrected | False « sous la condition H_L » (`L` a point); true with `F* ≠ ∅`. |
-| 9.8 | 49 (43–48) | Proposition | Atspat | `AtspatData`, `AtspatData.Atspat3`, `AtspatData.RingLE`, `ringLE_preorder`, `ringLE_antisymm_iff`, `atspat2_page_false` | partial | Proved: `≪̊` by (R) is a preorder, and under At 4 an order iff Atspat 3. Not proved: « atelier spatial = Atspat 1–3 » (At 1–At 4 not encoded). Atspat 2 with non-strict `⊴`, as we read it, is inconsistent. |
+| 9.8 | 49 (43–48) | Proposition | Atspat, At 4 | `prop49`, `prop49_page_false`, `ringLE_antisymm_iff`, `atspat2_page_false` | corrected | With Atspat 1–3 alone false; with At 4 (« à imposer d'avance ») proved, the structure unique, `≪` = condition (R). Atspat 2 with non-strict `⊴`, as we read it, is inconsistent. |
 | 9.9 | 71 | Lemme | disposition | `lemme_p71`, `lemme_p71_injective`, `P71Bijection`, `lemme_p71_not_bijective` | corrected | The bijection of the page is refuted (`σ_E` need not be injective); the formula and the injection are proved. |
 | 9.10 | 79 | Proposition 1 | spatios | `prop1`, `prop1Iso` | proved | Order isomorphism commuting with `∁`, inverse `Sup`. `Σ_E` of p. 78 is `Disposition.instSpatios`. |
 | 9.11 | 80–83 | Proposition 2 | disposition, spatios | `prop2`, `prop2_unique`, `prop2Iso` | proved | The page writes `σ` for `α` in the diagram and in a); `β ∘ α̃ = id` shown directly. |
@@ -433,8 +443,9 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
 8. **Misprint** (9.8, p. 49). Atspat 2 with the non-strict $X \trianglelefteq Y$, as our
    transcription reads it, contradicts the antireflexivity of Atspat 1 (`atspat2_page_false`);
    Book V's strict $X \triangleleft Y$ is formalised.
-9. **Gap** (9.8, p. 49). The equivalence « atelier spatial = Atspat 1–3 » needs At 1–At 4, not
-   encoded; only p. 47 is proved (`ringLE_preorder`, `ringLE_antisymm_iff`).
+9. **False** (9.8, p. 49). « Avec les seuls axiomes » Atspat 1–3 the equivalence fails
+   (`prop49_page_false`); with At 4, which pp. 46, 48 say must be imposed, it holds
+   (`prop49`).
 10. **False** (9.16, p. 87). For an arbitrary preorder, the conclusion fails (`cor5_page_false`);
     it needs the preorder finer than the canonical order (`cor5_p87`).
 11. **Misprint** (9.17, p. 89). The second relation of (iii) b) is written with
