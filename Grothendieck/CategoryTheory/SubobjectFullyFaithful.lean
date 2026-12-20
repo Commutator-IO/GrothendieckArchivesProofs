@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+import Grothendieck.Attr
 
 /-!
 # A left exact functor bijective on subobjects is fully faithful
@@ -23,8 +24,16 @@ behind the corollary « nécessairement pleinement fidèle » of Proposition 6 o
 (*Groupe fondamental [autour de SGA 4 et SGA 7]*; problem `p:domram` of the edition's article on
 open problems): a morphism of ramification domains is, fibre by fibre, a left exact functor
 which, through the axiom R2 and the compatibility with the realisations, is bijective on
-subobjects, hence fully faithful by this lemma. The lemma is the edition's complement: it is not
-on the pages, and nothing here is attributed to a page.
+subobjects, hence fully faithful by this lemma.
+
+Grothendieck states the criterion himself, on p. 216 of the same folder (a Proposition for an
+exact functor `u : C → C'` between multigaloisian categories): (ii) « `u` pleinement fidèle ⟺
+pour tout objet `X` de `C`, l'application `Y ↦ u(Y)` est une bijection de l'ensemble des
+sous-objets de `X` » sur ceux de `u(X)`. `full_of_bijective` is the direction ⇐ of (ii), for any
+finite-limit-preserving functor out of a category with finite limits, and carries the page. The
+rest (faithfulness and conservativity from injectivity alone, the composition step) is the
+edition's complement; (i) of p. 216 (« fidèle ⟺ conservatif ⟺ `u(X) = ∅ ⟹ X = ∅` ») is a
+different criterion and is not formalised.
 
 ## Main results
 
@@ -122,6 +131,7 @@ theorem reflectsIsomorphisms_of_injective (hF : ∀ X, Function.Injective (subob
 `F (X ⨯ Y) ≅ F X ⨯ F Y`, hence the image of a subobject `Γ ⊆ X ⨯ Y` whose first projection
 `Γ → X` is invertible; `h` is the image of `Γ → X ⨯ Y → Y` composed with the inverse of
 `Γ → X`. -/
+@[montpellier "29, 216"]
 theorem full_of_bijective (hF : ∀ X, Function.Bijective (subobjectMap F X)) : F.Full where
   map_surjective {X Y} h := by
     have := reflectsIsomorphisms_of_injective F (fun X => (hF X).injective)
