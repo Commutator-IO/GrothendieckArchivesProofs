@@ -27,7 +27,7 @@ everything; its *supports* are the parts `A = supp° A`, where `supp° = cosupp�
 lattice with an order-reversing involution `∁` such that `x ∧ ∁ x = 0`: in current terms, a
 complete ortholattice; a disposition is an orthogonality space, and its supports are the closed
 sets of the polarity. The statements are formalised in the order of the pages, with the
-numbering of the register `docs/geometrie-des-formes/chapter-9-spatios.md`.
+numbering of the register `docs/registers/geometrie-des-formes/chapter-9-spatios.md`.
 
 ## Main results
 

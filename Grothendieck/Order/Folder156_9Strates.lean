@@ -17,7 +17,7 @@ Grothendieck starts again from the simplest example: an ordered set `L` gives th
 (pages 4–7); then he adds the infinite intervals `I_{<a}` (`a` not minimal) and `I_{>a}`
 (`a` not maximal), which give `𝒜̂(L)` (pages 8–11), so that every finite préfigure `𝔉` has a
 *complementary préfigure* `𝔉* = 𝔉̂ ∖ 𝔉` (pages 12–14) and the cosupport of `𝔉` is the shadow
-of `𝔉*` (page 15). Numbers are those of the register `docs/geometrie-des-formes/`
+of `𝔉*` (page 15). Numbers are those of the register `docs/registers/geometrie-des-formes/`
 (statements 9.1–9.7).
 
 **Reuse.** `𝒜(L)` is the magasin of an ordered set of folder 156-8, and the objects coincide:

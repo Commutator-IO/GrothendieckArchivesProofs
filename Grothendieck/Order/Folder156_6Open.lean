@@ -12,7 +12,7 @@ import Grothendieck.Attr
 /-!
 # Folder 156-6: the two open questions on the ateliers (Cor. Main of p. 76, At 14 of p. 86)
 
-Two questions left open in the register of chapter VI (`docs/geometrie-des-formes/
+Two questions left open in the register of chapter VI (`docs/registers/geometrie-des-formes/
 chapter-6-ateliers.md`, items 6.32, 6.33 and 6.39), for the ateliers of the second mouture
 (`Grothendieck.Folder156_6.Atelier`, numbering of this draft).
 

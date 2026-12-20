@@ -12,7 +12,7 @@ import Grothendieck.Attr
 /-!
 # Folder 156-8: the tests of Corollaire 2, p. 13, and Corollaire 3, p. 50
 
-The last open rows of chapter VIII (`docs/geometrie-des-formes/chapter-8-magasins.md`).
+The last open rows of chapter VIII (`docs/registers/geometrie-des-formes/chapter-8-magasins.md`).
 
 ## Main results
 

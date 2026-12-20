@@ -18,8 +18,8 @@ the axioms C of the first mouture (folder 156-4, fifth start, `Folder156_4Axioms
 poorest model: the *set figures*, admissible families of parts of a set `L` (`Admissible`,
 `SetFig` of `Folder156_5.lean` and `Folder156_5Model.lean`), ordered by sub-figure. This file
 treats the statements of pages 7–46 left open there, in the order of the pages; the numbers 5.x
-are those of the register `docs/geometrie-des-formes/chapter-5-set-figures.md`. With them the
-set model satisfies C 1, C 2, C 3, C 5, C 6 (a), (b), (c), C 7₀, C 8 (0) and C 8 of the fifth
+are those of the register `docs/registers/geometrie-des-formes/chapter-5-set-figures.md`. With them
+the set model satisfies C 1, C 2, C 3, C 5, C 6 (a), (b), (c), C 7₀, C 8 (0) and C 8 of the fifth
 start (`setFig_axioms`); C 4 fails (`not_C4`, `Folder156_5.lean`).
 
 ## Main results

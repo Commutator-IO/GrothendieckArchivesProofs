@@ -19,6 +19,12 @@ The Montpellier statements and their proofs, written out in French, are in the p
 M. Hua, *Grothendieck Montpellier. Énoncés des lectures modernisées démontrés*, Hexagon
 [2611.00125v3](https://hexagonmath.org/pdf/2611.00125v3).
 
+The registers of the long texts, *Vers une géométrie des formes* (folders 156-1 to 156-9, #203,
+#234) and *Théorie des motifs* (folders 10 to 18, #235), say for each labelled statement which
+declarations of this repository prove, correct or refute it. They live in the edition, under
+[`docs/registers/`](https://github.com/Commutator-IO/grothendieck-project/tree/main/docs/registers),
+with the script that checks them against this repository (`scripts/check_register.py --gap`).
+
 A map of this code, every file placed by folder and topic, as a city or a treemap:
 [grothendieck.commutator.io/built/map](https://grothendieck.commutator.io/built/map/).
 

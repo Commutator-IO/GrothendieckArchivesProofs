@@ -12,7 +12,7 @@ import Grothendieck.Attr
 /-!
 # Folder 156-4: the open rows of the fourth and fifth starts
 
-The last open rows of chapter IV (`docs/geometrie-des-formes/chapter-4-contrees.md`).
+The last open rows of chapter IV (`docs/registers/geometrie-des-formes/chapter-4-contrees.md`).
 
 ## Main results
 
