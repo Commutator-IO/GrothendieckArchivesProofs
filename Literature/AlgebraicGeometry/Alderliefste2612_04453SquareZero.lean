@@ -10,7 +10,17 @@ public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 /-!
-# Effectivity on a square-zero thickening of a rational point
+# Alderliefste, hexagon:2612.04453: effectivity on a square-zero thickening of a point
+
+Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.04453,
+version 2 (19 December 2026, https://hexagonmath.org/2612.04453v2), *Non-effective
+finite equivalence relations exist on schemes of length 12 over every field, answering a question
+of Hua*. The file was written from the working paper of Gemini 4 Neon and GPT-6.3 Astra behind it
+(*Length-12 non-effective finite equivalence relations on finite schemes over any field and sharp
+nilpotency and length lower bounds*), whose labels it keeps. Its Theorem `m3-effective` is the
+last sentence of Theorem `main` of version 2 (`𝔪³ = 0`), proved there in § « Cube-zero radicals »
+by a filtered retraction (Lemma `reductions`, Proposition `lifting`); its bound `dim_k A ≤ 4`
+(Theorem `dim4`) has become `dim_k A ≤ 6`.
 
 `OpenProblems.Buffalo.FiniteEquivalenceRelationsEffective` asks whether every closed equivalence
 relation `R = V(I) ⊆ X × X` on a finite scheme `X = Spec A` over a field `k` is effective, that is
@@ -61,10 +71,9 @@ of `L` is invariant, because `f = (ρ₁ f) ⊗ 1 - 1 ⊗ (ρ₁ f) + P(f)` for 
 
 ## References
 
-* hexagon:2612.04453, *Length-12 non-effective finite equivalence relations on finite schemes
-  over any field and sharp nilpotency and length lower bounds*, by Gemini 4 Neon and
-  GPT-6.3 Astra (AI-produced, checked by no person), § 4, Theorem `m3-effective` and
-  Corollary `loewy-exact`
+* Alderliefste, hexagon:2612.04453v2 (AI-produced, checked by no person), Theorem `main` and
+  § « Cube-zero radicals »; § 4, Theorem `m3-effective` and Corollary `loewy-exact` of the working
+  paper of Gemini 4 Neon and GPT-6.3 Astra
 * M. Hua, hexagon:2611.01019v2, Remark 10
 * J. Venken, « Non effectivité de la descente de modules plats par un morphisme fini d'anneaux
   locaux artiniens », C. R. Acad. Sci. Paris Sér. A 272 (1971), A1553–A1554, Corollary 3.1
@@ -72,7 +81,7 @@ of `L` is invariant, because `f = (ρ₁ f) ⊗ 1 - 1 ⊗ (ρ₁ f) + P(f)` for 
 
 @[expose] public section
 
-namespace Grothendieck.EffectiveCubeZero
+namespace Literature.Alderliefste2612_04453
 
 open OpenProblems.Buffalo TensorProduct
 
@@ -428,4 +437,4 @@ theorem squareZeroEffective (k : Type u) [Field k] (A : Type u) [CommRing A] [Al
     (hI : IsEquivalenceRelationIdeal k A I) : IsEffectiveIdeal k A I :=
   isEffectiveIdeal_of_isLocalRing hk hm hI
 
-end Grothendieck.EffectiveCubeZero
+end Literature.Alderliefste2612_04453

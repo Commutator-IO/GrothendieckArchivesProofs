@@ -8,7 +8,15 @@ module
 public import Mathlib
 
 /-!
-# Split exactness over a local ring from the special fibre
+# Alderliefste, hexagon:2612.04459: split exactness over a local ring from the special fibre
+
+Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.04459,
+version 2 (19 December 2026, https://hexagonmath.org/2612.04459v2), *A locally
+realizable Picard symmetry on the projective line in characteristic two has a nonzero global
+obstruction*. The file follows the machine note HUA-Q04 behind it (KokunoYumeto/
+grothendieck-montpellier-archive, `research/hua_open_problems/HUA-Q04`), whose numbering it keeps;
+in version 2 its Lemma 2.2 is the paragraph « Here is why arbitrary `L` is allowed » of the proof
+of Theorem `van` (affine vanishing of `Extⁱ(G, W(P))` for `1 < i < 2p − 2`).
 
 Let `(R, 𝔪, k)` be a local ring and `P₁ →f P₂ →g P₃` a complex of `R`-modules (`g ∘ f = 0`)
 with `P₂` and `P₃` finite free. If the reduced sequence `k ⊗ P₁ → k ⊗ P₂ → k ⊗ P₃` is exact at
@@ -64,14 +72,15 @@ is free. Tensor products are taken on the left (`M ⊗ P`), as in Mathlib.
 
 ## References
 
-* hexagon:2612.04459 (machine note HUA-Q04; AI-produced, checked by no person), Lemma 2.2
-  `lem:split-exact` and the proof of Theorem `thm:main-local` (a)
+* Alderliefste, hexagon:2612.04459v2 (AI-produced, checked by no person), proof of Theorem
+  `van`; machine note HUA-Q04, Lemma 2.2 `lem:split-exact` and the proof of Theorem
+  `thm:main-local` (a)
 * Stacks Project, Tag 00NZ
 -/
 
 @[expose] public section
 
-namespace Grothendieck.LocalSplitExact
+namespace Literature.Alderliefste2612_04459
 
 open TensorProduct IsLocalRing
 
@@ -228,4 +237,4 @@ theorem exact_lTensor_of_cochain {P : ℤ → Type*} [∀ n, AddCommGroup (P n)]
     Function.Exact ((d n).lTensor M) ((d (n + 1)).lTensor M) :=
   exact_lTensor_of_exact_lTensor_residueField (d n) (d (n + 1)) (hd n) hex M
 
-end Grothendieck.LocalSplitExact
+end Literature.Alderliefste2612_04459

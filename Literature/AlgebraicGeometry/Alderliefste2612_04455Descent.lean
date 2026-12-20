@@ -5,13 +5,20 @@ Authors: Michel Hua
 -/
 module
 
-public import Grothendieck.AlgebraicGeometry.QcohFubini
+public import Literature.AlgebraicGeometry.Alderliefste2612_04455ColumnFilter
 
 /-!
-# The Fubini filter: the descent datum of hexagon:2612.04455 is not effective
+# Alderliefste, hexagon:2612.04455: the descent datum on the column filter is not effective
 
-Continuation of `QcohFubini.lean`. For a family `g = (g_A)_{A ∈ F}`, `g_A ∈ ∏_p ℤ/p`, the Buffalo
-note on quasi-coherent descent (hexagon:2612.00854, Proposition 5.3) builds the descent datum
+Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.04455,
+version 2 (19 December 2026, https://hexagonmath.org/2612.04455v2), *Adding at least `ℵ₂` Cohen
+reals makes every free ultrafilter cover of `Spec ℤ` effective for quasi-coherent descent*.
+Continuation of `Alderliefste2612_04455ColumnFilter`, whose header says how the labels of the
+working paper used here correspond to version 2 (Theorem `fubini` is the Column example,
+Proposition `main`, with the datum of Proposition `effect`).
+
+For a family `g = (g_A)_{A ∈ F}`, `g_A ∈ ∏_p ℤ/p`, the Buffalo note on
+quasi-coherent descent (hexagon:2612.00854, Proposition 5.3) builds the descent datum
 
   `N_A = ℤ_A ⊕ ⊕_{p ∉ A} ℤ/p`,  `φ_{A,B}(r, t) = (r, t + r t_{A,B})` over `ℤ_{A ∪ B}`,
 
@@ -53,12 +60,13 @@ on `Spec ℤ`. With them, `¬ QcohDescentEffective` would follow.
 ## References
 
 * M. Hua, hexagon:2612.00854, § 5, Proposition 5.3
-* hexagon:2612.04455 (Gemini 4 Neon, AI-produced, checked by no person), Theorem `fubini`
+* Alderliefste, hexagon:2612.04455v2 (AI-produced, checked by no person), Propositions `effect`
+  and `main`; Theorem `fubini` of the working paper of Gemini 4 Neon
 -/
 
 @[expose] public section
 
-namespace Grothendieck.QcohFubini
+namespace Literature.Alderliefste2612_04455
 
 open Set
 
@@ -249,4 +257,4 @@ theorem not_isEffective_primesFamily : ¬ IsEffective (fubini primesCol) primesF
   fun h => primes_fubini.2.2.2.2 (isTrivial_of_isEffective
     (fun p => fubini_le_cofinite primesCol (finite_singleton p).compl_mem_cofinite) h)
 
-end Grothendieck.QcohFubini
+end Literature.Alderliefste2612_04455

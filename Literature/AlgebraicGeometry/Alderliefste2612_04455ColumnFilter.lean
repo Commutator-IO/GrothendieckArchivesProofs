@@ -8,7 +8,21 @@ module
 public import Mathlib
 
 /-!
-# The Fubini filter on the primes: a coherent family that is not trivial
+# Alderliefste, hexagon:2612.04455: the column filter, a coherent family that is not trivial
+
+Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.04455,
+version 2 (19 December 2026, https://hexagonmath.org/2612.04455v2), *Adding at least `ℵ₂` Cohen
+reals makes every free ultrafilter cover of `Spec ℤ` effective for quasi-coherent descent*.
+This file and its continuations `Alderliefste2612_04455Descent`,
+`Alderliefste2612_04455Equalizer` and `Alderliefste2612_04455Tall` were written from the working
+paper of Gemini 4 Neon behind it (*Quasi-coherent descent fails in ZFC along the Fubini-filter
+canonical covering of the spectrum of the integers and is independent of ZFC along ultrafilter
+coverings*), whose labels they keep. In version 2 its Theorem `fubini` is the Column example
+(Proposition `main`) with the descent datum of Proposition `effect`, and its Theorem `filter-char`
+and Lemma `claim-I` are Proposition `cover`, condition (F2) below being the tallness of the dual
+ideal. Version 2 keeps the column example as background (Zixuan He had announced a ZFC
+counterexample for general filters); its main theorem, effectivity along every free ultrafilter
+after adding at least `ℵ₂` Cohen reals, is not formalised.
 
 The first question of the Buffalo note on quasi-coherent descent (`QcohDescentEffective`,
 `OpenProblems/BuffaloQcoh.lean`) asks whether quasi-coherent sheaves descend effectively along
@@ -46,23 +60,22 @@ column; removing one such point per column gives a member `A` on which `g_A = 0 
   being a universal effective epimorphism (in `Aff` in ZF, in `Sch` in ZF + BPI), through the
   module equalizer and the argument of Stacks 0EUE–0EUG.
 * The descent datum `N_A = ℤ_A ⊕ ⊕_{p ∉ A} ℤ/p` and the direction « effective ⇒ trivial » of the
-  note's Proposition 5.3 are in `QcohFubiniDescent.lean`. With the theorem above,
+  note's Proposition 5.3 are in `Alderliefste2612_04455Descent`. With the theorem above,
   `¬ QcohDescentEffective` would follow.
 * The paper's second theorem (Cohen model): along ultrafilters effectivity is independent of
   ZFC.
 
 ## References
 
-* hexagon:2612.04455, *Quasi-coherent descent fails in ZFC along the Fubini-filter canonical
-  covering of the spectrum of the integers and is independent of ZFC along ultrafilter coverings*,
-  by Gemini 4 Neon (AI-produced, checked by no person), Theorem `fubini`
+* Alderliefste, hexagon:2612.04455v2 (AI-produced, checked by no person), Propositions `cover`,
+  `effect` and `main` (Column example); Theorem `fubini` of the working paper of Gemini 4 Neon
 * M. Hua, hexagon:2612.00854, § 5 (Lemma 5.1, Proposition 5.3) and § 6
 * Stacks Project, Tags 0EUE–0EUG
 -/
 
 @[expose] public section
 
-namespace Grothendieck.QcohFubini
+namespace Literature.Alderliefste2612_04455
 
 open Set
 
@@ -245,4 +258,4 @@ theorem primes_fubini :
       have : Fact (p : ℕ).Prime := ⟨p.prop⟩
       exact zero_ne_one⟩
 
-end Grothendieck.QcohFubini
+end Literature.Alderliefste2612_04455
