@@ -62,7 +62,7 @@ this file does not import the literature tree.
 ## Not formalised
 
 * Part 2°) of the Proposition of page 29 (order exactly `n` at every point iff `Ψ_n(α) = 0`
-  and `n` invertible): it needs the passage to residue fields and the order of `ζ` there.
+  and `n` invertible) is not here: it is `Folder85Order.exactOrder_everywhere_iff`.
 * Forms of `PGL₂` other than the split one, and forms of `SL₂`: only split `PGL₂`, through a
   lift `g ∈ GL₂(R)`, is treated, as in `Folder85.lean`.
 
