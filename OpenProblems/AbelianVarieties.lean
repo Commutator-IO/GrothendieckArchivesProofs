@@ -186,7 +186,8 @@ Status:
   `Grothendieck.Alderliefste2612_01515.kostantAllPairsOppositeTypeA_of_prime`
   (`Literature/RepresentationTheory/Alderliefste2612_01515Prime.lean`): Theorem A of
   hexagon:2612.01515 in type `A`, through Chebotarev's theorem on the minors of the prime Fourier
-  matrix, proved there after Frenkel.
+  matrix, proved after Frenkel (now imported from lean-pool,
+  `LeanPool.NumberTheoryToolkit.ChebotarevFourierMinors` and `ToriInApposition`).
 
 `KostantOppositeTypeA` (`B` fixed) is what Theorems 2.1 and 3.1 of the edition's article answer;
 it implies a positive answer to the « for some » reading, not to this one

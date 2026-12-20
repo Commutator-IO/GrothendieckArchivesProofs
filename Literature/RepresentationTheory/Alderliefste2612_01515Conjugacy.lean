@@ -151,7 +151,8 @@ theorem shift_mulVec_apply (x : Fin (m + 1) → ℂ) (i : Fin (m + 1)) :
 theorem shift_mulVec_fourierVec {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (m + 1)) (a : Fin (m + 1)) :
     cyclicElement (m + 1) 1 *ᵥ fourierVec ζ a = ζ ^ (a : ℕ) • fourierVec ζ a := by
   funext i
-  rw [shift_mulVec_apply, Pi.smul_apply, smul_eq_mul, fourierVec, fourierVec]
+  rw [shift_mulVec_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [GeneralLinearGroup.fourierVector]
   by_cases hi : (i : ℕ) < m
   · have hval : ((i + 1 : Fin (m + 1)) : ℕ) = i + 1 := Fin.val_add_one_of_lt (by
       rw [Fin.lt_def, Fin.val_last]; exact hi)
@@ -179,7 +180,8 @@ theorem eq_smul_fourierVec {ζ : ℂ} (a : Fin (m + 1)) {w : Fin (m + 1) → ℂ
       rw [h1, ih (by omega), pow_succ]
       ring
   funext j
-  rw [Pi.smul_apply, smul_eq_mul, fourierVec, key j j.isLt, mul_comm]
+  rw [Pi.smul_apply, smul_eq_mul, fourierVec, GeneralLinearGroup.fourierVector, key j j.isLt,
+    mul_comm]
 
 /-- **The centraliser of the shift is the Fourier torus**: `M` commutes with `X` iff every Fourier
 vector `v_a` is an eigenvector of `M`. -/
