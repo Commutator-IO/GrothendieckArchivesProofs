@@ -71,8 +71,9 @@ is still a universal effective epimorphism of schemes (in ZF + BPI, the argument
 0EUE–0EUG needing of `U` only that a set of primes meeting every complement in a finite set is
 finite), and the same extension, with value `1` on the columns that the complement of `A` meets in
 an infinite set, is not effective. This needs no hypothesis beyond ZFC. The edition has checked
-the filter, the coherence and non-triviality of this family and the module descent; the same
-paper's independence result for ultrafilters (Cohen model) is not checked.
+the filter, the coherence and non-triviality of this family (in Lean:
+`Grothendieck.QcohFubini.primes_fubini`) and, on paper, the module descent; the same paper's
+independence result for ultrafilters (Cohen model) is not checked.
 
 Choices: descent data of quasi-coherent sheaves are descent data of sheaves of modules with
 quasi-coherent components, since Mathlib does not have the sub-pseudofunctor of quasi-coherent
