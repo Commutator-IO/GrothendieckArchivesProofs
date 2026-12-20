@@ -272,25 +272,27 @@ def triple (j k l : ι) : Faces ι 3 :=
   ⟨{j, k, l}, Finset.insert_nonempty _ _, Finset.card_le_three⟩
 
 omit [DecidableEq ι] in
-theorem sing_le {r : ℕ} (hr : 1 ≤ r) {j : ι} {c : Faces ι r} (h : j ∈ c.1) :
+theorem sing_le {r : ℕ} (hr : 1 ≤ r) {j : ι} {c : Faces ι r} (h : j ∈ c.val) :
     sing r hr j ≤ c :=
   Finset.singleton_subset_iff.2 h
 
+omit [DecidableEq ι] in
 /-- **The case `n = 0` of Corollary 1.2, sufficiency, at one point.** Keeping the intersections
 of at most three members, every local system of sets on the membership poset is trivial: the
 deleted intersections are not needed for sheaves of sets. -/
 theorem isTrivial_faces_three [Nonempty ι] (L : LocalSystem.{u} (Faces ι 3)) : L.IsTrivial := by
+  classical
   obtain ⟨j₀⟩ := ‹Nonempty ι›
   have h1 : 1 ≤ 3 := by norm_num
   have h2 : 2 ≤ 3 := by norm_num
   let s : ι → Faces ι 3 := sing 3 h1
   let q : ι → Faces ι 3 := pair 3 h2 j₀
-  have h0q : ∀ j, j₀ ∈ (q j).1 := fun j => by simp [q, pair]
-  have hjq : ∀ j, j ∈ (q j).1 := fun j => by simp [q, pair]
+  have h0q : ∀ j, j₀ ∈ (q j).val := fun j => by simp [q, pair]
+  have hjq : ∀ j, j ∈ (q j).val := fun j => by simp [q, pair]
   -- transport from the base vertex `{j₀}` to `{j}` through the edge `{j₀, j}`
   let ψ : ∀ j, L.F (s j₀) ≃ L.F (s j) := fun j =>
     (L.map (sing_le h1 (h0q j))).trans (L.map (sing_le h1 (hjq j))).symm
-  have key : ∀ (j : ι) (t : Faces ι 3) (h0 : j₀ ∈ t.1) (hj : j ∈ t.1),
+  have key : ∀ (j : ι) (t : Faces ι 3) (h0 : j₀ ∈ t.val) (hj : j ∈ t.val),
       (ψ j).trans (L.map (sing_le h1 hj)) = L.map (sing_le h1 h0) := by
     intro j t h0 hj
     have hq : q j ≤ t := Finset.insert_subset_iff.2 ⟨h0, Finset.singleton_subset_iff.2 hj⟩
@@ -301,7 +303,7 @@ theorem isTrivial_faces_three [Nonempty ι] (L : LocalSystem.{u} (Faces ι 3)) :
     rw [e1, e2]
     ext a
     simp [ψ]
-  have indep : ∀ (c : Faces ι 3) (j k : ι) (hj : j ∈ c.1) (hk : k ∈ c.1),
+  have indep : ∀ (c : Faces ι 3) (j k : ι) (hj : j ∈ c.val) (hk : k ∈ c.val),
       (ψ j).trans (L.map (sing_le h1 hj)) = (ψ k).trans (L.map (sing_le h1 hk)) := by
     intro c j k hj hk
     let p : Faces ι 3 := pair 3 h2 j k
@@ -311,11 +313,11 @@ theorem isTrivial_faces_three [Nonempty ι] (L : LocalSystem.{u} (Faces ι 3)) :
       intro x hx
       simp only [p, t, pair, triple, Finset.mem_insert, Finset.mem_singleton] at hx ⊢
       tauto
-    have hjp : j ∈ p.1 := by simp [p, pair]
-    have hkp : k ∈ p.1 := by simp [p, pair]
-    have h0t : j₀ ∈ t.1 := by simp [t, triple]
-    have hjt : j ∈ t.1 := by simp [t, triple]
-    have hkt : k ∈ t.1 := by simp [t, triple]
+    have hjp : j ∈ p.val := by simp [p, pair]
+    have hkp : k ∈ p.val := by simp [p, pair]
+    have h0t : j₀ ∈ t.val := by simp [t, triple]
+    have hjt : j ∈ t.val := by simp [t, triple]
+    have hkt : k ∈ t.val := by simp [t, triple]
     have ej : L.map (sing_le h1 (c := t) hjt) = (L.map (sing_le h1 hjp)).trans (L.map hpt) :=
       L.map_trans _ _
     have ek : L.map (sing_le h1 (c := t) hkt) = (L.map (sing_le h1 hkp)).trans (L.map hpt) :=
@@ -334,14 +336,16 @@ theorem isTrivial_faces_three [Nonempty ι] (L : LocalSystem.{u} (Faces ι 3)) :
     have eck : L.map (sing_le h1 (c := c) hk) = (L.map (sing_le h1 hkp)).trans (L.map hp) :=
       L.map_trans _ _
     rw [ecj, eck, ← Equiv.trans_assoc, ep, Equiv.trans_assoc]
-  refine ⟨L.F (s j₀), fun c => (ψ c.2.1.choose).trans (L.map (sing_le h1 c.2.1.choose_spec)),
+  refine ⟨L.F (s j₀),
+    fun c => (ψ c.property.1.choose).trans (L.map (sing_le h1 c.property.1.choose_spec)),
     fun {c d} h a => ?_⟩
-  have hd : c.2.1.choose ∈ d.1 := h c.2.1.choose_spec
+  have hd : c.property.1.choose ∈ d.val := h c.property.1.choose_spec
   have e : L.map (sing_le h1 (c := d) hd) =
-      (L.map (sing_le h1 (c := c) c.2.1.choose_spec)).trans (L.map h) := L.map_trans _ _
-  change L.map h ((ψ c.2.1.choose).trans (L.map (sing_le h1 c.2.1.choose_spec)) a) =
-    ((ψ d.2.1.choose).trans (L.map (sing_le h1 d.2.1.choose_spec))) a
-  rw [indep d d.2.1.choose c.2.1.choose d.2.1.choose_spec hd, e]
+      (L.map (sing_le h1 (c := c) c.property.1.choose_spec)).trans (L.map h) := L.map_trans _ _
+  change L.map h
+      ((ψ c.property.1.choose).trans (L.map (sing_le h1 c.property.1.choose_spec)) a) =
+    ((ψ d.property.1.choose).trans (L.map (sing_le h1 d.property.1.choose_spec))) a
+  rw [indep d d.property.1.choose c.property.1.choose d.property.1.choose_spec hd, e]
   rfl
 
 /-! ### The hexagon: three identical opens and their three pairwise intersections -/
@@ -362,7 +366,7 @@ def hexEquiv (c d : Finset (Fin 3)) : Bool ≃ Bool :=
 
 theorem hexTwist_trans :
     ∀ c d e : Faces (Fin 3) 2, c ≤ d → d ≤ e → ∀ b,
-      hexTwist c.1 e.1 b = hexTwist d.1 e.1 (hexTwist c.1 d.1 b) := by
+      hexTwist c.val e.val b = hexTwist d.val e.val (hexTwist c.val d.val b) := by
   decide +kernel
 
 /-- **The hexagon local system** on the membership poset of three identical opens with their
@@ -370,7 +374,7 @@ three pairwise intersections (Corollary 1.2 at `n = 0`, sharpness; the paper's e
 proof of Corollary 1.2): the two-element set, transported around the hexagon, is interchanged. -/
 def hexagon : LocalSystem.{0} (Faces (Fin 3) 2) where
   F _ := Bool
-  map {c d} _ := hexEquiv c.1 d.1
+  map {c d} _ := hexEquiv c.val d.val
   map_trans {c d e} h₁ h₂ := by
     ext b
     exact hexTwist_trans c d e h₁ h₂ b
@@ -389,24 +393,24 @@ theorem hexagon_not_isTrivial : ¬ hexagon.IsTrivial := by
   let a : A := (φ (hv 0)).symm true
   let b : Faces (Fin 3) 2 → Bool := fun c => φ c a
   have ha : b (hv 0) = true := (φ (hv 0)).apply_symm_apply true
-  have s1 : hexTwist (hv 0).1 (he 0 1).1 (b (hv 0)) = b (he 0 1) :=
+  have s1 : hexTwist (hv 0).val (he 0 1).val (b (hv 0)) = b (he 0 1) :=
     hφ (show hv 0 ≤ he 0 1 by decide) a
-  have s2 : hexTwist (hv 1).1 (he 0 1).1 (b (hv 1)) = b (he 0 1) :=
+  have s2 : hexTwist (hv 1).val (he 0 1).val (b (hv 1)) = b (he 0 1) :=
     hφ (show hv 1 ≤ he 0 1 by decide) a
-  have s3 : hexTwist (hv 1).1 (he 1 2).1 (b (hv 1)) = b (he 1 2) :=
+  have s3 : hexTwist (hv 1).val (he 1 2).val (b (hv 1)) = b (he 1 2) :=
     hφ (show hv 1 ≤ he 1 2 by decide) a
-  have s4 : hexTwist (hv 2).1 (he 1 2).1 (b (hv 2)) = b (he 1 2) :=
+  have s4 : hexTwist (hv 2).val (he 1 2).val (b (hv 2)) = b (he 1 2) :=
     hφ (show hv 2 ≤ he 1 2 by decide) a
-  have s5 : hexTwist (hv 2).1 (he 0 2).1 (b (hv 2)) = b (he 0 2) :=
+  have s5 : hexTwist (hv 2).val (he 0 2).val (b (hv 2)) = b (he 0 2) :=
     hφ (show hv 2 ≤ he 0 2 by decide) a
-  have s6 : hexTwist (hv 0).1 (he 0 2).1 (b (hv 0)) = b (he 0 2) :=
+  have s6 : hexTwist (hv 0).val (he 0 2).val (b (hv 0)) = b (he 0 2) :=
     hφ (show hv 0 ≤ he 0 2 by decide) a
-  have t1 : ∀ b, hexTwist (hv 0).1 (he 0 1).1 b = !b := by decide
-  have t2 : ∀ b, hexTwist (hv 1).1 (he 0 1).1 b = b := by decide
-  have t3 : ∀ b, hexTwist (hv 1).1 (he 1 2).1 b = b := by decide
-  have t4 : ∀ b, hexTwist (hv 2).1 (he 1 2).1 b = b := by decide
-  have t5 : ∀ b, hexTwist (hv 2).1 (he 0 2).1 b = b := by decide
-  have t6 : ∀ b, hexTwist (hv 0).1 (he 0 2).1 b = b := by decide
+  have t1 : ∀ b, hexTwist (hv 0).val (he 0 1).val b = !b := by decide
+  have t2 : ∀ b, hexTwist (hv 1).val (he 0 1).val b = b := by decide
+  have t3 : ∀ b, hexTwist (hv 1).val (he 1 2).val b = b := by decide
+  have t4 : ∀ b, hexTwist (hv 2).val (he 1 2).val b = b := by decide
+  have t5 : ∀ b, hexTwist (hv 2).val (he 0 2).val b = b := by decide
+  have t6 : ∀ b, hexTwist (hv 0).val (he 0 2).val b = b := by decide
   rw [t1, ha] at s1
   rw [t2] at s2
   rw [t3] at s3
@@ -429,9 +433,10 @@ def ArrowIso {α β : Type*} (f g : α → β) : Prop :=
   ∃ (e₁ : α ≃ α) (e₂ : β ≃ β), ∀ a, g (e₁ a) = e₂ (f a)
 
 /-- The rank (size of the image) is an isomorphism invariant. -/
-theorem card_image_eq_of_arrowIso {α β : Type*} [Fintype α] [DecidableEq α] [DecidableEq β]
+theorem card_image_eq_of_arrowIso {α β : Type*} [Fintype α] [DecidableEq β]
     {f g : α → β} (h : ArrowIso f g) :
     (Finset.univ.image f).card = (Finset.univ.image g).card := by
+  classical
   obtain ⟨e₁, e₂, he⟩ := h
   have hg : g ∘ e₁ = e₂ ∘ f := funext he
   calc (Finset.univ.image f).card = ((Finset.univ.image f).image e₂).card :=
@@ -475,8 +480,8 @@ section Twisted
 /-- The seven proper subsets of `{0, 1, 2}`, a meet-semilattice under `∩`. -/
 abbrev Proper := {s : Finset (Fin 3) // s.card ≤ 2}
 
-theorem inter_mem_proper (c d : Proper) : (c.1 ∩ d.1).card ≤ 2 :=
-  (Finset.card_le_card Finset.inter_subset_left).trans c.2
+theorem inter_mem_proper (c d : Proper) : (c.val ∩ d.val).card ≤ 2 :=
+  (Finset.card_le_card Finset.inter_subset_left).trans c.property
 
 /-- The transition maps: `* = none` is fixed; `0, 1` are exchanged along `{0} ⊆ {0, 1}`. -/
 def twist (c d : Finset (Fin 3)) (v : Option Bool) : Option Bool :=
@@ -484,10 +489,10 @@ def twist (c d : Finset (Fin 3)) (v : Option Bool) : Option Bool :=
 
 /-- The points of the disjoint union `X_{Δ₀} = ∐_c X_c`: one point `*` over `∅` and
 `{*, 0, 1}` over each other proper subset. -/
-abbrev Pt := {p : Proper × Option Bool // p.1.1 = ∅ → p.2 = none}
+abbrev Pt := {p : Proper × Option Bool // p.1.val = ∅ → p.2 = none}
 
 /-- The relation `X_{Δ₁}`: `(c, v) ≤ (d, w)` when `c ⊆ d` and `w` is the image of `v`. -/
-def Step (x y : Pt) : Prop := x.1.1 ≤ y.1.1 ∧ y.1.2 = twist x.1.1.1 y.1.1.1 x.1.2
+def Step (x y : Pt) : Prop := x.val.1 ≤ y.val.1 ∧ y.val.2 = twist x.val.1.val y.val.1.val x.val.2
 
 instance : DecidableRel Step := fun _ _ => by unfold Step; infer_instance
 
@@ -529,7 +534,7 @@ theorem colim_identifies :
 /-- So the map from the member `X_{{0}}` to the colimit is not injective, and not a closed
 embedding. -/
 theorem colim_not_injective :
-    ∃ x y : Pt, x.1.1 = y.1.1 ∧ x ≠ y ∧ Quot.mk Step x = Quot.mk Step y :=
+    ∃ x y : Pt, x.val.1 = y.val.1 ∧ x ≠ y ∧ Quot.mk Step x = Quot.mk Step y :=
   ⟨pt {0} (some false), pt {0} (some true), rfl, by decide, colim_identifies⟩
 
 end Twisted
