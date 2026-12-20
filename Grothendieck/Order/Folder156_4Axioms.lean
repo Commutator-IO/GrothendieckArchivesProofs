@@ -31,7 +31,7 @@ namespaces, each with its structure whose fields are named after his numbering:
   completely sup-irreducible figure (`Irred`), and `G ≪ F`, « `G` raffine `F` », means
   `G ≤ F' ≼ F` for some `F'` (page 73).
 
-The numbers 4.x are those of the inventory `docs/review/folder-156-inventory.md`.
+The numbers 4.x are those of the register `docs/geometrie-des-formes/chapter-4-contrees.md`.
 
 ## Main results
 

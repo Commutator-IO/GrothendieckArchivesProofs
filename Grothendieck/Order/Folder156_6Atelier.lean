@@ -55,7 +55,7 @@ atelier, gathered in `Atelier.AxiomsLieux`; each statement below assumes only th
   (`G' ≤ F'` with `G̃' = {X ∈ F̃' | X ≪ G}`, formula (1.60)); its existence is the Proposition
   of page 64.
 
-## Main results, in page order (inventory numbers of `docs/review/folder-156-inventory.md`)
+## Main results, in page order (numbers of `docs/geometrie-des-formes/chapter-6-ateliers.md`)
 
 * 6.1, p. 23, Proposition: `prop23`. `F ≤ G` iff `F̃ ⊂ G̃` iff `Multomb F ⊂ Multomb G` iff
   `Multomb F` is a closed sub-family of `Multomb G` (`SubFam`). The last step uses At 6, which
