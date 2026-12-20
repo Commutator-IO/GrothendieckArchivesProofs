@@ -19,6 +19,9 @@ The Montpellier statements and their proofs, written out in French, are in the p
 M. Hua, *Grothendieck Montpellier. Énoncés des lectures modernisées démontrés*, Hexagon
 [2611.00125v3](https://hexagonmath.org/pdf/2611.00125v3).
 
+A map of this code, every file placed by folder and topic, as a city or a treemap:
+[grothendieck.commutator.io/built/map](https://grothendieck.commutator.io/built/map/).
+
 `import GrothendieckArchivesProofs` brings in both. Lean's kernel checks every proof; the build
 treats warnings as errors, so a `sorry` fails it.
 
