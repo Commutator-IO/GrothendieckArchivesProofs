@@ -12,7 +12,7 @@ Section « Topoi and stacks » of the note on the open problems of the Montpelli
 (`docs/problems/article.tex`): problems p:noncoh, p:fol, p:pic, p:domram. None of them can be
 stated faithfully with Mathlib and the Stacks library; for each, what is missing. A first-order
 part of p:noncoh is proved in `OpenProblems/TopoiStacksNoncoh.lean`, and the ring computation
-behind its non-coherence in `OpenProblems/TopoiStacksNoncohRn.lean`.
+behind its non-coherence in `Literature/CategoryTheory/Alderliefste2612_04461NilpotenceIndex.lean`.
 
 ## Not formalised
 
@@ -43,7 +43,7 @@ behind its non-coherence in `OpenProblems/TopoiStacksNoncohRn.lean`.
   `not_isAxiomatizable_ringKrullDim_eq_zero`), by Łoś's theorem; so neither theory has the same
   set-theoretic models as a coherent quotient of the theory of rings, which is what lies behind
   the page's remark that the presenting topologies are not quasi-compact. Proved
-  (`OpenProblems.TopoiStacksNoncohRn`): the ring computation of the note's Theorem 3.1(b), in
+  (`Literature.Alderliefste2612_04461`): the ring computation of the note's Theorem 3.1(b), in
   `Rₙ = (ℤ/2ⁿ)[X, Y]/(X² + 1, Y² + 1)`: its nilradical is the prime ideal `(2, X - 1, Y - 1)`
   (`nilradical_eq_mR`, `nilradical_isPrime`), `X - Y` and `X + Y` have nilpotency index exactly
   `n + 1` (`sub_pow_eq_zero_iff`, `add_pow_eq_zero_iff`), so the cover of `y(ℤ[i]) × y(ℤ[i])` by

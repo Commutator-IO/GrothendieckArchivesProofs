@@ -10,7 +10,15 @@ public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.Nilpotent.Lemmas
 
 /-!
-# p:noncoh: the rings `Rₙ` that witness non-coherence for rings with prime nilradical
+# Alderliefste, hexagon:2612.04461: the rings `Rₙ` behind the non-coherence of `𝓔_irr`
+
+Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.04461,
+version 2 (19 December 2026, https://hexagonmath.org/2612.04461v2), *The classifying
+topoi of rings with irreducible or zero-dimensional spectrum are not locally coherent*. The file
+follows the machine note HUA-Q08 behind it, whose numbering it keeps: its Theorem 3.1 (`thm:irr`)
+is part 1 of Theorem `main` of version 2, and the computation in `Rₙ` of its part (b) is the
+paragraph « For a small explicit cover … » after the proof that no noninitial object of `Irr` is
+quasi-separated (§ « Intersecting components and quasi-separation »).
 
 Problem p:noncoh of the note on the open problems (`docs/problems/article.tex`; folder 161-2,
 pp. 39, 41–42, *Algèbre universelle*): the classifying topos `𝓔_irr` of the geometric theory of
@@ -71,7 +79,9 @@ topoi; non-coherence itself remains the note's, with the edition's check of its 
 
 ## References
 
-* hexagon:2612.04461, machine note HUA-Q08 (AI-produced, checked by no person), Theorem 3.1
+* Alderliefste, hexagon:2612.04461v2 (AI-produced, checked by no person), Theorem `main` and
+  § « Intersecting components and quasi-separation »
+* machine note HUA-Q08 (AI-produced, checked by no person), Theorem 3.1
   (`thm:irr`), part (b), and Remark `rem:int-control`
 * the note on the open problems (`docs/problems/article.tex`), problem p:noncoh
 * A. Grothendieck, folder 161-2, pp. 39, 41–42, *Algèbre universelle*
@@ -82,7 +92,7 @@ topoi; non-coherence itself remains the note's, with the edition's check of its 
 
 open Polynomial
 
-namespace OpenProblems.TopoiStacksNoncohRn
+namespace Literature.Alderliefste2612_04461
 
 section Coordinates
 
@@ -403,4 +413,4 @@ theorem mem_P_not_mem_W (hn : n ≠ 0) :
 
 end Rn
 
-end OpenProblems.TopoiStacksNoncohRn
+end Literature.Alderliefste2612_04461
