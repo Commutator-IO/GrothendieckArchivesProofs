@@ -4,7 +4,8 @@
 156-7 (113 pages). Lean: `Grothendieck/Order/Folder156_7ML.lean` (the structure `ML`, pp. 24–34,
 and the theorem of p. 93), `Grothendieck/Order/Folder156_7.lean` (supports, pp. 61–98),
 `Grothendieck/Order/Folder156_7Ficelle.lean` and `Grothendieck/Order/Folder156_7Grid.lean` (the
-two-strand string and the grids).
+two-strand string and the grids), `Grothendieck/Order/Folder156_7Atelier.lean` (the ateliers of
+this mouture, the Théorème-Scholie, pp. 3–37 and 84–98).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -26,8 +27,11 @@ with $\ll$ (`ll`) and $\parallel$ (`par`) as fields and ML 0–ML 5 as fields `m
 final numbering of p. 34, compatibility *defined* by formula (1) of p. 29; supports as the closed
 sets of the polarity of a symmetric relation (`cosupp`, `supp`, `IsSupp`); the theorem of p. 93
 in the form of the formal *Lemme* of p. 96 (a family of non-empty parts $A_i$ pairwise
-$\parallel$, $S_J = \mathrm{Supp}(\bigcup_{i \in J} A_i)$). The ateliers of this mouture (At L,
-At D, At C) are not encoded.
+$\parallel$, $S_J = \mathrm{Supp}(\bigcup_{i \in J} A_i)$), and again for ateliers. The ateliers
+of this mouture are a structure `Atelier 𝔉` on a partial order, with $\ll$ and At 0–At 7 (numbering
+of p. 23) as fields; At L 1–At L 3, At CL (spéc), At D and At supp 1 are propositions on it. The
+order notions of pp. 3–7 (`IsMult`, `depl`, `Compat`, `Disj`, `IntLl`) are those of 156-6,
+literally the same.
 
 ## 2. Setting and notation
 
@@ -43,6 +47,13 @@ At D, At C) are not encoded.
 | réalisation par points $X \mapsto \vert X \vert$ (p. 80) | — | `img`, `supportsIso` |
 | ficelle à deux brins (pp. 81–83) | product of two chains, « nested » relation | `nested`, `pt`, `Supports`, `lieu` |
 | $S_J$ (p. 92) | — | `SJ` |
+| atelier, At 0–At 7 (pp. 3–6, 23) | — | `Atelier` (fields `ll`, `at0` … `at7`) |
+| At L 1–At L 3, At CL (spéc), At D (pp. 15, 19–20) | — | `Atelier.AtL1`, `Atelier.AtL2`, `Atelier.AtL3`, `Atelier.AtCL`, `Atelier.AtD` |
+| restriction $F'_L$ (p. 14) | — | `Atelier.IsRestr` |
+| the atelier $\Phi$ of the data ML, sous-atelier spécieux (pp. 35–36) | — | `ML.atelier`, `ML.IsSousAtelier`, `ML.tilde` |
+| $X^\circ$ (p. 89), $S_B$ (p. 92) | — | `Atelier.interior`, `Atelier.SA` |
+| At supp 1, $X^\circ_s$ (p. 86) | — | `Atelier.AtSupp1`, `interiorS` |
+| clique atelier of a graph | — | `cliqueAtelier` |
 
 ## 3. Results, in the order of the pages
 
@@ -50,11 +61,24 @@ At D, At C) are not encoded.
 **Lean:** none. Status: *gap*. Wished for: $\Leftarrow$ is an axiom (At C). A margin note says the
 criterion fails in the simplicial case. Needs the restrictions $F_P$.
 
-**7.2 — Lemme 1 (p. 21).** $x_P = \emptyset$ iff $x \notin \mathrm{omb}\,P$.
-**Lean:** none. Status: *ready*. Needs the restrictions $F_P$ of this mouture.
+*Unlabelled, pp. 3–6 and 23 (not in the count).* The ateliers of the third mouture. At 6 is
+stated on p. 5 for a strate $X$ of $F$, where it is vacuous by At 5; pp. 6 and 23 state it for $X
+\ll F$, which is the field.
+**Lean:** `Atelier`, `Atelier.At6Page`, `Atelier.at6_page` in `Grothendieck/Order/Folder156_7Atelier.lean`.
 
-**7.3 — Lemme 2 (p. 21).** $F_P = \emptyset$ iff $F \parallel P$.
-**Lean:** none. Status: *ready*. At D for $\Rightarrow$.
+**7.2 — Lemme 1 (p. 21).** For a lieu $x$, the restriction $x_P$ is empty iff $x$ is not in
+$\mathrm{omb}\,P$.
+**Lean:** `Atelier.lemme1_21` in `Grothendieck/Order/Folder156_7Atelier.lean`. Status: *proved*. The page's hypotheses $P \le Q$,
+$x \in \mathrm{omb}\,Q$ are not needed. His argument: a lieu has no strate but itself, so $x_P$
+is $x$ or empty.
+
+**7.3 — Lemme 2 (p. 21).** For $P \le Q$ and $F \ll Q$, $F_P = \emptyset$ iff $F \parallel P$.
+**Lean:** `Atelier.lemme2_21` in `Grothendieck/Order/Folder156_7Atelier.lean`. Status: *proved*. Under At 1–At 7 and At D, At D
+being used only for $\Rightarrow$, as the page says. $\Leftarrow$ is his argument (a strate of
+$F_P$ refining a strate $W$ of $P$ and disjoint from it contradicts At 5). For $\Rightarrow$ the
+page only says « by At D »; completed: each strate of $F$ refines a strate $Q_1$ of $Q$,
+compatible with every strate $Y$ of $P$, and At D applied to $Q_1 \cap Y$ gives disjointness,
+which is then tested on strates.
 
 **7.4 — Lemme 1 (p. 25).** For $X$, $Y$ under a common element, $X \le Y$, $X \ll Y$,
 $\mathrm{omb}\,X \subset \mathrm{omb}\,Y$, $\mathrm{omb}(X)^\circ \subset \mathrm{omb}\,Y$ and
@@ -105,10 +129,31 @@ only; part b) ($\parallel$ is the disjunction of the built atelier) needs that a
 common strate iff all lieux of $X$ and $Y$ are pairwise $\parallel$.
 **Lean:** `ML.lemme8` in `Grothendieck/Order/Folder156_7ML.lean`. Status: *proved*.
 
-**7.14 — Théorème-Scholie (pp. 33–37).** ML 0–ML 5 characterise the data coming from a specious
-atelier satisfying At 1–At 7, At L 1–At L 3, At CL.
-**Lean:** `ML.lemme1` … `ML.lemme8` in `Grothendieck/Order/Folder156_7ML.lean`. Status: *partial*. Its proof, Lemmes 1–8 (7.4–7.13), is formalised in
-`Folder156_7ML.lean`; the construction of the atelier $\Phi$ of p. 35 and the converse are not.
+**7.14 — Théorème-Scholie (pp. 33–37).** Data $(\mathcal{M}, \le, \ll, \parallel)$, with
+$\parallel$ symmetric and antireflexive, satisfy ML 0–ML 5 iff they are isomorphic to the
+multistrates of a specious atelier satisfying At 1–At 7, At L 1–At L 3 and At CL, with its order,
+its refinement and the disjunction of its lieux. Conversely (p. 36), every sous-atelier spécieux
+of the atelier $\Phi$ built from the data is an atelier with these axioms.
+**Lean:** `theoreme_scholie`, `Atelier.toML`, `ML.atelier`, `ML.IsSousAtelier`,
+`ML.isSousAtelier_phi`, `ML.atL1`, `ML.atL2`, `ML.atL3`, `ML.atCL`, `ML.atD`, `ML.tilde`,
+`ML.isMult_iff`, `ML.isLieu_atelier`, `Atelier.sous_atelier`, `ML.comap` in `Grothendieck/Order/Folder156_7Atelier.lean`, with
+`ML.lemme1` … `ML.lemme8` in `Grothendieck/Order/Folder156_7ML.lean`. Status: *proved*, both
+directions. What differs from the page:
+- the statement does not assume that $\ll$ is an order, since both sides force it;
+- necessity uses only At L 1 and At L 3, not At L 2 or At CL;
+- the atelier $\Phi$ also satisfies At D (`ML.atD`), which the page does not say;
+- non-emptiness of $\mathfrak{F}$ is added to (i)–(iii) of a sous-atelier (`ML.IsSousAtelier`;
+  (iii) gives it when $\mathcal{M} \neq \emptyset$);
+- (iii) reads « $\{\{X\}\}$ » in both transcriptions; $\tilde X = \mathcal{M}_{\le X}$ is used, as
+  p. 35 names the elementary figures.
+
+Sufficiency follows pp. 33–35: $\Phi$ with inclusion and the $\ll$ of p. 35; At 1–At 3 from
+unions and (i), At 4 by definition, At 5 by Lemme 4, At 6 by Corollaire 1 of p. 28 and Lemme 6,
+At 7 by Corollaire 4, At L 2 by Lemme 8, At CL « by definition », At L 3 by ML 5. The page does
+not check that $\ll$ is antisymmetric on $\Phi$; it needs ML 1–ML 3 and Lemmes 2 and 4
+(`ML.figLl_subset`). Necessity is ours, the page leaving it implicit: ML 1 from At 6 and At 7
+(least strates), ML 2 is At L 1, ML 3 is At 6, ML 5 from At 6 and At L 3; the lieux of the atelier
+are exactly the $\ll$-minimal multistrates.
 
 **7.15 — Proposition (p. 42).** Characteristic properties MΛ 0–MΛ 4 of an atelier with a dense
 part $\Lambda$.
@@ -151,41 +196,62 @@ computation, not on the pages).
 `Grothendieck/Order/Folder156_7Ficelle.lean`; `grid_isModularLattice_iff`,
 `grid_orthomodular_iff` in `Grothendieck/Order/Folder156_7Grid.lean`.
 
-**7.20 — Corollaire (p. 86).** $X^\circ_s = \{Y \in \mathrm{Omb}\,X \mid Y_{\partial X} =
-\emptyset\}$.
-**Lean:** none. Status: *ready*. At D, At supp; the axiom is « un peu artificiel » (margin).
+**7.20 — Corollaire (p. 86).** Under At supp 1 and At D, $X^\circ_s = \{Y \in \mathrm{Omb}\,X
+\mid Y_{\partial X} = \emptyset\}$, which is the $X^\circ$ of p. 89.
+**Lean:** `interiorS`, `Atelier.AtSupp1`, `Atelier.cor86` in `Grothendieck/Order/Folder156_7Atelier.lean`. Status: *proved*.
+$Y_{\partial X} = \emptyset$ is taken as $Y \parallel \partial X$, which p. 89 gives as equivalent.
+$\subset$ is At supp 1; $\supset$ because $Y \ll X$ puts $Y$ in the support of $X$ by At D₀, the
+page's NB. The axiom is « un peu artificiel » (margin).
 
-**7.21 — Lemme 1 (p. 89).** $X \parallel Y$ iff the interiors of their strates are pairwise
-disjoint.
-**Lean:** none. Status: *ready*. At D₀, At L 2, At L 3.
+**7.21 — Lemme 1 (p. 89).** For multistrates, $X \parallel Y$ iff the interiors of their strates
+are pairwise disjoint.
+**Lean:** `Atelier.lemme1_89` in `Grothendieck/Order/Folder156_7Atelier.lean`. Status: *proved*. Under At L 2, At L 3, At D.
+$\Rightarrow$ by At D₀, as on the page; $\Leftarrow$ puts each lieu in its least strate and uses
+At L 2, At L 3 (the page only says « utilise L2, L3 »).
 
-**7.22 — Lemme 2 (p. 89).** $Y \mathring{\ll} X$ iff $Y^\circ \subset X^\circ$; membership in
-$X^\circ$.
-**Lean:** none. Status: *ready*.
+**7.22 — Lemme 2 (p. 89).** For $Y \ll X$: a) $Y \mathring{\ll} X$ iff $Y^\circ \subset
+X^\circ$; b) $Y \in X^\circ$ iff the interiors of all strates of $Y$ are in $X^\circ$.
+**Lean:** `Atelier.lemme2a_89`, `Atelier.lemme2b_89` in `Grothendieck/Order/Folder156_7Atelier.lean`. Status: *proved*. Under
+At L 1–At L 3 and At D. a) $\Leftarrow$ follows p. 90 ($X^\circ \neq \emptyset$), with At 5 in
+place of At D; a) $\Rightarrow$ and b) $\Leftarrow$ are proved on the lieux (At L 2, At L 3, At 7),
+not through the restrictions of pp. 90–91; b) $\Rightarrow$ is his ($X^\circ$ is closed under
+$\ll$).
 
 **7.23 — Théorème (p. 93).** For a figure $F$, $A \mapsto S_A$ embeds $\mathfrak{P}(\tilde F)$ in
 the supports: (a) $S_A \subset S_B \iff A \subset B$; (b) it commutes with $\vee$ and $\wedge$;
 (c) with difference; (d) $S_{\tilde F} = \mathrm{supp}\,F$.
 **Lean:** `thm93_a`, `thm93_sup`, `thm93_d`, `thm93_inf_false`, `thm93_diff_false`,
-`thm93_diff_false_cycle`, `lemme97_2`, `SJ` in `Grothendieck/Order/Folder156_7ML.lean`. Status:
-*partial*. Stated, as p. 96 does, for the formal lemma: $\parallel$ symmetric and antireflexive,
-non-empty parts $A_X = X^\circ$ pairwise $\parallel$. Proved: (a), by Lemmes 1 and 2 of p. 97 as on
-the page; (b) for suprema (« trivial »); (d), from the corollary of Lemme 1 of p. 89 taken as a
-hypothesis, as p. 94 takes it. Refuted for the formal lemma: (b) for infima, on a five-point graph
-($S_{01} \cap S_{02} = \{0, 3\}$ but $S_0 = \{0\}$; a new counterexample), and (c), on the path of
-p. 98 and on the five-cycle. In the clique ateliers of these graphs $X^\circ = \{X\}$, so the
-counterexamples would refute (b), (c) for ateliers too; that these ateliers satisfy At 1–At 7,
-At L 1–At L 3 is checked in Book V, *Tame topology and finite figures*, working version of
-15 December 2026, chapter `06af_support_counterexamples.tex` (AI-produced, no human review), not
-in Lean. Hence *partial*, not *refuted*.
+`thm93_diff_false_cycle`, `lemme97_2`, `SJ` in `Grothendieck/Order/Folder156_7ML.lean`;
+`Atelier.interior`, `Atelier.SA`, `Atelier.thm93_a_atelier`, `Atelier.thm93_sup_atelier`,
+`thm93_inf_false_atelier`, `thm93_diff_false_atelier`, `thm93_diff_false_cycle_atelier`,
+`cliqueAtelier`, `cliqueAtelier_axioms`, `inf_false_of_graph`, `diff_false_of_graph` in
+`Grothendieck/Order/Folder156_7Atelier.lean`. Status: *refuted*. First for the formal lemma of p. 96 ($\parallel$ symmetric and
+antireflexive, non-empty parts $A_X = X^\circ$ pairwise $\parallel$): (a), by Lemmes 1 and 2 of
+p. 97 as on the page; (b) for suprema (« trivial »); (d), from the corollary of Lemme 1 of p. 89
+taken as a hypothesis, as p. 94 takes it. Refuted for the formal lemma: (b) for infima, on a
+five-point graph ($S_{01} \cap S_{02} = \{0, 3\}$ but $S_0 = \{0\}$; a new counterexample), and
+(c), on the path of p. 98 and on the five-cycle. Then for ateliers (#221): (a) and (b) for
+suprema are proved (`Atelier.thm93_a_atelier` under At L 1–At L 3 and At D,
+`Atelier.thm93_sup_atelier`); (b) for infima and (c) are false for genuine ateliers. The clique
+atelier of a graph satisfies At 1–At 7, At L 1–At L 3, At CL (spéc) and At D
+(`cliqueAtelier_axioms`, a case of the Scholie), has $\{x\}^\circ = \{\{x\}\}$, and its $S_B$ is
+the graph support, so the counterexamples carry over (`inf_false_of_graph`,
+`diff_false_of_graph`, `thm93_inf_false_atelier`, `thm93_diff_false_atelier`,
+`thm93_diff_false_cycle_atelier`). What Book V's chapter on support counterexamples claims is now
+checked in Lean. (d) is not formalised for ateliers.
 
-**7.24 — Lemme 3 (pp. 93–94).** $X^\circ \subset S_B \Rightarrow X \in B$.
-**Lean:** `lemme97_1` in `Grothendieck/Order/Folder156_7ML.lean`. Status: *partial*. Its formal
-form (Lemme 1 of p. 97), from divisibility and Lemme 4 (7.25) as hypotheses; Lemme 4 itself is not
-formalised. The Lean attribute cites pp. 94 and 97.
+**7.24 — Lemme 3 (pp. 93–94).** If $B \cup \{X\}$ is admissible (pairwise compatible) and
+$X^\circ \subset S_B$, then $X \in B$.
+**Lean:** `lemme97_1` in `Grothendieck/Order/Folder156_7ML.lean`; `Atelier.lemme3_94`,
+`Atelier.interior_nonempty` in `Grothendieck/Order/Folder156_7Atelier.lean`. Status: *proved*. For ateliers, under At L 1–At L 3
+and At D (#221); before, only its formal form (Lemme 1 of p. 97, with divisibility and Lemme 4
+as hypotheses). His proof (p. 94). $X^\circ \neq \emptyset$ comes from At L 1 via At L 2, At L 3:
+an interior lieu of $X$ is disjoint from $\partial X$.
 
-**7.25 — Lemme 4 (p. 93).** $X^\circ \parallel Y^\circ$ for distinct compatible $X$, $Y$.
-**Lean:** none. Status: *ready*. Needs At D and the restrictions.
+**7.25 — Lemme 4 (pp. 93–95).** For distinct compatible multistrates $X$, $Y$, every element of
+$X^\circ$ is disjoint from every element of $Y^\circ$.
+**Lean:** `Atelier.lemme4_95` in `Grothendieck/Order/Folder156_7Atelier.lean`. Status: *proved*. Under At D only. His proof; in
+the case $L = Y$ it needs $Y' \ll Y$ (At D₀), which Book V reads and ours hesitates on (p. 95).
 
 **7.26 — Lemme 3 (p. 97).** For supports, $S \parallel S' \Rightarrow S' = (S \vee S') \cap \complement
 S$ — the orthomodular law.
@@ -226,8 +292,8 @@ interior lieux.
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
 | 7.1 | 8 | Proposition 1 | At 1–At 7; `⇐` is At C | — | gap | Wished for: `⇐` is an axiom. A margin note says the criterion fails in the simplicial case. |
-| 7.2 | 21 | Lemme 1 | At 1–At 7 | — | ready |  |
-| 7.3 | 21 | Lemme 2 | At 1–At 7, At D for `⇒` | — | ready |  |
+| 7.2 | 21 | Lemme 1 | At 1–At 7 | `Atelier.lemme1_21` | proved | The hypotheses `P ≤ Q`, `x ∈ omb Q` are not needed. |
+| 7.3 | 21 | Lemme 2 | At 1–At 7, At D for `⇒` | `Atelier.lemme2_21` | proved | `⇒` completed from « by At D ». |
 | 7.4 | 25 | Lemme 1 | ML 0–ML 2 | `ML.lemme1` | proved | Hypothesis « `X`, `Y` under a common element » added, as the reading and the Lemme A of p. 40 do; the page's hypothesis is illegible. |
 | 7.5 | 26 | Corollaire | ML 1, ML 2 | `ML.cor26`, `ML.ml3_isLeast` | proved | With the NB of p. 26: the strate of ML 3 is least. |
 | 7.6 | 27 | Lemme 2 | ML 1 | `ML.lemme2_ll`, `ML.lemme2` | proved |  |
@@ -238,18 +304,18 @@ interior lieux.
 | 7.11 | 32 | Lemme 6 | ML 0–ML 4 | `ML.lemme6`, `ML.lemme6_cor` | proved | Compare `le_of_compat_of_intLe` (156-8). |
 | 7.12 | 32 | Lemme 7 | ML 0, ML 4 | `ML.lemme7` | proved | Part a). Part b) needs the built atelier; see 7.13. |
 | 7.13 | 33 | Lemme 8 | ML 0, ML 2, ML 4 | `ML.lemme8` | proved | Disjunction in the built atelier iff all lieux pairwise `∥`. |
-| 7.14 | 33–37 | Théorème-Scholie | ML 0–ML 5 | `ML.lemme1`, `ML.lemme8` | partial | Its proof, Lemmes 1–8 (7.4–7.13), is formalised; the construction of the atelier `Φ` of p. 35 and the converse are not. |
+| 7.14 | 33–37 | Théorème-Scholie | ML 0–ML 5 | `theoreme_scholie`, `ML.atelier`, `ML.isSousAtelier_phi`, `Atelier.toML`, `Atelier.sous_atelier`, `ML.atD` | proved | Both directions. Necessity uses only At L 1, At L 3. `Φ` also satisfies At D. Non-emptiness added to sous-ateliers; `X̃` for the page's `{{X}}`. |
 | 7.15 | 42 | Proposition | MΛ | — | ready |  |
 | 7.16 | 76 | Lemme | (iii)_𝓜 | — | ready | Same definitions as `img`, `supp`. |
 | 7.17 | 76 | Corollaire | (iii)_𝓜 | — | ready |  |
 | 7.18 | 78 | Lemme 2 | (iii)_𝓜, (vi a)_𝓜, Hyp | — | ready | Hyp′ for intersections. |
 | 7.19 | 80 | Proposition | Supp¹_P, Supp²_P | `img_supp`, `img_cosupp`, `subset_supp_iff`, `supp_subset_supp_iff`, `orth_iff`, `supportsIso`, `supportsIso_cosupp` | proved |  |
-| 7.20 | 86 | Corollaire | At D, At supp | — | ready | The axiom is « un peu artificiel » (margin). |
-| 7.21 | 89 | Lemme 1 | At D₀, At L 2, At L 3 | — | ready |  |
-| 7.22 | 89 | Lemme 2 | At L 1–At L 3 | — | ready |  |
-| 7.23 | 93 | Théorème | At L 1–At L 3 | `thm93_a`, `thm93_sup`, `thm93_d`, `thm93_inf_false`, `thm93_diff_false`, `thm93_diff_false_cycle` | partial | For the formal lemma of p. 96. (a), (b) for suprema, (d) proved; (b) for infima and (c) refuted. That the clique ateliers satisfy At L 1–At L 3 is checked in Book V, not in Lean. |
-| 7.24 | 93–94 | Lemme 3 | At L 1 | `lemme97_1` | partial | Formal form (p. 97, Lemme 1), from divisibility and Lemme 4 (7.25) as hypotheses; Lemme 4 itself is not formalised. |
-| 7.25 | 93 | Lemme 4 | At L 1 | — | ready |  |
+| 7.20 | 86 | Corollaire | At D, At supp | `Atelier.cor86` | proved | `Y_{∂X} = ∅` read as `Y ∥ ∂X` (p. 89). The axiom is « un peu artificiel » (margin). |
+| 7.21 | 89 | Lemme 1 | At D₀, At L 2, At L 3 | `Atelier.lemme1_89` | proved |  |
+| 7.22 | 89 | Lemme 2 | At L 1–At L 3, At D | `Atelier.lemme2a_89`, `Atelier.lemme2b_89` | proved | Partly on the lieux, not by the restrictions of pp. 90–91. |
+| 7.23 | 93 | Théorème | At L 1–At L 3, At D | `thm93_a`, `thm93_sup`, `thm93_d`, `Atelier.thm93_a_atelier`, `Atelier.thm93_sup_atelier`, `thm93_inf_false_atelier`, `thm93_diff_false_atelier`, `thm93_diff_false_cycle_atelier`, `cliqueAtelier_axioms` | refuted | (b) for infima and (c) false for ateliers: clique ateliers satisfy At 1–7, At L 1–3, At CL, At D. (a), (b) for suprema hold. (d) proved only for the formal lemma. |
+| 7.24 | 93–94 | Lemme 3 | At L 1–At L 3, At D | `Atelier.lemme3_94`, `Atelier.interior_nonempty`, `lemme97_1` | proved | `B ∪ {X}` admissible. |
+| 7.25 | 93–95 | Lemme 4 | At D | `Atelier.lemme4_95` | proved | His proof; needs `Y′ ≪ Y` on p. 95. |
 | 7.26 | 97 | Lemme 3 | symmetric relation | `path_lemma3_false` | refuted | Refuted on p. 98 by the author. Whether At L 1 restores it is open on the page. |
 | 7.27 | 99 | Lemme | At L 2, Supp¹, Supp² | — | gap | Only checked on a realisation by points. |
 | 7.28 | 100 | Corollaire | At L 2, Supp¹, Supp² | — | gap | Equivalent to the previous one; the page proves one inclusion and stops. |
@@ -262,9 +328,10 @@ interior lieux.
 
 1. **Gap** (7.4, p. 25). The hypothesis of Lemme 1 is illegible; « under a common element » is
    added after the proof and the Lemme A of p. 40 (`ML.lemme1`). Checked by hand.
-2. **False** (7.23 (b) for infima, (c), p. 93, in the form of the formal lemma of p. 96).
-   `thm93_inf_false`, `thm93_diff_false`, `thm93_diff_false_cycle`. For ateliers of this mouture,
-   only through Book V's check that the clique ateliers satisfy the axioms.
+2. **False** (7.23 (b) for infima, (c), p. 93). For the formal lemma of p. 96
+   (`thm93_inf_false`, `thm93_diff_false`, `thm93_diff_false_cycle`) and for ateliers of this
+   mouture with At 1–At 7, At L 1–At L 3, At CL, At D (`cliqueAtelier_axioms`,
+   `thm93_inf_false_atelier`, `thm93_diff_false_atelier`, `thm93_diff_false_cycle_atelier`).
 3. **False** (7.26, p. 97). Refuted by the author himself on p. 98 (`path_lemma3_false`).
 4. **Gap** (7.27, 7.28, pp. 99–100). One inclusion only, checked on a realisation by points.
    Checked by hand.
@@ -274,3 +341,16 @@ interior lieux.
    page 30 calls the disjunction of lieux « ML 4 »; page 34 renumbers. The Lean fields follow
    p. 34. The footnote of p. 34 « ML 4 est vide » refers to the old numbering: with the numbering
    of p. 34 it is ML 5 that is vacuous when $\le$ is discrete. Checked by hand.
+7. **Misprint** (At 6, p. 5). Written for a strate $X$ of $F$, At 6 is vacuous by At 5
+   (`Atelier.at6_page`); pp. 6 and 23 have $X \ll F$, the form used.
+8. **Gap** (7.14, pp. 33–37). Necessity is left implicit on the page, and sufficiency does not
+   check that $\ll$ is antisymmetric on $\Phi$. Both are done (`theoreme_scholie`): necessity
+   needs only At L 1 and At L 3, and $\Phi$ satisfies At D as well (`ML.atD`). Non-emptiness is
+   added to the conditions (i)–(iii) of a sous-atelier (`ML.IsSousAtelier`), and $\{\{X\}\}$ in
+   (iii) is read $\tilde X$.
+9. **Gap** (7.3, 7.21, pp. 21, 89). One direction is only « by At D » or « utilise L2, L3 »;
+   completed (`Atelier.lemme2_21`, `Atelier.lemme1_89`).
+10. **Misprint** (7.25, p. 95). Our transcription reads $Y' \le Y$ where the proof needs $Y' \ll
+    Y$ (Book V's reading, `Atelier.lemme4_95`).
+11. **Gap** (7.23 (d), p. 93). Proved only for the formal lemma, from the corollary of p. 89 taken
+    as a hypothesis; not formalised for ateliers.
