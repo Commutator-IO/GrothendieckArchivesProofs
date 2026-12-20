@@ -32,7 +32,7 @@ the top `L^{i-n}P^{2n-i}(X)` of a chain); `p^X_n = p n 0` is both.
 * Page 39: `formule_encadree_q` (`φ_*Λ_Yφ^* = q`) and `formule_encadree`
   (`Λ_Y = φ^*Λ_X²φ_*`), from the formulas of page 37 taken as hypotheses;
   `C_X_implique_C_Y` (« Donc `C(X)` implique `C(Y)` »).
-* Page 41: `formule_page_41`.
+* Page 41: `formule_page_41`; page 45, margin: `formule_marge_page_45`, its transpose.
 * Page 48: `rationalite_car_zero` (in characteristic `0` the rationality of characteristic
   polynomials in b) is automatic when the algebraic maps come from a `ℚ`-form) and
   `inverse_algebrique_car_zero`; `classe_algebrique_of_image` (the consequence drawn from the
@@ -321,6 +321,21 @@ theorem formule_page_41 (r₁ : L * Λ = 1 - ∑ j ∈ Finset.range (n + 1), p j
   rw [show (Λ * L + L * Λ - 1 + p n 0 + 1 : Module.End R HX) = (Λ * L + L * Λ) + p n 0 by abel,
     LinearMap.add_comp φl (p n 0) (Λ * L + L * Λ), hp, add_zero, LinearMap.add_comp]
   rfl
+
+/-- **Page 45, margin N.B.** `(φ^*Λ_X)L_X + L_Y(φ^*Λ_X) = φ^*(φ_*Λ_Yφ^* + id_X)`: the transpose
+of `formule_page_41`, from `(4)`, the margin of `(5)`, `φ^*L_X = L_Yφ^*` and `φ^*p^X_n = 0`
+(`Pⁿ(X) = Ker φ^*`, page 33), the last two taken as hypotheses. -/
+@[montpellier "16, 45"]
+theorem formule_marge_page_45 (r₁ : L * Λ = 1 - ∑ j ∈ Finset.range (n + 1), p j 0)
+    (r₂ : Λ * L = 1 - ∑ j ∈ Finset.range (n + 1), p j (n - j))
+    {φs : HX →ₗ[R] HY} {φl : HY →ₗ[R] HX} {ΛY LY : Module.End R HY}
+    (h5 : φl ∘ₗ ΛY ∘ₗ φs = 1 - sommeExtremites n p) (hL : φs ∘ₗ L = LY ∘ₗ φs)
+    (hp : φs ∘ₗ p n 0 = 0) :
+    (φs ∘ₗ Λ) ∘ₗ L + LY ∘ₗ (φs ∘ₗ Λ) = φs ∘ₗ (φl ∘ₗ ΛY ∘ₗ φs + 1) := by
+  rw [h5, formule_cinq r₁ r₂, ← LinearMap.comp_assoc, ← hL, LinearMap.comp_assoc,
+    LinearMap.comp_assoc, ← LinearMap.comp_add]
+  rw [show (Λ * L + L * Λ - 1 + p n 0 + 1 : Module.End R HX) = (Λ * L + L * Λ) + p n 0 by abel]
+  simp only [LinearMap.comp_add, hp, add_zero, Module.End.mul_eq_comp]
 
 end Section
 
