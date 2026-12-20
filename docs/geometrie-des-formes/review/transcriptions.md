@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#221, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#223, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -14,6 +14,12 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 |---|---|---|---|
 | 156-1, 7 (margin of Cor. 1) | illegible | « prolongement d'un segment à une extrémité régulière » | No effect: the two agree on Corollaires 1 and 2. |
 | 156-1, 5–8 (margin of F4) | « recollement » | « recomposition » | No effect on the axiom. |
+| 156-1, 15 (Théorème) | « Si $\mathfrak{X}$ est régulier, et ses comp. connexes le sont » | « est régulier, ssi ses comp. connexes le sont » | No effect: the theorem is stated for a regular connected model (`Data.Theorem16`). |
+| 156-1, 16 (relation a)) | an inserted clause, read only in part | « alors $o_J = o\vert J$ est un des deux ordres canoniques sur $J$ » | Same reading of a): $u$ least in $J$ for the order of p. 11 (`Data.Corr`). |
+| 156-1, 17 (added lines) | illegible start; « S'il est vrai, il doit être immédiat » | « appartiennent à des classes distinctes (⟺ idem … $B_x$) », « Je n'ai pas la vérification ici »; « Sauf erreur, il doit être immédiat » | Book V's fills the gap; the « immédiat » step is `classes_le_two`, the rest is `orientable_iff`. |
+| 156-3, 17 (struck passage on the intersection) | mostly illegible, « larges » and « modérée » uncertain | read in full: the intersection of two closed (« larges ») sub-tronçons in moderate position is a tronçon, its frontier among theirs | No effect: the closed case of 3.5, proved for all pseudo-tronçons (`PT.prop27`, `PT.exists_inter`). |
+| 156-3, 18 (Théorème) | « $I$ est unique »; struck words in 2° illegible | « $I$ est l'unique »; struck « $I = \emptyset$ ou » | Same content (`PT.thm18_unique`, `PT.union_eq_empty_iff`). |
+| 156-3, 19 (Proposition) | « des parties modérées » for two parts, « fermées modérées » for families; margin partly read | « parties modérées ordonnées par l'inclusion »; the family statement called « Cor »; margin « Dém double récurrence sur nb de comp. conn. » | Closed moderate parts in both forms; Book V's margin is the proof followed (`PT.exists_modSup`). |
 | 156-3, 27 (margin beside $\prec$) | a requirement: $T$, $T'$ must be in moderate position, disjoint | a claim: $\prec$ implies it | Ours: read as a claim the margin is false (`DO.prec_not_moderate`). Moderate position is a standing hypothesis of `PT.prop28_corrected`. |
 | 156-3, 27 (subscript in $\mathcal{L}_{\le x}$) | hesitates between $\le$ and $<$ | the same | Page 28 has $<$. |
 | 156-3, 28 (description of $S$) | $T \subset \mathcal{L}_{<x}$ | $T \subset \mathcal{L}_{<a}$ | Ours (`PT.Prop28Set`), the one that agrees with b). Both are refuted as a description of $S$. |

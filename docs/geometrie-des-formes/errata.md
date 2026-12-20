@@ -9,8 +9,8 @@ private working notes, and several failures are pointed out on the page itself.
 
 | No. | Page | What fails | Lean | Corrected form |
 |---|---|---|---|---|
-| [1.2](chapter-1-segments.md) | 156-1, 7 | The sketch needs a segment from $x$ meeting $I$ only in $x$; F3 gives disjointness near $x$ only. No countermodel found. | `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint` | Holds under the added hypothesis `Shrink` (`Data.Axioms.cor1At_of_shrink`). |
-| [1.3](chapter-1-segments.md) | 156-1, 8 | Rests on 1.2. | `Data.Axioms.cor2_of_cor1` | Holds wherever 1.2 does. |
+| [1.2](chapter-1-segments.md) | 156-1, 7 | The sketch needs a segment from $x$ meeting $I$ only in $x$; F3 gives disjointness near $x$ only. A failure forces a digon (`Data.Axioms.exists_digon_of_not_cor1At`). No countermodel found. | `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint` | Holds under the added hypothesis `Shrink` (`Data.Axioms.cor1At_of_shrink`), and without digons (`Data.Axioms.cor1_of_noDigon`), e.g. in the segment and interval models. |
+| [1.3](chapter-1-segments.md) | 156-1, 8 | Rests on 1.2. | `Data.Axioms.cor2_of_cor1` | Holds wherever 1.2 does, e.g. without digons (`Data.Axioms.cor2_of_noDigon`). |
 | — | 156-2, 15 | Bi-rive remark: « $A$ not empty » should be « $A$ not open ». | `riv_one_eq_zero_iff` | $\mathrm{Riv}(A, X) = 0$ iff $A$ is open. |
 | [3.6](chapter-3-troncons.md) | 156-3, 28 | With $\prec$ as in the body of p. 27, a) does not give b) or c) (doubled origin); the interstitial is not $\{x \mid T < x < T'\}$. | `DO.not_prop28`, `DO.not_condC`, `DO.not_prop28Set` | In moderate position a), b), c) are equivalent; the interstitial is given by its ends (`PT.prop28_corrected`, `PT.interstitial_spec`). |
 | [3.7](chapter-3-troncons.md) | 156-3, 28 | The strict minorants of a tronçon need not be a pseudo-tronçon. | `DO.not_cor1` | The left interstitial $\mathcal{L}_{\le c}$ or $\mathcal{L}_{<c}$ (`PT.cor1_corrected`). |
