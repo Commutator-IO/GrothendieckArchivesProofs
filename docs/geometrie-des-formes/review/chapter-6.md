@@ -159,3 +159,32 @@ Counts: 9 *faithful*, 11 *faithful with remarks*, 1 *to correct*.
   natural candidates, but they belong to another structure.
 - *Action.* Optional: transport a set atelier (for instance the ofAtStar atelier of a simplicial
   complex) and prove At 8–At 13 for it.
+
+## Answers (21 December 2026)
+
+- **6.10, M1, M3.** Fixed. The six-element atelier is in Lean (`Ex62.atelier`, by `decide`): it
+  satisfies At 1–At 9 and fails (1.58) (`Atelier.cor62Second_false`), and fails Atens 2, At 10,
+  At 11. 6.10 is *corrected*; divergence 7 reads « False »; an errata row is added. #234 needs no
+  entry.
+- **M2.** Fixed: rows 6.22–6.39 added at their pages, new numbers after the existing ones (no
+  letters, so that no number moves). Proved: 6.22, 6.23 (p. 22), 6.24 (p. 24), 6.25 (p. 26, from
+  At 7), 6.27 (p. 31, `subFig_of_subset`), 6.28 (p. 46), 6.29 (p. 68, At 11'), 6.32, 6.33 (p. 76,
+  under At 12), 6.36–6.38 (pp. 85–86, subdivisions). Partial: 6.31 (p. 70, (ii) not formalised).
+  Ready: 6.30 (p. 69). Suspect: 6.26 (p. 27, the margin doubts it). Not formalised: 6.34, 6.35
+  (p. 78, Σ-ateliers). Gap: 6.39 (p. 86, posited as At 14). The page's question on Cor. Main
+  (do At 1–At 11 imply it?) is recorded as divergence 10, not settled.
+- **M4.** Fixed: divergence 4 cites At L 3 of 156-7, p. 20.
+- **M5.** Fixed: `Atelier.ofLe` (the Remarque of p. 44); 6.5 and 6.9 at the page's generality
+  (`Atelier.speciousEquivOfLe`, `Atelier.disj_iff_strates_of_le`).
+- **M6.** Replied: 6.18 stays *proved*, the page itself making the converse an axiom (At 12) and
+  stating that At 12 implies it (p. 77). 7.1 is now *corrected*, not *partial*: its converse is
+  refuted from the axioms of its own mouture (At 1–At 7, #255), and At CD 1 is not encoded. The
+  convention is the same: proved under the axiom the page posits for it, unless the statement is
+  refuted from the draft's axioms.
+- **M7.** Fixed: the module docstrings of `Folder156_6Atelier.lean` and `Folder156_6Lieux.lean`
+  are brought up to date (docstrings only).
+- **M8.** Fixed in a small form: `Ex3` satisfies At 1–At 13 with `≪ ≠ ≤` (`Ex3.axiomsLieux`,
+  `Ex3.ll_ne_le`). It is a three-element model (a multistrate refined by one lieu), not a
+  geometric one; a transported set atelier is not done.
+- **6.6 remark** (the sub-figures of `multomb F`): covered by `exists_multomb_eq`, unchanged.
+  **6.14 remark** (empty family): not changed; the register keeps « non-empty families ».

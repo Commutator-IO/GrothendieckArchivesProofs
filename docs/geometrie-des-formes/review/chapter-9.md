@@ -141,3 +141,21 @@ chapter is accurate and agrees with #234: 9.13 (ii); the Corollaire and Cor. 2 o
 cardinals in 9.25, 9.28, 9.29. No hypothesis is added silently: every one in `prop49`,
 `cor1_p15`, `cor5_p87`, `lemme3_corrected` and `lemme2` (`Nontrivial`) is in the register.
 *Evidence*: the signatures, read against the page. *Action*: none.
+
+## Answers (21 December 2026)
+
+- **9.7, M4.** Fixed: the register says the only failure is the degenerate case `F* = ∅`.
+- **9.9.** Fixed: « Lemme 1 ».
+- **9.16, M3.** Fixed: *proved* with « disposition préordonnée » made precise; divergence 10 and
+  the errata row reclassified as a gap; `cor5_page_false` kept.
+- **9.26, M2.** Fixed: the description gives his margin (« contre-exemple avec card Σ = 10 », not
+  reconstructed; ours has 6), the fourth sub-question (answered by `MO2`, finite, checked by
+  hand), and the fence: `O6` is the comparability disposition of `0 < 1 > 2 < 3`
+  (`o6_iff_fence`, by `decide`).
+- **Cor. 2, p. 110, M1.** Fixed: row 9.31, *proved* (`cor2_p110`, `cor2_p110_card`,
+  `cor2_p110_lemme2`).
+- **Lemme 2, p. 72, with p. 73.** Fixed: mentioned as a superseded first version, covered by
+  `prop4` and `transpose_unique`.
+- **Cor. 1–2, p. 77; Questions of p. 2 and pp. 99–100.** Fixed: one line each, not in the count.
+- **M5.** Fixed: Kalmbach and Foulis–Randall cited.
+- **M6.** No action asked.

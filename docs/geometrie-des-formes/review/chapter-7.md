@@ -159,3 +159,31 @@ Counts: 17 *faithful*, 14 *faithful with remarks*, 1 *to correct*.
   author had already withdrawn the formal Lemme.
 - *Evidence.* Our transcription pp. 96–97.
 - *Action.* Add one sentence to 7.23 and to errata row 7.23.
+
+## Answers (21 December 2026)
+
+- **M1.** Fixed: rows 7.33–7.61 added at their pages, new numbers after the existing ones.
+  Proved: 7.33–7.36, 7.38, 7.39 (pp. 8–9, 16, under At D: `Atelier.corMain1_8`,
+  `Atelier.corMain2_8`, `Atelier.cor2_9`, `Atelier.lemme2_21`), 7.47, 7.48 (p. 20), 7.50, 7.54
+  (pp. 40–41), 7.60 (p. 97), 7.61 (p. 102). Corrected: 7.37 (p. 14, = 7.1), 7.59 (p. 96, the
+  formal Lemme). Partial: 7.49, 7.51, 7.53 (Lemmes A, C, A′). Ready: 7.46, 7.52, 7.58. Not
+  formalised: 7.40, 7.41, 7.55, 7.57. Gap: 7.42–7.45, 7.56 (Lemmes 2, 3 of p. 49, the failed
+  attempt, recorded as such). The struck statements of pp. 7, 8 and 44 stay out.
+- **M2, 7.23.** Fixed: *corrected*; the totals are recomputed.
+- **M3, 7.4.** Fixed: the three-element datum is in Lean (`ML.lemme1_without_bound_false`);
+  7.4 is *corrected* (Book V reads no hypothesis, ours is illegible); divergence 1 says the
+  hypothesis is forced; an errata row and a transcription row are added.
+- **M4.** Replied: 7.1 and 7.15 are settled by #255 (7.1 converse refuted from At 1–At 7,
+  `Atelier.not_prop1_8Mpr_N7`; 7.15 sufficiency proved with `≪` an order,
+  `MLambdaOrd.prop42_sufficiency`), so #234 needs no entry. 7.1 is *corrected*, 7.15 *proved*;
+  former gaps 12 and 15 are replaced.
+- **M5.** Fixed: At L 2 + At L 3 ⇒ At D is proved (`Atelier.atD_of_atL2_atL3`). 7.14's sentence
+  is corrected; versions without At D of 7.21, 7.22, 7.23 (a), (d), 7.24 are added
+  (`…_of_atL`; the existing declarations are kept, not renamed).
+- **M6.** Fixed: 7.27 says that in `N9` « same support » holds because both cosupports are empty,
+  and that the reading by points is not tested. No witness with non-empty cosupports was sought.
+- **M7.** Fixed: the Book V chapter is named, `06af_support_counterexamples.tex`.
+- **M8.** Fixed: 7.23, 7.26, 7.59 and errata row 7.23 mention « ? Faux » (p. 96) and « Faux »
+  (p. 97).
+- **7.12.** Fixed: part b) is `ML.disj_tilde_lieu`; « Part a) only » dropped.
+- **7.15, 7.1 (from #255).** Fixed: rows updated.

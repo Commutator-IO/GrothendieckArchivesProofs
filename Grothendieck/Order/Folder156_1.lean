@@ -47,15 +47,22 @@ statement is new: the finding stays open as a literature question.
 * `Data.Axioms.exists_branch_disjoint` — what F1, F2, F′3, F3 do give: `K` issued from `x` with
   `I_{x,u} ∩ K_{x,v} = {x}`, not `K ∩ I = {x}`. This is the gap: F3 controls `K` only near
   `x`, and nothing in F1–F5 visibly stops `K_{x,v}` from meeting `I` away from `x`;
-* `Data.Axioms.cor1At_of_shrink` — Corollaire 1 under the added hypothesis `Data.Shrink` (such
-  a `K_{x,v}` can be shortened to avoid `I ∖ {x}`), by the page's sketch;
+* `Data.Axioms.cor1At_of_shrink` — Corollaire 1 under the hypothesis `Data.Shrink` (such
+  a `K_{x,v}` can be shortened to avoid `I ∖ {x}`), by the page's sketch. This is not a partial
+  result: for `x` regular `Shrink I x` is equivalent to the conclusion at `(I, x)`
+  (`Data.Axioms.shrink_iff_cor1At`), since its conclusion does not use its antecedents. The
+  real partial results are `Data.Axioms.cor1_of_noDigon` (`Folder156_1Orientation.lean`) and
+  `Data.Axioms.interleave_of_not_cor1At` (`Folder156_1Completions.lean`);
 * `Data.Axioms.cor2_of_cor1` — Corollaire 2 follows from Corollaire 1, as the page says.
 
 ## Implementation notes
 
 The axioms are F1 (divisibility), F2, F3
-(branches), the filtering condition F′3 that the reading reconstructs from the
-foot of page 6, F4 (gluing at a regular lieu) and F5 (a regular lieu has order
+(branches), the filtering condition F′3 of the margin at the foot of page 6 (read only in
+fragments in our transcription, in full in the second transcription, Book V: « Il manque
+partie (b) de F3 ou F′3 », for `∂I = {x, y}` and `u, v ∈ I°` some `w ∈ I°` with
+`u, v ∈ I°_{x,w}`, « donc » some `w'` in `I_{x,u} ∩ I_{x,v}`; the second form is the field
+`F3'`), F4 (gluing at a regular lieu) and F5 (a regular lieu has order
 two). They are written as the reading states them, with `I_{x,z}` the
 sub-segment of `I` with extremities `x, z` given by F1, which here is a
 hypothesis `IsSub I x z J` on a segment `J`.
@@ -67,7 +74,8 @@ converse F4 holds without its regularity hypothesis, and of the bounds only
 `⊥ ≠ ⊤` and `Icc ⊥ ⊤ = univ` are used, for the whole set to be a segment.
 
 Corollaire 1 is not settled: no model of F1–F5, F′3 where it fails has been found, and the
-axioms do not visibly give `Shrink`. The orientation theorem of pages 15–17 is not treated.
+axioms do not visibly give `Shrink`, which is the conclusion restated (`shrink_iff_cor1At`).
+The orientation theorem of pages 15–17 is not treated here.
 The two transcriptions agree on Corollaires 1 and 2 (pages 7–8); the margin beside Cor. 1,
 illegible in ours, reads « prolongement d'un segment à une extrémité régulière » in the
 second transcription (Book V), and the margin of F4 reads « recomposition » there,
@@ -138,7 +146,9 @@ structure Axioms : Prop where
   /-- **F3** (branches), in the margin's form `u ∈ I ∖ {x}`, `v ∈ J ∖ {x}`. -/
   F3 : ∀ I J x, x ∈ M.bd I → x ∈ M.bd J → ∃ u ∈ M.car I, u ≠ x ∧ ∃ v ∈ M.car J, v ≠ x ∧
     ∃ Iu Jv, M.IsSub I x u Iu ∧ M.IsSub J x v Jv ∧ (Iu = Jv ∨ M.car Iu ∩ M.car Jv = {x})
-  /-- **F′3** (filtering at an extremity), the reading's reconstruction. -/
+  /-- **F′3** (filtering at an extremity), the margin at the foot of page 6 as the second
+  transcription (Book V) reads it in full (ours reads it in fragments): for `u, v ∈ I°` some
+  `w'` with `I_{x,w'} ⊆ I_{x,u} ∩ I_{x,v}`. -/
   F3' : ∀ I x, x ∈ M.bd I → ∀ u ∈ M.intr I, ∀ v ∈ M.intr I, ∃ w ∈ M.intr I,
     ∀ Iu Iv Iw, M.IsSub I x u Iu → M.IsSub I x v Iv → M.IsSub I x w Iw →
       M.car Iw ⊆ M.car Iu ∩ M.car Iv
@@ -868,9 +878,11 @@ def Cor1 : Prop := ∀ I x y, M.Regular x → M.bd I = {x, y} → M.Cor1At I x y
 @[montpellier "156-1, 8"]
 def Cor2 : Prop := ∀ I x y, M.Regular x → M.Regular y → M.bd I = {x, y} → ∃ J, M.car I ⊆ M.intr J
 
-/-- The hypothesis that repairs the sketch of Corollaire 1 (ours, not on the page): a segment
-`K_{x,v}` meeting `I_{x,u}` only in `x`, as F3 provides, can be shortened to a segment
-issued from `x` that meets the whole of `I` only in `x`. -/
+/-- The hypothesis that makes the sketch of Corollaire 1 go through (ours, not on the page): a
+segment `K_{x,v}` meeting `I_{x,u}` only in `x`, as F3 provides, can be shortened to a segment
+issued from `x` that meets the whole of `I` only in `x`. Its conclusion uses none of its bound
+variables, so for `x` regular it is equivalent to the conclusion of Corollaire 1 at `(I, x)`
+(`Axioms.shrink_iff_cor1At`): a restatement, not a weaker hypothesis. -/
 def Shrink (I : S) (x : L) : Prop :=
   ∀ K u v Iu Kv, x ∈ M.bd K → M.IsSub I x u Iu → u ≠ x → M.IsSub K x v Kv → v ≠ x →
     M.car Iu ∩ M.car Kv = {x} → ∃ K' v', M.bd K' = {x, v'} ∧ M.car K' ∩ M.car I = {x}
@@ -965,17 +977,27 @@ theorem exists_branch_disjoint {I : S} {x y : L} (hx : M.Regular x)
   rw [hAB] at this
   exact hwx this
 
-/-- **Corollaire 1, repaired.** Under `Shrink` (a segment meeting `I_{x,u}` only in `x` can be
-shortened to meet `I` only in `x`), the sketch of page 7 goes through. -/
+/-- **Corollaire 1 under `Shrink`.** Under `Shrink` (a segment meeting `I_{x,u}` only in `x` can
+be shortened to meet `I` only in `x`), the sketch of page 7 goes through. Since `Shrink` is the
+conclusion restated (`shrink_iff_cor1At`), this only shows where the sketch's last step lies. -/
 theorem cor1At_of_shrink {I : S} {x y : L} (hx : M.Regular x) (hI : M.bd I = {x, y})
     (hs : M.Shrink I x) : M.Cor1At I x y := by
   obtain ⟨K, hxK, u, v, Iu, Kv, hIu, hux, hKv, hvx, h⟩ := hM.exists_branch_disjoint hx hI
   obtain ⟨K', v', hK', hK'I⟩ := hs K u v Iu Kv hxK hIu hux hKv hvx h
   exact (hM.cor1At_iff hx hI).2 ⟨K', v', hK', hK'I⟩
 
+/-- `Shrink` is Corollaire 1 restated: for `x` regular and `∂I = {x, y}`, `Shrink I x` holds iff
+the conclusion of Corollaire 1 does at `(I, x)`. « If » because the conclusion of `Shrink` is the
+right-hand side of `cor1At_iff`; « only if » is `cor1At_of_shrink`. -/
+theorem shrink_iff_cor1At {I : S} {x y : L} (hx : M.Regular x) (hI : M.bd I = {x, y}) :
+    M.Shrink I x ↔ M.Cor1At I x y := by
+  refine ⟨hM.cor1At_of_shrink hx hI, fun h => ?_⟩
+  obtain ⟨K, v, hK, hKI⟩ := (hM.cor1At_iff hx hI).1 h
+  exact fun _ _ _ _ _ _ _ _ _ _ _ => ⟨K, v, hK, hKI⟩
+
 /-- **Corollaire 2, page 8, from Corollaire 1** (« Corollaire 1 appliqué deux fois »):
 Corollaire 2 follows from Corollaire 1, so it is proved wherever Corollaire 1 is, for
-instance under `Shrink`. -/
+instance without digons (`cor2_of_noDigon`). -/
 theorem cor2_of_cor1 (h : M.Cor1) : M.Cor2 := by
   intro I x y hx hy hI
   obtain ⟨J₁, y', hIJ₁, hJ₁, hy'x, hxJ₁⟩ := h I x y hx hI

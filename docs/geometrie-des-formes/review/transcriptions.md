@@ -12,6 +12,7 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 
 | Folder, page | Ours | Book V | Kept, and why |
 |---|---|---|---|
+| 156-1, 6 (margin at the foot, F′3) | fragments: « Il manque (6) de F3 … à partir de (F′3) : Soit $I \in S$, $u, v \in \tilde I^\circ$, alors … » | in full: « Il manque partie (b) de F3 ou F′3 », for $\partial I = \{x, y\}$, $u, v \in I^\circ$ some $w \in I^\circ$ with $u, v \in I^\circ_{x,w}$, « donc » some $w'$ in $I_{x,u} \cap I_{x,v}$; and a margin beside F3 sending to a « renforcement F′3 » on pp. 10 and 20 | Book V's: its second form is `Data.Axioms.F3'`; F′3 is on the page, not a reconstruction. |
 | 156-1, 7 (margin of Cor. 1) | illegible | « prolongement d'un segment à une extrémité régulière » | No effect: the two agree on Corollaires 1 and 2. |
 | 156-1, 5–8 (margin of F4) | « recollement » | « recomposition » | No effect on the axiom. |
 | 156-1, 15 (Théorème) | « Si $\mathfrak{X}$ est régulier, et ses comp. connexes le sont » | « est régulier, ssi ses comp. connexes le sont » | No effect: the theorem is stated for a regular connected model (`Data.Theorem16`). |
@@ -19,11 +20,18 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-1, 17 (added lines) | illegible start; « S'il est vrai, il doit être immédiat » | « appartiennent à des classes distinctes (⟺ idem … $B_x$) », « Je n'ai pas la vérification ici »; « Sauf erreur, il doit être immédiat » | Book V's fills the gap; the « immédiat » step is `classes_le_two`, the rest is `orientable_iff`. |
 | 156-2, throughout | « faille » | « ficelle » | Ours, the word of the modernised reading. |
 | 156-2, 1 (cone) | « compact », doubtful | « compact » | Kept: needed for the levels of the cone (`Cone.exists_level_subset`, `Cone.not_exists_level_subset_nat`). |
+| 156-2, 2 (NB (3)) | « Vraie pour $A$ sous-variété … dans une v[ariété] » | « Vraie pour $A$ sous-espace modéré compact dans esp. modéré $X$ » | Book V's is the true one: a non-compact closed submanifold (a line in $\mathbb{R}^2$) has no conical neighbourhood with compact base. Not formalised. |
+| 156-2, 2 (margin NB (4)) | « (4) $A$ … $B = \emptyset$ » | « $A$ ouvert ⇔ $a$ isolé ⇔ $S = \emptyset$ » | Book V's; not formalised. |
+| 156-2, 3 (margin NB) | « Si $(X, \{A,B\})$ est une faille et $C \subset U$ fermé … », the rest unread | that $(X/C, \{A, B\})$ is again a ficelle | Book V's; not formalised. |
 | 156-2, 4 (Li a)) | parts $U_{A,C}$, $U_{B,C}$ | $X_{A,C}$, $X_{B,C}$ over a struck $U$ | Ours: p. 5 defines $X_{A,C}$ from $U_{A,C}$ (`side`, `xSide`). |
 | 156-2, 5 (proof of the Proposition) | « $X \smallsetminus \{c\}$ ne serait pas connexe » | the same | Both slip: the contradiction is with $(X \smallsetminus A)/B$ connected (`prop_p5`). |
-| 156-2, 6 (added condition on lieux) | « $C \in \{A,B\}$ ou $C$ régulièrement immergé dans $X$ » | « Li c) $C$ régulièrement immergé dans $U$ » | Ours (`IsLieuReg`). |
+| 156-2, 6 (added condition on lieux) | « $C \in \{A,B\}$ ou $C$ régulièrement immergé dans $X$ » | « Li c) $C$ régulièrement immergé dans $U$ » | Ours (`IsLieuReg`). The two are equivalent by the locality NB (1) of p. 2, $U$ being an open neighbourhood of $C$ (not formalised). |
+| 156-2, 6 (margin NB) | « Si $D$ est une partie fermée de $X$ telle que … $\mathcal{U}_{A,C}$ ou $D \subset \mathcal{U}_{B,C}$, alors $D$ … lieu … », mostly unread | that $C$ is still a lieu of the ficelle $(X/D, \{A, B\})$ | Book V's: a lieu of $F$ stays a lieu after contracting a closed $D$ on one side; the converse is what fails on p. 7 (`lieuComposantePage_false`). |
 | 156-2, 8 | $\mathcal{F}_B$ illegible; « signifie simplement »; « disjoints » with $\Leftrightarrow$ | « $= \mathcal{L}$ »; « signifie aussi »; $\Rightarrow$ | Book V's for $\mathcal{F}_B$; Lean gives $\Leftrightarrow$ (`nb1_p9`). The claim is false either way (`ordreP8Page_false`). |
 | 156-2, 9 (margin) | « $F_{A,C} \subset F_{A,D}$, $F_{A,C} = F_{A,D} \Rightarrow C = D$ » | « $X_{A,C} \subset X_{A,D}$ (and even $=$) does not imply $C \le D$ » | Book V's agrees with `lieuLe_iff`; not formalised. |
+| 156-2, 10 (NB on triangulated spaces) | « Il y a alors $\infty$ de structures de faille réduite »; « triangulé » | « Il y a alors même une structure de ficelle réduite »; « triangulable » | Book V's; the modern reading's reservation about trees answers ours. Not formalised. |
+| 156-2, 15 (bi-rive) | « ce qui implique, si $A$ n'est pas vide, que $\rho \neq \rho'$ »; margin NB « Cette algèbre … $\mathrm{Riv}(A)$ … faisceau … », mostly unread | « si $A$ n'est pas ouvert »; a margin NB: Riv is zero iff $A$ is open (as well as closed) | Book V's. The facsimile (crop of p. 15 viewed on 20 December, not committed) has « ouvert »: a detached « o » followed by a longer word than « vide », over a struck first letter; the margin is consistent with Book V's reading. With it the page is right (`riv_one_eq_zero_iff`). |
+| 156-2, 17 (two mailles) | « compatibles » (bold, over struck words) | « comparables » (underlined), with « compatibles » struck | Book V's; not formalised. |
 | 156-3, 17 (struck passage on the intersection) | mostly illegible, « larges » and « modérée » uncertain | read in full: the intersection of two closed (« larges ») sub-tronçons in moderate position is a tronçon, its frontier among theirs | No effect: the closed case of 3.5, proved for all pseudo-tronçons (`PT.prop27`, `PT.exists_inter`). |
 | 156-3, 18 (Théorème) | « $I$ est unique »; struck words in 2° illegible | « $I$ est l'unique »; struck « $I = \emptyset$ ou » | Same content (`PT.thm18_unique`, `PT.union_eq_empty_iff`). |
 | 156-3, 19 (Proposition) | « des parties modérées » for two parts, « fermées modérées » for families; margin partly read | « parties modérées ordonnées par l'inclusion »; the family statement called « Cor »; margin « Dém double récurrence sur nb de comp. conn. » | Closed moderate parts in both forms; Book V's margin is the proof followed (`PT.exists_modSup`). |
@@ -36,6 +44,7 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-4, 63 (margin) | fragmentary | « Dans tout ceci, on n'a pas besoin de C3 » | Book V's: C 3 is not used (`Depart5.prop_p62`). |
 | 156-4, 74 (axiom invoked for the Lemma) | — | « C5 » over a struck « 6 » | No effect: the Lemma is proved from C 6 (a) (`Depart5.lemma_p73`). |
 | 156-4, 78 (Proposition b)) | « caractérisé par » the induced sub-figure being $\neq X$ | an insertion citing « C12 », doubtful | No effect: the claim formalised, a least stratum exists, is common to both (`Depart5.PropP78b`, refuted). |
+| 156-4, 80 (Corollaire, 4.18) | « Corollaire de prop. p. 78 »; $\tilde F$ the $X$ with $X \ll F$; « $G' \preccurlyeq G \preccurlyeq F$ » | « prop. page 76 »; $\tilde F$ the $X$ with $X \le F$; « $G' \ll G \preccurlyeq F$ », each sign over a struck $\le$ | Book V's: with ours the displayed inclusion is trivial, with Book V's it is the page's prose, which `Depart5.cor_p80_82` follows. |
 | 156-4, 82 (reference in the Corollaire) | « p. 78 », doubtful | « prop. p. 76 » | The Proposition meant is that of pp. 78–79. |
 | 156-4, 88 (margin) | « on utilise … » | « on a utilisé axiome d'invention » | No effect on the Proposition (`Depart5.not_prop_p88`). |
 | 156-5, 1 (Proposition 1) | « pour tout $x \in L$ » in 1°, « $\forall x \in \mathfrak{L}$ » in β), $B \subset A$ in $\partial A$ | the same | Both slip: points of $\vert F \vert$ and strict inclusion are meant (`prop1_one_iff_two`). |
@@ -64,6 +73,7 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-6, 82 (Lemme) | no label | « Lemme » | Label only (`Atelier.lemma82`). |
 | 156-6, 83 (Corollaire) | « Corollaire », $\mathrm{omb}(X)$ in (ii) | « Corollaire 1 », $\mathrm{domb}(X)$ | Neither: the proof uses $\mathrm{omb}\,F$, as `Atelier.cor83` does. |
 | 156-6, 84 | a barred $\le$ | $\lneq$ | Same reading (strict); (iv) is struck and not formalised. |
+| 156-7, 25 (Lemme 1, hypothesis) | an illegible word | no hypothesis | Neither alone: without a hypothesis the Lemme is false (`ML.lemme1_without_bound_false`); « under a common element » is added (`ML.lemme1`). |
 | 156-7, 33 (Théorème-Scholie) | « il faut et suffit » | « il faut s. » | Same: both directions are proved (`theoreme_scholie`). |
 | 156-7, 33, 35 | « atelier », « spécieux » | « atlas », « spacieux » | Ours, the words of the rest of the folder. |
 | 156-7, 36 (figures of finite type) | read differently | for the figures of $\mathfrak{F}$ to be of finite type, iff $\mathfrak{F} = \mathfrak{F}_0$, an atelier only under b) | Not formalised. Both read « $\{\{X\}\}$ » in (iii), formalised as $\tilde X$. |
@@ -75,17 +85,20 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-7, 99 | « dans le cas quasi-ensembliste » | « non quasi-ensembliste » | Neither decides: the Lemme is refuted for ateliers (`lemme99_false`). |
 | 156-7, 103 (Proposition 2) | « ⇒ semble toujours vrai » | « sûrement toujours vrai » | Same claim; $\Rightarrow$ is proved (`MagSpec.prop2_103_mp`). |
 | 156-7, 104 (margin) | « At L2 (?) » | « At L2⁺ » | No effect: the converse fails even with divisibility (`prop2_103_mpr_false`). |
+| 156-8, 9 (margin, Proposition 2) | « si $X \neq Y$, $X \mathbin{\vert\circ\vert} Y \Leftrightarrow X \lessgtr Y$ », « $X \neq Y$ » uncertain | « Prop. $2_0$ : si $X \lessgtr Y$, $X \mathbin{\vert\circ\vert} Y \Leftrightarrow X \neq Y$ » | Book V's: the margin's proof (« ⇒ par Mag 3 a) », « Inv. ») fits it (`prop2_p9`); ours is refuted (`twoSegments_not_compat`). |
 | 156-8, 9 (right side of Cor. 1) | $\ll$ overwritten into $\le$ (an earlier pass read $\ll$) | $X \le Y$ | Both forms are proved; they agree by Corollaire 3 (`le_of_compat_of_intLe`, `ref_iff_of_compat_of_intLe`). |
 | 156-8, 10 (Cor. 3) | $\ll$, the ink not deciding against $\mathring{\ll}$ | — | $\ll$: with $\mathring{\ll}$ it is false (`twoSegments_cor3_as_transcribed`). |
 | 156-8, 11 (Proposition 3) | « est croissante et » struck, « commutant aux » added | « est croissant et » kept, as an insertion | No effect: monotonicity is proved (`restr_mono`) along with the commutation. |
 | 156-8, 12 (margin by Proposition 5) | « demande prop. 4 » | « descend après prop 4 » | No effect: our proof of Proposition 5 repeats the case split of Proposition 4 without using it. |
 | 156-8, 12 (corollary of Proposition 5) | « $G' \le G$ » | « $G \le G$ » | Ours; Book V's is a slip. The Lean statement covers every $G' \ll G$ (`figPar_of_restr_eq_empty`). |
+| 156-8, 30 (Mag 4′) | « alors *non* $X \mathbin{\vert\circ\vert} Y$ », « non » uncertain | the negation struck | The positive form, the only one compatible with Mag 4 of p. 7 (`IsMagasin'`). |
 | 156-8, 35 (titles and NB) | « Morphismes de magasins »; « Variantes polyidéales »; the NB: the conditions « signifient que » $\varphi$ is injective (uncertain) | « Morphismes de maquettes »; « Variante polyédrale »; « impliquent » | No effect on the statements: the morphisms are those of magasins. The NB is formalised as an implication (`injective_of_trivial`). |
 | 156-8, 37 (margin on the converse of c)) | « on devrait plutôt supposer » | « on n'a pas supposé pourtant » | Same formula, opposite tone; not formalised. |
 | 156-8, 39 (Mag 4′ from Mag 2′ a)) | the remark is struck | the remark is inserted | Either way it holds: `isMagasin'_disOf_iff` proves Mag 4′ from Mag 2′ a). |
 | 156-8, 45 (Proposition, 8.13) | the hypothesis $i \le j \Rightarrow X_i \subset X_j$ in the margin | in the body | Kept: without it the Proposition fails (`famCondI_not_condIII_without_mono`). |
 | 156-8, 46 (margin on α), β), γ)) | mostly illegible | « non, cf page 44 » / « non plus, voir deuxième exemple » | Book V's, in agreement with `ex52_spec`, `ex53_spec`. |
 | 156-8, 47 | « Cor. Main 1 », doubtful | « Corollaire 1 » | Label only (`fam_cor1`). |
+| 156-8, 50 (Corollaire 3, b)) | illegible | « $i \neq j \Leftrightarrow X_i^\circ \cap X_j^\circ = \varnothing$ » | Book V's; the Corollaire is not struck in either (8.32, not formalised). |
 | 156-8, 53 | $A_i - A_{i-1}$ | the same | Both slip: $A_i \smallsetminus A_{i+1}$ is meant (`ex53_spec`). |
 | 156-8, 76 | $\mathrm{Omb}(A)$ | the same | Both slip: $\mathrm{Omb}^\circ(A)$ is meant (`prop_p76`). |
 | 156-8, 91 (Mag 4) | relation illegible | $X < Y$ or $X \le Y$, doubtful index | Both forms of Mag 4 are proved for the magasin of $L$. |

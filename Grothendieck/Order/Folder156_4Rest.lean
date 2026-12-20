@@ -176,7 +176,14 @@ def CorP80 : Prop :=
     ∀ X ∈ strates F, ∀ X' ∈ strates F, X ≤ X' → φ X ≤ φ X'
 
 /-- The NB in the margin of page 78, for infima of two figures: for a fixed `P ≼ F`, the map
-`A ↦ A'` (sub-figures of `F` to sub-figures of `P`, by C 6) sends `A ∧ B` to `A' ∧ B'`. -/
+`A ↦ A'` (sub-figures of `F` to sub-figures of `P`, by C 6) sends `A ∧ B` to `A' ∧ B'`.
+This is a reading. Both transcriptions have « `F' ↦ G'`, sous-fig `F` → sous-fig `G`, commute aux
+Sup quelconques et aux Inf quelconques ». Read in the letters of Lemme 1 (`G ≼ F` fixed, `G'`
+induced on `F' ≤ F`), it says that induction commutes with suprema (C 6 (c)) and with infima:
+this definition. Read in the letters of Lemme 2, beside which it stands (`G' = G ∧ F'`), it says
+that `F' ↦ G ∧ F'` commutes with suprema, a distributivity that the eight-figure model
+`TwoCells` satisfies (it is sup-prime), so that reading does not repair Lemme 2. The first is
+kept: its Sup half is C 6 (c), and the Inf half would be trivial in the second. -/
 @[montpellier "156-4, 78"]
 def InfComm : Prop :=
   ∀ P F A B D A' B' D' : 𝔉, sd P F → A ≤ F → B ≤ F → IsGLB {A, B} D →
