@@ -8,7 +8,9 @@ For each register:
     (`Grothendieck/Order/Folder156_*.lean` for *Vers une géométrie des formes*, the files
     `Grothendieck/*/Folder10*.lean` to `Folder18*.lean` for *Théorie des motifs*). A cited name
     `A.b` matches a declaration whose fully qualified name is `A.b` or ends with `.A.b`
-    (namespaces and dotted names are tracked).
+    (namespaces and dotted names are tracked). A status-table Lean cell that contains the word
+    « Mathlib » cites Mathlib and is not checked. A status table is a table whose header starts
+    with `| No. | Page |` and has a `Status` column (other columns may come in between).
 (b) The totals by status, recomputed from the chapters' status tables, are those of the README.
     For *Théorie des motifs* the README table is filled only when all eight chapters exist: a row
     that is written is checked, a chapter without a row is reported as pending, and the Total row
@@ -135,7 +137,7 @@ def chapter_tables(docs):
         lines = path.read_text(encoding="utf-8").splitlines()
         header = None
         for line in lines:
-            if line.startswith("| No. | Page | Label |"):
+            if line.startswith("| No. | Page |") and "| Status |" in line:
                 header = [c.strip() for c in line.strip("|").split("|")]
                 continue
             if header is not None:
@@ -167,7 +169,9 @@ def check(reg):
                 errors.append(f"{path.name}: row {r.get('No.')}: unknown status {r.get('Status')!r}")
             else:
                 counts[st] += 1
-            for tok in backticked(r.get("Lean", "")):
+            lean_cell = r.get("Lean", "")
+            # A cell that says « Mathlib » cites Mathlib, not this repository: not checked.
+            for tok in ([] if "Mathlib" in lean_cell else backticked(lean_cell)):
                 if is_lean_name(tok):
                     cited += 1
                     if not resolves(tok, names):

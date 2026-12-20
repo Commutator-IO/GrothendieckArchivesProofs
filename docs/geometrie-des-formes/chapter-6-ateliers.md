@@ -3,7 +3,8 @@
 *Analysis situs (deuxième mouture)*, chapter VI, handwritten notes of 18–22 June 1986, folder
 156-6 (93 pages). Lean: `Grothendieck/Order/Folder156_6Atelier.lean` (the structure `Atelier`),
 `Grothendieck/Order/Folder156_6.lean` (pp. 40, 44–45, 49–50), `Grothendieck/Order/Folder156_6Lieux.lean`
-(lieux, gluing and subdivisions, pp. 59–84; the set ateliers of p. 57; the At* of pp. 31–33).
+(lieux, gluing and subdivisions, pp. 59–84; the set ateliers of p. 57; the At* of pp. 31–33),
+`Grothendieck/Order/Folder156_6Scholie.lean` (the Théorème-scholie of pp. 32–33, corrected).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -48,6 +49,8 @@ Each theorem assumes only the axioms it uses. Nothing is shared with the C of 15
 | the clause « $\Phi_A \in \mathfrak{F}_\mathcal{M}$ » of At\*2 (p. 31) | — | `Ensembliste.PrinMem` |
 | set ateliers, Atens♯1, Atens♯2, finitely specious (pp. 54–58) | — | `Ensembliste.IsAtensPair`, `Ensembliste.IsAtensFS` |
 | Atens 2 (p. 61) | two distinct lieux are compatible | `Atelier.Atens2` |
+| refinement of set figures (p. 25) | $\vert \Psi \vert \subset \vert \Phi \vert$ and an increasing $f$ making (1.42) commute | `Ensembliste.RaffE` |
+| the corrected list At\*1–At\*5 with the clause of p. 31 | — | `Ensembliste.IsAtStarPair` |
 
 ## 3. Results, in the order of the pages
 
@@ -77,7 +80,13 @@ $f$, as p. 27 notes.
 $(\mathcal{M}, \mathfrak{F})$ of set figures with At\*1–At\*5 as listed on p. 33.
 **Lean:** `Ensembliste.theoremeScholie_false`, `Ensembliste.AtStar1` … `Ensembliste.AtStar5`,
 `Ensembliste.PrinMem`, `Ensembliste.atStar2_prinMem_multomb`, `Ensembliste.prinMem_relabel`,
-`Ensembliste.not_prinMem_H₀` in `Grothendieck/Order/Folder156_6Lieux.lean`. Status: *refuted*. The list of p. 33 is too short.
+`Ensembliste.not_prinMem_H₀` in `Grothendieck/Order/Folder156_6Lieux.lean`;
+`Ensembliste.theoremeScholie_corrige`, `Ensembliste.IsAtStarPair`, `Ensembliste.RaffE`,
+`Ensembliste.isAtStarPair_range_MultombM`, `Ensembliste.ofAtStar`, `Ensembliste.ofAtStar_at6`,
+`Ensembliste.ofAtStar_at7`, `Ensembliste.unitIso`, `Ensembliste.unitIso_ll`,
+`Ensembliste.counit`, `Ensembliste.relabel_counit`, `Ensembliste.subFig_of_subset`,
+`Ensembliste.atStar2_of_atStar3`, `Ensembliste.atStar3_raffE_H₀`, `Atelier.ll_iff_raffE`,
+`Atelier.MultombM` in `Grothendieck/Order/Folder156_6Scholie.lean`. Status: *corrected*. The list of p. 33 is too short.
 On two points $\{0, 1\}$, with $U_0 = \{\{0\}, \{0, 1\}\}$, the pair $H_0 = \{\emptyset, U_0\}$
 satisfies At\*1–At\*5, but comes from no atelier, even after relabelling its points: the pair
 $\{\mathrm{Multomb}\,F\}$ of an atelier always satisfies the clause « $\Phi_A \in
@@ -85,11 +94,28 @@ $\{\mathrm{Multomb}\,F\}$ of an atelier always satisfies the clause « $\Phi_A \
 relabelling of it, while $(U_0)_{\{0\}} = \{\{0\}\} \notin H_0$. The page itself worries
 (« J'espère que je n'ai pas oublié d'axiome ! »). The witness is the one of Book V, *Tame
 topology and finite figures*, working version of 15 December 2026, chapter
-`06k_atstar_representation.tex` (AI-produced, no human review), here checked in Lean. The
-corrected equivalence (with the clause) is not proved; #239 did not advance it. It needs At\*1,
-At\*3, At\*4, At\*5 for $\{\mathrm{Multomb}\,F\}$ (At\*2 and the clause are done), the inverse
-construction $(\mathfrak{F}_\mathcal{M}, \subset, \ll_E)$ with At 1–At 7 checked, and the two
-natural isomorphisms; Book V's chapter gives a proof of this shape.
+`06k_atstar_representation.tex` (AI-produced, no human review), here checked in Lean.
+
+Corrected (#243, `theoremeScholie_corrige`): with the clause « $\Phi_A \in \mathfrak{F}_\mathcal{M}$ »
+of p. 31 restored, and At\*3 read with the refinement of set figures that p. 25 defines
+(`RaffE`), the equivalence holds. (1) For an atelier, the pair $(\mathcal{M}, \{\mathrm{Multomb}\,
+F\})$ satisfies the corrected list (`isAtStarPair_range_MultombM`). (2) Such a pair gives an
+atelier on $\mathfrak{F}_\mathcal{M}$, ordered by inclusion with $\ll$ = `RaffE`, satisfying
+At 1–At 7 (`ofAtStar`). (3) Both round trips: $F \mapsto \mathrm{Multomb}\,F$ is an order
+isomorphism onto the rebuilt atelier matching $\ll$ (`unitIso`, `unitIso_ll`), and $p \mapsto
+\Phi_{A(p)}$ a bijection of the points onto the multistrates of the rebuilt atelier, relabelling
+$\mathfrak{F}_\mathcal{M}$ into $\{\mathrm{Multomb}\,F\}$ (`counit`, `relabel_counit`). At 6 and
+At 7 come back from the list without At\*3 (`ofAtStar_at6`, `ofAtStar_at7`: admissibility,
+At\*1, At\*2 and its clause); At\*3 and At\*5 are needed only to recover the points, and At\*4
+gives At 3. The margin NB at the foot of p. 33, as Book V reads it (merge At\*2 and At\*3), is
+proved: At\*3 for `RaffE` implies the equality part of At\*2 (`atStar2_of_atStar3`). The clause
+cannot be dropped even with At\*3 read with `RaffE`: $H_0$ satisfies it and fails the corrected
+list (`atStar3_raffE_H₀`). Direction (1) follows his route (pp. 24–31: Proposition of pp. 24–27
+on set figures, At 6 for the clause, At 7 for the square). Direction (2) is not on the page,
+which gives only the Corollaire of p. 31 and the bracket of p. 32; it follows Book V's chapter
+cited above, adapted (At 6, At 7 proved without At\*3). The category of p. 32 (« (quasi-) »,
+read with doubt) is not specified on the page; the two constructions and the two round trips are
+given explicitly, functoriality and naturality are not formalised.
 
 *Unlabelled, p. 40 (not in the count).* In $\mathfrak{F} = \mathfrak{P}(I)$ ordered by inclusion,
 a closed family (an abstract simplicial complex) is specious iff it is $\mathfrak{P}(I')$; for
@@ -245,7 +271,7 @@ because $F' \vee x \ll F$, checked strate by strate with At 4.
 | 6.1 | 23 | Proposition | At 1, At 2, At 6 | `Atelier.prop23` | proved | The step « sub-figure » uses At 6 (the page: « connu et trivial »). |
 | 6.2 | 23 | Corollaire | At 1, At 2 | `Atelier.multomb_sup`, `Atelier.multomb_inf` | proved | `F ≬ G` is the existence of `F ∨ G`. The NB (converse false) is not formalised. |
 | 6.3 | 24–27 | Proposition | At 4, At 5, At 7 | `Atelier.ll_iff_multombLl` | proved | Encoded as on p. 25 (`MultombLl`). Converse uses At 4 only, not the growth of `f` (p. 27). |
-| 6.4 | 32–33 | Théorème-scholie | At 1–At 7; At\*1–At\*5 | `Ensembliste.theoremeScholie_false`, `Ensembliste.not_prinMem_H₀`, `Ensembliste.atStar2_prinMem_multomb` | refuted | The list of p. 33 lacks the clause « `Φ_A ∈ 𝔉_𝓜` » of At\*2 (p. 31). Two-point witness, as in Book V. Corrected equivalence not proved. |
+| 6.4 | 32–33 | Théorème-scholie | At 1–At 7; At\*1–At\*5 | `Ensembliste.theoremeScholie_false`, `Ensembliste.not_prinMem_H₀`, `Ensembliste.theoremeScholie_corrige`, `Ensembliste.atStar3_raffE_H₀` | corrected | The list of p. 33 lacks the clause « `Φ_A ∈ 𝔉_𝓜` » of At\*2 (p. 31): two-point witness, as in Book V. With the clause and `RaffE` (p. 25): both constructions, At 1–At 7, both round trips. Naturality not formalised. |
 | 6.5 | 41 | Proposition | At 2 | `Atelier.speciousEquiv` | proved | An `Equiv`; only At 2 is used. `specious_iff` is the trivial case of p. 40. |
 | 6.6 | 45–46 | Corollaire | At 1, At 2, At 5, At 8 | `Atelier.le_iff_omb`, `Atelier.multomb_injOn`, `Atelier.exists_multomb_eq` | proved | Four forms a)–d) and the bijection (1.53). Not formalised: « `F` élémentaire iff `multomb F` l'est ». `at8_iff_discrete`: At 8 is strong. |
 | 6.7 | 49 | Lemme | posets | `pull_injective`, `exists_pull`, `pull_iSup₂`, `pull_iInf₂` | proved | False for preorders: `not_pull_injective_preorder`. |
@@ -268,8 +294,10 @@ because $F' \vee x \ll F$, checked strate by strate with At 4.
 
 1. **False** (6.4, pp. 32–33). As listed on p. 33, At\*1–At\*5 do not characterise the pairs of
    ateliers: the clause « $\Phi_A \in \mathfrak{F}_\mathcal{M}$ » of At\*2 (p. 31) is missing
-   (`Ensembliste.theoremeScholie_false`). The page doubts its own list. The corrected form is not
-   proved.
+   (`Ensembliste.theoremeScholie_false`). The page doubts its own list. With the clause restored
+   the equivalence holds (`Ensembliste.theoremeScholie_corrige`). The question of At 6 and At 7
+   (whether the list ensures them) is settled: yes, from admissibility, At\*1, At\*2 and the
+   clause alone (`Ensembliste.ofAtStar_at6`, `Ensembliste.ofAtStar_at7`).
 2. **Gap** (6.16, pp. 71–72). Stated without proof; holds by At 11 (`Atelier.cor4_72`).
 3. **Gap** (6.18, p. 73). The converse is not proved on the page; the author makes it an axiom
    (At 12), under which it holds for figures (`Atelier.prop73`).
