@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
-import Grothendieck.Attr
 
 /-!
 # Folder 93, page 195: `p`-divisibility of `k(s)`-points against points of `pE_s`
@@ -44,7 +43,8 @@ reading on `k(s)`-points.
 
 ## Main results
 
-The finite, checkable core over `𝔽₅ = ZMod 5`, the edition's complement except the last:
+The finite, checkable core over `𝔽₅ = ZMod 5`, all of it the edition's complement: since the
+page does not say which reading it means, no result is attributed to it.
 
 * `curve`, `curveℤ`, `curveℤ_Δ`, `map_curveℤ`: the integral model has discriminant `-11` and
   reduces modulo `5` to `curve`;
@@ -53,7 +53,7 @@ The finite, checkable core over `𝔽₅ = ZMod 5`, the edition's complement exc
 * `card_point`: so `A_s(𝔽₅)` has `5` elements, with the point at infinity;
 * `isAddCyclic_point`, `five_nsmul_point`: it is cyclic, and killed by `5`;
 * `five_nsmul_prod`: `5` kills `E_s(𝔽₅) = A_s(𝔽₅) × 𝔽₅` as well;
-* `not_divisible_identity` (page 195): `5 · E_s(𝔽₅)` is the zero subgroup while
+* `not_divisible_identity`: `5 · E_s(𝔽₅)` is the zero subgroup while
   `A_s(𝔽₅) × 0` has `5` elements, and `((0,0), 0)` lies in the latter, not in the former.
 
 ## Not formalised
@@ -133,7 +133,6 @@ def P₀ : curve.toAffine.Point := .some 0 0 ((nonsingular_iff 0 0).mpr (by deci
 `E = A × 𝐆_a`, `A : y² + y = x³ - x²`, at `s = (5)`: `5 · E_s(𝔽₅)` is the zero subgroup, while
 `A_s(𝔽₅) × 0`, the `𝔽₅`-points of `5E_s = A_s × 0`, has `5` elements; `(P₀, 0)` lies in the
 latter and is not `5` times an `𝔽₅`-point. -/
-@[montpellier "93, 195"]
 theorem not_divisible_identity :
     (nsmulAddMonoidHom 5 : curve.toAffine.Point × ZMod 5 →+ _).range = ⊥ ∧
       Nat.card ((⊤ : AddSubgroup curve.toAffine.Point).prod (⊥ : AddSubgroup (ZMod 5))) = 5 ∧
