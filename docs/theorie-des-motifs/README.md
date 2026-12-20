@@ -34,7 +34,7 @@ The chapter numbers are ours; he did not number these folders.
 | Chapter | Folder | Document | Lean files |
 |---|---|---|---|
 | 1. Tensor categories and Tannaka duality | 10 | [chapter-1-tensor-categories.md](chapter-1-tensor-categories.md) | `Grothendieck/RepresentationTheory/Folder10.lean` |
-| 2. Correspondences and Poincaré algebras | 11 | [chapter-2-correspondences.md](chapter-2-correspondences.md) | `Grothendieck/AlgebraicGeometry/Folder11.lean`, `Grothendieck/AlgebraicGeometry/Folder11GradedPoincare.lean` |
+| 2. Correspondences and Poincaré algebras | 11 | [chapter-2-correspondences.md](chapter-2-correspondences.md) | `Grothendieck/AlgebraicGeometry/Folder11.lean`, `Grothendieck/AlgebraicGeometry/Folder11GradedPoincare.lean`, `Grothendieck/AlgebraicGeometry/Folder11Correspondences.lean` |
 | 3. The category of motives, weights and levels | 12 | [chapter-3-category-of-motives.md](chapter-3-category-of-motives.md) | `Grothendieck/AlgebraicGeometry/Folder12ImmersionLevel.lean` |
 | 4. Motivic Galois group, Hodge group, periods | 13 | [chapter-4-motivic-galois-group.md](chapter-4-motivic-galois-group.md) | `Grothendieck/AlgebraicGeometry/Folder13.lean` |
 | 5. Algebraic cycles and Albanese equivalence | 14 | [chapter-5-algebraic-cycles.md](chapter-5-algebraic-cycles.md) | `Grothendieck/AlgebraicGeometry/Folder14AlbaneseProduct.lean` |
@@ -75,14 +75,14 @@ checks each row and the Total against the chapters.
 | Folder | proved | corrected | refuted | partial | not formalised | conjecture | reading to check | ready | gap | suspect | Total |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 10 | 1 | · | · | 7 | 41 | 23 | 15 | 78 | 9 | 14 | 188 |
-| 11 | · | 1 | · | 8 | · | · | 1 | 20 | 1 | 2 | 33 |
+| 11 | 7 | 1 | · | 12 | · | · | 1 | 10 | 1 | 1 | 33 |
 | 12 | · | · | 1 | 2 | 24 | 48 | 1 | 19 | 8 | 16 | 119 |
 | 13 | 1 | · | · | 2 | 13 | 14 | 2 | 4 | 9 | · | 45 |
 | 14 | · | · | · | 2 | 40 | 17 | 5 | 6 | 12 | 4 | 86 |
 | 15 | · | · | · | · | 85 | 24 | 1 | 37 | 10 | 9 | 166 |
 | 16 | 22 | 3 | 2 | 13 | 10 | 1 | 1 | · | · | · | 52 |
 | 18 | 1 | · | · | 1 | · | 10 | 4 | 23 | 1 | 4 | 44 |
-| **Total** | **25** | **4** | **3** | **35** | **213** | **137** | **30** | **187** | **50** | **49** | **733** |
+| **Total** | **32** | **4** | **3** | **39** | **213** | **137** | **30** | **177** | **50** | **48** | **733** |
 
 ## Conjectures, errata and review
 
