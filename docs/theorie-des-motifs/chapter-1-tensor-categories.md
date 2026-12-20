@@ -2,7 +2,8 @@
 
 Montpellier, Grothendieck fonds, folder 10, 197 pages, group « Théorie des motifs » (dated by the
 archive 1958 – c. 1977, not dated on the leaves). Lean: `Grothendieck/RepresentationTheory/Folder10.lean`
-(pages 65 and 191–197). Work tracked in issue #235, steps 0 and 1 for this folder.
+(pages 65 and 191–197), `Folder10TensorCategories.lean` (pp. 117–139), `Folder10Dictionary.lean`
+(pp. 120–168). Work tracked in issue #235, steps 0 and 1, then step 4 for this folder.
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -38,24 +39,45 @@ the filtration items of pp. 102–105 are chapter 4; pp. 66–83 and p. 124 (11)
 pp. 3–30 and p. 108 (6) are chapter 6; pp. 13–15 (maximal compacts) touch chapter 7; pp. 105–107
 (pre-Hodge structures) chapter 8; the effectivity of $F$-isocrystals (pp. 67–68, 74) chapter 9.
 
-**What Mathlib has.** Monoidal, braided and symmetric categories
-(`Mathlib/CategoryTheory/Monoidal/`, `Monoidal/Braided/`), rigid categories
-(`Monoidal/Rigid/Basic.lean`, `Braided.lean`, `Functor.lean`), monoidal functors and monoidal
-natural transformations, preadditive monoidal categories; coalgebras, bialgebras, Hopf algebras and
-group-like elements (`RingTheory/Coalgebra/`, `RingTheory/Bialgebra/`, `RingTheory/HopfAlgebra/`,
-with $S(g)\,g = 1$ for group-like $g$); representations, `FDRep`, `Rep`, induced representations
-(`RepresentationTheory/Induced.lean`) and group cohomology with Hilbert 90. Tannaka duality exists
-in two special forms: `RepresentationTheory/Tannaka.lean` recovers a *finite* group $G$ from
-`FDRep k G` and its monoidal forgetful functor ($G \simeq \mathrm{Aut}(\mathrm{forget})$, $k$ a
-domain), and `Algebra/Category/ModuleCat/Tannaka.lean` recovers a ring $R$ as the endomorphisms
-of the forgetful functor `ModuleCat R ⥤ AddCommGrp`. The one-dimensional case of Dieudonné–Manin
-is `WittVector.isocrystal_classification` (`RingTheory/WittVector/Isocrystal.lean`). Mathlib has
-no tannakian categories, fibre functors over a base, gerbes, affine group schemes as functors with
-their representation categories, comodule categories as categories, Krull–Schmidt, algebraic tori,
-reductive groups or parabolics, crystals, Hodge structures or motives. Most statements of the
-folder therefore have an algebraic core that can be stated now (linear algebra on forms, Hopf
-algebra identities, representations of $\mathbb{G}_a$, $\mathbb{G}_m$ through their Lie algebra
-or their comodules, finite groups) and a frame that cannot.
+**What Mathlib has** (checked for step 4 of #235, Mathlib of the repository's pin). Monoidal,
+braided and symmetric categories (`Mathlib/CategoryTheory/Monoidal/`, `Monoidal/Braided/`), with
+the coherence lemmas (`unitors_equal`, `braiding_tensorUnit_left`); rigid categories
+(`Monoidal/Rigid/Basic.lean`, `Braided.lean`, `Functor.lean`); lax and strong monoidal functors
+(`Functor.LaxMonoidal`, `Functor.Monoidal`) and monoidal natural transformations
+(`NatTrans.IsMonoidal`); preadditive and linear monoidal categories (`MonoidalPreadditive`,
+`MonoidalLinear`); internal monoids, comonoids, bimonoids and Hopf monoids in a monoidal category
+(`Mon`, `Comon_`, `Bimon_`, `Hopf_`); graded objects with their monoidal structure and braiding
+(`CategoryTheory/GradedObject/`). Coalgebras, bialgebras and Hopf algebras over a commutative ring
+(`RingTheory/Coalgebra/`, `RingTheory/Bialgebra/`, `RingTheory/HopfAlgebra/`), with the counit and
+comultiplication as algebra maps (`Bialgebra.counitAlgHom`, `comulAlgHom`), group-like elements
+(`IsGroupLikeElem`, $S(g)\,g = g\,S(g) = 1$, linear independence of group-likes, the group-likes of a
+monoid algebra are the monomials: `MonoidAlgebra.isGroupLikeElem_iff_mem_range_of`), primitive
+elements and their commutator (`IsPrimitiveElem.commutator`), the antipode as an
+anti-homomorphism (`HopfAlgebra.antipode_mul_antidistrib`); the algebra map
+$\mathrm{End}\,M \otimes \mathrm{End}\,N \to \mathrm{End}(M \otimes N)$
+(`Module.endTensorEndAlgHom`). Representations (`Representation`, `Rep`, `FDRep`), Maschke's theorem,
+characters of finite groups, induced and coinduced representations
+(`RepresentationTheory/Induced.lean`, `Coinduced.lean`), group cohomology with Hilbert 90. Tannaka
+duality in two special forms: `RepresentationTheory/Tannaka.lean` recovers a *finite* group $G$
+from `FDRep k G` and its monoidal forgetful functor ($G \simeq \mathrm{Aut}(\mathrm{forget})$, $k$ a
+domain), and `Algebra/Category/ModuleCat/Tannaka.lean` recovers a ring $R$ as the endomorphisms of
+the forgetful functor `ModuleCat R ⥤ AddCommGrp` (`ModuleCat.ringEquivEndForget₂`). Fibre functors
+exist only for Galois categories (`CategoryTheory/Galois/`: finite sets with a profinite group
+action, Grothendieck's SGA 1 setting). The one-dimensional case of Dieudonné–Manin is
+`WittVector.isocrystal_classification`.
+
+**What Mathlib lacks.** Comodules over a coalgebra (the word appears only in a docstring) and
+their categories, hence the dictionary category ↔ bialgebra itself; tannakian categories and
+fibre functors over a base; the reconstruction theorem for affine group schemes; gerbes and
+bands; affine group schemes as functors with their representation categories, algebraic tori,
+reductive groups, parabolics and unipotent radicals; super vector spaces and the Koszul rule;
+the Krull–Schmidt theorem; the split Grothendieck ring of representations; Mackey's formula;
+λ-rings with Chern classes; crystals and isocrystals beyond rank one; Hodge structures; motives.
+Most statements of the folder therefore have an algebraic core that can be stated now (linear
+algebra on forms, Hopf algebra identities at the level of an algebra $U$ and its modules,
+representations of $\mathbb{G}_a$, $\mathbb{G}_m$ through their Lie algebra or explicit matrices,
+finite groups) and a frame that cannot. In step 4 the dictionary of pp. 120 and 156–168 is proved
+at the level of an algebra $U$ with an arbitrary diagonal (`Folder10Dictionary`).
 
 ## 2. Setting and notation
 
@@ -563,53 +585,95 @@ Deligne–Milne 1982, 2.11).
 
 **10.105 — 1) (p. 117).** Definition (pentagon, $\psi\psi = \mathrm{id}$, hexagon, unit with
 $u(\mathbf 1) = v(\mathbf 1)$ ⟺ $\psi(\mathbf 1, \mathbf 1) = \mathrm{id}$, biadditive); a) is
-independent of $\psi$, b) of $\varphi$. Status: *ready* — Mathlib's symmetric monoidal
-preadditive categories; $\beta_{\mathbf 1, \mathbf 1} = \mathrm{id}$ follows from
-`braiding_tensorUnit_left` and `unitors_equal`.
+independent of $\psi$, b) of $\varphi$. **Lean:** `rightUnitor_eq_leftUnitor_iff`,
+`braiding_unit_unit`. Status: *proved*. The definition is Mathlib's additive symmetric monoidal
+category; with $v(X) = u(X)\,\psi(X, \mathbf 1)$ as on the page, $u(\mathbf 1) = v(\mathbf 1)$ iff
+$\psi(\mathbf 1, \mathbf 1) = \mathrm{id}$, and this holds in every braided category. The N.B. (a)
+independent of $\psi$, b) of $\varphi$) is true by inspection of the axioms.
 
 **10.106 — p. 117.** The unit is unique up to a unique isomorphism compatible with $u, v$, without
-$\varphi$, $\psi$; hence an axiom of existence, not a datum. Status: *ready*.
+$\varphi$, $\psi$; hence an axiom of existence, not a datum. **Lean:**
+`UnitData.hom_eq_of_compatible`, `UnitData.compatible_unique`. Status: *partial*. For a bare
+bifunctor, without $\varphi$ or $\psi$ as on the page, an isomorphism $w : \mathbf 1 \simeq \mathbf
+1'$ compatible with $u$, $u'$ is his composite $u(\mathbf 1') \circ v'(\mathbf 1)^{-1}$, hence
+unique (the proof uses $u'(\mathbf 1') = v'(\mathbf 1')$ and the naturality of $v'$). Not proved:
+that this composite is compatible with all of $u, v, u', v'$, his « A vérifier ».
 
 **10.107 — 2)–3) (p. 118).** ⊗-functor; $i : F(\mathbf 1) \simeq \mathbf 1'$ unique if it exists;
-morphisms of ⊗-functors; « b) peut-être conséquence formelle de a) ». Status: *suspect* — as a
-general claim false (the zero transformation between additive ⊗-functors satisfies a) and not
-b)); true when the component at $\mathbf 1$ is invertible. His margin already doubts it.
+morphisms of ⊗-functors; « b) peut-être conséquence formelle de a) ». **Lean:** `TensorCompatible`,
+`UnitCompatible`, `not_unit_of_tensor`, `unit_of_tensor_of_isIso`. Status: *corrected*. As a general
+claim it is false: the zero endomorphism of the identity ⊗-functor of $\mathbb{Q}$-vector spaces
+satisfies a) and not b) (`not_unit_of_tensor`); his margin already doubts it. Correct form
+(`unit_of_tensor_of_isIso`): if the unit maps of both functors and the component of $\eta$ at
+$\mathbf 1$ are invertible, a) implies b) — with $a = \varepsilon_F \eta_{\mathbf 1}
+\varepsilon_G^{-1} \in \mathrm{End}(\mathbf 1)$, a) at $(\mathbf 1, \mathbf 1)$ gives $a^2 = a$, the
+argument he uses on p. 168 for $\varepsilon(s)$.
 
 **10.108 — 4) (pp. 118–119).** Dissociation into a) associativity, b) unit, c) symmetry; the
 compatibility a)–b) is not a consequence and must be added; morphisms of ⊗-functors depend only on
-$c$ (and b)). Status: *ready*; compare Kelly 1964 on redundant coherence axioms.
+$c$ (and b)). Status: *not formalised*. The dissociation is a description. His « je pense que non »
+(the compatibility between associativity and unit is not a consequence of the other axioms) would
+need a category with pentagon and unit isomorphisms in which the triangle fails; none is constructed
+here (compare Kelly 1964 on which coherence axioms are redundant). The statement on morphisms of
+⊗-functors is 10.107.
 
 **10.109 — 5) (p. 119).** $u \otimes v = uv = vu$ on $\mathrm{End}(\mathbf 1)$, so it is a
 commutative monoid (ring if additive), and $\underline{C}$ is $k$-linear with $\otimes$ bilinear.
-Status: *ready* (Eckmann–Hilton; commutativity does not need the symmetry).
+**Lean:** `endUnit_tensor_eq_comp`, `endUnit_tensor_eq_comp'`, `endUnit_comm`. Status: *partial*.
+Proved in any monoidal category, without the symmetry: $u \otimes v = uv = vu$ for $u, v \in
+\mathrm{End}(\mathbf 1)$ (Eckmann–Hilton). Not formalised: the action of $\mathrm{End}(\mathbf 1)$
+on every object making $\underline{C}$ $k$-linear with $\otimes$ bilinear (Mathlib has
+`MonoidalLinear` as a structure, not this construction).
 
 **10.110 — 6) (p. 120).** $\underline{C}$ abelian $k$-linear with $F$ exact faithful ≃ continuous
 modules over profinite $U$ ≃ comodules over $A$; ⊗ compatible with $F$ ⟺ diagonal $U \to U
 \hat\otimes U$ ⟺ multiplication on $A$; a)/b)/c) unique if they exist, exist iff $A$ associative /
 unital / commutative; functors ↔ $U' \to U$; ⊗-functors ↔ compatible with diagonals; margin: the
-⊗-endomorphisms of $F$ are the $g$ with $\Delta g = g \otimes g$. Status: *not formalised*
-(comodule categories); known (Saavedra Rivano 1972 II; Deligne–Milne 1982 §2).
+⊗-endomorphisms of $F$ are the $g$ with $\Delta g = g \otimes g$. **Lean:** `tens`,
+`assoc_intertwines_iff`, `unit_intertwines_iff`, `counit_unique`, `comm_intertwines_iff`,
+`acts_monoidally_iff`, `unitAct_eq_one_iff`. Status: *partial*. Proved at the level of an algebra
+$U$ acting on modules (no topology, so the case $U$ finite-dimensional): any algebra map $\Delta : U
+\to U \otimes U$ gives a ⊗ with $c = \mathrm{id}$ (`tens`); the associator, the unitors (for an
+augmentation $e$) and the flip of vector spaces are $U$-linear for all modules iff $\Delta$ is
+coassociative, resp. $e$ is a counit, resp. $\Delta$ is cocommutative, and the counit is unique; the
+margin: $g$ acts on all $V \otimes W$ as $g \otimes g$ iff $\Delta g = g \otimes g$, and respects
+the unit iff $e(g) = 1$. Not formalised: the identification of $\underline{C}$ with modules over a
+profinite $U$, functors ↔ $U' \to U$ (see 10.162 for the ⊗-compatibility), the affine monoid scheme.
+Known (Saavedra Rivano 1972 II; Deligne–Milne 1982 §2).
 
 **10.111 — 7) (pp. 120–121).** Graded modules with the usual symmetry: group $\mathbb{G}_m$,
-recovered from $\mathrm{Rep}(\mathbb{G}_m)$ over any $k$. Status: *ready* (graded modules =
-$k[T^{\pm1}]$-comodules).
+recovered from $\mathrm{Rep}(\mathbb{G}_m)$ over any $k$. Status: *not formalised*: graded modules
+as comodules over $k[T, T^{-1}]$ and the recovery of $\mathbb{G}_m$ need comodule categories and
+affine group schemes, which Mathlib lacks (it has the bialgebra $k[\mathbb{Z}]$ and its group-likes,
+`MonoidAlgebra.isGroupLikeElem_iff_mem_range_of`). True (graded vector spaces = representations of
+$\mathbb{G}_m$).
 
 **10.112 — p. 121.** $H^\bullet(X, k)$ on compact spaces with Künneth is compatible with a)–c)
 iff $\psi$ is the Koszul one. Status: *not formalised*; known (sign in Künneth).
 
 **10.113 — « A prouver » (p. 121, « ??? »).** With the Koszul symmetry, $\mathrm{Gradf}(k)$ has no
-fibre functor over any extension. Status: *suspect* — false in characteristic 2 (Koszul changes
-nothing, as he notes p. 123); true otherwise (an odd line has dimension $-1$; Deligne 2002).
+fibre functor over any extension. **Lean:** `comm_eq_id_of_finrank_one`,
+`two_eq_zero_of_koszul_line`. Status: *partial*. False as stated in characteristic 2 (the Koszul
+rule changes nothing, as he notes p. 123). In characteristic $\ne 2$ the core is proved: on a line
+$L$ the flip of $L \otimes L$ is the identity, so a ⊗-functor compatible with the symmetries cannot
+send an odd line (Koszul sign $-1$) to a line unless $2 = 0$. Not formalised: that a fibre functor
+must send an odd line to a line. Known (Deligne 2002).
 
-**10.114 — 8) (pp. 121–122).** Twisted fibre functors; $F$ through $\mathrm{Gradf}(k)$ ↔
-$A \to k[T^{\pm1}]$ ↔ projectors $\pi_i$; ⊗ with a), b) ⟺ algebra on $A$ with $A \to
-k[T^{\pm1}]$ multiplicative; $\Delta(\pi_i) = \sum_{j+k=i} \pi_j \otimes \pi_k$; symmetry ⟺ $A$
-anticommutative for the operator grading. Status: *ready*; the parenthesis « il y aurait lieu de
-prouver » is a *gap*.
+**10.114 — 8) (pp. 121–122).** Twisted fibre functors; $F$ through $\mathrm{Gradf}(k)$ ↔ $A \to
+k[T^{\pm1}]$ ↔ projectors $\pi_i$; ⊗ with a), b) ⟺ algebra on $A$ with $A \to k[T^{\pm1}]$
+multiplicative; $\Delta(\pi_i) = \sum_{j+k=i} \pi_j \otimes \pi_k$; symmetry ⟺ $A$ anticommutative
+for the operator grading. Status: *not formalised*: the factorisation through $\mathrm{Gradf}(k)$ as
+projectors $\pi_i$ and the anticommutativity condition need comodules over $k[T, T^{-1}]$ and super
+(co)algebras; the parenthesis « il y aurait lieu de prouver » is left open on the page. Known in the
+language of super-tannakian categories (Deligne 2002).
 
 **10.115 — 9) (p. 122).** The ⊗-automorphisms of the forgetful functor are the $g \in U$ with
-$\Delta g = g \otimes g$, $\varepsilon(g) = 1$, independently of a)–c); an affine monoid scheme
-that does not in general reconstruct. Status: *ready*.
+$\Delta g = g \otimes g$, $\varepsilon(g) = 1$, independently of a)–c); an affine monoid scheme that
+does not in general reconstruct. **Lean:** `acts_monoidally_iff`, `unitAct_eq_one_iff`. Status:
+*partial*. Proved for an arbitrary diagonal, so « indépendamment » of a)–c): $g \in U$ is a
+⊗-endomorphism of the forgetful functor with $c = \mathrm{id}$ iff $\Delta g = g \otimes g$, and
+respects the unit iff $\varepsilon(g) = 1$. Not formalised: that every endomorphism of the forgetful
+functor is an element of $U$ (Lemme I, 10.157), and the remark on the affine monoid scheme.
 
 **10.116 — p. 123.** $\underline{C} \simeq \mathrm{Rep}_k(G)$ described by $G$, the grading
 $\mathbb{G}_m \to G$ and Koszul compatible with $G$; car. 2 no restriction; sufficient: $\mu_2 \to
@@ -632,8 +696,11 @@ condition (Deligne 1990, 2002); false in characteristic $p$ without more (Verlin
 $\sigma(\Delta u)\sigma^{-1} = (\Delta u)'$; unit: $(\mathrm{id} \otimes \varepsilon)(\sigma) =
 (\varepsilon \otimes \mathrm{id})(\sigma) = 1$; hexagon « du style » $(\mathrm{id} \hat\otimes
 \Delta)(\sigma) = \sigma^{12}\sigma^{13}$; graded case $\sigma = \pi^+\otimes\pi^+ +
-\pi^+\otimes\pi^- + \pi^-\otimes\pi^+ - \pi^-\otimes\pi^-$. Status: *suspect* (the order of the
-factors depends on conventions; he does not guarantee it); the graded case is *ready*.
+\pi^+\otimes\pi^- + \pi^-\otimes\pi^+ - \pi^-\otimes\pi^-$. Status: *not formalised*: $\sigma \in (U
+\hat\otimes U)^*$ lives in the topological setting; the order of the factors in the hexagon is a
+convention (quasi-triangular structures, Drinfeld), which is why he does not guarantee it. The
+graded case is the Koszul sign $(-1)^{ij}$. The unit condition as typed, « $\varepsilon \in 1 + U^+
+\hat\otimes U^+$ », is a slip for $\sigma$ (errata).
 
 **10.121 — pp. 126–127.** Exact $k$-linear $G : \underline{C} \to \mathrm{Projf}(k')$ ↔ pro-modules
 $L$ flat over the $U_\alpha$ and projective over $k'$; $c$ ↔ $L \hat\otimes L \simeq L \hat\otimes
@@ -643,9 +710,12 @@ torsor under $H_{k'}$. Status: *not formalised*; known (fibre functors are torso
 Deligne–Milne 1982, 3.2).
 
 **10.122 — Question (p. 128).** $A$ commutative, $B$ associative unital: is $B$ commutative? Is the
-symmetry compatibility superfluous? Status: *suspect* — answered no by his own p. 130 (10.127): a
-non-trivial class of $H^2(G, k^*)$ gives a non-commutative $B$ (a twisted group algebra, $M_2(k)$
-for $(\mathbb{Z}/2)^2$).
+symmetry compatibility superfluous? **Lean:** `twisted_group_algebra_not_comm`,
+`pauli_not_coboundary`. Status: *refuted* (the answer to his question is no). By his own p. 130: for
+$G = (\mathbb{Z}/2)^2$ a non-trivial class of $H^2(G, k^*)$ (`pauli_not_coboundary`) gives a fibre
+functor whose algebra $B$ is the twisted group algebra, $\simeq M_2(k)$, not commutative
+(`twisted_group_algebra_not_comm`, $\mathrm{char}\, k \ne 2$). The identification of $B$ with the
+twisted group algebra is not formalised.
 
 **10.123 — p. 128.** Hope: a $\tau \in V \hat\otimes V$ built from $\sigma$, invariant
 ($U^+ \cdot \tau = 0$); then symmetry could be dropped in the study of fibre functors. Status:
@@ -657,28 +727,39 @@ some extension exists « peut-être toujours ». Status: *conjecture*; false in 
 $\mathrm{Rep}(S_t)$); in characteristic 0 true iff dimensions are natural numbers (Deligne 1990).
 
 **10.125 — 12) a) (p. 129).** $G$ finite monoid, $U = k(G)$, $\underline{C}$ = $G$-graded families,
-fibre functors ↔ $(M_g)$ with $M_{gg'} \simeq M_g \otimes M_{g'}$ (rank 0 or 1); for $G = \{e,
-p\}$, $p^2 = p$, $M_e = k$, $M_p = 0$: an exact ⊗-functor compatible with $\varphi, \psi,
-\mathbf 1$, not faithful. Status: *ready* ($X \mapsto X_e$).
+fibre functors ↔ $(M_g)$ with $M_{gg'} \simeq M_g \otimes M_{g'}$ (rank 0 or 1); for $G = \{e, p\}$,
+$p^2 = p$, $M_e = k$, $M_p = 0$: an exact ⊗-functor compatible with $\varphi, \psi, \mathbf 1$, not
+faithful. Status: *not formalised*: $G$-graded families with the convolution ⊗ are not set up. The
+example is correct: in $\{e, p\}$ with $p^2 = p$, $g'g'' = e$ iff $g' = g'' = e$, so $X \mapsto X_e$
+is an exact ⊗-functor compatible with $\varphi, \psi, \mathbf 1$ that kills $X_p$.
 
 **10.126 — Question (p. 129).** Between ⊗-categories with all axioms, rigidity included, is a
 ⊗-functor compatible with everything faithful and exact? Status: *conjecture* (question); settled:
 exact ⇒ faithful (Deligne–Milne 1982, 1.19); exactness can fail (semisimplification functors,
 Etingof–Ostrik 2018).
 
-**10.127 — 12) b) (p. 130).** $G$ a group: fibre functors compatible with $\mathbf 1, \varphi,
-\vee$ ↔ extensions of $G$ by $k^*$, classes ↔ $H^2(G, k^*)$; non-zero for $(\mathbb{Z}/\ell)^2$
-over $k$ algebraically closed, killed by no extension; those compatible with $\psi$ ($G$
-commutative) are trivial. Status: *ready* (Mathlib has group cohomology).
+**10.127 — 12) b) (p. 130).** $G$ a group: fibre functors compatible with $\mathbf 1, \varphi, \vee$
+↔ extensions of $G$ by $k^*$, classes ↔ $H^2(G, k^*)$; non-zero for $(\mathbb{Z}/\ell)^2$ over $k$
+algebraically closed, killed by no extension; those compatible with $\psi$ ($G$ commutative) are
+trivial. **Lean:** `pauli_not_coboundary`. Status: *partial*. Proved: for $G = (\mathbb{Z}/2)^2$ and
+any field $K$ of characteristic $\ne 2$ — algebraically closed or not, hence after any extension —
+the class of an explicit cocycle in $H^2(G, K^*)$ is non-zero (it is not symmetric, every coboundary
+of a commutative group is). Not formalised: fibre functors compatible with $\mathbf 1, \varphi,
+\vee$ ↔ extensions of $G$ by $k^*$; commutative extensions split when $k$ is algebraically closed.
 
-**10.128 — p. 131.** Symmetry constraints on this $\underline{C}$ ↔ bilinear antisymmetric
-$G \times G \to k^*$ (exist iff $G$ commutative); when $H^2(G, k^*) = 0$, every $\sigma \ne 1$
-admits no compatible fibre functor over any extension. Status: *ready*.
+**10.128 — p. 131.** Symmetry constraints on this $\underline{C}$ ↔ bilinear antisymmetric $G \times
+G \to k^*$ (exist iff $G$ commutative); when $H^2(G, k^*) = 0$, every $\sigma \ne 1$ admits no
+compatible fibre functor over any extension. Status: *not formalised*: symmetry constraints on the
+category of $G$-graded spaces ↔ antisymmetric bicharacters $G \times G \to k^*$ needs that category
+with its constraints. Known (symmetric categories of graded vector spaces, braided by a
+bicharacter).
 
 **10.129 — p. 131.** Graded fibre functors cannot help in characteristic 2, « et sans doute … même
-résultat négatif en toute caractéristique ». Status: *suspect* — for $G = \mathbb{Z}/2$,
-$\sigma(1,1) = -1$ is the category of super vector spaces, whose identity is a graded (super)
-fibre functor.
+résultat négatif en toute caractéristique ». Status: *refuted* by inspection (not in Lean): for $G =
+\mathbb{Z}/2$ and $\sigma(1,1) = -1$ the category is that of super vector spaces, whose identity
+functor is a graded fibre functor with the Koszul rule, compatible with $\sigma$; so graded fibre
+functors do help in every characteristic $\ne 2$, against his « sans doute … même résultat négatif
+en toute caractéristique » (Deligne 2002).
 
 **10.130 — c) (p. 132).** $\mathrm{Coh}(X)$, $X$ proper with $H^0 = k$: ⊗, $\varphi$, $\psi$,
 $\mathbf 1$, internal Hom, not rigid; fibre functors at points are neither exact nor faithful
@@ -686,12 +767,18 @@ $\mathbf 1$, internal Hom, not rigid; fibre functors at points are neither exact
 $\mathrm{Coh}(X)$. Status: *not formalised*; known (Tannaka duality for schemes, Lurie; Brandenburg–Chirvasitu).
 
 **10.131 — « A prouver » (p. 132).** Rigid abelian ⊗-category: a) $\mathrm{End}(\mathbf 1)$
-absolutely flat; b) Hom of finite presentation; c) inductive limit of subcategories over products
-of fields; d) reduction to a field. Status: *gap* (stated to be proved).
+absolutely flat; b) Hom of finite presentation; c) inductive limit of subcategories over products of
+fields; d) reduction to a field. Status: *not formalised*: « A prouver », left unproved on the page;
+it concerns rigid abelian ⊗-categories with biadditive ⊗, for which Mathlib has rigid monoidal
+categories but no study of $\mathrm{End}(\mathbf 1)$. Compare Deligne 1990 (Catégories
+tannakiennes), reference to check.
 
 **10.132 — 13) (p. 133).** Any $\underline{C}$, any $F$: $U = \mathrm{End}_k(F)$, factorisation
-through $\mathrm{Comodf}(A)$; a ⊗ with $c$ gives a diagonal ($\mathrm{End}$ of the bifunctor is
-$U \hat\otimes U$); converses wanted; example: Steenrod algebra. Status: *ready*.
+through $\mathrm{Comodf}(A)$; a ⊗ with $c$ gives a diagonal ($\mathrm{End}$ of the bifunctor is $U
+\hat\otimes U$); converses wanted; example: Steenrod algebra. Status: *not formalised*: the passage
+from a ⊗ with $c$ on an arbitrary $\underline{C}$ to a diagonal needs $\mathrm{End}(F \otimes F) = U
+\hat\otimes U$, a statement about profinite algebras; the converse direction (a diagonal gives a ⊗,
+unique) is 10.110 and 10.161.
 
 **10.133 — Théorème « de ——— (rapporté par Husemöller) » (p. 134).** $A$ cocomplete bialgebra, $M$
 an $A$-module with $A$-linear unital diagonal, group-like unit $e$ with $u \mapsto u.e$ injective,
@@ -711,21 +798,27 @@ in the margin, is the true statement (coconnected coordinate ring, Waterhouse 8.
 check* whether the margin replaces « fini unipotent ».
 
 **10.136 — Corollaire (p. 136).** If $M \otimes_{(A,\Delta)} (A \otimes A) \simeq M \otimes M$ then
-$u \mapsto u.e$ is an isomorphism; hence the local triviality conjecture of his notes holds for
-$A$ finite with cocomplete dual, provided $B$ has an algebra map to an extension of $k$. Status:
-*ready* (rank argument).
+$u \mapsto u.e$ is an isomorphism; hence the local triviality conjecture of his notes holds for $A$
+finite with cocomplete dual, provided $B$ has an algebra map to an extension of $k$. Status: *not
+formalised*: it rests on the freeness theorem 10.133, not in Mathlib (Hopf modules); the rank step
+$n = n^2 \Rightarrow n = 1$ is elementary.
 
 ### Motifs à coefficients dans un corps de nombres (pp. 138–139)
 
 **10.137 — p. 138.** $\underline{C}^{K'}$ (objects with $K'$-action) is a ⊗-category with
-$\otimes_{K'}$, $\underline{\mathrm{Hom}}_{K'}$; for $\mathrm{Rep}(G)$ it is
-$\mathrm{Rep}(G_{K'})$. Status: *ready* (for representations of a group).
+$\otimes_{K'}$, $\underline{\mathrm{Hom}}_{K'}$; for $\mathrm{Rep}(G)$ it is $\mathrm{Rep}(G_{K'})$.
+Status: *not formalised*: the base change $G_{K'}$ of representations and the quotient $X \otimes_K
+Y \to X \otimes_{K'} Y$ are not set up. True (standard).
 
 **10.138 — p. 139.** With a polarisation, $(E_\varphi)^\vee = E_{\varphi'}(\rho)$, and not in
 general $\simeq E_\varphi(\rho)$. Status: *conjecture* (motives).
 
 **10.139 — p. 139.** Level 0, weight 0: rank-one $L_\chi$, $L_\chi^\vee = L_{\check\chi}$, and
-$L_\chi^\vee \simeq L_\chi$ iff $\chi$ takes values in $\pm1$. Status: *ready*.
+$L_\chi^\vee \simeq L_\chi$ iff $\chi$ takes values in $\pm1$. **Lean:** `line_iso_iff`,
+`line_dual_iso_iff`. Status: *proved*: rank-one objects given by characters $\chi : \pi \to K'^*$
+are isomorphic iff the characters agree, and $L_\chi^\vee = L_{\check\chi} \simeq L_\chi$ iff $\chi$
+takes its values in $\pm 1$. The identification of rank-one $K'$-motives of level 0 and weight 0
+with characters is the page's own; continuity is not formalised.
 
 ### Anneaux des représentations (pp. 142–154)
 
@@ -800,40 +893,67 @@ H^*(BT; \mathbb{Z})^W$ for torsion-free $H^*(G; \mathbb{Z})$ (reference to check
 
 **10.157 — Lemme I (p. 156).** The endomorphisms of the forgetful functor of an abelian class are
 the coherent families $(u_i)$, a closed subring $U$ of $\prod L(A_i)$, complete linearly
-topologised; objects are continuous $U$-modules. Status: *ready*.
+topologised; objects are continuous $U$-modules. Status: *partial*: for $\underline{C} =
+\mathrm{Mod}(R)$ Mathlib proves $\mathrm{End}(\mathrm{forget}) \simeq R$
+(`ModuleCat.ringEquivEndForget₂`). Not formalised: an arbitrary abelian class with a set of
+representatives $A_i$, the coherent families and the linear topology on $U$.
 
 **10.158 — pp. 157–158.** The functor $I$ into permitted $U$-modules, 1°) bijective on structures,
 2°) Hom = $U$-Hom; boxed: permitted modules = unital comodules over $A$ (second transcription).
 Status: *reading to check* (heavily struck; ours leaves the box incomplete).
 
 **10.159 — pp. 159–160.** Continuous $V \to U$ ↔ permitted functors over $\underline{C}^k$;
-augmentation-compatible ↔ preserving the trivial module. Status: *ready*.
+augmentation-compatible ↔ preserving the trivial module. Status: *not formalised*: continuous $V \to
+U$ ↔ functors over $\underline{C}^k$; one direction is restriction, the other needs the
+reconstruction of 10.157 for arbitrary permitted modules. Known (Saavedra Rivano 1972 II).
 
 **10.160 — pp. 160–161.** Duality $F^\vee$ with $F^\vee F^\vee = \mathrm{id}$ ↔ continuous
 involutive anti-automorphism $x \mapsto \check x$; $\varepsilon(\check x) = \varepsilon(x)$;
-compatibility of $\varphi$ with duals. Status: *ready*.
+compatibility of $\varphi$ with duals. **Lean:** `dualAct`. Status: *partial*: an anti-automorphism
+$S$ (his $\vee$) makes the dual $V'$ a module ($u$ acts by the transpose of $S u$), and this is an
+algebra map. Not formalised: the converse (a duality functor gives $S$), involutivity,
+$\varepsilon(\check x) = \varepsilon(x)$, the compatibility of $\varphi$ with duals.
 
-**10.161 — pp. 162–164.** ⊗ over $\otimes_k$ ↔ continuous diagonal $U \to U \hat\otimes U$, via
-$U_V = U/J_V$ artinian and Krull–Schmidt. Status: *reading to check* (mostly illegible in ours).
+**10.161 — pp. 162–164.** ⊗ over $\otimes_k$ ↔ continuous diagonal $U \to U \hat\otimes U$, via $U_V
+= U/J_V$ artinian and Krull–Schmidt. **Lean:** `tens`, `diagonal_unique`. Status: *partial*.
+Reading: ours is mostly illegible; the second transcription reads it whole — a bifunctor $T$ over
+$\otimes_k$ determines a unique diagonal, under his supposition that the $U$-homotheties of $V
+\otimes V$ are sums $\sum u_i \otimes v_i$ (automatic, his margin says, when $k^U$ is semisimple);
+kept. Proved: a diagonal gives the ⊗ (`tens`, 10.110), and the module structures on $U \otimes U$
+determine the diagonal (`diagonal_unique`). Not formalised: the existence of the diagonal from a ⊗,
+through the artinian quotients $U_V$.
 
 **10.162 — pp. 165–166.** $\Delta$ associative, commutative, augmented; $(V \otimes W)' \simeq V'
-\otimes W'$ ⟺ $\vee$ a coalgebra isomorphism; $P(\vee \otimes 1)\Delta = P(1 \otimes \vee)\Delta
-= 1$; $\bar\varphi$ ⊗-compatible iff $\varphi$ commutes with $\Delta$. Status: *reading to check*
-(« $= 1$ » should be $\eta\varepsilon$, the antipode axiom).
+\otimes W'$ ⟺ $\vee$ a coalgebra isomorphism; $P(\vee \otimes 1)\Delta = P(1 \otimes \vee)\Delta =
+1$; $\bar\varphi$ ⊗-compatible iff $\varphi$ commutes with $\Delta$. **Lean:**
+`assoc_intertwines_iff`, `comm_intertwines_iff`, `unit_intertwines_iff`, `contract_intertwines_iff`,
+`restrict_tens_iff`. Status: *corrected*. Proved at the algebra level: $\Delta$ associative,
+commutative, augmented ↔ the constraints (as in 10.110); the evaluation $V' \otimes V \to k$ is
+$U$-linear for all $V$ iff $\mu(\vee \otimes 1)\Delta = \eta\varepsilon$ — the page's « $P(\vee
+\otimes 1)\Delta = 1$ » (both transcriptions) must read $\eta\varepsilon$, the antipode axiom; and
+(p. 166) $\varphi : V \to U$ is compatible with ⊗ iff it is compatible with $\Delta$. Not
+formalised: $\vee$ a coalgebra isomorphism (p. 165), the right-hand evaluation.
 
 **10.163 — p. 167.** Summary: $U$ a topological Hopf algebra (continuous coassociative $\Delta$,
 augmentation, involutive antipode, $\varepsilon \circ \vee = \varepsilon$); dually a commutative
-$A$. Status: *ready* (Mathlib's `HopfAlgebra`, finite level).
+$A$. Status: *partial* (Lean: the theorems of 10.110 and 10.162): at the algebra level the summary
+is the conjunction of 10.110 and 10.162; Mathlib's `HopfAlgebra` is the finite-level structure. Not
+formalised: the topology and $\varepsilon \circ \vee = \varepsilon$, involutivity of $\vee$.
 
 **10.164 — p. 168.** $G$ = invertible $s$ with $\Delta s = s \otimes s$, $\varepsilon(s) = 1$;
 $\varepsilon(s)^2 = \varepsilon(s)$ and invertibility give $\varepsilon(s) = 1$; $\check s =
-s^{-1}$; $A = U'$. Status: *ready* — Mathlib has $S(g)\,g = g\,S(g) = 1$ for group-like $g$
-(`IsGroupLikeElem.antipode_mul_cancel`, `IsGroupLikeElem.mul_antipode_cancel`); the page's
-derivation of $\varepsilon(s) = 1$ is not stated there.
+s^{-1}$; $A = U'$. **Lean:** `counit_eq_one_of_isUnit`. Status: *proved*: for invertible $s$ with
+$\Delta s = s \otimes s$, $\varepsilon(s) = 1$ by the page's argument ($\varepsilon(s)^2 =
+\varepsilon(s)$ and $\varepsilon(s)$ invertible), for an arbitrary diagonal with counit; $\check s =
+s^{-1}$ for a group-like element of a Hopf algebra is Mathlib's
+(`IsGroupLikeElem.antipode_mul_cancel`, `IsGroupLikeElem.mul_antipode_cancel`). $A = U'$ is a
+definition.
 
 **10.165 — p. 169.** Elements of $A$ are the coefficients $u \mapsto \langle u\cdot a, b\rangle$;
 $U^*$ ↔ automorphisms of the forgetful functor; primitive elements form a Lie algebra. Status:
-*ready*.
+*partial*: the primitive elements are closed under the commutator, hence form a Lie algebra
+(Mathlib's `IsPrimitiveElem.commutator`). Not formalised: the coefficients $u \mapsto \langle u
+\cdot a, b\rangle$ and $U^*$ ↔ automorphisms of the forgetful functor.
 
 **10.166 — pp. 170–171.** $A \to$ functions on $G$, compatible with $\Delta$, $\varepsilon$,
 $\vee$; injective iff « $G$ est total dans $U$ » iff (A f.g., $k$ algebraically closed) $A$
@@ -1078,41 +1198,41 @@ pp. 115–116).
 | 10.102 | 110–111 | 2 | $\underline{C}(G_T)$ | — | — | not formalised | |
 | 10.103 | 112 | 2 | $G(A) \to \mathrm{Aut}_\otimes$ | — | `TannakaDuality.FiniteGroup.equiv` (Mathlib, finite groups) | gap | surjectivity « à détailler » |
 | 10.104 | 112 | 2 | Question | — | — | conjecture | settled over a field |
-| 10.105 | 117 | 1 §1–2 | Définition | — | Mathlib monoidal API | ready | |
-| 10.106 | 117 | 1 §1.3 | unit unique | — | — | ready | |
-| 10.107 | 118 | 1 §4 | ⊗-functors, b) from a)? | — | — | suspect | zero transformation |
-| 10.108 | 118–119 | 1 §2, §4 | dissociation | — | — | ready | |
-| 10.109 | 119 | 1 §1.3 | $\mathrm{End}(\mathbf 1)$ | — | — | ready | Eckmann–Hilton |
-| 10.110 | 120 | 1 §5–6, 2 | 6) dictionary | — | — | not formalised | comodule categories |
-| 10.111 | 120–121 | 3 | 7) graded modules | — | — | ready | |
+| 10.105 | 117 | 1 §1–2 | Définition | — | `rightUnitor_eq_leftUnitor_iff`, `braiding_unit_unit` | proved | Mathlib's symmetric monoidal preadditive categories |
+| 10.106 | 117 | 1 §1.3 | unit unique | — | `UnitData.hom_eq_of_compatible`, `UnitData.compatible_unique` | partial | uniqueness only |
+| 10.107 | 118 | 1 §4 | ⊗-functors, b) from a)? | — | `not_unit_of_tensor`, `unit_of_tensor_of_isIso` | corrected | zero transformation; true when the component at $\mathbf 1$ is invertible |
+| 10.108 | 118–119 | 1 §2, §4 | dissociation | — | — | not formalised | needs a model without the triangle axiom |
+| 10.109 | 119 | 1 §1.3 | $\mathrm{End}(\mathbf 1)$ | — | `endUnit_tensor_eq_comp`, `endUnit_comm` | partial | Eckmann–Hilton; $k$-linear structure not formalised |
+| 10.110 | 120 | 1 §5–6, 2 | 6) dictionary | — | `assoc_intertwines_iff`, `unit_intertwines_iff`, `counit_unique`, `comm_intertwines_iff`, `acts_monoidally_iff`, `unitAct_eq_one_iff` | partial | algebra level, no topology |
+| 10.111 | 120–121 | 3 | 7) graded modules | — | — | not formalised | comodules over $k[T,T^{-1}]$ |
 | 10.112 | 121 | 3 | Künneth, Koszul | — | — | not formalised | |
-| 10.113 | 121 | 3 | « A prouver » ??? | — | — | suspect | false in char. 2 |
-| 10.114 | 121–122 | 1 §5.7, 2 | 8) twisted | — | — | ready | |
-| 10.115 | 122 | 2 | 9) group-likes | — | — | ready | |
+| 10.113 | 121 | 3 | « A prouver » ??? | — | `two_eq_zero_of_koszul_line`, `comm_eq_id_of_finrank_one` | partial | false in char. 2; core in char. $\ne 2$ |
+| 10.114 | 121–122 | 1 §5.7, 2 | 8) twisted | — | — | not formalised | comodules, super algebras; his gap stays |
+| 10.115 | 122 | 2 | 9) group-likes | — | `acts_monoidally_iff`, `unitAct_eq_one_iff` | partial | elementwise criterion |
 | 10.116 | 123 | 2 | $\mu_2$ central | — | — | not formalised | Deligne 2002 |
 | 10.117 | 123 | 3 | 10) motives | standard conj. C | — | conjecture | |
 | 10.118 | 124 | 3 | Koko on motives | motives | — | conjecture | |
 | 10.119 | 124 | 5 | 11) gerbes | — | — | conjecture | char. 0 settled |
-| 10.120 | 125 | 2 | symmetry data $\sigma$ | — | — | suspect | factor order |
+| 10.120 | 125 | 2 | symmetry data $\sigma$ | — | — | not formalised | topological $U \hat\otimes U$; factor order a convention |
 | 10.121 | 126–127 | 2 | base change | — | — | not formalised | torsors |
-| 10.122 | 128 | 2 | Question | — | — | suspect | no: p. 130 |
+| 10.122 | 128 | 2 | Question | — | `twisted_group_algebra_not_comm`, `pauli_not_coboundary` | refuted | answered no on p. 130 |
 | 10.123 | 128 | 2 | $\tau$ invariant | — | — | conjecture | contradicted p. 130 |
 | 10.124 | 128–129 | 5 | intrinsic $F$ | — | — | conjecture | false in general |
-| 10.125 | 129 | 3 | 12) a) | — | — | ready | |
+| 10.125 | 129 | 3 | 12) a) | — | — | not formalised | $G$-graded categories not set up; the example is correct |
 | 10.126 | 129 | 2 | Question | rigidity | — | conjecture | settled |
-| 10.127 | 130 | 3 | 12) b) | — | — | ready | $H^2(G,k^*)$ |
-| 10.128 | 131 | 3 | constraints | — | — | ready | |
-| 10.129 | 131 | 3 | « sans doute » | — | — | suspect | super vector spaces |
+| 10.127 | 130 | 3 | 12) b) | — | `pauli_not_coboundary` | partial | $H^2 \ne 0$ for $(\mathbb{Z}/2)^2$ |
+| 10.128 | 131 | 3 | constraints | — | — | not formalised | needs the category of $k(G)$-modules |
+| 10.129 | 131 | 3 | « sans doute » | — | — | refuted | super vector spaces (by inspection, not in Lean) |
 | 10.130 | 132 | 3 | c) $\mathrm{Coh}(X)$ | — | — | not formalised | |
-| 10.131 | 132 | 2 | « A prouver » | rigidity | — | gap | |
-| 10.132 | 133 | 1 §6 | 13) | — | — | ready | |
+| 10.131 | 132 | 2 | « A prouver » | rigidity | — | not formalised | rigid abelian ⊗-categories |
+| 10.132 | 133 | 1 §6 | 13) | — | — | not formalised | $\mathrm{End}(F \otimes F) = U \hat\otimes U$ topological |
 | 10.133 | 134 | 1 App. | Théorème (Husemöller) | cocomplete | — | not formalised | Milnor–Moore |
 | 10.134 | 134–135 | 3 | Exemple 1 | — | — | not formalised | |
 | 10.135 | 135 | 3 | Exemple 2, conjecture | — | — | conjecture | « fini » false |
-| 10.136 | 136 | 2 | Corollaire | — | — | ready | |
-| 10.137 | 138 | 3 | $\underline{C}^{K'}$ | — | — | ready | |
+| 10.136 | 136 | 2 | Corollaire | — | — | not formalised | rests on 10.133 |
+| 10.137 | 138 | 3 | $\underline{C}^{K'}$ | — | — | not formalised | base change of representations |
 | 10.138 | 139 | 3/6 | $(E_\varphi)^\vee$ | motives | — | conjecture | |
-| 10.139 | 139 | 3 | $L_\chi^\vee \simeq L_\chi$ | — | — | ready | |
+| 10.139 | 139 | 3 | $L_\chi^\vee \simeq L_\chi$ | — | `line_iso_iff`, `line_dual_iso_iff` | proved |  |
 | 10.140 | 142 | 3 | (1)–(3) | — | — | ready | |
 | 10.141 | 143 | 3 | (4)–(10) | — | — | suspect | (5) Mackey |
 | 10.142 | 143 | 3 | (11)–(13) | — | — | ready | |
@@ -1130,15 +1250,15 @@ pp. 115–116).
 | 10.154 | 152 | 3 | $CK(G)$ | — | — | not formalised | |
 | 10.155 | 153 | 3 | Proposition (torus) | — | — | reading to check | sign of $\lambda$ |
 | 10.156 | 154 | 3 | (5), (5 bis) | — | — | conjecture | Borel |
-| 10.157 | 156 | 1 §6, 2 | Lemme I | — | — | ready | |
+| 10.157 | 156 | 1 §6, 2 | Lemme I | — | Mathlib `ModuleCat.ringEquivEndForget₂` | partial | case $\underline{C} = \mathrm{Mod}(R)$ |
 | 10.158 | 157–158 | 2 | permitted modules | — | — | reading to check | |
-| 10.159 | 159–160 | 2 | morphisms | — | — | ready | |
-| 10.160 | 160–161 | 2 | duality | — | — | ready | |
-| 10.161 | 162–164 | 2 | diagonal | — | — | reading to check | |
-| 10.162 | 165–166 | 2 | axioms | — | — | reading to check | « = 1 » |
-| 10.163 | 167 | 2 | summary | — | Mathlib `HopfAlgebra` | ready | |
-| 10.164 | 168 | 2 | group $G$ | — | Mathlib `IsGroupLikeElem.antipode_mul_cancel` | ready | |
-| 10.165 | 169 | 2 | coefficients | — | — | ready | |
+| 10.159 | 159–160 | 2 | morphisms | — | — | not formalised | needs 10.157 in general |
+| 10.160 | 160–161 | 2 | duality | — | `dualAct` | partial | $S \mapsto$ dual module only |
+| 10.161 | 162–164 | 2 | diagonal | — | `diagonal_unique` | partial | reading settled by the second transcription |
+| 10.162 | 165–166 | 2 | axioms | — | `contract_intertwines_iff`, `restrict_tens_iff`, `comm_intertwines_iff` | corrected | « $= 1$ » → $\eta\varepsilon$ |
+| 10.163 | 167 | 2 | summary | — | Mathlib `HopfAlgebra`; see 10.110, 10.162 | partial | finite level |
+| 10.164 | 168 | 2 | group $G$ | — | `counit_eq_one_of_isUnit`; Mathlib `IsGroupLikeElem.antipode_mul_cancel` | proved |  |
+| 10.165 | 169 | 2 | coefficients | — | Mathlib `IsPrimitiveElem.commutator` | partial | Lie algebra of primitives |
 | 10.166 | 170–171 | 2 | $G$ total | — | — | reading to check | Cartier |
 | 10.167 | 171–178 | 2 | reversed problem | — | — | reading to check | |
 | 10.168 | 179 | 2 | Schéma | — | — | not formalised | |
