@@ -49,6 +49,11 @@ is crossing, since an innermost arc of a non-crossing gluing joins two adjacent 
 general linear order is reduced to `Fin (2 * n)` by its order isomorphism with `Fin (2 * n)`,
 which carries the cyclic successor to `finRotate`.
 
+The converse direction of the boxed criterion, « tree ⇒ one polygon », and the criterion as a
+single equivalence for an arbitrary circularised graph, are in
+`Grothendieck/Combinatorics/Folder152Genus.lean`, through the genus bound
+`numCycles ρ + numCycles (ρ σ) ≤ n + 2`.
+
 ## References
 
 * A. Grothendieck, folder 152, p. 9; modernised reading `transcripts/152/152.modern.tex`
