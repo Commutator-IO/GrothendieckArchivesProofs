@@ -5,10 +5,17 @@ Authors: Michel Hua
 -/
 module
 
-public import Grothendieck.AlgebraicGeometry.QcohFubiniEqualizer
+public import Literature.AlgebraicGeometry.Alderliefste2612_04455Equalizer
 
 /-!
-# Lemma I of hexagon:2612.04455: condition (F2) is necessary
+# Alderliefste, hexagon:2612.04455: condition (F2) is necessary
+
+Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.04455,
+version 2 (19 December 2026, https://hexagonmath.org/2612.04455v2), *Adding at least `ℵ₂` Cohen
+reals makes every free ultrafilter cover of `Spec ℤ` effective for quasi-coherent descent*.
+Lemma `claim-I` of the working paper of Gemini 4 Neon behind it, which this file follows, is
+in version 2 the equivalence (1) ⇔ (2) of Proposition `cover`, (F2) being the tallness of the
+dual ideal, see `Alderliefste2612_04455ColumnFilter`.
 
 Let `F` be a filter on the primes satisfying (F1) (`{p}ᶜ ∈ F` for every prime `p`).
 hexagon:2612.04455 (AI-produced, checked by no person), Lemma `claim-I`, states that every
@@ -17,8 +24,8 @@ satisfies
 
 * (F2) a set of primes meeting every `Aᶜ`, `A ∈ F`, in a finite set is finite.
 
-`QcohFubiniEqualizer.lean` proves sufficiency. This file proves necessity, with the paper's test
-module `M = ⊕_p ℤ/p` (first paragraph of the proof), and assembles the equivalence.
+`Alderliefste2612_04455Equalizer` proves sufficiency. This file proves necessity, with the
+paper's test module `M = ⊕_p ℤ/p` (first paragraph of the proof), and assembles the equivalence.
 
 ## Main results
 
@@ -44,13 +51,14 @@ is stated for modules and localisations in `Type`.
 
 ## References
 
-* hexagon:2612.04455 (Gemini 4 Neon, AI-produced, checked by no person), Lemma `claim-I`
+* Alderliefste, hexagon:2612.04455v2 (AI-produced, checked by no person), Proposition `cover`;
+  Lemma `claim-I` of the working paper of Gemini 4 Neon (first paragraph of its proof)
 * Stacks Project, Tag 0EUA
 -/
 
 @[expose] public section
 
-namespace Grothendieck.QcohFubini
+namespace Literature.Alderliefste2612_04455
 
 open Set
 
@@ -212,4 +220,4 @@ theorem f2_iff_existsUniqueOfCompatible {F : Filter Nat.Primes}
 theorem existsUniqueOfCompatible_fubini : ExistsUniqueOfCompatible (fubini primesCol) :=
   fun _ _ _ _ f _ _ hx => fubini_existsUnique_of_compatible f hx
 
-end Grothendieck.QcohFubini
+end Literature.Alderliefste2612_04455

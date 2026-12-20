@@ -9,7 +9,14 @@ public import Mathlib
 import Grothendieck.Attr
 
 /-!
-# A left exact functor bijective on subobjects is fully faithful
+# Alderliefste, hexagon:2612.04464: a left exact functor bijective on subobjects is full
+
+Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.04464,
+version 2 (19 December 2026, https://hexagonmath.org/2612.04464v2), *Morphisms from
+ramification domains defined by finite group actions correspond to torsors lifting clopen
+partitions*. The file follows the machine note HUA-Q11 behind it, whose numbering it keeps; in
+version 2 its Lemma 2.3 is the first part of the proof of Theorem `full` (« Grothendieck's
+criterion … can be seen directly from graphs »), and its Theorem 2.4 is Theorem `full`.
 
 Let `F : C ⥤ D` preserve finite limits, `C` having finite limits (nothing is assumed on `D`).
 Since `F` preserves monomorphisms, it induces for every `X` a map
@@ -37,7 +44,7 @@ different criterion and is not formalised.
 
 ## Main results
 
-* `Grothendieck.SubobjectFullyFaithful.subobjectMap`: the map `F_*` on subobjects, for `F`
+* `Literature.Alderliefste2612_04464.subobjectMap`: the map `F_*` on subobjects, for `F`
   preserving monomorphisms (Mathlib has `Subobject.lower` for functors `MonoOver X ⥤ MonoOver Y`,
   but no map induced by a functor `C ⥤ D`);
 * `faithful_of_injective`: `F_*` injective for all `X` ⟹ `F` faithful (through equalizers);
@@ -60,13 +67,14 @@ equality `G ∘ F = G` of functors rather than an isomorphism of realisations.
 
 ## References
 
-* hexagon:2612.04464 (machine note HUA-Q11), Lemma 2.3 and Theorem 2.4; AI-produced, checked by
-  no person.
+* Alderliefste, hexagon:2612.04464v2 (AI-produced, checked by no person), Theorem `full` and
+  its proof
+* machine note HUA-Q11 (AI-produced, checked by no person), Lemma 2.3 and Theorem 2.4
 -/
 
 @[expose] public section
 
-namespace Grothendieck.SubobjectFullyFaithful
+namespace Literature.Alderliefste2612_04464
 
 open CategoryTheory Limits
 
@@ -184,4 +192,4 @@ theorem bijective_of_comp (F : C ⥤ D) (G : D ⥤ E) [F.PreservesMonomorphisms]
   obtain ⟨P, hP⟩ := hFG.surjective (subobjectMap G (F.obj X) Q)
   exact ⟨P, hG hP⟩
 
-end Grothendieck.SubobjectFullyFaithful
+end Literature.Alderliefste2612_04464

@@ -8,7 +8,17 @@ module
 public import Mathlib
 
 /-!
-# No lift to `ℤ/4` of a representation of `(ℤ/2)³` on `𝔽₂⁴`
+# Alderliefste, hexagon:2612.04459: no lift to `ℤ/4` of a representation of `(ℤ/2)³`
+
+Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.04459,
+version 2 (19 December 2026, https://hexagonmath.org/2612.04459v2), *A locally
+realizable Picard symmetry on the projective line in characteristic two has a nonzero global
+obstruction*, is the published form of the machine notes HUA-Q04 and HUA-Q10. Its counterexample
+differs from the one formalised here: a homomorphism from a finite locally free group of rank
+eight to `𝔾_a` on the big fppf site of `ℙ¹_{𝔽₂}`, realised Zariski locally as the symmetry of a
+Picard stack, with nonzero transgression in global `Ext³` (Theorem `sym` characterises the
+realisable symmetries over affine bases). This file follows the machine note HUA-Q10, Lemma 3.5,
+and none of its statements is a statement of version 2.
 
 The problem « Realising the symmetry invariant of a Picard stack » of the edition's list of open
 problems comes from Grothendieck's letter to Deligne of 27 August 1974 (Folder 134-1, p. 5): for
@@ -67,11 +77,13 @@ matrices is involved. The certificate uses only `M₁² = 1`, `M₃² = 1`, `M�
 * HUA-Q10, *Not every homomorphism to two-torsion is the symmetry invariant of a Picard stack: a
   negative answer to a question of Grothendieck*, by Gemini 4 Neon (machine note, AI-produced,
   checked by no person), Corollary 2.5, Lemma 3.5, Theorem 3.6
+* Alderliefste, hexagon:2612.04459v2 (AI-produced, checked by no person), the published form of
+  the note, with a different counterexample (Theorem `sym`)
 -/
 
 @[expose] public section
 
-namespace Grothendieck.PicardSymmetryLift
+namespace Literature.Alderliefste2612_04459
 
 /-- Reduction modulo `2`, `ℤ/4 → ℤ/2`. -/
 def reduceMod2 : ZMod 4 →+* ZMod 2 := ZMod.castHom (by norm_num) (ZMod 2)
@@ -196,4 +208,4 @@ theorem pair₂₃_lift : ∃ M₂ M₃ : Matrix (Fin 4) (Fin 4) (ZMod 4),
   ⟨!![1, 0, 0, 0; 0, 3, 0, 1; 0, 0, 3, 0; 0, 0, 0, 1],
     !![1, 0, 0, 1; 0, 3, 1, 0; 0, 0, 1, 0; 0, 0, 0, 3], by decide⟩
 
-end Grothendieck.PicardSymmetryLift
+end Literature.Alderliefste2612_04459

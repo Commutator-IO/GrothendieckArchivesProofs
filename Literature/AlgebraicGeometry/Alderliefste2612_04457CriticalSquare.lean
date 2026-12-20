@@ -15,7 +15,12 @@ public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Module
 
 /-!
-# Folder 16, the critical Lefschetz condition on `X × X`: the chain of Corollary 3
+# Alderliefste, hexagon:2612.04457: the critical Lefschetz condition on `X × X`
+
+Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.04457,
+version 2 (19 December 2026, https://hexagonmath.org/2612.04457v2), *The Lefschetz
+standard conjecture is equivalent to critical surjectivity on algebraic classes of the Segre
+square*: Theorem 1 (`main`) and Corollary 3 (`sections`), the chain of Corollary 3.
 
 The edition's complement to the splitting of `Folder16.lean` (`split_even`, `split_odd`,
 `split_odd_circular`), not on the pages: no statement below is Grothendieck's, and none carries a
@@ -129,7 +134,7 @@ algebraic cycles stays open.
 
 @[expose] public section
 
-namespace Grothendieck.Folder16Lefschetz
+namespace Literature.Alderliefste2612_04457
 
 /-! ## The chain of Corollary 3 -/
 
@@ -679,4 +684,4 @@ theorem lowering_mem {V : Type*} [AddCommGroup V] [Module ℚ V]
 
 end LastStep
 
-end Grothendieck.Folder16Lefschetz
+end Literature.Alderliefste2612_04457
