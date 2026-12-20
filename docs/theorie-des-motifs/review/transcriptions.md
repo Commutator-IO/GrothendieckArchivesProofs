@@ -92,6 +92,7 @@ Scan = page + 1 checked on pp. 1, 3, 4, 5, 19, 22, 23, 34 and 47 (the « archive
 |---|---|---|---|
 | 13, 4 ((**)) | « forme \struck{symétrique} définie positive » (struck) | « forme \inserted{symétrique} définie positive » (inserted) | Book II's, which is also the usual sense of « définie positive »; the symmetry is what gives the bracket of p. 5 (`polarisation_parity`), and positivity alone would not (`not_parity_of_pos`), 13.4. |
 | 13, 5 (margin NB) | mostly illegible | (iii bis) on `G^{ad}`, (iii ter) on a quotient by a finite subgroup of `G'` | Book II's for the content of the margin; no effect on 13.6. |
+| 13, 24 (N.B.) | « \ill{} que l'opération … `𝔫` en `𝔤` \ill{} `𝔤`, mais en fait on le voit facilement que `𝔫` est déjà une sous-algèbre de Lie » | « Il suffirait que l'algèbre de Lie engendrée par `𝔲` dans `𝔤` soit `𝔤`, mais en fait on se convainc facilement que `𝔲` est déjà une `k|K`-algèbre de Lie » | Book II's, which reads the whole N.B.; both assert the claim refuted in 13.18, and the letter is `𝔲` there. |
 | 13, 29 (image of `π`) | « doit être dans le sous-groupe … engendré par `i_1, i_2` » | « doit être alors le sous-groupe rationnel » | Undecided; 13.21 is a conjecture either way (an inclusion, or the Hodge conjecture's equality). |
 | 13, 34 (end) | `V ∩ T'(W) = V^H` | `V ∩ T'(V|W) = V^H` (doubtful) | `T'(V)` is meant (13.26). |
 | 13, 36 (property 1)) | `i_2^ℂ = i_1^ℂ` | `i_2^ℂ = \overline{i_1^ℂ}` | Book II's: the Hodge cocharacters are conjugate (13.27). |
