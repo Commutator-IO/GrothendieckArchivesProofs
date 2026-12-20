@@ -11,7 +11,8 @@ module
 Section « Topoi and stacks » of the note on the open problems of the Montpellier notes
 (`docs/problems/article.tex`): problems p:noncoh, p:fol, p:pic, p:domram. None of them can be
 stated faithfully with Mathlib and the Stacks library; for each, what is missing. A first-order
-part of p:noncoh is proved in `OpenProblems/TopoiStacksNoncoh.lean`.
+part of p:noncoh is proved in `OpenProblems/TopoiStacksNoncoh.lean`, and the ring computation
+behind its non-coherence in `OpenProblems/TopoiStacksNoncohRn.lean`.
 
 ## Not formalised
 
@@ -28,8 +29,12 @@ part of p:noncoh is proved in `OpenProblems/TopoiStacksNoncoh.lean`.
   and has enough points by Theorem 6.2.4 of M. Makkai, G. E. Reyes, *First Order Categorical
   Logic. Model-Theoretical Methods in the Theory of Topoi and Related Categories*, Lecture Notes
   in Mathematics 611, Springer, 1977, doi:10.1007/BFb0066201 (restated as Corollary 3.3.10 of
-  I. Di Liberti, M. Rogers, *Topoi with enough points*, arXiv:2403.15338). Non-coherence: as
-  stated in the note. Missing: geometric theories and their classifying topoi, coherent topoi,
+  I. Di Liberti, M. Rogers, *Topoi with enough points*, arXiv:2403.15338). Status of
+  non-coherence: announced, for every presentation, in hexagon:2612.04461 (AI-produced, checked
+  by no person), whose proofs the edition has checked line by line: neither topos is even locally
+  coherent; the topos of rings with prime nilradical is a presheaf topos in which
+  `y(ℤ[i]) × y(ℤ[i])` is not quasi-compact, and in the zero-dimensional topoi the terminal object
+  is not quasi-compact. Missing: geometric theories and their classifying topoi, coherent topoi,
   and points of a topos. The Stacks library has morphisms of topoi (`MorphismOfTopoi`), not
   these. Proved (`OpenProblems.TopoiStacksNoncoh`): neither class of commutative rings, the
   rings with prime nilradical and the rings of Krull dimension `≤ 0` (or `= 0`), is the class of
@@ -37,9 +42,14 @@ part of p:noncoh is proved in `OpenProblems/TopoiStacksNoncoh.lean`.
   (`not_isAxiomatizable_nilradical_isPrime`, `not_isAxiomatizable_krullDimLE_zero`,
   `not_isAxiomatizable_ringKrullDim_eq_zero`), by Łoś's theorem; so neither theory has the same
   set-theoretic models as a coherent quotient of the theory of rings, which is what lies behind
-  the page's remark that the presenting topologies are not quasi-compact. This does not prove
-  that the classifying topoi are not coherent for every presentation. The points argument is not
-  formalised.
+  the page's remark that the presenting topologies are not quasi-compact. Proved
+  (`OpenProblems.TopoiStacksNoncohRn`): the ring computation of the note's Theorem 3.1(b), in
+  `Rₙ = (ℤ/2ⁿ)[X, Y]/(X² + 1, Y² + 1)`: its nilradical is the prime ideal `(2, X - 1, Y - 1)`
+  (`nilradical_eq_mR`, `nilradical_isPrime`), `X - Y` and `X + Y` have nilpotency index exactly
+  `n + 1` (`sub_pow_eq_zero_iff`, `add_pow_eq_zero_iff`), so the cover of `y(ℤ[i]) × y(ℤ[i])` by
+  the subpresheaves `(x - y)ᵐ = 0 ∨ (x + y)ᵐ = 0` has no finite subcover. The topos part (the
+  comparison lemma, quasi-compact and quasi-separated objects, coherence) is not formalised, so
+  non-coherence itself remains the note's. The points argument is not formalised.
 * p:fol (folder 119, pp. 144–145, March 1986): an equivalence between spaces with a local
   equivalence relation (locally open, locally connected fibres) and locally open geometric
   morphisms with locally connected fibres from `Top(X)` to a « multiplicité topologique ».
@@ -73,4 +83,5 @@ part of p:noncoh is proved in `OpenProblems/TopoiStacksNoncoh.lean`.
   Springer, 1977, Theorem 6.2.4
 * I. Di Liberti, M. Rogers, *Topoi with enough points*, arXiv:2403.15338, Corollary 3.3.10
 * the edition's finding `161-2-irreducible-and-zero-dimensional-not-coherent`
+* hexagon:2612.04461 (AI-produced, checked by no person), Theorems `thm:irr` (3.1) and `thm:zerodim`
 -/
