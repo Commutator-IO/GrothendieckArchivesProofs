@@ -63,19 +63,19 @@ Totals, recomputed from the nine status tables by `scripts/check_register.py`:
 | 156-1 | 2 | · | · | 4 | · | · | · | · | 6 |
 | 156-2 | 1 | 1 | · | 2 | · | · | · | · | 4 |
 | 156-3 | 7 | 2 | · | · | 1 | · | · | · | 10 |
-| 156-4 | 8 | 10 | 3 | 3 | 6 | · | · | · | 30 |
+| 156-4 | 11 | 10 | 3 | 4 | 17 | · | · | · | 45 |
 | 156-5 | 15 | 1 | 1 | 1 | 2 | · | · | · | 20 |
 | 156-6 | 20 | 1 | · | · | · | · | · | · | 21 |
 | 156-7 | 24 | 2 | 4 | 2 | · | · | · | · | 32 |
 | 156-8 | 30 | 3 | · | 1 | · | · | · | · | 34 |
 | 156-9 | 23 | 6 | 1 | · | · | · | · | · | 30 |
-| **Total** | **130** | **26** | **9** | **13** | **9** | **·** | **·** | **·** | **187** |
+| **Total** | **133** | **26** | **9** | **14** | **20** | **·** | **·** | **·** | **202** |
 
 The register had 168 rows: the 165 of the inventory and 8.20a–c, added by #207. Row 8.25a
 (156-8, p. 112, a lemma on supports missing from the inventory) was added by #220, hence 169.
 Added rows take a letter so that the other numbers do not change. The answers to the fresh-reader
 reviews of chapters I–V added the labelled statements those reviews found without a row, with the
-next free numbers of their chapter: 3.10, 4.21–4.30, 5.14–5.20 (18 rows), hence 187.
+next free numbers of their chapter: 3.10, 4.21–4.45, 5.14–5.20 (33 rows), hence 202.
 
 Statements outside the count — unlabelled results, scholies — appear in the chapter documents at
 their page, marked « not in the count ».

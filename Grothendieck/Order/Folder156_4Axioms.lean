@@ -58,6 +58,10 @@ Fifth start.
   of page 54 fails in `M₃` (`{a} ∪ {b}` is no `F̄`) and holds under C 1, C 2 and sup-primeness.
 * 4.27, `Depart5.cor_p70`: the cosupport of a figure is closed for `≤` and for `≼` (Corollaire,
   page 70), the latter being C 5.
+* 4.40, `Depart4.cor1_p47` (Cor. 1, page 47, the first clause of the corrected C 4); 4.43,
+  `Depart5.cor_p53` (a least figure, from C 1); 4.44, `Depart5.cor_p58_compat` (compatible iff the
+  strata are, C 3 and the NB of page 58); 4.45, `Depart5.cor2_p58` (compatibility with `F ∪ G`,
+  « if » under C 3 and sup-primeness).
 * 4.12, `Depart5.lemma_p73`: `F ≼ K ≤ F` implies `K = F`, **from the uniqueness in C 6 (a)
   alone**. The page derives it from C 5 and a Corollaire on supports, and says that Corollaire
   does not follow from C 1–C 4 (pages 74–75). `Depart5.not_cor_p74`: the page's own model (all
@@ -210,6 +214,13 @@ theorem mem_of_le {F : Set M} (hF : F ∈ fig) {X Y : M} (hX : X ∈ F) (hY : Le
     Y ∈ F := by
   obtain ⟨E, hE, hYE⟩ := hY
   exact hE.2.2 F hF hX hYE
+
+/-- **Cor. 1** (page 47): a subdivision of a sub-figure of `F` is induced by a subdivision of `F`.
+This is the first clause of C 4 in the corrected form of the margin of page 47. -/
+@[montpellier "156-4, 47"]
+theorem cor1_p47 (h4 : C4 fig Sd) {F G G' : Set M} (hF : F ∈ fig) (hG : G ∈ fig) (hGF : G ⊆ F)
+    (hG' : Sd G' G) : ∃ F', Sd F' F ∧ G' ⊆ F' :=
+  (h4 F hF G hG hGF G' hG').1
 
 /-- **Corollaire 3** (page 48): `G` is a sub-figure of `F` iff `G` is compatible with `F` and
 refines it. For `⇒`, `Σ` is taken reflexive. -/
@@ -503,6 +514,48 @@ theorem irred_iff_finset [PartialOrder α] [Finite α] {F : α} :
   simp only [Finset.mem_coe]
 
 end Finite
+
+/-! ### Corollaries of pages 53 and 58 -/
+
+section Compat
+
+variable {𝔉 : Type*} [PartialOrder 𝔉]
+
+/-- **Corollaire** (page 53): `𝔉` has a least element, the supremum of the empty family (C 1). -/
+@[montpellier "156-4, 53"]
+theorem cor_p53 (h1 : C1 𝔉) : ∃ F : 𝔉, ∀ G : 𝔉, F ≤ G := by
+  have := h1.1
+  obtain ⟨F, hF⟩ := h1.2 ∅ bddAbove_empty
+  exact ⟨F, fun G => hF.2 (by simp)⟩
+
+/-- **Cor** (margin of page 58): `F` and `G` are compatible iff their strata are pairwise
+compatible. « If » is C 3; « only if » is the NB of the page (sub-figures of compatible figures
+are compatible). -/
+@[montpellier "156-4, 58"]
+theorem cor_p58_compat (h3 : C3 𝔉) (F G : 𝔉) :
+    Compat F G ↔ ∀ X ∈ strates F, ∀ Y ∈ strates G, Compat X Y := by
+  refine ⟨fun h X hX Y hY => ?_, h3 F G⟩
+  obtain ⟨U, hFU, hGU⟩ := compat_iff.1 h
+  exact compat_iff.2 ⟨U, hX.2.trans hFU, hY.2.trans hGU⟩
+
+/-- **Cor** (page 58), for two figures: with `K = F ∪ G`, `H` is compatible with `K` iff it is
+with `F` and with `G`. « Only if » holds outright; « if » is proved here under C 3 and
+sup-primeness (a stratum of `K` lies under `F` or `G`), not from C 1–C 3 alone. -/
+theorem cor2_p58 (h3 : C3 𝔉) (hp : SupPrime 𝔉) {F G K H : 𝔉} (hK : IsLUB {F, G} K) :
+    Compat H K ↔ Compat H F ∧ Compat H G := by
+  constructor
+  · intro h
+    obtain ⟨U, hHU, hKU⟩ := compat_iff.1 h
+    exact ⟨compat_iff.2 ⟨U, hHU, (hK.1 (Set.mem_insert _ _)).trans hKU⟩,
+      compat_iff.2 ⟨U, hHU, (hK.1 (Set.mem_insert_of_mem _ rfl)).trans hKU⟩⟩
+  · rintro ⟨hF, hG⟩
+    refine h3 H K fun X hX Y hY => ?_
+    obtain ⟨L, hL, hYL⟩ := hp _ K hK Y hY
+    rcases hL with rfl | rfl
+    · exact (cor_p58_compat h3 H _).1 hF X hX Y ⟨hY.1, hYL⟩
+    · exact (cor_p58_compat h3 H _).1 hG X hX Y ⟨hY.1, hYL⟩
+
+end Compat
 
 /-! ### The diamond `M₃`: C 1 to C 4 without sup-primeness -/
 
