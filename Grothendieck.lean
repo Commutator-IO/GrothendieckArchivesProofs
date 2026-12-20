@@ -182,6 +182,7 @@ public import Grothendieck.Order.Folder156_6Atelier
 public import Grothendieck.Order.Folder156_7
 public import Grothendieck.Order.Folder156_7Ficelle
 public import Grothendieck.Order.Folder156_7Grid
+public import Grothendieck.Order.Folder156_7ML
 public import Grothendieck.Order.Folder156_8
 public import Grothendieck.Order.Folder156_8Magasin
 public import Grothendieck.Order.Folder156_9

@@ -31,10 +31,10 @@ sources, not a check by us: a « ready » statement can still turn out false.
 | 156-4 | 5 | 1 | 1 | 2 | 8 | 3 | · | 20 |
 | 156-5 | · | · | 1 | 1 | 11 | · | · | 13 |
 | 156-6 | 13 | · | · | 1 | 5 | 2 | · | 21 |
-| 156-7 | 1 | · | 1 | · | 24 | 6 | · | 32 |
+| 156-7 | 11 | · | 1 | 2 | 13 | 5 | · | 32 |
 | 156-8 | 9 | 2 | · | 1 | 19 | 1 | 1 | 33 |
 | 156-9 | 7 | 2 | 1 | · | 20 | · | · | 30 |
-| **Total** | **39** | **8** | **4** | **6** | **94** | **16** | **1** | **168** |
+| **Total** | **49** | **8** | **4** | **8** | **83** | **15** | **1** | **168** |
 
 ## 156-1
 
@@ -153,24 +153,24 @@ Lean: `Grothendieck/Order/Folder156_6.lean`, `Grothendieck/Order/Folder156_6Atel
 
 ## 156-7
 
-Lean: `Grothendieck/Order/Folder156_7.lean`, `Grothendieck/Order/Folder156_7Ficelle.lean`, `Grothendieck/Order/Folder156_7Grid.lean`.
+Lean: `Grothendieck/Order/Folder156_7.lean`, `Grothendieck/Order/Folder156_7Ficelle.lean`, `Grothendieck/Order/Folder156_7Grid.lean`, `Grothendieck/Order/Folder156_7ML.lean` (the structure `ML`, ML 0–ML 5 as fields).
 
 | No. | Page | Label | Content | Axioms | Lean | Status | Note |
 |---|---|---|---|---|---|---|---|
 | 7.1 | 8 | Proposition 1 | `F′ ≬ G′` iff `F′_L ≬ G′_L` | At 1–At 7; `⇐` is At C | — | gap | Wished for: `⇐` is an axiom. A margin note says the criterion fails in the simplicial case. |
 | 7.2 | 21 | Lemme 1 | `x_P = ∅` iff `x ∉ omb P` | At 1–At 7 | — | ready |  |
 | 7.3 | 21 | Lemme 2 | `F_P = ∅` iff `F ∥ P` | At 1–At 7, At D for `⇒` | — | ready |  |
-| 7.4 | 25 | Lemme 1 | Five forms of `X ≤ Y` for strates under a common bound | ML 1, ML 3 | — | ready |  |
-| 7.5 | 25 | Corollaire | Two distinct such strates have disjoint interiors | ML 1, ML 3 | — | ready |  |
-| 7.6 | 27 | Lemme 2 | If `x ≪̊ Z ≪ X ≥ X′` and `x ≪ X′` then `Z ≪ X′` | ML 1 (generalised) | — | ready |  |
-| 7.7 | 28–29 | Corollaires 1–4 | Refinements tested on shadows; transitivity of `≪̊` | ML 1, ML 3, ML 5 | — | ready | Corollaire 4 is At 7. |
-| 7.8 | 29–33 | Lemme 3 | Two strates of one multistrate are compatible | ML 1 | — | ready |  |
-| 7.9 | 29–33 | Lemme 4 | Lemme 1 of p. 25 under `X ≬ Y` | ML 1 | — | ready |  |
-| 7.10 | 29–33 | Lemme 5 | Compatibility is hereditary | ML 1, ML 5 | — | ready |  |
-| 7.11 | 29–33 | Lemme 6 | If `X ≬ Y`, `Z ≪̊ X`, `Z ≪ Y` then `X ≤ Y`; corollary | ML 1, ML 5 | — | ready | Compare `Folder156_8.le_of_compat_of_intLe`. |
-| 7.12 | 29–33 | Lemme 7 | For lieux, `x ≬ y` iff `x = y` or `x ∥ y` | ML 0–ML 5 | — | ready |  |
-| 7.13 | 29–33 | Lemme 8 | At L 2 holds in the constructed atelier | ML 0–ML 5 | — | ready | « Tautologique ». |
-| 7.14 | 33–37 | Théorème-Scholie | ML 0–ML 5 characterise the data coming from a specious atelier with At 1–At 7, At L 1–3, At CL | ML 0–ML 5 | — | ready | Central result of the third draft; Lemmes 1–8 are its proof. |
+| 7.4 | 25 | Lemme 1 | Five forms of `X ≤ Y` for strates under a common bound | ML 0–ML 2 | `ML.lemme1` | proved | Hypothesis « `X`, `Y` under a common element » added, as the reading and the Lemme A of p. 40 do; the page's hypothesis is illegible. |
+| 7.5 | 25 | Corollaire | Two distinct such strates have disjoint interiors | ML 1, ML 2 | `ML.cor26`, `ML.ml3_isLeast` | proved | With the NB of p. 26: the strate of ML 3 is least. |
+| 7.6 | 27 | Lemme 2 | If `x ≪̊ Z ≪ X ≥ X′` and `x ≪ X′` then `Z ≪ X′` | ML 1 | `ML.lemme2_ll`, `ML.lemme2` | proved |  |
+| 7.7 | 28–29 | Corollaires 1–4 | Refinements tested on shadows; transitivity of `≪̊` | ML 0–ML 3 | `ML.cor1_28`, `ML.cor2_28`, `ML.cor3_28`, `ML.cor4_29` | proved | Corollaire 4 is At 7. |
+| 7.8 | 29–33 | Lemme 3 | Two strates of one multistrate are compatible | ML 0, ML 1, ML 5 | `ML.lemme3` | proved |  |
+| 7.9 | 29–33 | Lemme 4 | Lemme 1 of p. 25 under `X ≬ Y` | ML 0, ML 2, ML 4 | `ML.lemme4` | proved |  |
+| 7.10 | 29–33 | Lemme 5 | Compatibility is hereditary | ML 0, ML 1, ML 4, ML 5 | `ML.lemme5` | proved |  |
+| 7.11 | 29–33 | Lemme 6 | If `X ≬ Y`, `Z ≪̊ X`, `Z ≪ Y` then `X ≤ Y`; corollary | ML 0–ML 4 | `ML.lemme6`, `ML.lemme6_cor` | proved | Compare `Folder156_8.le_of_compat_of_intLe`. |
+| 7.12 | 29–33 | Lemme 7 | For lieux, `x ≬ y` iff `x = y` or `x ∥ y` | ML 0, ML 4 | `ML.lemme7` | proved | Part a). Part b) (`∥` is the disjunction of the built atelier) needs that atelier; see 7.13. |
+| 7.13 | 29–33 | Lemme 8 | At L 2 holds in the constructed atelier | ML 0, ML 2, ML 4 | `ML.lemme8` | proved | Disjunction in the built atelier (`X ≬ Y`, no common strate) iff all lieux pairwise `∥`. |
+| 7.14 | 33–37 | Théorème-Scholie | ML 0–ML 5 characterise the data coming from a specious atelier with At 1–At 7, At L 1–3, At CL | ML 0–ML 5 | — | ready | Its proof, Lemmes 1–8 (7.4–7.13), is formalised in `Folder156_7ML.lean`; the construction of the atelier `Φ` of p. 35 and the converse are not. |
 | 7.15 | 42 | Proposition | Characteristic properties MΛ 0–MΛ 4 of an atelier with a dense part `Λ` | MΛ | — | ready |  |
 | 7.16 | 76 | Lemme | `∣A∣ ⊂ ∣B∣ ⇒ supp A ⊂ supp B` | (iii)_𝓜 | — | ready | Same definitions as `img`, `supp`. |
 | 7.17 | 76 | Corollaire | `A ↦ ∣A∣` is injective on supports and induces inclusion | (iii)_𝓜 | — | ready |  |
@@ -179,8 +179,8 @@ Lean: `Grothendieck/Order/Folder156_7.lean`, `Grothendieck/Order/Folder156_7Fice
 | 7.20 | 86 | Corollaire | `X°_s = {Y ∈ Omb X : Y_{∂X} = ∅}` | At D, At supp | — | ready | The axiom is « un peu artificiel » (margin). |
 | 7.21 | 89 | Lemme 1 | `X ∥ Y` iff the interiors of their strates are pairwise disjoint | At D₀, At L 2, At L 3 | — | ready |  |
 | 7.22 | 89 | Lemme 2 | `Y ≪̊ X` iff `Y° ⊂ X°`; membership in `X°` | At L 1–At L 3 | — | ready |  |
-| 7.23 | 93 | Théorème | `A ↦ S_A` embeds `𝔓(F̃)` in the supports, commuting with `∨`, `∧` and difference | At L 1–At L 3 | — | gap | Wished for. (a) and (d) are argued on the page; (b) and (c) rested on Lemme 3 of p. 97, which is false. |
-| 7.24 | 93 | Lemme 3 | `X° ⊂ S_B ⇒ X ∈ B` | At L 1 | — | ready | Not the Lemme 3 of p. 97. |
+| 7.23 | 93 | Théorème | `A ↦ S_A` embeds `𝔓(F̃)` in the supports, commuting with `∨`, `∧` and difference | At L 1–At L 3 | `thm93_a`, `thm93_sup`, `thm93_d`, `thm93_inf_false`, `thm93_diff_false`, `thm93_diff_false_cycle` | partial | Stated, as p. 96 does, for the formal lemma (`∥` symmetric antireflexive, `A_X = X°` non-empty and pairwise `∥`). (a), (b) for suprema, (d) proved; (b) for infima refuted (five-point graph) and (c) refuted (path of p. 98, five-cycle). In the clique ateliers of these graphs `X° = {X}`, so the counterexamples would refute (b), (c) for ateliers too; that they satisfy At L 1–At L 3 is checked in Book V (chapter `06af_support_counterexamples.tex`, AI-produced), not in Lean. |
+| 7.24 | 93 | Lemme 3 | `X° ⊂ S_B ⇒ X ∈ B` | At L 1 | `lemme97_1` | partial | Formal form (p. 97, Lemme 1), from divisibility and Lemme 4 (7.25) as hypotheses; Lemme 4 itself is not formalised. |
 | 7.25 | 93 | Lemme 4 | `X° ∥ Y°` for distinct compatible `X`, `Y` | At L 1 | — | ready |  |
 | 7.26 | 97 | Lemme 3 | For supports, `S ∥ S′ ⇒ S′ = (S ∨ S′) ∩ ∁S` | symmetric relation | `path_lemma3_false` | refuted | Refuted on p. 98 by the author. Whether At L 1 restores it is open on the page. |
 | 7.27 | 99 | Lemme | `X°_ℓ` is the supremum of the `X′°_ℓ` over a subdivision | At L 2, Supp¹, Supp² | — | gap | Only checked on a realisation by points. |
