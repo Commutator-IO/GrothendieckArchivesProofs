@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#215, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#220, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -38,7 +38,18 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-8, 92 (after b)) | « b) vraisemblablement … (i) L soit div. », mostly illegible | « b) résulte de a) » | Book V's, which is what `iv_of_condII` proves (with divisibility). |
 | 156-8, 93 (Corollaire) | « parfait », doubtful | « ponctuel » | Neither word decides; formalised as quasi-ensembliste (`magL2_lieux_iff`). |
 | 156-8, 93 | « intérieur commun » | « raffinement interne commun » | Same mathematics. |
+| 156-8, 107 (Lemme, 8.24) | « $\Phi \le_{\mathrm{pos}} \Psi$ » | « $\Phi <_{\mathrm{pos}} \Psi$ » | Neither: both are one-sided, and one-sided the lemma is false (`union_isPrefig_one_sided_false`); the reading's alternative is proved (`union_isPrefig_iff`). |
+| 156-8, 108 (Théorème, 8.25) | $F_D$ « la figure fermée des strates constructibles », doubtful | « formée des strates interstitielles » | Both mean $F_D$ (`prefigConn`). |
+| 156-8, 112 (margin) | « Ici il faut supposer $\Phi, \Psi$ des profigures » | « Oui, il faut supposer … des préfigures » | Same content; proved for préfigures (`supp_union_of_posLt'`). |
+| 156-8, 116 (Théorème, 8.27) | « maximaux pour $\mathring{\ll}$ » | adds « (ou pour $\ll$, c'est pareil) », and « réunion disjointe » inserted | No effect on the statement (`eq_maximal_ombIntSet`, `ombInt_disjoint`). |
+| 156-9, 49 (Atspat 2) | $X \trianglelefteq Y$ (a stroke after $\mathbin{\vert o\vert}$ noted) | $X \triangleleft Y$ | Book V's: with ours Atspat 2 contradicts antireflexivity (`atspat2_page_false`). |
 | 156-9, 76–87 | « disposition » | « disjoncteur », « structure de disjonction » | Ours, the word of the rest of the folder. |
+| 156-9, 83 (Corollaire 1 (ii)) | « surjection » struck | « est surjection » kept, underlined | Ours: with « surjection » onto $\mathfrak{P}(E')$, (ii) is not equivalent (`cor1_p83_surjection_false`). |
+| 156-9, 89 (Proposition 3) | « transposées »; (iii) b) first relation ends in $\bar\alpha(A)$ | « prétransposées »; $\bar\alpha(A')$ | Ours for the word, the one of the rest of the folder; $\bar\alpha(A)$, the only one that typechecks (`prop3`). Both have $\mathrm{supp}^\circ_E(\bar\beta B)$ in the second relation, read $\mathrm{supp}^\circ_{E'}(\bar\beta A')$. |
+| 156-9, 94 (Proposition 4) | « transposée »; (v) b) $\mathrm{supp}^\circ_{E'}(\alpha(x))$ | « prétransposée »; $\mathrm{supp}^\circ_{E'}(\bar\alpha(x))$ | Same mathematics: $\bar\alpha\{x\} = \alpha(x)$ (`prop4`). |
+| 156-9, 104 (A)) | $S \wedge T$ and the non-empty Inf both in (ii), then (ii′), (iii′) | (ii), (ii′), (iii′), (iii″) | Labels only; all forms are in `A_p104`. |
+| 156-9, 105 (Corollaires 1, 2) | « i.e. $f' : \Gamma \xrightarrow{\sim} E'$ » under (iii); in Cor. 2 (iii) the surjection is $g$ | the same clause under (iv); the surjection is $f$ | Both read $f'$ bijective and $g = f f'^{-1}$ (`cor1_p104`, `cor1_p104_g`). In Cor. 2 the surjection is $f$ (`cor2_p105`). |
+| 156-9, 120 (Lemme 3) | passes from the definition of $A$ to p. 121 | a sentence: the $A''_i$ are formed of non-zero mutually disjoint elements, and mutually disjoint | Book V's sentence is proved (`lemme3_discrete`). Both write $\bigcup_{1 \le i \le n}$ in the definition of a commensurable flag and $\bigcup_{0 \le i \le n}$ in the lemma; the latter is used. |
 | 156-9, 108 (Lemme 2 (iv), last line) | $\complement(\beta)$ | $\complement(\beta \vert \gamma)$, with $\gamma$ as first reading | Neither: with ours the line is false (`lemme2_iv_page_false`); with Book V's it is equivalent to (iii) (`lemme2_iv_variant_iff`). The restored relations are formalised (`Lemme2iv`). |
 | 156-9, 108 (Lemme 2 (iv)) | « engendrent une sous-alg. de Boole … satisfaisant aux relations » | « … ou encore, on a les relations » | Book V's: the relations are the whole of (iv), as formalised. |
 | 156-9, 108 (labels) | (iii) of Lemme 2; (iiii) of the Corollaire | « (iii\|iii′) »; « (iii!) » | Labels only. |

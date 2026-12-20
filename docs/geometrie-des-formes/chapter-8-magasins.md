@@ -4,7 +4,8 @@
 folder 156-8 (126 pages). Lean: `Grothendieck/Order/Folder156_8.lean` (the axioms Mag 1–Mag 4,
 pp. 7–10, and the supports of pp. 89–102), `Grothendieck/Order/Folder156_8Magasin.lean` (p. 30
 and the magasin of an ordered set, pp. 89–101), `Grothendieck/Order/Folder156_8Figures.lean`
-(figures, refinements, indexed figures, morphisms and faithful magasins, pp. 8–39).
+(figures, refinements, indexed figures, morphisms and faithful magasins, pp. 8–39),
+`Grothendieck/Order/Folder156_8Prefigures.lean` (préfigures, components and supports, pp. 96–125).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -59,6 +60,13 @@ a map. Finite models (`TwoSegments`, `SubSegment`, `Can`, `Anti`,
 | $\mathrm{cosupp}^\circ$, $\mathrm{supp}^\circ$ | polar, double polar | `cosupp`, `supp` |
 | $\tilde X$, $\mathrm{Omb}(X)$, $\mathrm{Omb}^\circ(X)$ (pp. 91, 99) | faces; cells inside $\vert X \vert$ | `tilde`, `ombSet`, `ombInt` |
 | hypothèse H (p. 99) | no isolated end | `HypH` |
+| préfigure, « profigure » (pp. 102–112) | set of mutually compatible cells | `IsPrefig` |
+| connexe (p. 107) | connected by incidence paths | `IsConn` |
+| ordre de position $X <_{\mathrm{pos}} Y$, $\Phi <_{\mathrm{pos}} \Psi$, $\Phi <^1 \Psi$ (pp. 105–107) | — | `posLt`, `PosLtSet`, `Lt1` |
+| $F_D \smallsetminus \alpha$ (p. 108) | — | `prefigConn`, `bord` |
+| $F_\mathcal{T}$ for a flag of flags $\mathcal{T}$ (p. 98) | — | `figOf`, `IsFlagOfFlags` |
+| sommet redondant, irredondante (pp. 115–116) | — | `IsRedundantVertex`, `Irredundant` |
+| $\mathrm{Omb}^\circ \Phi$ (p. 116) | union of the $\mathrm{Omb}^\circ X$ | `ombIntSet` |
 
 ## 3. Results, in the order of the pages
 
@@ -305,15 +313,22 @@ added by #207.
 $\delta F$ form a flag and its elements are interstitial for $\delta F$.
 **Lean:** `compat_pairwise_iff` in `Grothendieck/Order/Folder156_8Magasin.lean`. Status:
 *proved*. Proved directly for any part $F$, finite or not, empty or not; the page argues by
-induction on the cardinal. Uses `compat_iff`. The maximality of $F_T$ is not formalised.
+induction on the cardinal. Uses `compat_iff`. The maximality of $F_T$ stated after the
+proposition ($F_T$ is the largest compatible part with vertices $T$) is `canonFig_maximal` in
+`Grothendieck/Order/Folder156_8Prefigures.lean`, read off the proposition.
 
 **8.22 — Lemme et théorème (pp. 97–98).** For finite flags, $F_T \parallel F_{T'}$ iff $T < T'$
 or $T' < T$; corollary on families of flags; theorem: $\mathcal{T} \mapsto F_\mathcal{T}$ is a
 bijection from flags of non-empty flags onto the finite figures.
 **Lean:** `canonFig_dis_iff`, `canonFig_pairwise_dis_iff` in
-`Grothendieck/Order/Folder156_8Magasin.lean`. Status: *partial*. The lemma (p. 97; needs only $T$,
-$T'$ finite) and the corollary (p. 98) are proved. Missing: the bijection theorem, for which the
-page gives only an indication by connected components.
+`Grothendieck/Order/Folder156_8Magasin.lean`; `figOf`, `IsFlagOfFlags`, `figOf_isFigure`,
+`figOf_injective`, `exists_figOf` in `Grothendieck/Order/Folder156_8Prefigures.lean`. Status: *proved*. The lemma (p. 97; needs only
+$T$, $T'$ finite) and the corollary (p. 98) were proved by #207; the theorem by #220: $F_\mathcal{T}$
+is a closed préfigure (finite when $\mathcal{T}$ is), $\mathcal{T} \mapsto F_\mathcal{T}$ is
+injective, and every finite closed préfigure is some $F_\mathcal{T}$ with $\mathcal{T}$ finite. By
+the page's indication: a finite figure splits into its connected components (8.25 3)), each a
+closed connected préfigure, hence an $F_D$ by 8.25 1)–2); the components being comparable for
+$<^1$ gives $D < D'$; injectivity from $\delta F_T = T$.
 
 **8.23 — Lemme 1 (p. 99).** Under H, $\mathrm{supp}\,X = \mathrm{supp}^\circ \tilde X =
 \mathrm{Omb}\,X$; Corollaires 1–4 (pp. 100–101).
@@ -330,20 +345,75 @@ $\mathrm{supp}^\circ(\tilde S_{a,b}) = \mathcal{M} \neq \mathrm{Omb}(S_{a,b})$.
 **Lean:** `can_cosupp_pa`, `can_supp_pa`, `can_cosupp_pb`, `can_supp_segment`, `can_not_hypH`
 in `Grothendieck/Order/Folder156_8.lean`.
 
-**8.24 — Lemme (pp. 107–108).** When the union of two connected préfigures is a préfigure.
-**Lean:** none. Status: *ready*.
+*Unlabelled, pp. 105–106 (not in the count).* The order of position $X <_{\mathrm{pos}} Y$ on
+cells (the last vertex of $X$ is at most the first of $Y$, $X \neq Y$) is a strict order, and two
+cells are interiorly disjoint iff they are comparable for it.
+**Lean:** `posLt`, `posLt_iff_dis`, `posLt_trans`, `posLt_irrefl`, `dis_iff_posLt`, `PosLtSet`,
+`Lt1` in `Grothendieck/Order/Folder156_8Prefigures.lean`.
 
-**8.25 — Théorème (pp. 108–110).** Connected préfigures are the $F_D \smallsetminus \alpha$;
-closed and open ones; components.
-**Lean:** none. Status: *ready*. Under H.
+**8.24 — Lemme (pp. 107–108).** For connected préfigures $\Phi$, $\Psi$: $\Phi \cap \Psi =
+\emptyset$ and $\Phi \cup \Psi$ is a préfigure iff $\Phi <_{\mathrm{pos}} \Psi$ or $\Psi
+<_{\mathrm{pos}} \Phi$; and, when so, $\Phi$ and $\Psi$ are the components of $\Phi \cup \Psi$
+iff $\Phi <^1 \Psi$ or $\Psi <^1 \Phi$.
+**Lean:** `posLt`, `posLt_iff_dis`, `dis_iff_posLt`, `PosLtSet`, `Lt1`, `IsPrefig`, `IsConn`,
+`union_isPrefig_iff`, `components_iff`, `union_isPrefig_one_sided_false` in `Grothendieck/Order/Folder156_8Prefigures.lean`.
+Status: *corrected*. Both transcriptions write one side only (« $\Phi \le_{\mathrm{pos}} \Psi$ »
+in ours, « $\Phi <_{\mathrm{pos}} \Psi$ » in Book V); the condition is symmetric in $\Phi$, $\Psi$,
+so one-sided it is false (`union_isPrefig_one_sided_false`, on $\mathbb{N}$). With the
+alternative, the reading's form, both halves are proved, for any partial order $L$ and without
+finiteness. The page gives no argument; ours: a cell and its face that are both interiorly
+disjoint from $Y$ lie on the same side of $Y$, so the side is constant along incidence paths in a
+connected part; the second half because $\Phi <^1 \Psi$ iff no element of $\Phi$ is incident to
+one of $\Psi$.
 
-**8.26 — Lemme (p. 114).** Composition of intervals: $\mathrm{supp}^\circ \{S_{a,b}, P_b,
-S_{b,c}\} = \mathrm{supp}^\circ S_{a,c}$.
-**Lean:** none. Status: *ready*. « Trivial (sans Hyp) ».
+**8.25 — Théorème (pp. 108–110).** 1) $(D, \alpha) \mapsto F_D \smallsetminus \alpha$, $D$ a
+non-empty finite flag and $\alpha$ a set of its end vertices, is a bijection onto the connected
+préfigures; 2) it is closed iff $\alpha = \emptyset$, open iff …; 3) every préfigure is, in a
+unique way, the union of a family of connected préfigures pairwise comparable for $<^1$, its
+components; 4) it is closed (open) iff its components are.
+**Lean:** `bord`, `prefigConn`, `isPrefig_prefigConn`, `isConn_prefigConn`, `deltaF_prefigConn`,
+`prefigConn_injective`, `eq_prefigConn_of_isConn`, `IsClosedPart`, `isClosedPart_prefigConn_iff`,
+`comp`, `sUnion_components`, `sUnion_injective`, `exists_components`, `isClosedPart_sUnion_iff`
+in `Grothendieck/Order/Folder156_8Prefigures.lean`. Status: *partial*. Proved: 1), 3), and the « closed » halves of 2) and 4). Not
+formalised: the « open » halves, since « ouverte » is not defined on these pages. No H is needed,
+and surjectivity in 1) and existence in 3) need no finiteness. Our proofs, the page giving none:
+$F_D \smallsetminus \alpha$ is connected by induction along the flag; conversely in a connected
+préfigure every inner vertex $t$ has $P_t \in \Phi$ and every interval between consecutive
+vertices is in $\Phi$, since otherwise the cut at the last vertex $\le t$ would split $\Phi$.
+Components are the classes of incidence paths; distinct ones are $<^1$-comparable by 8.24.
 
-**8.27 — Théorème (pp. 115–117).** The constructible supports are the $\mathrm{Omb}^\circ \Phi$,
-$\Phi$ a préfigure without redundant vertex.
-**Lean:** none. Status: *ready*. Under H.
+**8.25a — Lemme (p. 112).** If $\Phi <_{\mathrm{pos}} X <_{\mathrm{pos}} \Psi$ for a cell $X$,
+then $\mathrm{supp}^\circ(\Phi \cup \Psi) = \mathrm{supp}^\circ \Phi \cup \mathrm{supp}^\circ
+\Psi$: the lemma behind the « énoncé réductif » that computes supports component by component.
+**Lean:** `supp_union_of_posLt`, `supp_union_of_posLt'`, `mem_supp_left`, `mem_supp_right` in
+`Grothendieck/Order/Folder156_8Prefigures.lean`. Status: *proved*. Row added by #220 (missing from the inventory). Stated on the page
+for any two parts (« profigures ? »); the margin asks for préfigures, and that is what is proved
+(`supp_union_of_posLt'`, préfigures with finitely many vertices), without H. His proof
+(pp. 113–114) is followed for the singular $X$ ($S_{a,b}$ or $P_a$, $a$ the last vertex of $\Phi$,
+$b$ the first of $\Psi$: `supp_union_of_posLt`); the general $X$ reduces to it for préfigures, as
+the page's NB says.
+
+**8.26 — Lemme (p. 114).** Composition of intervals: $\{S_{a,b}, P_b, S_{b,c}\}$ and $S_{a,c}$
+have the same cosupport, hence the same support.
+**Lean:** `cosupp_compose`, `supp_compose`, `pt_mem_cosupp_pair` in `Grothendieck/Order/Folder156_8Prefigures.lean`. Status:
+*proved*. Without H, as the page says (« Trivial (sans Hyp) »). His proof: by cases on the
+element of the cosupport. $P_b$ cannot be left out (`pt_mem_cosupp_pair`).
+
+**8.27 — Théorème (pp. 115–117).** Under H: 1) every constructible support (support of a finite
+préfigure) is $\mathrm{supp}^\circ \Phi$ for a unique irredundant préfigure $\Phi$ (no redundant
+vertex), and then $\mathrm{supp}^\circ \Phi = \mathrm{Omb}^\circ \Phi$, a disjoint union; 2) a
+description of the smallest closed constructible support containing a given one.
+**Lean:** `IsRedundantVertex`, `Irredundant`, `ombIntSet`, `supp_eq_ombIntSet`, `ombInt_disjoint`,
+`exists_irredundant`, `eq_maximal_ombIntSet`, `eq_of_supp_eq`, `constructible_support` in
+`Grothendieck/Order/Folder156_8Prefigures.lean`. Status: *partial*. 1) is proved: $\Phi$ is the set of $\mathring{\ll}$-maximal
+elements of its support (`eq_maximal_ombIntSet`), which gives uniqueness; the page's other
+description of the points $\Phi_0$ is not formalised. 2), about which the page says « je ne suis
+pas sûr » and « Vérifier ! », is not formalised. The formula $\mathrm{supp}^\circ \Phi =
+\mathrm{Omb}^\circ \Phi$ is proved directly, not by his route (components, the lemma of p. 112,
+the composition lemma): each vertex of an irredundant $\Phi$ is cut off by an element of
+$\mathrm{cosupp}^\circ \Phi$ ($P_t$ itself, or an interval on its free side, given by H at the
+ends). The existence of an irredundant representative is his route (gluing by 8.26, induction on
+the cardinal), and needs no H.
 
 **8.28 — Proposition (pp. 121–124).** Data describing a préfigure, and conversely.
 **Lean:** none. Status: *ready*.
@@ -353,8 +423,13 @@ $\Phi$ a préfigure without redundant vertex.
 **Lean:** none. Status: *ready*.
 
 **8.30 — Corollaire 2 (p. 125).** Under H, $\mathrm{supp}^\circ \Phi = \mathrm{Omb}^\circ \Phi_1
-\sqcup \Phi_0$ for $\Phi$ irredundant.
-**Lean:** none. Status: *ready*. « Pour mémoire ».
+\sqcup \Phi_0$ for $\Phi$ irredundant, $\Phi_1$ its intervals and $\Phi_0$ its points.
+**Lean:** `supp_eq_ombIntSet_union` in `Grothendieck/Order/Folder156_8Prefigures.lean`. Status: *proved*. For $\Phi$ with finitely
+many vertices; 8.27 with $\mathrm{Omb}^\circ(P_t) = \{P_t\}$. « Pour mémoire » on the page.
+
+*Unlabelled, pp. 121–126 (not in the count).* The « présentation plus simple » and the
+complementary préfigure of pp. 125–126, case b) of pp. 111–112 and the « autre présentation » in
+the margin of p. 99: not formalised.
 
 ## 4. Status table
 
@@ -383,16 +458,17 @@ $\Phi$ a préfigure without redundant vertex.
 | 8.20a | 92 | Lemme | magasin of `L` | `magL2_iff`, `magL1_iff`, `iv_of_condII`, `anti_magL2_not_condIII`, `condIII'_of_condII`, `threeLines_condIII'_not_magL2` | corrected | Row added by #207. The (i)+(ii) form holds. (iii) as written fails; corrected, it follows from (i)+(ii) but does not imply (ii). The reading's form without (i) is false: `fin2_condII_not_magL2`. |
 | 8.20b | 93 | Lemme | magasin of `L` | `isFidele_iff` | proved | Row added by #207. The page's four cases. |
 | 8.20c | 93 | Corollaire | magasin of `L` | `magL2_lieux_iff` | proved | Row added by #207. « parfait » (second transcription: « ponctuel »), formalised as quasi-ensembliste. |
-| 8.21 | 96 | Proposition | magasin of `L` | `compat_pairwise_iff` | proved | Direct proof, for any part `F`. Maximality of `F_T` not formalised. |
-| 8.22 | 97–98 | Lemme et théorème | magasin of `L` | `canonFig_dis_iff`, `canonFig_pairwise_dis_iff` | partial | Lemma and corollary proved. Missing: the theorem, `𝒯 ↦ F_𝒯` bijective onto the finite figures. |
+| 8.21 | 96 | Proposition | magasin of `L` | `compat_pairwise_iff`, `canonFig_maximal` | proved | Direct proof, for any part `F`. Maximality of `F_T`: `canonFig_maximal` (#220). |
+| 8.22 | 97–98 | Lemme et théorème | magasin of `L` | `canonFig_dis_iff`, `canonFig_pairwise_dis_iff`, `figOf_isFigure`, `figOf_injective`, `exists_figOf` | proved | The theorem, `𝒯 ↦ F_𝒯` bijective onto the finite figures, by the page's indication (#220). |
 | 8.23 | 99 | Lemme 1 | magasin of `L`, H | `supp_tilde`, `supp_pt`, `supp_iv`, `ombInt_iv`, `supp_iv_left`, `supp_iv_right` | proved | With Cor. 1–4 of p. 100. `Omb X ⊂ supp X` without H: `ombSet_subset_supp_tilde`. Fails without H: `can_supp_segment`. |
-| 8.24 | 107–108 | Lemme | magasin of `L` | — | ready |  |
-| 8.25 | 108–110 | Théorème | magasin of `L`, H | — | ready |  |
-| 8.26 | 114 | Lemme | magasin of `L` | — | ready | « Trivial (sans Hyp) ». |
-| 8.27 | 115–117 | Théorème | magasin of `L`, H | — | ready |  |
+| 8.24 | 107–108 | Lemme | magasin of `L` | `union_isPrefig_iff`, `components_iff`, `union_isPrefig_one_sided_false` | corrected | One-sided as both transcriptions write it, false by symmetry; with « or », the reading's form, proved. |
+| 8.25 | 108–110 | Théorème | magasin of `L` | `isPrefig_prefigConn`, `isConn_prefigConn`, `prefigConn_injective`, `eq_prefigConn_of_isConn`, `isClosedPart_prefigConn_iff`, `sUnion_components`, `sUnion_injective`, `exists_components`, `isClosedPart_sUnion_iff` | partial | 1), 3) and the « closed » halves of 2), 4) proved, without H. « Open » is not defined on these pages: not formalised. |
+| 8.25a | 112 | Lemme | magasin of `L` | `supp_union_of_posLt`, `supp_union_of_posLt'` | proved | Row added by #220. For préfigures with finitely many vertices, without H; his proof for the singular `X`. |
+| 8.26 | 114 | Lemme | magasin of `L` | `cosupp_compose`, `supp_compose`, `pt_mem_cosupp_pair` | proved | « Trivial (sans Hyp) »: without H. `P_b` is needed. |
+| 8.27 | 115–117 | Théorème | magasin of `L`, H | `supp_eq_ombIntSet`, `ombInt_disjoint`, `exists_irredundant`, `eq_maximal_ombIntSet`, `eq_of_supp_eq`, `constructible_support` | partial | 1) proved, directly, not by his route. 2) (« Vérifier ! ») and the page's other description of `Φ₀` not formalised. |
 | 8.28 | 121–124 | Proposition | magasin of `L` | — | ready |  |
 | 8.29 | 124 | Corollaire 1 | magasin of `L` | — | ready |  |
-| 8.30 | 125 | Corollaire 2 | magasin of `L`, H | — | ready | « Pour mémoire ». |
+| 8.30 | 125 | Corollaire 2 | magasin of `L`, H | `supp_eq_ombIntSet_union` | proved | « Pour mémoire ». Finitely many vertices. |
 
 ## 5. Divergences and doubts
 
@@ -418,7 +494,8 @@ $\Phi$ a préfigure without redundant vertex.
    compatible refinements to be a figure, and p. 19 says ateliers need a further axiom. In
    $\mathrm{Fig}(\mathcal{M})$ the statement holds under Mag 1–Mag 4 alone (`raff_glue`); the
    axiom of p. 19 concerns ateliers, families of figures stable only under finite unions.
-9. **Gap** (8.22, p. 98). The bijection theorem is only indicated. Checked by hand.
+9. **Gap** (8.22, p. 98). The bijection theorem is only indicated; the indication works
+   (`figOf_injective`, `exists_figOf`).
 10. **Gap** (8.20c, p. 93). The name of the property is doubtful (« parfait » or « ponctuel »);
     the formalisation chooses quasi-ensembliste. Checked by hand.
 11. **Gap** (8.11, p. 37). Corollaires 5 and 6 are not precise on the page: a commutative square
@@ -429,3 +506,13 @@ $\Phi$ a préfigure without redundant vertex.
     (`figPar_of_restr_eq_empty`).
 13. **Gap** (8.7, p. 11). No proof on the page; the commutation with infima only makes sense for
     non-empty families (`restr_iInter`). Checked in Lean.
+14. **False** (8.24, p. 107). Written one-sided in both transcriptions, the lemma is false by
+    symmetry (`union_isPrefig_one_sided_false`); with « $\Phi <_{\mathrm{pos}} \Psi$ or $\Psi
+    <_{\mathrm{pos}} \Phi$ » it holds (`union_isPrefig_iff`).
+15. **Gap** (8.25, pp. 108, 110). « Ouverte » is not defined on these pages, so the open halves of
+    2) and 4) are not formalised. Checked by hand.
+16. **Gap** (8.25a, p. 112). Stated for arbitrary parts (« profigures ? »); the margin asks for
+    préfigures, and the proof of pp. 113–114 treats only the singular $X$. Proved for préfigures
+    (`supp_union_of_posLt'`). The row is not in the inventory; added by #220.
+17. **Gap** (8.27, pp. 116–117). Part 2) is doubted on the page (« je ne suis pas sûr »,
+    « Vérifier ! »); not formalised.

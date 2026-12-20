@@ -2,7 +2,8 @@
 
 *[Ateliers]*, chapters IX and IX bis, handwritten notes of 5–15 July 1986, folder 156-9
 (139 pages). Lean: `Grothendieck/Order/Folder156_9Spatios.lean` (pp. 71–110),
-`Grothendieck/Order/Folder156_9.lean` (pp. 107–110).
+`Grothendieck/Order/Folder156_9.lean` (pp. 107–110), `Grothendieck/Order/Folder156_9Transposes.lean`
+(p. 49 and pp. 83–121: density, transposes, comorphisms, commensurable families).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -42,6 +43,17 @@ formalised as: what $\vee$, $\wedge$, $\complement$ generate is distributive.
 | transposée (p. 89) | adjoint | the hypothesis `htr` of `transpose_inverse` |
 | « engendrent une sous-algèbre de Boole » (p. 108) | generate a distributive sub-ortholattice | `GeneratesBoolean`, `Gen` |
 | condition of Lemme 1 (p. 108) | orthomodular law for $b \le c$ | `L1` |
+| atelier spatial, Atspat 1–3 (p. 49) | — | `AtspatData`, `AtspatData.Atspat3` |
+| $X \mathring{\ll} Y$ by condition (R) (pp. 44–47) | — | `AtspatData.RingLE` |
+| transposées (p. 89) | adjoint correspondences | `Transposes` |
+| $\alpha_*(S) = \mathrm{supp}^\circ(\bar\alpha S)$ (pp. 89, 94) | — | `alphaStar` |
+| graph $E \xleftarrow{f} \Gamma \xrightarrow{f'} E'$ of $\alpha_*$ (p. 104) | — | `Graph`, `Graph.f`, `Graph.f'` |
+| sous-spatios booléen, commensurable (pp. 114, 119–120) | distributive complete sub-ortholattice | `IsBoolSub`, `Commensurable` |
+| $e_J = \sup_{i \in J} e_i$ (p. 114) | — | `eJ` |
+| admissible (p. 115) | — | `Admissible` |
+| figure spatiale discrète, $B \ll A$ (p. 117) | — | `IsDiscrete`, `FigLE` |
+| $a'$, $a''$, $\hat B$ (pp. 117–118) | — | `restP`, `restPP`, `bHat` |
+| drapeau $A_0 \ll \dots \ll A_n$, $A''_i$ (p. 120) | flag | `IsFlag`, `flagUnion`, `restSet`, `flagRest` |
 
 ## 3. Results, in the order of the pages
 
@@ -70,9 +82,23 @@ on the finite strates interior to $X$.
 \mathrm{Omb}^\circ(F^{**})$.
 **Lean:** none. Status: *ready*.
 
-**9.8 — Proposition (p. 49).** A spatial atelier is the same as $(\mathcal{A}, \trianglelefteq,
-\mathbin{\vert\circ\vert})$ with Atspat 1–3.
-**Lean:** none. Status: *ready*. Left out by #208: it needs the atelier axioms.
+**9.8 — Proposition (p. 49, with pp. 43–48).** A spatial atelier is the same as data
+$(\mathcal{A}, \trianglelefteq, \mathbin{\vert\circ\vert})$ with Atspat 1 ($\trianglelefteq$ an
+order, $\mathbin{\vert\circ\vert}$ symmetric and antireflexive), Atspat 2 (two distinct comparable
+strata are disjoint) and Atspat 3 ($X \mapsto \mathrm{Dép}\,X$, with its order, is injective).
+On the way (p. 47), $X \mathring{\ll} Y$ defined by condition (R) is a preorder, and an order iff
+Atspat 3 holds.
+**Lean:** `AtspatData`, `AtspatData.Atspat3`, `AtspatData.At4`, `AtspatData.dep`,
+`AtspatData.RingLE`, `ringLE_preorder`, `ringLE_antisymm_iff`, `atspat2_page_false` in
+`Grothendieck/Order/Folder156_9Transposes.lean`. Status: *partial*. Proved: the preorder (`ringLE_preorder`), and under At 4 (two
+distinct faces of a stratum are disjoint, which the page says must be imposed in advance,
+pp. 46, 48) antisymmetry iff Atspat 3 (`ringLE_antisymm_iff`). Not proved: the « same thing »
+itself, because the chapter's atelier axioms At 1–At 4 are not encoded. Atspat 2 as our
+transcription reads it, with the non-strict $X \trianglelefteq Y$, contradicts antireflexivity:
+it leaves no stratum at all (`atspat2_page_false`); the strict form, which Book V reads, is the
+one formalised. His route for p. 47 (antisymmetry ⇔ injectivity): under At 4, distinct elements
+of $\mathrm{Dép}\,X$ are disjoint and non-empty, so inclusion between them is equality, and maps
+going both ways are identities.
 
 *Scholie (p. 59, not in the count).*
 
@@ -108,8 +134,20 @@ of p. 82.
 \mathbin{\vert o\vert} B'$, then $A = B$ and $\complement A = B'$.
 **Lean:** `lemme_p82` in `Grothendieck/Order/Folder156_9Spatios.lean`. Status: *proved*.
 
-**9.13 — Corollaire 1 (pp. 83–86).** Five forms of « $E'$ is dense in $E$ ».
-**Lean:** none. Status: *ready*. Left out by #208; its condition (ii) is unfinished on the page.
+**9.13 — Corollaire 1 (pp. 83–86).** For a part $E'$ of a disposition $E$, with the induced
+disposition, five equivalent forms of « $E'$ is dense in $E$ »: (i) $\sigma_E(E')$ is dense for
+the supremum in $\Sigma_E$; (ii) $S \mapsto S \cap E'$ maps $\Sigma_E$ into $\Sigma_{E'}$,
+injectively; (iii) $\psi : S' \mapsto \mathrm{supp}^\circ_E S'$ is surjective; (iv) each
+$\sigma(x)$ is the supremum of the $\sigma(x')$, $x' \in E'$, below it; (v) if all $x', y' \in
+E'$ under $x$, $y$ (for $\sigma$) are disjoint, then $x \mathbin{\vert o\vert} y$. Then $S \mapsto S
+\cap E'$ and $\psi$ are inverse isomorphisms of spatios.
+**Lean:** `cor1_p83`, `cor1_p83_iso`, `cor1_p83_surjection_false` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status:
+*proved*. (ii) is unfinished on the page; it is formalised in the form the proof uses. Read with
+the word « surjection » that Book V keeps (onto $\mathfrak{P}(E')$), (ii) is not equivalent to
+(i) (`cor1_p83_surjection_false`, two points with nothing disjoint). His route: (i) ⇔ (iv) by
+transitivity of density, (i) ⇒ (v) by the Sup argument of p. 84, (v) ⇒ (iv) through the Lemme
+of p. 85 (`lemme_p85`), (ii) ⇔ (i) by Corollaire 2 (`cor2_p86`), (i) ⇒ (iii) and the
+isomorphisms by Proposition 2 (`prop2Iso`).
 
 **9.14 — Lemme (p. 85).** For a part $E$ of a spatios, dense for the supremum, and
 $\xi \ge \sup S'$: $\xi = \sup S'$ iff every $\eta \in E$ disjoint from $S'$ is disjoint from
@@ -121,32 +159,86 @@ $\beta : S \mapsto \{x \mid \alpha(x) \le S\}$ maps $\Sigma$ into $\Sigma_E$ and
 **Lean:** `cor2_p86` in `Grothendieck/Order/Folder156_9Spatios.lean`. Status: *proved*. b′) ⇒ b)
 uses neither a) nor the first half of b′).
 
-**9.16 — Corollaire 5 (p. 87).** Density tested with a finer order gives $\Sigma_E \simeq
-\Sigma_{E'}$.
-**Lean:** none. Status: *ready*. Links to p. 11.
+**9.16 — Corollaire 5 (p. 87).** Given a preorder $\le$ on $E$ and a part $E'$ such that
+$x \mathbin{\vert o\vert} y$ as soon as the elements of $E'$ below $x$ are disjoint from those
+below $y$, the spatios $\Sigma_E$ and $\Sigma_{E'}$ are isomorphic (by $S \mapsto S \cap E'$ and
+$\psi$).
+**Lean:** `Cor5Page`, `cor5_page_false`, `cor5_p87` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status: *corrected*. For an
+arbitrary preorder it fails (`cor5_page_false`): on two points with nothing disjoint, the
+preorder where everything is below everything and $E' = \{1\}$, the hypothesis holds and $S
+\mapsto S \cap E'$ is not injective. `Cor5Page` states the page's conclusion through its weakest
+part, that injectivity. Corrected (`cor5_p87`): when the preorder is finer than the canonical
+order ($x' \le x$ implies $\sigma(x') \le \sigma(x)$), the reading's hypothesis, the
+isomorphism holds. His route: criterion (v) of Corollaire 1.
 
-**9.17 — Proposition 3 (p. 89).** Three forms of « $\alpha$ and $\beta$ are transposes ».
-**Lean:** none. Status: *ready*.
+**9.17 — Proposition 3 (p. 89).** For $\alpha : E \to \mathfrak{P}(E')$ and $\beta : E' \to
+\mathfrak{P}(E)$, equivalent: (i) $x \mathbin{\vert o\vert} \beta(x') \iff \alpha(x)
+\mathbin{\vert o\vert} x'$ (they are transposes); (ii) the same for parts, with $\bar\alpha$,
+$\bar\beta$; (iii) a) the same for supports, with $\alpha_*$, $\beta_*$, and b) $\alpha_*$ and
+$\beta_*$ do not see the difference between a part and its support.
+**Lean:** `Transposes`, `prop3` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status: *proved*. (iii) is a) and b) together,
+as on the page. The second relation of b) is written on the page with $\mathrm{supp}^\circ_E$ and
+$\bar\beta B$; it is read with $\mathrm{supp}^\circ_{E'}$ and $\bar\beta A'$ (divergence 11). His
+route: (i) ⇔ (ii) pointwise; (ii) ⇒ (iii) a) because disjointness does not change under taking
+supports; (iii) ⇒ (ii) through the relations (∗∗) of (iii) b), as on p. 91; (ii) ⇒ (iii) b) is
+the Corollaire 9.18.
 
-**9.18 — Corollaire (p. 91).** $\mathrm{supp}^\circ(\bar\alpha A) =
-\mathrm{supp}^\circ(\bar\alpha(\mathrm{supp}^\circ A))$.
-**Lean:** none. Status: *ready*.
+**9.18 — Corollaire (pp. 90–93).** For transposes, $\bar\alpha(A)$ and
+$\bar\alpha(\mathrm{supp}^\circ A)$ have the same support, and likewise for $\beta$; for $A =
+\{x\}$, $\alpha_*(\sigma x) = \mathrm{supp}^\circ(\alpha x)$. For every $\alpha$, $\alpha_*(S)$ is
+the supremum of the $\mathrm{supp}^\circ(\alpha x)$, $x \in S$. The transpose is unique up to
+supports.
+**Lean:** `cor_p91`, `cor_p91_sigma`, `alphaStar_eq_iSup`, `transpose_unique` in `Grothendieck/Order/Folder156_9Transposes.lean`.
+Status: *proved*. His route (pp. 91–92): $A' \mathbin{\vert o\vert} \bar\alpha(A)$ iff
+$\bar\beta(A') \mathbin{\vert o\vert} A$ iff $\bar\beta(A') \mathbin{\vert o\vert}
+\mathrm{supp}^\circ A$ iff $A' \mathbin{\vert o\vert} \bar\alpha(\mathrm{supp}^\circ A)$, so the
+orthogonals agree; uniqueness because $\mathrm{supp}^\circ \beta(x')$ is determined by the $x$
+disjoint from it (p. 93).
 
-**9.19 — Proposition 4 (p. 94).** Five forms of « $\alpha$ has a transpose ».
-**Lean:** none. Status: *ready*.
+**9.19 — Proposition 4 (pp. 94–96).** For $\alpha : E \to \mathfrak{P}(E')$, equivalent: (i)
+$\alpha$ has a transpose; (ii) $\alpha_*(\mathrm{supp}^\circ A) = \mathrm{supp}^\circ(\bar\alpha
+A)$ for every part $A$; (iii) $\{x \mid \alpha(x) \subset S'\}$ is a support for every support
+$S'$; (iv) $\gamma(x') = \{x \mid \alpha(x) \mathbin{\vert o\vert} x'\}$ is a support for every
+$x'$; (v) $\alpha_*$ commutes with arbitrary suprema and $\alpha_*(\sigma x) =
+\mathrm{supp}^\circ(\alpha x)$.
+**Lean:** `alphaStar`, `gammaP`, `prop4` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status: *proved*. The numbering is the
+page's final one ((v) was first (ii)). His chain (i) ⇒ (ii) ⇒ (iii) ⇒ (iv) ⇒ (i), with the
+transpose $\beta(x') = \complement\gamma(x')$ (p. 95); (ii) ⇔ (v) by $\mathrm{supp}^\circ A =
+\sup_{x \in A} \sigma_E(x)$, as on pp. 95–96.
 
 *Scholie (pp. 96–98, not in the count).*
 
-**9.20 — Corollaire 1 (p. 104).** Commuting with $\complement$ characterises the comorphisms
-$A \mapsto g^{-1}(A)$.
-**Lean:** none. Status: *ready*. The page misplaces $f$ and $f'$; corrected in the reading.
-Formalise A) and B) of p. 104 first.
+*Unlabelled, pp. 104–105 (not in the count).* For sets: a map $\alpha_* : \mathfrak{P}(E) \to
+\mathfrak{P}(E')$ commuting with arbitrary unions has a graph $E \xleftarrow{f} \Gamma
+\xrightarrow{f'} E'$ with $\alpha_*(A) = f'(f^{-1}A)$, and a transpose $\beta_*(S') =
+f(f'^{-1}S')$. A): $\alpha_*$ respects disjointness iff it commutes with $S \cap T$, iff with
+non-empty intersections, iff with differences (or only those with $T \subset S$), iff $f'$ is
+injective. B): $\alpha_*(E) = E'$ iff $\beta_*$ kills no non-empty part iff $f'$ is surjective.
+**Lean:** `CommSup`, `Graph`, `apply_eq_graph`, `betaStarSet_transpose`, `A_p104`, `B_p105` in
+`Grothendieck/Order/Folder156_9Transposes.lean`. The page gives no proofs; ours are direct (A through the injectivity of $f'$, B
+through its surjectivity).
 
-**9.21 — Corollaire 2 (p. 104).** Faithful respect of disjointness.
-**Lean:** none. Status: *ready*.
+**9.20 — Corollaire 1 (pp. 104–105).** For such an $\alpha_*$, equivalent: it respects
+disjointness and $\alpha_*(E) = E'$; it commutes with $S \cap T$ and $\alpha_*(E) = E'$; with
+finite intersections; with arbitrary intersections; with $\complement$, i.e. $f' : \Gamma \to
+E'$ is bijective; $\alpha$ is a comorphism, $\alpha_*(A) = g^{-1}(A)$ for a map $g : E' \to E$,
+namely $g = f \circ f'^{-1}$.
+**Lean:** `cor1_p104`, `cor1_p104_g` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status: *proved*. Both revised
+transcriptions read $f' : \Gamma \xrightarrow{\sim} E'$ and $g = f f'^{-1}$, which is the correct
+form; the misplacement of $f$ and $f'$ that the reading records is not on the page (divergence
+5). Direct proof; the page gives none.
 
-**9.22 — Corollaire 3 (p. 104).** Comorphisms along a surjection.
-**Lean:** none. Status: *ready*.
+**9.21 — Corollaire 2 (p. 105).** Equivalent: $\alpha_*$ respects disjointness faithfully ($S
+\cap T = \emptyset$ iff $\alpha_* S \cap \alpha_* T = \emptyset$); it respects disjointness and
+kills no non-empty part; $f$ is surjective and $f'$ injective (a comorphism along a surjection
+followed by an injective morphism).
+**Lean:** `cor2_p105` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status: *proved*. Direct, using A), B) and the
+surjectivity of $f$.
+
+**9.22 — Corollaire 3 (p. 105).** Equivalent: $\alpha_*$ commutes with $\complement$ and kills no
+non-empty part; it respects disjointness faithfully and $\alpha_*(E) = E'$; $\alpha_*(A) =
+g^{-1}(A)$ for a surjection $g : E' \to E$.
+**Lean:** `cor3_p105` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status: *proved*. Direct.
 
 *Unlabelled, p. 107 (not in the count).* The question of p. 107: if a transpose pair both commute
 with $\complement$, are they inverse isomorphisms? Yes, with neither suprema nor any Boolean
@@ -189,17 +281,51 @@ no, as he suspected for the first two: the six-element hexagon of the four-point
 finite spatios that is not orthomodular; the spatios of the disposition $0 \perp 1$, $2 \perp 3$
 is orthomodular and not distributive.
 
-**9.27 — Lemme 1 (p. 114).** When a disjoint family lies in a complete Boolean subalgebra.
-**Lean:** none. Status: *ready*.
+**9.27 — Lemme 1 (pp. 114–115).** Let $(e_i)$ be mutually disjoint elements of a spatios with
+supremum $1$. They lie in a sub-spatios that is a Boolean algebra (they are commensurable) iff
+$J \mapsto e_J$ commutes with $\complement$: $\complement e_J = e_{I \smallsetminus J}$. The image
+of $J \mapsto e_J$ is then the smallest such sub-spatios. NB: for non-zero $e_i$, $J = \{i \mid e_i
+\le e_J\}$.
+**Lean:** `IsBoolSub`, `Commensurable`, `eJ`, `lemme1_p114`, `lemme1_p114_min`, `lemme1_p114_nb`
+in `Grothendieck/Order/Folder156_9Transposes.lean`. Status: *proved*. The page's « non nuls » is used only for the NB. « Boolean »
+is formalised as distributive, as elsewhere in the chapter. The page states and does not prove;
+ours: in a distributive sub-spatios $e_{I \smallsetminus J}$ is a complement of $e_J$, hence
+$\complement e_J$; conversely the image of $J \mapsto e_J$ is stable under suprema, $\complement$,
+infima, and distributive ($e_J \wedge e_K = e_{J \cap K}$).
 
-**9.28 — Corollaire 1 (p. 115).** The same when $\sup e_i \neq 1$.
-**Lean:** none. Status: *ready*.
+**9.28 — Corollaire 1 (p. 115).** For mutually disjoint $e_i$ with $e = \sup e_i$ possibly $\neq
+1$, the family completed by $e_0 = \complement e$ is commensurable iff $\complement e_{I'} =
+e_{I''} \vee e_0$ for every partition $I = I' \sqcup I''$, iff $e_{I'} = e \wedge \complement
+e_{I''}$. *Admissible* parts are those satisfying this.
+**Lean:** `famExt`, `cor1_p115`, `Admissible`, `admissible_iff` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status:
+*proved*. Lemme 1 for the completed family, splitting $J \subset I \sqcup \{0\}$ by $0 \in J$. The
+cardinals and the isomorphism with $\mathfrak{P}(I \sqcup \{0\})$ are not formalised.
 
-**9.29 — Lemme 2 (p. 118).** When $A \cup B$ lies in a complete Boolean subalgebra.
-**Lean:** none. Status: *ready*.
+**9.29 — Lemme 2 (pp. 117–118).** For discrete spatial figures $B \ll A$ (non-zero mutually
+disjoint elements, each $b$ under some $a$), with $a' = \sup\{b \in B \mid b \le a\}$ and $a'' =
+a \wedge \complement a'$: $A \cup B$ is commensurable iff a) $a = a' \vee a''$ for every $a \in A$
+and b) $\hat B = B \cup \{a'' \neq 0\}$ is admissible. The Boolean algebra generated by $\hat B$
+is then the smallest one containing $A \cup B$.
+**Lean:** `IsDiscrete`, `FigLE`, `restP`, `restPP`, `bHat`, `lemme2_p118`, `lemme2_p118_min` in
+`Grothendieck/Order/Folder156_9Transposes.lean`. Status: *proved*. The page says the generated algebra is isomorphic to
+$\mathfrak{P}(\hat B)$; it is $\mathfrak{P}(\hat B \sqcup \{e_0\})$ when $\sup A \neq 1$
+(divergence 13); cardinals and isomorphisms are not formalised. The page has no proof; ours:
+(i) ⇒ (ii) by distributivity for a) and Lemme 1 in the given sub-spatios for b); (ii) ⇒ (i)
+because the algebra of $\hat B \cup \{e_0\}$ contains $B$ and $a = a' \vee a''$; minimality by
+Lemme 1.
 
-**9.30 — Lemme 3 (pp. 120–121).** Commensurability of a flag of figures.
-**Lean:** none. Status: *ready*.
+**9.30 — Lemme 3 (pp. 120–121).** For a flag $A_0 \ll A_1 \ll \dots \ll A_n$ of discrete spatial
+figures, let $A''_0 = A_0$ and $A''_i$ the non-zero $a''_i$ for $A_{i-1} \ll A_i$. Then $A =
+\bigcup A''_i$ is a discrete spatial figure, and the flag ($\bigcup A_i$) is commensurable iff
+$A$ is.
+**Lean:** `IsFlag`, `flagUnion`, `restSet`, `flagRest`, `lemme3_discrete`, `lemme3_forward`,
+`Lemme3Page`, `lemme3_page_false`, `lemme3_corrected` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status: *corrected*. The
+discreteness of $A$ (`lemme3_discrete`, a sentence only Book V has) and the « il faut » direction
+(`lemme3_forward`) hold. The « il suffit » direction is false (`lemme3_page_false`): in the
+hexagon $O_6$, the flag $\{1\} \ll \{1, 3\}$ has $a'' = 0$, so $A = \{\{1\}\}$ is commensurable,
+yet $\{1\}$ and $\{1, 3\}$ generate no Boolean subalgebra (Lemme 2 of p. 108). Corrected
+(`lemme3_corrected`): it holds when condition a) of Lemme 2, $a_i = a'_i \vee a''_i$, holds at
+each step, by induction on $i$. The page gives no proof (p. 121 is partly illegible).
 
 ## 4. Status table
 
@@ -212,29 +338,29 @@ is orthomodular and not distributive.
 | 9.5 | 11 | Lemme | `𝒜̂(L)` | — | ready | Proof given for `I_{<a}`; check the other cases. |
 | 9.6 | 15 | Théorème | `𝒜̂(L)` | — | ready |  |
 | 9.7 | 15 | Corollaire 1 | `𝒜̂(L)` | — | ready |  |
-| 9.8 | 49 | Proposition | Atspat | — | ready | Needs the atelier axioms. |
+| 9.8 | 49 (43–48) | Proposition | Atspat | `AtspatData`, `AtspatData.Atspat3`, `AtspatData.RingLE`, `ringLE_preorder`, `ringLE_antisymm_iff`, `atspat2_page_false` | partial | Proved: `≪̊` by (R) is a preorder, and under At 4 an order iff Atspat 3. Not proved: « atelier spatial = Atspat 1–3 » (At 1–At 4 not encoded). Atspat 2 with non-strict `⊴`, as we read it, is inconsistent. |
 | 9.9 | 71 | Lemme | disposition | `lemme_p71`, `lemme_p71_injective`, `P71Bijection`, `lemme_p71_not_bijective` | corrected | The bijection of the page is refuted (`σ_E` need not be injective); the formula and the injection are proved. |
 | 9.10 | 79 | Proposition 1 | spatios | `prop1`, `prop1Iso` | proved | Order isomorphism commuting with `∁`, inverse `Sup`. `Σ_E` of p. 78 is `Disposition.instSpatios`. |
 | 9.11 | 80–83 | Proposition 2 | disposition, spatios | `prop2`, `prop2_unique`, `prop2Iso` | proved | The page writes `σ` for `α` in the diagram and in a); `β ∘ α̃ = id` shown directly. |
 | 9.12 | 82 | Lemme | spatios | `lemme_p82` | proved |  |
-| 9.13 | 83–86 | Corollaire 1 | disposition | — | ready | Its condition (ii) is unfinished on the page. |
+| 9.13 | 83–86 | Corollaire 1 | disposition | `cor1_p83`, `cor1_p83_iso`, `cor1_p83_surjection_false` | proved | (ii), unfinished on the page, in the form the proof uses. With « surjection » (Book V) it is not equivalent. |
 | 9.14 | 85 | Lemme | spatios | `lemme_p85` | proved |  |
 | 9.15 | 86 | Corollaire 2 | spatios | `cor2_p86` | proved | b′) ⇒ b) uses neither a) nor `β(Σ) ⊂ Σ_E`. |
-| 9.16 | 87 | Corollaire 5 | disposition | — | ready | Links to p. 11. |
-| 9.17 | 89 | Proposition 3 | disposition | — | ready |  |
-| 9.18 | 91 | Corollaire | transposes | — | ready |  |
-| 9.19 | 94 | Proposition 4 | disposition | — | ready |  |
-| 9.20 | 104 | Corollaire 1 | sets, A) and B) p. 104 | — | ready | The page misplaces `f` and `f′`; corrected in the reading. Formalise A) and B) first. |
-| 9.21 | 104 | Corollaire 2 | sets, A) and B) | — | ready |  |
-| 9.22 | 104 | Corollaire 3 | sets, A) and B) | — | ready |  |
+| 9.16 | 87 | Corollaire 5 | disposition, preorder | `Cor5Page`, `cor5_page_false`, `cor5_p87` | corrected | False for an arbitrary preorder; holds for a preorder finer than the canonical order. |
+| 9.17 | 89 | Proposition 3 | disposition | `Transposes`, `prop3` | proved | The second relation of (iii) b) read with `supp°_E'` and `β̄ A'`. |
+| 9.18 | 90–93 | Corollaire | transposes | `cor_p91`, `cor_p91_sigma`, `alphaStar_eq_iSup`, `transpose_unique` | proved |  |
+| 9.19 | 94–96 | Proposition 4 | disposition | `alphaStar`, `gammaP`, `prop4` | proved | The page's final numbering ((v) was first (ii)). |
+| 9.20 | 104–105 | Corollaire 1 | sets, A) and B) p. 104 | `cor1_p104`, `cor1_p104_g` | proved | A) and B): `A_p104`, `B_p105`. Both revised transcriptions read `f′ : Γ ≃ E′`, `g = f f′⁻¹`, the correct form. |
+| 9.21 | 105 | Corollaire 2 | sets, A) and B) | `cor2_p105` | proved |  |
+| 9.22 | 105 | Corollaire 3 | sets, A) and B) | `cor3_p105` | proved |  |
 | 9.23 | 108 | Lemme 1 | lattice, antitone `∁` | `lemme1`, `lemme1_max` | proved |  |
 | 9.24 | 108 | Lemme 2 | spatios | `lemme2`, `Lemme2ivPage`, `lemme2_iv_page_iff`, `lemme2_iv_page_false`, `lemme2_iv_variant_iff`, `lemme2_ii_unit` | corrected | The last line of (iv) as we read it forces `c = 1`: refuted. The second transcription's reading is equivalent to (iii). (ii) needs `Σ ≠ 0`. The NB on `n` is not formalised. |
 | 9.25 | 108–110 | Corollaire | spatios | `corollaire_p108` | proved | The cardinals in parentheses in (iii) are not formalised. |
 | 9.26 | 110 | Question | spatios | `o6_not_orthomodular`, `mo2_orthomodular`, `mo2_not_distrib` | refuted | All three answers are no, as he suspected for the first two. |
-| 9.27 | 114 | Lemme 1 | spatios | — | ready |  |
-| 9.28 | 115 | Corollaire 1 | spatios | — | ready |  |
-| 9.29 | 118 | Lemme 2 | spatios | — | ready |  |
-| 9.30 | 120–121 | Lemme 3 | spatios | — | ready |  |
+| 9.27 | 114–115 | Lemme 1 | spatios | `lemme1_p114`, `lemme1_p114_min`, `lemme1_p114_nb` | proved | « non nuls » used only for the NB. |
+| 9.28 | 115 | Corollaire 1 | spatios | `cor1_p115`, `admissible_iff` | proved | Cardinals not formalised. |
+| 9.29 | 117–118 | Lemme 2 | spatios | `lemme2_p118`, `lemme2_p118_min` | proved | The generated algebra is `𝔓(B̂ ⊔ {e₀})`, not `𝔓(B̂)`, when `Sup A ≠ 1`; not formalised. |
+| 9.30 | 120–121 | Lemme 3 | spatios | `lemme3_discrete`, `lemme3_forward`, `lemme3_page_false`, `lemme3_corrected` | corrected | « Il suffit » false in `O6`; holds with condition a) of Lemme 2 at each step. |
 
 ## 5. Divergences and doubts
 
@@ -247,8 +373,29 @@ is orthomodular and not distributive.
    (`lemme2_ii_unit`); the statement needs $\Sigma$ non-trivial.
 4. **Misprint** (9.11, pp. 80–83). $\sigma$ written for $\alpha$ in the diagram and in a), in both
    transcriptions. Checked by hand.
-5. **Misprint** (9.20, p. 104). $f$ and $f'$ misplaced; corrected in the reading. Checked by hand.
+5. **Misprint** (9.20, p. 105), in our modernised reading, not on the page. The reading and the
+   first version of this register say the page misplaces $f$ and $f'$. Both revised
+   transcriptions read $f' : \Gamma \xrightarrow{\sim} E'$ and $g = f f'^{-1}$, the correct form
+   (`cor1_p104`, `cor1_p104_g`). Checked by hand on the transcriptions.
 6. **False** (9.26, p. 110, as a hope). Spatios need not be orthomodular, even finite ones
    (`o6_not_orthomodular`), and orthomodular ones need not be Boolean (`mo2_not_distrib`). The
    author doubted the first two himself.
-7. **Gap** (9.13, pp. 83–86). Condition (ii) is unfinished on the page. Checked by hand.
+7. **Gap** (9.13, pp. 83–86). Condition (ii) is unfinished on the page; it is formalised in the
+   form the proof uses (`cor1_p83`). With « surjection », which Book V keeps, it is not
+   equivalent (`cor1_p83_surjection_false`).
+8. **Misprint** (9.8, p. 49). Atspat 2 with the non-strict $X \trianglelefteq Y$, as our
+   transcription reads it, contradicts the antireflexivity of Atspat 1 (`atspat2_page_false`);
+   Book V's strict $X \triangleleft Y$ is formalised.
+9. **Gap** (9.8, p. 49). The equivalence « atelier spatial = Atspat 1–3 » needs At 1–At 4, not
+   encoded; only p. 47 is proved (`ringLE_preorder`, `ringLE_antisymm_iff`).
+10. **False** (9.16, p. 87). For an arbitrary preorder, the conclusion fails (`cor5_page_false`);
+    it needs the preorder finer than the canonical order (`cor5_p87`).
+11. **Misprint** (9.17, p. 89). The second relation of (iii) b) is written with
+    $\mathrm{supp}^\circ_E$ and $\bar\beta B$; read with $\mathrm{supp}^\circ_{E'}$ and $\bar\beta
+    A'$ (`prop3`). Checked by hand.
+12. **False** (9.30, p. 120). The « il suffit » direction of Lemme 3 fails in the hexagon
+    (`lemme3_page_false`); it holds with condition a) of Lemme 2 at each step
+    (`lemme3_corrected`).
+13. **False** (9.29, p. 118), a side claim. The generated algebra is isomorphic to
+    $\mathfrak{P}(\hat B \sqcup \{e_0\})$, not $\mathfrak{P}(\hat B)$, when $\sup A \neq 1$
+    (Corollaire 1 of p. 115). Checked by hand; not formalised.
