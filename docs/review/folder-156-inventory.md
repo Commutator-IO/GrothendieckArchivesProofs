@@ -33,8 +33,8 @@ sources, not a check by us: a « ready » statement can still turn out false.
 | 156-6 | 1 | · | · | · | 17 | 3 | · | 21 |
 | 156-7 | 1 | · | 1 | · | 24 | 6 | · | 32 |
 | 156-8 | 9 | 2 | · | 1 | 19 | 1 | 1 | 33 |
-| 156-9 | 1 | · | 1 | · | 28 | · | · | 30 |
-| **Total** | **14** | **2** | **2** | **5** | **123** | **20** | **2** | **168** |
+| 156-9 | 7 | 2 | 1 | · | 20 | · | · | 30 |
+| **Total** | **20** | **4** | **2** | **5** | **115** | **20** | **2** | **168** |
 
 ## 156-1
 
@@ -232,7 +232,7 @@ Lean: `Grothendieck/Order/Folder156_8.lean`; pages 30 and 89–101 also `Grothen
 
 ## 156-9
 
-Lean: `Grothendieck/Order/Folder156_9.lean`.
+Lean: `Grothendieck/Order/Folder156_9.lean`, `Grothendieck/Order/Folder156_9Spatios.lean`.
 
 | No. | Page | Label | Content | Axioms | Lean | Status | Note |
 |---|---|---|---|---|---|---|---|
@@ -244,13 +244,13 @@ Lean: `Grothendieck/Order/Folder156_9.lean`.
 | 9.6 | 15 | Théorème | `cosupp° F = cosupp°(Omb° F) = Omb°(F*)` | `𝒜̂(L)` | — | ready |  |
 | 9.7 | 15 | Corollaire 1 | If `F* ≠ ∅`, `supp° F = Omb°(F**)` | `𝒜̂(L)` | — | ready |  |
 | 9.8 | 49 | Proposition | A spatial atelier is an `(𝒜, ⊴, ∣∘∣)` with Atspat 1–3 | Atspat | — | ready |  |
-| 9.9 | 71 | Lemme | A supremum-preserving `α_*` is determined by `α_* ∘ σ_E` | disposition | — | ready | The bijection announced beside it is false; only the injection holds. State both. |
-| 9.10 | 79 | Proposition 1 | `σ : Σ → Σ_Σ` is an isomorphism of spatios | spatios | — | ready |  |
-| 9.11 | 80–83 | Proposition 2 | When `α : E → Σ` induces `Σ_E ≃ Σ` | disposition, spatios | — | ready | Analogue of the Dedekind–MacNeille characterisation. |
-| 9.12 | 82 | Lemme | If `A ≤ B`, `∁A ≤ B′` and `B ∣∘∣ B′` then `A = B`, `∁A = B′` | spatios | — | ready | One line. |
+| 9.9 | 71 | Lemme | A supremum-preserving `α_*` is determined by `α_* ∘ σ_E` | disposition | `lemme_p71`, `lemme_p71_injective`, `P71Bijection`, `lemme_p71_not_bijective` | corrected | The bijection of the page is refuted (two points, nothing disjoint, into the trivial disposition: `σ_E` is constant); the formula and the injection are proved. |
+| 9.10 | 79 | Proposition 1 | `σ : Σ → Σ_Σ` is an isomorphism of spatios | spatios | `prop1`, `prop1Iso` | proved | Order isomorphism commuting with `∁`, inverse `Sup`. The spatios `Σ_E` of p. 78 is `Disposition.instSpatios`. |
+| 9.11 | 80–83 | Proposition 2 | When `α : E → Σ` induces `Σ_E ≃ Σ` | disposition, spatios | `prop2`, `prop2_unique`, `prop2Iso` | proved | The page writes `σ` for `α` in the diagram and in a); `β ∘ α̃ = id` is shown directly rather than through the lemma of p. 82. |
+| 9.12 | 82 | Lemme | If `A ≤ B`, `∁A ≤ B′` and `B ∣∘∣ B′` then `A = B`, `∁A = B′` | spatios | `lemme_p82` | proved |  |
 | 9.13 | 83–86 | Corollaire 1 | Five forms of « `E′` is dense in `E` » | disposition | — | ready |  |
-| 9.14 | 85 | Lemme | `ξ = Sup S′` tested on a sup-dense part | spatios | — | ready |  |
-| 9.15 | 86 | Corollaire 2 | Condition b) as injectivity of `β` | spatios | — | ready |  |
+| 9.14 | 85 | Lemme | `ξ = Sup S′` tested on a sup-dense part | spatios | `lemme_p85` | proved |  |
+| 9.15 | 86 | Corollaire 2 | Condition b) as injectivity of `β` | spatios | `cor2_p86` | proved | b′) ⇒ b) uses neither a) nor `β(Σ) ⊂ Σ_E`. |
 | 9.16 | 87 | Corollaire 5 | Density tested with a finer order gives `Σ_E ≃ Σ_{E′}` | disposition | — | ready | Links to p. 11. |
 | 9.17 | 89 | Proposition 3 | Three forms of « `α` and `β` are transposes » | disposition | — | ready |  |
 | 9.18 | 91 | Corollaire | `supp°(ᾱ A) = supp°(ᾱ(supp° A))` | transposes | — | ready |  |
@@ -259,8 +259,8 @@ Lean: `Grothendieck/Order/Folder156_9.lean`.
 | 9.21 | 104 | Corollaire 2 | Faithful respect of disjointness | sets, A) and B) | — | ready |  |
 | 9.22 | 104 | Corollaire 3 | Comorphisms along a surjection | sets, A) and B) | — | ready |  |
 | 9.23 | 108 | Lemme 1 | `b ∨ b* = c` is solvable iff `b ∨ (∁b ∧ c) = c`; the largest `b*` | lattice, antitone `∁` | `lemme1`, `lemme1_max` | proved |  |
-| 9.24 | 108 | Lemme 2 | Four forms of « `b ≤ c` generate a Boolean subalgebra » | spatios | — | ready | The last line of (iv) is faulty on the page; the reading restores it. |
-| 9.25 | 108–110 | Corollaire | Four forms of orthomodularity | spatios | — | ready |  |
+| 9.24 | 108 | Lemme 2 | Four forms of « `b ≤ c` generate a Boolean subalgebra » | spatios | `lemme2`, `Lemme2ivPage`, `lemme2_iv_page_iff`, `lemme2_iv_page_false`, `lemme2_iv_variant_iff`, `lemme2_ii_unit` | corrected | The last line of (iv) as we read it (`∁β ∧ (γ ∨ α) = α`) forces `c = 1`: refuted. The second transcription reads `∁γ` there, which is equivalent to (iii); the restored relations are equivalent too. (ii) needs `Σ ≠ 0` (one-element spatios: `n = 0`). The NB on `n` is not formalised. |
+| 9.25 | 108–110 | Corollaire | Four forms of orthomodularity | spatios | `corollaire_p108` | proved | The cardinals in parentheses in (iii) are not formalised. |
 | 9.26 | 110 | Question | Is every (finite) spatios orthomodular? If so, Boolean? | spatios | `o6_not_orthomodular`, `mo2_orthomodular`, `mo2_not_distrib` | refuted | All three answers are no, as he suspected for the first two. |
 | 9.27 | 114 | Lemme 1 | When a disjoint family lies in a complete Boolean subalgebra | spatios | — | ready |  |
 | 9.28 | 115 | Corollaire 1 | The same when `Sup e_i ≠ 1` | spatios | — | ready |  |
