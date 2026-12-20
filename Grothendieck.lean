@@ -219,6 +219,7 @@ public import Grothendieck.RingTheory.Folder94GenericFlatness
 public import Grothendieck.RingTheory.Folder94Koszul
 public import Grothendieck.RingTheory.Folder94Matlis
 public import Grothendieck.RingTheory.LocalSplitExact
+public import Grothendieck.RingTheory.RegularFormallyReal
 public import Grothendieck.Topology.Folder120
 public import Grothendieck.Topology.Folder121
 public import Grothendieck.Topology.Folder150
