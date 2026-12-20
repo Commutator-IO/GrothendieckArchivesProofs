@@ -1,7 +1,8 @@
 # Chapter IX — Dispositions and spatios (folder 156-9)
 
 *[Ateliers]*, chapters IX and IX bis, handwritten notes of 5–15 July 1986, folder 156-9
-(139 pages). Lean: `Grothendieck/Order/Folder156_9Spatios.lean` (pp. 71–110),
+(139 pages). Lean: `Grothendieck/Order/Folder156_9Strates.lean` (pp. 4–15),
+`Grothendieck/Order/Folder156_9Spatios.lean` (pp. 71–110),
 `Grothendieck/Order/Folder156_9.lean` (pp. 107–110), `Grothendieck/Order/Folder156_9Transposes.lean`
 (p. 49 and pp. 83–121: density, transposes, comorphisms, commensurable families).
 [Back to the register](README.md).
@@ -33,6 +34,9 @@ formalised as: what $\vee$, $\wedge$, $\complement$ generate is distributive.
 
 | His term | Current name | Lean |
 |---|---|---|
+| strates of $\mathcal{A}(L)$, $\trianglelefteq$, $\mathring{\ll}$, $\ll$, $\mathrm{or}$, $\mathrm{ex}$, $<$ (pp. 4–5) | the magasin of an ordered set of 156-8; $<$ is its order of position | `Cell`, `cle`, `cintLe`, `cref`, `lo`, `hi`, `posLt` |
+| strates of $\hat{\mathcal{A}}(L)$, with $I_{<a}$, $I_{>a}$ (pp. 7–9) | — | `Strates.HStrate`, `Strates.hdis`, `Strates.ombo` |
+| $F^*$, the complementary préfigure (pp. 12–15) | — | `Strates.star`, `Strates.IsHPrefig`, `Strates.hOmb` |
 | disposition $(E, \mathbin{\vert o\vert})$ (p. 75), Disp 1, Disp 2 | orthogonality space | `Disposition` (fields `disj`, `disp1`, `disp2`) |
 | $\mathrm{cosupp}^\circ$, $\mathrm{supp}^\circ$ | polar, double polar | `Disposition.cosupp`, `Disposition.supp`, `Disposition.closure` |
 | $\Sigma_E$, the supports | closed sets of the polarity | `Disposition.Supports` |
@@ -57,30 +61,73 @@ formalised as: what $\vee$, $\wedge$, $\complement$ generate is distributive.
 
 ## 3. Results, in the order of the pages
 
+The atelier $\mathcal{A}(L)$ of pp. 4–6 is the magasin of an ordered set of 156-8 (points $P_x$,
+intervals $S_{a,b}$), and its objects are reused from `Folder156_8Magasin.lean` and
+`Folder156_8Prefigures.lean`; the order $X < Y$ of p. 5 is the order of position of 156-8 p. 105.
+
 **9.1 — Proposition (p. 5).** In $\mathcal{A}(L)$, if $X < Y$, $X' \ll X$ and $Y' \ll Y$ then
 $X' < Y'$ or $X' = \mathrm{ex}\,X = Y' = \mathrm{or}\,Y$.
-**Lean:** none. Status: *ready*.
+**Lean:** `Strates.prop_p5_le`, `Strates.prop_p5`, `Strates.posLt_iff_verts`,
+`Strates.dis_iff_posLt_p5` in `Grothendieck/Order/Folder156_9Strates.lean`. Status: *proved*. His proof: $X' \ll X$ gives
+$\mathrm{or}\,X \le \mathrm{or}\,X'$, $\mathrm{ex}\,X' \le \mathrm{ex}\,X$, so the vertices of
+$X'$ are below those of $Y'$, with equality only in the exceptional case.
 
-**9.2 — Corollaire (p. 5).** With $\mathring{\ll}$, $X' < Y'$.
-**Lean:** none. Status: *ready*. This is At 3.
+**9.2 — Corollaire (p. 5).** With $\mathring{\ll}$ in place of $\ll$, $X' < Y'$. This is At 3.
+**Lean:** `Strates.cor_p5`, `Strates.dis_of_incid`, `Strates.incid_iff_dis_false` in `Grothendieck/Order/Folder156_9Strates.lean`.
+Status: *proved*. His proof: in the exceptional case $\mathring{\ll}$ with $\trianglelefteq$ forces
+$X' = X$ and $Y' = Y$, against $X < Y$. The page's last line, $X \triangleleft Y \Rightarrow X
+\mathbin{\vert o\vert} Y$ (Mag 4), is proved; its converse, which Book V reads as a two-way
+arrow, is false (`incid_iff_dis_false`).
 
 **9.3 — Proposition (p. 6).** Strates are compatible iff equal or interiorly disjoint.
-**Lean:** none. Status: *ready*.
+**Lean:** `Strates.prop_p6`, `Strates.tilde_inter_tilde`, `Strates.verts_inter_subsingleton` in
+`Grothendieck/Order/Folder156_9Strates.lean`. Status: *proved*. The statement is `compat_iff` of 156-8 (the NB of 156-8 p. 91);
+his key remark, $\tilde X \cap \tilde Y = \delta X \cap \delta Y$ of cardinal at most 1, is proved
+separately.
 
-**9.4 — Corollaire (p. 6).** The préfigures of $\mathcal{A}(L)$ are its finite chains.
-**Lean:** none. Status: *ready*.
+**9.4 — Corollaire (p. 6).** The préfigures of $\mathcal{A}(L)$ are its chains for $\le$ ($X = Y$
+or $X < Y$).
+**Lean:** `Strates.cor_p6` in `Grothendieck/Order/Folder156_9Strates.lean`. Status: *proved*. The page says « finie »; it is not
+needed. By 9.3 and $X \mathbin{\vert o\vert} Y \iff X < Y$ or $Y < X$, his route.
 
-**9.5 — Lemme (p. 11).** For $X \in \hat{\mathcal{A}}(L)$, $X \mathbin{\vert\circ\vert} Y$ is tested
-on the finite strates interior to $X$.
-**Lean:** none. Status: *ready*. Proof given for $I_{<a}$; the other cases are to be checked.
+*Unlabelled, pp. 7–10 (not in the count).* The strates of $\hat{\mathcal{A}}(L)$ (the infinite
+intervals $I_{<a}$, $I_{>a}$ added), their disjunction and their shadows in $\mathcal{A}(L)$. On
+p. 9, $X \mathring{\ll} I_{<a}$ is read with $X < a$ (Book V); with $X \le a$, as our
+transcription reads, the Lemme of p. 11 is false (`Strates.lemme_p11_page_false`). The order of
+p. 10, written $\le$, is read « $=$ or $<$ » (with $\le$, 1° fails for $X = Y$ an interval).
+**Lean:** `Strates.HStrate`, `Strates.hdis`, `Strates.ombo`, `Strates.omboPage` in `Grothendieck/Order/Folder156_9Strates.lean`.
 
-**9.6 — Théorème (p. 15).** $\mathrm{cosupp}^\circ F = \mathrm{cosupp}^\circ(\mathrm{Omb}^\circ F)
-= \mathrm{Omb}^\circ(F^*)$.
-**Lean:** none. Status: *ready*.
+**9.5 — Lemme (p. 11).** For $X, Y \in \hat{\mathcal{A}}(L)$, $X \mathbin{\vert\circ\vert} Y$ iff
+the finite strates interior to $X$ are disjoint from those interior to $Y$.
+**Lean:** `Strates.lemme_p11`, `Strates.lemme_p11_cell`, `Strates.mag3_hat`,
+`Strates.lemme_p11_page_false` in `Grothendieck/Order/Folder156_9Strates.lean`. Status: *proved*, with the reading of p. 9
+corrected as above. Necessity is Mag 3 (`mag3_hat`). Sufficiency for $I_{<a}$ against a finite
+strate is his argument; the cases he leaves are completed: $I_{>b}$ by symmetry, two infinite
+intervals on the same side (never disjoint), and $I_{<a}$ against $I_{>b}$.
 
-**9.7 — Corollaire 1 (p. 15).** If $F^* \neq \emptyset$, $\mathrm{supp}^\circ F =
-\mathrm{Omb}^\circ(F^{**})$.
-**Lean:** none. Status: *ready*.
+**9.6 — Théorème (p. 15).** For a non-empty $\hat{\mathcal{A}}$-préfigure $F$ (finite, totally
+ordered), $\mathrm{cosupp}^\circ F = \mathrm{cosupp}^\circ(\mathrm{Omb}^\circ F) =
+\mathrm{Omb}^\circ(F^*)$, $F^*$ the complementary préfigure (the interstitial strates of $\delta
+F$ not in $F$).
+**Lean:** `Strates.theoreme_p15`, `Strates.hcosupp_eq_cosupp_hOmb`,
+`Strates.theoreme_p15_of_finite_delta`, `Strates.star`, `Strates.IsHPrefig` in `Grothendieck/Order/Folder156_9Strates.lean`.
+Status: *proved*. No proof on the page; the reading's proof is followed: the first equality is
+the Lemme; a strate disjoint from all of $F$ lies in a gap of the finite flag $\delta F$, hence
+under an interstitial strate not in $F$, and conversely the interstitial strates form a chain.
+
+**9.7 — Corollaire 1 (p. 15).** $\mathrm{supp}^\circ F = \mathrm{supp}^\circ(\mathrm{Omb}^\circ F)
+= \mathrm{Omb}^\circ(F^{**})$, « sous la condition $H_L$ ».
+**Lean:** `Strates.Cor1Page`, `Strates.cor1_page_false`, `Strates.hsupp_eq_supp_hOmb`,
+`Strates.cor1_p15` in `Grothendieck/Order/Folder156_9Strates.lean`. Status: *corrected*. False as written: $L$ a point satisfies
+H, and $F = \{L\}$ has $F^* = \emptyset$, $\mathrm{supp}^\circ F = \mathcal{A}(L) \neq \emptyset =
+\mathrm{Omb}^\circ(F^{**})$ (`cor1_page_false`). True with $F^* \neq \emptyset$, the reading's
+hypothesis, in place of $H_L$ (`cor1_p15`), by the Théorème applied to $F$ and to $F^*$. The
+first equality holds for every $F$ (`hsupp_eq_supp_hOmb`).
+
+*Unlabelled, pp. 11–15 (not in the count).* Not formalised: the Corollaire of p. 11
+($\Sigma_{\hat{\mathcal{A}}(L)} \simeq \Sigma_{\mathcal{A}(L)}$), the description of $F^{**}$ by
+erasing redundant vertices and $\delta F^* = \delta F \smallsetminus F_{\mathrm{red}}$ (pp. 13–14),
+Corollaire 2 (unfinished on p. 15), and the full $\mathring{\ll}$ on $\hat{\mathcal{A}}(L)$.
 
 **9.8 — Proposition (p. 49, with pp. 43–48).** A spatial atelier is the same as data
 $(\mathcal{A}, \trianglelefteq, \mathbin{\vert\circ\vert})$ with Atspat 1 ($\trianglelefteq$ an
@@ -331,13 +378,13 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
 
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
-| 9.1 | 5 | Proposition | `𝒜(L)` | — | ready |  |
-| 9.2 | 5 | Corollaire | `𝒜(L)` | — | ready | This is At 3. |
-| 9.3 | 6 | Proposition | `𝒜(L)` | — | ready |  |
-| 9.4 | 6 | Corollaire | `𝒜(L)` | — | ready |  |
-| 9.5 | 11 | Lemme | `𝒜̂(L)` | — | ready | Proof given for `I_{<a}`; check the other cases. |
-| 9.6 | 15 | Théorème | `𝒜̂(L)` | — | ready |  |
-| 9.7 | 15 | Corollaire 1 | `𝒜̂(L)` | — | ready |  |
+| 9.1 | 5 | Proposition | `𝒜(L)` | `Strates.prop_p5` | proved | His proof. |
+| 9.2 | 5 | Corollaire | `𝒜(L)` | `Strates.cor_p5`, `Strates.incid_iff_dis_false` | proved | This is At 3. The converse of the last line is false. |
+| 9.3 | 6 | Proposition | `𝒜(L)` | `Strates.prop_p6`, `Strates.tilde_inter_tilde` | proved | 156-8's `compat_iff`. |
+| 9.4 | 6 | Corollaire | `𝒜(L)` | `Strates.cor_p6` | proved | « finie » not needed. |
+| 9.5 | 11 | Lemme | `𝒜̂(L)` | `Strates.lemme_p11`, `Strates.lemme_p11_page_false` | proved | All cases. With `X ≤ a` on p. 9 (ours) it is false; read `X < a` (Book V). |
+| 9.6 | 15 | Théorème | `𝒜̂(L)` | `Strates.theoreme_p15` | proved | The reading's proof. |
+| 9.7 | 15 | Corollaire 1 | `𝒜̂(L)` | `Strates.cor1_page_false`, `Strates.cor1_p15` | corrected | False « sous la condition H_L » (`L` a point); true with `F* ≠ ∅`. |
 | 9.8 | 49 (43–48) | Proposition | Atspat | `AtspatData`, `AtspatData.Atspat3`, `AtspatData.RingLE`, `ringLE_preorder`, `ringLE_antisymm_iff`, `atspat2_page_false` | partial | Proved: `≪̊` by (R) is a preorder, and under At 4 an order iff Atspat 3. Not proved: « atelier spatial = Atspat 1–3 » (At 1–At 4 not encoded). Atspat 2 with non-strict `⊴`, as we read it, is inconsistent. |
 | 9.9 | 71 | Lemme | disposition | `lemme_p71`, `lemme_p71_injective`, `P71Bijection`, `lemme_p71_not_bijective` | corrected | The bijection of the page is refuted (`σ_E` need not be injective); the formula and the injection are proved. |
 | 9.10 | 79 | Proposition 1 | spatios | `prop1`, `prop1Iso` | proved | Order isomorphism commuting with `∁`, inverse `Sup`. `Σ_E` of p. 78 is `Disposition.instSpatios`. |
@@ -399,3 +446,13 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
 13. **False** (9.29, p. 118), a side claim. The generated algebra is isomorphic to
     $\mathfrak{P}(\hat B \sqcup \{e_0\})$, not $\mathfrak{P}(\hat B)$, when $\sup A \neq 1$
     (Corollaire 1 of p. 115). Checked by hand; not formalised.
+14. **False** (9.7, p. 15). « Sous la condition $H_L$ » is not enough: a one-point $L$ satisfies H
+    and $F = \{L\}$ fails (`Strates.cor1_page_false`); the needed hypothesis is $F^* \neq
+    \emptyset$ (`Strates.cor1_p15`).
+15. **Misprint** (p. 9, used by 9.5). $X \mathring{\ll} I_{<a}$ is read $X \le a$ in our
+    transcription and $X < a$ in Book V; with $\le$ the Lemme of p. 11 is false
+    (`Strates.lemme_p11_page_false`). The order of p. 10, written $\le$, is read « $=$ or $<$ ».
+16. **False** (9.2, p. 5, as Book V reads it). The two-way arrow « $X \triangleleft Y
+    \Leftrightarrow X \mathbin{\vert o\vert} Y$ » is false (`Strates.incid_iff_dis_false`); the
+    implication holds.
+17. **Gap** (9.6, p. 15). No proof on the page; the reading's proof works (`Strates.theoreme_p15`).
