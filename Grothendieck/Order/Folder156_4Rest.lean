@@ -64,9 +64,13 @@ infimum property in the abstract setting of a), b), c).
 
 ## The two transcriptions
 
-The second transcription (Book V) and ours agree on the statements of pages 76–80 and 88. As
-recorded in `Folder156_4Axioms.lean`, they differ on the page cited in the Corollaire of
-page 82 (« p. 76 » against « p. 78 » read with doubt).
+The second transcription (Book V) and ours agree on the statements of pages 76–78, 80 and 88.
+They differ on part b) of the Proposition of page 78: ours reads that the smallest stratum is
+« caractérisé par » the induced sub-figure of `X` being `≠ X`, Book V reads in its place an
+insertion citing « C12 », with doubt; the statement formalised (a smallest stratum exists) is
+common to both. In the margin of page 88, ours reads only « on utilise », Book V « on a utilisé
+axiome d'invention ». As recorded in `Folder156_4Axioms.lean`, they differ on the page cited in
+the Corollaire of page 82 (« p. 76 » against « p. 78 » read with doubt).
 
 ## Cross-check with Book V
 
