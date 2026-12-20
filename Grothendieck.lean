@@ -122,6 +122,7 @@ public import Grothendieck.CategoryTheory.IhesSGA6_2_3Euler
 public import Grothendieck.CategoryTheory.IhesSGA6_2_3Verdier
 public import Grothendieck.CategoryTheory.IhesSGA6_2_4
 public import Grothendieck.CategoryTheory.IhesSGA6_2_5
+public import Grothendieck.CategoryTheory.SubobjectFullyFaithful
 public import Grothendieck.Combinatorics.Folder138
 public import Grothendieck.Combinatorics.Folder148
 public import Grothendieck.Combinatorics.Folder148Chart
