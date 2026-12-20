@@ -72,7 +72,9 @@ In characteristic `p` (`CharP k p`, `p` prime, `k` nontrivial), `α = −2`:
 ## Implementation notes
 
 `F R n` is defined through mathlib's rescaled Chebyshev polynomials of the second kind
-(`Polynomial.Chebyshev.S`): `F_{2m} = S_{m−1}`, `F_{2m+1} = S_m + S_{m−1}`.
+(`Polynomial.Chebyshev.S`): `F_{2m} = S_{m−1}`, `F_{2m+1} = S_m + S_{m−1}`. The factorisation
+`F_n = ∏_{d ∣ n, d ≥ 3} Ψ_d` of the reading's introduction (the edition's) is
+`Folder85Factorisation.F_eq_prod_Psi`, with `Ψ_p = F_p` (p. 115) and `Ψ_4 = F_4` (p. 116).
 
 ## Not formalised
 
