@@ -9,7 +9,8 @@ this mouture, the Théorème-Scholie, pp. 3–37 and 84–98), `Grothendieck/Ord
 (pp. 8, 37, 42, 75–78, 93–105: dense parts, point supports, the Lemme of p. 99, the magasin
 spécial), `Grothendieck/Order/Folder156_234.lean` (7.15 sufficiency, 7.1 converse refuted),
 `Grothendieck/Order/Folder156_7Answers.lean` (At D from At L 2 + At L 3, the hypothesis of
-Lemme 1 of p. 25, statements of pp. 8–20).
+Lemme 1 of p. 25, statements of pp. 8–20), `Grothendieck/Order/Folder156_7Finish.lean` (7.42–7.46,
+7.49–7.53, 7.58).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -130,22 +131,43 @@ formalised*: At pol 1 is not encoded, and the margin rejects it (« On ne veut p
 At CL (spéc), p. 20.
 
 **7.42 — Cor. Main 1 (p. 17).** Under At C, gluing of refinements over $F = \mathrm{Sup}\,F_i$.
-**Lean:** none. Status: *gap*: no proof on the page.
+**Lean:** `Atelier.AtC`, `Atelier.corMain1_17`, `Atelier.glue_of_bddAbove`,
+`Atelier.compat_strates_of_atC` in `Grothendieck/Order/Folder156_7Finish.lean`. Status: *partial*. The version that glues on
+sub-figures: a compatible system $F'_i \ll F_i$ ($F'_i$, $F'_j$ inducing the same refinement of
+$F_i \cap F_j$) is induced by a unique $F' \ll F$ as soon as the $F'_i$ are majorised, with no
+further axiom; under At C this holds for a finite family (At C makes the strates of the $F'_i$
+pairwise compatible, At 3 then bounds a finite family). Missing: infinite families, where At C
+gives only pairwise compatibility and At 1 needs a bound; and the version that glues on the
+strates (At 11 of 156-6), for which the compatibility condition differs. The page gives no
+proof; the route is ours.
 
 **7.43 — Corollaire 2 (p. 18).** As At fil, for families filtering for $\ll$ and $\le$.
-**Lean:** none. Status: *gap*.
+**Lean:** none. Status: *not formalised*. The page writes only « Énoncé analogue à At fil »;
+which order the family filters for (the margin of At fil asks whether $i \le j$ should give $F_i
+\ll F_j$ and « prendre Sup pour $\ll$ ??») is not fixed, and the infinite gluing it would rest
+on is the open part of 7.42.
 
-**7.44 — Prop. (p. 18).** At supp with a figure $F$ in place of $X$. **Lean:** none. Status:
-*gap*.
+**7.44 — Prop. (p. 18).** At supp with a figure $F$ in place of $X$. **Lean:**
+`Atelier.AtSupp`, `Atelier.prop_18` in `Grothendieck/Order/Folder156_7Finish.lean`. Status: *proved*, from At supp and At D. A
+multistrate $Y \parallel G$ not disjoint from $F$ is not disjoint from some strate $X$ of $F$;
+At supp for $X$ and $G \vert X$ gives $Y' \ll X$; At D, for $Y' \ll X$ and each strate $W$ of
+$G$ with its least strate in $F$, gives $Y' \parallel G$. The page gives no proof; the Question
+that follows invokes At D for the same step. Whether At supp alone suffices is not settled.
 
 **7.45 — Question (p. 18).** When $Y \parallel G$ and $Y$ is not disjoint from $F$, is there $Y'
-\ll Y$ with $Y' \ll F$? **Lean:** none. Status: *gap*: the page answers it only for set ateliers
-(At ens).
+\ll Y$ with $Y' \ll F$? **Lean:** `Atelier.Question18`, `Ex45.not_question_18`, `Ex45.axioms`,
+`Atelier.question_18_of_compat`, `Atelier.question_18_of_atEns` in `Grothendieck/Order/Folder156_7Finish.lean`. Status: *refuted*: no in
+general. In the three-element atelier `Ex45` (two incompatible points $a$, $b$, $\ll = \le$),
+which satisfies At 1–At 7, At L 1–At L 3, At D and At supp, $\bot \ll a$, $b \parallel \bot$,
+$b$ is not disjoint from $a$, and nothing non-empty refines both. Yes when $Y \between F$ (a
+strate of a common sub-figure), and yes under At ens, as the page says.
 
 **7.46 — Cor 1–3 (p. 19).** Under At ens ($X \parallel Y$ iff $\mathrm{Omb}\,X \cap
 \mathrm{Omb}\,Y = \emptyset$): the same for figures; $x \parallel F$ iff $x \notin
-\mathrm{omb}\,F$; $x \parallel y$ iff $x \neq y$ for lieux. **Lean:** none. Status: *ready*:
-direct from At ens and At 4.
+\mathrm{omb}\,F$; $x \parallel y$ iff $x \neq y$ for lieux. **Lean:** `Atelier.AtEns`,
+`Atelier.cor1_19`, `Atelier.cor2_19`, `Atelier.cor3_19`, `Atelier.atSupp_of_atEns` in `Grothendieck/Order/Folder156_7Finish.lean`.
+Status: *proved*. Direct from At ens, At 3 and At 4, as the page says; also the NB « At ens D
+⇒ At supp ».
 
 **7.47 — Cor of At L 2 (p. 20).** For figures, $F \parallel G$ iff their lieux are pairwise
 disjoint. **Lean:** `Atelier.cor_atL2_20` in `Grothendieck/Order/Folder156_7Answers.lean`. Status: *proved*.
@@ -254,23 +276,27 @@ ML 6 (two multistrates are disjoint iff their lieux are; this is At L 2).
 
 **7.49 — Lemme A (p. 40).** For $X$, $Y$ under a common element, (i) $X \le Y$, (ii) $X \ll Y$,
 (ii bis)–(iv) on $\mathrm{omb}_\Lambda$ are equivalent (the ML Lemme 1 of p. 25 with $\Lambda$).
-**Lean:** `MLambdaOrd.at5`, `MLambdaOrd.le_of_intLlD_of_compat` in `Grothendieck/Order/Folder156_234.lean`. Status:
-*partial*: the two steps that use MΛ 2, MΛ 5 ((ii) ⇒ (i), (iv) ⇒ (i)); the others are direct and
-not stated with $\mathrm{omb}_\Lambda$.
+**Lean:** `MLambdaOrd.at5`, `MLambdaOrd.le_of_intLlD_of_compat` in `Grothendieck/Order/Folder156_234.lean`;
+`MLambdaOrd.lemmeA_40`, `MLambdaOrd.ombΛ`, `MLambdaOrd.ombΛInt` in `Grothendieck/Order/Folder156_7Finish.lean`. Status: *proved*: the
+five conditions, with $\mathrm{omb}_\Lambda$, under MΛ 0–MΛ 5 and $\ll$ an order, by the
+reasoning of Lemme 1 of p. 25 that the page recalls.
 
 **7.50 — Lemme B (p. 40).** $Y \ll X$ gives $Y \mathring{\ll} X' \le X$ for some $X'$.
 **Lean:** `MLambdaOrd.exists_intLlD` in `Grothendieck/Order/Folder156_234.lean`. Status: *proved*.
 
 **7.51 — Lemme C (p. 40).** For $Y \ll X \ge X'$: (i) $Y \ll X'$, (i bis)–(iii) on
 $\mathrm{omb}_\Lambda$ are equivalent. **Lean:** `MLambdaOrd.ll_of_intLlD` in `Grothendieck/Order/Folder156_234.lean`.
-Status: *partial*: (iii) ⇒ (i), the step that uses MΛ 1.
+`MLambdaOrd.lemmeC_40` in `Grothendieck/Order/Folder156_7Finish.lean`. Status: *proved*: the four conditions, (iii) ⇒ (i) by MΛ 1.
 
-**7.52 — Corollaire (p. 40).** Five forms of $Y \mathring{\ll} X'$. **Lean:** none. Status:
-*ready*: as Corollaire 2 of p. 28 (7.7), as the margin says.
+**7.52 — Corollaire (p. 40).** Five forms of $Y \mathring{\ll} X'$. **Lean:**
+`MLambdaOrd.cor_40` in `Grothendieck/Order/Folder156_7Finish.lean`. Status: *proved*, as Cor. 3 of p. 28, as the margin says. In (iv) the
+page keeps « $Z \ll X'$ » from p. 28; read $Y \ll X'$.
 
 **7.53 — Lemme A′ (p. 41).** Lemme A with $X \between Y$ in place of a common bound, the relation
 $\mathrm{omb}_\Lambda X \cap \mathrm{omb}_\Lambda Y = \mathrm{omb}_\Lambda L$ being posited.
-**Lean:** `MLambdaOrd.at5` in `Grothendieck/Order/Folder156_234.lean`. Status: *partial*: (ii) ⇒ (i).
+**Lean:** `MLambdaOrd.at5` in `Grothendieck/Order/Folder156_234.lean`; `MLambdaOrd.lemmeA'_41`
+in `Grothendieck/Order/Folder156_7Finish.lean`. Status: *proved*: the five conditions under $X \between Y$, with MΛ 5, the axiom the page
+posits for it.
 
 **7.54 — Lemme B (p. 41) and its Cor.** $Z \mathring{\ll} X$, $Z \mathring{\ll} Y$, $X \between Y$
 give $X = Y$; more generally $X \between Y$, $Z \mathring{\ll} X$, $Z \ll Y$ give $X \le Y$.
@@ -298,9 +324,10 @@ $X \between Y$ and $\tilde X \cap \tilde Y = \emptyset$; b) on $\Lambda$ the two
 rond »), superseded by 7.15.
 
 **7.56 — Lemmes 2 and 3 (p. 49).** Disjunction of refinements tested on $L$; $\mathrm{omb}_\Lambda
-X \cap \mathrm{omb}_\Lambda Y = \mathrm{omb}_\Lambda L$. **Lean:** none. Status: *gap*: « Je
-n'arrive pas à la prouver », « Je n'y arrive pas non plus »; the page proposes to add them as an
-axiom MΛ 6.
+X \cap \mathrm{omb}_\Lambda Y = \mathrm{omb}_\Lambda L$. **Lean:** none. Status: *not
+formalised*: the axiom MΛ 6 is posited. « Je n'arrive pas à la prouver », « Je n'y arrive pas
+non plus »; the page then proposes to add both as an axiom MΛ 6 and drops the attempt (« On
+tourne en rond »). Whether MΛ 0–MΛ 5 of p. 47 imply them is not settled.
 
 **7.57 — Proposition (p. 54).** Conditions for the canonical morphism $F \mapsto
 \mathrm{multomb}\,F$, $\mathfrak{F} \to \mathrm{Fig}(\mathcal{L})$, to be an embedding onto a
@@ -308,8 +335,10 @@ specious sub-atelier. **Lean:** none. Status: *not formalised*: the conditions a
 part.
 
 **7.58 — Lemme 1 (p. 55).** For $\Lambda$ dense, $\varphi_\Lambda$ induces bijections
-$\mathrm{Ssfig}(F) \to \mathrm{Ssfig}(\varphi_\Lambda F)$. **Lean:** none. Status: *ready*: the
-argument of (1.53) in 156-6 (6.6, `Grothendieck.Folder156_6.Atelier.exists_multomb_eq`).
+$\mathrm{Ssfig}(F) \to \mathrm{Ssfig}(\varphi_\Lambda F)$. **Lean:** `Atelier.le_iff_ombΛ`,
+`Atelier.multombΛ_injOn`, `Atelier.subFam_multombΛ`, `Atelier.exists_multombΛ_eq` in `Grothendieck/Order/Folder156_7Finish.lean`.
+Status: *proved*: the argument of (1.53) in 156-6 (6.6, `Grothendieck.Folder156_6.Atelier.exists_multomb_eq`)
+with $\Lambda$ for the lieux, as the page says (« Ça a été vu pour $\Lambda = \mathcal{M}$ »).
 
 *Unlabelled, pp. 61–63 (not in the count).* Cosupport, support, supports as the closed parts of
 the polarity. **Lean:** `cosupp`, `supp`, `IsSupp` in `Grothendieck/Order/Folder156_7.lean`.
@@ -526,11 +555,11 @@ even with divisibility, in the same magasin `N6`.
 | 7.39 | 16 | Cor. Main 1 (At D₀) | At D | `Atelier.corMain1_8` | proved | The statement of 7.33. |
 | 7.40 | 16 | Prop. | At pol 1 | — | not formalised | At pol 1 not encoded; the margin rejects it (« On ne veut pas cet axiome »). |
 | 7.41 | 17 | Proposition | At spéc | — | not formalised | At spéc not encoded (its lieux form is At CL, p. 20). |
-| 7.42 | 17 | Cor. Main 1 | At C | — | gap | Gluing of refinements under At C; no proof on the page. |
-| 7.43 | 18 | Corollaire 2 | At fil | — | gap | Filtering Sups for `≪` and `≤`; no proof. |
-| 7.44 | 18 | Prop. | At supp | — | gap | At supp for a figure in place of `X`; no proof. |
-| 7.45 | 18 | Question | At D, At L 1 | — | gap | Answered on the page only for set ateliers (At ens). |
-| 7.46 | 19 | Cor 1–3 | At ens | — | ready | Direct from At ens (Cor. 3: `Omb x = {x}`). |
+| 7.42 | 17 | Cor. Main 1 | At C | `Atelier.corMain1_17`, `Atelier.glue_of_bddAbove` | partial | Gluing on sub-figures: finite families under At C; any majorised family. Infinite families under At C, and the gluing on strates, open. |
+| 7.43 | 18 | Corollaire 2 | At fil | — | not formalised | Only « Énoncé analogue à At fil »: the filtering order is not fixed, and it rests on the open part of 7.42. |
+| 7.44 | 18 | Prop. | At supp, At D | `Atelier.prop_18` | proved | With At D, which the page's Question invokes for this step; At supp alone not settled. |
+| 7.45 | 18 | Question | At D, At L 1 | `Ex45.not_question_18`, `Atelier.question_18_of_compat`, `Atelier.question_18_of_atEns` | refuted | No in general (`Ex45`, with At L 1–3, At D, At supp); yes for `Y ≬ F` and under At ens. |
+| 7.46 | 19 | Cor 1–3 | At ens | `Atelier.cor1_19`, `Atelier.cor2_19`, `Atelier.cor3_19`, `Atelier.atSupp_of_atEns` | proved | Direct, and the NB At ens ⇒ At supp. |
 | 7.47 | 20 | Cor (At L 2) | At L 2 | `Atelier.cor_atL2_20` | proved | At L 2 for figures. |
 | 7.48 | 20 | Cor (At L 3) | At L 3 | `Atelier.cor_atL3_20` | proved | Strates of one figure are compatible. |
 | 7.2 | 21 | Lemme 1 | At 1–At 7 | `Atelier.lemme1_21` | proved | The hypotheses `P ≤ Q`, `x ∈ omb Q` are not needed. |
@@ -546,17 +575,17 @@ even with divisibility, in the same magasin `N6`.
 | 7.12 | 32 | Lemme 7 | ML 0, ML 4 | `ML.lemme7`, `ML.disj_tilde_lieu` | proved | a) and b), b) in the built atelier. |
 | 7.13 | 33 | Lemme 8 | ML 0, ML 2, ML 4 | `ML.lemme8` | proved | Disjunction in the built atelier iff all lieux pairwise `∥`. |
 | 7.14 | 33–37 | Théorème-Scholie | ML 0–ML 5 | `theoreme_scholie`, `ML.atelier`, `ML.isSousAtelier_phi`, `Atelier.toML`, `Atelier.sous_atelier`, `ML.atD`, `Atelier.atD_of_atL2_atL3` | proved | Both directions. Necessity uses only At L 1, At L 3. `Φ` also satisfies At D, as p. 22 (c) implies. Non-emptiness added to sous-ateliers; `X̃` for the page's `{{X}}`. |
-| 7.49 | 40 | Lemme A | MΛ | `MLambdaOrd.at5`, `MLambdaOrd.le_of_intLlD_of_compat` | partial | The steps (ii) ⇒ (i) and (iv) ⇒ (i), under a common bound; the rest is direct. |
+| 7.49 | 40 | Lemme A | MΛ | `MLambdaOrd.lemmeA_40`, `MLambdaOrd.at5` | proved | All five conditions, with `omb_Λ`. |
 | 7.50 | 40 | Lemme B | MΛ | `MLambdaOrd.exists_intLlD` | proved |  |
-| 7.51 | 40 | Lemme C | MΛ | `MLambdaOrd.ll_of_intLlD` | partial | (iii) ⇒ (i), the step that uses MΛ 1. |
-| 7.52 | 40 | Corollaire | MΛ | — | ready | As Cor. 2 of p. 28 (7.7), as the margin says. |
-| 7.53 | 41 | Lemme A′ | MΛ | `MLambdaOrd.at5` | partial | (ii) ⇒ (i) under `X ≬ Y`; the relation on `omb_Λ L` is posited by the page. |
+| 7.51 | 40 | Lemme C | MΛ | `MLambdaOrd.lemmeC_40`, `MLambdaOrd.ll_of_intLlD` | proved | All four conditions. |
+| 7.52 | 40 | Corollaire | MΛ | `MLambdaOrd.cor_40` | proved | As Cor. 3 of p. 28; (iv) read with `Y` for the page's `Z`. |
+| 7.53 | 41 | Lemme A′ | MΛ 5 | `MLambdaOrd.lemmeA'_41` | proved | All five conditions under `X ≬ Y`, with MΛ 5, which the page posits for it. |
 | 7.54 | 41 | Lemme B | MΛ 5 | `MLambdaOrd.le_of_intLlD_compat` | proved | Its Cor directly; Lemme B by the Cor both ways. |
 | 7.15 | 42 | Proposition | MΛ | `MLambda`, `Atelier.prop42`, `MLambdaOrd.prop42_sufficiency`, `Atelier.prop42_ord` | proved | Both directions with `≪` an order (#255); the page gives no proof of sufficiency. MΛ 1 with `X′ ≤ X` (p. 39). |
 | 7.55 | 48 | Lemme 1 | MΛ | — | not formalised | Part of the attempt of pp. 43–49 that the page abandons. |
-| 7.56 | 49 | Lemmes 2 and 3 | MΛ | — | gap | « Je n'arrive pas »; the page proposes to add them as an axiom MΛ 6. |
+| 7.56 | 49 | Lemmes 2 and 3 | MΛ | — | not formalised | Axiom MΛ 6 posited: « Je n'arrive pas », the page adds them as MΛ 6 and drops the attempt. |
 | 7.57 | 54 | Proposition | At L | — | not formalised | The conditions are read only in part. |
-| 7.58 | 55 | Lemme 1 | `Λ` dense | — | ready | The argument of the bijection (1.53) of 156-6 (6.6). |
+| 7.58 | 55 | Lemme 1 | `Λ` dense | `Atelier.exists_multombΛ_eq`, `Atelier.multombΛ_injOn`, `Atelier.subFam_multombΛ` | proved | The argument of (1.53) of 156-6, with `Λ` for the lieux. |
 | 7.16 | 76 | Lemme | (iii)_𝓜 | `lemme76`, `lemme76_converse`, `lemme76_converse_false` | proved | Converse when `B` is a support; false otherwise. |
 | 7.17 | 76 | Corollaire | (iii)_𝓜 | `cor76`, `cor76_injective` | proved |  |
 | 7.18 | 78 | Lemme 2 | (iii)_𝓜, Hyp | `lemme2_78`, `hyp77_iff` | proved | (vi a)_𝓜 not needed. Hyp′ for intersections not formalised. |
