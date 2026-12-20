@@ -53,7 +53,7 @@ some `E₂^{p,q}` with `p + q = i`. What is proved is the count over `ℕ`, for 
   where it gives `0`. Page 119 has `n − 1`, not `n − 2`, at `i = n`.
 * `level_zero_general`: with the general formula `inf(p, 2n − 2q − p)` at `q = 0` in place of
   `inf(p, 2n − 2 − p)`, the term `E₂^{n,0}` would allow level `n > n − 1`: the bound
-  `2n − 2 − p` that page 115 writes for `E₂^{p0}` is what gives `n − 1`.
+  `2n − 2 − p` that page 115 writes for `E₂^{p0}` gives `n − 2` there, below the boxed `n − 1`.
 
 ## Not formalised
 

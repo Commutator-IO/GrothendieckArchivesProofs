@@ -912,24 +912,35 @@ def disc {n : ℕ} (v : Fin n → K × K) : K := ∏ i, ∏ j, if i = j then 1 e
 def brp {k : ℕ} (p : K × K) (v : Fin k → K × K) : K := ∏ i, br (v i) p
 
 variable (K) in
-/-- An equivariant trivialisation of `L^{⊗m}`, `L = L₁ ⊗ ⋯ ⊗ Lₙ`, on `M_{0,n}(K)`. -/
-def TrivL (n : ℕ) (m : ℤ) : Prop :=
-  ∃ F : (Fin n → K × K) → K, ∀ v, Conf v → F v ≠ 0 ∧
+/-- `F` is an equivariant trivialisation of `L^{⊗m}`, `L = L₁ ⊗ ⋯ ⊗ Lₙ`, on `M_{0,n}(K)`. -/
+abbrev TrivLWith (n : ℕ) (m : ℤ) (F : (Fin n → K × K) → K) : Prop :=
+  ∀ v, Conf v → F v ≠ 0 ∧
     (∀ t : Fin n → K, (∀ i, t i ≠ 0) → F (fun i => t i • v i) = (∏ i, t i) ^ (2 * m) * F v) ∧
     (∀ a b c d : K, a * d - b * c ≠ 0 →
       F (fun i => lin a b c d (v i)) = (a * d - b * c) ^ (m * n) * F v) ∧
     ∀ σ : Equiv.Perm (Fin n), F (v ∘ σ) = F v
 
 variable (K) in
-/-- An equivariant trivialisation of `Lₙ^{⊗m}` on `M_{0,n}(K)`, `n = k + 1`, under the
+/-- An equivariant trivialisation of `L^{⊗m}`, `L = L₁ ⊗ ⋯ ⊗ Lₙ`, on `M_{0,n}(K)`. -/
+def TrivL (n : ℕ) (m : ℤ) : Prop :=
+  ∃ F : (Fin n → K × K) → K, TrivLWith K n m F
+
+variable (K) in
+/-- `F` is an equivariant trivialisation of `Lₙ^{⊗m}` on `M_{0,n}(K)`, `n = k + 1`, under the
 stabiliser `𝔖_k` of the `n`-th point `p`; `v` are the `k` other points. -/
-def TrivLi (k : ℕ) (m : ℤ) : Prop :=
-  ∃ F : K × K → (Fin k → K × K) → K, ∀ p v, Conf v → (∀ i, br p (v i) ≠ 0) → F p v ≠ 0 ∧
+abbrev TrivLiWith (k : ℕ) (m : ℤ) (F : K × K → (Fin k → K × K) → K) : Prop :=
+  ∀ p v, Conf v → (∀ i, br p (v i) ≠ 0) → F p v ≠ 0 ∧
     (∀ (s : K) (t : Fin k → K), s ≠ 0 → (∀ i, t i ≠ 0) →
       F (s • p) (fun i => t i • v i) = s ^ (2 * m) * F p v) ∧
     (∀ a b c d : K, a * d - b * c ≠ 0 →
       F (lin a b c d p) (fun i => lin a b c d (v i)) = (a * d - b * c) ^ m * F p v) ∧
     ∀ σ : Equiv.Perm (Fin k), F p (v ∘ σ) = F p v
+
+variable (K) in
+/-- An equivariant trivialisation of `Lₙ^{⊗m}` on `M_{0,n}(K)`, `n = k + 1`, under the
+stabiliser `𝔖_k` of the `n`-th point `p`; `v` are the `k` other points. -/
+def TrivLi (k : ℕ) (m : ℤ) : Prop :=
+  ∃ F : K × K → (Fin k → K × K) → K, TrivLiWith K k m F
 
 lemma br_lin (a b c d : K) (v w : K × K) :
     br (lin a b c d v) (lin a b c d w) = (a * d - b * c) * br v w := by
@@ -976,29 +987,33 @@ lemma disc_ne {n : ℕ} {v : Fin n → K × K} (hv : Conf v) : disc v ≠ 0 :=
     split_ifs with h
     exacts [one_ne_zero, hv i j h]
 
-/-- `L^{⊗(n−1)}` is equivariantly trivial on `M_{0,n}`, trivialised by `disc`, for every `n`
-and every field. -/
-@[montpellier "146, 70"]
-theorem trivL_of_dvd {n : ℕ} {m : ℤ} (h : ((n - 1 : ℕ) : ℤ) ∣ m) : TrivL K n m := by
-  obtain ⟨q, rfl⟩ := h
-  refine ⟨fun v => disc v ^ q, fun v hv => ⟨zpow_ne_zero _ (disc_ne hv), fun t ht => ?_,
-    fun a b c d hd => ?_, fun σ => by simp only [disc_perm]⟩⟩
+/-- The trivialisation `disc^q` of `L^{⊗(n−1)q}`. -/
+theorem trivLWith_disc {n : ℕ} (q : ℤ) :
+    TrivLWith K n (((n - 1 : ℕ) : ℤ) * q) (fun v => disc v ^ q) := by
+  refine fun v hv => ⟨zpow_ne_zero _ (disc_ne hv), fun t ht => ?_,
+    fun a b c d hd => ?_, fun σ => by simp only [disc_perm]⟩
   · simp only [disc_smul, mul_zpow, ← zpow_natCast, ← zpow_mul]
     congr 2; push_cast; ring
   · simp only [disc_lin, mul_zpow, ← zpow_natCast, ← zpow_mul]
     congr 2; push_cast; ring
 
-/-- `Lₙ^{⊗(n−1)(n−2)}` is equivariantly trivial on `M_{0,n}`, `n = k + 1`, trivialised by
-`(∏ᵢ [vᵢ p])^{2(k−1)} / disc(v)`, for every `n` and every field. -/
+
+/-- `L^{⊗(n−1)}` is equivariantly trivial on `M_{0,n}`, trivialised by `disc`, for every `n`
+and every field. -/
 @[montpellier "146, 70"]
-theorem trivLi_of_dvd {k : ℕ} {m : ℤ} (h : ((k * (k - 1) : ℕ) : ℤ) ∣ m) : TrivLi K k m := by
+theorem trivL_of_dvd {n : ℕ} {m : ℤ} (h : ((n - 1 : ℕ) : ℤ) ∣ m) : TrivL K n m := by
   obtain ⟨q, rfl⟩ := h
+  exact ⟨_, trivLWith_disc q⟩
+
+/-- The trivialisation `(∏ᵢ [vᵢ p])^{2(k−1)q} / disc(v)^q` of `Lₙ^{⊗k(k−1)q}`. -/
+theorem trivLiWith_brp {k : ℕ} (q : ℤ) : TrivLiWith K k (((k * (k - 1) : ℕ) : ℤ) * q)
+    (fun p v => (brp p v ^ (2 * (k - 1)) / disc v) ^ q) := by
   have hR (p : K × K) (v : Fin k → K × K) (hp : ∀ i, br p (v i) ≠ 0) : brp p v ≠ 0 :=
     Finset.prod_ne_zero_iff.2 fun i _ => by
       rw [show br (v i) p = -br p (v i) by simp only [br]; ring]; exact neg_ne_zero.2 (hp i)
-  refine ⟨fun p v => (brp p v ^ (2 * (k - 1)) / disc v) ^ q, fun p v hv hp =>
+  refine fun p v hv hp =>
     ⟨zpow_ne_zero _ (div_ne_zero (pow_ne_zero _ (hR p v hp)) (disc_ne hv)), fun s t hs ht => ?_,
-    fun a b c d hd => ?_, fun σ => ?_⟩⟩
+    fun a b c d hd => ?_, fun σ => ?_⟩
   · have hT : ∏ i, t i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => ht i
     have : brp (s • p) (fun i => t i • v i) ^ (2 * (k - 1)) / disc (fun i => t i • v i) =
         s ^ (2 * (k * (k - 1))) * (brp p v ^ (2 * (k - 1)) / disc v) := by
@@ -1018,6 +1033,14 @@ theorem trivLi_of_dvd {k : ℕ} {m : ℤ} (h : ((k * (k - 1) : ℕ) : ℤ) ∣ m
     dsimp only; rw [this]; simp only [mul_zpow, ← zpow_natCast, ← zpow_mul]
   · simp only [disc_perm, brp, Function.comp_apply]
     rw [Equiv.prod_comp σ fun i => br (v i) p]
+
+
+/-- `Lₙ^{⊗(n−1)(n−2)}` is equivariantly trivial on `M_{0,n}`, `n = k + 1`, trivialised by
+`(∏ᵢ [vᵢ p])^{2(k−1)} / disc(v)`, for every `n` and every field. -/
+@[montpellier "146, 70"]
+theorem trivLi_of_dvd {k : ℕ} {m : ℤ} (h : ((k * (k - 1) : ℕ) : ℤ) ∣ m) : TrivLi K k m := by
+  obtain ⟨q, rfl⟩ := h
+  exact ⟨_, trivLiWith_brp q⟩
 
 /-- The `k`-th roots of unity `ω^i`, as points `(ω^i, 1)`. -/
 def rts (ω : K) (k : ℕ) (i : Fin k) : K × K := (ω ^ (i : ℕ), 1)

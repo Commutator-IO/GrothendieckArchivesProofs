@@ -5,6 +5,8 @@ Authors: Michel Hua
 -/
 module
 
+public import Grothendieck.AlgebraicGeometry.EffectiveNagata12
+public import Grothendieck.AlgebraicGeometry.EffectiveNagata12Question
 public import Grothendieck.AlgebraicGeometry.EffectiveVenken
 public import Grothendieck.AlgebraicGeometry.EffectiveVenkenQuestion
 public import Grothendieck.AlgebraicGeometry.EffectiveVenkenRelation
@@ -35,6 +37,7 @@ public import Grothendieck.AlgebraicGeometry.Folder12ImmersionLevel
 public import Grothendieck.AlgebraicGeometry.Folder13
 public import Grothendieck.AlgebraicGeometry.Folder140_1
 public import Grothendieck.AlgebraicGeometry.Folder146
+public import Grothendieck.AlgebraicGeometry.Folder146Regular
 public import Grothendieck.AlgebraicGeometry.Folder147
 public import Grothendieck.AlgebraicGeometry.Folder14AlbaneseProduct
 public import Grothendieck.AlgebraicGeometry.Folder16
@@ -175,6 +178,7 @@ public import Grothendieck.RepresentationTheory.Folder123KostantClassical
 public import Grothendieck.RepresentationTheory.Folder123KostantCoxeterPlane
 public import Grothendieck.RepresentationTheory.Folder123KostantOpposite
 public import Grothendieck.RepresentationTheory.Folder123KostantOuter
+public import Grothendieck.RepresentationTheory.Folder123KostantOuterTwo
 public import Grothendieck.RepresentationTheory.Folder44
 public import Grothendieck.RingTheory.Folder100
 public import Grothendieck.RingTheory.Folder100Baire
