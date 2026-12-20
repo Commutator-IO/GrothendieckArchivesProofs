@@ -63,7 +63,9 @@ smooth over `k` for the discrete topology. So is the counterexample of pages 26 
   transition maps (the reading's own reduction: « Le système cofinal
   dénombrable permet de se ramener à un système `(P_n)_{n ∈ ℕ}` dont les
   applications de transition sont surjectives — c'est ce que veut dire
-  strict »).
+  strict »). The reduction itself, and so 3.5 as the page states it (a strict system over a
+  directed index set with a countable cofinal subset), is `corollaire3_5_cofinal` in
+  `Folder22Cofinal.lean`.
 * `no_derivation` — the obstruction, abstractly: if `M` is a free `k`-module with
   basis `b`, no derivation `k⟦t⟧ → k⟦t⟧ ⊗_k M` over any base sends `aₙ` to
   `1 ⊗ b(iₙ)` for infinitely many distinct `iₙ`.
@@ -153,7 +155,6 @@ that it is what the page says (issue #26).
   topologies and geometric regularity, which mathlib does not have; it is not
   formalised here.
 * The `t`-adic half of the obstruction (formal smoothness for the `t`-adic topology).
-* For `corollaire3_5`, the reduction from a general countable cofinal system to `ℕ`.
 * The « a fortiori … sur k » of page 23 in `n` variables rests on a relative notion the
   folder does not define and is not formalised.
 

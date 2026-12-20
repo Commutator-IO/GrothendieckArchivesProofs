@@ -203,6 +203,7 @@ public import Grothendieck.RingTheory.Folder161_2Pseudofield
 public import Grothendieck.RingTheory.Folder21
 public import Grothendieck.RingTheory.Folder22
 public import Grothendieck.RingTheory.Folder22Adic
+public import Grothendieck.RingTheory.Folder22Cofinal
 public import Grothendieck.RingTheory.Folder22CohenAlgebras
 public import Grothendieck.RingTheory.Folder22Uniqueness
 public import Grothendieck.RingTheory.Folder23Normalisation
