@@ -30,7 +30,7 @@ The statements are summarised in our words; the exact wording is on the page.
 | V. Algèbre des figures | 156-5, 14–18 June | [chapter-5-set-figures.md](chapter-5-set-figures.md) | `Grothendieck/Order/Folder156_5.lean`, `Grothendieck/Order/Folder156_5Sets.lean` |
 | VI. Analysis situs, second mouture | 156-6, 18–22 June | [chapter-6-ateliers.md](chapter-6-ateliers.md) | `Grothendieck/Order/Folder156_6.lean`, `Grothendieck/Order/Folder156_6Atelier.lean` |
 | VII. Analysis situs, third mouture | 156-7, 23–26 June | [chapter-7-supports.md](chapter-7-supports.md) | `Grothendieck/Order/Folder156_7.lean`, `Grothendieck/Order/Folder156_7ML.lean`, `Grothendieck/Order/Folder156_7Ficelle.lean`, `Grothendieck/Order/Folder156_7Grid.lean` |
-| VIII. Analysis situs, fourth mouture | 156-8, 26 June – 4 July | [chapter-8-magasins.md](chapter-8-magasins.md) | `Grothendieck/Order/Folder156_8.lean`, `Grothendieck/Order/Folder156_8Magasin.lean` |
+| VIII. Analysis situs, fourth mouture | 156-8, 26 June – 4 July | [chapter-8-magasins.md](chapter-8-magasins.md) | `Grothendieck/Order/Folder156_8.lean`, `Grothendieck/Order/Folder156_8Magasin.lean`, `Grothendieck/Order/Folder156_8Figures.lean` |
 | IX. Dispositions and spatios | 156-9, 5–15 July | [chapter-9-spatios.md](chapter-9-spatios.md) | `Grothendieck/Order/Folder156_9.lean`, `Grothendieck/Order/Folder156_9Spatios.lean` |
 
 Chapters IV, VI, VII and VIII are four successive versions (« moutures ») of the same *Analysis
@@ -66,9 +66,9 @@ Totals, recomputed from the nine status tables by `scripts/check_register.py`:
 | 156-5 | · | · | 1 | 1 | · | 11 | · | · | 13 |
 | 156-6 | 13 | · | · | 1 | · | 5 | 2 | · | 21 |
 | 156-7 | 11 | · | 1 | 2 | · | 13 | 5 | · | 32 |
-| 156-8 | 9 | 2 | · | 1 | · | 19 | 1 | 1 | 33 |
+| 156-8 | 15 | 2 | · | 1 | · | 15 | · | · | 33 |
 | 156-9 | 7 | 2 | 1 | · | · | 20 | · | · | 30 |
-| **Total** | **49** | **8** | **4** | **8** | **·** | **83** | **15** | **1** | **168** |
+| **Total** | **55** | **8** | **4** | **8** | **·** | **79** | **14** | **·** | **168** |
 
 Statements outside the count — unlabelled results, scholies — appear in the chapter documents at
 their page, marked « not in the count ».

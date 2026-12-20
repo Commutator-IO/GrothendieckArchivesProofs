@@ -40,6 +40,5 @@ private working notes, and several failures are pointed out on the page itself.
 
 ## Suspected, not yet checked
 
-| No. | Page | Why |
-|---|---|---|
-| [8.8](chapter-8-magasins.md) | 156-8, 12 | Gluing needs the union of compatible refinements to be a figure; p. 19 says ateliers need a further axiom. |
+None at present. 8.8 (156-8, p. 12), listed here until #215, turned out true: the gluing of
+refinements holds in $\mathrm{Fig}(\mathcal{M})$ under Mag 1–Mag 4 (`raff_glue`).
