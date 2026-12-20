@@ -17,6 +17,8 @@ public import StacksFrontier.CategoryTheory.Sites.Topos.MorphismOfTopoi
 public import Buffalo.AlgebraicGeometry.GroupSchemeApproximation
 public import Buffalo.CategoryTheory.ExactnessSequents
 public import Buffalo.CategoryTheory.RelativeLimits
+public import Buffalo.CategoryTheory.SemigroupObjects
+public import Mathlib.Topology.NoetherianSpace
 import Grothendieck.Attr
 
 /-!
@@ -71,6 +73,45 @@ a specialist.
   (`Grothendieck.EffectiveVenken.not_finiteEquivalenceRelationsEffective`,
   `Grothendieck/AlgebraicGeometry/EffectiveVenkenQuestion.lean`), and again, on an algebra of
   dimension 12, by `Grothendieck.EffectiveNagata12.not_finiteEquivalenceRelationsEffective`.
+
+The second questions of the problems, and the smaller questions answered in the note:
+
+* `SemigroupsAreMonoidsIsFactorisationProperty` (p:exactness, second question): true as read
+  here; proved (`semigroupsAreMonoidsIsFactorisationProperty`,
+  `Buffalo/CategoryTheory/SemigroupFactorisation.lean`).
+* `ProblemThreeOnlyAxioms` (p:three, second question): open as far as the note found, positive
+  in the locally presentable case.
+* `SubschemeDescentExact` (p:immersion, second question): false.
+* `NoetherianSpectrumOfPrimeACC`, `SchemeHasClosedPoint`, `LocalOfUniqueClosedPoint` (side
+  questions of the algebraic geometry course): false, false, false.
+
+## Status in Lean
+
+Each proposition is settled in Lean, or open in Lean for the reason given:
+
+* proved: `SemigroupsAreMonoidsIsFactorisationProperty`;
+* refuted: `PushforwardWithRightAdjointIsEquivalence`, `AccessibleSelfDualIsPoint`,
+  `ExactnessPropertiesAreFactorisationConditions`, `ColimitOfSmallAccessibleIsAccessible` (in
+  universe `0`), `FiniteEquivalenceRelationsEffective`;
+* refuted modulo `SetIsNotAlgebraic` (true by the companion article, which needs Kelly's
+  sketches, not in Mathlib): `AlgebraicTheoriesAreRepresentable`, `ProblemThreeUnconditional`,
+  `ProblemThreeUnconditionalLimits`;
+* false, open in Lean: `PresheafToposConjecture` (needs (A) and (B) for the sheaves on the frame
+  `[0,1)` and the absence of projectives there: Mathlib has locales and sheaves on them but not
+  these computations), `ImmersionDescendsFpqc` and `SubschemeDescentExact` (need the scheme
+  `Spec ∏_p ℤ_(p)`, the identification `∏_q ℤ_(q)/p ≅ 𝔽_p` and fpqc descent of morphisms),
+  `NoetherianSpectrumOfPrimeACC` (an infinite product of fields; the comparison of its spectrum
+  with the Stone–Čech compactification is not written), `SchemeHasClosedPoint` and
+  `LocalOfUniqueClosedPoint` (need a scheme without closed point, Stacks 01IY, not in Mathlib);
+* true, open in Lean: `EnvelopeLocalisationSmallClasses` (Kelly's transfinite constructions and
+  two-dimensional monad theory), `PerrinExtension`, `PerrinApproximation` (no quotients of group
+  schemes in Mathlib), `SetIsNotAlgebraic` (Kelly's sketches), and in `BuffaloQcoh.lean`
+  `QcohDescentFullyFaithful` and `QcohDescentEffectiveOfQuasiCompact` (their affine cases in
+  module form are proved; see that file);
+* open, and open in Lean: `ProblemThree` (whether (H) holds for all small limits),
+  `ProblemThreeFiniteLimitsColimits`, `ProblemThreeOnlyAxioms`,
+  `ReflectiveLimitClosedIsAccessible` (open in ZFC as far as the note found), and
+  `QcohDescentEffective` (announced false in ZFC, not refereed).
 
 ## Not formalised
 
@@ -198,7 +239,15 @@ Rosebrugh and Wood with a small dense generator are exactly the essential subtop
 topoi, but that (A) and (B) amount to total distributivity is neither in the lecture nor proved.
 
 Choice: the exactness properties « of `Set` » are read as exactly (A) and (B), the two the
-lecture names; universes are those of the site (`C : Type u`, sheaves of `Type u`). -/
+lecture names; universes are those of the site (`C : Type u`, sheaves of `Type u`). The reading is
+argued from the lecture: at 1:24:13–1:28:00 he names these two properties as the ones that
+together characterise the presheaf topoi and imply the other exactness properties of `Set`, and at
+7:31:49 he defines his « essential topoi » by these two and conjectures that they are the presheaf
+topoi. A wider reading, over every infinitary exactness property of `Set`, has no formal content,
+« exactness property » not being a formal notion (see p:exactness and
+`ExactnessPropertiesAreFactorisationConditions`); read over all properties of `Set` invariant
+under equivalence, it would make the answer trivially yes (a topos with every property of `Set`
+is equivalent to `Set`, a presheaf topos), which is not his question. -/
 @[buffalo "PqCQM3Pcl6Q-5182"]
 def PresheafToposConjecture : Prop :=
   ∀ (C : Type u) [SmallCategory C] (J : GrothendieckTopology C),
@@ -415,6 +464,39 @@ theorem ProblemThreeUnconditional.problemThree (h : ProblemThreeUnconditional.{v
     ProblemThree.{v} :=
   fun D => (h D).problemThreeFor
 
+/-- A step of a basic sequence that adjoins no arrow: a localisation or an equalisation, the two
+ways of imposing axioms. -/
+def IsAxiomStep {R : Type (v + 1)} [Category.{v} R] {R' : Type (v + 1)} [Category.{v} R']
+    (D : ShapeClass.{v, v + 1}) (F : R ⥤ R') : Prop :=
+  (∃ (κ : Type v) (s : κ → Arrow R), IsDLocalisation D s F) ∨
+  ∃ (κ : Type v) (a b : κ → R) (f g : ∀ k, a k ⟶ b k), IsDEqualisation D f g F
+
+/-- `i : I → R` is basic through axioms only: it has a basic sequence all of whose successor
+steps are localisations or equalisations (`IsAxiomStep`), no arrow being adjoined. -/
+def IsDBasicByAxioms (D : ShapeClass.{v, v + 1}) {I : Type v} {R : Type (v + 1)}
+    [Category.{v} R] (i : I → R) : Prop :=
+  ∃ s : BasicSequence D i,
+    letI := s.linearOrder; letI := s.succOrder
+    ∀ (j : s.J), ¬ IsMax j → IsAxiomStep D (s.Φ.map (homOfLE (Order.le_succ j))).toFunctor
+
+/-- **p:three**, second question (video `4gynb9uTEE4`, 2:03:54 and 2:10:23): « conjecturally, can
+`I` be enlarged so that no arrows remain to be adjoined, only axioms? » Stated for every class
+`D`: if `i : I → R` is basic, some `i' : I' → R` extending it along a map `e : I → I'` is basic
+through axioms only (`IsDBasicByAxioms`).
+
+Status: open in general as far as the note found. The note gives a positive answer in the
+locally presentable case by Gabriel–Ulmer duality (taking for `I` the opposite of the
+`λ`-presentable objects, the category of models is that of the `λ`-continuous functors on `I`,
+so that only axioms remain to be imposed); not formalised: Mathlib has locally presentable
+categories but not Gabriel–Ulmer duality. Open in Lean.
+
+Choices: as for `ProblemThree`, without hypothesis (H); « enlarged » is an extension along any
+map `e : I → I'`, not necessarily injective. -/
+def ProblemThreeOnlyAxioms : Prop :=
+  ∀ (D : ShapeClass.{v, v + 1}) (I : Type v) (R : Type (v + 1)) [Category.{v} R] [HasDLimits D R]
+    (i : I → R), IsDBasic D i →
+    ∃ (I' : Type v) (e : I → I') (i' : I' → R), (∀ x, i' (e x) = i x) ∧ IsDBasicByAxioms D i'
+
 end AlgebraicTheories
 
 /-! ## Accessible categories -/
@@ -501,6 +583,29 @@ def ExactnessPropertiesAreFactorisationConditions : Prop :=
   ∀ P : (E : Type u) → [Category.{v} E] → Prop, Buffalo.Exactness.IsInvariant P →
     Buffalo.Exactness.IsFactorisationProperty.{0} P
 
+/-- The property of categories of the second question of p:exactness: the category has a
+terminal object and binary products, so that semigroup and monoid objects make sense, and every
+semigroup object is a monoid (`Buffalo.SemigroupObjects.EverySemigroupIsMonoid`). -/
+def SemigroupsAreMonoids (E : Type u) [Category.{v} E] : Prop :=
+  ∃ (_ : HasTerminal E) (_ : HasBinaryProducts E), Buffalo.SemigroupObjects.EverySemigroupIsMonoid E
+
+/-- **p:exactness**, second question (topos course, video `PqCQM3Pcl6Q`, 8:46:26, a discussion
+with the room): is « every semigroup object is a monoid » an exactness property? Read, as the
+first question, with factorisation conditions in the sense of Jacqmin and Janelidze
+(`Buffalo.Exactness.IsFactorisationProperty`), for the property `SemigroupsAreMonoids` (finite
+products, and every semigroup object a monoid).
+
+Status: true as read here, proved (`semigroupsAreMonoidsIsFactorisationProperty`,
+`Buffalo/CategoryTheory/SemigroupFactorisation.lean`). The property holds only in the trivial
+categories (`Buffalo.SemigroupObjects.everySemigroupIsMonoid_iff`, the note's own argument with the
+left-zero multiplication), and « there is a terminal object » and « every object is terminal »
+are factorisation conditions, the second by the sketch with one object made terminal. So the
+answer is yes, for a degenerate reason; the note answers the question by that triviality.
+
+Choice: the sketches are in universe `0`, as in `ExactnessPropertiesAreFactorisationConditions`. -/
+def SemigroupsAreMonoidsIsFactorisationProperty : Prop :=
+  Buffalo.Exactness.IsFactorisationProperty.{0} SemigroupsAreMonoids.{u, v}
+
 /-! ## Algebraic geometry -/
 
 /-- **p:immersion**, first question (algebraic geometry course, video `vuys5SNs2eQ`, 3:31:11; see
@@ -520,6 +625,32 @@ Choice: the base change is `pullback.snd i p`, and the hypothesis on `p` is Math
 def ImmersionDescendsFpqc : Prop :=
   ∀ {X X' Z : Scheme.{u}} (p : X' ⟶ X) (i : Z ⟶ X), Flat p → Surjective p → QuasiCompact p →
     IsImmersion (pullback.snd i p) → IsImmersion i
+
+/-- **p:immersion**, second question (algebraic geometry course, video `vuys5SNs2eQ`, 2:59:31,
+« you asked for an open problem »): is descent of subschemes exact without retrocompactness?
+Stated as effectivity of descent for immersions along a flat, surjective, quasi-compact
+`p : X' ⟶ X`: if an immersion `i' : Z' ⟶ X'` has isomorphic pullbacks, over `X' ×_X X'`, along
+the two projections, it is, up to isomorphism over `X'`, the pullback of an immersion into `X`.
+
+Status: false (the note): the same counterexample as for `ImmersionDescendsFpqc`, the closed
+points of `Spec ℤ` after the faithfully flat base change `Spec ∏_p ℤ_(p) → Spec ℤ`: their
+subscheme carries a descent datum (it is pulled back from `⊔_p Spec 𝔽_p`), and an immersion
+descending it would be isomorphic over `Spec ℤ` to `⊔_p Spec 𝔽_p → Spec ℤ` by fpqc descent of
+morphisms, which is not an immersion. Open in Lean, for the reasons given for
+`ImmersionDescendsFpqc`.
+
+Choices: the descent datum is reduced to the existence of an isomorphism over `X' ×_X X'`
+between the two pullbacks, without the cocycle condition: for subschemes, which have no
+automorphisms over the base, the cocycle condition is automatic; « exact » is read as
+effectivity, the injectivity half (two immersions with isomorphic pullbacks are isomorphic) being
+true by fpqc descent of morphisms. -/
+def SubschemeDescentExact : Prop :=
+  ∀ {X X' Z' : Scheme.{u}} (p : X' ⟶ X) (i' : Z' ⟶ X'), Flat p → Surjective p →
+    QuasiCompact p → IsImmersion i' →
+    (∃ e : pullback i' (pullback.fst p p) ≅ pullback i' (pullback.snd p p),
+      e.hom ≫ pullback.snd i' (pullback.snd p p) = pullback.snd i' (pullback.fst p p)) →
+    ∃ (Z : Scheme.{u}) (i : Z ⟶ X) (_ : IsImmersion i) (e : pullback i p ≅ Z'),
+      e.hom ≫ i' = pullback.snd i p
 
 section Perrin
 
@@ -564,6 +695,40 @@ def PerrinApproximation : Prop :=
     G.IsAffineApproximation
 
 end Perrin
+
+/-! ## Smaller questions of the algebraic geometry course -/
+
+/-- A question of the algebraic geometry course (video `51wmmpHand0`, 7:42:27): is a Noetherian
+spectrum (the ascending chain condition on radical ideals) the same as the ascending chain
+condition on prime ideals? Stated as the nontrivial direction: if the primes of `R` satisfy the
+ascending chain condition (`WellFoundedGT` on `PrimeSpectrum R`, ordered by inclusion), is
+`Spec R` a Noetherian space?
+
+Status: false, by the note's own argument: an infinite product of fields has only maximal primes,
+so the chain condition holds, and an infinite spectrum that is Hausdorff, hence not Noetherian.
+Open in Lean: the zero-dimensionality of the product and the Hausdorff property of its spectrum
+are not assembled here. -/
+def NoetherianSpectrumOfPrimeACC : Prop :=
+  ∀ (R : Type u) [CommRing R], WellFoundedGT (PrimeSpectrum R) →
+    TopologicalSpace.NoetherianSpace (PrimeSpectrum R)
+
+/-- A question of the algebraic geometry course (video `Oqhr-Gt66es`, 0:10:49): can a nonempty
+scheme have no closed point? Stated as the expectation that it cannot.
+
+Status: false: a nonempty scheme without closed point exists (Stacks 01IY). Open in Lean: the
+construction is not in Mathlib. Every nonempty quasi-compact scheme has a closed point. -/
+def SchemeHasClosedPoint : Prop :=
+  ∀ X : Scheme.{u}, Nonempty X → ∃ x : X, IsClosed ({x} : Set X)
+
+/-- A statement of the algebraic geometry course (video `Oqhr-Gt66es`, after 0:10:49): the local
+schemes (spectra of local rings) are the schemes with a unique closed point.
+
+Status: false in general, by the note's own argument: `W ⊔ Spec k`, with `W` a scheme without
+closed point, has a unique closed point and is not local; true for quasi-compact schemes. Open in
+Lean, as `SchemeHasClosedPoint`. -/
+def LocalOfUniqueClosedPoint : Prop :=
+  ∀ X : Scheme.{u}, (∃! x : X, IsClosed ({x} : Set X)) →
+    ∃ (R : CommRingCat.{u}) (_ : IsLocalRing R), Nonempty (X ≅ Spec R)
 
 /-! ## Effectivity -/
 
