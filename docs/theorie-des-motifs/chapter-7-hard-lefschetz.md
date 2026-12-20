@@ -4,7 +4,8 @@
 standard)*: handwritten notes, an annotated typescript and two carbon copies of letters, dated by
 the archive 1966–1967, folder 16 (55 leaves; 41 of them in his hand or typed by him). Lean:
 `Grothendieck/AlgebraicGeometry/Folder16.lean`, `Grothendieck/AlgebraicGeometry/Folder16Primitive.lean`,
-`Grothendieck/AlgebraicGeometry/Folder16Problem5.lean`, `Grothendieck/AlgebraicGeometry/Folder16Graduation.lean`.
+`Grothendieck/AlgebraicGeometry/Folder16Problem5.lean`, `Grothendieck/AlgebraicGeometry/Folder16Graduation.lean`,
+`Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`.
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -34,7 +35,10 @@ orthogonal idempotents $\pi_a$, $a \in [0, 2n]$ (`Graduation`, `Homogene`), a su
 $\mathcal{E}$, and the primitive decomposition read inside $E$ (`DecompositionPrimitive`); all
 over $\mathbb{Z}$, with no module. Page 49 is treated inside a classical Weil cohomology theory of
 an external Stacks library (Stacks 0FGV), with hard and weak Lefschetz, $L = \varphi_*\varphi^*$
-and the projection formula as explicit hypotheses. Pages 32–48 are not formalised.
+and the projection formula as explicit hypotheses. For pages 32–48 only the algebra is
+formalised (`Folder16Formulaire.lean`): $H^*(X)$ as above, $H^*(Y)$ a second module, $\varphi^*$,
+$\varphi_*$ linear maps, and the formulas of the page that rest on weak Lefschetz for $Y$ taken
+as hypotheses, named after their page.
 
 The letters of the conjectures are those of January 1967: $C(X)$ is the Lefschetz-type
 conjecture (the inverse of $L^{n-i}$ is algebraic; Kleiman's $B(X)$), $D(X)$ homological =
@@ -347,33 +351,43 @@ finite-dimensional space; what « infinis » means is not clear).
 \operatorname{Ker}p^X_i$, $\operatorname{Ker}L_X = \sum_{i \ge n}\operatorname{Im}p^X_i$, and
 transposed for $\Lambda_X$; hence $p^X_iL_X = 0$ ($i \le n$), $L_Xp^X_i = 0$ ($i \ge n$), the
 same for $\Lambda_X$, and $p^X_nL_X = L_Xp^X_n = p^X_n\Lambda_X = \Lambda_Xp^X_n = 0$.
-**Lean:** none. Status: *ready*. Consequences of the primitive decomposition.
+**Lean:** `DecompositionPrimitive.bas_mul_L`, `DecompositionPrimitive.L_mul_haut`,
+`DecompositionPrimitive.haut_mul_lambda`, `DecompositionPrimitive.lambda_mul_bas`,
+`mem_range_L_iff`, `L_apply_eq_zero_iff`, `mem_range_lambda_iff`, `lambda_apply_eq_zero_iff` in
+`Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`. Status: *proved*, from the primitive decomposition and (6.7), with $\Lambda_X$ of degree $-2$
+(the degree is used for $\Lambda_Xp^X_i = 0$). $p^X_i$ is the projection on $P^i$ for $i \le n$ and
+on the top $L^{i-n}P^{2n-i}$ for $i \ge n$. The kernels are stated as « $x$ is the sum of its
+components on the tops (bottoms) ».
 
 **16.30 — Formulaire B), (4) (p. 32).** $\Lambda_XL_X = \mathrm{id} - \sum_{n \le i \le
 2n}p^X_i$, $L_X\Lambda_X = \mathrm{id} - \sum_{0 \le i \le n}p^X_i$ (bounds corrected in ink).
-**Lean:** none. Status: *ready*. This is (6.7) for $H^*(X)$; its algebraic content is 16.9.
+**Lean:** `mul_pseudoInverse`, `pseudoInverse_mul` in `Grothendieck/AlgebraicGeometry/Folder16.lean`.
+Status: *proved*. This is (6.7) for $H^*(X)$: the pseudo-inverse built from the inverses of
+$L^{n-i}$ satisfies it; hard Lefschetz for $X$ is the hypothesis (6.3).
 
 **16.31 — Formulaire C), (5)–(7) (p. 32).** $\varphi_*\Lambda_Y\varphi^* = \mathrm{id}_X -
 \sum_{0 \le i \le 2n}p^X_i = (\Lambda_XL_X + L_X\Lambda_X) - \mathrm{id}_X + p^X_n$;
 $T_X = \mathrm{id}_X + \varphi_*\Lambda_Y\varphi^*$; $L_X^2\Lambda_X + 2L_X\Lambda_XL_X +
 \Lambda_XL_X^2 = L_XT_X + T_XL_X$.
-**Lean:** none. Status: *ready*. The second equality of (5) and (7) follow from (3), (4) by
-algebra (checked by hand); the first equality of (5) is proved on p. 39.
+**Lean:** `sommeExtremites`, `formule_cinq`, `formule_sept` in `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`. Status: *partial*. The second
+equality of (5) and the deduction of (7) from (5) and (3) are proved; the first equality of (5)
+is 16.37.
 
 **16.32 — Corollaire (p. 32).** $(A(X \times X)$ and $C(Y))$ implies $C(X)$; margin: $A^0(X
 \times X)$ suffices.
-**Lean:** none. Status: *ready*. Needs correspondences and hyperplane sections.
+**Lean:** none. Status: *not formalised: it needs a smooth hyperplane section, weak Lefschetz and the decomposition of $H^*(Y)$, which Mathlib does not have*, nor algebraic cycles on $X \times X$. The page gives no proof;
+the identity (7) it rests on is `formule_sept`.
 
 **16.33 — Prop. (p. 33).** $P^i(X) \xrightarrow{\sim} P^i(Y)$ for $i \le n - 2$,
 $P^{n-1}(X) \hookrightarrow P^{n-1}(Y)$, $P^i(X) = \operatorname{Ker}\varphi^i$ for $i \ge n$.
-**Lean:** none. Status: *ready*. From weak and hard Lefschetz.
+**Lean:** none. Status: *not formalised: it needs a smooth hyperplane section, weak Lefschetz and the decomposition of $H^*(Y)$, which Mathlib does not have*. From weak and hard Lefschetz (his diagrams).
 
 **16.34 — The decomposition of $H^*(Y)$ (pp. 33–35).** $\varphi^*$ is an isomorphism on the
 bihomogeneous pieces except $P^{n-1}$; the cokernel is $E^{n-1} = P^{n-1}(Y)/\operatorname{Im}
 P^{n-1}(X) \simeq \operatorname{Ker}(\varphi_* : H^{n-1}(Y) \to H^{n+1}(X))$; $H^*(Y) \simeq
 \bigoplus_{i+j \le n-1}L^j_XP^i(X) \oplus E^{n-1}$, on which $\varphi_*$ is $L_X$ on the first part
 and zero on $E^{n-1}$.
-**Lean:** none. Status: *ready*. Book II reads three « Cor » where ours reads « Car »
+**Lean:** none. Status: *not formalised: it needs a smooth hyperplane section, weak Lefschetz and the decomposition of $H^*(Y)$, which Mathlib does not have*. Book II reads three « Cor » where ours reads « Car »
 (Divergence 10).
 
 **16.35 — Corollaire and projection formulas (p. 35).** $\operatorname{Ker}\varphi_* \simeq
@@ -381,28 +395,41 @@ E^{n-1}$, $\operatorname{Im}\varphi_* = \operatorname{Im}L_X = \bigcap_{i \le n}
 \operatorname{Ker}p^X_i$; $p^X_i\varphi_* = 0$ ($i \le n$), $p^X_j\varphi_* =
 \varphi_*p^Y_{j-2}$ ($j \ge n+1$); $\varphi^*L_X = L_Y\varphi^*$, $L_X\varphi_* = \varphi_*L_Y$,
 $\varphi_*\varphi^* = L_X$, $\varphi^*\varphi_* = L_Y$.
-**Lean:** none. Status: *ready*. The four last formulas are the projection formula and $\gamma(Y)
-= \xi_X$; they are hypotheses in `Folder16Problem5.lean`.
+**Lean:** none. Status: *not formalised: it needs a smooth hyperplane section, weak Lefschetz and the decomposition of $H^*(Y)$, which Mathlib does not have*. The projection formula and $\gamma(Y) = \xi_X$ are hypotheses
+in `Folder16Problem5.lean`; $\varphi_*\varphi^* = L_X$, $L_X\varphi_* = \varphi_*L_Y$ and
+$p^X_n\varphi_* = 0$ are hypotheses of `formule_encadree_q` and `formule_page_41`.
 
 **16.36 — $L_Y$, $\Lambda_Y$ through the identification (p. 37).** $\Lambda_Y$ vanishes on
 $E^{n-1}$ and agrees with $\Lambda_X$ elsewhere; $\varphi_*\Lambda_Y = \Lambda_X\varphi_*$, then
 refined to $\varphi_*\Lambda_Y = (\mathrm{id} - \sum_{i \le n-1}p^i_X)\Lambda_X\varphi_*$;
 $\Lambda_Y\varphi^* = \varphi^*\Lambda_X(\mathrm{id} - \sum_{j \ge n+1}p^j_X)$.
-**Lean:** none. Status: *ready*. The first line of the list is partly illegible.
+**Lean:** none. Status: *not formalised: it needs a smooth hyperplane section, weak Lefschetz and the decomposition of $H^*(Y)$, which Mathlib does not have*. The last formula is the hypothesis named h37 in
+`formule_encadree_q` and `formule_encadree`. The first line of the list is partly illegible.
 
 **16.37 — The boxed formula (p. 39).** $\varphi_*\Lambda_Y\varphi^* = q = \mathrm{id}_X -
 \sum_{j}p^j_X$, $\varphi_*\Lambda^m_Y\varphi^* = q\Lambda^{m-1}_Xq$, $\varphi^*\Lambda_X\varphi_* =
 \mathrm{id}_Y - p_E$, hence $\Lambda_Y = \varphi^*\Lambda_X^2\varphi_*$.
-**Lean:** none. Status: *ready*.
+**Lean:** `formule_encadree_q`, `formule_encadree` in `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`. Status: *partial*. His derivation is
+proved: from $\varphi_*\varphi^* = L_X$ and the formula of p. 37, $\varphi_*\Lambda_Y\varphi^* = q$;
+from it, $\varphi^*\Lambda_X\varphi_* = \mathrm{id}_Y - p_E$ and $\Lambda_Yp_E = 0$ (hypotheses),
+$\Lambda_Y = \varphi^*\Lambda_X^2\varphi_*$, using $p^X_j\Lambda_X = 0$ ($j \ge n$). The formulas
+of p. 37 and $\varphi^*\Lambda_X\varphi_* = \mathrm{id}_Y - p_E$ rest on the decomposition of
+$H^*(Y)$ (16.34, 16.36); the formula for $\Lambda^m_Y$ is not formalised.
 
 **16.38 — « Donc $C(X)$ implique $C(Y)$ » (p. 39).** « équivaut à » struck, « implique » written.
-**Lean:** none. Status: *ready*. From the boxed formula (both transcriptions agree).
+**Lean:** `C_X_implique_C_Y` in `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`. Status: *partial*. With « algebraic » a class of maps stable
+under composition containing $\varphi^*$, $\varphi_*$, $\Lambda_X$, the boxed formula gives
+$\Lambda_Y$ algebraic; the hypotheses are those of 16.37.
 
 **16.39 — $\varphi_*p^{i,j}_Y\varphi^* = p^{i,j+1}_X$ (p. 39).** Hence $D(Y)$ makes the
 $p^{i,j}_X$ with $j \ge 1$ algebraic; only the $p^i_X$ remain; « Mais ».
-**Lean:** none. Status: *suspect*. As written the left side maps $L^j_XP^i$ to $L^{j+1}_XP^i$ and
-is not a projector; both transcriptions mark an insertion « $L$ ? » (Book II « $L$ » or « $\Lambda$ »)
-between $p^{i,j}_Y$ and $\varphi^*$; Book II reads the range $i + j < n - 1$, ours $\le n - 1$.
+**Lean:** none. Status: *reading to check*. As written the left side maps $L^j_XP^i$ to
+$L^{j+1}_XP^i$ and is not a projector; both transcriptions mark an insertion « $L$ ? » (Book II « $L$ »
+or « $\Lambda$ ») between $p^{i,j}_Y$ and $\varphi^*$; Book II reads the range $i + j < n - 1$, ours
+$\le n - 1$. With $\Lambda_Y$ inserted, $\varphi_*p^{i,j}_Y\Lambda_Y\varphi^* = p^{i,j+1}_X$ (checked
+by hand on the decomposition of 16.34: $\varphi^*$, $\Lambda_Y$, $\varphi_*$ send $L^{j+1}_XP^i$ to
+$L^{j+1}_YP^i$, $L^j_YP^i$, $L^{j+1}_XP^i$); with $L_Y$ it is not a projector. The reading of the
+inserted letter decides.
 
 **16.40 — The reduction (p. 41).** Given $C(Y)$, $C(X)$ ⇔ for $i \le n-1$ the left inverse
 $\psi^i_\xi = \Lambda_X\varphi_*|H^i(Y)$ of $\varphi^i$ is algebraic ⇔ $\Lambda_X\varphi_*$ is
@@ -410,19 +437,22 @@ algebraic; $(\Lambda_X\varphi_*)L_Y + L_X(\Lambda_X\varphi_*) =
 (\varphi_*\Lambda_Y\varphi^* + \mathrm{id}_X)\varphi_*$; hence $C(X) \iff [C(Y)$ and $A^0(X \times
 Y)]$, and $C(X) \iff (A^0(X\times Y)$ and $A^0(Y \times Z)$ and …$)$ along a chain of smooth
 hyperplane sections.
-**Lean:** none. Status: *ready*. The reading writes the descent as « ⟹ »; both transcriptions
-have « ⟺ » (Divergence 12).
+**Lean:** `formule_page_41` in `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`. Status: *partial*. The identity is proved from (4), (5),
+$L_X\varphi_* = \varphi_*L_Y$ and $p^X_n\varphi_* = 0$. The equivalences need algebraic cycles on
+$X \times Y$ and the primitivity of the class of $\Lambda_X\varphi_*$; not formalised. The reading
+writes the descent as « ⟹ »; both transcriptions have « ⟺ » (Divergence 12).
 
 **16.41 — Proposition, letter of 4.1.67 (p. 44).** For $X$ polarised, equivalent: (i)
 $C_\chi(X)$; (ii) $C_\chi(Y)$ and $A_\chi(X \times X)$; (ii bis) the same with $A^0$; (iii)
 $C_\chi(Y)$ and $A_\chi(X \times Y)$; (iii bis) with $A^0$; (iv) $C_\chi(Y)$ and the left inverses
 $H^i(Y) \to H^i(X)$ ($i \le n-1$) algebraic; (iv bis) the transposed condition.
-**Lean:** none. Status: *ready*. Proof sketched on p. 45.
+**Lean:** none. Status: *not formalised: it needs a smooth hyperplane section, weak Lefschetz and the decomposition of $H^*(Y)$, which Mathlib does not have*, nor algebraic cycles on products. Proof sketched on p. 45; its
+algebraic steps are those of 16.31, 16.37, 16.40.
 
 **16.42 — Corollaire, (v), (vi) (pp. 44–45).** The conditions are also equivalent to $A_\chi(X
 \times X)^0 + A_\chi(Y \times Y)^0 + \cdots$, and to $A_\chi(X \times Y)^0 + A_\chi(Y \times Z)^0
 + \cdots$.
-**Lean:** none. Status: *ready*. By induction from 16.41.
+**Lean:** none. Status: *not formalised*: by induction from 16.41, which is not formalised.
 
 **16.43 — Proposition, letter of « 6.1.1966 » (p. 47).** $C(X)$ ⇔ (a) $D_\chi(X)$ and for each
 $i < n$ some algebraic isomorphism $H^{2n-i}(X) \to H^i(X)$ ⇔ (b) characteristic polynomials of
@@ -433,16 +463,30 @@ Cayley–Hamilton argument, « algebraic » read as membership in sets of linear
 composition and $F$-scalars, with the inverse of $L^{n-i}$ only required to be algebraic. Lean's
 hypothesis `hD` is the rationality of characteristic polynomials (the first clause of (b)); the
 docstrings call it $D(X)$, which it is not. (a) ⇒ (b) (« I sketched already ») is not formalised,
-and no proof is on these leaves. The leaf writes the Cayley–Hamilton relation in $u$ for $w$.
+and no proof is on these leaves. « Of course $C_\chi(X)$ implies a) » includes $C(X) \Rightarrow
+D(X)$, not on these leaves either (in characteristic $0$ it is Lieberman's theorem, through the
+Hodge index theorem; in general it is open). The leaf writes the Cayley–Hamilton relation in $u$
+for $w$.
 
 **16.44 — NB, characteristic 0 (p. 48).** In characteristic 0, $C(X)$ ⇔ existence of algebraic
 isomorphisms $H^{2n-i}(X) \to H^i(X)$.
-**Lean:** none. Status: *ready*. The rationality in (b) is automatic (Betti cohomology).
+**Lean:** `rationalite_car_zero`, `inverse_algebrique_car_zero` in `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`. Status: *proved*, in the
+linear-algebra form of 16.43: when the algebraic endomorphisms of $V = K \otimes_F V_0$ come from
+$F$-linear maps of $V_0$ (in characteristic $0$, algebraic correspondences act on rational Betti
+cohomology; this comparison is the hypothesis), their characteristic polynomials have coefficients
+in $F$, so any algebraic isomorphism $H^{2n-i} \to H^i$ makes the inverse of $L^{n-i}$
+algebraic. The converse is the case $u = \Lambda^{n-i}$.
 
 **16.45 — Corollary (p. 48).** If $X$, $X'$ satisfy $C_\chi$ and $u : H^i(X) \to H^{i+2j}(X')$
 is an algebraic isomorphism, $u^{-1}$ is algebraic; consequently $x$ is algebraic when $u(x)$ is
 ($i$ even).
-**Lean:** none. Status: *ready*. Folder16.lean lists it as not formalised.
+**Lean:** `inverse_Lefschetz_algebrique` in `Grothendieck/AlgebraicGeometry/Folder16.lean`;
+`classe_algebrique_of_image` in `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`. Status: *partial*. His argument is
+`inverse_Lefschetz_algebrique` with $v := u$ and $u :=$ the transpose $u'$, and the consequence is
+`classe_algebrique_of_image`. Two inputs are hypotheses: an algebraic $u' : H^{i+2j}(X') \to
+H^i(X)$ that is an isomorphism (he gets it from $C$, identifying both sides with their duals), and
+the rationality of characteristic polynomials (« by the previous argument », i.e. condition b) of
+16.43, which he draws from $D(X)$, not from $C$).
 
 **16.46 — The « complete yoga » (p. 48).** The category of motives should be semi-simple;
 « down on earth », $C(X)$ with the index relation $I(X \times X)$ should make the ring of
@@ -462,7 +506,10 @@ in `Grothendieck/AlgebraicGeometry/Folder16Problem5.lean`. Status: *partial*. Le
 codimension ($H^{2r}$) where the page writes $H^i$; $A^0 ⇒ A'^0$ is proved under $L =
 \varphi_*\varphi^*$ and hard Lefschetz (hypotheses), and $A^0(X) ⇒ A''^0(X)$ for $n$ odd — the page
 has $C(Y) ⇒ A''$, which is not formalised. For $n$ even the page's $A''^0$ ($2i = n - 2$) lies
-outside the range $2i \ge n - 1$ of $A''$.
+outside the range $2i \ge n - 1$ of $A''$. The page's proof of $C(Y) \Rightarrow A''$ (« we take
+$y = \Lambda_Y\varphi^+(x)$ ») has a gap: by (5), $\varphi_*\Lambda_Y\varphi^*x = x -
+\sum_ip^X_ix$, which for $x$ in the critical degree $n + 1$ ($n$ odd) misses the top component
+$L_XP^{n-1}(X)$ of $x$ (Divergence 19).
 
 **16.48 — The remark: $A^0$ from $A'^0 + A''^0$ (p. 49).** $A_\chi(T)^0$ follows from
 $A'_\chi(T)^0$ and $A''_\chi(T)^0$, by factoring the critical operator through $\varphi^*$ and
@@ -482,8 +529,10 @@ $A'^0(X)$, the next case of $A''(X)$ and $A^0(Y)$ give $A^0(X)$. Finding
 **16.49 — Proposition (p. 49).** $C_\chi(X) \iff C_\chi(Y) + A'_\chi(X \times X)^0 + A''_\chi(X
 \times X)^0$, hence by induction the conjunction of $A'^0$, $A''^0$ for $X \times X$, $Y \times Y$,
 …; the same with $X \times Y$, $Y \times Z$, ….
-**Lean:** none. Status: *gap*. Rests on 16.48, whose step needs more than the page says, and on
-16.41. Book II hesitates between « $C$ » and « $A$ » for the first letter.
+**Lean:** none. Status: *not formalised*: it rests on 16.48, whose step needs a splitting
+hypothesis the page does not give (`odd_step_fails_without_splitting`), on 16.41 (not
+formalised), and on algebraic cycles on $X \times X$. Book II hesitates between « $C$ » and « $A$ »
+for the first letter.
 
 **16.50 — Lemme (pp. 50–54).** $A$ a ring of endomorphisms of $H^*(X)$ stable under homogeneous
 components (total degree) and transposition, $\zeta \in A$, and for $0 \le i < n$ some $u_i \in A$
@@ -556,27 +605,27 @@ $H^i$.
 | 16.26 | 26 | Cas particulier | $(xy)(zt) = 0$ | $k$ alg. closed | `exists_isotrope`, `cas_particulier` | partial | Conclusion trails off. |
 | 16.27 | 26 | — | $\chi$ alternating; reformulation | — | `DonneesHodge.chi_eq`, `DonneesHodge.chi_alt`, `DonneesHodge.identite_iff_chi`, `reformulation`, `reformulation_spec` | proved | |
 | 16.28 | 28 | Ex. | orbits under $u$ infinite | $\dim V \ge 4$ | — | not formalised | Interrupted sketch. |
-| 16.29 | 32 | Formulaire A) | images, kernels of $L_X$, $\Lambda_X$ | hard Lefschetz | — | ready | |
-| 16.30 | 32 | Formulaire B) (4) | $\Lambda_XL_X$, $L_X\Lambda_X$ | — | — | ready | = (6.7). |
-| 16.31 | 32 | Formulaire C) (5)–(7) | $\varphi_*\Lambda_Y\varphi^*$, $T_X$ | — | — | ready | |
-| 16.32 | 32 | Corollaire | $A(X\times X) \wedge C(Y) ⇒ C(X)$ | — | — | ready | Margin: $A^0$ suffices. |
-| 16.33 | 33 | Prop. | $P^i(X)$ vs $P^i(Y)$ | weak, hard Lefschetz | — | ready | |
-| 16.34 | 33–35 | (Cor., Book II) | $H^*(Y)$ and $E^{n-1}$ | — | — | ready | « Cor » / « Car ». |
-| 16.35 | 35 | Corollaire | $\operatorname{Ker}\varphi_*$, $\operatorname{Im}\varphi_*$, projection formulas | — | — | ready | |
-| 16.36 | 37 | A) | $L_Y$, $\Lambda_Y$ via the identification | — | — | ready | |
-| 16.37 | 39 | boxed | $\Lambda_Y = \varphi^*\Lambda_X^2\varphi_*$ | — | — | ready | |
-| 16.38 | 39 | — | $C(X) ⇒ C(Y)$ | — | — | ready | « implique » over « équivaut à ». |
-| 16.39 | 39 | — | $\varphi_*p^{i,j}_Y\varphi^* = p^{i,j+1}_X$ | $D(Y)$ | — | suspect | Not a projector as written. |
-| 16.40 | 41 | — | $C(X) \iff C(Y) \wedge A^0(X \times Y)$; descent | — | — | ready | |
-| 16.41 | 44 | Proposition | (i)–(iv bis) | $X$ polarised | — | ready | |
-| 16.42 | 44–45 | Corollaire | (v), (vi) | — | — | ready | |
+| 16.29 | 32 | Formulaire A) | images, kernels of $L_X$, $\Lambda_X$ | hard Lefschetz | `DecompositionPrimitive.bas_mul_L`, `DecompositionPrimitive.lambda_mul_bas`, `mem_range_L_iff`, `lambda_apply_eq_zero_iff` | proved | From (6.7) and the degree. |
+| 16.30 | 32 | Formulaire B) (4) | $\Lambda_XL_X$, $L_X\Lambda_X$ | — | `mul_pseudoInverse`, `pseudoInverse_mul` | proved | = (6.7). |
+| 16.31 | 32 | Formulaire C) (5)–(7) | $\varphi_*\Lambda_Y\varphi^*$, $T_X$ | — | `formule_cinq`, `formule_sept` | partial | First equality of (5) is 16.37. |
+| 16.32 | 32 | Corollaire | $A(X\times X) \wedge C(Y) ⇒ C(X)$ | — | — | not formalised | Hyperplane sections, cycles on $X \times X$. |
+| 16.33 | 33 | Prop. | $P^i(X)$ vs $P^i(Y)$ | weak, hard Lefschetz | — | not formalised | Weak Lefschetz not in Mathlib. |
+| 16.34 | 33–35 | (Cor., Book II) | $H^*(Y)$ and $E^{n-1}$ | — | — | not formalised | « Cor » / « Car »; decomposition of $H^*(Y)$. |
+| 16.35 | 35 | Corollaire | $\operatorname{Ker}\varphi_*$, $\operatorname{Im}\varphi_*$, projection formulas | — | — | not formalised | Used as hypotheses on pp. 37–41. |
+| 16.36 | 37 | A) | $L_Y$, $\Lambda_Y$ via the identification | — | — | not formalised | A hypothesis of 16.37. |
+| 16.37 | 39 | boxed | $\Lambda_Y = \varphi^*\Lambda_X^2\varphi_*$ | — | `formule_encadree_q`, `formule_encadree` | partial | From the formulas of p. 37. |
+| 16.38 | 39 | — | $C(X) ⇒ C(Y)$ | — | `C_X_implique_C_Y` | partial | « implique » over « équivaut à ». |
+| 16.39 | 39 | — | $\varphi_*p^{i,j}_Y\varphi^* = p^{i,j+1}_X$ | $D(Y)$ | — | reading to check | Projector with $\Lambda_Y$ inserted, not with $L_Y$. |
+| 16.40 | 41 | — | $C(X) \iff C(Y) \wedge A^0(X \times Y)$; descent | — | `formule_page_41` | partial | Identity proved; equivalences not. |
+| 16.41 | 44 | Proposition | (i)–(iv bis) | $X$ polarised | — | not formalised | Cycles on products. |
+| 16.42 | 44–45 | Corollaire | (v), (vi) | — | — | not formalised | Rests on 16.41. |
 | 16.43 | 47 | Proposition | $C \iff$ a) $\iff$ b) | — | `inverse_mem_of_charpoly`, `inverse_Lefschetz_algebrique` | partial | b) ⇒ $C$ only; `hD` is not $D(X)$. |
-| 16.44 | 48 | NB | char. 0 simplification | char. 0 | — | ready | |
-| 16.45 | 48 | Corollary | $u^{-1}$ algebraic | $C(X)$, $C(X')$ | — | ready | |
+| 16.44 | 48 | NB | char. 0 simplification | char. 0 | `rationalite_car_zero`, `inverse_algebrique_car_zero` | proved | Rational forms as hypothesis. |
+| 16.45 | 48 | Corollary | $u^{-1}$ algebraic | $C(X)$, $C(X')$ | `inverse_Lefschetz_algebrique`, `classe_algebrique_of_image` | partial | Needs rationality (b). |
 | 16.46 | 48 | — | motives semi-simple; $C + I ⇒$ semi-simple | — | — | conjecture | Numerical case settled (Jannsen 1992). |
 | 16.47 | 49 | definitions | $A'$, $A''$, trivial implications | — | `APrime`, `APrimeZero`, `ADoublePrime`, `ADoublePrimeZero`, `aPrimeZero_of_aZero`, `aDoublePrimeZero_odd_of_aZero` | partial | $C(Y) ⇒ A''$ not formalised. |
 | 16.48 | 49 | remark | $A'^0 + A''^0 ⇒ A^0$ | Weil cohomology | `aZero_odd_iff`, `odd_step_fails_without_splitting`, `lefschetz_surj_of_aPrimeZero_even`, `aZero_even_of`, `aZero_of`, `split_even`, `split_odd` | partial | Splitting hypothesis for $n$ odd. |
-| 16.49 | 49 | Proposition | $C(X) \iff C(Y) + A'^0 + A''^0$ | — | — | gap | Rests on 16.48. |
+| 16.49 | 49 | Proposition | $C(X) \iff C(Y) + A'^0 + A''^0$ | — | — | not formalised | Rests on 16.48 and 16.41. |
 | 16.50 | 50–54 | Lemme | ring containing the Lefschetz inverses | — | `lefschetz_of_transposition`, `lemme_page_50` | proved | True; his step on $\zeta^{n-k}T_k$ fails. |
 | 16.51 | 50 | Corollaire | « $L$ » algebraic ⇔ inverses algebraic | — | `corollaire_page_50` | proved | $\zeta^{n-i}$ for $\zeta^i$. |
 
@@ -634,3 +683,7 @@ $H^i$.
 18. **Index range** (16.14, p. 14). $\alpha, \beta \le 2n - i$ (both transcriptions; a struck first
     version has other indices); a chain $P^i, \dots, L^{n-i}P^i$ has $n - i + 1$ terms, and the
     extra $\varphi$'s are zero.
+19. **Gap** (16.47, p. 49). « In the second, we take $y = \Lambda_Y\varphi^+(x)$ »: by (5),
+    $\varphi_*\Lambda_Y\varphi^*x = x - \sum_ip^X_ix$; in the critical degree $n + 1$ ($n$ odd)
+    this misses the component of $x$ on $L_XP^{n-1}(X)$, which $\varphi^*$ kills. $y =
+    \varphi^*\Lambda_Xx$ works but uses $C(X)$. Checked by hand from the page's own formulas.
