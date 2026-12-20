@@ -200,6 +200,7 @@ public import Grothendieck.RingTheory.Folder136
 public import Grothendieck.RingTheory.Folder136Prop1
 public import Grothendieck.RingTheory.Folder136Stacks
 public import Grothendieck.RingTheory.Folder153
+public import Grothendieck.RingTheory.Folder153Injective
 public import Grothendieck.RingTheory.Folder155
 public import Grothendieck.RingTheory.Folder160
 public import Grothendieck.RingTheory.Folder161_2Pseudofield
