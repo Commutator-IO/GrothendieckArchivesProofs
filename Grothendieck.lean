@@ -42,6 +42,8 @@ public import Grothendieck.AlgebraicGeometry.Folder146Regular
 public import Grothendieck.AlgebraicGeometry.Folder147
 public import Grothendieck.AlgebraicGeometry.Folder14AlbaneseProduct
 public import Grothendieck.AlgebraicGeometry.Folder16
+public import Grothendieck.AlgebraicGeometry.Folder16Formulaire
+public import Grothendieck.AlgebraicGeometry.Folder16Graduation
 public import Grothendieck.AlgebraicGeometry.Folder16Primitive
 public import Grothendieck.AlgebraicGeometry.Folder16Problem5
 public import Grothendieck.AlgebraicGeometry.Folder18
@@ -193,6 +195,7 @@ public import Grothendieck.Order.Folder156_6Atelier
 public import Grothendieck.Order.Folder156_6Lieux
 public import Grothendieck.Order.Folder156_6Scholie
 public import Grothendieck.Order.Folder156_6Answers
+public import Grothendieck.Order.Folder156_6Finish
 public import Grothendieck.Order.Folder156_7
 public import Grothendieck.Order.Folder156_7Atelier
 public import Grothendieck.Order.Folder156_7Ficelle
@@ -200,6 +203,7 @@ public import Grothendieck.Order.Folder156_7Grid
 public import Grothendieck.Order.Folder156_7ML
 public import Grothendieck.Order.Folder156_7Supports
 public import Grothendieck.Order.Folder156_7Answers
+public import Grothendieck.Order.Folder156_7Finish
 public import Grothendieck.Order.Folder156_8
 public import Grothendieck.Order.Folder156_8Magasin
 public import Grothendieck.Order.Folder156_8Figures
