@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#220, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#221, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -26,6 +26,12 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-6, 41 | « spécieuses » | « spacieuses » | Ours, the word used elsewhere in the folder. |
 | 156-6, 45 | $\partial X$ | $\delta X$ | Notation for the boundary only. |
 | 156-6, 64 (At 10) | hypothesis $X \between Y$ struck | hypothesis written in as an insertion | Book V's: the hypothesis is kept, as in the reading and on p. 83 (`Atelier.At10`). |
+| 156-7, 33 (Théorème-Scholie) | « il faut et suffit » | « il faut s. » | Same: both directions are proved (`theoreme_scholie`). |
+| 156-7, 33, 35 | « atelier », « spécieux » | « atlas », « spacieux » | Ours, the words of the rest of the folder. |
+| 156-7, 36 (figures of finite type) | read differently | for the figures of $\mathfrak{F}$ to be of finite type, iff $\mathfrak{F} = \mathfrak{F}_0$, an atelier only under b) | Not formalised. Both read « $\{\{X\}\}$ » in (iii), formalised as $\tilde X$. |
+| 156-7, 86 (Corollaire) | the set of the second member « est contenu dans » $X^\circ$ by At supp 1 | « contient » | Book V's: At supp 1 gives that direction (`Atelier.cor86`). |
+| 156-7, 94 (Lemme 3) | Lemme « 3 »; « mutuellement compatibles », doubtful | « 3\|8 »; « admissibles » | Same content: admissible is pairwise compatible (`Atelier.lemme3_94`). |
+| 156-7, 95 (Lemme 4, case $L = Y$) | $Y' \le Y \le \partial X$, the first sign possibly $\ll$ | $Y' \ll Y \le \partial X$ | Book V's: the proof needs $Y' \ll Y$ (At D₀, `Atelier.lemme4_95`). |
 | 156-8, 9 (right side of Cor. 1) | $\ll$ overwritten into $\le$ (an earlier pass read $\ll$) | $X \le Y$ | Both forms are proved; they agree by Corollaire 3 (`le_of_compat_of_intLe`, `ref_iff_of_compat_of_intLe`). |
 | 156-8, 10 (Cor. 3) | $\ll$, the ink not deciding against $\mathring{\ll}$ | — | $\ll$: with $\mathring{\ll}$ it is false (`twoSegments_cor3_as_transcribed`). |
 | 156-8, 11 (Proposition 3) | « est croissante et » struck, « commutant aux » added | « est croissant et » kept, as an insertion | No effect: monotonicity is proved (`restr_mono`) along with the commutation. |
