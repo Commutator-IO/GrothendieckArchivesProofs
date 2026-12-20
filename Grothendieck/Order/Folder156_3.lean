@@ -63,6 +63,13 @@ statement is new: the finding stays open as a literature question.
   the corrected Proposition: in a tronçon, for `T`, `T'` in moderate position, a), b), c) are
   equivalent, and the interstitial is the pseudo-tronçon of ends `a`, `b` containing `a` iff
   `a ∉ T` and `b` iff `b ∉ T'`, unique;
+* `PT.Prop28Sup`, `PT.Prop28SetSup`, `PT.prop28_sup`, `PT.prop28Set_sup` — the Proposition of
+  page 28 and its description of `S` with `a = Sup T`, `b = Inf T'` a genuine supremum and
+  infimum, as the page says: true in any tronçon, `≺` as in the body of page 27; the moderate
+  position follows (`PT.sup_le_inf_of_isLUB`, `PT.moderate_of_le`). The counterexamples above
+  read `a`, `b` as ends of a chosen closure: `]-1, 0[` has no supremum in the doubled origin
+  (`DO.not_isLUB_T₁`), and its closure is not unique (`DO.two_closures`, against the margin of
+  page 25);
 * `PT.cor1_corrected`, `PT.cor1_unique`, `PT.cor2_corrected`, `PT.cor2_unique` — the
   corrected corollaries: the left interstitial is `𝓛_{≤c}` or `𝓛_{<c}`, characterised by
   `(*)`; dually on the right.
@@ -1032,6 +1039,123 @@ theorem prop28_corrected (h : Troncon α) (hT : T.Valid) (hT' : T'.Valid)
       · exact lt_irrefl _ (hST' a haS a h')
   exact ⟨⟨AB, BA⟩, ⟨AC, CA⟩⟩
 
+/-- **The Proposition of page 28 with `a`, `b` a genuine supremum and infimum.** The page
+says « si `a = Sup T`, `b = Inf T'` » (both transcriptions); here `a`, `b` are the ends of `T`,
+`T'` and in addition `IsLUB T a`, `IsGLB T' b`. In a tronçon with doubled origin `]-1, 0[` has no
+supremum (`DO.not_isLUB_T₁`), so `DO.not_prop28` does not refute this form. -/
+@[montpellier "156-3, 28"]
+def Prop28Sup (α : Type*) [PartialOrder α] : Prop :=
+  ∀ (T T' : PT α) (a b : α), T.Valid → T'.Valid → T.hi = some a → T'.lo = some b →
+    IsLUB T.carrier a → IsGLB T'.carrier b →
+    (CondA Prec T T' a b ↔ CondB T T') ∧ (CondA Prec T T' a b ↔ CondC Prec T T')
+
+/-- The description of the interstitial on page 28 with `a = Sup T`, `b = Inf T'` genuine: under
+a), the set of `x` with `T ⊂ 𝓛_{<x}`, `T' ⊂ 𝓛_{>x}` is a pseudo-tronçon. -/
+@[montpellier "156-3, 28"]
+def Prop28SetSup (α : Type*) [PartialOrder α] : Prop :=
+  ∀ (T T' : PT α) (a b : α), T.Valid → T'.Valid → T.hi = some a → T'.lo = some b →
+    IsLUB T.carrier a → IsGLB T'.carrier b → CondA Prec T T' a b → ∃ S : PT α, S.Valid ∧
+      S.carrier = {x | (∀ t ∈ T.carrier, t < x) ∧ ∀ t' ∈ T'.carrier, x < t'}
+
+/-- With `a = Sup T` and `b = Inf T'` genuine, `T ≺ T'` gives `a ≤ b`: every point of `T'` bounds
+`T`, so `a` bounds `T'` from below. -/
+theorem sup_le_inf_of_isLUB (hlub : IsLUB T.carrier a) (hglb : IsGLB T'.carrier b)
+    (hp : Prec T T') : a ≤ b :=
+  hglb.2 fun _ ht' => hlub.2 fun _ ht => (hp _ ht _ ht').le
+
+/-- With `a = Sup T`, `b = Inf T'` genuine and `a ≤ b`, the ends of `T` and `T'` form the chain
+`c ≤ a ≤ b ≤ d`: `T` and `T'` are in moderate position. -/
+theorem moderate_of_le (hd : ∀ x y : α, x < y → ∃ z, x < z ∧ z < y) (hT : T.Valid)
+    (hT' : T'.Valid) (ha : T.hi = some a) (hb : T'.lo = some b) (hab : a ≤ b) :
+    Moderate T T' := by
+  obtain ⟨t, ht⟩ := exists_mem_of_hi hd hT ha
+  obtain ⟨t', ht'⟩ := exists_mem_of_lo hd hT' hb
+  have hc : ∀ c, T.lo = some c → c ≤ a := fun c hc =>
+    (le_of_mem_lo ht hc).trans (le_of_mem_hi ht ha)
+  have hd' : ∀ d, T'.hi = some d → b ≤ d := fun d hd =>
+    (le_of_mem_lo ht' hb).trans (le_of_mem_hi ht' hd)
+  -- each end is low (`≤ a`, the lower end of `T` or `a`) or high (`≥ b`)
+  have cls : ∀ x ∈ T.ends ∪ T'.ends, (x ≤ a ∧ (T.lo = some x ∨ x = a)) ∨
+      (b ≤ x ∧ (T'.hi = some x ∨ x = b)) := by
+    rintro x ((hx | hx) | (hx | hx))
+    · exact Or.inl ⟨hc x hx, Or.inl hx⟩
+    · obtain rfl := Option.some_injective _ (ha.symm.trans hx)
+      exact Or.inl ⟨le_rfl, Or.inr rfl⟩
+    · obtain rfl := Option.some_injective _ (hb.symm.trans hx)
+      exact Or.inr ⟨le_rfl, Or.inr rfl⟩
+    · exact Or.inr ⟨hd' x hx, Or.inl hx⟩
+  intro x hx y hy
+  rcases cls x hx with ⟨hxa, hx'⟩ | ⟨hbx, hx'⟩ <;> rcases cls y hy with ⟨hya, hy'⟩ | ⟨hby, hy'⟩
+  · rcases hx' with hx' | rfl <;> rcases hy' with hy' | rfl
+    · exact Or.inl (Option.some_injective _ (hx'.symm.trans hy')).le
+    · exact Or.inl hxa
+    · exact Or.inr hya
+    · exact Or.inl le_rfl
+  · exact Or.inl ((hxa.trans hab).trans hby)
+  · exact Or.inr ((hya.trans hab).trans hbx)
+  · rcases hx' with hx' | rfl <;> rcases hy' with hy' | rfl
+    · exact Or.inl (Option.some_injective _ (hx'.symm.trans hy')).le
+    · exact Or.inr hbx
+    · exact Or.inl hby
+    · exact Or.inl le_rfl
+
+/-- **Proposition, page 28, as the page states it** (`a = Sup T`, `b = Inf T'` genuine): in a
+tronçon, with `≺` as in the body of page 27, a), b), c) are equivalent. The moderate position,
+which `prop28_corrected` has to assume, follows here from the existence of the supremum and the
+infimum (`moderate_of_le`); the failure in the doubled origin comes from `]-1, 0[` having no
+supremum (`DO.not_isLUB_T₁`), the uniqueness of closures claimed in the margin of page 25 being
+false (`DO.two_closures`). -/
+theorem prop28_sup (h : Troncon α) : Prop28Sup α := by
+  intro T T' a b hT hT' ha hb hlub hglb
+  have key : Prec T T' → Moderate T T' := fun hp =>
+    moderate_of_le h.dense hT hT' ha hb (sup_le_inf_of_isLUB hlub hglb hp)
+  have hc := prop28_corrected h hT hT' ha hb
+  have CA : CondC Prec T T' → CondA Prec T T' a b := by
+    rintro ⟨S, hS, hTS, hST', ⟨a', ha', hSa, -⟩, ⟨b', hSb, hb', -⟩⟩
+    obtain rfl : a = a' := Option.some_injective _ (ha.symm.trans ha')
+    obtain rfl : b = b' := Option.some_injective _ (hb.symm.trans hb')
+    obtain ⟨s, hs⟩ := exists_mem_of_lo h.dense hS hSa
+    refine ⟨fun t ht t' ht' => (hTS t ht s hs).trans (hST' s hs t' ht'), ?_⟩
+    rintro hab rfl
+    rcases hS.both a a hSa hSb with h' | ⟨-, h1, h2⟩
+    · exact lt_irrefl _ h'
+    · have haS := mem_point_of hSa hSb h1 h2
+      rcases hab with h' | h'
+      · exact lt_irrefl _ (hTS a h' a haS)
+      · exact lt_irrefl _ (hST' a haS a h')
+  refine ⟨⟨fun hA => ?_, fun hB => ?_⟩, ⟨fun hA => ?_, CA⟩⟩
+  · exact ((hc (key hA.1)).1.1 ⟨⟨hA.1, key hA.1⟩, hA.2⟩)
+  · obtain ⟨x, h1, h2⟩ := hB
+    have hp : Prec T T' := fun t ht t' ht' => (h1 t ht).trans (h2 t' ht')
+    obtain ⟨⟨hp', -⟩, h'⟩ := (hc (key hp)).1.2 ⟨x, h1, h2⟩
+    exact ⟨hp', h'⟩
+  · obtain ⟨S, hS, ⟨hTS, -⟩, ⟨hST', -⟩, r1, r2⟩ :=
+      (hc (key hA.1)).2.1 ⟨⟨hA.1, key hA.1⟩, hA.2⟩
+    exact ⟨S, hS, hTS, hST', r1, r2⟩
+
+/-- **The description of `S` on page 28, as the page states it** (`a = Sup T`, `b = Inf T'`
+genuine): under a), `{x | T < x < T'}` is the interstitial pseudo-tronçon of ends `a`, `b`. -/
+theorem prop28Set_sup (h : Troncon α) : Prop28SetSup α := by
+  intro T T' a b hT hT' ha hb hlub hglb hA
+  have hab := sup_le_inf_of_isLUB hlub hglb hA.1
+  obtain ⟨hv, -⟩ := interstitial_spec (moderate_of_le h.dense hT hT' ha hb hab) ha hb hab hA.2
+  refine ⟨_, hv, ?_⟩
+  ext x
+  rw [mem_interstitial, Set.mem_ofPred_eq]
+  refine and_congr ⟨fun hx t ht => ?_, fun hx => ?_⟩ ⟨fun hx t ht => ?_, fun hx => ?_⟩
+  · rcases hx with h' | ⟨haT, rfl⟩
+    · exact (hlub.1 ht).trans_lt h'
+    · exact lt_of_le_of_ne (hlub.1 ht) fun e => haT (e ▸ ht)
+  · rcases (hlub.2 fun t ht => (hx t ht).le).lt_or_eq with h' | rfl
+    · exact Or.inl h'
+    · exact Or.inr ⟨fun haT => lt_irrefl _ (hx _ haT), rfl⟩
+  · rcases hx with h' | ⟨hbT, rfl⟩
+    · exact h'.trans_le (hglb.1 ht)
+    · exact lt_of_le_of_ne (hglb.1 ht) fun e => hbT (e.symm ▸ ht)
+  · rcases (hglb.2 fun t ht => (hx t ht).le).lt_or_eq with h' | rfl
+    · exact Or.inl h'
+    · exact Or.inr ⟨fun hbT => lt_irrefl _ (hx _ hbT), rfl⟩
+
 /-- The left interstitial pseudo-tronçon of `T`, of lower end `c` (Corollaire 1, page 28,
 as the reading gives it): `𝓛_{≤c}` if `c ∉ T`, `𝓛_{<c}` if `c ∈ T`. -/
 def leftInterstitial (T : PT α) (c : α) : PT α := ⟨none, False, some c, c ∉ T.carrier⟩
@@ -1451,6 +1575,95 @@ theorem not_prop28Set : Moderate T₁ T₂ ∧ CondA PrecM T₁ T₂ (pt 0) (pt 
   obtain ⟨⟨p, hp, hp1, hp2⟩, -⟩ := both_origins (mem _ rfl) (mem _ rfl)
   rw [hS] at hp
   exact lt_irrefl _ (hp.2 p (mem_T₂.2 ⟨hp1, hp2⟩))
+
+/-- **`]-1, 0[` has no supremum** in the tronçon with doubled origin: `0` and `0'` are two
+minimal upper bounds. So the counterexample `not_prop28` takes for `Sup T` an end of a chosen
+closure, not a supremum, and does not refute `Prop28Sup`. -/
+theorem not_isLUB_T₁ : ¬ ∃ a, IsLUB T₁.carrier a := by
+  rintro ⟨a, ha⟩
+  have ub : ∀ u : DO, 0 ≤ u.val.1 → u ∈ upperBounds T₁.carrier := fun u hu t ht =>
+    (lt_iff.2 (lt_of_lt_of_le (mem_T₁.1 ht).2 hu)).le
+  have h0 := ha.2 (ub (pt 0) (by simp))
+  have h0' := ha.2 (ub o' (by simp))
+  have hpos : 0 ≤ a.val.1 := by
+    by_contra hneg
+    replace hneg := lt_of_not_ge hneg
+    have hm : max a.val.1 (-1) < 0 := max_lt hneg (by norm_num)
+    have ht : pt (max a.val.1 (-1) / 2) ∈ T₁.carrier := mem_T₁.2
+      ⟨by simp only [pt_fst]; linarith [le_max_right a.val.1 (-1)],
+        by simp only [pt_fst]; linarith⟩
+    rcases ha.1 ht with h' | h'
+    · simp only [pt_fst] at h'
+      linarith [le_max_left a.val.1 (-1)]
+    · have := congrArg (fun p : DO => p.val.1) h'
+      simp only [pt_fst] at this
+      linarith [le_max_left a.val.1 (-1)]
+  rcases h0 with h0 | rfl
+  · simp only [pt_fst] at h0
+    linarith
+  · rcases h0' with h0' | h0'
+    · simp at h0'
+    · exact pt_ne_o' h0'
+
+/-- The closed pseudo-tronçon `[-1, 0]`. -/
+abbrev C₀ : PT DO := ⟨some (pt (-1)), True, some (pt 0), True⟩
+
+/-- The closed pseudo-tronçon `[-1, 0']`. -/
+abbrev C₀' : PT DO := ⟨some (pt (-1)), True, some o', True⟩
+
+/-- **The margin of page 25 fails in a non-total tronçon.** The margin says that the writing
+`T' = T ∖ α` is unique, `T` being the smallest closed sub-tronçon containing `T'`. In the
+tronçon with doubled origin `]-1, 0[` is `[-1, 0] ∖ {-1, 0}` and `[-1, 0'] ∖ {-1, 0'}`, and
+neither closure contains the other. -/
+theorem two_closures : C₀.Valid ∧ C₀'.Valid ∧ C₀.carrier \ {pt (-1), pt 0} = T₁.carrier ∧
+    C₀'.carrier \ {pt (-1), o'} = T₁.carrier ∧ ¬ C₀.carrier ⊆ C₀'.carrier ∧
+    ¬ C₀'.carrier ⊆ C₀.carrier := by
+  have m0 : ∀ x : DO, x ∈ C₀.carrier ↔ (-1 < x.val.1 ∨ x = pt (-1)) ∧ (x.val.1 < 0 ∨ x = pt 0) :=
+    fun x => by simp [carrier, lt_iff, eq_comm]
+  have m0' : ∀ x : DO, x ∈ C₀'.carrier ↔ (-1 < x.val.1 ∨ x = pt (-1)) ∧ (x.val.1 < 0 ∨ x = o') :=
+    fun x => by simp [carrier, lt_iff, eq_comm]
+  have hne : pt (-1) ≠ pt 0 := fun e => by
+    have := congrArg (fun p : DO => p.val.1) e
+    norm_num at this
+  have hne' : pt (-1) ≠ o' := fun e => by
+    have := congrArg (fun p : DO => p.val.1) e
+    norm_num at this
+  refine ⟨⟨fun c d hc hd => Or.inl ?_, fun h => by simp at h, fun h => by simp at h⟩,
+    ⟨fun c d hc hd => Or.inl ?_, fun h => by simp at h, fun h => by simp at h⟩, ?_, ?_, ?_, ?_⟩
+  · simp only [Option.some.injEq] at hc hd
+    subst hc hd
+    exact lt_iff.2 (by simp)
+  · simp only [Option.some.injEq] at hc hd
+    subst hc hd
+    exact lt_iff.2 (by simp)
+  · ext x
+    simp only [Set.mem_sdiff, Set.mem_insert_iff, Set.mem_singleton_iff, m0, mem_T₁]
+    constructor
+    · rintro ⟨⟨h1 | h1, h2 | h2⟩, h3⟩
+      · exact ⟨h1, h2⟩
+      all_goals first | exact absurd (Or.inl h1) h3 | exact absurd (Or.inr h2) h3
+    · rintro ⟨h1, h2⟩
+      refine ⟨⟨Or.inl h1, Or.inl h2⟩, ?_⟩
+      rintro (rfl | rfl) <;> simp at h1 h2
+  · ext x
+    simp only [Set.mem_sdiff, Set.mem_insert_iff, Set.mem_singleton_iff, m0', mem_T₁]
+    constructor
+    · rintro ⟨⟨h1 | h1, h2 | h2⟩, h3⟩
+      · exact ⟨h1, h2⟩
+      all_goals first | exact absurd (Or.inl h1) h3 | exact absurd (Or.inr h2) h3
+    · rintro ⟨h1, h2⟩
+      refine ⟨⟨Or.inl h1, Or.inl h2⟩, ?_⟩
+      rintro (rfl | rfl) <;> simp at h1 h2
+  · intro hs
+    have := (m0' _).1 (hs ((m0 (pt 0)).2 ⟨Or.inl (by simp), Or.inr rfl⟩))
+    rcases this.2 with h | h
+    · simp at h
+    · exact pt_ne_o' h
+  · intro hs
+    have := (m0 _).1 (hs ((m0' o').2 ⟨Or.inl (by simp), Or.inr rfl⟩))
+    rcases this.2 with h | h
+    · simp at h
+    · exact pt_ne_o' h.symm
 
 /-- **Corollaire 1 fails as stated**: the strict minorants of `]0, 1[` are
 `𝓛_{<0} ∪ {0, 0'}`, which is no pseudo-tronçon. -/
