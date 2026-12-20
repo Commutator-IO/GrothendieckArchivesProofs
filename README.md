@@ -32,7 +32,10 @@ settled, or false with the counterexample) and the choices made in writing it do
 that the libraries cannot yet express are listed in each file's header with what is missing.
 `OpenProblems/TopoiStacksNoncoh.lean` is the exception: it proves, by Łoś's theorem, a
 first-order part of problem p:noncoh (the rings with prime nilradical, and the rings of
-dimension `≤ 0`, are not the models of a first-order theory).
+dimension `≤ 0`, are not the models of a first-order theory), and
+`OpenProblems/TopoiStacksNoncohRn.lean` proves the ring computation behind its non-coherence
+(the rings `Rₙ = (ℤ/2ⁿ)[X, Y]/(X² + 1, Y² + 1)` of hexagon:2612.04461, AI-produced, checked by
+no person).
 
 ## Versions
 
