@@ -9,6 +9,7 @@ and the magasin of an ordered set, pp. 89–101), `Grothendieck/Order/Folder156_
 `Grothendieck/Order/Folder156_8Supports.lean` (indexed families, support functions, interior
 supports, pp. 45–88), `Grothendieck/Order/Folder156_8Data.lean` (the data of a préfigure,
 pp. 118–124), `Grothendieck/Order/Folder156_8Completions.lean` (the closed support of p. 117),
+`Grothendieck/Order/Folder156_8Finish.lean` (8.31, 8.32),
 `Grothendieck/Order/Folder156_8Answers.lean` (Proposition 2 of p. 9 as Book V reads it, the
 Corollaire 2 of p. 13, the remark of p. 38).
 [Back to the register](README.md).
@@ -188,10 +189,13 @@ footnote works as written (Mag 2, then Mag 3).
 **8.31 — Corollaire 2 (p. 13).** For $G \ll F = \bigcup F_i$: $G \le F$ iff $G \vert F_i \le F_i$
 for all $i$; for $G, G' \ll F$, $G \lessgtr G'$ iff $G_{F_i} \lessgtr G'_{F_i}$ for all $i$, « idem
 pour $\parallel$, $\le$, $\ll$ ».
-**Lean:** `cor2_p13` in `Grothendieck/Order/Folder156_8Answers.lean`. Status: *partial*. The first assertion is proved (closed
-$F_i$, $F$ a figure), by Corollaire 3 of p. 10 and `eq_iUnion_restr`. The tests of $\lessgtr$,
-$\parallel$, $\le$, $\ll$ on the $G_{F_i}$ are not formalised: for faces of $G$, $G'$ in
-different $F_i$, $F_j$ they need the case split of 8.8. The margin: « devrait venir après prop. 3 ».
+**Lean:** `cor2_p13` in `Grothendieck/Order/Folder156_8Answers.lean`; `cor2_p13_compat`,
+`cor2_p13_par`, `cor2_p13_le`, `cor2_p13_ref` in `Grothendieck/Order/Folder156_8Finish.lean`. Status: *proved*, under Mag 1–Mag 4 ($F$ a
+figure, closed $F_i$). The first assertion by Corollaire 3 of p. 10 and `eq_iUnion_restr`. The
+tests on the $G_{F_i}$, which the page states without proof: for faces interior to two distinct
+elements of $F$, Mag 3 and Proposition 2 give disjointness (the case split of 8.8); otherwise both
+lie over one $F_i$. For $\ll$, the element of $F$ in which a face is interior is unique (Cor. 2
+of p. 9). The margin: « devrait venir après prop. 3 ».
 
 *Scholies (pp. 15, 17, 20; not in the count).* *Unlabelled, pp. 14–29 and 61 (not in the
 count).* The section on lieux, M-ateliers and polyidéal magasins carries labelled statements left
@@ -294,10 +298,14 @@ refers to chapter V's notion of indexed set figure, not defined in this file.
 a) $i \le j \Rightarrow X_i \subset X_j$, b) $i \neq j \iff X_i^\circ \cap X_j^\circ = \emptyset$
 (the margin: $X_i^\circ \neq \emptyset$ and pairwise disjoint), c) each $\Phi_i = \{X_j \mid j
 \le i\}$ is a set figure.
-**Lean:** none. Status: *ready*. Not struck in either transcription (b) is illegible in ours and
-read by Book V, scan 051). On p. 51 parts of the proof are struck, but the margin concludes
-(« cqfd »): the cells of $X_j$ in $\Phi_i$ are the $X_j^\circ$. Close to 8.13 ((i) ⇔ (iii),
-`famCondI_iff_condIII`).
+**Lean:** `IsSetFigure`, `IsIndexedSetFigure`, `cor3_p50` in `Grothendieck/Order/Folder156_8Finish.lean`. Status: *proved*, in Book V's
+reading (scan 051: a) $i \le j \Rightarrow X_i \subset X_j$, b) $i \neq j \iff X_i^\circ \cap
+X_j^\circ = \emptyset$; ours reads a) as « $X_i^\circ \cap X_j^\circ = \emptyset$ » and b) as
+illegible). « Indexed set figure » is the setting of Cor. 2 of p. 48: monotone, condition (i) of
+p. 45, every $X_i^\circ \neq \emptyset$; « set figure » for $\Phi_i$: every point lies in a
+least member. His proof (p. 51, struck, with the margin's « cqfd »): $j' < j \Rightarrow X_{j'}
+\subsetneq X_j$, so the open cell of $X_j$ in $\Phi_i$ lies in $X_j^\circ$, and the cells cover
+$X_i$; that is (iii) of p. 45 (8.13).
 
 **8.16 — Théorème (pp. 66–69).** The homomorphisms $\mathcal{M} \to \mathrm{Fig\acute el}(P)$ are
 the exact support functions $X \mapsto \vert X \vert$ (conditions (i)–(iv) of p. 66).
@@ -551,14 +559,14 @@ the margin of p. 99: not formalised.
 | 8.7 | 11 | Proposition 3 (second) | Mag 1–4 | `restr`, `isFigure_restr`, `figRef_restr`, `subset_restr`, `figRef_restr_of_figRef`, `figRef_antisymm`, `restr_mono`, `restr_iUnion`, `restr_iInter`, `restr_of_subset` | proved | With Cor. 1 of p. 12. `G∣F'` is the infimum for `≪` among all figures. Inf: non-empty families. The struck hypothesis `F ≶ G` is not used. |
 | 8.8 | 12 | Proposition 4 | Mag 1–4 | `Raff`, `restr_mem_raff`, `eq_of_restr_eq`, `raff_glue`, `raff_eq_of_restr_tilde`, `raff_glue_tilde` | proved | Was suspect: no further axiom is needed in `Fig(𝓜)`; the axiom of p. 19 concerns ateliers. With Cor. 1. |
 | 8.9 | 12 | Proposition 5 | Mag 1–4 | `figCompat_iff_restr`, `figPar_iff_restr`, `figPar_of_restr_eq_empty`, `figPar_raff` | proved | Was gap: no proof on the page. The corollary is proved for every `G' ≪ G`, which covers the page's `G' ≤ G`. |
-| 8.31 | 13 | Corollaire 2 | Mag 1–4 | `cor2_p13` | partial | First assertion (`G ≤ F` tested on the `G∣Fᵢ`). The tests of `≶`, `∥`, `≪` not formalised. |
+| 8.31 | 13 | Corollaire 2 | Mag 1–4 | `cor2_p13`, `cor2_p13_compat`, `cor2_p13_par`, `cor2_p13_le`, `cor2_p13_ref` | proved | All the tests (`≶`, `∥`, `≤`, `≪`) on the `G∣Fᵢ`; the page gives no proof. |
 | 8.10 | 33–35 | Proposition | Mag 1–4 | `IsIndexedFigure`, `isIndexedFigure_iff` | proved | Both directions; necessity of c) uses Prop. 2. Trivial magasins of p. 33: not in the count. |
 | 8.11 | 36–37 | Corollaires 1–6 | Mag 1–4 | `IsMorphism`, `morphism_map_ref`, `morphism_cor1`, `morphism_cor2_compat`, `morphism_cor2_par`, `morphism_cor3`, `morphism_cor4`, `morphism_cor5`, `morphism_cor6`, `injective_of_trivial` | proved | Cor. 1–4 use a), c), d) only; Cor. 5–6 also b), and are our readings of the page. NB of p. 35: `injective_of_trivial`. |
 | 8.12 | 39 | Proposition | Mag 1′, Mag 2′ | `disOf`, `isMagasin'_disOf_iff`, `isFidele_disOf`, `dis_iff_disOf` | proved | Stated with `IsMagasin'` (Mag 1′–4′). |
 | 8.13 | 45–50 | Proposition | sets, `X_i` increasing | `famCondI_iff_condII`, `famCondI_iff_condIII`, `famCondI_iff_condIV`, `famCondI_not_condIII_without_mono`, `ex52_spec`, `ex53_spec` | proved | Needs `i ≤ j ⇒ X_i ⊂ X_j` (margin in ours, body in Book V). Counterexamples of pp. 52–53 proved. |
 | 8.14 | 47 | Corollaire 1 | (i), `X_j° ≠ ∅` | `fam_cor1` | proved |  |
 | 8.15 | 48 | Corollaire 2 | (i) | `fam_cor2`, `famEmbedding` | proved |  |
-| 8.32 | 50 | Corollaire 3 | sets | — | ready | Not struck; b) read in Book V. Close to 8.13. |
+| 8.32 | 50 | Corollaire 3 | sets | `cor3_p50` | proved | Book V's reading of a), b); his proof of p. 51 (struck, margin « cqfd »). |
 | 8.16 | 66–69 | Théorème | Mag 1–4, (i)–(iv) | `theoreme_p69`, `IsExactSupport`, `IsFigElHom` | proved | `Figél(P)` encoded by (α) of p. 66 and p. 68. |
 | 8.17 | 76–77 | Proposition | Mag L 2, Mag 3 | `prop_p76`, `sigmaIsoO`, `sigmaIsoLieux` | proved | The « formel » statement of p. 77, along the reading's footnote. |
 | 8.18 | 77 | Corollaire | Mag L | `sigmaIsoQuasi` | proved |  |
