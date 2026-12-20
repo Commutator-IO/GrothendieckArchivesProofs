@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#226, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#228, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -33,9 +33,16 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-5, 31 (margin) | b), c), d) « équivalentes à a) » | « impliquées par a) » | No effect: a) is struck, and the Corollaire is refuted either way (`Sets.not_corP31`). |
 | 156-5, 31–33 (proof of d) ⇒ b)) | $\varphi \vert F \smallsetminus G$ is « l'identité » | « l'inclusion can. » | Same mathematics. |
 | 156-6, 23 | « Corollaire ! » | « Corollaire 1 » | Label only. |
+| 156-6, 33 (margin NB on At\*4) | « il suffit » | « il ne suffit pas » | No effect on the refutation: both read At\*2 without the membership clause on p. 33 and with it on p. 31 (`Ensembliste.theoremeScholie_false`). |
 | 156-6, 41 | « spécieuses » | « spacieuses » | Ours, the word used elsewhere in the folder. |
 | 156-6, 45 | $\partial X$ | $\delta X$ | Notation for the boundary only. |
+| 156-6, 57 (axioms) | Atens♯1, Atens♯2 | « Atens t.f. 1, 2 » | Names only (`Ensembliste.IsAtensPair`). |
 | 156-6, 64 (At 10) | hypothesis $X \between Y$ struck | hypothesis written in as an insertion | Book V's: the hypothesis is kept, as in the reading and on p. 83 (`Atelier.At10`). |
+| 156-6, 72 (remark after Cor. 4) | ends « équivalente à At 10 » | ends « résulte aussi directement de At 10 » | Not formalised. |
+| 156-6, 73 (struck converse) | $F' \vert K$ | $F' \vert K'$ | Ours; the converse is proved under At 12 (`Atelier.prop73`). |
+| 156-6, 82 (Lemme) | no label | « Lemme » | Label only (`Atelier.lemma82`). |
+| 156-6, 83 (Corollaire) | « Corollaire », $\mathrm{omb}(X)$ in (ii) | « Corollaire 1 », $\mathrm{domb}(X)$ | Neither: the proof uses $\mathrm{omb}\,F$, as `Atelier.cor83` does. |
+| 156-6, 84 | a barred $\le$ | $\lneq$ | Same reading (strict); (iv) is struck and not formalised. |
 | 156-7, 33 (Théorème-Scholie) | « il faut et suffit » | « il faut s. » | Same: both directions are proved (`theoreme_scholie`). |
 | 156-7, 33, 35 | « atelier », « spécieux » | « atlas », « spacieux » | Ours, the words of the rest of the folder. |
 | 156-7, 36 (figures of finite type) | read differently | for the figures of $\mathfrak{F}$ to be of finite type, iff $\mathfrak{F} = \mathfrak{F}_0$, an atelier only under b) | Not formalised. Both read « $\{\{X\}\}$ » in (iii), formalised as $\tilde X$. |
@@ -74,3 +81,6 @@ Both transcriptions agree on a misreading in one place: 156-8, p. 89, b) of $\ma
 both read $x \in \vert X \vert^\circ$ and $\vert Y \vert^\circ$ is meant. On 156-7, pp. 25–34 and
 89–98, both read the numbering of ML (« ML 0 » on p. 29, « ML 4 » on p. 30, the renumbering of
 p. 34, the footnote « l'axiome ML 4 est vide ») the same way.
+
+Both transcriptions also write $\mathrm{omb}\,X$, $\mathrm{omb}\,Y$ for $\mathrm{omb}\,F$,
+$\mathrm{omb}\,G$ in the corollaries of 156-6, p. 62.
