@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#233, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#236, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -87,6 +87,11 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-8, 116 (Théorème, 8.27) | « maximaux pour $\mathring{\ll}$ » | adds « (ou pour $\ll$, c'est pareil) », and « réunion disjointe » inserted | No effect on the statement (`eq_maximal_ombIntSet`, `ombInt_disjoint`). |
 | 156-8, 122 (data of a préfigure) | the datum $\Psi$ numbered « 1°) » | « 4°) » | Numbering only (`PrefigData`). |
 | 156-8, 124 (Proposition) | « Toute préfigure » | « Toute figure » | Ours: the statement is about préfigures (`prefigEquiv`). |
+| 156-9, 5 (Corollaire, last line) | $X \triangleleft Y \Rightarrow X \mathbin{\vert o\vert} Y$ | a two-way arrow | Ours: the converse is false (`Strates.incid_iff_dis_false`). |
+| 156-9, 6 (Corollaire) | « i.e. $\mathfrak{F}$ soit une figure » | « $\bar\Phi$ » | Same content (`Strates.cor_p6`). |
+| 156-9, 9 ($\mathring{\ll}$ on $I_{<a}$) | $X \le a$ | $X < a$ | Book V's: with ours the Lemme of p. 11 is false (`Strates.lemme_p11_page_false`). |
+| 156-9, 11 (Lemme) | « il f. et s. » | « il faut » | Ours: both directions hold (`Strates.lemme_p11`). |
+| 156-9, 15 (Théorème) | « $\hat{\mathcal{A}}$-préfigure » | « $\hat{\mathcal{A}}$-polygone » | Ours (`Strates.IsHPrefig`). |
 | 156-9, 49 (Atspat 2) | $X \trianglelefteq Y$ (a stroke after $\mathbin{\vert o\vert}$ noted) | $X \triangleleft Y$ | Book V's: with ours Atspat 2 contradicts antireflexivity (`atspat2_page_false`). |
 | 156-9, 76–87 | « disposition » | « disjoncteur », « structure de disjonction » | Ours, the word of the rest of the folder. |
 | 156-9, 83 (Corollaire 1 (ii)) | « surjection » struck | « est surjection » kept, underlined | Ours: with « surjection » onto $\mathfrak{P}(E')$, (ii) is not equivalent (`cor1_p83_surjection_false`). |
