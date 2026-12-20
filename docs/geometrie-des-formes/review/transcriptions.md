@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#228, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#230, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -49,6 +49,11 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-7, 86 (Corollaire) | the set of the second member « est contenu dans » $X^\circ$ by At supp 1 | « contient » | Book V's: At supp 1 gives that direction (`Atelier.cor86`). |
 | 156-7, 94 (Lemme 3) | Lemme « 3 »; « mutuellement compatibles », doubtful | « 3\|8 »; « admissibles » | Same content: admissible is pairwise compatible (`Atelier.lemme3_94`). |
 | 156-7, 95 (Lemme 4, case $L = Y$) | $Y' \le Y \le \partial X$, the first sign possibly $\ll$ | $Y' \ll Y \le \partial X$ | Book V's: the proof needs $Y' \ll Y$ (At D₀, `Atelier.lemme4_95`). |
+| 156-7, 42 (MΛ 1) | $X' \ll X$ | $X' \le X$ | Book V's, as on p. 39 (`MLambda`). |
+| 156-7, 76 | « Lemme ! » | « Lemme 1\|! » | Label only (`lemme76`). |
+| 156-7, 99 | « dans le cas quasi-ensembliste » | « non quasi-ensembliste » | Neither decides: the Lemme is refuted for ateliers (`lemme99_false`). |
+| 156-7, 103 (Proposition 2) | « ⇒ semble toujours vrai » | « sûrement toujours vrai » | Same claim; $\Rightarrow$ is proved (`MagSpec.prop2_103_mp`). |
+| 156-7, 104 (margin) | « At L2 (?) » | « At L2⁺ » | No effect: the converse fails even with divisibility (`prop2_103_mpr_false`). |
 | 156-8, 9 (right side of Cor. 1) | $\ll$ overwritten into $\le$ (an earlier pass read $\ll$) | $X \le Y$ | Both forms are proved; they agree by Corollaire 3 (`le_of_compat_of_intLe`, `ref_iff_of_compat_of_intLe`). |
 | 156-8, 10 (Cor. 3) | $\ll$, the ink not deciding against $\mathring{\ll}$ | — | $\ll$: with $\mathring{\ll}$ it is false (`twoSegments_cor3_as_transcribed`). |
 | 156-8, 11 (Proposition 3) | « est croissante et » struck, « commutant aux » added | « est croissant et » kept, as an insertion | No effect: monotonicity is proved (`restr_mono`) along with the commutation. |
