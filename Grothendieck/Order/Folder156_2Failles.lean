@@ -66,7 +66,9 @@ transcriptions read page 1 (ours with doubt); the modernised reading drops the w
   lieu of `F_{B,C}` iff `C` is a lieu of `F_{A,D}`, and the same with `A`, `B` exchanged — for the
   lieux of page 4. For the lieux of page 6 the regular immersion of `C` in `X_{A,D}` would follow
   from the locality of page 2, NB (1), which is not formalised.
-* **2.4, page 9 — gap, partial.** `PropP9Page` is the statement. Proved: `≤` is reflexive and
+* **2.4, page 9 — gap, partial.** `PropP9Page` is the conclusion for one faille, with the order
+  axioms (reflexivity, antisymmetry, transitivity) and a), b), b′), c); `PropP9` is the statement
+  with its hypothesis, `∀ X A B, Faille X A B → PropP9Page X A B`. Proved: `≤` is reflexive and
   antisymmetric and a) holds (`prop_p9_refl_antisymm_a`); for the lieux of page 4 also
   transitivity (`lieuLe_refl`, `lieuLe_antisymm`, `lieuLe_trans`, `prop_p9_a`), the explicit
   form `lieuLe_iff` (`C ≤ D` iff `C = A`, `D = B`, `C = D`, or `C ⊆ U_{A,D}` and
@@ -118,7 +120,10 @@ needed. (2) That the boundary `S_t` is a lieu — the collar `S × ]t, 1]` has t
 the other side without changing its open and closed parts — and is regularly immersed. (3) For c)
 inside `F_{x,y}` and for the transitivity of `≤` on the lieux of page 6, the locality of regular
 immersion (page 2, NB (1)), which again rests on the `V_t`. None of (2), (3) is formalised; no
-counterexample was found, and with a compact base the reading's sketch looks sound. Book V does
+counterexample was found, and with a compact base the reading's sketch looks sound. For (3),
+with `IsConeNbhd` asking the neighbourhood closed in `X/A`, passing from a conical neighbourhood
+in `X'/A` to one in `X/A` needs a small level `V_t` closed in `X/A`: clear if `X/A` is
+Hausdorff, not clear in general, so the locality may need a separation hypothesis. Book V does
 not cite folder 156-2; no proof is taken from it.
 
 ## The two transcriptions
@@ -1575,9 +1580,11 @@ noncomputable def lieuxFReg (X A B D : Set α) : Set (Set α) :=
 /-- `C ≤ D` (page 8) for the lieux of page 6. -/
 def LieuLeReg (X A B C D : Set α) : Prop := C ∈ lieuxFReg X A B D
 
-/-- **Proposition (page 9), as on the page.** The lieux of an oriented faille, ordered by `≤`,
-form an ordered set with a) distinct least and greatest elements, b) for `x ≠ β` the elements
-`> x` filtering downwards, b') for `x ≠ α` the elements `< x` filtering upwards, c) density. -/
+/-- **Proposition (page 9), the conclusion for one faille.** The lieux of an oriented faille,
+ordered by `≤`, form an ordered set (reflexive, antisymmetric, transitive) with a) distinct least
+and greatest elements, b) for `x ≠ β` the elements `> x` filtering downwards, b') for `x ≠ α` the
+elements `< x` filtering upwards, c) density. « Filtrant » includes non-emptiness, automatic here
+(`β > x`). The statement with its hypothesis is `PropP9`. -/
 @[montpellier "156-2, 9"]
 def PropP9Page (X A B : Set α) : Prop :=
   let L := {C | IsLieuReg X A B C}
@@ -1589,6 +1596,14 @@ def PropP9Page (X A B : Set α) : Prop :=
   (∀ x ∈ L, x ≠ B → ∀ y ∈ L, ∀ z ∈ L, lt x y → lt x z → ∃ w ∈ L, lt x w ∧ le w y ∧ le w z) ∧
   (∀ x ∈ L, x ≠ A → ∀ y ∈ L, ∀ z ∈ L, lt y x → lt z x → ∃ w ∈ L, lt w x ∧ le y w ∧ le z w) ∧
   (∀ x ∈ L, ∀ y ∈ L, lt x y → ∃ z ∈ L, lt x z ∧ lt z y)
+
+variable (α) in
+/-- **Proposition (page 9), as on the page, with its hypothesis**: for every faille `(X, {A, B})`
+oriented from `A` to `B`, its lieux (page 6) form an ordered set satisfying a), b), b′), c)
+(`PropP9Page`). Not proved: the order axioms and a) are `prop_p9_refl_antisymm_a` except
+transitivity, which is proved for the lieux of page 4 (`lieuLe_trans`); b), b′), c) are open. -/
+@[montpellier "156-2, 9"]
+def PropP9 : Prop := ∀ X A B : Set α, Faille X A B → PropP9Page X A B
 
 theorem lieuLeReg_lieuLe (h : LieuLeReg X A B C D) : LieuLe X A B C D := by
   unfold LieuLeReg lieuxFReg at h

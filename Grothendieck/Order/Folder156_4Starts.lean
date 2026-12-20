@@ -55,7 +55,9 @@ Fifth start (`Depart5`).
   (a connected sub-figure of `F' ⊔ F''`, `F'` and `F''` disjoint, lies in `F'` or in `F''`)
   fails in `M₃` (the atom `c` under `a ⊔ b`) and holds under sup-primeness, by the page's
   argument through Proposition 4.9, which needs it. The Proposition of pages 62–63 that
-  follows (components of `F` and of the ordered set `F̄`) is not formalised.
+  follows (components of `F` and of the ordered set `F̄`) is in `Folder156_4Completions.lean`.
+* 4.9, `Depart5.prop_p56_57_of_supPrime`: the Proposition of pages 56–57 under C 1, C 2 and
+  sup-primeness, surjectivity and injectivity of `(F', G') ↦ F' ∪ G'`.
 
 ## Not formalised
 
@@ -539,6 +541,45 @@ theorem not_prop_p61 : ¬ PropP61 DiamondM3 := by
 section Connexe
 
 variable {𝔉 : Type*} [PartialOrder 𝔉]
+
+/-- **Proposition** (pages 56–57) (4.9) **under sup-primeness**: for disjoint `F`, `G`,
+`(F', G') ↦ F' ∪ G'` is a bijection `𝔉_{≤F} × 𝔉_{≤G} → 𝔉_{≤F ∪ G}`. Surjectivity
+(`PropP56b`): `H' ≤ F ∪ G` is the supremum of `H' ∧ F` and `H' ∧ G`, since a stratum of `H'` lies
+under `F` or `G` (sup-primeness). Injectivity: `F'` is recovered as `(F' ∪ G') ∧ F`, since a
+stratum of `F' ∪ G'` under `F` lies under `F'` or under `G'`, and in the second case under both
+`F` and `G`, hence is the empty figure. The page's argument; false without sup-primeness
+(`not_prop_p56_57`). The decomposition is the step of the Lemme of pages 61–62
+(`lemma_p61_of_supPrime`). -/
+theorem prop_p56_57_of_supPrime (h1 : C1 𝔉) (h2 : C2 𝔉) (hp : SupPrime 𝔉) :
+    PropP56b 𝔉 ∧ ∀ F G F' G' H' : 𝔉, Disj F G → F' ≤ F → G' ≤ G → IsLUB {F', G'} H' →
+      IsGLB {H', F} F' ∧ IsGLB {H', G} G' := by
+  refine ⟨fun F G H hd hH H' hH'H => ?_, fun F G F' G' H' hd hF' hG' hH' => ?_⟩
+  · obtain ⟨F', hF', -⟩ := prop_p56_b h1 (S := {H', F}) ⟨H', Set.mem_insert _ _⟩
+    obtain ⟨G', hG', -⟩ := prop_p56_b h1 (S := {H', G}) ⟨H', Set.mem_insert _ _⟩
+    refine ⟨F', hF'.1 (Set.mem_insert_of_mem _ rfl), G', hG'.1 (Set.mem_insert_of_mem _ rfl),
+      ⟨by rintro _ (rfl | rfl); exacts [hF'.1 (Set.mem_insert _ _), hG'.1 (Set.mem_insert _ _)],
+        fun b hb => (h2 H').2 fun X hX => ?_⟩⟩
+    obtain ⟨K, hK, hXK⟩ := hp _ H hH X ⟨hX.1, hX.2.trans hH'H⟩
+    rcases hK with rfl | rfl
+    · exact (hF'.2 (by rintro _ (rfl | rfl); exacts [hX.2, hXK])).trans (hb (Set.mem_insert _ _))
+    · exact (hG'.2 (by rintro _ (rfl | rfl); exacts [hX.2, hXK])).trans
+        (hb (Set.mem_insert_of_mem _ rfl))
+  · have side : ∀ {P Q P' Q' : 𝔉}, Disj P Q → P' ≤ P → Q' ≤ Q → IsLUB {P', Q'} H' →
+        IsGLB {H', P} P' := by
+      intro P Q P' Q' hd hP' hQ' hH'
+      refine ⟨by rintro _ (rfl | rfl); exacts [hH'.1 (Set.mem_insert _ _), hP'], fun K hK => ?_⟩
+      have hKH : K ≤ H' := hK (Set.mem_insert _ _)
+      have hKP : K ≤ P := hK (Set.mem_insert_of_mem _ rfl)
+      refine (h2 K).2 fun X hX => ?_
+      obtain ⟨L, hL, hXL⟩ := hp _ H' hH' X ⟨hX.1, hX.2.trans hKH⟩
+      rcases hL with rfl | rfl
+      · exact hXL
+      · exact hd.2 X (hX.2.trans hKP) (hXL.trans hQ') _
+    refine ⟨side hd hF' hG' hH', side ⟨?_, fun H hG hF K => hd.2 H hF hG K⟩ hG' hF' ?_⟩
+    · change BddAbove ({G, F} : Set 𝔉)
+      rw [Set.pair_comm]
+      exact hd.1
+    · rwa [Set.pair_comm]
 
 /-- A figure is connected (page 61) if it is the union of two disjoint figures only trivially. -/
 @[montpellier "156-4, 61"]
