@@ -93,6 +93,7 @@ public import Buffalo.CategoryTheory.ColimitAccessible
 public import Buffalo.CategoryTheory.SemigroupFactorisation
 public import Buffalo.CategoryTheory.RelativeLimits
 public import Buffalo.AlgebraicGeometry.QcohDescent
+public import Buffalo.AlgebraicGeometry.QcohDescentAffine
 public import Buffalo.AlgebraicGeometry.QcohDescentData
 public import Buffalo.CategoryTheory.SemigroupObjects
 public import Buffalo.CategoryTheory.ClassifyingSpaceNerve
