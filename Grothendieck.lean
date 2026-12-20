@@ -16,6 +16,7 @@ public import Grothendieck.AlgebraicGeometry.Folder101Ext
 public import Grothendieck.AlgebraicGeometry.Folder101LocalCohomology
 public import Grothendieck.AlgebraicGeometry.Folder101Sheaf
 public import Grothendieck.AlgebraicGeometry.Folder11
+public import Grothendieck.AlgebraicGeometry.Folder11Correspondences
 public import Grothendieck.AlgebraicGeometry.Folder11GradedPoincare
 public import Grothendieck.AlgebraicGeometry.Folder125
 public import Grothendieck.AlgebraicGeometry.Folder126Descent
