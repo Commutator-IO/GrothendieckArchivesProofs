@@ -10,8 +10,12 @@ module
 
 Section « Moduli of curves and Galois actions » of the note on the open problems of the
 Montpellier notes (`docs/problems/article.tex`): problems p:gal and p:nc, and the conjecture of
-folder 143 on `Out°_lac`. None can be stated faithfully with Mathlib and the Stacks library; for
-each, what is missing.
+folder 143 on `Out°_lac`. None can be stated faithfully with Mathlib and the Stacks library
+alone; for each, what is missing. Since issue 276 of the edition, p:gal and p:nc have
+propositions on assumed data in `OpenProblems/ProblemsAssumedData.lean`
+(`GaloisImageCharacterised`, with the actual absolute Galois group, and
+`DeletedNeighbourhoodVanKampen`, with actual fundamental groupoids and pushouts of groupoids);
+both are open in Lean.
 
 ## Not formalised
 
