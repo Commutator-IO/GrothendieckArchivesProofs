@@ -40,10 +40,19 @@ formalised (`Folder16Formulaire.lean`): $H^*(X)$ as above, $H^*(Y)$ a second mod
 $\varphi_*$ linear maps, and the formulas of the page that rest on weak Lefschetz for $Y$ taken
 as hypotheses, named after their page.
 
-The letters of the conjectures are those of January 1967: $C(X)$ is the Lefschetz-type
-conjecture (the inverse of $L^{n-i}$ is algebraic; Kleiman's $B(X)$), $D(X)$ homological =
-numerical equivalence, $A(T)$ the Lefschetz statement on algebraic classes of $T$, $A^0(T)$ its
-critical-dimension case, $I$ the index (Hodge-type) condition. The index $\chi$ (Book II reads
+The letters of the conjectures are those of the pages (January 1967), not Kleiman's: $A(T)$ is
+the Lefschetz statement on algebraic classes of $T$ (Kleiman's $A$), $A^0(T)$ its
+critical-dimension case, $B(X)$ homological = numerical equivalence (Kleiman's $D$), $C(X)$ the
+Lefschetz-type conjecture, the inverse of $L^{n-i}$ is algebraic (Kleiman's $B$), $D(X)$ the
+Künneth conjecture, the Künneth projectors are algebraic (Kleiman's $C$), and $I$ the index
+(Hodge-type) condition. Two pages fix the reading of $D$: p. 45 says that for $\dim X = 3$ it is
+not known « even in car 0 » whether $D(X)$ holds, while in characteristic $0$ and dimension $3$
+the pages know $A$ (p. 46), which with the index gives homological = numerical; and on p. 47,
+$D_\chi(X)$ makes characteristic polynomials of algebraic endomorphisms rational, which is the
+trace formula applied to the Künneth projectors. On p. 43–44, « A + index implies B » and
+$C(X) = (A(X\times X) + A(Y\times Y) + \dots)$ fix $B$ and $C$. On p. 39, $D(Y)$ stands rather
+for the algebraicity of the primitive projectors of $Y$. Versions of this register before
+20 December 2026 read $D$ as homological = numerical, which pp. 45 and 47 exclude. The index $\chi$ (Book II reads
 $\ell$) is the cohomology theory.
 
 ## 2. Setting and notation
@@ -482,11 +491,10 @@ composition and $F$-scalars, with the inverse of $L^{n-i}$ only required to be a
 hypothesis `hD` is the rationality of characteristic polynomials (the first clause of (b)); the
 docstrings call it $D(X)$, which it is not. (a) ⇒ (b) (« I sketched already ») is not formalised,
 and no proof is on these leaves. « Of course $C_\chi(X)$ implies a) » includes $C(X) \Rightarrow
-D(X)$, not on these leaves either (in characteristic $0$ it holds through the Hodge index
-theorem, see S. Kleiman, *Algebraic cycles and the Weil conjectures*, in *Dix exposés sur la
-cohomologie des schémas*, 1968, and *The standard conjectures*, in *Motives*, Proc. Sympos. Pure
-Math. 55, 1994; it is usually attributed to D. I. Lieberman, Amer. J. Math. 90, 1968, a paper not
-checked here; in general it is open). The leaf writes the Cayley–Hamilton relation in $u$
+D(X)$, not on these leaves either. With $D$ the Künneth conjecture, this is Kleiman's « $B$
+implies $C$ », true in every characteristic (S. Kleiman, *Algebraic cycles and the Weil
+conjectures*, in *Dix exposés sur la cohomologie des schémas*, 1968, and *The standard
+conjectures*, in *Motives*, Proc. Sympos. Pure Math. 55, 1994). The leaf writes the Cayley–Hamilton relation in $u$
 for $w$.
 
 **16.44 — NB, characteristic 0 (p. 48).** In characteristic 0, $C(X)$ ⇔ existence of algebraic
