@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#243, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#250, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -17,6 +17,13 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-1, 15 (Théorème) | « Si $\mathfrak{X}$ est régulier, et ses comp. connexes le sont » | « est régulier, ssi ses comp. connexes le sont » | No effect: the theorem is stated for a regular connected model (`Data.Theorem16`). |
 | 156-1, 16 (relation a)) | an inserted clause, read only in part | « alors $o_J = o\vert J$ est un des deux ordres canoniques sur $J$ » | Same reading of a): $u$ least in $J$ for the order of p. 11 (`Data.Corr`). |
 | 156-1, 17 (added lines) | illegible start; « S'il est vrai, il doit être immédiat » | « appartiennent à des classes distinctes (⟺ idem … $B_x$) », « Je n'ai pas la vérification ici »; « Sauf erreur, il doit être immédiat » | Book V's fills the gap; the « immédiat » step is `classes_le_two`, the rest is `orientable_iff`. |
+| 156-2, throughout | « faille » | « ficelle » | Ours, the word of the modernised reading. |
+| 156-2, 1 (cone) | « compact », doubtful | « compact » | Kept: needed for the levels of the cone (`Cone.exists_level_subset`, `Cone.not_exists_level_subset_nat`). |
+| 156-2, 4 (Li a)) | parts $U_{A,C}$, $U_{B,C}$ | $X_{A,C}$, $X_{B,C}$ over a struck $U$ | Ours: p. 5 defines $X_{A,C}$ from $U_{A,C}$ (`side`, `xSide`). |
+| 156-2, 5 (proof of the Proposition) | « $X \smallsetminus \{c\}$ ne serait pas connexe » | the same | Both slip: the contradiction is with $(X \smallsetminus A)/B$ connected (`prop_p5`). |
+| 156-2, 6 (added condition on lieux) | « $C \in \{A,B\}$ ou $C$ régulièrement immergé dans $X$ » | « Li c) $C$ régulièrement immergé dans $U$ » | Ours (`IsLieuReg`). |
+| 156-2, 8 | $\mathcal{F}_B$ illegible; « signifie simplement »; « disjoints » with $\Leftrightarrow$ | « $= \mathcal{L}$ »; « signifie aussi »; $\Rightarrow$ | Book V's for $\mathcal{F}_B$; Lean gives $\Leftrightarrow$ (`nb1_p9`). The claim is false either way (`ordreP8Page_false`). |
+| 156-2, 9 (margin) | « $F_{A,C} \subset F_{A,D}$, $F_{A,C} = F_{A,D} \Rightarrow C = D$ » | « $X_{A,C} \subset X_{A,D}$ (and even $=$) does not imply $C \le D$ » | Book V's agrees with `lieuLe_iff`; not formalised. |
 | 156-3, 17 (struck passage on the intersection) | mostly illegible, « larges » and « modérée » uncertain | read in full: the intersection of two closed (« larges ») sub-tronçons in moderate position is a tronçon, its frontier among theirs | No effect: the closed case of 3.5, proved for all pseudo-tronçons (`PT.prop27`, `PT.exists_inter`). |
 | 156-3, 18 (Théorème) | « $I$ est unique »; struck words in 2° illegible | « $I$ est l'unique »; struck « $I = \emptyset$ ou » | Same content (`PT.thm18_unique`, `PT.union_eq_empty_iff`). |
 | 156-3, 19 (Proposition) | « des parties modérées » for two parts, « fermées modérées » for families; margin partly read | « parties modérées ordonnées par l'inclusion »; the family statement called « Cor »; margin « Dém double récurrence sur nb de comp. conn. » | Closed moderate parts in both forms; Book V's margin is the proof followed (`PT.exists_modSup`). |

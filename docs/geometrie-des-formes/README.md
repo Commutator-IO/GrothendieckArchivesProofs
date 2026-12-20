@@ -24,7 +24,7 @@ The statements are summarised in our words; the exact wording is on the page.
 | Chapter | Folder, dates | Document | Lean files |
 |---|---|---|---|
 | I. Segments and lieux | 156-1, 5–7 June | [chapter-1-segments.md](chapter-1-segments.md) | `Grothendieck/Order/Folder156_1.lean`, `Grothendieck/Order/Folder156_1Orientation.lean`, `Grothendieck/Order/Folder156_1Completions.lean` |
-| II. Failles, lieux and rives | 156-2, 6–7 June | [chapter-2-failles.md](chapter-2-failles.md) | `Grothendieck/Order/Folder156_2.lean` |
+| II. Failles, lieux and rives | 156-2, 6–7 June | [chapter-2-failles.md](chapter-2-failles.md) | `Grothendieck/Order/Folder156_2.lean`, `Grothendieck/Order/Folder156_2Failles.lean` |
 | III. Tronçons and cuts | 156-3, 8–9 June | [chapter-3-troncons.md](chapter-3-troncons.md) | `Grothendieck/Order/Folder156_3.lean`, `Grothendieck/Order/Folder156_3Moderate.lean` |
 | IV. Analysis situs, first mouture | 156-4, 10–14 June | [chapter-4-contrees.md](chapter-4-contrees.md) | `Grothendieck/Order/Folder156_4.lean`, `Grothendieck/Order/Folder156_4Axioms.lean`, `Grothendieck/Order/Folder156_4Starts.lean`, `Grothendieck/Order/Folder156_4Rest.lean`, `Grothendieck/Order/Folder156_4Completions.lean` |
 | V. Algèbre des figures | 156-5, 14–18 June | [chapter-5-set-figures.md](chapter-5-set-figures.md) | `Grothendieck/Order/Folder156_5.lean`, `Grothendieck/Order/Folder156_5Sets.lean`, `Grothendieck/Order/Folder156_5Model.lean`, `Grothendieck/Order/Folder156_5Contree.lean` |
@@ -35,7 +35,8 @@ The statements are summarised in our words; the exact wording is on the page.
 
 Chapters IV, VI, VII and VIII are four successive versions (« moutures ») of the same *Analysis
 situs*; their axioms (C, At, ML, Mag) change meaning from one to the next, and each has its own
-Lean structure.
+Lean structure. [versions.md](versions.md) compares them by theorems (results V.1–V.10, not in
+the count below).
 
 ## Status
 
@@ -60,7 +61,7 @@ Totals, recomputed from the nine status tables by `scripts/check_register.py`:
 | Folder | proved | corrected | refuted | partial | not formalised | ready | gap | suspect | Total |
 |---|---|---|---|---|---|---|---|---|---|
 | 156-1 | 2 | · | · | 4 | · | · | · | · | 6 |
-| 156-2 | · | · | · | · | · | 3 | 1 | · | 4 |
+| 156-2 | 1 | 1 | · | 2 | · | · | · | · | 4 |
 | 156-3 | 6 | 3 | · | · | · | · | · | · | 9 |
 | 156-4 | 7 | 7 | 3 | 1 | 2 | · | · | · | 20 |
 | 156-5 | 11 | 1 | · | 1 | · | · | · | · | 13 |
@@ -68,7 +69,7 @@ Totals, recomputed from the nine status tables by `scripts/check_register.py`:
 | 156-7 | 24 | 2 | 4 | 2 | · | · | · | · | 32 |
 | 156-8 | 30 | 3 | · | 1 | · | · | · | · | 34 |
 | 156-9 | 23 | 6 | 1 | · | · | · | · | · | 30 |
-| **Total** | **123** | **23** | **8** | **9** | **2** | **3** | **1** | **·** | **169** |
+| **Total** | **124** | **24** | **8** | **11** | **2** | **·** | **·** | **·** | **169** |
 
 The register had 168 rows: the 165 of the inventory and 8.20a–c, added by #207. Row 8.25a
 (156-8, p. 112, a lemma on supports missing from the inventory) was added by #220, hence 169.
@@ -79,6 +80,8 @@ their page, marked « not in the count ».
 
 ## Errata and review
 
+- [versions.md](versions.md): the four drafts of *Analysis situs* compared, draft by draft
+  and axiom by axiom.
 - [errata.md](errata.md): every false or incomplete statement found so far, with its Lean
   counterexample and corrected form.
 - [review/transcriptions.md](review/transcriptions.md): where our transcription and Book V differ,

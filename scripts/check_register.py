@@ -9,7 +9,8 @@ For each register:
     `Grothendieck/*/Folder10*.lean` to `Folder18*.lean` for *Théorie des motifs*). A cited name
     `A.b` matches a declaration whose fully qualified name is `A.b` or ends with `.A.b`
     (namespaces and dotted names are tracked). A status-table Lean cell that contains the word
-    « Mathlib » cites Mathlib and is not checked. A status table is a table whose header starts
+    « Mathlib » cites Mathlib and is not checked. Every Lean name cited in backticks in a register's
+    `versions.md` (the comparison of the drafts, not counted in the totals) is checked too. A status table is a table whose header starts
     with `| No. | Page |` and has a `Status` column (other columns may come in between).
 (b) The totals by status, recomputed from the chapters' status tables, are those of the README.
     For *Théorie des motifs* the README table is filled only when all eight chapters exist: a row
@@ -185,6 +186,18 @@ def check(reg):
                         cited += 1
                         if not resolves(tok, names):
                             errors.append(f"{path.name}:{i}: `{tok}` not declared")
+
+    # (a′) other documents of the register (versions.md): every Lean name cited in backticks
+    for extra in ("versions.md",):
+        path = reg["docs"] / extra
+        if not path.exists():
+            continue
+        for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for tok in backticked(line):
+                if is_lean_name(tok):
+                    cited += 1
+                    if not resolves(tok, names):
+                        errors.append(f"{extra}:{i}: `{tok}` not declared")
 
     # (b) the README totals
     readme = (reg["docs"] / "README.md").read_text(encoding="utf-8").splitlines()
