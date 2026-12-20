@@ -172,6 +172,7 @@ public import Grothendieck.NumberTheory.Folder6WeilPolynomial
 public import Grothendieck.NumberTheory.Folder78
 public import Grothendieck.Order.Folder156_1
 public import Grothendieck.Order.Folder156_1Orientation
+public import Grothendieck.Order.Folder156_1Completions
 public import Grothendieck.Order.Folder156_2
 public import Grothendieck.Order.Folder156_3
 public import Grothendieck.Order.Folder156_3Moderate
@@ -179,6 +180,7 @@ public import Grothendieck.Order.Folder156_4
 public import Grothendieck.Order.Folder156_4Axioms
 public import Grothendieck.Order.Folder156_4Rest
 public import Grothendieck.Order.Folder156_4Starts
+public import Grothendieck.Order.Folder156_4Completions
 public import Grothendieck.Order.Folder156_5
 public import Grothendieck.Order.Folder156_5Contree
 public import Grothendieck.Order.Folder156_5Model
@@ -198,10 +200,12 @@ public import Grothendieck.Order.Folder156_8Figures
 public import Grothendieck.Order.Folder156_8Prefigures
 public import Grothendieck.Order.Folder156_8Supports
 public import Grothendieck.Order.Folder156_8Data
+public import Grothendieck.Order.Folder156_8Completions
 public import Grothendieck.Order.Folder156_9
 public import Grothendieck.Order.Folder156_9Spatios
 public import Grothendieck.Order.Folder156_9Strates
 public import Grothendieck.Order.Folder156_9Transposes
+public import Grothendieck.Order.Folder156_9Completions
 public import Grothendieck.Order.Folder161_2Join
 public import Grothendieck.RepresentationTheory.Folder10
 public import Grothendieck.RepresentationTheory.Folder123Kostant
