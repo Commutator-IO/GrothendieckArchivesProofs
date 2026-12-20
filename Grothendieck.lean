@@ -185,6 +185,7 @@ public import Grothendieck.Order.Folder156_7Grid
 public import Grothendieck.Order.Folder156_7ML
 public import Grothendieck.Order.Folder156_8
 public import Grothendieck.Order.Folder156_8Magasin
+public import Grothendieck.Order.Folder156_8Figures
 public import Grothendieck.Order.Folder156_9
 public import Grothendieck.Order.Folder156_9Spatios
 public import Grothendieck.Order.Folder161_2Join
