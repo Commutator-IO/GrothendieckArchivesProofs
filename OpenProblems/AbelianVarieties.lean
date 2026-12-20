@@ -51,6 +51,15 @@ proved; a `def … : Prop` asserts nothing.
   `Grothendieck.Folder123KostantG2.kostantAllPairsOppositeTypeG2`
   (`Grothendieck/RepresentationTheory/Folder123KostantG2.lean`), as Theorem A of
   hexagon:2612.01515 (AI-produced, unchecked) states.
+* `KostantAllPairsOppositeTypeB3`, `KostantAllPairsOppositeTypeC3` (p:kostant): the « for all »
+  question in types `B₃` (`SO₇(ℂ)`, cyclic element `cyclicElementB 3 a`, form `antidiagForm 7`)
+  and `C₃` (`Sp₆(ℂ)`, cyclic element `cyclicElementC 3 a`, form `sympForm 3`), the Weyl group
+  being the 48 permutations of the weight lines commuting with `j ↦ j.rev`. Both false:
+  `Grothendieck.Folder123KostantB3.not_kostantAllPairsOppositeTypeB3`
+  (`Grothendieck/RepresentationTheory/Folder123KostantB3.lean`) and
+  `Grothendieck.Folder123KostantC3.not_kostantAllPairsOppositeTypeC3`
+  (`Grothendieck/RepresentationTheory/Folder123KostantC3.lean`), by explicit counterexamples, as
+  Theorem A of hexagon:2612.01515 (AI-produced, unchecked) states.
 
 ## Not formalised
 
@@ -80,7 +89,9 @@ proved; a `def … : Prop` asserts nothing.
   conjugacy class of quadruples, stable under the outer automorphisms) is not stated either.
   In types `B₂ = C₂` and `G₂` the « for all » question is stated as `KostantAllPairsOppositeTypeB2`
   and `KostantAllPairsOppositeTypeG2` in concrete matrix models (`Sp₄`, and `G₂` in its
-  7-dimensional representation) and proved, by computation in `ℤ[i]` and `ℤ[√-3]`.
+  7-dimensional representation) and proved, by computation in `ℤ[i]` and `ℤ[√-3]`; in types `B₃`
+  and `C₃` it is stated as `KostantAllPairsOppositeTypeB3` and `KostantAllPairsOppositeTypeC3`
+  (`SO₇`, `Sp₆`) and disproved by explicit counterexamples.
 
 ## References
 
@@ -486,5 +497,66 @@ def KostantAllPairsOppositeTypeG2 : Prop :=
       (∀ k, V k.rev = (Matrix.toBilin' (antidiagForm 7)).orthogonal (V k)) →
       (∀ x ∈ V 2, ∀ y ∈ V 2, ∀ z, g2Form x y z = 0) →
       ∀ k : Fin 8, ∀ v ∈ V k, (∀ j : Fin 7, 7 - (k : ℕ) ≤ (j : ℕ) → v (π j) = 0) → v = 0
+
+/-! ### Types `B₃` and `C₃`, both Borels varying
+
+The question of the letter with both Borels varying, in rank 3 for the classical types other than
+`A₃`, in the matrix models of `KostantOppositeTypeB 3` and `KostantOppositeTypeC 3`. -/
+
+/-- **p:kostant, type `B₃`, as the letter asks it** (folder 123, pp. 21–22), for `G = SO₇(ℂ)`
+(the group of `antidiagForm 7`): both Borels vary. `T` is the diagonal torus and `T'` the
+centraliser of Kostant's cyclic element `E' = cyclicElementB 3 a`, the sum of the root vectors of
+the simple roots `ε₀ - ε₁`, `ε₁ - ε₂`, `ε₂` and of the lowest root `-θ = -(ε₀ + ε₁)` with
+coefficients `a₀, a₁, a₂, a₃`, all nonzero. The coordinates `e₀, …, e₆` are weight vectors of `T`
+for the weights `ε₀, ε₁, ε₂, 0, -ε₂, -ε₁, -ε₀`. The Borels through `T` are the stabilisers of the
+`T`-stable complete self-orthogonal flags, the coordinate flags `F^π` (the vectors whose
+coordinates of index `π j`, `j ≥ 7 - k`, vanish, for the step of codimension `k`) for the 48
+permutations `π` commuting with `j ↦ 6 - j` (the Weyl group of `B₃`, signed permutations of the
+weight lines); the Borels through `T'` are the stabilisers of the `E'`-stable complete
+self-orthogonal flags `V`. The conclusion is `V_k ∩ F^π_{7-k} = 0` for every `k`. That two Borels
+are in general position exactly when their flags are opposite, and that the Borels through `T` and
+`T'` are the stabilisers of these flags, are used in the statement, not proved.
+
+Status: false, by `Grothendieck.Folder123KostantB3.not_kostantAllPairsOppositeTypeB3`
+(`Grothendieck/RepresentationTheory/Folder123KostantB3.lean`): an explicit `a`, `π`, `V` and a
+nonzero vector of `V₂ ∩ F^π₅`. Theorem A of hexagon:2612.01515 (AI-produced, unchecked) states
+that the answer is negative in type `B₃`. -/
+@[montpellier "123, 21–22"]
+def KostantAllPairsOppositeTypeB3 : Prop :=
+  ∀ a : Fin 4 → ℂ, (∀ i, a i ≠ 0) →
+    ∀ π : Equiv.Perm (Fin (2 * 3 + 1)), (∀ j, π j.rev = (π j).rev) →
+    ∀ V : Fin (2 * 3 + 2) → Submodule ℂ (Fin (2 * 3 + 1) → ℂ), Monotone V →
+      (∀ k, Module.finrank ℂ (V k) = k) →
+      (∀ k, ∀ v ∈ V k, (cyclicElementB 3 a) *ᵥ v ∈ V k) →
+      (∀ k, V k.rev = (Matrix.toBilin' (antidiagForm (2 * 3 + 1))).orthogonal (V k)) →
+      ∀ k : Fin (2 * 3 + 2), ∀ v ∈ V k,
+        (∀ j : Fin (2 * 3 + 1), 2 * 3 + 1 - (k : ℕ) ≤ (j : ℕ) → v (π j) = 0) → v = 0
+
+/-- **p:kostant, type `C₃`, as the letter asks it** (folder 123, pp. 21–22), for `G = Sp₆(ℂ)`
+(the group of `sympForm 3`): both Borels vary. `T` is the diagonal torus and `T'` the centraliser
+of Kostant's cyclic element `E' = cyclicElementC 3 a`, the sum of the root vectors of the simple
+roots `ε₀ - ε₁`, `ε₁ - ε₂`, `2ε₂` and of the lowest root `-θ = -2ε₀` with coefficients
+`a₀, a₁, a₂, a₃`, all nonzero. The coordinates `e₀, …, e₅` are weight vectors of `T` for the
+weights `ε₀, ε₁, ε₂, -ε₂, -ε₁, -ε₀`. The Borels through `T` are the stabilisers of the coordinate
+flags `F^π` for the 48 permutations `π` commuting with `j ↦ 5 - j` (the Weyl group of `C₃`); the
+Borels through `T'` are the stabilisers of the `E'`-stable complete self-orthogonal flags `V`. The
+conclusion is `V_k ∩ F^π_{6-k} = 0` for every `k`. That two Borels are in general position exactly
+when their flags are opposite, and that the Borels through `T` and `T'` are the stabilisers of
+these flags, are used in the statement, not proved.
+
+Status: false, by `Grothendieck.Folder123KostantC3.not_kostantAllPairsOppositeTypeC3`
+(`Grothendieck/RepresentationTheory/Folder123KostantC3.lean`): an explicit `a`, `π`, `V` and a
+nonzero vector of `V₂ ∩ F^π₄`. Theorem A of hexagon:2612.01515 (AI-produced, unchecked) states
+that the answer is negative in type `C₃`. -/
+@[montpellier "123, 21–22"]
+def KostantAllPairsOppositeTypeC3 : Prop :=
+  ∀ a : Fin 4 → ℂ, (∀ i, a i ≠ 0) →
+    ∀ π : Equiv.Perm (Fin (2 * 3)), (∀ j, π j.rev = (π j).rev) →
+    ∀ V : Fin (2 * 3 + 1) → Submodule ℂ (Fin (2 * 3) → ℂ), Monotone V →
+      (∀ k, Module.finrank ℂ (V k) = k) →
+      (∀ k, ∀ v ∈ V k, (cyclicElementC 3 a) *ᵥ v ∈ V k) →
+      (∀ k, V k.rev = (Matrix.toBilin' (sympForm 3)).orthogonal (V k)) →
+      ∀ k : Fin (2 * 3 + 1), ∀ v ∈ V k,
+        (∀ j : Fin (2 * 3), 2 * 3 - (k : ℕ) ≤ (j : ℕ) → v (π j) = 0) → v = 0
 
 end OpenProblems.AbelianVarieties
