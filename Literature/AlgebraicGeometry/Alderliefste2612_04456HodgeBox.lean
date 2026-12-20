@@ -10,7 +10,16 @@ public import Mathlib.Algebra.Order.Group.Int
 import Grothendieck.Attr
 
 /-!
-# Folder 12, page 119: the Hodge box of a deleted neighbourhood, the integer arithmetic
+# Alderliefste, hexagon:2612.04456: the Hodge box of a deleted neighbourhood, the arithmetic
+
+Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.04456,
+version 2 (19 December 2026, https://hexagonmath.org/2612.04456v2), *Deleted
+neighbourhoods of smooth open `n`-folds realize Hua's Hodge box minus two half-open edges for
+`n ≤ i ≤ 2n − 2`*. The file follows the machine note HUA-Q03 behind it, whose numbering it keeps:
+its Theorem 3.1 is Proposition `interpolate` of version 2, its Corollaries 3.2 and 3.3 are
+Corollary `elementary`. Version 2 sharpens the box (Theorem `main`: for `i ≥ n` and `p + q ≤ i`
+both indices are `≥ i − n + 2`, Proposition `gain`) and shows that the region is attained;
+neither is formalised.
 
 Page 119 of folder 12 boxes, for an immersion `f : X → Y` with `X` regular and
 `n = dim \overline{f(X)}`: « poids `≤ 2 Inf(i, n)`, niveau `≤ Inf(i, n − 1)` », for the
@@ -82,13 +91,15 @@ not treated.
 * A. Grothendieck, folder 12, p. 119 (and pp. 115, 117 for the count, `Folder12ImmersionLevel`)
 * P. Deligne, « Théorie de Hodge II », Publ. IHÉS 40 (1971), (2.3.5); « Théorie de Hodge III »,
   Publ. IHÉS 44 (1974), (8.2.4)
-* HUA-Q03, machine note on Problem 3 of the edition's open problems, published as
-  hexagon:2612.04456 (AI-produced, checked by no person), Theorem 3.1, Corollaries 3.2, 3.3
+* Alderliefste, hexagon:2612.04456v2 (AI-produced, checked by no person), Proposition
+  `interpolate`, Corollary `elementary`
+* HUA-Q03, machine note on Problem 3 of the edition's open problems (AI-produced, checked by no
+  person), Theorem 3.1, Corollaries 3.2, 3.3
 -/
 
 @[expose] public section
 
-namespace Grothendieck.Folder12.HodgeBox
+namespace Literature.Alderliefste2612_04456
 
 /-- Hodge III (8.2.4) for a proper variety of dimension `m`, in degree `k`, at a Hodge type
 `(r, r')` with `h^{r, r'}(H^k) ≠ 0`, as hypotheses. -/
@@ -281,4 +292,4 @@ theorem blowup_gain
     InBox (max 0 (i - n + 1)) (min i n) p p' ∧ i ≤ 2 * n - 1 := by
   unfold InBox at *; omega
 
-end Grothendieck.Folder12.HodgeBox
+end Literature.Alderliefste2612_04456

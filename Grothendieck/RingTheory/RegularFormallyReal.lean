@@ -58,7 +58,8 @@ Grothendieck's.
 
 ## References
 
-* Kokuno, HUA-Q02, Theorem 2.1(3) and Lemma 3.1 (AI-produced machine note, checked by no person)
+* Kokuno, HUA-Q02 (unpublished machine note, AI-produced, checked by no person), Theorem 2.1(3)
+  and Lemma 3.1
 * M. Hua, hexagon:2612.00854, Problem 2, pp. 440–441
 * R. Baer, *Über nicht-archimedisch geordnete Körper* (1927); W. Krull, *Allgemeine
   Bewertungstheorie* (1932)
