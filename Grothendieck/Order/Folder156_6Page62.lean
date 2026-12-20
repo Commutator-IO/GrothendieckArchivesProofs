@@ -135,7 +135,8 @@ theorem isLieu_tilde_N4 {z : N4} (hz : z = N4.x ∨ z = N4.y) : atelierN4.IsLieu
     exact N4.eq_of_ll_lieu z p q hz (Set.mem_Iic.1 hq) hpq
   by_cases hzG : z ∈ G.val
   · exact Or.inr (le_antisymm (fun p hp => Set.mem_Iic.2 (key p hp).le)
-      ((tilde_le_iff hN4).2 hzG))  · refine Or.inl fun K p hp => absurd ?_ hzG
+      ((tilde_le_iff hN4).2 hzG))
+  · refine Or.inl fun K p hp => absurd ?_ hzG
     rw [← key p hp]
     exact hp
 

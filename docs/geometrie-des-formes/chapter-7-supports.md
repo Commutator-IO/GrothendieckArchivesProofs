@@ -334,6 +334,7 @@ but not from $\tilde y$. $F \preccurlyeq X$ is encoded as $F \ll X$ with the sam
 `Atelier.Subdiv`). The page proves $\supset$, reduces $\subset$ to lieux and to points, and stops;
 it checks the lemma only on a realisation by points, and that version is not settled. In the counterexample the cosupports of $\tilde P$ and $\tilde X$ are
 both empty, so « same support » carries no information there.
+
 **7.28 — Corollaire (p. 100).** If $Z$ is disjoint from all $\mathrm{omb}(X')^\circ$, $X'$ the
 interior strates of $F$, it is disjoint from $\mathrm{omb}(X)^\circ$.
 **Lean:** `Atelier.Cor100`, `lemme99_false` in `Grothendieck/Order/Folder156_7Supports.lean`. Status: *refuted*. The same
