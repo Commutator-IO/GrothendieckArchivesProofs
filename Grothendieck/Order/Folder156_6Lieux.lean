@@ -35,7 +35,8 @@ figures of chapter V (`Folder156_5.lean`: `Admissible`, `SubFig`, `Mult`, `Compa
   oublié d'axiome ! »). The witness is the one of Book V, *Tame topology and finite figures*,
   working version of 15 December 2026, chapter `06k_atstar_representation.tex` (AI-produced, no
   human review), which also states the equivalence with the membership clause restored; that
-  corrected equivalence is proved in `Folder156_6Scholie.lean`.
+  corrected equivalence is proved in `Folder156_6Scholie.lean`
+  (`Ensembliste.theoremeScholie_corrige`).
 * 6.8, pp. 57–58, Corollaire du Scholie: `Ensembliste.cor57`. A finitely specious set-theoretic
   atelier of finite type is encoded, as the Scholie of page 54 does, by a part `𝔉` of `Fig(𝓛)`
   (`IsAtensFS`: figures of finite type, Atens*1, Atens*2, stable under the union of two
@@ -51,8 +52,8 @@ figures of chapter V (`Folder156_5.lean`: `Admissible`, `SubFig`, `Mult`, `Compa
   are pairwise disjoint. The direct sense needs no support argument: a lieu refining two
   disjoint figures is empty (`isBot_of_ll_of_ll`, At 4 and At 5). The second corollary of page
   62, (1.58) « si `𝔉` satisfait At 9 », is proved with Atens 2 added
-  (`disj_of_ll_of_atens2`); At 9 alone does not suffice (`page62_cor2_false` in
-  `Folder156_6Page62.lean`); with At 11 instead of Atens 2, `disj_iff_omb`.
+  (`disj_of_ll_of_atens2`); At 9 alone does not suffice (`Atelier.cor62Second_false`, in
+  `Folder156_6Answers.lean`); with At 11 instead of Atens 2, `disj_iff_omb`.
 * 6.16, pp. 71–72, Corollaire 4: `Atelier.cor4_72` (At 11). A set `S` of lieux is the set of
   strates of a figure refining `F` iff `S ⊂ omb F` and, for each strate `X` of `F`,
   `S ∩ omb X` is the set of strates of a figure. Stated without proof on the page; the
@@ -77,7 +78,9 @@ figures of chapter V (`Folder156_5.lean`: `Admissible`, `SubFig`, `Mult`, `Compa
 
 Cor. 3 (ii) of page 70 (the bijection `Raff F × Raff G ≅ Raff (F ⊔ G)`);
 the unlabelled claim of page 71 that a finite set of pairwise disjoint lieux is a figure; (iv)
-of page 84.
+of page 84. The corrected Théorème-Scholie and the recovery of At 6 and At 7 from the At* list
+are in `Folder156_6Scholie.lean` (`Ensembliste.theoremeScholie_corrige`,
+`Ensembliste.ofAtStar_at6`, `Ensembliste.ofAtStar_at7`).
 
 ## Where the two transcriptions differ
 
@@ -280,7 +283,7 @@ theorem cor62 (h9 : A.At9) (h2 : A.Atens2) {F G : 𝔉} :
     exact hx.1.1 (isBot_of_ll_of_ll h hx.2 hy.2)
 
 /-- Page 62, second Corollaire: (1.58) holds when At 9 holds, here with Atens 2 as in the first
-corollary: At 9 alone does not suffice (`page62_cor2_false`). -/
+corollary (the page does not show that At 9 alone suffices). -/
 theorem disj_of_ll_of_atens2 (h9 : A.At9) (h2 : A.Atens2) {F G F' G' : 𝔉} (hFG : Disj F G)
     (hF' : A.ll F' F) (hG' : A.ll G' G) : Disj F' G' :=
   (cor62 h9 h2).2 fun x hx y hy => (cor62 h9 h2).1 hFG x ⟨hx.1, A.ll_trans _ _ _ hx.2 hF'⟩ y

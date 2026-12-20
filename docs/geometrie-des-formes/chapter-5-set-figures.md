@@ -5,7 +5,8 @@ Lean: `Grothendieck/Order/Folder156_5.lean` (pp. 12–14, 38–48),
 `Grothendieck/Order/Folder156_5Sets.lean` (p. 31), `Grothendieck/Order/Folder156_5Model.lean`
 (pp. 1–11 and the true parts of p. 31), `Grothendieck/Order/Folder156_5Contree.lean` (pp. 7–46:
 compatibility, refinement, subdivision, intersection, the Lemme of p. 40 for topological spaces,
-and the set model of the axioms C).
+and the set model of the axioms C), `Grothendieck/Order/Folder156_234.lean` (point (d) of the
+Lemme of p. 40).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -78,7 +79,11 @@ supremum) and C 2 (a figure is the supremum of its multiplicities $F_A$, which a
 With 5.3–5.10 (#232) it also satisfies C 3, C 5, C 6 (a)(b)(c), C 7₀, C 8 (0) and C 8 of the
 fifth start of 156-4, with $\preccurlyeq$ an order (`setFig_axioms`); C 4 fails (`not_C4`). C 6
 (b), (c), C 8 (0) and C 8 are not stated on the page (p. 26 says only « C8 trivial »); C 8 is
-taken in the form of 156-4, p. 86.
+taken in the form of 156-4, p. 86. The model fails C 4 because of the multiplicity $\{L\}$, which
+is comparable to no other (5.14), not for a deep reason; so readers of chapter IV should not take
+`not_C4` as a defect of the whole axiom list, and the model does not test the infimum results of
+156-4 under the full list. Whether restricting to proper parts of $L$ restores C 4 is not
+checked.
 **Lean:** `SetFig`, `setFig_c1`, `setFig_c2`, `isLUB_union`, `val_eq_union`, `irred_restrict` in
 `Grothendieck/Order/Folder156_5Model.lean`; `setFig_c3`, `disj_iff`, `setFig_c5`, `setFig_c6a`,
 `setFig_c6b`, `setFig_c6c`, `admissible_extend`, `subd_extend`, `setFig_c7₀`, `setFig_c8₀`,
@@ -107,12 +112,15 @@ as the page says: $\mathfrak{L}$ and $\mathfrak{L}^\circ$ are compatible only if
 (`compatible_strataFam_iff`), with the example $\{\{p\}, \{p, q\}\}$ (`cor1_p9_converse_false`,
 ours).
 
-*Unlabelled, pp. 12–14 (not in the count).* The page asserts that the poset $\mathcal{M}$ of
-multiplicities is connected, so that the axiom C 4 of the first mouture is vacuous. False for
-every $L$ with two points, already with finite figures: the multiplicity $\{L\}$ is alone in its
-component, and $\{L\}$, $\{\{x\}\}$ are incompatible multiplicities in different components.
+**5.14 — Prop. (p. 13).** If card $L \le 1$, $\mathcal{M}$ is connected; if card $L \ge 1$ (read
+$> 1$), the multiplicities with a minimal element lie in one component; hence, for finite figures,
+$\mathcal{M}$ is connected, and C 4 of the first mouture is automatic (p. 14).
 **Lean:** `sameComp_univ`, `not_compatible_univ`, `not_C4` in
-`Grothendieck/Order/Folder156_5.lean`.
+`Grothendieck/Order/Folder156_5.lean`. Status: *refuted*. The first half is right. The second and
+its consequence fail for every $L$ with two points, already with finite figures: the multiplicity
+$\{L\}$ is alone in its component (`sameComp_univ`), and $\{L\}$, $\{\{x\}\}$ are incompatible
+multiplicities in different components (`not_C4`). The NB of p. 14 ($F \boxtimes G$ and its open
+strata) is not formalised.
 
 **5.5 — Proposition (pp. 19–22).** Equivalent forms of $F \ll G$: a) every $A \in F$ has a
 least member $\varphi(A)$ of $G$ containing it, and $A \cap B$ is a union of members of $F$; b),
@@ -122,6 +130,11 @@ b′) through the open strata; b″) (margin of p. 21). $\ll$ is an order (p. 22
 (p. 20, $A^\circ \subset \varphi(A)^\circ$), b) ⇒ b′) by the marginal lemma of p. 20, b′) ⇒ a)
 (p. 21); b″) proved directly. The page writes « $A \cap F$ » for $A \cap B$.
 
+**5.15 — Corollaire (p. 21).** Condition b) of 5.5 is equivalent to b′): every $A^\circ$ lies in
+some $B^\circ$, and $A^\circ \subset B$ implies $A \subset B$.
+**Lean:** `RaffB'`, `prop_p19` (second conjunct) in `Grothendieck/Order/Folder156_5Contree.lean`.
+Status: *proved*, by the marginal lemma of p. 20, as in 5.5.
+
 **5.6 — Proposition (pp. 22–23).** For $F \ll G$, equivalent: a) $F$ is maximal among the
 refinements of $G$ (a subdivision); b) $\vert F \vert = \vert G \vert$; c) every open stratum of
 $G$ is a union of open strata of $F$ (margin of p. 23).
@@ -129,6 +142,10 @@ $G$ is a union of open strata of $F$ (margin of p. 23).
 Status: *proved*. His argument for a) ⇒ b): for $x \in \vert G \vert \smallsetminus \vert F
 \vert$, $F \cup \{\{x\}\}$ refines $G$ (Corollaire of p. 23, `raff_union`). In a) ours reads
 « élément maximal », Book V « minimal »; the proof needs maximal.
+
+**5.16 — Corollaire (p. 23).** Two compatible figures refining $G$ have a union refining $G$.
+**Lean:** `raff_union` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*; used in
+5.6, a) ⇒ b). The NB of p. 24 is not formalised.
 
 **5.7 — Proposition (p. 25).** $F \ll G$ iff $F$ is a sub-figure of a subdivision of $G$.
 **Lean:** `prop_p25` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*. His proof, with $G' = F \amalg
@@ -184,19 +201,48 @@ $\tau'$, with explicit closed sets (points (a)–(d)).
 `Grothendieck/Order/Folder156_234.lean`. Status: *proved*. (a), (b), (c) for
 arbitrary topological spaces (Mathlib `TopologicalSpace`), by the page's proof of pp. 42–43: the
 closed sets of (b) form a topology finer than $\tau$ inducing $\tau'_0$, coarser than every element
-of $\mathfrak{T}$. (d): $\tau'$ is Alexandrov when $\tau$ and $\tau'_0$ are (`lemma_p40_d`), and
-the preorder of (d) is `glue` (`glue_admits`, `le_glue`): it is the specialisation preorder of
-`glueTop` as soon as $\tau'_0$ is finer than the induced topology (`specRel_glueTop`), and under
-the Alexandrov hypotheses the closed sets of $\tau'$ are the parts closed downwards for it
-(`isClosed_glueTop_iff_downClosed`, #255). The page states (d) without proof; this one is ours. (b) reads « fermée pour $\mathcal{T}'$ » in
-ours, « pour $\tau$ » in Book V.
+of $\mathfrak{T}$. (d): $\tau'$ is Alexandrov when $\tau$ and $\tau'_0$ are (`lemma_p40_d`); the
+preorder of (d), `glue`, is the specialisation preorder of $\tau'$ = `glueTop` for any space, $T$
+and $\tau'_0$ finer than the induced topology (`specRel_glueTop`, `specializationPreorder_glueTop`,
+#255); and when $\tau$, $\tau'_0$ are Alexandrov the closed sets of $\tau'$ are exactly the parts
+closed downwards for `glue` (`isClosed_glueTop_iff_downClosed`), point (d) as the page states it.
+The page states (d) without proof; ours computes the closure of a point of $T$ and of a point of
+$U$ from (b). (b) reads « fermée pour $\mathcal{T}'$ » in ours, « pour $\tau$ » in Book V.
 
-*Unlabelled, pp. 41–48 (not in the count).* The corollary of p. 45 ($\tau$ is final for
-$(S, \tau') \to S$ and $(T, \tau|_T) \to S$); characterisation e) of pp. 41–42 is false, as
+**5.17 — Corollaire (p. 44).** Under the conditions of the Lemme (ultra-topologies), a part $A$ of
+$U = S \smallsetminus T$ has the same closure for $\tau'$ and for $\tau$.
+**Lean:** `cl_glue_eq` in `Grothendieck/Order/Folder156_5.lean`. Status: *proved*, in the preorder
+encoding, as the page's argument (a closed set for $\tau'$ containing $A$ contains its
+$\tau$-closure). The margin's formula $\overline{X}^{(\tau')} = \overline{X \cap U}^{(\tau)} \cup
+\overline{X \cap T}^{(\tau'_0)}$ is not stated separately.
+
+**5.18 — Corollaire (p. 45).** A part of $S$ is closed for $\tau$ iff it is closed for $\tau'$ and
+its trace on $T$ is closed for $\tau|_T$: $\tau$ is final for $(S, \tau') \to S$ and
+$(T, \tau|_T) \to S$.
+**Lean:** `glue_downClosed_iff` in `Grothendieck/Order/Folder156_5.lean`. Status: *proved*, in the
+preorder encoding. The page reads « une partie de $T$ », where the trace on $T$ asks for a part
+of $S$.
+
+**5.19 — Corollaire (p. 46, first).** (Ultra-topological case.) If the topology of $\mathcal{J}'$ is a
+quotient of that of $\mathcal{J}$ ($\varphi^*$ surjective), then so for $\varphi$ (the conclusion is
+partly illegible).
+**Lean:** none. Status: *not formalised*: the conclusion is not read, and the quotients $I$, $I'$
+of the poset encoding are not built (as for 5.13).
+
+**5.20 — Corollaire (p. 46, second).** (Ultra-topological case.) If $\varphi^*$ is surjective with
+0-connected fibres, so is $\varphi$.
+**Lean:** none. Status: *not formalised*: 0-connectedness of fibres needs the connected components
+of the posets $I$, $I'$, which are not encoded; the page's one step is that of 5.13.
+
+*Unlabelled, pp. 41–48 (not in the count).* Characterisation e) of pp. 41–42 is false, as
 p. 48 says (« ultra faux »), on a three-point model; the closing condition of p. 48 (every part
 of $U = S \smallsetminus T$ has the same closure for $\tau$ and $\tau'$) characterises $\tau'$.
-**Lean:** `glue_downClosed_iff`, `threePoint_e_false`, `eq_glue_iff`, `eq_glue_iff_closure` in
+**Lean:** `threePoint_e_false`, `eq_glue_iff`, `eq_glue_iff_closure` in
 `Grothendieck/Order/Folder156_5.lean`. No finiteness is needed.
+
+*Unlabelled, pp. 3, 14, 24 (not in the count).* Not formalised: p. 3, Remarques (β) is automatic
+when the family is finite or artinian); p. 14, NB, the construction $F \boxtimes G$ and its open
+strata; p. 24, NB.
 
 **5.13 — Corollaire (p. 46).** If the fibres $\varphi^{*-1}(J_{\le x})$ are weakly contractible,
 so are the $\varphi^{-1}(I_{\le x})$.
@@ -222,15 +268,22 @@ element $x$. Weak contractibility and the quotients $I$, $I'$ need the homotopy 
 | 5.9 | 29 | Proposition | admissible | `prop_p29` | proved |  |
 | 5.10 | 29 | Corollaire | admissible | `cor_p29`, `eq_trace`, `setFig_c6a` | proved | Not detailed on the page. |
 | 5.11 | 31 | Corollaire | admissible | `Sets.not_corP31`, `Sets.example1_p31`, `Sets.example2_p31`, `Sets.condB_iff_condC`, `Sets.condC_condD_iff`, `Sets.subd_extended` | corrected | b) ⇔ c) ⇔ d) ⇔ `F″ = F′` is false on two points. True: b) ⇔ c); c) ∧ d) ⇔ `F″ = F′`; the struck a). |
-| 5.12 | 40 | Lemme | topology | `glue_admits`, `le_glue`, `lemma_p40_a`, `lemma_p40_b`, `lemma_p40_c`, `lemma_p40_d`, `specRel_glueTop`, `isClosed_glueTop_iff_downClosed` | proved | (a)–(c) for any topological space; (d) Alexandrov, with `glue` the specialisation preorder of `glueTop` (#255). |
+| 5.12 | 40 | Lemme | topology | `glue_admits`, `le_glue`, `lemma_p40_a`, `lemma_p40_b`, `lemma_p40_c`, `lemma_p40_d`, `specRel_glueTop`, `specializationPreorder_glueTop`, `isClosed_glueTop_iff_downClosed` | proved | (a)–(c) for any topological space; (d): `glue` is the specialisation preorder of `glueTop`, and for Alexandrov `τ`, `τ′₀` its closed sets are the `glue`-down-closed parts (#255). |
 | 5.13 | 46 | Corollaire | finite posets | `cor_p46` | partial | In the preorder encoding, for properties holding with a greatest element. Weak contractibility not encoded (no nerves in Mathlib). |
+| 5.14 | 13 | Prop. | sets | `sameComp_univ`, `not_C4` | refuted | `card L ≤ 1` half right; for two points `{L}` is alone in its component and `𝓜` is not connected, so C 4 is not automatic. |
+| 5.15 | 21 | Corollaire | admissible | `prop_p19` | proved | b) ⇔ b′) of 5.5. |
+| 5.16 | 23 | Corollaire | admissible | `raff_union` | proved | Used in 5.6. |
+| 5.17 | 44 | Corollaire | ultra-topologies | `cl_glue_eq` | proved | Preorder encoding. |
+| 5.18 | 45 | Corollaire | ultra-topologies | `glue_downClosed_iff` | proved | Preorder encoding; `τ` final for `τ′` and `τ|_T`. |
+| 5.19 | 46 | Corollaire | ultra-topologies | — | not formalised | Conclusion illegible; quotient posets not encoded. |
+| 5.20 | 46 | Corollaire | ultra-topologies | — | not formalised | 0-connected fibres: components of the quotient posets not encoded. |
 
 ## 5. Divergences and doubts
 
 1. **False** (5.11, p. 31). The four characterisations are not equivalent (`Sets.not_corP31`,
    `Sets.example1_p31`, `Sets.example2_p31`). The margin of p. 42 says the author had forgotten a
    condition at p. 31.
-2. **False** (pp. 12–14; on p. 13 in a labelled « Prop. », not among the rows counted). $\mathcal{M}$ is not connected and C 4 is not vacuous (`not_C4`).
+2. **False** (5.14, pp. 13–14). $\mathcal{M}$ is not connected and C 4 is not vacuous (`not_C4`).
 3. **False** (e), pp. 41–42, refuted by the author on p. 48). Checked in Lean on his three-point
    model (`threePoint_e_false`).
 4. **Gap** (5.10, p. 29). Not detailed on the page; proved from 5.9 (`cor_p29`).
@@ -244,7 +297,8 @@ element $x$. Weak contractibility and the quotients $I$, $I'$ need the homotopy 
 7. **Misprint** (5.3, p. 8). In b) ⇒ c) both transcriptions read the intersection closed « dans
    $\Psi$ »; the argument needs $\mathfrak{L} \cap \Psi$ closed in $\mathfrak{L}$ (`prop_p7`).
    Likewise « $A \cap F$ » for $A \cap B$ on p. 19 (`prop_p19`). Checked by hand.
-8. **Gap** (5.12 (d), pp. 40–41), closed. No proof on the page; that `glue` is the specialisation
-   preorder of `glueTop` is proved (`specRel_glueTop`, `isClosed_glueTop_iff_downClosed`).
+8. **Gap, closed** (5.12 (d), pp. 40–41). The page states (d) without proof. That `glue` is the
+   specialisation preorder of `glueTop` is proved by #255 (`specRel_glueTop`,
+   `isClosed_glueTop_iff_downClosed`).
 9. **Gap** (5.13, p. 46). Weak contractibility is not encoded; only the page's step is
    (`cor_p46`). Checked by hand.

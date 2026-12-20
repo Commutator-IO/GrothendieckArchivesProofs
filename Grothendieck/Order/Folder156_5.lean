@@ -284,6 +284,14 @@ theorem glue_of_not_mem {y : α} (hy : y ∉ T) (x : α) : glue r T r₀ x y ↔
     · exact hxy
   · exact fun hxy => Or.inr ⟨hy, hxy⟩
 
+/-- **Corollaire** (page 44): a part `A` of `U = S ∖ T` has the same closure for `τ'` and for
+`τ`, in the preorder encoding. -/
+@[montpellier "156-5, 44"]
+theorem cl_glue_eq {A : Set α} (hA : A ⊆ Tᶜ) : cl (glue r T r₀) A = cl r A := by
+  ext x
+  simp only [cl, Set.mem_ofPred_eq]
+  exact exists_congr fun a => and_congr_right fun ha => glue_of_not_mem (hA ha) x
+
 /-- Corollary of page 45 (property (iv) of page 42, on `S`): a part of `S` is closed for `τ` iff
 it is closed for `τ'` and its trace on `T` is closed for `τ|_T`. -/
 @[montpellier "156-5, 45"]

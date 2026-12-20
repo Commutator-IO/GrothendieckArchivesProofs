@@ -72,8 +72,8 @@ atelier, gathered in `Atelier.AxiomsLieux`; each statement below assumes only th
   the page names At 1 to At 3 just below.
 * 6.6, pp. 45–46, Corollaire: `le_iff_omb` (the four conditions a) to d), under At 8) and the
   bijection (1.53), `multomb_injOn` and `exists_multomb_eq`: `F' ↦ multomb F'` is injective on
-  sub-figures of `F` and onto the closed sub-families of `multomb F`. Not formalised: the second
-  corollary (« `F` élémentaire iff `multomb F` l'est »).
+  sub-figures of `F` and onto the closed sub-families of `multomb F`. The second corollary (« `F`
+  élémentaire iff `multomb F` l'est ») is `cor_46` in `Folder156_6Answers.lean`.
 * 6.9, p. 59, Proposition: `disj_iff_strates`, under At 1 to At 3 (At 2, At 3 used).
 * 6.11, p. 64, Proposition: `prop64`, `IsRestr.ll`. `G' = Inf^≪(F', G)` exists and is the
   sub-figure (1.60). Uses At 1, At 2, At 4, At 5, At 7.
@@ -84,15 +84,17 @@ atelier, gathered in `Atelier.AxiomsLieux`; each statement below assumes only th
   `ll_iff_least_le` says `X ≪ G ⟺ φ X ≤ G`.
 * 6.15, pp. 66–67, Corollaire 3: `cor3_66`, (i) to (iii).
 * 6.17, p. 72, Corollaire 5: `cor5_72`, under At 8, At 9, At 10 (the page's first route).
-* 6.18, p. 73, Proposition (?): `prop73_of_compat`, the direct sense only (with
-  `F' ∨ G' ≪ F ∨ G`). The converse is not proved on the page; it became At 12.
+* 6.18, p. 73, Proposition (?): `prop73_of_compat`, the direct sense here (with
+  `F' ∨ G' ≪ F ∨ G`). The converse is not proved on the page; it became At 12, under which it is
+  proved in `Folder156_6Lieux.lean` (`prop73`).
 
-## Not formalised here
+## Elsewhere
 
-6.4 (Théorème-scholie, pp. 32–33: the category is not specified and the page doubts its own
-list), 6.7 (proved in `Folder156_6.lean`), 6.8 and 6.10 (ensembliste ateliers, Atens), 6.16
-(Corollaire 4, stated without proof), 6.19 to 6.21 (subdivisions, At 13), whose proofs need the
-stability (1.58) of disjointness under refinement, which the page derives from At 11.
+6.4 (Théorème-scholie, pp. 32–33) is refuted as listed and corrected in `Folder156_6Lieux.lean`
+and `Folder156_6Scholie.lean`; 6.7 is in `Folder156_6.lean`; 6.8, 6.10 (with the
+counterexample to its second corollary in `Folder156_6Answers.lean`), 6.16 and 6.18 to 6.21 are
+in `Folder156_6Lieux.lean`, where the stability (1.58) of disjointness under refinement is
+derived from At 11, as the page does.
 
 ## Where the two transcriptions differ
 

@@ -8,7 +8,9 @@ and the magasin of an ordered set, pp. 89–101), `Grothendieck/Order/Folder156_
 `Grothendieck/Order/Folder156_8Prefigures.lean` (préfigures, components and supports, pp. 96–125),
 `Grothendieck/Order/Folder156_8Supports.lean` (indexed families, support functions, interior
 supports, pp. 45–88), `Grothendieck/Order/Folder156_8Data.lean` (the data of a préfigure,
-pp. 118–124), `Grothendieck/Order/Folder156_8Completions.lean` (the closed support of p. 117).
+pp. 118–124), `Grothendieck/Order/Folder156_8Completions.lean` (the closed support of p. 117),
+`Grothendieck/Order/Folder156_8Answers.lean` (Proposition 2 of p. 9 as Book V reads it, the
+Corollaire 2 of p. 13, the remark of p. 38).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -86,21 +88,22 @@ figures; for two figures, $F \lessgtr G$ iff $F \cup G$ is a figure.
 **Lean:** `compat_refl`, `compat_symm`, `compat_mono` in `Grothendieck/Order/Folder156_8.lean`.
 Status: *proved*. The page's proof (Mag 3, Mag 4).
 
-**8.2 — Proposition 2 (p. 9, margin).** For $X \neq Y$, $X \mathbin{\vert\circ\vert} Y \iff X
-\lessgtr Y$.
-**Lean:** `dis_of_compat`, `twoSegments_isMagasin`, `twoSegments_not_compat` in
-`Grothendieck/Order/Folder156_8.lean`. Status: *corrected*. Only $\Leftarrow$ holds: two distinct
-compatible elements are interiorly disjoint. The converse fails on two segments of the plane, the
-end of one inside the other (footnote of the reading). Book V reads the margin otherwise: for $X
-\lessgtr Y$, $X \mathbin{\vert\circ\vert} Y \iff X \neq Y$, which is true (`dis_of_compat` and
-the antireflexivity of Mag 3). The status is that of our reading, whose « $X \neq Y$ » is uncertain.
+**8.2 — Proposition 2 (p. 9, margin).** For $X \lessgtr Y$, $X \mathbin{\vert\circ\vert} Y \iff X
+\neq Y$ (Book V's reading; ours: for $X \neq Y$, $X \mathbin{\vert\circ\vert} Y \iff X \lessgtr Y$).
+**Lean:** `prop2_p9` in `Grothendieck/Order/Folder156_8Answers.lean`; `dis_of_compat`, `twoSegments_isMagasin`,
+`twoSegments_not_compat` in `Grothendieck/Order/Folder156_8.lean`. Status: *proved*, as Book V
+reads it. The two transcriptions disagree (our « $X \neq Y$ » is uncertain); the margin's own
+proof (« ⇒ par Mag 3 a) », antireflexivity; « Inv. », `dis_of_compat`) fits only Book V's
+reading, which is therefore formalised, by rule 2 of #203. Our reading is false: the converse
+$X \mathbin{\vert\circ\vert} Y \Rightarrow X \lessgtr Y$ fails on two segments of the plane, the
+end of one inside the other (`twoSegments_not_compat`).
 
 **8.3 — Corollaire 1 (p. 9).** If $X \lessgtr Y$ and $Z \mathring{\ll} X$, then $Z \ll Y \iff X
 \le Y$.
 **Lean:** `le_of_compat_of_intLe`, `ref_iff_of_compat_of_intLe` in
 `Grothendieck/Order/Folder156_8.lean`. Status: *proved*. The right-hand side is read $X \le Y$
-(the overwritten sign; the second transcription has $\le$); with $X \ll Y$ the two forms agree by
-Corollaire 3. The page's proof (Mag 2, Proposition 1₀, Proposition 2, Mag 3).
+(the overwritten sign, now read $\le$ in both transcriptions); with $X \ll Y$ the two forms agree
+by Corollaire 3. The page's proof (Mag 2, Proposition 1₀, Proposition 2, Mag 3).
 
 **8.4 — Corollaire 2 (p. 9).** If $Z \mathring{\ll} X$, $Z \mathring{\ll} Y$ and $X \lessgtr Y$,
 then $X = Y$.
@@ -140,7 +143,7 @@ and `figRef_antisymm` makes $\ll$ an order on figures, so the page's name
 $\mathrm{Inf}^{\ll}(F', G)$ is literally an infimum. The commutation with intersections is stated
 for non-empty families of sub-figures of $F$ (for the empty family the infimum is $F$, not
 $\bigcap \emptyset$); with unions it holds for any family and any $G$. The hypothesis $F
-\lessgtr G$ of the page is not used. The page gives no proof; the reading's footnote is
+\lessgtr G$ of the page (« Soient $F, G$, $F \lessgtr G$ », not struck) is dropped, being not used. The page gives no proof; the reading's footnote is
 completed: closedness because a face of a refinement of $X$ still refines $X$; the infimum
 property and the commutation with intersections by Mag 2 and the uniqueness of the element in
 which a piece is interior (Corollaire 2 of p. 9, with Proposition 3 of p. 10). For the
@@ -182,10 +185,22 @@ conclude; if they are equal, they lie in $L$ and the hypothesis on $F'_L$, $G'_L
 is a) plus disjointness, again by Corollaire 2 of p. 9. For $L = \emptyset$ the reading's
 footnote works as written (Mag 2, then Mag 3).
 
-*Unlabelled, p. 13 (not in the count).* Corollaire 2 (tests on the restrictions $G \vert F_i$):
-not formalised.
+**8.31 — Corollaire 2 (p. 13).** For $G \ll F = \bigcup F_i$: $G \le F$ iff $G \vert F_i \le F_i$
+for all $i$; for $G, G' \ll F$, $G \lessgtr G'$ iff $G_{F_i} \lessgtr G'_{F_i}$ for all $i$, « idem
+pour $\parallel$, $\le$, $\ll$ ».
+**Lean:** `cor2_p13` in `Grothendieck/Order/Folder156_8Answers.lean`. Status: *partial*. The first assertion is proved (closed
+$F_i$, $F$ a figure), by Corollaire 3 of p. 10 and `eq_iUnion_restr`. The tests of $\lessgtr$,
+$\parallel$, $\le$, $\ll$ on the $G_{F_i}$ are not formalised: for faces of $G$, $G'$ in
+different $F_i$, $F_j$ they need the case split of 8.8. The margin: « devrait venir après prop. 3 ».
 
-*Scholies (pp. 15, 17, 20; not in the count).*
+*Scholies (pp. 15, 17, 20; not in the count).* *Unlabelled, pp. 14–29 and 61 (not in the
+count).* The section on lieux, M-ateliers and polyidéal magasins carries labelled statements left
+out of the count: the Propositions–Scholies of pp. 15, 16 and 17, the « Prop. » of p. 22, the
+« Prop. » of p. 26 (four equivalent conditions for $\mathrm{Figpol}$), and the « Définition-prop. »
+of p. 61 (sub-magasins). Reason: they belong to an earlier axiomatics (At M, Figpol,
+$\mathbin{\vert\circ\vert}$ defined from the lieux) that the fourth mouture replaces on p. 30 by
+Mag 1′–Mag 4′; the Proposition–Scholie of p. 15 is moreover false as stated (errata, 156-8 p. 15,
+checked by hand). Not formalised.
 
 *Unlabelled, p. 30 (not in the count).* The axioms Mag 1′–Mag 4′ with interior incidence as
 primitive. **Lean:** `IsMagasin'` in `Grothendieck/Order/Folder156_8Magasin.lean`.
@@ -234,9 +249,11 @@ his proof (Corollaire 1 applied to $F \cup G$). Corollaires 5 and 6 use b) and C
 p. 9 in $\mathcal{M}'$. The margin of p. 37 on the converse of c) is not formalised.
 
 *Unlabelled, p. 38 (not in the count).* Interiorly disjoint pieces have no common interior
-minorant. The remark that two distinct lieux need not be disjoint is not formalised (no model
-is given).
-**Lean:** `not_exists_intLe_of_dis` in `Grothendieck/Order/Folder156_8Figures.lean`.
+minorant. The remark that two distinct lieux need not be disjoint: in the magasin of a divisible
+ordered set that is not totally ordered, Mag L 1 holds, the lieux are the points, and two
+incomparable points are distinct lieux that are not interiorly disjoint.
+**Lean:** `not_exists_intLe_of_dis` in `Grothendieck/Order/Folder156_8Figures.lean`;
+`lieux_not_dis` in `Grothendieck/Order/Folder156_8Answers.lean`.
 
 **8.12 — Proposition (p. 39).** Define $X \mathbin{\vert\circ\vert} Y$ as « $X$ and $Y$ have no
 common interior minorant » (relation (*)). Then $(\mathcal{M}, \le, \mathring{\ll})$ with this
@@ -273,6 +290,15 @@ $i \le j$: $i \mapsto X_i$ is an embedding.
 **Lean:** `fam_cor2`, `famEmbedding` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*. The page's last sentence
 refers to chapter V's notion of indexed set figure, not defined in this file.
 
+**8.32 — Corollaire 3 (p. 50).** $(X_i)_{i \in I}$ is a set figure indexed by $I$ (Cor. 2) iff
+a) $i \le j \Rightarrow X_i \subset X_j$, b) $i \neq j \iff X_i^\circ \cap X_j^\circ = \emptyset$
+(the margin: $X_i^\circ \neq \emptyset$ and pairwise disjoint), c) each $\Phi_i = \{X_j \mid j
+\le i\}$ is a set figure.
+**Lean:** none. Status: *ready*. Not struck in either transcription (b) is illegible in ours and
+read by Book V, scan 051). On p. 51 parts of the proof are struck, but the margin concludes
+(« cqfd »): the cells of $X_j$ in $\Phi_i$ are the $X_j^\circ$. Close to 8.13 ((i) ⇔ (iii),
+`famCondI_iff_condIII`).
+
 **8.16 — Théorème (pp. 66–69).** The homomorphisms $\mathcal{M} \to \mathrm{Fig\acute el}(P)$ are
 the exact support functions $X \mapsto \vert X \vert$ (conditions (i)–(iv) of p. 66).
 **Lean:** `suppBd`, `suppInt`, `IsExactSupport`, `IsFigElHom`, `suppInt_subset_of_intLe`,
@@ -308,10 +334,14 @@ and (iv) of the support function are used. His proof (p. 85): two cases, $x \in 
 **8.20 — Corollaires (p. 86).** Under the same hypotheses, $\Phi \mapsto \mathrm{supp}^\circ \Phi$
 ($\Phi \subset F$) commutes with suprema, infima and difference.
 **Lean:** `suppM_iInter`, `suppM_iUnion`, `suppM_sdiff`, `cor2_p86_sup`, `cor2_p86_inf`,
-`cor2_p86_sdiff` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*. Corollaires 1 and 2. Infima and
-difference assume in addition that the support function is faithful (`IsFaithfulSupport`; « [fidèle] »
-in the definition of p. 84), which 8.19 does not; the margin of p. 85 says that full faithfulness
-implies it, not checked. The difference formula
+`cor2_p86_sdiff` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*. Corollaires 1 and 2.
+Not under exactly the hypotheses of 8.19: for infima and difference (`suppM_iInter`,
+`suppM_sdiff`, `cor2_p86_inf`, `cor2_p86_sdiff`) the support function is also assumed faithful
+(`IsFaithfulSupport`, $X \mathbin{\vert\circ\vert} Y \iff \vert X \vert^\circ \cap \vert Y
+\vert^\circ = \emptyset$ for all $X$, $Y$), which the page writes « [fidèle] » in its definition
+(p. 84). The margin of p. 85 says full faithfulness « implique la fidélité »; as a global
+condition on all $X$, $Y$ this cannot follow from a condition on one figure $F$, and whether the
+proofs can do with faithfulness on $F$ only is left open. The difference formula
 holds for any $\Phi, \Psi \subset F$, not only $\Phi \subset \Psi$. The page gives no proof; ours
 uses the remark of p. 79 ($X \in S$ iff $\vert X \vert^\circ \subset \vert S \vert^\circ$ for a
 support $S$), 8.19, and the disjointness of the open cells of distinct elements of $F$.
@@ -400,9 +430,11 @@ cells are interiorly disjoint iff they are comparable for it.
 iff $\Phi <^1 \Psi$ or $\Psi <^1 \Phi$.
 **Lean:** `posLt`, `posLt_iff_dis`, `dis_iff_posLt`, `PosLtSet`, `Lt1`, `IsPrefig`, `IsConn`,
 `union_isPrefig_iff`, `components_iff`, `union_isPrefig_one_sided_false` in `Grothendieck/Order/Folder156_8Prefigures.lean`.
-Status: *corrected*. Both transcriptions write one side only (« $\Phi \le_{\mathrm{pos}} \Psi$ »
-in ours, « $\Phi <_{\mathrm{pos}} \Psi$ » in Book V); the condition is symmetric in $\Phi$, $\Psi$,
-so one-sided it is false (`union_isPrefig_one_sided_false`, on $\mathbb{N}$). With the
+Status: *proved*. Both transcriptions write one side only (« $\Phi \le_{\mathrm{pos}} \Psi$ »
+in ours, « $\Phi <_{\mathrm{pos}} \Psi$ » in Book V); the hypothesis being symmetric in $\Phi$,
+$\Psi$, this reads as « up to exchange » (the sign could also be his $\lessgtr$, made of $\le$ and
+$\ge$ superposed, p. 7; not checked on the facsimile). Read literally one-sided it is false
+(`union_isPrefig_one_sided_false`, on $\mathbb{N}$). With the
 alternative, the reading's form, both halves are proved, for any partial order $L$ and without
 finiteness. The page gives no argument; ours: a cell and its face that are both interiorly
 disjoint from $Y$ lie on the same side of $Y$, so the side is constant along incidence paths in a
@@ -422,7 +454,8 @@ formalised: the « open » halves, since « ouverte » is not defined on these p
 (the other occurrences are the « cellules ouvertes » $X^\circ$). The conditions the page gives
 ($\mathrm{card}\,D \ge 2$, $\alpha = \partial D$ up to the extremal points of $L$, under H) fit
 « the realisation $\bigcup \vert X \vert^\circ$ is open in the order topology », a guess not
-formalised (#239). No H is needed,
+formalised (#239). For card $T = 2$ the intended sense is that of p. 103, « segment fermé,
+semi-ouvert, ouvert ». No H is needed,
 and surjectivity in 1) and existence in 3) need no finiteness. Our proofs, the page giving none:
 $F_D \smallsetminus \alpha$ is connected by induction along the flag; conversely in a connected
 préfigure every inner vertex $t$ has $P_t \in \Phi$ and every interval between consecutive
@@ -490,10 +523,10 @@ finite flag.
 `Grothendieck/Order/Folder156_8Data.lean`. Status: *proved*. Both on the data and intrinsically: a redundant vertex is an
 interior vertex in $\Phi$ (`isRedundantVertex_iff`).
 
-*Unlabelled, pp. 50–51, 71–72, 81–87, 125–126 (not in the count).* Not formalised: Corollaire 3 of
-p. 50 (not struck; its proof on p. 51 is partly struck and finished in the margin); pp. 81–84 under the hypothesis of p. 82; the
-Scholie, the Question and the Axiom supp 1 of pp. 86–87; Examples 1–2 of pp. 71–72; the
-« présentation plus simple » and the complementary préfigure of pp. 125–126.
+*Unlabelled, pp. 71–72, 81–87, 125–126 (not in the count).* Not formalised: pp. 81–84 under the
+hypothesis of p. 82; the Scholie, the Question and the Axiom supp 1 of pp. 86–87; Examples 1–2 of
+pp. 71–72; the « présentation plus simple » of pp. 125–126. (Corollaire 3 of p. 50, formerly
+listed here as struck, is not struck: it is 8.32.)
 
 **8.30 — Corollaire 2 (p. 125).** Under H, $\mathrm{supp}^\circ \Phi = \mathrm{Omb}^\circ \Phi_1
 \sqcup \Phi_0$ for $\Phi$ irredundant, $\Phi_1$ its intervals and $\Phi_0$ its points.
@@ -501,7 +534,8 @@ Scholie, the Question and the Axiom supp 1 of pp. 86–87; Examples 1–2 of pp.
 many vertices; 8.27 with $\mathrm{Omb}^\circ(P_t) = \{P_t\}$. « Pour mémoire » on the page.
 
 *Unlabelled, pp. 121–126 (not in the count).* The « présentation plus simple » and the
-complementary préfigure of pp. 125–126, case b) of pp. 111–112 and the « autre présentation » in
+Corollaire 3 of p. 125 (the complementary préfigure), labelled on the page but « pour mémoire »
+like 8.30 and left out of the count, case b) of pp. 111–112 and the « autre présentation » in
 the margin of p. 99: not formalised.
 
 ## 4. Status table
@@ -509,32 +543,34 @@ the margin of p. 99: not formalised.
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
 | 8.1 | 9 | Proposition 1₀ | Mag 1–4 | `compat_refl`, `compat_symm`, `compat_mono` | proved |  |
-| 8.2 | 9 | Proposition 2 | Mag 4 | `dis_of_compat` | corrected | The margin writes an equivalence; the converse is refuted by `twoSegments_not_compat`. |
-| 8.3 | 9 | Corollaire 1 | Mag 2–4 | `ref_iff_of_compat_of_intLe`, `le_of_compat_of_intLe` | proved | Both transcriptions now read `X ≤ Y` on the right; with `X ≪ Y` the form agrees by Corollaire 3. |
+| 8.2 | 9 | Proposition 2 | Mag 3, Mag 4 | `prop2_p9`, `dis_of_compat`, `twoSegments_not_compat` | proved | As Book V reads the margin (the reading its proof fits). Our reading is refuted (`twoSegments_not_compat`). |
+| 8.3 | 9 | Corollaire 1 | Mag 2–4 | `ref_iff_of_compat_of_intLe`, `le_of_compat_of_intLe` | proved | Both transcriptions read `X ≤ Y` on the right; with `≪` the two forms agree by Corollaire 3. |
 | 8.4 | 9 | Corollaire 2 | Mag 2–4 | `eq_of_compat_of_intLe` | proved |  |
 | 8.5 | 10 | Corollaire 3 | Mag 2–4 | `ref_iff_le_of_compat` | proved | With `≪̊`, a reading the ink allows, it fails: `twoSegments_cor3_as_transcribed`. |
 | 8.6 | 10 | Proposition 3 | Mag 2–4 | `intLe_trans` | proved | The NB is `intLe_of_ref_of_ref`, with `subSegment_nb`. |
-| 8.7 | 11 | Proposition 3 (second) | Mag 1–4 | `restr`, `isFigure_restr`, `figRef_restr`, `subset_restr`, `figRef_restr_of_figRef`, `figRef_antisymm`, `restr_mono`, `restr_iUnion`, `restr_iInter`, `restr_of_subset` | proved | With Cor. 1 of p. 12. `G∣F'` is the infimum for `≪` among all figures. Inf: non-empty families. The page's hypothesis `F ≶ G` is not used. |
+| 8.7 | 11 | Proposition 3 (second) | Mag 1–4 | `restr`, `isFigure_restr`, `figRef_restr`, `subset_restr`, `figRef_restr_of_figRef`, `figRef_antisymm`, `restr_mono`, `restr_iUnion`, `restr_iInter`, `restr_of_subset` | proved | With Cor. 1 of p. 12. `G∣F'` is the infimum for `≪` among all figures. Inf: non-empty families. The struck hypothesis `F ≶ G` is not used. |
 | 8.8 | 12 | Proposition 4 | Mag 1–4 | `Raff`, `restr_mem_raff`, `eq_of_restr_eq`, `raff_glue`, `raff_eq_of_restr_tilde`, `raff_glue_tilde` | proved | Was suspect: no further axiom is needed in `Fig(𝓜)`; the axiom of p. 19 concerns ateliers. With Cor. 1. |
 | 8.9 | 12 | Proposition 5 | Mag 1–4 | `figCompat_iff_restr`, `figPar_iff_restr`, `figPar_of_restr_eq_empty`, `figPar_raff` | proved | Was gap: no proof on the page. The corollary is proved for every `G' ≪ G`, which covers the page's `G' ≤ G`. |
+| 8.31 | 13 | Corollaire 2 | Mag 1–4 | `cor2_p13` | partial | First assertion (`G ≤ F` tested on the `G∣Fᵢ`). The tests of `≶`, `∥`, `≪` not formalised. |
 | 8.10 | 33–35 | Proposition | Mag 1–4 | `IsIndexedFigure`, `isIndexedFigure_iff` | proved | Both directions; necessity of c) uses Prop. 2. Trivial magasins of p. 33: not in the count. |
 | 8.11 | 36–37 | Corollaires 1–6 | Mag 1–4 | `IsMorphism`, `morphism_map_ref`, `morphism_cor1`, `morphism_cor2_compat`, `morphism_cor2_par`, `morphism_cor3`, `morphism_cor4`, `morphism_cor5`, `morphism_cor6`, `injective_of_trivial` | proved | Cor. 1–4 use a), c), d) only; Cor. 5–6 also b), and are our readings of the page. NB of p. 35: `injective_of_trivial`. |
 | 8.12 | 39 | Proposition | Mag 1′, Mag 2′ | `disOf`, `isMagasin'_disOf_iff`, `isFidele_disOf`, `dis_iff_disOf` | proved | Stated with `IsMagasin'` (Mag 1′–4′). |
 | 8.13 | 45–50 | Proposition | sets, `X_i` increasing | `famCondI_iff_condII`, `famCondI_iff_condIII`, `famCondI_iff_condIV`, `famCondI_not_condIII_without_mono`, `ex52_spec`, `ex53_spec` | proved | Needs `i ≤ j ⇒ X_i ⊂ X_j` (margin in ours, body in Book V). Counterexamples of pp. 52–53 proved. |
 | 8.14 | 47 | Corollaire 1 | (i), `X_j° ≠ ∅` | `fam_cor1` | proved |  |
 | 8.15 | 48 | Corollaire 2 | (i) | `fam_cor2`, `famEmbedding` | proved |  |
+| 8.32 | 50 | Corollaire 3 | sets | — | ready | Not struck; b) read in Book V. Close to 8.13. |
 | 8.16 | 66–69 | Théorème | Mag 1–4, (i)–(iv) | `theoreme_p69`, `IsExactSupport`, `IsFigElHom` | proved | `Figél(P)` encoded by (α) of p. 66 and p. 68. |
 | 8.17 | 76–77 | Proposition | Mag L 2, Mag 3 | `prop_p76`, `sigmaIsoO`, `sigmaIsoLieux` | proved | The « formel » statement of p. 77, along the reading's footnote. |
 | 8.18 | 77 | Corollaire | Mag L | `sigmaIsoQuasi` | proved |  |
 | 8.19 | 85 | Proposition | Mag 1–4 | `prop_p85` | proved | Full faithfulness with `P` (margin). |
-| 8.20 | 86 | Corollaires | as above | `suppM_iInter`, `suppM_iUnion`, `suppM_sdiff` | proved | Difference for any `Φ, Ψ ⊂ F`. Infima and difference assume the support function faithful (p. 84). |
+| 8.20 | 86 | Corollaires | as above, and faithful | `suppM_iInter`, `suppM_iUnion`, `suppM_sdiff` | proved | Difference for any `Φ, Ψ ⊂ F`. Infima and difference also assume `IsFaithfulSupport` (« [fidèle] », p. 84). |
 | 8.20a | 92 | Lemme | magasin of `L` | `magL2_iff`, `magL1_iff`, `iv_of_condII`, `anti_magL2_not_condIII`, `condIII'_of_condII`, `threeLines_condIII'_not_magL2` | corrected | Row added by #207. The (i)+(ii) form holds. (iii) as written fails; corrected, it follows from (i)+(ii) but does not imply (ii). The reading's form without (i) is false: `fin2_condII_not_magL2`. |
 | 8.20b | 93 | Lemme | magasin of `L` | `isFidele_iff` | proved | Row added by #207. The page's four cases. |
 | 8.20c | 93 | Corollaire | magasin of `L` | `magL2_lieux_iff` | proved | Row added by #207. « parfait » (second transcription: « ponctuel »), formalised as quasi-ensembliste. |
 | 8.21 | 96 | Proposition | magasin of `L` | `compat_pairwise_iff`, `canonFig_maximal` | proved | Direct proof, for any part `F`. Maximality of `F_T`: `canonFig_maximal` (#220). |
 | 8.22 | 97–98 | Lemme et théorème | magasin of `L` | `canonFig_dis_iff`, `canonFig_pairwise_dis_iff`, `figOf_isFigure`, `figOf_injective`, `exists_figOf` | proved | The theorem, `𝒯 ↦ F_𝒯` bijective onto the finite figures, by the page's indication (#220). |
 | 8.23 | 99 | Lemme 1 | magasin of `L`, H | `supp_tilde`, `supp_pt`, `supp_iv`, `ombInt_iv`, `supp_iv_left`, `supp_iv_right` | proved | With Cor. 1–4 of p. 100. `Omb X ⊂ supp X` without H: `ombSet_subset_supp_tilde`. Fails without H: `can_supp_segment`. |
-| 8.24 | 107–108 | Lemme | magasin of `L` | `union_isPrefig_iff`, `components_iff`, `union_isPrefig_one_sided_false` | corrected | One-sided as both transcriptions write it, false by symmetry; with « or », the reading's form, proved. |
+| 8.24 | 107–108 | Lemme | magasin of `L` | `union_isPrefig_iff`, `components_iff`, `union_isPrefig_one_sided_false` | proved | Read « up to exchange », the hypothesis being symmetric. Taken literally one-sided it is false. |
 | 8.25 | 108–110 | Théorème | magasin of `L` | `isPrefig_prefigConn`, `isConn_prefigConn`, `prefigConn_injective`, `eq_prefigConn_of_isConn`, `isClosedPart_prefigConn_iff`, `sUnion_components`, `sUnion_injective`, `exists_components`, `isClosedPart_sUnion_iff` | partial | 1), 3) and the « closed » halves of 2), 4) proved, without H. « Ouverte » is defined nowhere in 156-8: not formalised. |
 | 8.25a | 112 | Lemme | magasin of `L` | `supp_union_of_posLt`, `supp_union_of_posLt'` | proved | Row added by #220. For préfigures with finitely many vertices, without H; his proof for the singular `X`. |
 | 8.26 | 114 | Lemme | magasin of `L` | `cosupp_compose`, `supp_compose`, `pt_mem_cosupp_pair` | proved | « Trivial (sans Hyp) »: without H. `P_b` is needed. |
@@ -543,10 +579,15 @@ the margin of p. 99: not formalised.
 | 8.29 | 124 | Corollaire 1 | magasin of `L` | `irredundant_toPrefig_iff`, `irredundant_iff_lacV_eq_intV` | proved |  |
 | 8.30 | 125 | Corollaire 2 | magasin of `L`, H | `supp_eq_ombIntSet_union` | proved | « Pour mémoire ». Finitely many vertices. |
 
+Rows 8.31 and 8.32 were added after the review of 20 December; they are numbered after the
+existing rows and placed at their page.
+
 ## 5. Divergences and doubts
 
-1. **False** (8.2, margin of p. 9). The equivalence $X \mathbin{\vert\circ\vert} Y \iff X \lessgtr
-   Y$ for $X \neq Y$ is only an implication (`twoSegments_not_compat`).
+1. **Misprint** (8.2, margin of p. 9). Our reading, $X \mathbin{\vert\circ\vert} Y \iff X
+   \lessgtr Y$ for $X \neq Y$, is only an implication (`twoSegments_not_compat`); the second
+   transcription's « si $X \lessgtr Y$, $X \mathbin{\vert\circ\vert} Y \iff X \neq Y$ », which
+   the margin's proof fits, holds (`prop2_p9`).
 2. **Misprint** (8.3, p. 9). The sign on the right of Corollaire 1 is overwritten ($\ll$ corrected
    into $\le$); the proof concludes « d'où $X \le Y$ » and Corollaire 3 uses $\le$. Both forms are
    proved (`le_of_compat_of_intLe`, `ref_iff_of_compat_of_intLe`).
@@ -579,9 +620,10 @@ the margin of p. 99: not formalised.
     (`figPar_of_restr_eq_empty`).
 13. **Gap** (8.7, p. 11). No proof on the page; the commutation with infima only makes sense for
     non-empty families (`restr_iInter`). Checked in Lean.
-14. **False** (8.24, p. 107). Written one-sided in both transcriptions, the lemma is false by
-    symmetry (`union_isPrefig_one_sided_false`); with « $\Phi <_{\mathrm{pos}} \Psi$ or $\Psi
-    <_{\mathrm{pos}} \Phi$ » it holds (`union_isPrefig_iff`).
+14. **Misprint** (8.24, p. 107). Written one-sided in both transcriptions, with a symmetric
+    hypothesis: « up to exchange ». Literally it is false (`union_isPrefig_one_sided_false`);
+    with « $\Phi <_{\mathrm{pos}} \Psi$ or $\Psi <_{\mathrm{pos}} \Phi$ » it holds
+    (`union_isPrefig_iff`).
 15. **Gap** (8.25, pp. 108, 110). « Ouverte » is not defined on these pages, so the open halves of
     2) and 4) are not formalised. Checked by hand.
 16. **Gap** (8.25a, p. 112). Stated for arbitrary parts (« profigures ? »); the margin asks for
@@ -596,3 +638,12 @@ the margin of p. 99: not formalised.
     (`famCondI_not_condIII_without_mono`); the hypothesis is a margin in our transcription.
 20. **Gap** (8.16, p. 66). $\mathrm{Fig\acute el}(P)$ is never defined; it is encoded by (α) of
     p. 66 and the relations of p. 68 (`IsFigElHom`). Checked by hand.
+21. **Gap** (8.20, p. 86). Infima and difference use the faithfulness of the support function
+    (`IsFaithfulSupport`), which 8.19 does not; the margin of p. 85 derives it from full
+    faithfulness, which cannot give it for all $X$, $Y$. Left open.
+
+## References
+
+- G. Birkhoff, *Lattice Theory*, 3rd ed., AMS Colloquium Publications 25, 1967, ch. V
+  (polarities and Galois connections): the closure $\mathrm{supp}^\circ$ of the polarity
+  $\mathrm{cosupp}^\circ$.

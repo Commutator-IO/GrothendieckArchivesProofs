@@ -12,8 +12,8 @@ The chapter tries to describe a one-dimensional « form » (a graph whose edges 
 two primitive notions only: *lieux* (points) and *segments*, each segment carrying a set of
 lieux and two extremities. It starts three times; the third start (from page 5) keeps the
 axioms F1 (divisibility), F2, F3 (branches at a lieu), F4 (gluing two segments at a regular
-lieu) and F5 (a regular lieu has order two), plus a filtering condition F′3 that the reading
-reconstructs from the foot of page 6. The main result (pages 10–13) is that a model which is a
+lieu) and F5 (a regular lieu has order two), plus a filtering condition F′3 written in the
+margin at the foot of page 6 (read in fragments in our transcription, in full in Book V). The main result (pages 10–13) is that a model which is a
 single segment is the same thing as a bounded poset, dense and locally directed both ways, the
 segments being the intervals; the order need not be total. The chapter then tries to orient the
 connected models (pages 15–17), meets a counterexample (page 21), adds a sixth axiom, and calls
@@ -39,6 +39,10 @@ per axiom, named after his numbering.
 | branche, $I \mathrel{R_x} J$ | germ of arc at $x$ | `Data.SameBranch` |
 | lieu d'ordre deux | point of valence two | `Data.OrderTwo` |
 | axioms F1–F5, F′3 (pp. 5–8) | — | `Data.Axioms` (fields `F1`, `F2`, `F3`, `F3'`, `F4`, `F5`) |
+
+F3 is taken in the form of its margin (p. 6, both transcriptions): $u \in I \smallsetminus \{x\}$,
+$v \in J \smallsetminus \{x\}$ rather than $u \in I^\circ$, $v \in J^\circ$ as in the body, a weaker
+axiom (`Data.Axioms.F3`).
 | modèle-segment (p. 10) | a model that is one arc | `Data.SegModel` |
 | the order of p. 11 from an extremity $x_0$ | — | `Data.le`, `Data.SegModel.toPartialOrder` |
 | localement filtrant (p. 12) | locally directed | `LocDirDown`, `LocDirUp` |
@@ -56,21 +60,28 @@ injective, with an explicit image; a segment is determined by its lieux.
 Only the injectivity of $J \mapsto \partial J$ is proved, and only in a model that is a single
 segment (`SegModel`), where it follows from the uniqueness clause of F1. The page proves only
 the first corollary; the reading's footnote proves all four. The other three are not formalised.
+They are within reach in any model, not only a model-segment: the proof of `bd_inj` works with
+$I$ in place of the whole model, and Cor. 1, 2, 4 follow from F1, F2 in a few lines (hand sketches
+in the review of this chapter). Left partial for want of time, not for a mathematical reason.
 
 **1.2 — Corollaire 1 (p. 7).** A segment extends beyond a regular extremity: if
 $\partial I = \{x, y\}$ and $x$ is regular, some segment $J \supset I$ has $x \in J^\circ$.
 **Lean:** `Data.Cor1` (the statement as on the page), `Data.Axioms.cor1At_iff`,
-`Data.Axioms.exists_branch_disjoint`, `Data.Shrink`, `Data.Axioms.cor1At_of_shrink` in
-`Grothendieck/Order/Folder156_1.lean`. Status: *partial*. Open under F1–F5 alone (no proof, no countermodel); proved in every model without digons, and a failure must
-interleave with $I$ near $x$ (both below). The page's sketch takes a segment $K$
+`Data.Axioms.exists_branch_disjoint`, `Data.Shrink`, `Data.Axioms.cor1At_of_shrink`,
+`Data.Axioms.shrink_iff_cor1At` in `Grothendieck/Order/Folder156_1.lean`. Status: *partial*:
+open under F1–F5 alone (no proof, no countermodel); it holds in every model without digons
+(`cor1_of_noDigon`), and a failure must interleave with $I$ near $x$
+(`interleave_of_not_cor1At`). These two are the real partial results. This is his own sketch
+(p. 7) left with a gap, not an error of statement. The page's sketch takes a segment $K$
 issued from $x$ in the other branch and glues it to $I$ by F4; that needs $K \cap I = \{x\}$.
 `cor1At_iff` shows that this is exactly what is needed: for $x$ regular, the conclusion at
 $(I, x)$ holds iff some $K$ issued from $x$ meets $I$ only in $x$. `exists_branch_disjoint`
 shows what F1, F2, F′3, F3 do give: $K_{x,v} \cap I_{x,u} = \{x\}$, disjointness near $x$ only.
 The hypothesis `Shrink` (such a $K_{x,v}$ can be shortened to avoid $I \smallsetminus \{x\}$),
-under which the page's sketch goes through (`cor1At_of_shrink`), is no partial result: for $x$
-regular it amounts to the right-hand side of `cor1At_iff`, that is, to the conclusion. No model of
-F1–F5, F′3 where the corollary fails has been found.
+under which the page's sketch goes through (`cor1At_of_shrink`), is no partial result: its
+conclusion uses none of its bound variables, so for $x$ regular it is equivalent to the
+corollary at $(I, x)$ (`shrink_iff_cor1At`). It is kept in Lean, its docstring saying so. No
+model of F1–F5, F′3 where the corollary fails has been found.
 Narrowed by #223 (`Data.Axioms.exists_digon_of_not_cor1At`, `Data.NoDigon`,
 `Data.Axioms.cor1_of_noDigon`, `Data.SegModel.cor1`, `intervals_noDigon`, `intervals_cor1` in
 `Grothendieck/Order/Folder156_1Orientation.lean`): if Corollaire 1 fails at $(I, x)$, some $w \in I \smallsetminus \{x\}$ is joined to
@@ -90,9 +101,10 @@ sketched by hand, not checked; no proof was found.
 **1.3 — Corollaire 2 (p. 8).** If both extremities of $I$ are regular, $\tilde I \subset J^\circ$
 for some segment $J$.
 **Lean:** `Data.Cor2`, `Data.Axioms.cor2_of_cor1` in `Grothendieck/Order/Folder156_1.lean`.
-Status: *partial*. What is missing: as for 1.2. That Corollaire 1 implies Corollaire 2 (« appliqué deux fois ») is proved, as on
-the page; so 1.3 holds wherever 1.2 does, for instance without digons
-(`Data.Axioms.cor2_of_noDigon` in `Grothendieck/Order/Folder156_1Orientation.lean`), and inherits its gap.
+Status: *partial*: open as 1.2 is. That Corollaire 1 implies Corollaire 2 (« appliqué deux
+fois ») is proved, as on the page; so 1.3 holds wherever 1.2 does, e.g. without digons
+(`Data.Axioms.cor2_of_noDigon` in `Grothendieck/Order/Folder156_1Orientation.lean`), and inherits
+its gap.
 
 **1.4 — Proposition (p. 11).** For a model-segment with extremities $x_0, x_1$, four conditions
 defining $x \preccurlyeq y$ from $x_0$ are equivalent, and the relation is an order.
@@ -139,13 +151,31 @@ issued from $z$ with $L_0{}_{a,z}$ and $L_0{}_{b,z}$, and it shares an initial p
 them, since three segments meeting pairwise only in $z$ contradict F5 and F′3; connectedness
 propagates. Only a) and b) are used, not $R_x$.
 
+*Pages 8–9 and 18–26 (not in the count).* Not formalised, with the reason. None carries a
+counted label; most are his own unfinished attempts.
+- p. 8, « F5 équivaut à F′5 » (order two ⇔ the interiors through $x$ form a filter base): a
+  claimed equivalence, not formalised.
+- p. 9, Remarque 2: the restriction to any $\mathcal{L}' \subset \mathcal{L}$ satisfies F1–F5. By
+  hand F1–F3, F′3 and F5 pass to the restriction; the existence half of F4 needs the glued
+  segment to stay inside $\mathcal{L}'$, which the page itself refuses to assert (« on n'affirme
+  pas égalité », p. 7). Possibly false; not settled.
+- p. 8, margin read in Book V only: the moderate arcs of a tame space satisfy F1–F4 but not F5.
+  Not formalised.
+- p. 18: in the linear case $\preccurlyeq$ is an order, strictly directed both ways and locally
+  directed; p. 20: conversely a connected order, locally strictly directed, with $a' < a < a''$
+  for all $a$, gives a regular connected model. `intervals_axioms` covers the converse once
+  density is known, which the margin of p. 18 says follows. Not formalised as stated.
+- p. 21, Exemple: such an order need not be directed upwards (an easy check, not formalised).
+- p. 22, axiom F6 and its consequences a), b); pp. 23–26, réseaux and the case analysis of two
+  consecutive segments, which stops mid-sentence. Not formalised: the text is unfinished.
+
 ## 4. Status table
 
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
 | 1.1 | 5–6 | Corollaires 1–4 | F1, F2 | `Data.SegModel.bd_inj` | partial | Injectivity of `J ↦ ∂J` only, in a single-segment model. The page proves only the first corollary; the reading's footnote proves all four. |
-| 1.2 | 7 | Corollaire 1 | F1–F4 | `Data.Cor1`, `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint`, `Data.Axioms.cor1At_of_shrink`, `Data.Axioms.exists_digon_of_not_cor1At`, `Data.Axioms.cor1_of_noDigon`, `Data.SegModel.cor1`, `intervals_cor1`, `Data.Axioms.interleave_of_not_cor1At` | partial | Gap located: Cor. 1 at `(I, x)` ⇔ some `K` issued from `x` with `K ∩ I = {x}`. A failure forces a digon, and `K` interleaves with `I` near `x`, so Cor. 1 holds without digons (segment and interval models). `Shrink` is equivalent to the conclusion. No model of F1–F5 where it fails found. |
-| 1.3 | 8 | Corollaire 2 | F1–F4 | `Data.Cor2`, `Data.Axioms.cor2_of_cor1`, `Data.Axioms.cor2_of_noDigon` | partial | Cor. 1 ⇒ Cor. 2 proved, so it holds wherever 1.2 does, e.g. without digons; same gap. |
+| 1.2 | 7 | Corollaire 1 | F1–F4 | `Data.Cor1`, `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint`, `Data.Axioms.exists_digon_of_not_cor1At`, `Data.Axioms.cor1_of_noDigon`, `Data.SegModel.cor1`, `intervals_cor1`, `Data.Axioms.interleave_of_not_cor1At`, `Data.Axioms.shrink_iff_cor1At` | partial | Open; holds in every model without digons (`cor1_of_noDigon`: segment and interval models), and a failure must interleave with `I` near `x` (`interleave_of_not_cor1At`). `Shrink` is the conclusion restated (`shrink_iff_cor1At`), not a partial result. No countermodel found. |
+| 1.3 | 8 | Corollaire 2 | F1–F4 | `Data.Cor2`, `Data.Axioms.cor2_of_cor1`, `Data.Axioms.cor2_of_noDigon` | partial | Cor. 1 ⇒ Cor. 2 proved, so it holds wherever 1.2 does, e.g. without digons; same gap as 1.2. |
 | 1.4 | 11 | Proposition | F1, F2, F′3, F4 | `Data.SegModel.le_iff`, `Data.SegModel.car_sub`, `Data.SegModel.le_swap`, `Data.SegModel.toPartialOrder` | proved | In pieces; one statement gathering the four conditions would be better. |
 | 1.5 | 12–13 | Proposition | F1–F5, F′3 | `Data.SegModel.biorder`, `intervals_axioms`, `intervals_segModel`, `intervals_le_iff` | proved | Not total in general: `Diamond.example_segModel`. F3, F5 not used. |
 | 1.6 | 15–17 | Théorème | F1–F5 | `Data.Theorem16`, `Data.Axioms.classes_le_two`, `Data.Axioms.orientable_iff`, `theorem16_intervals` | partial | At most two classes proved; so the theorem ⇔ the two ends of one segment are in distinct classes, the page's proposed axiom. Proved for interval models. Open in general. |
@@ -155,10 +185,9 @@ propagates. Only a) and b) are used, not $R_x$.
 1. **Gap** (1.2, p. 7). The sketch of Corollaire 1 uses a segment $K$ issued from $x$ with
    $K \cap I = \{x\}$; F3 provides disjointness only near $x$. Evidence: `cor1At_iff` (the
    condition is necessary and sufficient), `exists_branch_disjoint` (what the axioms give).
-   Closed in models without digons (`exists_digon_of_not_cor1At`, `cor1_of_noDigon`); a failure
-   must interleave with $I$ near $x$ (`interleave_of_not_cor1At`); no countermodel found. F3 is
-   taken in the form of the margin of p. 6, $u \in I \smallsetminus \{x\}$, $v \in J
-   \smallsetminus \{x\}$, a weaker axiom than the body's.
+   Open; closed in models without digons (`exists_digon_of_not_cor1At`, `cor1_of_noDigon`), and
+   a failure must interleave with $I$ near $x$ (`interleave_of_not_cor1At`); no countermodel
+   found. The hypothesis `Shrink` is equivalent to the conclusion (`shrink_iff_cor1At`).
 2. **Gap** (1.3, p. 8). Corollaire 2 rests on Corollaire 1 (`cor2_of_cor1`), same gap.
 3. **Gap** (1.6, pp. 15–17). The orientation theorem has no proof on the page; the author
    says so himself. The « immédiat » bound of two classes holds (`classes_le_two`); what remains
@@ -166,10 +195,14 @@ propagates. Only a) and b) are used, not $R_x$.
    (`theorem16_intervals`).
 4. **Gap** (pp. 5–6). Of Corollaires 1–4 the page proves only the first; the reading's footnote
    supplies the rest. Checked by hand.
-5. **Gap** (axiom F′3, foot of p. 6). The filtering condition F′3 is the reading's
-   reconstruction of a margin that our transcription has only in fragments; Book V reads it in
-   full, and its reading supports `F3'` (see `review/transcriptions.md`). The forward direction
-   of 1.5 needs it (`Data.SegModel.dir_down`, `Data.SegModel.dir_up`). Checked by hand.
+5. **Reading** (axiom F′3, margin at the foot of p. 6). Our transcription reads the margin in
+   fragments; Book V reads it in full: « Il manque partie (b) de F3 ou F′3 », for
+   $\partial I = \{x, y\}$ and $u, v \in I^\circ$ some $w \in I^\circ$ with $u, v \in I^\circ_{x,w}$,
+   « donc » some $w'$ in $I_{x,u} \cap I_{x,v}$. The second form is `Data.Axioms.F3'` at the
+   extremity $x$; the first is `F3'` at $y$, up to strictness, which F1–F2 give. Book V also
+   has a margin beside F3 sending to « renforcement F′3 » on pp. 10 and 20. So F′3 is on the
+   page, not a reconstruction (`review/transcriptions.md`). The forward direction of 1.5 needs it
+   (`Data.SegModel.dir_down`, `Data.SegModel.dir_up`).
 6. **Gap** (1.6, p. 16). Relation a) is read with the order of p. 11 on $I$: $u$ is the least
    element of $J$ for the order with least element $x$ (`Data.Corr`); branches are represented
    by the pairs $(I, x)$, identified by $R_x$. Checked by hand.

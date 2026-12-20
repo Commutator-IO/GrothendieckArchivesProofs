@@ -5,7 +5,9 @@
 `Grothendieck/Order/Folder156_9Spatios.lean` (pp. 71–110),
 `Grothendieck/Order/Folder156_9.lean` (pp. 107–110), `Grothendieck/Order/Folder156_9Transposes.lean`
 (p. 49 and pp. 83–121: density, transposes, comorphisms, commensurable families),
-`Grothendieck/Order/Folder156_9Completions.lean` (the Proposition of p. 49 with At 4).
+`Grothendieck/Order/Folder156_9Completions.lean` (the Proposition of p. 49 with At 4),
+`Grothendieck/Order/Folder156_9Answers.lean` (Corollaire 2 of p. 110, the fence of the Question of
+p. 110).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -119,12 +121,13 @@ under an interstitial strate not in $F$, and conversely the interstitial strates
 **9.7 — Corollaire 1 (p. 15).** $\mathrm{supp}^\circ F = \mathrm{supp}^\circ(\mathrm{Omb}^\circ F)
 = \mathrm{Omb}^\circ(F^{**})$, « sous la condition $H_L$ ».
 **Lean:** `Strates.Cor1Page`, `Strates.cor1_page_false`, `Strates.hsupp_eq_supp_hOmb`,
-`Strates.cor1_p15` in `Grothendieck/Order/Folder156_9Strates.lean`. Status: *corrected*. False as written: $L$ a point satisfies
+`Strates.cor1_p15` in `Grothendieck/Order/Folder156_9Strates.lean`. Status: *corrected*. False as written, but only in the degenerate case $F^* = \emptyset$,
+where the Théorème, stated for non-empty préfigures, cannot be applied to $F^*$ and $F^{**}$ has
+no meaning on the page (which says « pour simplifier »): $L$ a point satisfies
 H, and $F = \{L\}$ has $F^* = \emptyset$, $\mathrm{supp}^\circ F = \mathcal{A}(L) \neq \emptyset =
 \mathrm{Omb}^\circ(F^{**})$ (`cor1_page_false`). True with $F^* \neq \emptyset$, the reading's
 hypothesis, in place of $H_L$ (`cor1_p15`), by the Théorème applied to $F$ and to $F^*$. The
-first equality holds for every $F$ (`hsupp_eq_supp_hOmb`). The refutation is this degenerate case,
-to which the Théorème, stated for non-empty préfigures, does not apply.
+first equality holds for every $F$ (`hsupp_eq_supp_hOmb`).
 
 *Unlabelled, pp. 11–15 (not in the count).* Not formalised: the Corollaire of p. 11
 ($\Sigma_{\hat{\mathcal{A}}(L)} \simeq \Sigma_{\mathcal{A}(L)}$), the description of $F^{**}$ by
@@ -160,7 +163,7 @@ going both ways are identities.
 
 *Scholie (p. 59, not in the count).*
 
-**9.9 — Lemme (p. 71).** A map $\alpha_* : \Sigma_E \to \Sigma_{E'}$ commuting with arbitrary
+**9.9 — Lemme 1 (p. 71).** A map $\alpha_* : \Sigma_E \to \Sigma_{E'}$ commuting with arbitrary
 suprema is $\alpha_*(S) = \sup_{x \in S} \alpha_*(\sigma_E x)$, hence determined by $\alpha_* \circ
 \sigma_E$; beside the lemma the page announces a bijection between such maps and all maps
 $E \to \Sigma_{E'}$.
@@ -169,6 +172,15 @@ $E \to \Sigma_{E'}$.
 The formula and the injection are proved, as on the page. The bijection (`P71Bijection`) is
 false: on two points with nothing disjoint, $\sigma_E$ is constant, so a non-constant map into
 the trivial disposition on two points comes from no $\alpha_*$.
+
+*Lemme 2 (p. 72), with the Définition and Scholie of p. 73 (not in the count).* A first version of
+Proposition 4 (transposes of $\alpha_*$, uniqueness of $\beta_*$, condition (iii)) and of the
+bijection $\alpha_* \mapsto {}^t\alpha_*$, ${}^t{}^t\alpha_* = \alpha_*$, superseded by 9.19 and
+9.18; its content is covered by `prop4` and `transpose_unique`.
+
+*Unlabelled, p. 77 (not in the count).* Corollaires 1 and 2 of Spat 2: De Morgan for
+$\complement$ and $\complement 0 = 1$. Immediate; in Lean as `Spatios.cpl_sup`, `Spatios.cpl_inf`,
+`Spatios.sup_cpl`.
 
 **9.10 — Proposition 1 (p. 79).** For a spatios $\Sigma$ with its canonical disposition,
 $\sigma : \Sigma \to \Sigma_\Sigma$, $x \mapsto \mathrm{supp}^\circ\{x\}$, is an isomorphism of
@@ -221,8 +233,11 @@ uses neither a) nor the first half of b′).
 $x \mathbin{\vert o\vert} y$ as soon as the elements of $E'$ below $x$ are disjoint from those
 below $y$, the spatios $\Sigma_E$ and $\Sigma_{E'}$ are isomorphic (by $S \mapsto S \cap E'$ and
 $\psi$).
-**Lean:** `Cor5Page`, `cor5_page_false`, `cor5_p87` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status: *corrected*. For an
-arbitrary preorder it fails (`cor5_page_false`): on two points with nothing disjoint, the
+**Lean:** `Cor5Page`, `cor5_page_false`, `cor5_p87` in `Grothendieck/Order/Folder156_9Transposes.lean`. Status: *proved*.
+« Disposition préordonnée » is defined nowhere; his one-line proof (the density hypothesis is
+« plus forte a priori » than (v)) assumes the link $x' \le x \Rightarrow \sigma(x') \le \sigma(x)$
+between the preorder and the disjunction, which `cor5_p87` takes. For an arbitrary preorder,
+ignoring the disjunction, it fails (`cor5_page_false`): on two points with nothing disjoint, the
 preorder where everything is below everything and $E' = \{1\}$, the hypothesis holds and $S
 \mapsto S \cap E'$ is not injective. `Cor5Page` states the page's conclusion through its weakest
 part, that injectivity. Corrected (`cor5_p87`): when the preorder is finer than the canonical
@@ -331,18 +346,33 @@ elements do; any finite family of pairwise disjoint elements does.
 `Grothendieck/Order/Folder156_9Spatios.lean`. Status: *proved*. The cardinals in parentheses in
 (iii) are not formalised.
 
+**9.31 — Corollaire 2 (p. 110).** Under Corollaire 1 (iii) (orthomodularity): for $\alpha$,
+$\beta \neq 0$ disjoint with $\alpha \vee \beta \neq 1$, $\alpha$, $\beta$, $\gamma = \complement(\alpha
+\vee \beta)$ form a « base » of the Boolean algebra generated by $\alpha$, $\beta$; under the
+conditions of Lemme 2, with $0 < b < c < 1$, $\alpha = b$, $\beta = c \wedge \complement b$,
+$\gamma = \complement c$ form a base of the algebra generated by $b$, $c$.
+**Lean:** `cor2_p110`, `cor2_p110_card`, `cor2_p110_lemme2`, `sup_inf_cpl_eq` in `Grothendieck/Order/Folder156_9Answers.lean`.
+Status: *proved*. « Base »: the Sups of the subfamilies of $(\alpha, \beta, \gamma)$ are closed
+under $\complement$ and are exactly the generated elements; with $\alpha, \beta \neq 0$, $\alpha
+\vee \beta \neq 1$ there are $2^3$ of them. The page gives no proof; ours: $(\alpha \vee \beta)
+\wedge \complement \alpha = \beta$ by the orthomodular law, then the computation of Lemme 2.
+
 **9.26 — Question (p. 110).** Is every spatios orthomodular? Every finite one? If orthomodular,
-is it Boolean?
+is it Boolean? Is it, under the analogue of Corollaire 1 (iiii) for arbitrary families of
+mutually disjoint elements? And what happens for an ordered set $L$ with $x \mathbin{\vert
+o\vert} y$ iff $x < y$ or $y < x$ (« Il faudrait absolument … »)?
 **Lean:** `o6_not_orthomodular`, `o6_supports`, `mo2_orthomodular`, `mo2_not_distrib`,
-`mo2_supports` in `Grothendieck/Order/Folder156_9.lean`. Status: *refuted*. All three answers are
-no. He doubted the first, and for the second the margin says no, with a counterexample of 10
-elements; ours has 6: the six-element hexagon of the four-point path is a
-finite spatios that is not orthomodular; the spatios of the disposition $0 \perp 1$, $2 \perp 3$
-is orthomodular and not distributive. The latter also answers his fourth question, whether the
-analogue of the condition for arbitrary families of disjoint elements makes $\Sigma$ Boolean: no,
-`MO2` being finite (by hand). The page ends by asking for the spatios of an ordered set with $x$,
-$y$ disjoint iff $x < y$ or $y < x$: the four-point path is that of the fence $0 < 1 > 2 < 3$, so
-orthomodularity fails there too (by hand).
+`mo2_supports` in `Grothendieck/Order/Folder156_9.lean`; `fenceLe`, `fenceLe_order`,
+`o6_iff_fence` in `Grothendieck/Order/Folder156_9Answers.lean`. Status: *refuted*. All answers are no. He doubts the first two
+(« J'en doute fort ! », « J'en doute également »), and the margin of the second, in both
+transcriptions, claims a finite counterexample with card $\Sigma = 10$ (« Non, contre-exemple
+avec card Σ = 10 »), which is not reconstructed; ours has 6 elements: the hexagon of the
+four-point path is a finite spatios that is not orthomodular. The spatios $MO_2$ of the
+disposition $0 \perp 1$, $2 \perp 3$ is orthomodular and not distributive; being finite, it also
+answers the fourth question (arbitrary families of mutually disjoint elements reduce to finite
+ones, which generate Boolean subalgebras by 9.25), checked by hand. The last request is answered
+by $O_6$ itself: its disposition is exactly the comparability relation of the four-element fence
+$0 < 1 > 2 < 3$ (`o6_iff_fence`), so for ordered sets too the spatios need not be orthomodular.
 
 **9.27 — Lemme 1 (pp. 114–115).** Let $(e_i)$ be mutually disjoint elements of a spatios with
 supremum $1$. They lie in a sub-spatios that is a Boolean algebra (they are commensurable) iff
@@ -402,14 +432,14 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
 | 9.6 | 15 | Théorème | `𝒜̂(L)` | `Strates.theoreme_p15` | proved | The reading's proof. |
 | 9.7 | 15 | Corollaire 1 | `𝒜̂(L)` | `Strates.cor1_page_false`, `Strates.cor1_p15` | corrected | False « sous la condition H_L » (`L` a point); true with `F* ≠ ∅`. |
 | 9.8 | 49 (43–48) | Proposition | Atspat, At 4 | `prop49`, `prop49_page_false`, `ringLE_antisymm_iff`, `atspat2_page_false` | corrected | With Atspat 1–3 alone false; with At 4 (« à imposer d'avance ») proved, the structure unique, `≪` = condition (R). Atspat 2 with non-strict `⊴`, as we read it, is inconsistent. |
-| 9.9 | 71 | Lemme | disposition | `lemme_p71`, `lemme_p71_injective`, `P71Bijection`, `lemme_p71_not_bijective` | corrected | The bijection of the page is refuted (`σ_E` need not be injective); the formula and the injection are proved. |
+| 9.9 | 71 | Lemme 1 | disposition | `lemme_p71`, `lemme_p71_injective`, `P71Bijection`, `lemme_p71_not_bijective` | corrected | The bijection of the page is refuted (`σ_E` need not be injective); the formula and the injection are proved. |
 | 9.10 | 79 | Proposition 1 | spatios | `prop1`, `prop1Iso` | proved | Order isomorphism commuting with `∁`, inverse `Sup`. `Σ_E` of p. 78 is `Disposition.instSpatios`. |
 | 9.11 | 80–83 | Proposition 2 | disposition, spatios | `prop2`, `prop2_unique`, `prop2Iso` | proved | The page writes `σ` for `α` in the diagram and in a); `β ∘ α̃ = id` shown directly. |
 | 9.12 | 82 | Lemme | spatios | `lemme_p82` | proved |  |
 | 9.13 | 83–86 | Corollaire 1 | disposition | `cor1_p83`, `cor1_p83_iso`, `cor1_p83_surjection_false` | proved | (ii), unfinished on the page, in the form the proof uses. With « surjection » (Book V) it is not equivalent. |
 | 9.14 | 85 | Lemme | spatios | `lemme_p85` | proved |  |
 | 9.15 | 86 | Corollaire 2 | spatios | `cor2_p86` | proved | b′) ⇒ b) uses neither a) nor `β(Σ) ⊂ Σ_E`. |
-| 9.16 | 87 | Corollaire 5 | disposition, preorder | `Cor5Page`, `cor5_page_false`, `cor5_p87` | corrected | False for an arbitrary preorder; holds for a preorder finer than the canonical order. |
+| 9.16 | 87 | Corollaire 5 | disposition, preorder | `Cor5Page`, `cor5_page_false`, `cor5_p87` | proved | « Disposition préordonnée » undefined; made precise (preorder finer than the canonical order), the link his proof assumes. Ignoring the disjunction it fails. |
 | 9.17 | 89 | Proposition 3 | disposition | `Transposes`, `prop3` | proved | The second relation of (iii) b) read with `supp°_E'` and `β̄ A'`. |
 | 9.18 | 90–93 | Corollaire | transposes | `cor_p91`, `cor_p91_sigma`, `alphaStar_eq_iSup`, `transpose_unique` | proved |  |
 | 9.19 | 94–96 | Proposition 4 | disposition | `alphaStar`, `gammaP`, `prop4` | proved | The page's final numbering ((v) was first (ii)). |
@@ -419,11 +449,17 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
 | 9.23 | 108 | Lemme 1 | lattice, antitone `∁` | `lemme1`, `lemme1_max` | proved |  |
 | 9.24 | 108 | Lemme 2 | spatios | `lemme2`, `Lemme2ivPage`, `lemme2_iv_page_iff`, `lemme2_iv_page_false`, `lemme2_iv_variant_iff`, `lemme2_ii_unit` | corrected | The last line of (iv) as we read it forces `c = 1`: refuted. The second transcription's reading is equivalent to (iii). (ii) needs `Σ ≠ 0`. The NB on `n` is not formalised. |
 | 9.25 | 108–110 | Corollaire | spatios | `corollaire_p108` | proved | The cardinals in parentheses in (iii) are not formalised. |
-| 9.26 | 110 | Question | spatios | `o6_not_orthomodular`, `mo2_orthomodular`, `mo2_not_distrib` | refuted | All three answers are no. He doubted the first; for the second his margin announces a counterexample with 10 elements (ours has 6). |
+| 9.31 | 110 | Corollaire 2 | spatios, orthomodular | `cor2_p110`, `cor2_p110_card`, `cor2_p110_lemme2` | proved | « Base »: partial Sups closed under `∁`, equal to the generated elements. |
+| 9.26 | 110 | Question | spatios | `o6_not_orthomodular`, `mo2_orthomodular`, `mo2_not_distrib`, `o6_iff_fence` | refuted | All answers no. His margin claims a counterexample of card 10; ours has 6. `O6` is the fence `0 < 1 > 2 < 3` he asks about. |
 | 9.27 | 114–115 | Lemme 1 | spatios | `lemme1_p114`, `lemme1_p114_min`, `lemme1_p114_nb` | proved | « non nuls » used only for the NB. |
 | 9.28 | 115 | Corollaire 1 | spatios | `cor1_p115`, `admissible_iff` | proved | Cardinals not formalised. |
 | 9.29 | 117–118 | Lemme 2 | spatios | `lemme2_p118`, `lemme2_p118_min` | proved | The generated algebra is `𝔓(B̂ ⊔ {e₀})`, not `𝔓(B̂)`, when `Sup A ≠ 1`; not formalised. |
 | 9.30 | 120–121 | Lemme 3 | spatios | `lemme3_discrete`, `lemme3_forward`, `lemme3_page_false`, `lemme3_corrected` | corrected | « Il suffit » false in `O6`; holds with condition a) of Lemme 2 at each step. |
+
+Row 9.31 was added after the review of 20 December; it is numbered after the existing rows and
+placed at its page. The Questions of p. 2 and pp. 99–100 are not statements and stay out of the
+count, left open; the Question of p. 107 is the unlabelled item above, the Question of p. 110 is
+9.26.
 
 ## 5. Divergences and doubts
 
@@ -442,7 +478,9 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
    (`cor1_p104`, `cor1_p104_g`). Checked by hand on the transcriptions.
 6. **False** (9.26, p. 110, as a hope). Spatios need not be orthomodular, even finite ones
    (`o6_not_orthomodular`), and orthomodular ones need not be Boolean (`mo2_not_distrib`). The
-   author doubted the first, and his margin denies the second.
+   author doubted the first two himself and claims in the margin a counterexample of cardinal
+   10 (not reconstructed; ours has 6). $O_6$ is the comparability disposition of the fence
+   $0 < 1 > 2 < 3$ (`o6_iff_fence`), the case the page asks for.
 7. **Gap** (9.13, pp. 83–86). Condition (ii) is unfinished on the page; it is formalised in the
    form the proof uses (`cor1_p83`). With « surjection », which Book V keeps, it is not
    equivalent (`cor1_p83_surjection_false`).
@@ -452,8 +490,9 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
 9. **False** (9.8, p. 49). « Avec les seuls axiomes » Atspat 1–3 the equivalence fails
    (`prop49_page_false`); with At 4, which pp. 46, 48 say must be imposed, it holds
    (`prop49`).
-10. **False** (9.16, p. 87). For an arbitrary preorder, the conclusion fails (`cor5_page_false`);
-    it needs the preorder finer than the canonical order (`cor5_p87`).
+10. **Gap** (9.16, p. 87). « Disposition préordonnée » is undefined; made precise as a preorder
+    finer than the canonical order, the link his proof assumes, the Corollaire holds
+    (`cor5_p87`). `cor5_page_false` shows the link cannot be dropped.
 11. **Misprint** (9.17, p. 89). The second relation of (iii) b) is written with
     $\mathrm{supp}^\circ_E$ and $\bar\beta B$; read with $\mathrm{supp}^\circ_{E'}$ and $\bar\beta
     A'$ (`prop3`). Checked by hand.
@@ -473,3 +512,13 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
     \Leftrightarrow X \mathbin{\vert o\vert} Y$ » is false (`Strates.incid_iff_dis_false`); the
     implication holds.
 17. **Gap** (9.6, p. 15). No proof on the page; the reading's proof works (`Strates.theoreme_p15`).
+18. **Gap** (9.31, p. 110). Corollaire 2 is stated without proof; it holds under Corollaire 1
+    (iii) (`cor2_p110`).
+
+## References
+
+- G. Kalmbach, *Orthomodular Lattices*, Academic Press, 1983: orthomodularity, the hexagon $O_6$
+  as the standard non-orthomodular ortholattice, $MO_2$.
+- D. J. Foulis and C. H. Randall, « Operational statistics I. Basic concepts », *J. Math. Phys.*
+  13 (1972), 1667–1675: orthogonality spaces (a symmetric, irreflexive relation) and their
+  complete ortholattices of closed sets, which are the dispositions and spatios of this chapter.

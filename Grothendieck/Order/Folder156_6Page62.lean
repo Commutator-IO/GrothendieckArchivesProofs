@@ -10,11 +10,13 @@ public import Grothendieck.Order.Folder156_Versions
 import Grothendieck.Attr
 
 /-!
-# Folder 156-6, p. 62: At 9 alone does not give (1.58)
+# Folders 156-6, p. 62, and 156-7, p. 20: At 9 alone does not give At L 2
 
-The second Corollaire of page 62 (number 6.10 of `docs/geometrie-des-formes/chapter-6-ateliers.md`)
-says that, in an arbitrary atelier, the stability of disjointness under refinement (1.58),
-`F ∥ G`, `F' ≪ F`, `G' ≪ G ⇒ F' ∥ G'`, holds as soon as At 9 does. It is false.
+Axiom At L 2 of page 20 of folder 156-7 is At 9 of folder 156-6 together with the stability of
+disjointness under refinement (1.58), `F ∥ G`, `F' ≪ F`, `G' ≪ G ⇒ F' ∥ G'`. At 1 to At 9 do not
+give it. That (1.58) does not follow from At 9, against the second Corollaire of page 62 of
+156-6, is `Atelier.cor62Second_false` in `Folder156_6Answers.lean`; the witness here is built by
+the construction of 156-7, so that At L 2 can be read in it.
 
 The witness has four multistrates `a`, `b`, `x`, `y`, no two of them comparable for `≤`, with
 `x ≪ a` and `y ≪ b`, and `a ≬ b` the only compatible pair of distinct elements. Its figures are
@@ -27,8 +29,6 @@ not compatible, so At 9 holds because its hypothesis never does, while `{a} ∥ 
 * `atelierN4`: the atelier, by the construction of 156-7 (`MLambdaOrd.atelier`) read in the
   second mouture (`Folder156_Versions.toSecond`), hence At 1 to At 7.
 * `atelierN4_at8`, `atelierN4_at9`: it satisfies At 8 and At 9.
-* `page62_cor2_false`: (1.58) fails in it. The statement holds with Atens 2 added
-  (`Atelier.disj_of_ll_of_atens2`) or from At 11 (`Atelier.disj_of_ll`).
 * `atelierN4_not_atL2`: At L 2 of 156-7 (page 20) fails in it, so At 9 alone does not give At L 2.
 
 ## References
@@ -175,17 +175,8 @@ theorem disj_ab : Disj (tilde hN4 N4.a) (tilde hN4 N4.b) := by
 theorem not_disj_xy : ¬ Disj (tilde hN4 N4.x) (tilde hN4 N4.y) := fun h =>
   absurd ((compat_tilde hN4).1 h.1) (by decide +kernel)
 
-/-- **Page 62, second Corollaire (6.10), is false**: « validité de (1.58), si `𝔉` satisfait
-At 9 ». The six-element atelier `atelierN4` satisfies At 1 to At 9, and in it `ã ∥ b̃`, `x̃ ≪ ã`,
-`ỹ ≪ b̃`, but `x̃` and `ỹ` are not disjoint. -/
-@[montpellier "156-6, 62"]
-theorem page62_cor2_false : atelierN4.At8 ∧ atelierN4.At9 ∧
-    ¬ ∀ F G F' G' : Fig N4 N4.compat, Disj F G → atelierN4.ll F' F → atelierN4.ll G' G →
-      Disj F' G' :=
-  ⟨atelierN4_at8, atelierN4_at9, fun h => not_disj_xy (h _ _ _ _ disj_ab
-    (pt_mem_omb N4.a).2 (pt_mem_omb N4.b).2)⟩
-
 /-- At L 2 of 156-7 (page 20) fails in the witness: At 1 to At 9 do not give it. -/
+@[montpellier "156-7, 20"]
 theorem atelierN4_not_atL2 : ¬ (Folder156_Versions.toThird atelierN4).AtL2 := fun h =>
   not_disj_xy ((h _ _ (isMult_tilde hN4 N4.a) (isMult_tilde hN4 N4.b)).1 disj_ab _
     (pt_mem_omb N4.a) _ (pt_mem_omb N4.b))

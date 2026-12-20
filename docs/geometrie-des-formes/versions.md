@@ -84,7 +84,7 @@ Each cell says what the draft of the row gives in the draft of the column.
 
 - **V.1.** A sup-prime element is irreducible. With At 2, every irreducible element is a strate of itself, hence sup-prime. So the strata of the two drafts coincide, and At 3 is C 3. In $M_3$ the atoms are irreducible and not sup-prime. This is ours: the page only renames.
 - **V.2.** The order properties come from C 6 (a) and C 7₀ (`raff_trans`, `raff_antisymm`, which follow pp. 73 and 82–83). At 4 in one direction is his Prop. 78 a). At 5, restated with equal strata, is 4.16 b).
-- **V.3–V.5.** Checked field by field. (1.58) comes from At 11 (his route) or from At D, not from At 1–At 9 (`page62_cor2_false`), and At 12 from `prop1_8_mpr`.
+- **V.3–V.5.** Checked field by field. (1.58) comes from At 11 (his route) or from At D, not from At 1–At 9 (`Atelier.cor62Second_false`), and At 12 from `prop1_8_mpr`.
 - **V.6.** Ours. Mag 2 gives $Y' \le Y$ with $Z \mathring{\ll} Y'$, then $X'' \le X$ with $Y' \mathring{\ll} X''$. Prop. 3 gives $Z \mathring{\ll} X''$. Two faces of $X$ in which $Z$ is interior coincide, so $X'' \le X'$.
 - **V.8.** His argument of p. 105.
 - **V.9.** The figures are closed under bounded unions, and the multistrates are the $\tilde X$. At 5, At 6 and At 7 are Cor. 3 p. 10, Mag 2 with Cor. 2 p. 9, and Prop. 3 p. 10.

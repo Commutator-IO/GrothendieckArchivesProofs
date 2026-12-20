@@ -4,7 +4,9 @@
 156-6 (93 pages). Lean: `Grothendieck/Order/Folder156_6Atelier.lean` (the structure `Atelier`),
 `Grothendieck/Order/Folder156_6.lean` (pp. 40, 44–45, 49–50), `Grothendieck/Order/Folder156_6Lieux.lean`
 (lieux, gluing and subdivisions, pp. 59–84; the set ateliers of p. 57; the At* of pp. 31–33),
-`Grothendieck/Order/Folder156_6Scholie.lean` (the Théorème-scholie of pp. 32–33, corrected).
+`Grothendieck/Order/Folder156_6Scholie.lean` (the Théorème-scholie of pp. 32–33, corrected),
+`Grothendieck/Order/Folder156_6Answers.lean` (the counterexample to the second corollary of p. 62,
+the statements 6.22–6.39, a model of At 1–At 13, the Remarque of p. 44).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -54,6 +56,14 @@ Each theorem assumes only the axioms it uses. Nothing is shared with the C of 15
 
 ## 3. Results, in the order of the pages
 
+**6.22 — Corollaire 1 (p. 22).** For a figure $F$, $\le$ and $\ll$ coincide on $\tilde F$.
+**Lean:** `Atelier.cor1_22` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*. By At 6, the strates of
+one figure being compatible.
+
+**6.23 — Corollaire 2 (p. 22).** For compatible $F \between G$, $F \ll G$ iff $F \le G$.
+**Lean:** `Atelier.cor2_22` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*. His proof: by At 4 reduce
+to strates, then At 6.
+
 **6.1 — Proposition (p. 23).** $F \le G$ iff $\tilde F \subset \tilde G$ iff
 $\mathrm{Multomb}\,F \subset \mathrm{Multomb}\,G$ iff $\mathrm{Multomb}\,F$ is a sub-figure of
 $\mathrm{Multomb}\,G$.
@@ -66,6 +76,12 @@ figures.
 `Grothendieck/Order/Folder156_6Atelier.lean`. Status: *proved*. Compatibility is stated as the
 existence of $F \vee G$. The NB (the converse is false) is not formalised.
 
+**6.24 — Corollaire 2 (p. 24).** If $F \parallel G$, then $\mathrm{Multomb}\,F$ and
+$\mathrm{Multomb}\,G$ are disjoint: no common strate, both closed in $\mathrm{Multomb}(F \vee G)$.
+**Lean:** `Atelier.cor2_24` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*. As the page says, from
+the Corollaire of p. 23 and (1.40): a common member $\mathrm{Omb}\,X = \mathrm{Omb}\,Y$ forces $X = Y$,
+a non-empty strate under both.
+
 **6.3 — Proposition (pp. 24–27).** $G \ll F$ iff $\mathrm{Multomb}\,G \ll \mathrm{Multomb}\,F$.
 **Lean:** `Atelier.ll_iff_multombLl` in `Grothendieck/Order/Folder156_6Atelier.lean`. Status:
 *proved*. $\mathrm{Multomb}\,G \ll \mathrm{Multomb}\,F$ is encoded as on p. 25:
@@ -74,7 +90,23 @@ square (1.42) commute, read as $Z \mathring{\ll} X \Rightarrow Z \mathring{\ll} 
 (`MultombLl`). The direct sense uses At 5 and At 7, the converse At 4 only, not the growth of
 $f$, as p. 27 notes.
 
+**6.25 — Corollaire (p. 26).** For a multistrate $X \ll G \ll F$, if $X'$ is the least element of
+$G^X$ and $X''$ the least element of $F^{X'}$, then $X''$ is the least element of $F^X$.
+**Lean:** `Atelier.cor_26` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*. The page states it, then
+says « il semble qu'il faille le prendre en axiome » and posits At 7 (p. 27), from which it
+follows (least strates are interior, At 7 composes them).
+
+**6.26 — Corollaire 2 de la prop. (p. 27).** $F \ll G$ iff $\mathrm{Omb}\,F \subset \mathrm{Omb}\,G$
+and the equivalence relation of $\varphi_F$ on $\mathrm{Omb}\,F$ is finer than the one induced from
+$\mathrm{Omb}\,G$.
+**Lean:** none. Status: *suspect*. The margin doubts it (« Ce ne sera … vrai »); not formalised.
+
 *Scholie (p. 28, not in the count).*
+
+**6.27 — Corollaire (p. 31).** If $\Phi \subset \Psi$ in $\mathfrak{F}_\mathcal{M}$, then $\Phi$ is
+closed in $\Psi$, a sub-figure.
+**Lean:** `Ensembliste.subFig_of_subset` in `Grothendieck/Order/Folder156_6Scholie.lean`. Status:
+*proved*. From At\*2 (its equality part), as on the page.
 
 **6.4 — Théorème-scholie (pp. 32–33).** Ateliers (At 1–At 7) are the same as pairs
 $(\mathcal{M}, \mathfrak{F})$ of set figures with At\*1–At\*5 as listed on p. 33.
@@ -127,7 +159,8 @@ $I$ finite, stability under binary unions suffices, and not for $I = \mathbb{N}$
 $\mathcal{M}' \mapsto \mathrm{Env}(\mathcal{M}')$ are inverse bijections between specious closed
 parts of $\mathfrak{F}$ and closed parts of $\mathcal{M}$.
 **Lean:** `Atelier.speciousEquiv` in `Grothendieck/Order/Folder156_6Atelier.lean`. Status:
-*proved*. An `Equiv`; only At 2 is used (the page names At 1–At 3).
+*proved*. An `Equiv`; only At 2 is used (the page names At 1–At 3). For an ordered set with
+At 1–At 3 and no $\ll$, as the page states it: `Atelier.speciousEquivOfLe` (Remarque of p. 44).
 
 *Unlabelled, pp. 44–45, 49–50 (not in the count).* In the trivial atelier of an ordered set
 ($\ll := \le$), At 8 holds iff the order is equality; the « successeur » reading is strictly
@@ -142,7 +175,12 @@ $F' \mapsto \mathrm{multomb}\,F'$ is a bijection from sub-figures of $F$ onto cl
 of $\mathrm{multomb}\,F$ (1.53).
 **Lean:** `Atelier.le_iff_omb`, `Atelier.multomb_injOn`, `Atelier.exists_multomb_eq` in
 `Grothendieck/Order/Folder156_6Atelier.lean`. Status: *proved*. Under At 8 (with At 1, At 2,
-At 5). Not formalised: « $F$ élémentaire iff $\mathrm{multomb}\,F$ l'est ».
+At 5). The Corollaire « $F$ élémentaire iff $\mathrm{multomb}\,F$ l'est » is 6.28.
+
+**6.28 — Corollaire (p. 46).** $F$ is elementary (a multistrate) iff $\mathrm{multomb}\,F$ is
+(has a largest member).
+**Lean:** `Atelier.cor_46` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*. Under At 8, by 6.6:
+$\mathrm{omb}\,Y \subset \mathrm{omb}\,X$ gives $Y \le X$, so $F \le X$.
 
 **6.7 — Lemme (p. 49).** For ordered sets $I$, $I'$, $\varphi \mapsto \varphi^{-1}$ from increasing
 maps $I \to I'$ to maps between closed parts is injective, and its image is formed of the maps
@@ -171,7 +209,8 @@ specious.
 
 **6.9 — Proposition (p. 59).** $F \parallel G$ iff all their strates are pairwise disjoint.
 **Lean:** `Atelier.disj_iff_strates` in `Grothendieck/Order/Folder156_6Atelier.lean`. Status:
-*proved*. Uses At 2, At 3. The stability (1.58) beside it (refinements of disjoint figures are
+*proved*. Uses At 2, At 3; for an ordered set with At 1–At 3 alone, as on the page,
+`Atelier.disj_iff_strates_of_le`. The stability (1.58) beside it (refinements of disjoint figures are
 disjoint) is proved from At 11, as on p. 70 (Corollaire 3 (i)), with (1.59) (two lieux are
 disjoint iff compatible and distinct): `Atelier.disj_of_ll`, `Atelier.disj_iff_of_isLieu` in
 `Grothendieck/Order/Folder156_6Lieux.lean`. His proof: restrict $F'$, $G'$ to the strates of $F$, $G$, glue by At 11 into $H'
@@ -179,18 +218,20 @@ disjoint iff compatible and distinct): `Atelier.disj_of_ll`, `Atelier.disj_iff_o
 counterexample of p. 60 to (1.58) for Atens♯ is not formalised.
 
 **6.10 — Corollaire (p. 62).** Under At 9 and Atens 2 (two distinct lieux are compatible), two
-figures are disjoint iff their lieux are pairwise disjoint; second corollary: (1.58) « si At 9 ».
+figures are disjoint iff their lieux are pairwise disjoint; second corollary: « dans le cas des
+ateliers quelconques », (1.58) « si 𝔉 satisfait At 9 ».
 **Lean:** `Atelier.cor62`, `Atelier.Atens2`, `Atelier.disj_of_omb`, `Atelier.disj_of_ll_of_atens2`,
-`Atelier.disj_iff_omb` in `Grothendieck/Order/Folder156_6Lieux.lean`; `atelierN4`,
-`atelierN4_at8`, `atelierN4_at9`, `page62_cor2_false` in `Grothendieck/Order/Folder156_6Page62.lean`.
-Status: *corrected*. The first corollary holds, the second is false as written. Stated in an abstract atelier, Atens 2
-(a property of the set ateliers) taken as a hypothesis. $\Leftarrow$ needs At 9 alone
-(`disj_of_omb`). The second corollary, stated « dans le cas des ateliers quelconques », fails in a
-six-element atelier satisfying At 1–At 9 (`page62_cor2_false`): the multistrates are $a$, $b$, $x$,
-$y$, incomparable for $\le$, with $x \ll a$, $y \ll b$, and $a \between b$ the only compatible pair;
-the figures are $\emptyset$, $a$, $b$, $a \vee b$, $x$, $y$. The lieux $x$, $y$ are not compatible,
-so At 9 holds vacuously; $a \parallel b$, but $x$ and $y$ are not disjoint. It holds with Atens 2
-added (`disj_of_ll_of_atens2`), and (1.58) holds under At 11 (`disj_of_ll`). With At 11 in place of
+`Atelier.disj_iff_omb` in `Grothendieck/Order/Folder156_6Lieux.lean`; `Atelier.Cor62Second`,
+`Atelier.cor62Second_false`, `Ex62.atelier`, `Ex62.at8`, `Ex62.at9`, `Ex62.not_disj_of_ll`,
+`Ex62.not_at10`, `Ex62.not_at11`, `Ex62.not_atens2` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *corrected*.
+The first corollary is proved, stated in an abstract atelier, Atens 2 (a property of the set
+ateliers) taken as a hypothesis. $\Leftarrow$ needs At 9 alone (`disj_of_omb`). The second
+corollary, as written for arbitrary ateliers, is **false**: the six-element atelier
+$\{\bot, a, b, a \vee b, x, y\}$ ($x \ll a$, $y \ll b$, both refining $a \vee b$, $x$ and $y$
+not compatible) satisfies At 1–At 9, $a \parallel b$, but $x$, $y$ are not disjoint
+(`cor62Second_false`; the reviewer's counterexample, checked by `decide`; both transcriptions
+read « si 𝔉 satisfait At 9 », Book V scan 063). It fails Atens 2, At 10 and At 11. Corrected:
+with Atens 2 (`disj_of_ll_of_atens2`) or with At 11 (`disj_of_ll`) it holds. With At 11 in place of
 Atens 2 the criterion holds in any atelier (`disj_iff_omb`). The page's route: $\Leftarrow$ by At 9
 on pairs of strates and the Proposition of p. 59; $\Rightarrow$ because a lieu cannot refine two
 disjoint figures, then Atens 2 and (1.59). No support argument (the reading's footnote uses
@@ -221,6 +262,26 @@ stated on deployments rather than through `pull`.
 (iii) $F' = \sup F'_i$.
 **Lean:** `Atelier.cor3_66` in `Grothendieck/Order/Folder156_6Atelier.lean`. Status: *proved*.
 
+**6.29 — Cor. (At 11') (p. 68).** For multistrates $X \between Y$, $X' \ll X$, $Y' \ll Y$ and
+$T = X \cap Y$, if $X' \vert T = Y' \vert T$ then $X' \between Y'$.
+**Lean:** `Atelier.cor_68`, `Atelier.isRestr_self` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*.
+Under At 11. His argument (the NB of p. 68): the restrictions of $X'$ and $Y'$ to the strates of
+$X \vee Y$ agree where both are defined and glue into a refinement having $X'$, $Y'$ as
+sub-figures.
+
+**6.30 — Corollaire 2 (p. 69).** For $F = \mathrm{Sup}\,F_i$ (as in Cor. 3 of p. 66), a compatible
+system of refinements $F'_i \ll F_i$ comes from a unique refinement of $F$; for finite $I$, At 11'
+suffices.
+**Lean:** none. Status: *ready*. The page's indication (pp. 68–69): restrict to the strates and
+glue by At 11; uniqueness by 6.15.
+
+**6.31 — Cor. 3 (p. 70).** For $F \parallel G$: (i) $F' \ll F$, $G' \ll G$ give $F' \parallel G'$
+and $F' \amalg G' \ll F \amalg G$; (ii) $(F', G') \mapsto F' \amalg G'$ is a bijection
+$\mathrm{Raff}(F) \times \mathrm{Raff}(G) \to \mathrm{Raff}(F \amalg G)$, inverse $H' \mapsto (H'
+\vert F, H' \vert G)$.
+**Lean:** `Atelier.disj_of_ll` in `Grothendieck/Order/Folder156_6Lieux.lean`. Status: *partial*.
+(i) is (1.58), proved from At 11 by the page's route (6.9); (ii) is not formalised.
+
 **6.16 — Corollaire 4 (pp. 71–72).** A set $S$ of lieux is the set of strates of a (discrete)
 figure refining $F$ iff $S \subset \mathrm{omb}\,F$ and, for every strate $X$ of $F$, $S \cap
 \mathrm{omb}\,X$ is the set of strates of a figure.
@@ -244,6 +305,27 @@ stated for multistrates, and holds under it. The passage to figures is ours: by 
 enough to treat a strate $X'$ of $F'$ and a strate $Y'$ of $G'$, which lie in $F' \vert X$, $G'
 \vert Y$ for strates $X$, $Y$; then $(F' \vert X) \vert (X \wedge Y) \le F' \vert K$, and At 12
 applies.
+
+**6.32 — Cor. Main (p. 76), for figures.** For $G \le F$, $F' \ll F$ inducing $F'_G = F' \vert G$,
+and $G' \ll G$ with $F'_G \le G'$: $F' \between G'$ and $F' \cap G' = F'_G$.
+**Lean:** `Atelier.corMain_76` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*, under At 12. The page
+asks « Est-ce que ça résulte des autres axiomes ? » and posits At 12, which implies it (p. 77);
+here through 6.18. Whether At 1–At 11 imply it is not settled.
+
+**6.33 — Corollaire Main (p. 76), for multistrates.** For $Y \le X$, $X' \mathring{\ll} X$, $Y'
+\mathring{\ll} Y$ and $X'_Y = X' \vert Y$: $X'_Y \between Y'$ implies $X' \between Y'$.
+**Lean:** `Atelier.corMain_76_mult` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*, under At 12, as
+p. 77 says (with $K = Y$); only $\ll$ is used, not $\mathring{\ll}$.
+
+**6.34 — Corollaire 1 (p. 78), « ancien At 9'' ».** Under At $9_\Sigma$, (i) of At $9_\Sigma$ and
+$K = X \cap Y \in \mathcal{M}$ give $X \between Y$.
+**Lean:** none. Status: *not formalised*: the $\Sigma$-ateliers (a full subcategory $\Sigma$ of
+ordered sets) are not encoded. The page's proof is one line ($K \in \mathcal{M} \Rightarrow
+\tilde K \in \Sigma$).
+
+**6.35 — Corollaire 2 (p. 78), « ancien At 9' ».** If $\Sigma$ contains the ordered sets
+$\tilde F$, then $X \between Y$ iff (i).
+**Lean:** none. Status: *not formalised*, for the same reason.
 
 **6.19 — Proposition (p. 81).** For $F' \ll F$: if some figure is disjoint from $F'$ and not
 from $F$, one can be found that moreover refines $F$ (a lieu of $F$).
@@ -270,31 +352,85 @@ struck, is not formalised. His proof: (i) ⇒ (ii) since a lieu of $F$ disjoint 
 disjoint from $F$; (ii) ⇒ (i) by 6.19; (ii) ⇒ (iii) by Corollaire 5 of p. 72; (iii) ⇒ (ii)
 because $F' \vee x \ll F$, checked strate by strate with At 4.
 
+**6.36 — Proposition (p. 85).** The subdivision relation $F' \preccurlyeq F$ is an order.
+**Lean:** `Atelier.Subdiv`, `Atelier.subdiv_refl`, `Atelier.subdiv_trans`, `Atelier.subdiv_antisymm`
+in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*. $F' \preccurlyeq F$ is encoded by condition (i) of 6.21
+($F' \ll F$, every figure disjoint from $F'$ is disjoint from $F$), equivalent to (ii), (iii) under
+At 8–At 11 and At 13 (`Atelier.cor83`). His proof for transitivity.
+
+**6.37 — Proposition (p. 85).** If $F' \preccurlyeq F$ and $G \le F$, then $F' \vert G
+\preccurlyeq G$.
+**Lean:** `Atelier.subdiv_restr` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*. Under At 9–At 11,
+At 13. His proof: a lieu of $G$ disjoint from $F' \vert G$ would be disjoint from $F'$ by the
+Lemme of p. 82.
+
+**6.38 — Corollaire (pp. 85–86).** For $F' \ll F = \mathrm{Sup}\,F_i$ and $F'_i = F' \vert F_i$:
+$F' \preccurlyeq F$ iff $F'_i \preccurlyeq F_i$ for all $i$.
+**Lean:** `Atelier.subdiv_iff_restr` in `Grothendieck/Order/Folder156_6Answers.lean`. Status: *proved*. Under At 9–At 11,
+At 13. His proof: necessity by 6.37; sufficiency by placing a lieu of $F$ in some $F_i$ and the
+Lemme of p. 82.
+
+**6.39 — Corollaire 2 (p. 86), « Recollement des subdivisions ».** For $G \le F$ and $G'
+\preccurlyeq G$, some subdivision of $F$ induces $G'$.
+**Lean:** none. Status: *gap*. The page states it as the axiom At 14 (the C 8 of the first
+mouture); no proof.
+
+*Unlabelled, p. 44 (not in the count).* The Remarque: an ordered set with At 1–At 3 and $\ll :=
+\le$ satisfies At 1–At 7. **Lean:** `Atelier.ofLe` in `Grothendieck/Order/Folder156_6Answers.lean`. With it, 6.5 and 6.9 hold
+for $(\mathfrak{F}, \le)$ with At 1–At 3 alone, as the page states them
+(`Atelier.speciousEquivOfLe`, `Atelier.disj_iff_strates_of_le`).
+
+*Unlabelled (not in the count).* A model of At 1–At 13 in which $\ll$ is not $\le$: a multistrate
+refined by a single lieu, the two incompatible (`Ex3.axiomsLieux`, `Ex3.ll_ne_le` in
+`Grothendieck/Order/Folder156_6Answers.lean`). It shows the axioms of lieux can hold with a non-trivial refinement; it is a small
+model, not a geometric one.
+
 ## 4. Status table
 
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
+| 6.22 | 22 | Corollaire 1 | At 6 | `Atelier.cor1_22` | proved | Strates of one figure are compatible. |
+| 6.23 | 22 | Corollaire 2 | At 2, At 4, At 6 | `Atelier.cor2_22` | proved | His proof. |
 | 6.1 | 23 | Proposition | At 1, At 2, At 6 | `Atelier.prop23` | proved | The step « sub-figure » uses At 6 (the page: « connu et trivial »). |
 | 6.2 | 23 | Corollaire | At 1, At 2 | `Atelier.multomb_sup`, `Atelier.multomb_inf` | proved | `F ≬ G` is the existence of `F ∨ G`. The NB (converse false) is not formalised. |
+| 6.24 | 24 | Corollaire 2 | At 1, At 2 | `Atelier.cor2_24` | proved | No common strate; both closed in `Multomb (F ∨ G)`. |
 | 6.3 | 24–27 | Proposition | At 4, At 5, At 7 | `Atelier.ll_iff_multombLl` | proved | Encoded as on p. 25 (`MultombLl`). Converse uses At 4 only, not the growth of `f` (p. 27). |
+| 6.25 | 26 | Corollaire | At 5, At 7 | `Atelier.cor_26` | proved | From At 7, which the page posits for it (p. 27). |
+| 6.26 | 27 | Corollaire 2 de la prop. | — | — | suspect | The margin doubts it. Not formalised. |
+| 6.27 | 31 | Corollaire | At\*2 | `Ensembliste.subFig_of_subset` | proved | As on the page. |
 | 6.4 | 32–33 | Théorème-scholie | At 1–At 7; At\*1–At\*5 | `Ensembliste.theoremeScholie_false`, `Ensembliste.not_prinMem_H₀`, `Ensembliste.theoremeScholie_corrige`, `Ensembliste.atStar3_raffE_H₀` | corrected | The list of p. 33 lacks the clause « `Φ_A ∈ 𝔉_𝓜` » of At\*2 (p. 31): two-point witness, as in Book V. With the clause and `RaffE` (p. 25): both constructions, At 1–At 7, both round trips. Naturality not formalised. |
 | 6.5 | 41 | Proposition | At 2 | `Atelier.speciousEquiv` | proved | An `Equiv`; only At 2 is used. `specious_iff` is the trivial case of p. 40. |
 | 6.6 | 45–46 | Corollaire | At 1, At 2, At 5, At 8 | `Atelier.le_iff_omb`, `Atelier.multomb_injOn`, `Atelier.exists_multomb_eq` | proved | Four forms a)–d) and the bijection (1.53). Not formalised: « `F` élémentaire iff `multomb F` l'est ». `at8_iff_discrete`: At 8 is strong. |
+| 6.28 | 46 | Corollaire | At 8 | `Atelier.cor_46` | proved | By 6.6. |
 | 6.7 | 49 | Lemme | posets | `pull_injective`, `exists_pull`, `pull_iSup₂`, `pull_iInf₂` | proved | False for preorders: `not_pull_injective_preorder`. |
 | 6.8 | 57–58 | Corollaire | Atens♯1, Atens♯2 | `Ensembliste.cor57` | proved | In the Scholie's encoding (parts of `Fig(𝓛)`). |
 | 6.9 | 59 | Proposition | At 2, At 3 | `Atelier.disj_iff_strates`, `Atelier.disj_of_ll` | proved | (1.58) proved from At 11, as on p. 70 (`disj_of_ll`). The counterexample of p. 60 to (1.58) (Atens♯) is not formalised. |
-| 6.10 | 62 | Corollaires | At 9, Atens 2 | `Atelier.cor62`, `page62_cor2_false`, `Atelier.disj_of_ll_of_atens2`, `Atelier.disj_of_ll` | corrected | First corollary proved (abstract atelier, Atens 2 as hypothesis). The second, (1.58) « si At 9 », is false in a six-element atelier with At 1–At 9; true with Atens 2, or under At 11. |
+| 6.10 | 62 | Corollaire | At 9, Atens 2 | `Atelier.cor62`, `Atelier.disj_of_ll_of_atens2`, `Atelier.cor62Second_false` | corrected | First corollary proved (Atens 2 as hypothesis). The second, « si At 9 » for any atelier, is false (six-element `Ex62`); true with Atens 2 or At 11. |
 | 6.11 | 64 | Proposition | At 1, At 2, At 4, At 5, At 7 | `Atelier.prop64`, `Atelier.IsRestr.ll` | proved | `F′∣G` is the predicate `IsRestr` (formula (1.60)). |
 | 6.12 | 65 | Lemme | At 4, At 5, At 7 | `Atelier.lemma65` | proved |  |
 | 6.13 | 66 | Corollaire 1 | At 2, At 4, At 6 | `Atelier.restr_isGLB` | proved |  |
 | 6.14 | 66 | Corollaire 2 | At 2, At 4, At 5 | `Atelier.restr_isLUB`, `Atelier.restr_isGLB_of_nonempty` | proved | Infima of non-empty families. By `φ⁻¹` as on the page (`ll_iff_least_le`). |
 | 6.15 | 66 | Corollaire 3 | At 2, At 4, At 5 | `Atelier.cor3_66` | proved | (i)–(iii). |
+| 6.29 | 68 | Cor. (At 11') | At 11 | `Atelier.cor_68` | proved | His gluing argument. |
+| 6.30 | 69 | Corollaire 2 | At 11 | — | ready | Gluing over a cover by sub-figures; the page indicates the proof. |
+| 6.31 | 70 | Cor. 3 | At 11 | `Atelier.disj_of_ll` | partial | (i) proved; (ii), the bijection of the `Raff`, not formalised. |
 | 6.16 | 71–72 | Corollaire 4 | At 11 | `Atelier.cor4_72` | proved | Stated without proof; ours by At 11. |
 | 6.17 | 72 | Corollaire 5 | At 2, At 3, At 5, At 8–At 10 | `Atelier.cor5_72` | proved | The page's first route (At 9, At 10). At 10 is the reading's restitution of the oblique note of p. 64. |
 | 6.18 | 73 | Proposition (?) | At 4, then At 12 | `Atelier.prop73_of_compat`, `Atelier.prop73` | proved | Both senses; the converse under At 12 (passage to figures by At 3, ours). |
+| 6.32 | 76 | Cor. Main | At 12 | `Atelier.corMain_76` | proved | Under At 12, which the page posits for it. From At 1–At 11: not settled. |
+| 6.33 | 76 | Corollaire Main | At 12 | `Atelier.corMain_76_mult` | proved | Under At 12, as p. 77 says. |
+| 6.34 | 78 | Corollaire 1 | At 9_Σ | — | not formalised | Σ-ateliers not encoded. |
+| 6.35 | 78 | Corollaire 2 | At 9_Σ | — | not formalised | Σ-ateliers not encoded. |
 | 6.19 | 81 | Proposition | At 9–At 11, At 13 | `Atelier.prop81`, `Atelier.exists_lieu_disj` | proved | The figure found is a lieu of `F`. |
 | 6.20 | 82 | Lemme | At 9–At 11 | `Atelier.lemma82` | proved | At 11 through (1.58) (« on sait par hyp. »). |
 | 6.21 | 83–84 | Corollaire | At 8–At 11, At 13 | `Atelier.cor83` | proved | (ii) with `omb F`, as the page's proof. (iv), struck, not formalised. |
+| 6.36 | 85 | Proposition | — | `Atelier.Subdiv`, `Atelier.subdiv_refl`, `Atelier.subdiv_trans`, `Atelier.subdiv_antisymm` | proved | `≼` as condition (i) of 6.21. |
+| 6.37 | 85 | Proposition | At 9–At 11, At 13 | `Atelier.subdiv_restr` | proved | His proof (Lemme of p. 82). |
+| 6.38 | 85–86 | Corollaire | At 9–At 11, At 13 | `Atelier.subdiv_iff_restr` | proved | His proof. |
+| 6.39 | 86 | Corollaire 2 | — | — | gap | Posited as the axiom At 14; no proof. |
+
+Rows 6.22–6.39 were added after the review of 20 December (labelled statements the first
+inventory left out); they are numbered after the existing rows and placed at their page.
 
 ## 5. Divergences and doubts
 
@@ -309,16 +445,21 @@ because $F' \vee x \ll F$, checked strate by strate with At 4.
    (At 12), under which it holds for figures (`Atelier.prop73`).
 4. **Gap** (At 10, p. 64). The axiom is an oblique note read by fragments; the statement used is
    the reading's restitution, and the two transcriptions disagree on whether its hypothesis
-   $X \between Y$ is struck. At L 3 of 156-7, p. 20, has the same form, which supports it
-   (`at10_iff_atL3`). `Atelier.cor5_72` depends on it. Checked by hand.
+   $X \between Y$ is struck. `Atelier.cor5_72` depends on it. Checked by hand. Independent
+   support: the third mouture states the same axiom legibly as At L 3 (156-7, p. 20;
+   `Grothendieck.Folder156_7.Atelier.AtL3`).
 5. **Gap** (6.1, 6.11, 6.13). Hypotheses the page leaves implicit (At 6 in 6.1 and 6.13; At 1,
    At 2, At 5 in 6.11) are written out in Lean. Checked by hand.
 6. **False** (Lemme of p. 49 for preorders, as first written). The struck « pré » is needed:
    `not_pull_injective_preorder`.
-7. **False** (6.10, p. 62). The second corollary, (1.58) « si At 9 », fails in a six-element
-   atelier satisfying At 1–At 9 (`page62_cor2_false`). It holds with Atens 2 added
-   (`Atelier.disj_of_ll_of_atens2`); (1.58) itself holds from At 11 (`Atelier.disj_of_ll`).
+7. **False** (6.10, p. 62). The second corollary, (1.58) « si At 9 » for arbitrary ateliers, is
+   false: the six-element atelier `Ex62` satisfies At 1–At 9 and not (1.58)
+   (`Atelier.cor62Second_false`). It holds with Atens 2 (`Atelier.disj_of_ll_of_atens2`) or
+   with At 11 (`Atelier.disj_of_ll`).
 8. **Gap** (6.20, p. 82). « on sait par hyp. » refers to (1.58), which needs At 11
    (`Atelier.lemma82`). Checked by hand.
 9. **Misprint** (6.21, p. 83). (ii) is written with $\mathrm{omb}\,X$ where the proof, and the
    statement, need $\mathrm{omb}\,F$ (`Atelier.cor83`). Checked by hand.
+10. **Gap** (6.32, 6.33, p. 76). The page asks whether the two « Cor. Main » follow from the other
+    axioms and posits At 12. They hold under At 12 (`Atelier.corMain_76`,
+    `Atelier.corMain_76_mult`); whether At 1–At 11 imply them is not settled.
