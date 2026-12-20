@@ -286,8 +286,8 @@ variable (A) in
 def act {X Y : C} (u : A.obj (X ⊗ Y)) (x : A.obj X) : A.obj Y :=
   A.push (snd X Y) (u * A.pull (fst X Y) x)
 
-/-- **`Δ_X(x) = x` (page 12, a).** -/
-@[montpellier "11, 12"]
+/-- **`Δ_X(x) = x` (page 12, a; again page 47 for the second version).** -/
+@[montpellier "11, 12, 47"]
 theorem act_unit {X : C} (x : A.obj X) : A.act (A.Δ X) x = x := by
   simp only [act, Δ]
   rw [push_one_mul, push_push, pull_pull]
@@ -301,6 +301,19 @@ theorem act_comp (hA : A.Exch) {X Y Z : C} (u : A.obj (X ⊗ Y)) (v : A.obj (Y �
   rw [hA.base, ← A.proj_left, push_push, ← A.proj_right, push_push]
   simp only [map_mul, pull_pull, mul_assoc]
   congr 2 <;> simp
+
+/-- **The second version (page 45): `(v ∘ u)~ = ṽ ∘ ũ`** with the composite written in the order
+of page 45, `v ∘ u = p_{31*}(p_{21}^* u · p_{32}^* v)`. The second version is the first one for
+`𝒱` the category of the powers `X^I` (finite sets, maps reversed, `X^I × X^{I'} = X^{I ⊔ I'}`), and
+`Exch` is the « axiome cartésien » that the margin of page 45 says was forgotten. The order of the
+factors differs from page 2 (« OK mod signes »): here the rings are commutative. -/
+@[montpellier "11, 45"]
+theorem act_comp_page45 (hA : A.Exch) (hc : ∀ (X : C) (a b : A.obj X), a * b = b * a)
+    {X Y Z : C} (u : A.obj (X ⊗ Y)) (v : A.obj (Y ⊗ Z)) (x : A.obj X) :
+    A.act (A.push (fst X Y ▷ Z) (A.pull (fst (X ⊗ Y) Z) u * A.pull (snd X Y ▷ Z) v)) x =
+      A.act v (A.act u x) := by
+  rw [hc, ← act_comp hA]
+  rfl
 
 /-- **Commutativity of the square of functors (page 14).** `φ(f)(x) = f_*(x)`; the page writes
 `= x` at the end, its computation gives `f_*(x)` since `p_2 Γ_f = f`. -/
