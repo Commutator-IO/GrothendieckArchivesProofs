@@ -245,12 +245,17 @@ the images of the $\varphi^{\beta,\beta}_j$ are the primitive decomposition. Uni
 \pi_i$ defining the grading exists, $u$ and the $\pi_i$ are unique; given the $\pi_i$, $u$ exists
 iff for all $0 \le i \le n$ some $w_i \in \mathcal{E}^{-(2n-2i)}$ has $(w_iL^{n-i} - 1)
 \pi_{2n-i} = 0$; then $\Lambda$, $\pi_{i,\alpha}$ are characterised by (6.14).
-**Lean:** `cor_page_16_tel_quel`, `proposition_page_14`, `homPhi0_unique`, `unicite_lefschetz` in
-`Grothendieck/AlgebraicGeometry/Folder16Graduation.lean`. Status: *corrected*. As written (both transcriptions: $\pi_i$ struck, $\pi_{2n-i}$
+**Lean:** `cor_page_16_tel_quel`, `seule_famille_fausse`, `proposition_page_14`, `homPhi0_unique`,
+`unicite_lefschetz` in `Grothendieck/AlgebraicGeometry/Folder16Graduation.lean`. Status:
+*corrected*. Two clauses fail. The first sentence (the $\pi_i$ « déterminés de façon unique » by
+the graded ring structure through (1.1) and (1.3)) is the false clause (v) of p. 9 again: with
+$\mathcal{E} = \Phi_0$, $n = 1$, $u = \mathrm{id}$, the hypotheses of the Cor. hold and the family
+$\pi'$ of `seule_famille_fausse` also satisfies (1.1) and (1.3) (Divergence 17). What holds is
+uniqueness among the gradings for which $L$ is Lefschetz, i.e. for which some $u$ exists
+(`unicite_lefschetz`). Then the criterion: as written (both transcriptions: $\pi_i$ struck, $\pi_{2n-i}$
 written) the criterion is false: in $\Phi_0$ for $n = 1$, $L$ is Lefschetz but $L\pi_2 = 0$, so no
 $w_0$ has $(w_0L - 1)\pi_2 = 0$. With the two conditions of $(6.3)_i$ it is
-`proposition_page_14`; $u$ is unique (`homPhi0_unique`), and so are the $\pi_i$ among the
-gradings for which some $u$ exists (`unicite_lefschetz`).
+`proposition_page_14`; $u$ is unique (`homPhi0_unique`).
 
 **16.17 — Question, « Non » (p. 16).** Without giving the grading, is a homomorphism $\Phi_0 \to
 \mathcal{E}$ with $u(L_0) = L$ determined (Book II: « au plus un »)? No: for $n = 1$, $\Phi_0$ has
@@ -428,8 +433,13 @@ $L^{j+1}_XP^i$ and is not a projector; both transcriptions mark an insertion « 
 or « $\Lambda$ ») between $p^{i,j}_Y$ and $\varphi^*$; Book II reads the range $i + j < n - 1$, ours
 $\le n - 1$. With $\Lambda_Y$ inserted, $\varphi_*p^{i,j}_Y\Lambda_Y\varphi^* = p^{i,j+1}_X$ (checked
 by hand on the decomposition of 16.34: $\varphi^*$, $\Lambda_Y$, $\varphi_*$ send $L^{j+1}_XP^i$ to
-$L^{j+1}_YP^i$, $L^j_YP^i$, $L^{j+1}_XP^i$); with $L_Y$ it is not a projector. The reading of the
-inserted letter decides.
+$L^{j+1}_YP^i$, $L^j_YP^i$, $L^{j+1}_XP^i$); with $L_Y$ it is not a projector. The range decides
+as much as the letter: $L^{j+1}_YP^i(Y)$ can be non-zero only for $j + 1 \le (n - 1) - i$, so with
+$\Lambda_Y$ the identity holds for $i + j < n - 1$ (Book II's range) and fails for $i + j = n - 1$
+(ours), where $\varphi^*$ kills the top $L^{n-i}_XP^i(X)$. The reading that makes the identity
+true is therefore $\Lambda_Y$ inserted with $i + j < n - 1$; it also fits his conclusion that only
+the $p^i_X$ remain. The status stays *reading to check* until the facsimile is read
+(`review/transcriptions.md`).
 
 **16.40 — The reduction (p. 41).** Given $C(Y)$, $C(X)$ ⇔ for $i \le n-1$ the left inverse
 $\psi^i_\xi = \Lambda_X\varphi_*|H^i(Y)$ of $\varphi^i$ is algebraic ⇔ $\Lambda_X\varphi_*$ is
@@ -454,6 +464,14 @@ algebraic steps are those of 16.31, 16.37, 16.40.
 + \cdots$.
 **Lean:** none. Status: *not formalised*: by induction from 16.41, which is not formalised.
 
+**16.52 — N.B. in the margin (p. 45).** $(\varphi^*\Lambda_X)L_X + L_Y(\varphi^*\Lambda_X) =
+\varphi^*(\varphi_*\Lambda_Y\varphi^* + \mathrm{id}_X)$, the transpose of the identity of p. 41
+(16.40). Numbered last so that the numbers already cited stay valid.
+**Lean:** `formule_marge_page_45` in `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`.
+Status: *partial*. The identity is proved from (4), the margin of (5), $\varphi^*L_X =
+L_Y\varphi^*$ and $\varphi^*p^X_n = 0$ ($P^n(X) = \operatorname{Ker}\varphi^*$, 16.33), the last two
+taken as hypotheses, as for 16.37 and 16.40.
+
 **16.43 — Proposition, letter of « 6.1.1966 » (p. 47).** $C(X)$ ⇔ (a) $D_\chi(X)$ and for each
 $i < n$ some algebraic isomorphism $H^{2n-i}(X) \to H^i(X)$ ⇔ (b) characteristic polynomials of
 algebraic endomorphisms of $H^i(X)$ have rational coefficients, and such isomorphisms exist.
@@ -464,15 +482,19 @@ composition and $F$-scalars, with the inverse of $L^{n-i}$ only required to be a
 hypothesis `hD` is the rationality of characteristic polynomials (the first clause of (b)); the
 docstrings call it $D(X)$, which it is not. (a) ⇒ (b) (« I sketched already ») is not formalised,
 and no proof is on these leaves. « Of course $C_\chi(X)$ implies a) » includes $C(X) \Rightarrow
-D(X)$, not on these leaves either (in characteristic $0$ it is Lieberman's theorem, through the
-Hodge index theorem; in general it is open). The leaf writes the Cayley–Hamilton relation in $u$
+D(X)$, not on these leaves either (in characteristic $0$ it holds through the Hodge index
+theorem, see S. Kleiman, *Algebraic cycles and the Weil conjectures*, in *Dix exposés sur la
+cohomologie des schémas*, 1968, and *The standard conjectures*, in *Motives*, Proc. Sympos. Pure
+Math. 55, 1994; it is usually attributed to D. I. Lieberman, Amer. J. Math. 90, 1968, a paper not
+checked here; in general it is open). The leaf writes the Cayley–Hamilton relation in $u$
 for $w$.
 
 **16.44 — NB, characteristic 0 (p. 48).** In characteristic 0, $C(X)$ ⇔ existence of algebraic
 isomorphisms $H^{2n-i}(X) \to H^i(X)$.
-**Lean:** `rationalite_car_zero`, `inverse_algebrique_car_zero` in `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`. Status: *proved*, in the
-linear-algebra form of 16.43: when the algebraic endomorphisms of $V = K \otimes_F V_0$ come from
-$F$-linear maps of $V_0$ (in characteristic $0$, algebraic correspondences act on rational Betti
+**Lean:** `rationalite_car_zero`, `inverse_algebrique_car_zero` in `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean`. Status: *partial*: the
+comparison with rational cohomology, which is the content of the NB, is the hypothesis `h𝒜`;
+what is proved is the linear-algebra form of 16.43 after it (as for 16.43 and 16.45): when the
+algebraic endomorphisms of $V = K \otimes_F V_0$ come from $F$-linear maps of $V_0$ (in characteristic $0$, algebraic correspondences act on rational Betti
 cohomology; this comparison is the hypothesis), their characteristic polynomials have coefficients
 in $F$, so any algebraic isomorphism $H^{2n-i} \to H^i$ makes the inverse of $L^{n-i}$
 algebraic. The converse is the case $u = \Lambda^{n-i}$.
@@ -555,7 +577,11 @@ elementary factors and on the $H^i(X)$ are algebraic.
 16.50, with « algebraic » the subring $A$ (algebraic correspondences are stable under homogeneous
 components, by codimension, and under transposition). The operator inverted in (ii) is read
 « $\zeta^i$ » (ours, doubtful) and « $J^i$ » (Book II); $\zeta^{n-i}$ is meant, as a left inverse on
-$H^i$.
+$H^i$. Range: the page has $1 \le i \le n$ (Book II: $1 \le i < n$ or $\le n$, doubtful),
+`corollaire_page_50` has $i < n$. Both cover the degrees $0, \dots, n - 1$ if $\zeta^i$ is read as
+$H^{n-i} \to H^{n+i}$ (index from the middle); read literally as $H^{2n-i} \to H^i$, the page's
+range would miss $i = 0$ and its $i = n$ would be trivial. `corollaire_page_50_le` takes $i \le n$
+in degrees: the added case $i = n$ ($\zeta^0$ on $H^n$, inverted by $1$) changes nothing.
 
 ### Not in the count
 
@@ -592,7 +618,7 @@ $H^i$.
 | 16.13 | 13 | n° 7 | exterior model satisfies (6.1), $\Lambda_0$ associated | — | `lambda0_L0_un_ne_un`, `not_exists_xi₀_pow_mul_eq_vol`, `L₀_pow_ne_vol` | refuted | For $n \ge 2$; attribute says p. 16. |
 | 16.14 | 14 | n° 7 | $\Phi_0$ free on $\varphi^{\beta,\alpha}_i$ | — | `HomPhi0`, `DecompositionPrimitive.pow_mul_eq_zero` | partial | Range $n - i$; free module not built. |
 | 16.15 | 14–15 | Proposition | Lefschetz ⇔ hom $\Phi_0 \to \mathcal{E}$, unique | — | `proposition_page_14`, `homPhi0_unique` | proved | $\Phi_0$ by its basis and table. |
-| 16.16 | 16 | Cor. | $u$ unique; existence criterion | — | `cor_page_16_tel_quel`, `proposition_page_14`, `homPhi0_unique` | corrected | $(w_iL^{n-i} - 1)\pi_{2n-i}$ misprint. |
+| 16.16 | 16 | Cor. | $u$ unique; existence criterion | — | `cor_page_16_tel_quel`, `seule_famille_fausse`, `proposition_page_14`, `homPhi0_unique`, `unicite_lefschetz` | corrected | Uniqueness of the $\pi_i$ by (1.1), (1.3) false (as p. 9 (v)); $(w_iL^{n-i} - 1)\pi_{2n-i}$ misprint. |
 | 16.17 | 16 | Question, « Non » | $L$ alone does not fix $u$ | — | `question_non` | proved | Conjugation by $1 + L$. |
 | 16.18 | 17 | n° 8 | necessary conditions $L^n \neq 0$ … | — | `Lefschetz.conditions_necessaires` | proved | All six equivalent; both readings hold. |
 | 16.19 | 17 | N.B. | duality $L \leftrightarrow \Lambda$ | — | `Lefschetz.dual`, `dualite` | proved | Reversed grading, no opposite ring. |
@@ -615,19 +641,20 @@ $H^i$.
 | 16.36 | 37 | A) | $L_Y$, $\Lambda_Y$ via the identification | — | — | not formalised | A hypothesis of 16.37. |
 | 16.37 | 39 | boxed | $\Lambda_Y = \varphi^*\Lambda_X^2\varphi_*$ | — | `formule_encadree_q`, `formule_encadree` | partial | From the formulas of p. 37. |
 | 16.38 | 39 | — | $C(X) ⇒ C(Y)$ | — | `C_X_implique_C_Y` | partial | « implique » over « équivaut à ». |
-| 16.39 | 39 | — | $\varphi_*p^{i,j}_Y\varphi^* = p^{i,j+1}_X$ | $D(Y)$ | — | reading to check | Projector with $\Lambda_Y$ inserted, not with $L_Y$. |
+| 16.39 | 39 | — | $\varphi_*p^{i,j}_Y\varphi^* = p^{i,j+1}_X$ | $D(Y)$ | — | reading to check | True with $\Lambda_Y$ inserted and $i + j < n - 1$ (Book II); false for $i + j = n - 1$ or with $L_Y$. |
 | 16.40 | 41 | — | $C(X) \iff C(Y) \wedge A^0(X \times Y)$; descent | — | `formule_page_41` | partial | Identity proved; equivalences not. |
 | 16.41 | 44 | Proposition | (i)–(iv bis) | $X$ polarised | — | not formalised | Cycles on products. |
 | 16.42 | 44–45 | Corollaire | (v), (vi) | — | — | not formalised | Rests on 16.41. |
+| 16.52 | 45 | margin, N.B. | transpose of the identity of p. 41 | — | `formule_marge_page_45` | partial | $\varphi^*L_X = L_Y\varphi^*$, $\varphi^*p^X_n = 0$ as hypotheses. |
 | 16.43 | 47 | Proposition | $C \iff$ a) $\iff$ b) | — | `inverse_mem_of_charpoly`, `inverse_Lefschetz_algebrique` | partial | b) ⇒ $C$ only; `hD` is not $D(X)$. |
-| 16.44 | 48 | NB | char. 0 simplification | char. 0 | `rationalite_car_zero`, `inverse_algebrique_car_zero` | proved | Rational forms as hypothesis. |
+| 16.44 | 48 | NB | char. 0 simplification | char. 0 | `rationalite_car_zero`, `inverse_algebrique_car_zero` | partial | Comparison with rational cohomology is the hypothesis `h𝒜`. |
 | 16.45 | 48 | Corollary | $u^{-1}$ algebraic | $C(X)$, $C(X')$ | `inverse_Lefschetz_algebrique`, `classe_algebrique_of_image` | partial | Needs rationality (b). |
 | 16.46 | 48 | — | motives semi-simple; $C + I ⇒$ semi-simple | — | — | conjecture | Numerical case settled (Jannsen 1992). |
 | 16.47 | 49 | definitions | $A'$, $A''$, trivial implications | — | `APrime`, `APrimeZero`, `ADoublePrime`, `ADoublePrimeZero`, `aPrimeZero_of_aZero`, `aDoublePrimeZero_odd_of_aZero` | partial | $C(Y) ⇒ A''$ not formalised. |
 | 16.48 | 49 | remark | $A'^0 + A''^0 ⇒ A^0$ | Weil cohomology | `aZero_odd_iff`, `odd_step_fails_without_splitting`, `lefschetz_surj_of_aPrimeZero_even`, `aZero_even_of`, `aZero_of`, `split_even`, `split_odd` | partial | Splitting hypothesis for $n$ odd. |
 | 16.49 | 49 | Proposition | $C(X) \iff C(Y) + A'^0 + A''^0$ | — | — | not formalised | Rests on 16.48 and 16.41. |
 | 16.50 | 50–54 | Lemme | ring containing the Lefschetz inverses | — | `lefschetz_of_transposition`, `lemme_page_50` | proved | True; his step on $\zeta^{n-k}T_k$ fails. |
-| 16.51 | 50 | Corollaire | « $L$ » algebraic ⇔ inverses algebraic | — | `corollaire_page_50` | proved | $\zeta^{n-i}$ for $\zeta^i$. |
+| 16.51 | 50 | Corollaire | « $L$ » algebraic ⇔ inverses algebraic | — | `corollaire_page_50`, `corollaire_page_50_le` | proved | $\zeta^{n-i}$ for $\zeta^i$; page $1 \le i \le n$, Lean $i < n$ and $i \le n$. |
 
 ## 5. Divergences and doubts
 
@@ -646,9 +673,13 @@ $H^i$.
 6. **Gap** (16.14, p. 14). $\Phi_0$ over $\mathbb{Z}$ does not contain the $\pi_{i,\alpha}$ for
    $n \ge 2$; index range $\alpha, \beta \le 2n - i$ doubtful. Checked by hand.
 7. **Attribution**. `lambda0_L0_un` and `lambda0_L0_un_ne_un` carry « 16, 16 » for a statement of
-   p. 13; `sl2_normalisation`, `identification_seulement_si`, `commutateur_pseudo_inverse` carry
-   page attributes for statements that are the edition's and not on any page. To fix in a Lean PR
-   (no attribute is changed here).
+   p. 13; the docstring of `lambda0_L0_un_ne_un` no longer quotes, between guillemets, a French
+   sentence that is on no page (it is the edition's remark, now paraphrased).
+   `sl2_normalisation`, `identification_seulement_si`, `commutateur_pseudo_inverse` carry page
+   attributes for statements that are the edition's and not on any page; these five attributes
+   are not changed yet. `reciproque_trois_un_fausse` and `projecteurs_mem_of_primitifs` carried
+   « 16, 9 » for the step « (iv) implique (ii) » of p. 12 (16.10); their attribute is now
+   « 16, 12 ».
 8. **False as written** (16.16, p. 16). $(w_iL^{n-i} - 1)\pi_{2n-i} = 0$ asks $L^{n-i}$ to be
    injective on $M^{2n-i}$, which fails as soon as $P^i \neq 0$ (it kills the top
    $L^{n-i}P^i$); in $\Phi_0$ for $n = 1$ no $w_0$ satisfies it (`cor_page_16_tel_quel`). The two
@@ -661,7 +692,9 @@ $H^i$.
    (`Lefschetz.conditions_necessaires`).
 10. **Labels** (16.34, p. 33). Book II reads three « Cor », ours « Car »: the count keeps one row.
 11. **Not a projector** (16.39, p. 39). $\varphi_*p^{i,j}_Y\varphi^*$ maps $L^jP^i$ to
-    $L^{j+1}P^i$; an operator is to be inserted (his « $L$ ? »). Checked by hand.
+    $L^{j+1}P^i$; an operator is to be inserted (his « $L$ ? »). With $\Lambda_Y$ inserted the
+    identity holds for $i + j < n - 1$ (Book II's range) and not for $i + j = n - 1$ (ours).
+    Checked by hand.
 12. **Reading** (16.40, p. 41). The reading writes the descent « $C(X) ⟹ \ldots$ »; both
     transcriptions write « ⟺ ».
 13. **Wrong hypothesis name** (16.43, p. 47). Lean's `hD` (characteristic polynomials over $F$)
@@ -675,9 +708,11 @@ $H^i$.
     needed.
 16. **Dates**. The two letters are dated « 4.1.67 » and « 6.1.1966 », the later-dated one
     answering the earlier (finding `16-letters-and-interrupted-run`).
-17. **False** (16.8, p. 9; 16.5, p. 8). « Les $\pi_i$ … sont la seule famille d'éléments de
-    $\mathcal{E}$ satisfaisant (1.1.) et (1.3) »: in $\Phi_0$ for $n = 1$ another family has the same
-    homogeneous elements (`seule_famille_fausse`). The annihilator argument of § 3 needs $(3.1)$,
+17. **False** (16.8, p. 9; 16.5, p. 8; 16.16, p. 16). « Les $\pi_i$ … sont la seule famille
+    d'éléments de $\mathcal{E}$ satisfaisant (1.1.) et (1.3) »: in $\Phi_0$ for $n = 1$ another family
+    has the same homogeneous elements (`seule_famille_fausse`). The first sentence of the Cor. of
+    p. 16 makes the same claim (the $\pi_i$ determined by the graded ring through (1.1) and
+    (1.3)) and fails on the same witness, with $u = \mathrm{id}_{\Phi_0}$. The annihilator argument of § 3 needs $(3.1)$,
     $(3.2)$ for both families (`unicite_projecteurs`); with $L$ Lefschetz for both it holds
     (`unicite_lefschetz`).
 18. **Index range** (16.14, p. 14). $\alpha, \beta \le 2n - i$ (both transcriptions; a struck first

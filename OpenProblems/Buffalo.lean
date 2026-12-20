@@ -49,7 +49,8 @@ a specialist.
   `SetIsNotAlgebraic` (`not_problemThreeUnconditional`,
   `Buffalo/CategoryTheory/ProblemThreeUnconditional.lean`), which is stated and not proved.
 * `ColimitOfSmallAccessibleIsAccessible` (p:colim): a special case (strict colimits of small
-  categories); false.
+  categories); false; refuted in Lean in universe `0`
+  (`not_colimitOfSmallAccessibleIsAccessible`).
 * `ReflectiveLimitClosedIsAccessible` (p:reflective): open in ZFC as far as the note knows.
 * `AccessibleSelfDualIsPoint` (p:dual): false; refuted in Lean (`not_accessibleSelfDualIsPoint`).
 * `ExactnessPropertiesAreFactorisationConditions` (p:exactness, first question): false as
@@ -429,7 +430,13 @@ accessible functors and so refutes this special case too: the free category on `
 (`a, b, h ↦ t`),
 has as pushout the one-object category with endomorphisms `{1, t}`, `t = t²`, in which the
 idempotent `t` does not split. Directed colimits along accessible full embeddings are accessible
-(Paré and Rosický 2013). -/
+(Paré and Rosický 2013). Refuted in Lean in universe `0`
+(`not_colimitOfSmallAccessibleIsAccessible`, `Buffalo/CategoryTheory/ColimitAccessible.lean`) by
+a variant of the note's example that avoids the free monoid, whose accessibility is not immediate
+in Mathlib: the wide coequaliser of the three functors `[1] ⥤ [2]` onto the arrows of the chain,
+two finite chains (accessible: `isCardinalAccessibleCategory_of_wellFoundedGT`), has the same
+non-split idempotent; accessible categories split idempotents
+(`isIdempotentComplete_of_isAccessibleCategory`). -/
 @[buffalo "4gynb9uTEE4-5463"]
 def ColimitOfSmallAccessibleIsAccessible : Prop :=
   ∀ (I : Type v) [SmallCategory I] (F : I ⥤ Cat.{v, v}),

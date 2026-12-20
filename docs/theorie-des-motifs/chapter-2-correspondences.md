@@ -2,8 +2,10 @@
 
 *Formalisme des correspondances*, handwritten notes, undated (the archive gives « à partir de
 1961 »), folder 11 (57 pages). Lean: `Grothendieck/AlgebraicGeometry/Folder11.lean` (pp. 33,
-37, 41, 50–56), `Grothendieck/AlgebraicGeometry/Folder11GradedPoincare.lean` (pp. 33, 37, 41).
-Issue #235, steps 0 and 1.
+37, 41, 50–56), `Grothendieck/AlgebraicGeometry/Folder11GradedPoincare.lean` (pp. 33, 37, 41),
+`Grothendieck/AlgebraicGeometry/Folder11Correspondences.lean` (pp. 2–24, 45–47),
+`Grothendieck/AlgebraicGeometry/Folder11Bivariant.lean` (pp. 26–41, 52).
+Issue #235, steps 0, 1 and 3.
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -39,11 +41,11 @@ diagonal class (pp. 50–56).
 | His term | Current name | Lean |
 |---|---|---|
 | algèbre bivariante, `(f_*, f^*)` (pp. 2, 33) | pair of a ring map and a module map satisfying the projection formula; a Green functor / Mackey-type structure | `Folder11.Simplicial.GHom` (with the gauge) |
-| condition d'échange (p. 2) | base change for (transversal) cartesian squares | — |
-| `𝒱^A`, `Hom(X,Y) = A(X × Y)` (p. 2) | category of correspondences of a bivariant theory | — |
+| condition d'échange (p. 2) | base change for (transversal) cartesian squares | `Folder11.Correspondences.Bivariant.Exchange`, `Folder11.Correspondences.Bivariant.Exch` (the squares of p. 8), `Folder11.Correspondences.Bivariant.GraphExch` (p. 10) |
+| `𝒱^A`, `Hom(X,Y) = A(X × Y)` (p. 2) | category of correspondences of a bivariant theory | `Folder11.Correspondences.Bivariant.Corr`, `Folder11.Correspondences.Bivariant.corrCategory`, `Folder11.Correspondences.Bivariant.comp` |
 | `Δ_X = A(δ_X)_*(1)` (p. 6) | class of the diagonal | `Folder11.DiagData.Δ` (an algebraic model) |
-| `φ(f) = Γ_{f*}(1)`, `γ_f` (pp. 8, 20) | class of the graph | — |
-| `ψ(u) = ũ`, `u(x) = p_{2*}(u · p_1^* x)` (p. 10) | action of a correspondence | — |
+| `φ(f) = Γ_{f*}(1)`, `γ_f` (pp. 8, 20) | class of the graph | `Folder11.Correspondences.Bivariant.graphClass`, `Folder11.Correspondences.Bivariant.graphFunctor` |
+| `ψ(u) = ũ`, `u(x) = p_{2*}(u · p_1^* x)` (p. 10) | action of a correspondence | `Folder11.Correspondences.Bivariant.act`, `Folder11.Correspondences.Bivariant.actFunctor` |
 | `k_X`, `κ_A` « jauge » (pp. 16, 26, 41) | gauge, trace form | `κ` in `IsPoincare`, `SFun.κ` |
 | algèbre de Poincaré (p. 26) | Poincaré duality algebra: `(x, y) ↦ κ(xy)` nondegenerate | `Folder11.Simplicial.IsPoincare` (commutative, ungraded) |
 | `f^* ↦ f_*` with `κ_A(f^*(b) a) = κ_B(b f_*(a))` (pp. 26, 33) | adjoint (Gysin map) | `Folder11.Simplicial.adj`; graded: `Grothendieck.Folder11.GradedPoincare.push` |
@@ -65,38 +67,58 @@ blank or show-through. None is counted.
 **11.1 — Associativité (p. 4).** `w ∘ (v ∘ u) = (w ∘ v) ∘ u` in `𝒱^A`: both sides reduce to
 `p_{XT*}(p_{ZT}^* w · p_{YZ}^* v · p_{XY}^* u)` by the exchange and projection formulas (« att.
 signes ! »).
-**Lean:** none. Status: *ready*. The page gives the computation; it uses the exchange formula only
-for the squares of p. 8 (products with a factor).
+**Lean:** `Folder11.Correspondences.Bivariant.comp`, `Folder11.Correspondences.Bivariant.comp_assoc`.
+Status: *proved*. For any category `𝒱` with finite products and rings `A(X)` (not necessarily
+commutative) with the left and the right projection formulas, which covers his graded
+anticommutative algebras with `f_*` of even degree (p. 33). Exchange is assumed exactly for the
+squares of p. 8 (base change along a projection) and for the square of an isomorphism along itself,
+by which the page identifies `X × Y × Z × T` with its rearrangements
+(`Folder11.Correspondences.Bivariant.Exch`). His proof is followed: both sides become
+`p_{XT*}(p_{ZT}^* w · p_{YZ}^* v · p_{XY}^* u)`; the product keeps the order `w · v · u` on both
+sides, so no commutativity and no sign is needed.
 
 **11.2 — Unités (p. 6).** `Δ_X = δ_{X*}(1)` is a two-sided unit; « Donc on trouve bien une
 catégorie `𝒱^A` ». The margin flags a sign `(-1)^{ux}`.
-**Lean:** none. Status: *ready*. Needs exchange for the square of `δ_X × id_Y` (p. 8).
+**Lean:** `Folder11.Correspondences.Bivariant.Δ`, `Folder11.Correspondences.Bivariant.comp_unit_left`, `Folder11.Correspondences.Bivariant.comp_unit_right`, `Folder11.Correspondences.Bivariant.corrCategory`.
+Status: *proved*. His proof for `u ∘ Δ_X` (exchange for `δ_X × id_Y`, then the projection formula);
+the « analogue » `Δ_Y ∘ u = u` uses the mirror square, through the symmetry. The category `𝒱^A` is a
+Mathlib `Category` instance on `Folder11.Correspondences.Bivariant.Corr`.
 
 *Unlabelled, p. 8 (not in the count).* The NB that associativity uses exchange and projection only
 for the squares `X × Y × P → X × P, Y × P`, units also for the diagonal square.
 
 **11.3 — φ is a functor (p. 10).** `φ(id_X) = Δ_X` and `φ(g) ∘ φ(f) = φ(gf)`, through the
 cartesian square of graphs and `ν(x) = (x, f(x), gf(x))`.
-**Lean:** none. Status: *ready*.
+**Lean:** `Folder11.Correspondences.Bivariant.graphClass`, `Folder11.Correspondences.Bivariant.graphClass_id`, `Folder11.Correspondences.Bivariant.graphClass_comp`, `Folder11.Correspondences.Bivariant.graphFunctor`.
+Status: *proved*. Besides `Exch`, the composition uses the exchange formula for the cartesian square
+of graphs the page draws (`λ^* λ'_* = Γ_{f*} Γ_{gf}^*`), an hypothesis of the theorem
+(`Folder11.Correspondences.Bivariant.GraphExch` for the functor). His proof.
 
 **11.4 — ψ is a functor (pp. 10–12).** `Δ_X(x) = x` and `v(u(x)) = (v ∘ u)(x)`, both sides
 reduced to `p_{Z*}(p_{YZ}^* v · p_{XY}^* u · p_X^* x)`.
-**Lean:** none. Status: *ready*.
+**Lean:** `Folder11.Correspondences.Bivariant.act`, `Folder11.Correspondences.Bivariant.act_unit`, `Folder11.Correspondences.Bivariant.act_comp`, `Folder11.Correspondences.Bivariant.actFunctor`.
+Status: *proved*. His proof; `Δ_X(x) = x` needs no exchange.
 
 **11.5 — The square commutes (p. 14).** `f_*(x) = φ(f)(x)`, i.e. `ψ ∘ φ = ω ∘ A`.
-**Lean:** none. Status: *ready*. The page ends the computation on « `= x` »; it gives `f_*(x)`
-(`p_2 Γ_f = f`).
+**Lean:** `Folder11.Correspondences.Bivariant.act_graphClass`, `Folder11.Correspondences.Bivariant.graphFunctor_comp_actFunctor`.
+Status: *proved*. The page ends the computation on « `= x` »; it gives `f_*(x)` (`p_2 Γ_f = f`),
+which is what is proved.
 
 **11.6 — Remarque: the contravariant side (pp. 14–16).** `A(f)^*` is the action of the transpose
 of `φ(f)`; transposition `u ↦ ^t u` is an anti-automorphism `s` of `𝒱^A` (« vérifier que c'est
 multiplicatif ! »), and `ψ ∘ s ∘ φ° = ω^* ∘ A°` (« à vérifier »).
-**Lean:** none. Status: *ready*. The page writes `f : Y → X` where `X → Y` is meant, and gives
-`s` the source and target `𝒱^{A°}`; the second transcription reads « anti-foncteur », which is the
-needed `(𝒱^A)° → 𝒱^A`.
+**Lean:** `Folder11.Correspondences.Bivariant.tr`, `Folder11.Correspondences.Bivariant.act_tr_graphClass`, `Folder11.Correspondences.Bivariant.act_tr`, `Folder11.Correspondences.Bivariant.tr_tr`, `Folder11.Correspondences.Bivariant.tr_unit`, `Folder11.Correspondences.Bivariant.tr_comp`.
+Status: *partial*. `ᵗ(v ∘ u) = ᵗu ∘ ᵗv` is proved when the `A(X)` are commutative; in the graded
+anticommutative case it holds up to the Koszul sign of `u` and `v`, not formalised. The page writes
+`f : Y → X` where `X → Y` is meant, and gives `s` the source and target `𝒱^{A°}`; the second
+transcription reads « anti-foncteur », which is the needed `(𝒱^A)° → 𝒱^A`.
 
 **11.7 — Transposition and the gauges (p. 16).** With a final object `e`, `A(e) = k`: if `u` is
 central in `A(X × Y)`, then `k_Y(y · u_*(x)) = k_X(u^*(y) · x)` (« mod. signe ! »).
-**Lean:** none. Status: *ready*. Centrality is the page's hypothesis (marked « !! »).
+**Lean:** `Folder11.Correspondences.Bivariant.actT`, `Folder11.Correspondences.Bivariant.gauge_transpose`.
+Status: *proved*. The final object is the unit of the cartesian structure and `k := A(e)` (the
+page's « on remplace `k` par `A(e)` »); `u` central is the page's hypothesis (marked « !! »). His
+proof.
 
 *Unlabelled, p. 18 (not in the count).* Remarque: only the multiplicative monoids were used, so the
 theory should be written for « monoïdes bivariants », and, for signs, for graded monoids with
@@ -105,41 +127,59 @@ involutions `σ^i` and a degree `d(A^*)`. A programme, not taken up.
 **11.8 — Conditions équivalentes (p. 20).** For sub-functors `A'(X) ⊂ A(X)` containing `1` and
 stable under sums: 1° stability under `f^*`, `f_*` and products (or `⊠`) is equivalent to 2° a)
 `u ∈ A'(X × Y)`, `x ∈ A'(X)` ⇒ `u(x) ∈ A'(Y)`; b) `⊠`; c) the graph classes `γ_f` are in `A'`.
-**Lean:** none. Status: *ready*. The page gives both directions. The margin asks for a version
-with a class `H` of morphisms instead of « tout ».
+**Lean:** `Folder11.Correspondences.Bivariant.Sub`, `Folder11.Correspondences.Bivariant.Sub.Stable`, `Folder11.Correspondences.Bivariant.Sub.StableBox`, `Folder11.Correspondences.Bivariant.Sub.Cond2`, `Folder11.Correspondences.Bivariant.Sub.stable_iff_cond2`, `Folder11.Correspondences.Bivariant.Sub.stable_iff_stableBox`.
+Status: *proved*. No exchange formula is needed. For 2° ⇒ 1° the page reaches `f^*` through `ᵗγ_f`
+« par stabilité par isom. »; Lean uses the class of `(f, id) : X → Y × X`, itself in `A'` by a) and
+c). The margin's version with a class `H` of morphisms instead of « tout » is not formalised.
 
 **11.9 — NB: stable sub-functors as subcategories (p. 20).** With a final object, the `A'` are
 exactly the subcategories of `𝒱^A` with the same objects, stable under `⊠` of arrows, containing
 the morphisms of `𝒱` and their transposes (`^sδ_X` suffices).
-**Lean:** none. Status: *ready*. No proof on the page.
+**Lean:** `Folder11.Correspondences.Bivariant.Sub.Stable.subcategory`.
+Status: *partial*. Proved: a stable `A'` gives a subcategory with the same objects, closed under
+composition, containing the units, the graph classes and their transposes, stable under `⊠` of
+arrows (`Folder11.Correspondences.Bivariant.boxArr`). The converse (every such subcategory comes
+from an `A'`) is not formalised. No proof on the page.
 
 **11.10 — The smallest stable sub-functor `A_sp` (p. 22).** Intersections of stable sub-functors
 are stable; `A_sp(X)` contains the `f_*(1_Y)`, and « dans beaucoup de cas importants » (smooth
 projective schemes, char. 0 granting resolution) it is the set of the `f_*(1_Y)`.
-**Lean:** none. Status: *suspect*. The modern reading: it is the group generated by the
-`f_*(1_Y)`, not their set, which is not closed under products (on a blow-up, `E · E = -[pt]`). The
-line that should say what generates `A_sp` stops on the page.
+**Lean:** none.
+Status: *not formalised*. Suspect as written: the modern reading takes the group generated by the
+`f_*(1_Y)`, not their set, which is not closed under products (on the blow-up of a point in the
+plane, `E · E = -[pt]`, and a direct image `f_*(1_Y)` of a finite `Y` has degree `≥ 0`). Not in
+Lean: the counterexample needs intersection theory on a surface. The line that should say what
+generates `A_sp` stops on the page.
 
 **11.11 — Maps « du type `A'` » (pp. 22–24).** Maps `x_1, …, x_n ↦ u(x_1 ⊠ ⋯ ⊠ x_n)` with
 `u ∈ A'(X_1 × ⋯ × X_n × X)` are closed under composition; products of two of them, and the
 product by an element of `A'(X)`, are of type `A'`.
-**Lean:** none. Status: *ready*.
+**Lean:** `Folder11.Correspondences.Bivariant.Sub.IsType`, `Folder11.Correspondences.Bivariant.Sub.IsType₂`, `Folder11.Correspondences.Bivariant.Sub.IsType.comp`, `Folder11.Correspondences.Bivariant.box_act`, `Folder11.Correspondences.Bivariant.Sub.IsType₂.comp`, `Folder11.Correspondences.Bivariant.Sub.IsType.mul`, `Folder11.Correspondences.Bivariant.Sub.IsType.mul_left`.
+Status: *partial*. A map of `n` variables is read as a map on `X_1 × ⋯ × X_n` evaluated on `x_1 ⊠ ⋯
+⊠ x_n`. Composition of maps of type `A'` is proved in general; `χ(φ, ψ)` and the product of two maps
+go through `u(x) ⊠ u'(x') = (u ⊠ u')(x ⊠ x')` (`box_act`), proved when the `A(X)` are commutative (a
+Koszul sign otherwise, not formalised).
 
 **11.12 — Application (p. 24).** The smallest stable `B ⊂ A` containing `A'` and given subsets
 `E_X ⊂ A(X)` is `B(X) = A'(X) ∪ {φ(x_1, …, x_n)}`, `φ` of type `A'`, `x_i ∈ E_{X_i}`.
-**Lean:** none. Status: *suspect*. The modern reading: `B(X)` must be the set of finite sums of
-such values (the `A'(X)` are stable under sums); the page's « OK » for multiplication is the only
-argument.
+**Lean:** `Folder11.Correspondences.Bivariant.Boxes`, `Folder11.Correspondences.Bivariant.Sub.values`, `Folder11.Correspondences.Bivariant.Sub.gen`, `Folder11.Correspondences.Bivariant.Sub.gen_spec`.
+Status: *partial*. Proved, for commutative `A(X)`: the group generated by `A'(X)` and the values
+`φ(x_1, …, x_n)` (`φ` of type `A'`, `x_i ∈ E_{X_i}`) is stable, contains `A'` and the `E_X`, and is
+the smallest such. This is the modern reading's correction (finite sums). Whether the page's set
+needs the sums is not settled: an illegible word follows « `A'(X) ∪` »; his « OK » for
+multiplication is the only argument on the page.
 
 **11.13 — Poincaré algebras and `f^* ↦ f_*` (p. 26).** In the category of Poincaré algebras
 (graded, finite type, degrees `≥ 0`, `κ_A` of degree `d(A)` with `κ_A(xy)` strictly
 nondegenerate; morphisms all graded algebra maps), `f_*` defined by
 `κ_A(f^*(b) a) = κ_B(b f_*(a))` gives a contravariant functor to graded modules, with the
 projection formula and `κ_B f_* = κ_A`.
-**Lean:** `Folder11.Simplicial.IsPoincare`, `adj`, `adj_spec`, `adj_proj`, `adj_gauge` in
-`Folder11.lean`. Status: *partial*. Commutative and ungraded; functoriality
-`(gf)^* ↦ f_* g_*` follows from `adj_unique` but is not stated. The `@[montpellier]` tag says
-« 11, 33 ».
+**Lean:** `Folder11.Simplicial.IsPoincare`, `Folder11.Simplicial.adj`, `Folder11.Simplicial.adj_spec`, `Folder11.Simplicial.adj_proj`, `Folder11.Simplicial.adj_gauge`, `Folder11.Bivariant.adj_id`, `Folder11.Bivariant.adj_comp`.
+Status: *partial*. Commutative and ungraded: `f_*` is defined by `κ_A(f^*(b) a) = κ_B(b f_*(a))`,
+satisfies the projection formula and `κ_B f_* = κ_A`, and `f^* ↦ f_*` is a contravariant functor
+(`adj_id`, `adj_comp`, added in step 3). The graded anticommutative case of the page is not
+formalised (`Grothendieck.Folder11.GradedPoincare` has the adjunction with Koszul signs, under the
+axioms of a diagonal class). The `@[montpellier]` tag of `adj` says « 11, 33 ».
 
 **11.14 — Products and signs (p. 28).** `k` is initial; `A ⊗ B` is the coproduct, with
 `κ_{A⊗B}(x ⊗ y) = κ_A(x) κ_B(y) (-1)^{Bx}`; the formula `(f × g)_* = f_* ⊗ g_*` « est fausse »
@@ -155,50 +195,76 @@ and `(h ⊗ h')_* = h_* ⊗ h'_*`. The signs are not formalised, and the box is 
 `(f × g)_* = f_* ⊗ g_*`; the symmetry `s(x ⊗ y) = (-1)^{xy} y ⊗ x` is compatible; the exchange
 formulas for the projections `X × S → X` hold (« O.K. »); for `X → Y → Z`,
 `λ'^* λ_*(u) = Γ_{f*} Γ_{gf}^*(u)`.
-**Lean:** none. Status: *ready*.
+**Lean:** `Folder11.Simplicial.adj_tensor`, `Folder11.Bivariant.pushPr`, `Folder11.Bivariant.adj_includeLeft`, `Folder11.Bivariant.exchange_pull_pr`, `Folder11.Bivariant.exchange_push_pr`, `Folder11.Bivariant.adj_tensor_comm`, `Folder11.Bivariant.graph_exchange`.
+Status: *partial*. In the commutative case (algebras in even degrees, where every map is even): `(f
+× g)_* = f_* ⊗ g_*` (`adj_tensor`), the symmetry commutes with direct images, the two exchange
+formulas for `X × S → X` with `p_* = id ⊗ κ_R` (the page's « O.K. »), and `λ'^* λ_*(u) = Γ_{f*}
+Γ_{gf}^*(u)` for the square of graphs, between Poincaré algebras. His computations, on pure tensors.
+The graded anticommutative case with `f`, `g` even is not formalised; « et formule symétrique » is
+not either.
 
 **11.16 — Question (p. 30).** Find a common general case where the exchange formula holds: is it
 enough that the fibre product exists in `𝒱` and the dimensions are right?
-**Lean:** none. Status: *gap*. A question. In cohomology the exchange formula needs a
-transversality condition; without it the excess intersection formula adds an Euler class (Fulton,
-*Intersection theory*, § 6.3). Page 50's `δ² = χ y_1 y_2` is an instance: it is not what base
-change for the square of two diagonals would give.
+**Lean:** none.
+Status: *not formalised*. A question. In cohomology the exchange formula needs a transversality
+condition; without it the excess intersection formula adds an Euler class (Fulton, *Intersection
+theory*, § 6.3). Page 50's `δ² = χ y_1 y_2` is an instance: it is not what base change for the
+square of two diagonals would give, and there the dimension is not the expected one. Answering the
+question needs intersection theory (Tor-independence, excess bundles), which Mathlib does not have.
 
 **11.17 — The category of bivariant algebras; isomorphisms (p. 33).** Objects: `k`-algebras with
 a form `κ`; morphisms: `(f_*, f^*)`, `f^*` an algebra map, `f_*` additive with the projection
 formula and `κ_B f_* = κ_A`. Remarque: `(f_*, f^*)` is an isomorphism iff `f^*` is bijective and
 `f_*(1)` invertible; the « good » isomorphisms have `f_*(1) = 1`, i.e. `f_* = (f^*)^{-1}`.
-**Lean:** `Folder11.Simplicial.GHom`, `GHom.ofEquiv` (the good isomorphisms). Status: *ready*.
-The criterion is not formalised. The second transcription reads « `f^*` et `f_*` bijectifs ».
+**Lean:** `Folder11.Simplicial.GHom`, `Folder11.Simplicial.GHom.ofEquiv`, `Folder11.Simplicial.GHom.id`, `Folder11.Simplicial.GHom.comp`, `Folder11.Simplicial.GHom.IsIso`, `Folder11.Simplicial.GHom.isIso_iff`, `Folder11.Simplicial.GHom.good_iff`, `Folder11.Simplicial.GHom.gauge_pull_of_good`.
+Status: *partial*. Proved for commutative algebras over a field (the setting of `GHom`), the page's
+`k` being a ring: `(f_*, f^*)` is an isomorphism iff `f^*` is bijective and `f_*(1)` invertible,
+since `f_*(f^*(y)) = y f_*(1)`; for `f^*` bijective, `f_*(1) = 1` iff `f_*` and `f^*` are inverse to
+each other, and then `κ_A f^* = κ_B` (page 41). The second transcription reads « `f^*` et `f_*`
+bijectifs ».
 
 **11.18 — The two projection formulas (p. 33).** In the graded anticommutative case (`f^*`
 graded, `f_*` of even degree), `f_*(x f^*(y)) = f_*(x) y` and `f_*(f^*(y) x) = y f_*(x)` are
 equivalent.
-**Lean:** none. Status: *ready*. Trivial in the commutative case.
+**Lean:** `Folder11.Bivariant.AntiComm`, `Folder11.Bivariant.two_projection_homog`, `Folder11.Bivariant.two_projection_formulas`.
+Status: *proved*. For `ℤ`-graded rings, anticommutative with the sign `(-1)^{ij}`, `f^*` graded and
+`f_*` homogeneous of even degree `δ`: `f_*(x f^*(y)) = f_*(x) y` for all `x`, `y` iff `f_*(f^*(y) x)
+= y f_*(x)` for all `x`, `y`. On homogeneous elements the two sides differ by the same sign
+`(-1)^{ij}` (`δ` even); the general case by additivity.
 
 **11.19 — `f_*` is determined by `f^*` (p. 33).** If `φ_B : B → B̌` is injective and `^t f^*`
 maps `Im φ_A` into `Im φ_B` (no restriction if `φ_B` is bijective), the induced `f_*` is the
 unique map with `κ(y f_*(x)) = κ(f^*(y) x)`; it satisfies the projection formula and
 `κ_B f_* = κ_A`; conversely every morphism satisfies this identity, so is determined by `f^*`.
-**Lean:** `Folder11.Simplicial.adj`, `adj_spec`, `adj_unique`, `adj_proj`, `adj_gauge`,
-`pair_spec` (commutative); `Grothendieck.Folder11.GradedPoincare.push`, `trace_mul_push`,
-`push_proj`, `push_gauge`, `push_unique` (graded, with Koszul signs). Status: *partial*. Lean
-assumes `φ_B` bijective (finite dimension and nondegeneracy, the case the page calls « pas une
-restriction »), not only injective with the image condition. The graded file adds hypotheses the
-page does not have: a diagonal class `Δ` with the axioms of `DiagonalData` (Künneth
-`A ⊗ A ≅ B`, `n` even, `Δ · p_1 a = Δ · p_2 a`, `Σ λ(f_t) e_t = 1`).
+**Lean:** `Folder11.Simplicial.adj`, `Folder11.Simplicial.adj_spec`, `Folder11.Simplicial.adj_unique`, `Folder11.Simplicial.adj_proj`, `Folder11.Simplicial.adj_gauge`, `Folder11.Simplicial.pair_spec`, `Folder11.Bivariant.exists_push_iff`, `Folder11.Bivariant.push_unique_of_inj`, `Grothendieck.Folder11.GradedPoincare.push`, `Grothendieck.Folder11.GradedPoincare.trace_mul_push`, `Grothendieck.Folder11.GradedPoincare.push_proj`, `Grothendieck.Folder11.GradedPoincare.push_gauge`, `Grothendieck.Folder11.GradedPoincare.push_unique`.
+Status: *partial*. The commutative case, which the page names, is proved as written (step 3): over
+any commutative ring and in any dimension, with `φ_B` only injective, an algebra map `f^*` underlies
+a morphism `(f_*, f^*)` iff `ᵗf^*` maps `Im φ_A` into `Im φ_B`, and then `f_*` is the unique map
+with `(***)`, with the projection formula and `κ_B f_* = κ_A` (`exists_push_iff`,
+`push_unique_of_inj`); `adj` is the finite-dimensional nondegenerate case. The graded
+anticommutative case is proved only under hypotheses the page does not have: a diagonal class `Δ`
+with the axioms of `DiagonalData` (Künneth `A ⊗ A ≅ B`, `n` even, `Δ · p_1 a = Δ · p_2 a`, `Σ λ(f_t)
+e_t = 1`).
 
 **11.20 — `f_*` raises degrees by `d(B) - d(A)` (p. 35).** If `κ_A`, `κ_B` factor through
 `A^{d(A)}`, `B^{d(B)}`, then `f_*` is homogeneous of degree `d(B) - d(A)`. Hence the working
 category: graded anticommutative bivariant algebras with a degree; « il n'est pas question de se
 borner aux algèbres de Poincaré ».
-**Lean:** none. Status: *ready*. The page's argument is complete.
+**Lean:** `Folder11.Bivariant.push_mem_degree`.
+Status: *proved*. For `ℤ`-graded rings, `κ_A`, `κ_B` additive maps vanishing outside degrees `d`,
+`d'`, `φ_B` injective, `f^*` graded and `(***)`: `f_*(A^i) ⊂ B^{i + d' - d}`. His argument,
+component by component. Anticommutativity is not needed.
 
 **11.21 — The tensor product is not a product (p. 37).** `A ⊗ B` is a functor on the bivariant
 category `C`, but not a product there (no diagonal `A → A ⊗ A`), except when `A`, `B` are
 Poincaré algebras.
-**Lean:** none. Status: *ready*. For Poincaré algebras the claim follows from 11.19
-(`Hom_C(T, A) ≅` algebra maps `A → T`, by `adj_unique`, `adj_gauge`).
+**Lean:** `Folder11.Simplicial.GHom.proj₁`, `Folder11.Simplicial.GHom.proj₂`, `Folder11.Simplicial.GHom.ofPull`, `Folder11.Simplicial.GHom.eq_of_pull`, `Folder11.Simplicial.GHom.tensor_isProduct`, `Folder11.Bivariant.tensor_not_isProduct`.
+Status: *partial*. With the projections `p^*(a) = a ⊗ 1`, `p_* = id ⊗ κ_B` (and symmetrically): for
+`k` with the zero form, not a Poincaré algebra, no morphism `k → k ⊗ k` has both projections equal
+to the identity, so `k ⊗ k` is not the product (« pas d'hom. … qui jouerait le rôle d'une
+application diagonale »); for Poincaré algebras `A ⊗ B` is the product, morphisms `T → A ⊗ B` being
+pairs of morphisms (by 11.19 and `Algebra.TensorProduct.productMap`). Commutative case only; the
+counterexample is ungraded, i.e. in degree 0.
 
 **11.22 — Simplicial bivariant algebras and Poincaré algebras (p. 37).** Restricted to the
 simplicial bivariant algebras whose value at a point is a Poincaré algebra, evaluation at a
@@ -237,7 +303,10 @@ transcriptions write `[1, d(A)]`; `k` in degree `0` needs `[0, d(A)]`.
 
 **11.25 — (*) Isomorphisms need not be good (p. 41).** Example: `f^* = id`, `f_*(y) = yσ` with
 `σ` invertible, `κ_B(y) = κ_A(yσ^{-1})`.
-**Lean:** none. Status: *ready*.
+**Lean:** `Folder11.Simplicial.GHom.scale`, `Folder11.Simplicial.GHom.scale_isIso`.
+Status: *proved*. The page's example, for any commutative algebra and unit `σ`: `f^* = id`, `f_*(y)
+= yσ`, `κ_B(y) = κ_A(yσ^{-1})` is a morphism and an isomorphism with `f_*(1) = σ`, not good when `σ
+≠ 1`.
 
 *Unlabelled, pp. 41–43 (not in the count).* Example 1 (a cohomology theory with Künneth and
 Poincaré, applied to `I ↦ X^I`), variants for compact manifolds and coefficient rings; example 2
@@ -247,16 +316,23 @@ plus aucune tendance à être spécial »); example 3 (`K(X)` gauged by `χ`).
 **11.26 — Correspondences between powers (p. 43).** `C ∈ A(I ⊔ I')` acts by
 `x ↦ α'_*(C · α^*(x))`; these operations are known from the ring laws and the `α^*`, `α_*` for
 face maps (`card J = card I + 1`).
-**Lean:** none. Status: *ready*.
-The margin notes the choice `Cy` or `yC`.
+**Lean:** `Folder11.Correspondences.Bivariant.act`.
+Status: *partial*. The operation `C(x) = α'_*(C · α^*(x))` is the action `act` of the first version,
+for `𝒱` the category of the `X^I` (products `X^{I ⊔ I'}`); see 11.27. That it is known from the
+`α^*`, `α_*` for the face maps is not formalised. The margin notes the choice `Cy` or `yC`.
 
 **11.27 — Composition and action (p. 45).** `v ∘ u = p_{31*}(p_{21}^* u · p_{32}^* v)` satisfies
 `(v ∘ u)~ = ṽ ∘ ũ` (« OK mod signes », « axiome cartésien oublié ! »).
-**Lean:** none. Status: *ready*. The order of the factors differs from p. 2.
+**Lean:** `Folder11.Correspondences.Bivariant.act_comp_page45`, `Folder11.Correspondences.Bivariant.act_comp`.
+Status: *proved*. `act_comp` is the formula with the order of page 2; `act_comp_page45` takes page
+45's order `p_{21}^* u · p_{32}^* v` and needs commutative rings (« OK mod signes »). The « axiome
+cartésien oublié ! » of the margin is the hypothesis `Exch`.
 
 **11.28 — Units in the second version (p. 47).** `Δ_I = δ_*(1)` acts as the identity. The page
 then announces associativity and units and stops on a comma.
-**Lean:** none. Status: *ready* (the identity); what is announced is not written.
+**Lean:** `Folder11.Correspondences.Bivariant.act_unit`, `Folder11.Correspondences.Bivariant.comp_unit_left`, `Folder11.Correspondences.Bivariant.comp_unit_right`, `Folder11.Correspondences.Bivariant.comp_assoc`.
+Status: *proved*. `Δ_I` acts as the identity (his computation, `act_unit`); the associativity and
+units announced before the page stops are 11.1 and 11.2 for the category of the `X^I`.
 
 **11.29 — Tautological subalgebra, `X`, `X²`, `X³` (p. 50).** Generators, relations and « bases »:
 `y² = 0`; on `X²`, `y_1 δ = y_2 δ = y_1 y_2`, `δ² = χ y_1 y_2` (`χ` the Euler characteristic);
@@ -272,8 +348,11 @@ transcriptions write `δ ∈ H^n(X)` (for `H^n(X × X)`) and `y_1 y_2 y_3` in de
 **11.30 — Generators of `T(X^k)` (p. 52).** In degree `rn`, the `C(k, r+1)` transforms of
 `δ_r ⊗ 1 ⊗ ⋯ ⊗ 1`; in degree `n` also the `k` transforms of `y`. The heading « relations » has
 nothing under it.
-**Lean:** `Folder11.δ` (the small diagonal as a product of `d r v`). Status: *ready*. The `δ_r`,
-`r ≥ 2`, are products of the `δ_{ij}` (`P_star`), so the list is redundant but generating.
+**Lean:** `Folder11.δ`, `Folder11.adjoin_small_diagonals`.
+Status: *partial*. In the commutative model `DiagData` (like 11.29): the `y_i` and the small
+diagonals `δ_V`, `|V| ≥ 2` (the transforms of `δ_r ⊗ 1 ⊗ ⋯ ⊗ 1`, `|V| = r + 1`), generate the same
+subalgebra as the `y_i` and the `δ_{ij}`; the list is redundant, `δ_V` being a product of `δ_{rv}`.
+The heading « relations » has nothing under it.
 
 **11.31 — The product of two classes `ε_{R,J}` (p. 54).** For partitions `R`, `R'` with marked
 blocks `J`, `J'`: `0` if `J ∩ J' ≠ ∅`; otherwise, through the partition `R''` they generate, a
@@ -305,41 +384,41 @@ page writes. Stability under composition and the boxed generation are not formal
 
 | No. | Page | Label | Assumes | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
-| 11.1 | 4 | Associativité | exchange, projection | — | ready | Computation on the page. |
-| 11.2 | 6 | Unités | exchange for `δ × id` | — | ready | « on trouve bien une catégorie ». |
-| 11.3 | 10 | `φ` functor | exchange for graphs | — | ready | |
-| 11.4 | 10–12 | `ψ` functor | exchange, projection | — | ready | |
-| 11.5 | 14 | Commutativité du carré | | — | ready | Page ends on « `= x` » for `f_*(x)`. |
-| 11.6 | 14–16 | Remarque, `s` | | — | ready | « vérifier », « à vérifier ». |
-| 11.7 | 16 | Transposition | `u` central, `A(e) = k` | — | ready | « mod. signe ! ». |
-| 11.8 | 20 | Conditions équiv. | | — | ready | Both directions on the page. |
-| 11.9 | 20 | NB | final object | — | ready | No proof on the page. |
-| 11.10 | 22 | `A_sp`, NB | resolution | — | suspect | Group generated, not set (`E·E = -[pt]`). |
-| 11.11 | 22–24 | Type `A'` | | — | ready | |
-| 11.12 | 24 | Application | | — | suspect | Finite sums needed. |
-| 11.13 | 26 | Poincaré algebras | nondegenerate `κ` | `Folder11.Simplicial.adj`, `adj_spec`, `adj_proj`, `adj_gauge` | partial | Commutative; functoriality not stated. |
+| 11.1 | 4 | Associativité | exchange along projections, isos | `Folder11.Correspondences.Bivariant.comp_assoc` | proved | His proof; noncommutative rings. |
+| 11.2 | 6 | Unités | same | `Folder11.Correspondences.Bivariant.comp_unit_left`, `Folder11.Correspondences.Bivariant.comp_unit_right`, `Folder11.Correspondences.Bivariant.corrCategory` | proved | `𝒱^A` a Mathlib category. |
+| 11.3 | 10 | `φ` functor | exchange for graphs | `Folder11.Correspondences.Bivariant.graphClass_comp`, `Folder11.Correspondences.Bivariant.graphFunctor` | proved | Square of graphs assumed, as drawn. |
+| 11.4 | 10–12 | `ψ` functor | exchange, projection | `Folder11.Correspondences.Bivariant.act_unit`, `Folder11.Correspondences.Bivariant.act_comp`, `Folder11.Correspondences.Bivariant.actFunctor` | proved | |
+| 11.5 | 14 | Commutativité du carré | | `Folder11.Correspondences.Bivariant.act_graphClass`, `Folder11.Correspondences.Bivariant.graphFunctor_comp_actFunctor` | proved | Page ends on « `= x` » for `f_*(x)`. |
+| 11.6 | 14–16 | Remarque, `s` | | `Folder11.Correspondences.Bivariant.act_tr_graphClass`, `Folder11.Correspondences.Bivariant.tr_comp` | partial | `s` anti-multiplicative for commutative `A(X)`. |
+| 11.7 | 16 | Transposition | `u` central | `Folder11.Correspondences.Bivariant.gauge_transpose` | proved | « mod. signe ! ». |
+| 11.8 | 20 | Conditions équiv. | | `Folder11.Correspondences.Bivariant.Sub.stable_iff_cond2`, `Folder11.Correspondences.Bivariant.Sub.stable_iff_stableBox` | proved | No exchange needed. |
+| 11.9 | 20 | NB | final object | `Folder11.Correspondences.Bivariant.Sub.Stable.subcategory` | partial | Converse not formalised. |
+| 11.10 | 22 | `A_sp`, NB | resolution | — | not formalised | Group generated, not set (`E·E = -[pt]`); needs intersection theory. |
+| 11.11 | 22–24 | Type `A'` | | `Folder11.Correspondences.Bivariant.Sub.IsType.comp`, `Folder11.Correspondences.Bivariant.Sub.IsType₂.comp`, `Folder11.Correspondences.Bivariant.box_act` | partial | `⊠` of actions for commutative `A(X)`. |
+| 11.12 | 24 | Application | | `Folder11.Correspondences.Bivariant.Sub.gen_spec` | partial | With finite sums; illegible word after `∪`. |
+| 11.13 | 26 | Poincaré algebras | nondegenerate `κ` | `Folder11.Simplicial.adj`, `Folder11.Simplicial.adj_proj`, `Folder11.Simplicial.adj_gauge`, `Folder11.Bivariant.adj_comp` | partial | Commutative; graded not formalised. |
 | 11.14 | 28 | Signs of `(f×g)_*` | | `Folder11.Simplicial.poincare_tensor`, `adj_tensor` | partial | Commutative case; box partly illegible. |
-| 11.15 | 30 | Even degree, base change | `f`, `g` even | — | ready | |
-| 11.16 | 30 | Question | | — | gap | Excess intersection: not in general. |
-| 11.17 | 33 | Bivariant category, isos | | `Folder11.Simplicial.GHom`, `GHom.ofEquiv` | ready | Criterion not formalised. |
-| 11.18 | 33 | Two projection formulas | graded, `f_*` even | — | ready | |
-| 11.19 | 33 | `f_*` determined by `f^*` | `φ_B` injective | `Folder11.Simplicial.adj_unique`, `pair_spec`, `Grothendieck.Folder11.GradedPoincare.push_unique`, `trace_mul_push`, `push_proj`, `push_gauge` | partial | Lean: `φ_B` bijective; graded file adds `DiagonalData`. |
-| 11.20 | 35 | Degree shift | `κ` through `A^{d}` | — | ready | Argument complete on the page. |
-| 11.21 | 37 | `⊗` not a product | | — | ready | Product for Poincaré algebras by 11.19. |
+| 11.15 | 30 | Even degree, base change | `f`, `g` even | `Folder11.Bivariant.exchange_pull_pr`, `Folder11.Bivariant.exchange_push_pr`, `Folder11.Bivariant.adj_tensor_comm`, `Folder11.Bivariant.graph_exchange` | partial | Commutative case. |
+| 11.16 | 30 | Question | | — | not formalised | Excess intersection: needs intersection theory. |
+| 11.17 | 33 | Bivariant category, isos | | `Folder11.Simplicial.GHom.isIso_iff`, `Folder11.Simplicial.GHom.good_iff` | partial | Commutative, over a field. |
+| 11.18 | 33 | Two projection formulas | graded, `f_*` even | `Folder11.Bivariant.two_projection_formulas` | proved | `ℤ`-graded, Koszul sign. |
+| 11.19 | 33 | `f_*` determined by `f^*` | `φ_B` injective | `Folder11.Bivariant.exists_push_iff`, `Folder11.Bivariant.push_unique_of_inj`, `Folder11.Simplicial.adj_unique`, `Grothendieck.Folder11.GradedPoincare.push_unique` | partial | Commutative case as written; graded only with `DiagonalData`. |
+| 11.20 | 35 | Degree shift | `κ` through `A^{d}` | `Folder11.Bivariant.push_mem_degree` | proved | His argument. |
+| 11.21 | 37 | `⊗` not a product | | `Folder11.Bivariant.tensor_not_isProduct`, `Folder11.Simplicial.GHom.tensor_isProduct` | partial | Counterexample `k`, `κ = 0`; product for Poincaré, commutative. |
 | 11.22 | 37 | Equivalence | `A_0` Poincaré | `Folder11.Simplicial.constFun_not_full`, `constFun_not_special`, `evaluation_equivalence`, `faithful`, `full`, `essSurj` | corrected | Fails without « spéciale »; commutative case. |
 | 11.23 | 39 | Proposition | | — | reading to check | « ss-algèbre » / « ss-vectoriel »; no proof. |
 | 11.24 | 41 | Special, `(A(0), Δ)` | | `Folder11.Simplicial.push_sumPt`, `SFun.pull_sumPt`, `adj_tensor`, `Grothendieck.Folder11.GradedPoincare.gauge_unique` | partial | `β = id_pt` only; axioms on `Δ` not on the page. |
-| 11.25 | 41 | (*) | | — | ready | |
-| 11.26 | 43 | Formalisme des correspondances | | — | ready | Choice `Cy` / `yC`. |
-| 11.27 | 45 | `(v∘u)~ = ṽ∘ũ` | exchange | — | ready | « axiome cartésien oublié ! ». |
-| 11.28 | 47 | `Δ_I` | | — | ready | Breaks off on a comma. |
+| 11.25 | 41 | (*) | | `Folder11.Simplicial.GHom.scale_isIso` | proved | |
+| 11.26 | 43 | Formalisme des correspondances | | `Folder11.Correspondences.Bivariant.act` | partial | Faces suffice: not formalised. |
+| 11.27 | 45 | `(v∘u)~ = ṽ∘ũ` | exchange | `Folder11.Correspondences.Bivariant.act_comp_page45`, `Folder11.Correspondences.Bivariant.act_comp` | proved | Page 45's order needs commutativity. |
+| 11.28 | 47 | `Δ_I` | | `Folder11.Correspondences.Bivariant.act_unit` | proved | Announced items are 11.1, 11.2. |
 | 11.29 | 50 | Tables `X`, `X²`, `X³` | | `Folder11.table_two`, `table_three`, `model`, `model_χ` | partial | Relations in the commutative model; « bases » not formalised. |
-| 11.30 | 52 | Generators of `T(X^k)` | | `Folder11.δ` | ready | Redundant but generating. |
+| 11.30 | 52 | Generators of `T(X^k)` | | `Folder11.adjoin_small_diagonals` | partial | Commutative model; redundant but generating. |
 | 11.31 | 54 | `ε_{R,J} ε_{R',J'}` | | `Folder11.join_rule`, `join_rule_marked`, `join_rule_two_marks` | partial | Commutative model. |
 | 11.32 | 56 | `s + s' ≤ k + 1` | | `Folder11.product_rule`, `product_rule_pointed`, `graph_rule` | partial | `χ` in the case `k = s + s'`; commutative model. |
 | 11.33 | 56 | Stabilities, box | `∫ 1 = 0` | `Folder11.push_old`, `push_point`, `push_diag`, `pull_d` | partial | `δ_{I∖{i}}`, not `δ_I`; generation not formalised. |
 
-Totals: corrected 1, partial 8, ready 20, gap 1, suspect 2, reading to check 1; 33 statements.
+Totals: proved 12, corrected 1, partial 17, not formalised 2, reading to check 1; 33 statements.
 
 ## 5. Divergences and doubts
 
@@ -361,16 +440,27 @@ Totals: corrected 1, partial 8, ready 20, gap 1, suspect 2, reading to check 1; 
    `f : Y → X`; p. 41 `[1, d(A)]`; p. 50 `δ ∈ H^n(X)` and `y_1 y_2 y_3`; p. 56 `δ_I` for
    `δ_{I∖{i}}`. None changes a statement.
 5. **Suspect as written** (11.10, 11.12). `A_sp(X)` as the set of the `f_*(1_Y)`, and `B(X)` without
-   sums, are not closed under the operations; the modern reading corrects both. Not in Lean: 11.10
-   needs geometry (a blow-up), 11.12 is within reach.
+   sums, are not closed under the operations; the modern reading corrects both. 11.10 is not in
+   Lean (it needs intersection theory on a blow-up); 11.12 is proved with the sums
+   (`Folder11.Correspondences.Bivariant.Sub.gen_spec`), and an illegible word after « `∪` » may be
+   the page's own « sommes ».
 6. **Signs.** Every computation of pp. 2–47 carries « att. signes ! »; the only sign rule written
-   is the partly illegible box of p. 28. Nothing graded is formalised except
+   is the partly illegible box of p. 28. On pp. 2–16 no sign is needed for associativity, units
+   and the two functors: Lean proves them for noncommutative rings with both projection formulas,
+   which his graded anticommutative algebras with `f_*` even satisfy (p. 33). Signs do enter the
+   transposition (11.6) and the exterior product of two actions (11.11, 11.12), proved for
+   commutative `A(X)` only. Otherwise nothing graded is formalised except
    `Grothendieck.Folder11.GradedPoincare` (adjunction with the Koszul sign `(-1)^{a_t}`).
-7. **Compared with the second transcription** on every page carrying a statement except pp. 4,
-   8, 10 and 12 (scan = page + 1, checked on pp. 2, 20, 39, 50, 56); the differences are in
-   `review/transcriptions.md`.
-8. **Within reach now (step 3).** 11.1–11.9, 11.11, 11.15, 11.17, 11.18, 11.20, 11.21, 11.25–11.28,
-   11.30, and 11.12 corrected: an abstract bivariant theory (a category with finite products, a
-   functor to pairs `(f_*, f^*)`, exchange for the squares listed on p. 8, projection formula)
-   suffices for the category `𝒱^A` and its functors; the rest is finite-dimensional algebra. The
-   graded versions need `GradedTensorProduct`.
+7. **Compared with the second transcription** on every page carrying a statement (scan = page + 1,
+   checked on pp. 2, 4, 20, 39, 50, 56); pp. 4, 8, 10 and 12, added in step 3, agree with ours on
+   every formula used (the square of p. 10 is marked « (cartésien) » in both); the differences are
+   in `review/transcriptions.md`.
+8. **Step 3 (20 December).** Every row has a verdict. Proved: the category `𝒱^A` and its two
+   functors in any category with finite products (11.1–11.5, 11.7, 11.8, 11.27, 11.28), the
+   graded statements of pp. 33–35 (11.18, 11.20) and the example of p. 41 (11.25). Partial, the
+   missing part being the graded case with Koszul signs, or the converse of the NB of p. 20, or the
+   « faces » of p. 43: 11.6, 11.9, 11.11–11.15, 11.17, 11.19, 11.21, 11.24, 11.26, 11.29–11.33.
+   Not formalised for want of intersection theory: 11.10, 11.16. Reading to check: 11.23. On pp.
+   2–24 only the descriptions of `A_sp` (11.10) and of `B(X)` (11.12) are doubtful as written; on
+   p. 37 the tensor product is indeed not a product in general (`tensor_not_isProduct`), and the
+   equivalence needs « spéciale » (11.22).

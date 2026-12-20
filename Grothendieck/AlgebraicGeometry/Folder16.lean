@@ -245,9 +245,9 @@ theorem lambda0_L0_un : Λ₀ R n (L₀ R n 1) = (n : ExteriorAlgebra R (M₀ R 
   simp_rw [key]
   simp
 
-/-- **Page 16.** « `Λ₀ L₀ (1) = n`, alors que `(6.15)` exige `1` … l'identification
-ne vaut donc que pour `n = 1` »: in characteristic zero, the contraction `Λ₀`
-satisfies `Λ₀ L₀ (1) = 1` only if `n = 1`. -/
+/-- **N° 7 (page 13), the edition's remark (on no page).** Since `Λ₀ L₀ (1) = n` while
+`(6.15)` asks for `1`, the contraction can be the operator `Λ` of the page only for `n = 1`: in
+characteristic zero, `Λ₀` satisfies `Λ₀ L₀ (1) = 1` only if `n = 1`. -/
 @[montpellier "16, 16"]
 theorem lambda0_L0_un_ne_un [CharZero R] (hn : n ≠ 1) :
     Λ₀ R n (L₀ R n 1) ≠ 1 := by
@@ -1319,9 +1319,10 @@ theorem DecompositionPrimitive.proj_eq_sum (D : DecompositionPrimitive π n L p)
   rw [Finset.mem_range] at hj hβ
   exact D.left j (by omega) β (by omega) a
 
-/-- **Page 9, (3) ⇒ (1), the projectors.** If every primitive projector `p_{j,β}` lies in the
+/-- **Page 12, « (iv) implique (ii) », the projectors** (the converse left open after the
+Théorème of page 9). If every primitive projector `p_{j,β}` lies in the
 subring `ℰ`, so does every grading projector `π_a`. -/
-@[montpellier "16, 9"]
+@[montpellier "16, 12"]
 theorem projecteurs_mem_of_primitifs (ℰ : Subring E) (D : DecompositionPrimitive π n L p)
     (hp : ∀ j ≤ n, ∀ β ≤ n - j, p j β ∈ ℰ) (a : ℤ) : π a ∈ ℰ := by
   rw [D.proj_eq_sum a]
@@ -1403,13 +1404,14 @@ theorem decomposition_c : DecompositionPrimitive (πc R) 1 (Lc R) (pc R) where
     · obtain rfl : β = 0 := by omega
       exact ⟨0, by simp [pc]⟩
 
-/-- **Page 9, (3) ⇏ (1) and (3) ⇏ (2).** In `E = M₂(R)` (`R` any nonzero commutative ring,
+/-- **Page 12, « (iv) implique (ii) » is false** (the converse left open after the Théorème of
+page 9: (3) ⇏ (1) and (3) ⇏ (2)). In `E = M₂(R)` (`R` any nonzero commutative ring,
 `ℤ` included), with `n = 1`, `L = e₂₁` of degree `2`: the primitive decomposition holds in `E`,
 `L : M⁰ → M²` has an inverse of degree `-2` in `E` (`(6.3)` holds in `E`), and `L`, every
 grading projector and every primitive projector lie in the subring `ℰ` of lower-triangular
 matrices; yet no `w ∈ ℰ` satisfies `w L π₀ = π₀` (`(6.3)₀` fails in `ℰ`) and no `Λ ∈ ℰ`
 satisfies the first relation of `(6.7)`. -/
-@[montpellier "16, 9"]
+@[montpellier "16, 12"]
 theorem reciproque_trois_un_fausse [Nontrivial R] :
     ∃ (π : ℤ → Matrix (Fin 2) (Fin 2) R) (L : Matrix (Fin 2) (Fin 2) R)
       (p : ℕ → ℕ → Matrix (Fin 2) (Fin 2) R) (ℰ : Subring (Matrix (Fin 2) (Fin 2) R)),
