@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#213, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#215, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -28,6 +28,12 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-6, 64 (At 10) | hypothesis $X \between Y$ struck | hypothesis written in as an insertion | Book V's: the hypothesis is kept, as in the reading and on p. 83 (`Atelier.At10`). |
 | 156-8, 9 (right side of Cor. 1) | $\ll$ overwritten into $\le$ (an earlier pass read $\ll$) | $X \le Y$ | Both forms are proved; they agree by Corollaire 3 (`le_of_compat_of_intLe`, `ref_iff_of_compat_of_intLe`). |
 | 156-8, 10 (Cor. 3) | $\ll$, the ink not deciding against $\mathring{\ll}$ | — | $\ll$: with $\mathring{\ll}$ it is false (`twoSegments_cor3_as_transcribed`). |
+| 156-8, 11 (Proposition 3) | « est croissante et » struck, « commutant aux » added | « est croissant et » kept, as an insertion | No effect: monotonicity is proved (`restr_mono`) along with the commutation. |
+| 156-8, 12 (margin by Proposition 5) | « demande prop. 4 » | « descend après prop 4 » | No effect: our proof of Proposition 5 repeats the case split of Proposition 4 without using it. |
+| 156-8, 12 (corollary of Proposition 5) | « $G' \le G$ » | « $G \le G$ » | Ours; Book V's is a slip. The Lean statement covers every $G' \ll G$ (`figPar_of_restr_eq_empty`). |
+| 156-8, 35 (titles and NB) | « Morphismes de magasins »; « Variantes polyidéales »; the NB: the conditions « signifient que » $\varphi$ is injective (uncertain) | « Morphismes de maquettes »; « Variante polyédrale »; « impliquent » | No effect on the statements: the morphisms are those of magasins. The NB is formalised as an implication (`injective_of_trivial`). |
+| 156-8, 37 (margin on the converse of c)) | « on devrait plutôt supposer » | « on n'a pas supposé pourtant » | Same formula, opposite tone; not formalised. |
+| 156-8, 39 (Mag 4′ from Mag 2′ a)) | the remark is struck | the remark is inserted | Either way it holds: `isMagasin'_disOf_iff` proves Mag 4′ from Mag 2′ a). |
 | 156-8, 91 (Mag 4) | relation illegible | $X < Y$ or $X \le Y$, doubtful index | Both forms of Mag 4 are proved for the magasin of $L$. |
 | 156-8, 92 (after b)) | « b) vraisemblablement … (i) L soit div. », mostly illegible | « b) résulte de a) » | Book V's, which is what `iv_of_condII` proves (with divisibility). |
 | 156-8, 93 (Corollaire) | « parfait », doubtful | « ponctuel » | Neither word decides; formalised as quasi-ensembliste (`magL2_lieux_iff`). |

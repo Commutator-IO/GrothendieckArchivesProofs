@@ -3,7 +3,8 @@
 *Analysis situs (quatrième mouture)*, chapter VIII, handwritten notes of 26 June – 4 July 1986,
 folder 156-8 (126 pages). Lean: `Grothendieck/Order/Folder156_8.lean` (the axioms Mag 1–Mag 4,
 pp. 7–10, and the supports of pp. 89–102), `Grothendieck/Order/Folder156_8Magasin.lean` (p. 30
-and the magasin of an ordered set, pp. 89–101).
+and the magasin of an ordered set, pp. 89–101), `Grothendieck/Order/Folder156_8Figures.lean`
+(figures, refinements, indexed figures, morphisms and faithful magasins, pp. 8–39).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -25,7 +26,9 @@ Mathlib has orders, `Set.Icc`, `Set.Ioo`, `IsChain`, `DenselyOrdered` and polari
 magasins. The setting chosen: a `Prop`-structure `IsMagasin le ref dis` on three relations, with
 Mag 1–Mag 4 as fields (p. 7), and `IsMagasin' le intLe dis` for Mag 1′–Mag 4′ (p. 30); the
 magasin of an ordered set is `Cell L = L ⊕ {(a, b) // a < b}` with the relations of pp. 89–91
-given by explicit formulas. Finite models (`TwoSegments`, `SubSegment`, `Can`, `Anti`,
+given by explicit formulas. A figure is a part `F : Set M` with `IsFigure le dis F`; a refinement
+of figures is `FigRef ref G F`, and morphisms of magasins are a `Prop`-structure `IsMorphism` on
+a map. Finite models (`TwoSegments`, `SubSegment`, `Can`, `Anti`,
 `ThreeLines`) carry the counterexamples.
 
 ## 2. Setting and notation
@@ -36,6 +39,14 @@ given by explicit formulas. Finite models (`TwoSegments`, `SubSegment`, `Can`, `
 | incidence intérieure $X \mathring{\ll} Y$ | interior incidence | `IntLe` |
 | compatible $X \lessgtr Y$ | — | `Compat` |
 | Mag 1′–Mag 4′ (p. 30), $\mathring{\ll}$ primitive | — | `IsMagasin'` |
+| figure (p. 8) | subcomplex: closed under faces, pairwise compatible | `IsFigure` |
+| $F \lessgtr G$, $G \ll F$ for figures (p. 8) | — | `FigCompat`, `FigRef` |
+| $X \parallel Y$, $F \parallel G$ (pp. 7, 11) | — | `Par`, `FigPar` |
+| $G \vert F'$, $G_{F'}$, $\mathrm{Inf}^{\ll}(F', G)$ (p. 11) | restriction of a refinement | `restr` |
+| $\mathrm{Raff}(F)$ (p. 12) | the refinements of $F$ | `Raff` |
+| figure indexed by $I$ (p. 33) | — | `IsIndexedFigure` |
+| morphism of magasins, a)–d) (pp. 35–36) | — | `IsMorphism` |
+| the relation (*) of p. 39 | no common interior minorant | `disOf` |
 | lieu (pp. 14, 31) | minimal element for $\ll$ | `IsLieu` |
 | Mag L 1, Mag L 2 (pp. 14–15) | divisible, strictly divisible | `MagL1`, `MagL2` |
 | fidèle (p. 93) | faithful | `IsFidele` |
@@ -54,6 +65,11 @@ given by explicit formulas. Finite models (`TwoSegments`, `SubSegment`, `Can`, `
 *Unlabelled, p. 7 (not in the count).* The axioms Mag 1–Mag 4; $\mathring{\ll}$ is reflexive and
 $X \ll Y$ gives a face $Y' \le Y$ with $X \mathring{\ll} Y'$.
 **Lean:** `IsMagasin`, `intLe_refl`, `exists_intLe` in `Grothendieck/Order/Folder156_8.lean`.
+
+*Unlabelled, p. 8 (not in the count).* Figures; compatibility, refinement and parallelism of
+figures; for two figures, $F \lessgtr G$ iff $F \cup G$ is a figure.
+**Lean:** `IsFigure`, `FigCompat`, `FigRef`, `Par`, `FigPar`, `figCompat_iff_isFigure_union` in
+`Grothendieck/Order/Folder156_8Figures.lean`.
 
 **8.1 — Proposition 1₀ (p. 9).** Compatibility is reflexive, symmetric and passes to faces.
 **Lean:** `compat_refl`, `compat_symm`, `compat_mono` in `Grothendieck/Order/Folder156_8.lean`.
@@ -88,35 +104,136 @@ $Z = X$). With $\mathring{\ll}$, a reading the ink does not exclude, it fails as
 The NB ($X \ll Y \ll Z$ and $X \mathring{\ll} Z$ give $Y \mathring{\ll} Z$) is
 `intLe_of_ref_of_ref`; the drawing of p. 10 shows that $X \mathring{\ll} Y$ need not follow.
 
-**8.7 — Proposition 3 (second) (p. 11).** The restriction $G \vert F'$ of a refinement; it
-commutes with suprema and infima.
-**Lean:** none. Status: *ready*.
+*Unlabelled, p. 10 (not in the count).* Proposition $2_F$: between compatible figures, $F \ll
+G$ iff $F \subset G$ (only $G$ closed is needed).
+**Lean:** `figRef_iff_subset_of_figCompat` in `Grothendieck/Order/Folder156_8Figures.lean`.
 
-**8.8 — Proposition 4 (p. 12).** $\mathrm{Raff}(F) \to \prod \mathrm{Raff}(F_i) \rightrightarrows
-\prod \mathrm{Raff}(F_i \cap F_j)$ is exact.
-**Lean:** none. Status: *suspect*. Injectivity is clear. Gluing needs the union of compatible
-refinements to be a figure; p. 19 says ateliers need a further axiom.
+*Unlabelled, p. 11 (not in the count).* Proposition 2 b): $G$ is compatible with $\bigcup F_i$ iff
+it is with each $F_i$; for closed parts, $F \parallel G$ iff $F \lessgtr G$ and $F \cap G =
+\emptyset$. Proposition 1 of the same page (formal properties of $\mathrm{Fig}(\mathcal{M})$) is
+not formalised: it is mostly illegible.
+**Lean:** `figCompat_iUnion_iff`, `figPar_iff` in `Grothendieck/Order/Folder156_8Figures.lean`.
 
-**8.9 — Proposition 5 (p. 12).** $F' \lessgtr G'$ iff $F'_L \lessgtr G'_L$.
-**Lean:** none. Status: *gap*. No proof on the page. The case $L = \emptyset$ is elementary
-(Mag 2, Mag 3).
+**8.7 — Proposition 3 (second) (p. 11).** Let $F$ be a figure, $G \ll F$ a refinement and $F'
+\subset F$ a sub-figure. The restriction $G \vert F'$, the elements of $G$ that refine some
+element of $F'$, is a figure refining $F'$, the largest part of $G$ that does, and it is the
+infimum of $F'$ and $G$ for $\ll$; $F' \mapsto G \vert F'$ is increasing and commutes with
+unions and intersections. Corollaire 1 (p. 12): when $G \subset F$, $G \vert F' = G \cap F'$.
+**Lean:** `restr`, `isFigure_restr`, `figRef_restr`, `subset_restr`, `figRef_restr_of_figRef`,
+`figRef_antisymm`, `restr_mono`, `restr_iUnion`, `restr_iInter`, `restr_of_subset` in
+`Grothendieck/Order/Folder156_8Figures.lean`. Status: *proved*. Stronger than the reading: `figRef_restr_of_figRef` shows
+that $G \vert F'$ lies above every figure $H$ with $H \ll F'$ and $H \ll G$, among all figures,
+and `figRef_antisymm` makes $\ll$ an order on figures, so the page's name
+$\mathrm{Inf}^{\ll}(F', G)$ is literally an infimum. The commutation with intersections is stated
+for non-empty families of sub-figures of $F$ (for the empty family the infimum is $F$, not
+$\bigcap \emptyset$); with unions it holds for any family and any $G$. The struck hypothesis $F
+\lessgtr G$ of the page is not used. The page gives no proof; the reading's footnote is
+completed: closedness because a face of a refinement of $X$ still refines $X$; the infimum
+property and the commutation with intersections by Mag 2 and the uniqueness of the element in
+which a piece is interior (Corollaire 2 of p. 9, with Proposition 3 of p. 10). For the
+intersections the reading invokes $G \ll F$; only that uniqueness is needed. Corollaire 1
+follows from Corollaire 3 of p. 10.
+
+**8.8 — Proposition 4 (p. 12).** If a figure $F$ is the union of sub-figures $F_i$, the
+restrictions $\mathrm{Raff}(F) \to \prod \mathrm{Raff}(F_i) \rightrightarrows \prod
+\mathrm{Raff}(F_i \cap F_j)$ form an exact diagram: a refinement of $F$ is determined by its
+restrictions to the $F_i$, and refinements $G_i \ll F_i$ that agree on the $F_i \cap F_j$ glue to
+a refinement $G = \bigcup G_i$ of $F$ with $G \vert F_i = G_i$. Corollaire 1:
+$\mathrm{Raff}(F)$ is the limit of the $\mathrm{Raff}(\tilde X)$, $X \in F$, $\tilde X$ the
+faces of $X$.
+**Lean:** `Raff`, `restr_mem_raff`, `eq_of_restr_eq`, `raff_glue`, `raff_eq_of_restr_tilde`,
+`raff_glue_tilde` in `Grothendieck/Order/Folder156_8Figures.lean`. Status: *proved* (was *suspect*). Injectivity
+(`eq_of_restr_eq`) needs no axiom. Gluing (`raff_glue`) needs only Mag 1–Mag 4, with each $F_i$
+closed and $\bigcup F_i$ a figure. The page gives no proof. Ours: a refinement is the union of
+its restrictions, whence injectivity. For gluing, the only point is that $\bigcup G_i$ is a
+figure. Take faces $Y_1 \in G_i$, $Y_2 \in G_j$, interior (Mag 2) to $X_1 \in F_i$, $X_2 \in
+F_j$. If $X_1 \neq X_2$, they are distinct compatible elements of $F$, hence interiorly
+disjoint (Proposition 2), and Mag 3 separates $Y_1$, $Y_2$. If $X_1 = X_2 \in F_i \cap F_j$, the
+agreement on $F_i \cap F_j$ puts $Y_2$ in $G_i$, a figure. Then $G \vert F_i = G_i$ by the same
+uniqueness. Corollaire 1 is Proposition 4 for the cover $F = \bigcup_{X \in F} \tilde X$, the
+agreement on $\tilde X \cap \tilde Y$ coming from $G_W = G_X \vert \tilde W$. The further axiom
+that p. 19 asks for concerns ateliers, families of figures stable only under finite unions,
+not $\mathrm{Fig}(\mathcal{M})$.
+
+**8.9 — Proposition 5 (p. 12).** Let $F \lessgtr G$ be figures, $L = F \cap G$, $F' \ll F$ and
+$G' \ll G$ refinements, and $F'_L$, $G'_L$ their restrictions to $L$. a) $F' \lessgtr G'$ iff
+$F'_L \lessgtr G'_L$; b) $F' \parallel G'$ iff $F'_L \parallel G'_L$. Corollary: if $F'_L =
+\emptyset$, then $F' \parallel G'$ for every $G'$; for $L = \emptyset$, i.e. $F \parallel G$,
+refinements of $F$ and $G$ are parallel.
+**Lean:** `figCompat_iff_restr`, `figPar_iff_restr`, `figPar_of_restr_eq_empty`, `figPar_raff` in
+`Grothendieck/Order/Folder156_8Figures.lean`. Status: *proved* (was *gap*). The page gives no proof. The corollary is stated
+for every refinement $G' \ll G$, which contains the page's « $G' \le G$ »; `figPar_raff` needs
+only $F$, $G$, $F'$, $G'$ closed. Ours: a) by the case split of 8.8 inside the figure $F \cup
+G$ — if the elements in which two faces are interior are distinct, Proposition 2 and Mag 3
+conclude; if they are equal, they lie in $L$ and the hypothesis on $F'_L$, $G'_L$ concludes. b)
+is a) plus disjointness, again by Corollaire 2 of p. 9. For $L = \emptyset$ the reading's
+footnote works as written (Mag 2, then Mag 3).
+
+*Unlabelled, p. 13 (not in the count).* Corollaire 2 (tests on the restrictions $G \vert F_i$):
+not formalised.
 
 *Scholies (pp. 15, 17, 20; not in the count).*
 
 *Unlabelled, p. 30 (not in the count).* The axioms Mag 1′–Mag 4′ with interior incidence as
 primitive. **Lean:** `IsMagasin'` in `Grothendieck/Order/Folder156_8Magasin.lean`.
 
-**8.10 — Proposition (pp. 33–34).** When a map $\varphi : I \to \mathcal{M}$ is an indexed
-figure.
-**Lean:** none. Status: *ready*.
+*Unlabelled, p. 33 (not in the count).* The trivial magasins: an ordered set with $\ll$ equal
+to $\le$ and $\mathbin{\vert\circ\vert}$ equal to $\neq$ is a magasin (Mag 1–Mag 4, and Mag
+1′–Mag 4′ with $\mathring{\ll}$ the equality); there $X \mathring{\ll} Y$ iff $X = Y$, any two
+elements are compatible, and $X \parallel Y$ iff they have no common lower bound.
+**Lean:** `trivial_isMagasin`, `trivial_isMagasin'`, `trivial_intLe_iff`, `trivial_compat`,
+`trivial_par_iff` in `Grothendieck/Order/Folder156_8Figures.lean`.
 
-**8.11 — Corollaires 1–6 (pp. 36–37).** What morphisms a), c), d) of magasins preserve and
-reflect.
-**Lean:** none. Status: *ready*.
+**8.10 — Proposition (pp. 33–35).** For an ordered set $I$, a map $\varphi : I \to \mathcal{M}$,
+$X_i = \varphi(i)$, is an indexed figure (its image is a figure and $\varphi$ is an isomorphism
+of ordered sets onto it, p. 33) iff a) $\varphi$ is increasing and injective, b) $\varphi$ maps
+$I_{\le i}$ bijectively onto the faces of $X_i$, c) $i \neq j$ implies $X_i
+\mathbin{\vert\circ\vert} X_j$.
+**Lean:** `IsIndexedFigure`, `isIndexedFigure_iff` in `Grothendieck/Order/Folder156_8Figures.lean`. Status: *proved*. Both
+directions, under Mag 1–Mag 4 with $I$ partially ordered. His proof (p. 35) is followed: b)
+gives closedness, a), b), c) give compatibility, and the isomorphism onto the image follows the
+reading's footnote. The necessity of c) uses Proposition 2 (Mag 4).
 
-**8.12 — Proposition (p. 39).** The faithful magasins are the $(\mathcal{M}, \le,
-\mathring{\ll})$ with Mag 1′, Mag 2′.
-**Lean:** none. Status: *ready*.
+**8.11 — Corollaires 1–6 (pp. 36–37).** A morphism of magasins $\varphi : \mathcal{M} \to
+\mathcal{M}'$ (pp. 35–36) preserves a) $\le$, b) $\mathring{\ll}$, c) $\mathbin{\vert\circ\vert}$,
+and d) maps the faces of $X$ bijectively onto those of $\varphi X$; a) and b) give that it
+preserves $\ll$. Under a), c), d): (1) the image of a figure is a figure, on which $\varphi$ is
+injective and an isomorphism of ordered sets; (2) $\varphi$ preserves $\lessgtr$ and
+$\parallel$; (3) on a figure it reflects $\le$ and $\parallel$; (4) for compatible figures
+$F$, $G$, $\varphi F \lessgtr \varphi G$ and $\varphi$ commutes with $F \cup G$ and $F \cap G$.
+With b) as well: (5) $\varphi$ preserves refinements of figures, and if $X$ is interior to $Y
+\in G$, then $\varphi Y$ is the only element of $\varphi(G)$ to which $\varphi X$ is interior;
+(6) $\varphi(G \vert F') = \varphi G \vert \varphi F'$. NB (p. 35): if $\mathcal{M}$ is trivial,
+c) makes $\varphi$ injective.
+**Lean:** `IsMorphism`, `morphism_map_ref`, `morphism_cor1`, `morphism_cor2_compat`,
+`morphism_cor2_par`, `morphism_cor3`, `morphism_cor4`, `morphism_cor5`, `morphism_cor6`,
+`injective_of_trivial` in `Grothendieck/Order/Folder156_8Figures.lean`. Status: *proved*. Corollaires 1–4 take a), c), d) as
+separate hypotheses, as the page says; Corollaire 2 needs no axiom at all (not even Mag 1–Mag
+4). Corollaires 5 and 6 are our readings (divergence 11): the horizontal arrows of the square
+of Corollaire 5 are read as « the element of $\tilde G$ in which $X$ is interior » (Mag 2), and
+« compatibility with the induced refinement » in Corollaire 6 as the formula above, for $G \ll
+F$ and a closed $F' \subset F$. His argument for Corollaire 1 is followed (injectivity on $F$
+from c), closedness and compatibility from d)), written out directly instead of through the
+Proposition with $I = F$. Corollaire 2 is direct from a), c), d), not through the figure
+$\tilde X \cup \tilde Y$. Corollaire 3 is his argument (reflection by Corollaire 1), plus the
+irreflexivity of $\mathbin{\vert\circ\vert}$ in $\mathcal{M}'$ for $\parallel$. Corollaire 4 is
+his proof (Corollaire 1 applied to $F \cup G$). Corollaires 5 and 6 use b) and Corollaire 2 of
+p. 9 in $\mathcal{M}'$. The margin of p. 37 on the converse of c) is not formalised.
+
+*Unlabelled, p. 38 (not in the count).* Interiorly disjoint pieces have no common interior
+minorant. The remark that two distinct lieux need not be disjoint is not formalised (no model
+is given).
+**Lean:** `not_exists_intLe_of_dis` in `Grothendieck/Order/Folder156_8Figures.lean`.
+
+**8.12 — Proposition (p. 39).** Define $X \mathbin{\vert\circ\vert} Y$ as « $X$ and $Y$ have no
+common interior minorant » (relation (*)). Then $(\mathcal{M}, \le, \mathring{\ll})$ with this
+relation satisfies Mag 1′–Mag 4′ iff it satisfies Mag 1′ ($\le$ and $\mathring{\ll}$ are orders)
+and Mag 2′; these magasins are faithful, and in a faithful magasin $\mathbin{\vert\circ\vert}$ is
+the relation (*).
+**Lean:** `disOf`, `isMagasin'_disOf_iff`, `isFidele_disOf`, `dis_iff_disOf` in `Grothendieck/Order/Folder156_8Figures.lean`.
+Status: *proved*. Stated with `IsMagasin'` (Mag 1′–Mag 4′ of p. 30), $\le$ and $\mathring{\ll}$
+primitive. His remark is followed: Mag 3′ comes from the transitivity of $\mathring{\ll}$, and
+Mag 4′ from Mag 2′ a), as in the line that our transcription strikes and Book V keeps.
 
 **8.13 — Proposition (pp. 45–50).** Four forms of « indexed figure of sets ».
 **Lean:** none. Status: *ready*. The counterexamples of pp. 52–53 should be formalised too.
@@ -249,12 +366,12 @@ $\Phi$ a préfigure without redundant vertex.
 | 8.4 | 9 | Corollaire 2 | Mag 2–4 | `eq_of_compat_of_intLe` | proved |  |
 | 8.5 | 10 | Corollaire 3 | Mag 2–4 | `ref_iff_le_of_compat` | proved | With `≪̊`, a reading the ink allows, it fails: `twoSegments_cor3_as_transcribed`. |
 | 8.6 | 10 | Proposition 3 | Mag 2–4 | `intLe_trans` | proved | The NB is `intLe_of_ref_of_ref`, with `subSegment_nb`. |
-| 8.7 | 11 | Proposition 3 (second) | Mag 1–4 | — | ready |  |
-| 8.8 | 12 | Proposition 4 | Mag 1–4 | — | suspect | Injectivity is clear. Gluing needs the union of compatible refinements to be a figure; p. 19 says ateliers need a further axiom. |
-| 8.9 | 12 | Proposition 5 | Mag 1–4 | — | gap | No proof on the page. The case `L = ∅` is elementary (Mag 2, Mag 3). |
-| 8.10 | 33–34 | Proposition | Mag 1–4 | — | ready |  |
-| 8.11 | 36–37 | Corollaires 1–6 | Mag 1–4 | — | ready |  |
-| 8.12 | 39 | Proposition | Mag 1′, Mag 2′ | — | ready |  |
+| 8.7 | 11 | Proposition 3 (second) | Mag 1–4 | `restr`, `isFigure_restr`, `figRef_restr`, `subset_restr`, `figRef_restr_of_figRef`, `figRef_antisymm`, `restr_mono`, `restr_iUnion`, `restr_iInter`, `restr_of_subset` | proved | With Cor. 1 of p. 12. `G∣F'` is the infimum for `≪` among all figures. Inf: non-empty families. The struck hypothesis `F ≶ G` is not used. |
+| 8.8 | 12 | Proposition 4 | Mag 1–4 | `Raff`, `restr_mem_raff`, `eq_of_restr_eq`, `raff_glue`, `raff_eq_of_restr_tilde`, `raff_glue_tilde` | proved | Was suspect: no further axiom is needed in `Fig(𝓜)`; the axiom of p. 19 concerns ateliers. With Cor. 1. |
+| 8.9 | 12 | Proposition 5 | Mag 1–4 | `figCompat_iff_restr`, `figPar_iff_restr`, `figPar_of_restr_eq_empty`, `figPar_raff` | proved | Was gap: no proof on the page. The corollary is proved for every `G' ≪ G`, which covers the page's `G' ≤ G`. |
+| 8.10 | 33–35 | Proposition | Mag 1–4 | `IsIndexedFigure`, `isIndexedFigure_iff` | proved | Both directions; necessity of c) uses Prop. 2. Trivial magasins of p. 33: not in the count. |
+| 8.11 | 36–37 | Corollaires 1–6 | Mag 1–4 | `IsMorphism`, `morphism_map_ref`, `morphism_cor1`, `morphism_cor2_compat`, `morphism_cor2_par`, `morphism_cor3`, `morphism_cor4`, `morphism_cor5`, `morphism_cor6`, `injective_of_trivial` | proved | Cor. 1–4 use a), c), d) only; Cor. 5–6 also b), and are our readings of the page. NB of p. 35: `injective_of_trivial`. |
+| 8.12 | 39 | Proposition | Mag 1′, Mag 2′ | `disOf`, `isMagasin'_disOf_iff`, `isFidele_disOf`, `dis_iff_disOf` | proved | Stated with `IsMagasin'` (Mag 1′–4′). |
 | 8.13 | 45–50 | Proposition | sets | — | ready | Formalise also the counterexamples of pp. 52–53. |
 | 8.14 | 47 | Corollaire 1 | (i), `X_j° ≠ ∅` | — | ready |  |
 | 8.15 | 48 | Corollaire 2 | (i) | — | ready |  |
@@ -295,9 +412,20 @@ $\Phi$ a préfigure without redundant vertex.
 6. **False** (p. 102, « Canular »). The page's $\mathrm{supp}^\circ \{P_a\} = \{P_a, P_b\}$ is
    wrong (`can_supp_pa`); the interval case of Lemme 1 does fail without H
    (`can_supp_segment`).
-7. **Gap** (8.9, p. 12). No proof. Checked by hand.
-8. **Gap** (8.8, p. 12, suspect). Exactness needs gluing of compatible refinements, which p. 19
-   says requires a further axiom. Not checked in Lean.
+7. **Gap** (8.9, p. 12). No proof on the page; the statement holds (`figCompat_iff_restr`,
+   `figPar_iff_restr`), by the case split of 8.8.
+8. **Gap** (8.8, p. 12). No proof on the page. It was marked suspect: gluing needs the union of
+   compatible refinements to be a figure, and p. 19 says ateliers need a further axiom. In
+   $\mathrm{Fig}(\mathcal{M})$ the statement holds under Mag 1–Mag 4 alone (`raff_glue`); the
+   axiom of p. 19 concerns ateliers, families of figures stable only under finite unions.
 9. **Gap** (8.22, p. 98). The bijection theorem is only indicated. Checked by hand.
 10. **Gap** (8.20c, p. 93). The name of the property is doubtful (« parfait » or « ponctuel »);
     the formalisation chooses quasi-ensembliste. Checked by hand.
+11. **Gap** (8.11, p. 37). Corollaires 5 and 6 are not precise on the page: a commutative square
+    whose arrows are not defined, and « compatibility with the induced refinement ». Both are
+    our readings (`morphism_cor5`, `morphism_cor6`); another reading could need another proof.
+12. **Misprint** (8.9, p. 12). In the corollary of Proposition 5, Book V reads « $G \le G$ » for
+    « $G' \le G$ ». The Lean statement covers every refinement $G' \ll G$
+    (`figPar_of_restr_eq_empty`).
+13. **Gap** (8.7, p. 11). No proof on the page; the commutation with infima only makes sense for
+    non-empty families (`restr_iInter`). Checked in Lean.
