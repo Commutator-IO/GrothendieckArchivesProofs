@@ -200,6 +200,7 @@ public import Grothendieck.Order.Folder156_8Supports
 public import Grothendieck.Order.Folder156_8Data
 public import Grothendieck.Order.Folder156_9
 public import Grothendieck.Order.Folder156_9Spatios
+public import Grothendieck.Order.Folder156_9Strates
 public import Grothendieck.Order.Folder156_9Transposes
 public import Grothendieck.Order.Folder161_2Join
 public import Grothendieck.RepresentationTheory.Folder10
