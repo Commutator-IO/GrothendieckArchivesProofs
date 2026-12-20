@@ -228,6 +228,8 @@ public import Grothendieck.Order.Folder156_6Page62
 public import Grothendieck.Order.Folder161_2Join
 public import Grothendieck.RepresentationTheory.Folder10
 public import Grothendieck.RepresentationTheory.Folder10Dictionary
+public import Grothendieck.RepresentationTheory.Folder10Filtrations
+public import Grothendieck.RepresentationTheory.Folder10Polarisations
 public import Grothendieck.RepresentationTheory.Folder10RepresentationRings
 public import Grothendieck.RepresentationTheory.Folder10TensorCategories
 public import Grothendieck.RepresentationTheory.Folder123Kostant

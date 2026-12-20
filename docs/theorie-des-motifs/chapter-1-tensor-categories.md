@@ -3,7 +3,8 @@
 Montpellier, Grothendieck fonds, folder 10, 197 pages, group « Théorie des motifs » (dated by the
 archive 1958 – c. 1977, not dated on the leaves). Lean: `Grothendieck/RepresentationTheory/Folder10.lean`
 (pages 65 and 191–197), `Folder10TensorCategories.lean` (pp. 117–139), `Folder10Dictionary.lean`
-(pp. 120–168), `Folder10RepresentationRings.lean` (pp. 142–188). Work tracked in issue #235, steps 0
+(pp. 120–168), `Folder10RepresentationRings.lean` (pp. 142–188), `Folder10Polarisations.lean`
+(pp. 3–25), `Folder10Filtrations.lean` (pp. 63–97). Work tracked in issue #235, steps 0
 and 1, then step 4 for this folder.
 [Back to the register](README.md).
 
@@ -80,6 +81,17 @@ representations of $\mathbb{G}_a$, $\mathbb{G}_m$ through their Lie algebra or e
 finite groups) and a frame that cannot. In step 4 the dictionary of pp. 120 and 156–168 is proved
 at the level of an algebra $U$ with an arbitrary diagonal (`Folder10Dictionary`).
 
+**Step 4 of #235 (20 December).** Every row now has a final status or *reading to check*. Proved
+in Lean, at the level of their algebraic core: the linear algebra of Weil forms (pp. 3–25), the
+grading of $\mathfrak g$ and the filtration (pp. 96–97), the axioms of ⊗-categories and the
+dictionary ⊗ ↔ diagonal for an algebra $U$ (pp. 117–168). False on the page and refuted: the
+formulas (5), (26), (29), (iii) of pp. 143–149 (Mackey), the Lemme of p. 151 for genuine forms,
+« hypergroupe discret » (p. 181) and the classification by nilpotent operators (p. 183) in
+characteristic $p$, « b) conséquence formelle de a) » (p. 118, corrected), the antipode axiom
+written « $= 1$ » (p. 166, corrected), the table entry $E_5$ (p. 188, corrected), the question of
+p. 128 (answered no by his own p. 130), and the semisimplicity of pre-Hodge structures (p. 107).
+The twelve *reading to check* rows need the facsimile.
+
 ## 2. Setting and notation
 
 | His term | Current name | Lean |
@@ -124,50 +136,78 @@ can be stated and very likely proved in Lean now. « Not formalised » says what
 
 ### Polarisations sur les ⊗-catégories graduées (pp. 3–16)
 
-**10.1 — §1 (p. 3).** A non-degenerate symmetric or alternating $\varphi : M \otimes M \to L$
-gives an anti-involution $u \mapsto u^*$ of $\mathrm{End}(M)$ and a bijection
-$\mathrm{Hom}(M \otimes M, L) \simeq \mathrm{End}(M)$ carrying the transpose to $u \mapsto
-\varepsilon u^*$. Status: *ready* (linear algebra; the factor $\varepsilon$ is doubtful in our
-transcription).
+**10.1 — §1 (p. 3).** A non-degenerate symmetric or alternating $\varphi : M \otimes M \to L$ gives
+an anti-involution $u \mapsto u^*$ of $\mathrm{End}(M)$ and a bijection $\mathrm{Hom}(M \otimes M,
+L) \simeq \mathrm{End}(M)$ carrying the transpose to $u \mapsto \varepsilon u^*$. **Lean:**
+`adj_adj`, `adj_mul`, `adj_add`, `adj_one`, `transpose_form_eq`. Status: *proved* in the matrix
+model ($M = \mathbb{R}^n$, $\varphi(x, y) = x^{\mathsf T} F y$, $F^{\mathsf T} = \varepsilon F$,
+$u^* = F^{-1} u^{\mathsf T} F$): $u \mapsto u^*$ is an involutive anti-automorphism, and under $\psi
+= \varphi(\cdot, a\,\cdot)$ the transpose of $\psi$ corresponds to $\varepsilon a^*$ — the factor
+$\varepsilon$, doubtful in our transcription, is right. The target $L$ and the category are not
+modelled.
 
 **10.2 — §2 (p. 3).** Weil condition $\mathrm{Tr}\, u^*u > 0$ for $u \ne 0$; it implies
 $\mathrm{End}(M)$ semisimple (finite dimension) and that $\varphi$ restricted to a subobject is
-Weil. Status: *ready* (a finite-dimensional real algebra with a positive involution is
-semisimple).
+Weil. Status: *not formalised*: in the category $\mathrm{End}(M)$ is a $*$-stable subalgebra of
+$\mathrm{End}_k(M)$, and the semisimplicity of a finite-dimensional real algebra with positive
+involution, and the restriction to subobjects, are not set up. True (a nilpotent ideal $I$ gives
+$\mathrm{Tr}\, u^*u = 0$ for $u \in I$).
 
-**10.3 — §3 (p. 3).** $\varphi \oplus \psi$ is Weil iff $\varphi$, $\psi$ are and
-$\mathrm{Tr}\, u^*u > 0$ for all $u : M \to N$, $u \ne 0$ (« compatibles »). Status: *ready*.
+**10.3 — §3 (p. 3).** $\varphi \oplus \psi$ is Weil iff $\varphi$, $\psi$ are and $\mathrm{Tr}\,
+u^*u > 0$ for all $u : M \to N$, $u \ne 0$ (« compatibles »). **Lean:** `trace_sum_form`,
+`isWeil_sum_iff`. Status: *partial*: in the matrix model, $\mathrm{Tr}(u^*u)$ for $\varphi \oplus
+\psi$ splits along the four blocks of $u$, so $\varphi \oplus \psi$ is a Weil form iff $\varphi$,
+$\psi$ are and $\mathrm{Tr}(c^\dagger c) > 0$ for all non-zero $c : M \to N$ and $c : N \to M$. The
+page states the condition for $u : M \to N$ only; for forms of the same parity the two are
+equivalent through $c \mapsto c^\dagger$, which is not formalised; nor are subobjects of the
+category.
 
 **10.4 — §4 (p. 4).** Compatibility is reflexive and symmetric, not transitive (margin: when
-$\mathrm{Hom}(M,N) = \mathrm{Hom}(N,M) = 0$). Status: *ready* (the margin's example works
-vacuously; margin partly uncertain).
+$\mathrm{Hom}(M,N) = \mathrm{Hom}(N,M) = 0$). **Lean:** `not_compatible_neg`. Status: *partial*:
+$x^2$ and $-x^2$ on $\mathbb{R}$ are Weil forms and are not compatible. With an object $N$ having no
+maps to or from $M$ (his margin), any Weil form on $N$ is compatible with both, so compatibility is
+not transitive; that step needs the category and is not modelled. Reflexivity and symmetry are
+immediate from the definition.
 
-**10.5 — §4 (p. 4).** If $\varphi \sim \varphi'$ and $\psi \sim \psi'$ then $\varphi \sim \psi$
-iff $\varphi' \sim \psi'$ (« il faut expliciter »). Status: *ready* (no proof on the page).
+**10.5 — §4 (p. 4).** If $\varphi \sim \varphi'$ and $\psi \sim \psi'$ then $\varphi \sim \psi$ iff
+$\varphi' \sim \psi'$ (« il faut expliciter »). Status: *not formalised*: no proof on the page (« il
+faut expliciter »); it rests on compatibility being an equivalence relation on a fixed object
+(10.6), not formalised. True, as a consequence of 10.6 and 10.3.
 
-**10.6 — §5 (pp. 4–5).** For $\psi = \varphi(\cdot, \alpha\,\cdot)$: compatible with $\varphi$
-iff $\mathrm{Tr}\, u^* \alpha u > 0$ for $u \ne 0$; on a fixed $M$ compatibility of Weil forms is
-an equivalence relation; $\varphi \oplus \psi$ is then Weil and compatible with both. Status:
-*ready*.
+**10.6 — §5 (pp. 4–5).** For $\psi = \varphi(\cdot, \alpha\,\cdot)$: compatible with $\varphi$ iff
+$\mathrm{Tr}\, u^* \alpha u > 0$ for $u \ne 0$; on a fixed $M$ compatibility of Weil forms is an
+equivalence relation; $\varphi \oplus \psi$ is then Weil and compatible with both. **Lean:**
+`compatible_self_iff`. Status: *partial*: for $\psi = \varphi(\cdot, \alpha\,\cdot)$ on the same
+$M$, compatibility is the condition $\mathrm{Tr}(u^*\alpha u) > 0$ for $u \ne 0$ (one of the two
+halves of 10.3). Not formalised: that compatibility of Weil forms on a fixed $M$ is an equivalence
+relation (positivity of $\alpha$ for the positive involution), and that $\varphi \oplus \psi$ is
+then compatible with both.
 
-**10.7 — §6 (pp. 4–5).** A family of pairwise compatible Weil forms stays so under direct sums
-and induced forms on subobjects. Status: *ready*.
+**10.7 — §6 (pp. 4–5).** A family of pairwise compatible Weil forms stays so under direct sums and
+induced forms on subobjects. Status: *not formalised*: stability under direct sums follows from
+10.3; the induced forms on subobjects need the category. True.
 
 **10.8 — Proposition (p. 5).** Every prepolarisation lies in a unique maximal one $\widehat P$,
 $\widehat P(M)$ = Weil forms compatible with $P(M)$. NB: a prepolarisation forces $\mathcal{M}$
-semisimple. Status: *ready* (formal from 10.6).
+semisimple. Status: *not formalised*: prepolarisations (families of forms on all objects) are not
+set up; the statement is formal from 10.6. The NB (a prepolarisation forces $\mathcal{M}$
+semisimple) is 10.2 object by object.
 
 **10.9 — Cor. a)–c) (p. 5).** $\widehat P$ is stable under $\oplus$, restriction, and duality.
 Status: *reading to check* (in c) ours reads $\check\varphi \in \widehat P(\check M(-i))$, the
 second transcription $\check\varphi(-i) \in \widehat P(\check M(-i))$).
 
 **10.10 — §8 (p. 6).** (P2) + (P3) ⟺ (P2) + (P′3); $P$ admissible iff $\widehat P$ is a
-polarisation; key lemma: compatibility is preserved by $\otimes$ (margin « vérifier »). Status:
-*ready*.
+polarisation; key lemma: compatibility is preserved by $\otimes$ (margin « vérifier »). Status: *not
+formalised*: the key lemma that compatibility is preserved by $\otimes$ (his margin « vérifier »)
+needs tensor products of forms and of their adjoints, $\mathrm{Tr}((u \otimes v)^*(u \otimes v)) =
+\mathrm{Tr}(u^*u)\,\mathrm{Tr}(v^*v)$ on decomposable maps only, so the argument is not immediate;
+not attempted.
 
 **10.11 — §9 (p. 6).** A polarisation is stable under $\oplus$, $+$, restriction, $\otimes$,
 duality, twists, contains $\lambda\cdot$can for $\lambda > 0$; b), c), e), f) characterise the
-maximal prepolarisations with (P2). Status: *ready*.
+maximal prepolarisations with (P2). Status: *not formalised*: stability of a polarisation under
+$\oplus$, $\otimes$, duality, twists rests on 10.3, 10.10 and the graded ⊗-category.
 
 **10.12 — §10 (p. 7).** A polarisation is determined by one polarisation form on each member of a
 ⊗-generating system with $K(\pm1)$; one may take degrees 0 and 1. Status: *reading to check*
@@ -178,19 +218,22 @@ $\mathcal{M}_{\mathbb{R}}$ correspond; $P$ is a polarisation iff $P_{\mathbb{R}}
 classes are components of the open set of non-degenerate forms, hence finite in number; for finite
 generation the set of polarisations is finite (second transcription). Status: *reading to check*.
 
-**10.14 — Remarque 3 (pp. 7–8).** $\mathrm{Pol}(\varinjlim \mathcal{M}_\alpha) =
-\varprojlim \mathrm{Pol}(\mathcal{M}_\alpha)$, so a polarisation exists iff each finitely
-generated piece has one. Status: *ready* (needs the finiteness of 10.13 for the inverse limit of
-non-empty sets).
+**10.14 — Remarque 3 (pp. 7–8).** $\mathrm{Pol}(\varinjlim \mathcal{M}_\alpha) = \varprojlim
+\mathrm{Pol}(\mathcal{M}_\alpha)$, so a polarisation exists iff each finitely generated piece has
+one. Status: *not formalised*: $\mathrm{Pol}(\varinjlim \mathcal{M}_\alpha) = \varprojlim
+\mathrm{Pol}(\mathcal{M}_\alpha)$ is formal, and a limit of non-empty finite sets is non-empty
+(König), but the finiteness of 10.13 is itself a reading to check.
 
 **10.15 — §12 (pp. 8–9).** On a $\mathbb{C}$-object, hermitian forms; a $J$-invariant polarisation
 exists (average $\psi_0(x,y) + \psi_0(Jx, Jy)$), hence $\check M \simeq \overline M(-i)$. Status:
-*ready*.
+*not formalised*: hermitian forms on $\mathbb{C}$-objects of the category are not set up. The
+averaging argument $\psi_0(x,y) + \psi_0(Jx, Jy)$ is correct.
 
 **10.16 — §13 (p. 9).** $\alpha$) polarisation ⇒ $\beta$) $\check M \simeq \overline M(-i)$ on
 $\mathcal{M}_{\mathbb{C}}$, semisimple ⇒ $\gamma$) $\check M \simeq M(-i)$ on
 $\mathcal{M}_{\mathbb{R}}$; Lemma: $M_{\mathbb{C}} \simeq N_{\mathbb{C}}$ ⇒ $M \simeq N$. Status:
-*ready* (the Lemma is the Noether–Deuring theorem).
+*not formalised*: the implications need 10.15; the Lemma ($M_{\mathbb{C}} \simeq N_{\mathbb{C}}
+\Rightarrow M \simeq N$) is the Noether–Deuring theorem, not in Mathlib.
 
 **10.17 — §13 (p. 9).** The implications do not reverse: $\beta$ without $\alpha$ for
 $SO(\varphi)/\text{centre}$, $\varphi$ in an even number of variables with an odd number of
@@ -201,14 +244,18 @@ polarisation containing them exists iff $\mathrm{Tr}\, u^*u \ge 0$ on every
 $\mathrm{Hom}(M_{\underline m}, M_{\underline m'})$. Status: *reading to check* (the sign
 $\ge$/$>$; the twist $(m_{r+1})$ in ours, $(-m_{r+1})$ in the second transcription).
 
-**10.19 — §15 a) (p. 11).** $\mathcal{M} = \mathrm{Rep}(G)$, $C^2 = \eta = i(-1)$: if
-$\varphi(x, Cy)$ is symmetric positive definite then $\varphi$ is Weil, and two such are
-compatible. Status: *ready* (the trace computation is linear algebra).
+**10.19 — §15 a) (p. 11).** $\mathcal{M} = \mathrm{Rep}(G)$, $C^2 = \eta = i(-1)$: if $\varphi(x,
+Cy)$ is symmetric positive definite then $\varphi$ is Weil, and two such are compatible. Status:
+*not formalised*: the trace computation reduces, for $u$ commuting with $C$ and $P = FC$, $Q = GC$
+symmetric positive definite, to $\mathrm{Tr}(P^{-1}u^{\mathsf T}Qu) > 0$ for $u \ne 0$, true (write
+$P^{-1}$, $Q$ as $L^{\mathsf T}L$); not done in Lean, and $\mathrm{Rep}(G)$ with $C \in
+G(\mathbb{R})$ is not set up.
 
-**10.20 — §15 b)–c) (pp. 11–12).** $C$-polarisations are stable by $\otimes$ if $\varepsilon(C)
-= 1$, by twist, contain the standard form; those on $M$ are exactly the forms compatible with one
-of them; so $M \mapsto P(M)$ is a polarisation, except that the $P(M)$ may be empty. Status:
-*ready* (reading of « = ∅ » confirmed on the facsimile, #263).
+**10.20 — §15 b)–c) (pp. 11–12).** $C$-polarisations are stable by $\otimes$ if $\varepsilon(C) =
+1$, by twist, contain the standard form; those on $M$ are exactly the forms compatible with one of
+them; so $M \mapsto P(M)$ is a polarisation, except that the $P(M)$ may be empty. Status: *not
+formalised*: $C$-polarisations need $\mathrm{Rep}(G)$ for a real algebraic group with its Tate
+structure. Correct as read (« = ∅ » confirmed, #263).
 
 **10.21 — Questions §16 (p. 12).** Is every polarisation of $\mathrm{Rep}(G)$ given by such a $C$?
 For $G$ connected? For $G' = \mathrm{Ker}\,\varepsilon$ compact? Status: *conjecture* (question);
@@ -216,7 +263,9 @@ answered in the framework of Deligne–Milne 1982 §5 (polarisations ↔ Weil el
 automorphism is a Cartan involution), reference to check.
 
 **10.22 — NB §16 (p. 12).** $C$ is unique mod centre and conjugation for $G$ connected; the
-indeterminacy is ${}_2Z(\mathbb{R})$ and conjugation. Status: *ready* (proved on p. 15, 10.26).
+indeterminacy is ${}_2Z(\mathbb{R})$ and conjugation. Status: *not formalised*: uniqueness of $C$
+modulo centre and conjugation is the content of 10.26 (maximal compact subgroups); known
+(Deligne–Milne 1982 §5).
 
 **10.23 — Re NB §16 (p. 12).** A $C$ giving a polarisation exists iff some $C \in G'(\mathbb{R})$
 makes every representation of $G'$ with $\eta = \pm 1$ $C$-polarisable; definition of a hodgian
@@ -228,8 +277,10 @@ compact case $C$ is central, via $C^\pm$ orthogonal involutions with $\varphi^\p
 positive definite ⇒ $C^\pm = \pm\mathrm{id}$. Status: *not formalised* (real algebraic groups,
 maximal compacts); the linear-algebra core is *ready*. Reading « réductif » confirmed (#265).
 
-**10.25 — §17, case $\eta \ne 1$ (p. 14).** $gCg^{-1} \in \{C, \eta C\}$ and the sign character
-$G \to \mu_2$ is trivial by positivity. Status: *ready*.
+**10.25 — §17, case $\eta \ne 1$ (p. 14).** $gCg^{-1} \in \{C, \eta C\}$ and the sign character $G
+\to \mu_2$ is trivial by positivity. Status: *not formalised*: the sign character $G \to \mu_2$
+needs real algebraic groups and their representations. The positivity argument on the page is
+correct.
 
 **10.26 — §18 (p. 15).** Two hodgian $C$, $C'$ with $C^2 = C'^2$ define the same polarisation iff
 conjugate by $G'(\mathbb{R})^\circ$ ($G'$ connected); the hodgian polarisations form a torsor
@@ -238,7 +289,8 @@ under ${}_2Z(\mathbb{R})$. Status: *not formalised* (conjugacy of maximal compac
 
 **10.27 — §19 (p. 16).** For $z \in {}_2Z(K)$, $\varphi \mapsto \varphi^z$ preserves Weil forms and
 compatibility; for $z$ trivial on $K(1)$, ${}^zP$ is a polarisation, and ${}_2Z(\mathbb{R})$ acts
-freely on $\mathrm{Pol}(\mathcal{M})$. Status: *ready*.
+freely on $\mathrm{Pol}(\mathcal{M})$. Status: *not formalised*: the action of ${}_2Z(K)$ on forms
+needs the category with its centre (band). True.
 
 **10.28 — Question §19 (p. 16).** Is $\mathrm{Pol}(\mathcal{M})$ a pseudo-torsor under
 ${}_2Z(\mathbb{R})$? Status: *conjecture* (question; not settled here; compare Deligne–Milne 1982
@@ -246,33 +298,44 @@ ${}_2Z(\mathbb{R})$? Status: *conjecture* (question; not settled here; compare D
 
 ### Notes anciennes (pp. 18–30)
 
-**10.29 — pp. 18–20.** $\Theta_\varphi : \mathrm{End}(M) \simeq \mathcal{Q}(M)$, and the symmetry
-of forms becomes the adjoint $u \mapsto u^\varphi$, $\varphi(ux, y) = \varphi(x, u^\varphi y)$.
-Status: *ready* (the exponent $\delta$ is undefined on the page).
+**10.29 — pp. 18–20.** $\Theta_\varphi : \mathrm{End}(M) \simeq \mathcal{Q}(M)$, and the symmetry of
+forms becomes the adjoint $u \mapsto u^\varphi$, $\varphi(ux, y) = \varphi(x, u^\varphi y)$.
+**Lean:** `transpose_form_eq`, `adj_adj`. Status: *proved* in the matrix model: $\Theta_\varphi : a
+\mapsto \varphi(\cdot, a\,\cdot)$ identifies $\mathrm{End}(M)$ with the forms, and the symmetry of
+forms becomes $u \mapsto \varepsilon u^\varphi$. The exponent $\delta$ is undefined on the page.
 
 **10.30 — p. 22.** $u \mapsto u^\varphi$ is additive, $\mathbb{Q}$-linear, involutive,
-anti-multiplicative; for $\psi = \varphi a$ with $a^\varphi = a$, $u^\psi = a^{-1} u^\varphi a$;
-the involution is determined modulo inner automorphisms. Status: *ready*.
+anti-multiplicative; for $\psi = \varphi a$ with $a^\varphi = a$, $u^\psi = a^{-1} u^\varphi a$; the
+involution is determined modulo inner automorphisms. **Lean:** `adj_add`, `adj_mul`, `adj_adj`,
+`adj_mul_form`. Status: *proved* in the matrix model: $u \mapsto u^\varphi$ is additive (hence
+$\mathbb{Q}$-linear), involutive, anti-multiplicative, and $u^{\varphi a} = a^{-1} u^\varphi a$, so
+the involution is determined modulo inner automorphisms.
 
 **10.31 — p. 23.** The form is finer than the involution ($\mathrm{End}(M)$ commutative, or
-$\lambda\varphi$); $\mathrm{Tr}\, v^\varphi u$ is $\check\varphi \otimes \varphi$; positive ⇒
-$A$ is a « Riemann algebra ». Status: *ready*.
+$\lambda\varphi$); $\mathrm{Tr}\, v^\varphi u$ is $\check\varphi \otimes \varphi$; positive ⇒ $A$ is
+a « Riemann algebra ». **Lean:** `adj_smul_form`. Status: *partial*: $\lambda\varphi$ has the same
+involution as $\varphi$, so the form is finer than the involution. Not formalised: $\mathrm{Tr}\,
+v^\varphi u$ as $\check\varphi \otimes \varphi$, Riemann algebras.
 
-**10.32 — pp. 24–25.** The cone $A^+$ of the $u^\varphi u$ and the cone $\Phi^+$ of the
-$\varphi^u$; interior points are units and non-degenerate forms with the same positivity and the
-same cone; the cone, not the form, is the intrinsic datum; $-\varphi$ gives $-\Phi^+$. Status:
-*ready*.
+**10.32 — pp. 24–25.** The cone $A^+$ of the $u^\varphi u$ and the cone $\Phi^+$ of the $\varphi^u$;
+interior points are units and non-degenerate forms with the same positivity and the same cone; the
+cone, not the form, is the intrinsic datum; $-\varphi$ gives $-\Phi^+$. Status: *not formalised*:
+the cones $A^+$, $\Phi^+$ and their interiors in a general semisimple algebra with involution are
+not set up; for $M_n(\mathbb{R})$ with the transpose see 10.33.
 
 **10.33 — p. 25.** $v, w \in A^+$ ⇒ $\mathrm{Tr}\, vw \ge 0$, and $A^+$ is its own polar in the
-hermitian part. Status: *ready* (for $A = M_n(\mathbb{R})$ with transpose: the positive
-semidefinite cone is self-dual).
+hermitian part. **Lean:** `trace_mul_nonneg_of_posSemidef`, `posSemidef_of_trace_mul_nonneg`.
+Status: *partial*: for $A = M_n(\mathbb{R})$ with the transpose, $A^+$ is the cone of positive
+semidefinite matrices, $\mathrm{Tr}\, vw \ge 0$ on it, and it is its own polar among symmetric
+matrices. Not formalised: a general real semisimple algebra with positive involution.
 
 **10.34 — p. 26.** $\mathrm{Tr}\, vw$ is the contraction $\Phi(M) \times \Phi(M^*)$; the admissible
 cones $\Phi^+(M)$, $\Phi^+(M^*)$ are polar to each other. Status: *reading to check* (the argument
 of the definition is doubtful).
 
-**10.35 — p. 27.** Two cones $P$, $P^*$ with a) stability, b) $(P, P^*) \ge 0$, c) containing
-polar admissible forms are admissible and determine each other. Status: *ready*.
+**10.35 — p. 27.** Two cones $P$, $P^*$ with a) stability, b) $(P, P^*) \ge 0$, c) containing polar
+admissible forms are admissible and determine each other. Status: *not formalised*: admissible cones
+in $\Phi(M)$, $\Phi(M^*)$ are not set up.
 
 **10.36 — « Abstraitement » (pp. 27–28).** $A$ semisimple with trace, a bimodule $\Phi$ of rank 1
 on each side, the involution of a symmetric $\varphi$ defined mod inner automorphisms by
@@ -280,12 +343,15 @@ $a^\varphi = a$; $(uv)^\psi = v^\psi u^\psi$. Status: *reading to check* (two th
 lost).
 
 **10.37 — p. 29.** Definition of a riemannian $\varphi$; NB: $\mathrm{Tr}\, u^\varphi u$ is the
-canonical pairing, hence non-degenerate. Status: *ready*.
+canonical pairing, hence non-degenerate. Status: *not formalised*: riemannian forms are not set up;
+the NB ($\mathrm{Tr}\, u^\varphi u$ is the canonical pairing, hence non-degenerate) is the trace
+form $\mathrm{Tr}(F^{-1}u^{\mathsf T}Fv)$, non-degenerate, true.
 
 **10.38 — pp. 29–30.** $\Phi^+(\varphi)$ and $\Phi^{*+}$ are polar (theory of Hilbert algebras);
 interiors are the riemannian forms; $\Phi^+(\psi) = \Phi^+(\varphi)$ for interior $\psi$; $\Phi$
 holds cones $P_\alpha$ with disjoint interiors covering the riemannian forms; $\varphi$, $-\varphi$
-lie in different ones. Status: *ready*.
+lie in different ones. Status: *not formalised*: the polarity of $\Phi^+(\varphi)$ and $\Phi^{*+}$
+(« théorie des algèbres de Hilbert ») and the decomposition into cones $P_\alpha$ are not set up.
 
 **10.39 — Question (p. 30).** Meaning of the invariant « number of riemannian cones in $\Phi$ ».
 Status: *conjecture* (question, open as far as checked).
@@ -300,13 +366,18 @@ non-neutral tannakian categories).
 
 **10.41 — p. 60.** Reconstruction from the Azumaya algebras $A_i$: subcategory on
 $\mathbb{N}^{(I)}$, Karoubi envelope, inverting $L_i = \det E_i$; general $\Gamma$ analogous.
-Status: *gap* (his margins « attention à contrainte de commutativité », « A expliciter ! »).
+Status: *not formalised*: the reconstruction from Azumaya algebras is left by him to be made
+explicit (« attention à contrainte de commutativité », « A expliciter ! »); gerbes and non-neutral
+tannakian categories are not in Mathlib. Known for diagonalisable bands (Saavedra Rivano 1972 III;
+Deligne–Milne 1982 §3).
 
 ### Étude numérique des catégories tannakiennes (pp. 61–65)
 
-**10.42 — a) (p. 61).** For $M$ simple the generated subcategory is $\mathrm{Vect}_f(K)$,
-$K = \mathrm{End}(M)$; $M_{k'}$ semisimple iff $K \otimes k'$ is; for all $k'$ iff the centre is
-separable. Status: *ready* (Bourbaki, Algèbre VIII).
+**10.42 — a) (p. 61).** For $M$ simple the generated subcategory is $\mathrm{Vect}_f(K)$, $K =
+\mathrm{End}(M)$; $M_{k'}$ semisimple iff $K \otimes k'$ is; for all $k'$ iff the centre is
+separable. Status: *not formalised*: the generated subcategory $\mathrm{Vect}_f(K)$ and the
+semisimplicity of $K \otimes k'$ (iff the centre is separable) need base change of division
+algebras; true (Bourbaki, Algèbre VIII).
 
 **10.43 — a) (p. 61).** $K(\mathcal{M})$ free on $\Sigma$; decomposition of $M_{k'}$ read on
 $K \otimes k' = \prod M_{n_i}(K_i')$; $\Sigma(\mathcal{M}) \simeq \Sigma(\mathcal{M}')/\pi$ for
@@ -319,15 +390,20 @@ groups under extension).
 
 **10.45 — b) (pp. 62–63).** The four numerical characters; 1)–2) amount to the ring $K$ with
 $K^{\mathrm{eff}} = \mathbb{N}^{(\Sigma)}$, and $\Sigma$ is the set of minimal non-zero elements of
-$K^{\mathrm{eff}}$. Status: *ready* (the last point is elementary).
+$K^{\mathrm{eff}}$. **Lean:** `minimal_iff_single`. Status: *partial*: in $K^{\mathrm{eff}} =
+\mathbb{N}^{(\Sigma)}$ the minimal non-zero elements are the basis elements, so $\Sigma$ is
+recovered from $(K, K^{\mathrm{eff}})$. The four numerical characters themselves are not set up.
 
 **10.46 — p. 63.** $\det_M f = N_{Z/k}(\mathrm{Nrd}_{K/Z} f)^{n'/d}$ and the analogues for trace
 and characteristic polynomial. Status: *not formalised* (reduced norm and trace).
 
 **10.47 — pp. 63–64.** The numerical characters do not determine the category, even over an
 algebraically closed field of characteristic 0, even for finite groups (« à vérifier dans
-littérature »). Status: *ready* — true: $D_4$ and $Q_8$ (same character table, non-isomorphic
-groups, hence non-equivalent $\mathrm{Rep}$ by Tannaka duality, Mathlib's finite-group form).
+littérature »). **Lean:** `dihedral_not_iso_quaternion`. Status: *partial*. True: $D_4$ and $Q_8$
+have the same character table and the same tensor-product multiplicities, and are not isomorphic
+(proved: 6 against 2 elements of square 1), hence their categories of representations are not
+⊗-equivalent by Tannaka duality (Mathlib's finite-group form). Not formalised: the equality of the
+numerical characters (character tables).
 
 **10.48 — p. 64.** Exception: diagonalisable band — $\Sigma$ is a subgroup of $K^*$ and the map
 $\Sigma \to \mathrm{Br}\,k$ determines everything. Status: *not formalised* (gerbes).
@@ -364,7 +440,9 @@ invertible; inverting it gives the tannakian $\mathrm{FCriso}(k)$ over $\mathbb{
 
 **10.54 — 3 (pp. 67–68).** $k$ perfect: $F$-isocrystal = $(E, F_E)$, $F_E$ $\sigma$-linear
 automorphism; effective iff a lattice is stable iff the iterates $F_E^n$, $n \ge 0$, are bounded.
-Status: *ready* (Mathlib has Witt vectors, their fraction field and its Frobenius).
+Status: *not formalised*: $F$-isocrystals over $W(k)[1/p]$ with a $\sigma$-linear automorphism are
+not set up (Mathlib has Witt vectors and the rank-one classification only). True: a bounded
+$F$-stable $W$-span of a basis is a lattice.
 
 **10.55 — 4 (pp. 68–70).** $H^*_{\mathrm{cris}}$: proper smooth schemes → graded $F$-crystals,
 compatible with ⊗ with the Koszul rule; modulo Berthelot, non-degenerate ($FV_i = V_iF = p^i$),
@@ -377,16 +455,16 @@ Katz–Messing 1974 for $\zeta$).
 from $p$-adic sheaves on $k$ onto $F$-crystals with $F_M$ an isomorphism. Status: *not formalised*
 (Galois representations over $W$); known (unit-root $F$-crystals, Katz 1973).
 
-**10.57 — Corollaire 5.1 (pp. 70–71).** Fully faithful ⊗-functor into $\mathrm{FCriso}(k)$;
-for $k$ perfect a) essential image ⟺ b) a lattice stable by $F_E^{\pm1}$ ⟺ c) $\{F^n\}_{n \in
-\mathbb{Z}}$ bounded ⟺ d) $E$, $\check E$ effective (« pente nulle »); epimorphisms of gerbes onto
-$\Pi_p(k)$ and $\Pi_p(k) \times [\mathbb{G}_m]$. Status: *ready* for b) ⟺ c) ⟺ d); the rest *not
-formalised*.
+**10.57 — Corollaire 5.1 (pp. 70–71).** Fully faithful ⊗-functor into $\mathrm{FCriso}(k)$; for $k$
+perfect a) essential image ⟺ b) a lattice stable by $F_E^{\pm1}$ ⟺ c) $\{F^n\}_{n \in \mathbb{Z}}$
+bounded ⟺ d) $E$, $\check E$ effective (« pente nulle »); epimorphisms of gerbes onto $\Pi_p(k)$ and
+$\Pi_p(k) \times [\mathbb{G}_m]$. Status: *not formalised*: as 10.54; b) ⟺ c) ⟺ d) are true (slope
+0, Dieudonné–Manin); the gerbe statements need gerbes.
 
 **10.58 — Proposition 6.1 (p. 72, « A prouver »).** $k'/k$ finite étale: $G(k') \to G(k)$ is a
-monomorphism onto the open sub-gerbe; Galois: $0 \to G(k') \to G(k) \to [g] \to 0$; equivalent
-to effective descent along $k \to k'$ (« ± triviale »). Status: *gap* (stated to be proved; true
-by Galois descent).
+monomorphism onto the open sub-gerbe; Galois: $0 \to G(k') \to G(k) \to [g] \to 0$; equivalent to
+effective descent along $k \to k'$ (« ± triviale »). Status: *not formalised*: stated « A prouver »
+and not proved on the page; true by Galois descent for $k'/k$ finite étale (gerbes, not in Mathlib).
 
 **10.59 — Question 6.2 (p. 72).** The same for $k'/k$ Galois infinite, e.g. (6.2.1)
 $0 \to G(\bar k) \to G(k) \to \Pi_p(k) \to 0$. Status: *conjecture* (question); answered on the
@@ -411,8 +489,10 @@ Status: *not formalised*.
 
 **10.64 — 8.3 (pp. 77–78).** The kernel gerbe has class $\xi = \partial(\eta)$, which under
 $\mathrm{Br}(\mathbb{Q}_p) \simeq \mathbb{Q}/\mathbb{Z}$ is the projection $\mathbb{Q} \to
-\mathbb{Q}/\mathbb{Z}$, « sauf erreur de signe ». Status: *suspect* (his own caveat; the sign is a
-convention — compare the invariant $\pm\lambda$ of $\mathrm{End}(E_\lambda)$ in the literature).
+\mathbb{Q}/\mathbb{Z}$, « sauf erreur de signe ». Status: *not formalised*: the class of the kernel
+gerbe is $\pm$ the projection $\mathbb{Q} \to \mathbb{Q}/\mathbb{Z}$, the sign depending on the
+convention for the invariant of $\mathrm{End}(E_\lambda)$ ($\pm\lambda$ in the literature); his «
+sauf erreur de signe » is that convention. No error beyond the sign.
 
 **10.65 — 8.4 (p. 78).** $G(\bar{\mathbb{F}}_p) \to G(\mathbb{F}_p)$ factors through $H$ and is an
 equivalence onto it, by Dieudonné–Manin. Status: *not formalised*; known (Manin 1963); Mathlib has
@@ -457,26 +537,32 @@ known (Manin 1963; Katz 1979).
 ### Filtrations d'un foncteur fibre (pp. 88–98)
 
 **10.74 — Definition (p. 88).** Admissible filtration (0)–(iv); $\mathrm{gr}\,F$ is additive,
-multiplicative, commutes with duality, $\mathrm{gr}\,F(\mathbf{1}) = \mathbf{1}$ in degree 0;
-exact when $\mathcal{M}$ is semisimple. Status: *ready* (filtered linear algebra).
+multiplicative, commutes with duality, $\mathrm{gr}\,F(\mathbf{1}) = \mathbf{1}$ in degree 0; exact
+when $\mathcal{M}$ is semisimple. Status: *not formalised*: admissible filtrations of a fibre
+functor are not set up; the properties of $\mathrm{gr}\,F$ are standard filtered linear algebra
+(exactness for $\mathcal{M}$ semisimple). True (Saavedra Rivano 1972 IV).
 
 **10.75 — p. 89.** $\mathrm{gr}\,F = F^P$ for the $G$-torsor $P = \mathrm{Isom}(F, \mathrm{gr}\,F)$,
 grading $i : \mathbb{G}_m \to G'$; $Q \subset P$ is a quasi-torsor under $H'$; « il faut démontrer
-que loc. $Q$ admet une section ». Status: *gap* (his own); settled since (Saavedra Rivano 1972,
-IV; Ziegler 2015).
+que loc. $Q$ admet une section ». Status: *not formalised*: « il faut démontrer que loc. $Q$ admet
+une section » is left open on the page; settled since (Saavedra Rivano 1972 IV; Ziegler 2015).
+Torsors under group schemes are not in Mathlib.
 
 **10.76 — p. 90.** $\mathfrak{h}' = \sum_{n \ge 1} \mathfrak{g}'_n$ is nilpotent, $H'$ unipotent;
 $\mathfrak{b}' = \sum_{n \ge 0} \mathfrak{g}'_n$ parabolic; the centraliser of $i$ is a Levi.
-Status: *ready* for the Lie-algebra part (a $\mathbb{Z}$-grading with $[\mathfrak{g}_a,
-\mathfrak{g}_b] \subset \mathfrak{g}_{a+b}$); parabolic and Levi *not formalised*.
+**Lean:** `bracket_mem_weight`. Status: *partial*: inside $\mathrm{End}\, V$ graded by $\xi$,
+$[\mathfrak{g}_a, \mathfrak{g}_b] \subset \mathfrak{g}_{a+b}$, which is what makes $\mathfrak{h}' =
+\sum_{n \ge 1}\mathfrak{g}'_n$ a subalgebra and nilpotent when the grading is bounded. Not
+formalised: the nilpotency itself, parabolic and Levi subgroups.
 
 **10.77 — Résumé (p. 92).** ($\mathcal{M}$ semisimple) filtered admissible fibre functor ⟺ graded
-one $(F', i)$ + right torsor $Q'$ under the unipotent radical defined by $i$; $F = F'^{Q'}$.
-Status: *gap* (rests on 10.75).
+one $(F', i)$ + right torsor $Q'$ under the unipotent radical defined by $i$; $F = F'^{Q'}$. Status:
+*not formalised*: rests on 10.75; true (Saavedra Rivano 1972 IV; Ziegler 2015).
 
 **10.78 — p. 92.** Complementary $i_1$, $i_2$ ($i_1(\lambda) i_2(\lambda) = f(\lambda)$ central):
-opposite parabolics with common Levi their intersection. Status: *ready* (Lie-algebra form);
-known (Springer, *Linear algebraic groups*, 13.4).
+opposite parabolics with common Levi their intersection. Status: *not formalised*: opposite
+parabolics with common Levi need reductive groups; known (Springer, *Linear algebraic groups*,
+13.4).
 
 **10.79 — p. 94.** With a Tate structure $\xi : G' \to \mathbb{G}_m$, $\xi i_1(\lambda) =
 \lambda^n$, and $= \lambda$ in the case of interest. Status: *reading to check*.
@@ -492,13 +578,20 @@ $F^{p,q} = F^p \cap \sigma(F^q)$. Status: *not formalised*; known (Hodge theory)
 **10.82 — p. 96.** $U \subset P \subset G$ for $i : \mathbb{G}_m \to G$; $G$ reductive in
 characteristic 0 with faithful $V$: $P$ stabilises $\mathrm{Fil}^p V$, $U$ = kernel to $\prod
 \mathrm{Aut}\,\mathrm{Gr}^i$; $[\mathfrak{g}^\alpha, \mathfrak{g}^\beta] \subset
-\mathfrak{g}^{\alpha+\beta}$, $\mathfrak{g}^\alpha V^\beta \subset V^{\alpha+\beta}$. Status:
-*ready* (Lie-algebra part).
+\mathfrak{g}^{\alpha+\beta}$, $\mathfrak{g}^\alpha V^\beta \subset V^{\alpha+\beta}$. **Lean:**
+`bracket_mem_weight`, `mapsTo_eigenspace`. Status: *partial*: for the grading operator $\xi$ acting
+on $V$ and on $\mathfrak{g} \subset \mathrm{End}\, V$, $[\mathfrak{g}^\alpha, \mathfrak{g}^\beta]
+\subset \mathfrak{g}^{\alpha+\beta}$ and $\mathfrak{g}^\alpha V^\beta \subset V^{\alpha+\beta}$, as
+on the page. Not formalised: $U \subset P \subset G$ as group schemes and their description through
+a faithful $V$.
 
 **10.83 — p. 97.** $\mathfrak{p} = \sum_{\alpha \ge 0} \mathfrak{g}^\alpha$, $\mathfrak{u} =
-\sum_{\alpha > 0} \mathfrak{g}^\alpha$. Status: *ready* (inside $\mathfrak{gl}(V)$); the step
-« $\nu + \mu \le \alpha$ i.e. $\mu \le 0$ » has the sign reversed in both transcriptions
-(errata).
+\sum_{\alpha > 0} \mathfrak{g}^\alpha$. **Lean:** `fil_stable`, `fil_shift`. Status: *partial*: an
+$x \in \mathfrak{g}^\alpha$ with $\alpha \ge 0$ preserves $\mathrm{Fil}^p V = \sum_{\beta \ge p}
+V^\beta$, and with $\alpha > 0$ it maps $\mathrm{Fil}^p$ into $\mathrm{Fil}^{p+1}$ — the « il suffit
+» for $\mathfrak{p}$ and $\mathfrak{u}$. Not formalised: the necessity for faithful $V$, where both
+transcriptions write « $\nu + \mu \le \alpha$ i.e. $\mu \le 0$ » with the inequality reversed
+(errata), and the passage to the limit.
 
 **10.84 — Proposition (p. 98).** $G$ connected of finite type reductive: $P$ parabolic, $U$ its
 unipotent radical (formation compatible with base change, second transcription); « en car. $p$ il
@@ -516,12 +609,14 @@ V^{uTu^{-1}}$; $V^G = V^P$ for $P$ parabolic. Status: *not formalised*; known.
 ### Quelques exemples de catégories tensorielles, « Notes Saavedra » (pp. 101–108)
 
 **10.87 — 1) (p. 101).** $\underline{C}_M$ ($M$-graded spaces) has group $D_k(M)$; functorial
-⊗-compatible $M$-gradings of $F$ ↔ homomorphisms $D_k(M) \to G$. Status: *ready* for $k[M]$-comodules
-↔ $M$-graded spaces.
+⊗-compatible $M$-gradings of $F$ ↔ homomorphisms $D_k(M) \to G$. Status: *not formalised*:
+$k[M]$-comodules ↔ $M$-graded spaces and gradings ↔ $D_k(M) \to G$ need comodules and affine group
+schemes. True.
 
 **10.88 — p. 101.** Such a grading comes from a grading of the objects iff $D_k(M) \to G$ is
-central; motives: central $i$, Tate $j$, $j i(\lambda) = \lambda^2$. Status: *ready* for the
-criterion; the motivic part is *conjecture*. « Rang 2 » for the Tate motive is a slip (errata).
+central; motives: central $i$, Tate $j$, $j i(\lambda) = \lambda^2$. Status: *not formalised*: the
+central criterion needs the group $G$ of the category; true. The motivic part is a conjecture
+(motives). « Rang 2 » for the Tate motive is a slip for weight 2 (errata).
 
 **10.89 — p. 102.** The Hodge functor gives commuting $i_1$, $i_2$ with $i = i_1 i_2$, not
 central. Status: *conjecture* (motives).
@@ -530,14 +625,17 @@ central. Status: *conjecture* (motives).
 H_{Hdg}$. Status: *not formalised*; known (Hodge theory).
 
 **10.91 — pp. 103–104.** Filtered fibre functor ↔ $(F', i_1, Q')$ « moyennant la vérification
-laissée en suspens » ($Q$ a torsor). Status: *gap* (same as 10.75, second redaction).
+laissée en suspens » ($Q$ a torsor). Status: *not formalised*: « moyennant la vérification laissée
+en suspens » — the gap of 10.75, settled since (Saavedra Rivano 1972 IV; Ziegler 2015).
 
 **10.92 — pp. 104–105.** $H'$ is pro-unipotent; for countably generated $\underline{C}$ every
 $H'$-torsor is trivial, so every filtered fibre functor splits, the splitting not canonical.
 Status: *not formalised*; known (Saavedra Rivano 1972).
 
 **10.93 — 3) (p. 105).** Pre-Hodge structures; a) ⟺ $i = i_1 i_2$ defined over $\mathbb{Q}$ and
-central, b) ⟺ $i_2 = \bar i_1$. Status: *ready* (linear algebra on bigradings).
+central, b) ⟺ $i_2 = \bar i_1$. Status: *not formalised*: pre-Hodge structures and the homomorphisms
+$i_1, i_2$ are not set up; the translation of a) and b) is correct (Deligne's description of Hodge
+structures by the Deligne torus).
 
 **10.94 — p. 106.** The Hodge conjecture ⟺ Betti–Hodge is fully faithful ⟺ $G \to G_0$ is an
 epimorphism. Status: *conjecture* (Hodge conjecture, open); the last equivalence also needs the
@@ -549,8 +647,13 @@ form a ⊗-subcategory, and Betti–Hodge lands in it. Status: *not formalised*;
 **10.96 — Question (p. 107).** Essential image of Betti–Hodge: « on n'a aucune idée ». Status:
 *conjecture* (question, open).
 
-**10.97 — p. 107.** « La catégorie des pré-structures de Hodge est semi-simple. » Status: *suspect*
-(semisimplicity is a property of polarisable structures; without polarisation it needs checking).
+**10.97 — p. 107.** « La catégorie des pré-structures de Hodge est semi-simple. » Status: *refuted*
+as written, by an explicit example (not in Lean): the weight-0 pre-Hodge structure on $\mathbb{Q}^3$
+with $V^{0,0} = \mathbb{C}e_0$, $V^{1,-1} = \mathbb{C}(\sqrt2, 1, i)$, $V^{-1,1}$ its conjugate has
+the sub-object $\mathbb{Q}e_0$ and no complement, since a complement would have real points the
+plane $x_0 = \sqrt2\, x_1$, which is not rational. In context (« de façon que … soient en fait des
+structures de Hodge », « $G$ réductif ») he probably means polarisable Hodge structures, for which
+the category is semisimple (the polarisation gives orthogonal complements).
 
 **10.98 — p. 107.** Exercise: write in terms of $(G, i_1)$ the condition that the objects be Hodge
 structures; « restrictions très sérieuses ». Status: *not formalised*; known (Deligne's Cartan
@@ -559,24 +662,26 @@ involution criterion).
 **10.99 — 4) (p. 107).** Real Hodge structures, $f_\infty \in G(\mathbb{Q})$ of order 2; relations
 with $i_1$, $i_2$ left to Saavedra. Status: *conjecture* (question).
 
-**10.100 — 5) (p. 108, « A prouver »).** Characteristic 0: $G$ profinite iff each object
-generates a semisimple ⊗-category with finitely many simples; $\underline{C}_0$ corresponds to
-$\varprojlim G_i/G_i^\circ$. Status: *gap* (stated to be proved); known (Deligne–Milne 1982,
-2.20).
+**10.100 — 5) (p. 108, « A prouver »).** Characteristic 0: $G$ profinite iff each object generates a
+semisimple ⊗-category with finitely many simples; $\underline{C}_0$ corresponds to $\varprojlim
+G_i/G_i^\circ$. Status: *not formalised*: « A prouver », not proved on the page; known
+(Deligne–Milne 1982, 2.20), and it needs affine group schemes and their component groups.
 
 ### Modules over an affine group scheme (pp. 110–112)
 
-**10.101 — p. 110.** $\underline{C}(G) \simeq \mathrm{Ind}\,\underline{C}_f(G)$ (SGA 3 VI$_B$
-11.2). Status: *ready* over a field (comodules are unions of finite-dimensional ones).
+**10.101 — p. 110.** $\underline{C}(G) \simeq \mathrm{Ind}\,\underline{C}_f(G)$ (SGA 3 VI$_B$ 11.2).
+Status: *not formalised*: comodules over a coalgebra are not in Mathlib; true over a field (every
+comodule is the union of its finite-dimensional subcomodules; SGA 3 VI$_B$ 11.2).
 
 **10.102 — pp. 110–111.** $\underline{C}(G_T)$ = objects of $\underline{C}(G)$ with a
 $\mathcal{B}$-action, determined by $(\underline{C}_f(G), \varphi^f_G)$. Status: *not
 formalised*.
 
-**10.103 — p. 112.** $G(A) \to \mathrm{Aut}_\otimes(\varphi^f_G)$ is injective; « sans doute
-aussi surjectif » (« à détailler »). Status: *gap* (surjectivity not argued on the page).
-Mathlib has the statement only for finite groups over a domain
-(`TannakaDuality.FiniteGroup.equiv`); known over a field (Deligne–Milne 1982, 2.8).
+**10.103 — p. 112.** $G(A) \to \mathrm{Aut}_\otimes(\varphi^f_G)$ is injective; « sans doute aussi
+surjectif » (« à détailler »). Status: *partial*: for a finite constant group over a domain Mathlib
+proves the bijection (`TannakaDuality.FiniteGroup.equiv`). The general case (injectivity on the
+page, surjectivity « sans doute », « à détailler ») is not formalised; known over a field
+(Deligne–Milne 1982, 2.8).
 
 **10.104 — Question (p. 112).** Which ⊗-categories with ⊗-functor to $\mathrm{Mod}_f(A)$ come from
 an affine group scheme? Status: *conjecture* (question); settled over a field (Saavedra Rivano;
@@ -1157,70 +1262,70 @@ pp. 115–116).
 
 | No. | Page | Plan | Label | Assumes | Lean | Status | Notes |
 |---|---|---|---|---|---|---|---|
-| 10.1 | 3 | 6 | §1 | non-degenerate form | — | ready | $\varepsilon$ doubtful |
-| 10.2 | 3 | 6 | §2 Weil condition | — | — | ready | positive involution ⇒ semisimple |
-| 10.3 | 3 | 6 | §3 | — | — | ready | |
-| 10.4 | 4 | 6 | §4 non-transitivity | — | — | ready | margin uncertain |
-| 10.5 | 4 | 6 | §4 | — | — | ready | no proof on page |
-| 10.6 | 4–5 | 6 | §5 | — | — | ready | |
-| 10.7 | 4–5 | 6 | §6 | — | — | ready | |
-| 10.8 | 5 | 6 | Proposition | — | — | ready | |
+| 10.1 | 3 | 6 | §1 | non-degenerate form | `adj_adj`, `adj_mul`, `transpose_form_eq` | proved | matrix model; $\varepsilon$ confirmed |
+| 10.2 | 3 | 6 | §2 Weil condition | — | — | not formalised | $*$-stable subalgebra, subobjects |
+| 10.3 | 3 | 6 | §3 | — | `isWeil_sum_iff`, `trace_sum_form` | partial | both directions $M \to N$, $N \to M$ in the Lean statement |
+| 10.4 | 4 | 6 | §4 non-transitivity | — | `not_compatible_neg` | partial | category with $\mathrm{Hom} = 0$ not modelled |
+| 10.5 | 4 | 6 | §4 | — | — | not formalised | no proof on the page |
+| 10.6 | 4–5 | 6 | §5 | — | `compatible_self_iff` | partial | criterion only |
+| 10.7 | 4–5 | 6 | §6 | — | — | not formalised | subobjects of the category |
+| 10.8 | 5 | 6 | Proposition | — | — | not formalised | prepolarisations |
 | 10.9 | 5 | 6 | Cor. a)–c) | — | — | reading to check | c) |
-| 10.10 | 6 | 6 | §8 | — | — | ready | margin « vérifier » |
-| 10.11 | 6 | 6 | §9 | — | — | ready | |
+| 10.10 | 6 | 6 | §8 | — | — | not formalised | ⊗ of forms |
+| 10.11 | 6 | 6 | §9 | — | — | not formalised | needs 10.10 |
 | 10.12 | 7 | 6 | §10 | — | — | reading to check | |
 | 10.13 | 7 | 6 | §11 Rem. 1–2 | — | — | reading to check | |
-| 10.14 | 7–8 | 6 | Rem. 3 | finiteness (10.13) | — | ready | |
-| 10.15 | 8–9 | 6 | §12 | — | — | ready | |
-| 10.16 | 9 | 6 | §13, Lemme | — | — | ready | Noether–Deuring |
+| 10.14 | 7–8 | 6 | Rem. 3 | finiteness (10.13) | — | not formalised | needs 10.13 |
+| 10.15 | 8–9 | 6 | §12 | — | — | not formalised | hermitian forms on $\mathbb{C}$-objects |
+| 10.16 | 9 | 6 | §13, Lemme | — | — | not formalised | Noether–Deuring |
 | 10.17 | 9 | 6/7 | §13 examples | — | — | reading to check | second example lost |
 | 10.18 | 10–11 | 6 | §14 criterion | — | — | reading to check | $\ge$; twist sign |
-| 10.19 | 11 | 6 | §15 a) | — | — | ready | |
-| 10.20 | 11–12 | 6 | §15 b)–c) | $\varepsilon(C) = 1$ | — | ready | |
+| 10.19 | 11 | 6 | §15 a) | — | — | not formalised | core: $\mathrm{Tr}(P^{-1}c^{\mathsf T}Qc) > 0$ |
+| 10.20 | 11–12 | 6 | §15 b)–c) | $\varepsilon(C) = 1$ | — | not formalised | real algebraic groups |
 | 10.21 | 12 | 6/7 | Questions §16 | — | — | conjecture | Deligne–Milne §5 |
-| 10.22 | 12 | 6 | NB §16 | $G$ connected | — | ready | |
+| 10.22 | 12 | 6 | NB §16 | $G$ connected | — | not formalised | see 10.26 |
 | 10.23 | 12 | 6 | Re NB, hodgien | — | — | reading to check | iff / if |
 | 10.24 | 13–14 | 7 | §17 | — | — | not formalised | real groups; core ready |
-| 10.25 | 14 | 7 | §17, $\eta \ne 1$ | — | — | ready | |
+| 10.25 | 14 | 7 | §17, $\eta \ne 1$ | — | — | not formalised | real algebraic groups |
 | 10.26 | 15 | 7 | §18 torsor | $G'$ connected | — | not formalised | maximal compacts |
-| 10.27 | 16 | 6 | §19 free action | — | — | ready | |
+| 10.27 | 16 | 6 | §19 free action | — | — | not formalised | centre ${}_2Z$ |
 | 10.28 | 16 | 6 | Question §19 | — | — | conjecture | |
-| 10.29 | 18–20 | 6 | Notes anciennes | — | — | ready | |
-| 10.30 | 22 | 6 | rules of $u^\varphi$ | — | — | ready | |
-| 10.31 | 23 | 6 | Riemann algebra | — | — | ready | |
-| 10.32 | 24–25 | 6 | cones | — | — | ready | |
-| 10.33 | 25 | 6 | self-polar | — | — | ready | PSD cone |
+| 10.29 | 18–20 | 6 | Notes anciennes | — | `transpose_form_eq`, `adj_adj` | proved | $\delta$ undefined on the page |
+| 10.30 | 22 | 6 | rules of $u^\varphi$ | — | `adj_add`, `adj_mul`, `adj_adj`, `adj_mul_form` | proved |  |
+| 10.31 | 23 | 6 | Riemann algebra | — | `adj_smul_form` | partial | form finer than involution |
+| 10.32 | 24–25 | 6 | cones | — | — | not formalised | cones of forms |
+| 10.33 | 25 | 6 | self-polar | — | `trace_mul_nonneg_of_posSemidef`, `posSemidef_of_trace_mul_nonneg` | partial | case $M_n(\mathbb{R})$, transpose |
 | 10.34 | 26 | 6 | polarity | — | — | reading to check | |
-| 10.35 | 27 | 6 | criterion a)–c) | — | — | ready | |
+| 10.35 | 27 | 6 | criterion a)–c) | — | — | not formalised | cones |
 | 10.36 | 27–28 | 6 | Abstraitement | — | — | reading to check | |
-| 10.37 | 29 | 6 | riemannien | — | — | ready | |
-| 10.38 | 29–30 | 6 | cones $P_\alpha$ | — | — | ready | |
+| 10.37 | 29 | 6 | riemannien | — | — | not formalised |  |
+| 10.38 | 29–30 | 6 | cones $P_\alpha$ | — | — | not formalised | Hilbert algebras |
 | 10.39 | 30 | 6 | Question | — | — | conjecture | open |
 | 10.40 | 59 | 3/5 | band $D(\Gamma)$ | — | — | not formalised | gerbes |
-| 10.41 | 60 | 3/5 | reconstruction | — | — | gap | « A expliciter ! » |
-| 10.42 | 61 | 3 | a) | — | — | ready | |
+| 10.41 | 60 | 3/5 | reconstruction | — | — | not formalised | his « A expliciter ! » |
+| 10.42 | 61 | 3 | a) | — | — | not formalised | Bourbaki, Algèbre VIII |
 | 10.43 | 61 | 3 | a) $\Sigma$ | — | — | not formalised | Krull–Schmidt |
 | 10.44 | 61–62 | 3 | a) $(Z_\sigma, \xi_\sigma)$ | semisimple | — | not formalised | Brauer groups |
-| 10.45 | 62–63 | 3 | b) numerical characters | — | — | ready | |
+| 10.45 | 62–63 | 3 | b) numerical characters | — | `minimal_iff_single` | partial | last point proved |
 | 10.46 | 63 | 3 | reduced norms | — | — | not formalised | |
-| 10.47 | 63–64 | 3 | not determined | — | — | ready | $D_4$, $Q_8$ |
+| 10.47 | 63–64 | 3 | not determined | — | `dihedral_not_iso_quaternion` | partial | $D_4 \not\simeq Q_8$; character tables not formalised |
 | 10.48 | 64 | 3/5 | diagonalisable band | — | — | not formalised | |
 | 10.49 | 64–65 | 3/5 | c) | mult. type | — | not formalised | $u(\xi)$ / $u_\sigma(\xi)$ |
 | 10.50 | 65 | 3/5 | Question | — | — | conjecture | |
 | 10.51 | 65 | 3/5 | Exemple 1 | finite Galois level | `NormOneTorus.torus_H2_injective`, `NormOneTorus.norm_one_torus_H2_injective`, `NormOneTorus.norm_one_torus_H2_injective_quadratic` | partial | limit, Br, tannakian conclusion missing |
 | 10.52 | 66 | 5/9 | 1 crystals | — | — | not formalised | crystalline site |
 | 10.53 | 66–67 | 5/9 | 2 $F$-crystals | — | — | not formalised | |
-| 10.54 | 67–68 | 9 | 3 effective | $k$ perfect | — | ready | |
+| 10.54 | 67–68 | 9 | 3 effective | $k$ perfect | — | not formalised | $F$-isocrystals |
 | 10.55 | 68–70 | 5 | 4 $H_{\mathrm{cris}}$ | motives | — | conjecture | |
 | 10.56 | 70 | 5 | Prop. 5.1 | — | — | not formalised | Katz 1973 |
-| 10.57 | 70–71 | 5 | Cor. 5.1 | $k$ perfect | — | ready | b)–d) only |
-| 10.58 | 72 | 5 | Prop. 6.1 | — | — | gap | « A prouver » |
+| 10.57 | 70–71 | 5 | Cor. 5.1 | $k$ perfect | — | not formalised | $F$-isocrystals |
+| 10.58 | 72 | 5 | Prop. 6.1 | — | — | not formalised | « A prouver »; Galois descent |
 | 10.59 | 72 | 5 | Question 6.2 | — | — | conjecture | answered for $k$ finite |
 | 10.60 | 73–74 | 5 | 7 | 6.2 | — | conjecture | conditional |
 | 10.61 | 74 | 9 | effectivity | — | — | not formalised | $\ge$ / $>$ |
 | 10.62 | 74–76 | 5 | 8.1 | — | — | not formalised | eigenvalue criterion ready |
 | 10.63 | 76–77 | 5 | 8.2 | — | — | not formalised | |
-| 10.64 | 77–78 | 5 | 8.3 | — | — | suspect | sign |
+| 10.64 | 77–78 | 5 | 8.3 | — | — | not formalised | sign convention |
 | 10.65 | 78 | 5 | 8.4 | — | — | not formalised | Dieudonné–Manin |
 | 10.66 | 78–79 | 5 | 8.5 | — | — | not formalised | |
 | 10.67 | 79 | 5 | 8.6 | — | — | not formalised | margin to check |
@@ -1230,36 +1335,36 @@ pp. 115–116).
 | 10.71 | 81–82 | 5 | Prop. 10.1 | — | — | not formalised | |
 | 10.72 | 82–83 | 5 | 10.2 | — | — | not formalised | |
 | 10.73 | 83 | 5 | Prop. 10.3 (Manin) | — | — | not formalised | |
-| 10.74 | 88 | 4 | admissible filtration | — | — | ready | |
-| 10.75 | 89 | 4 | $Q$ quasi-torsor | — | — | gap | settled since |
-| 10.76 | 90 | 4 | $\mathfrak{h}'$ | — | — | ready | Lie-algebra part |
-| 10.77 | 92 | 4 | Résumé | $\mathcal{M}$ semisimple | — | gap | rests on 10.75 |
-| 10.78 | 92 | 4 | complementary | — | — | ready | |
+| 10.74 | 88 | 4 | admissible filtration | — | — | not formalised | filtered fibre functors |
+| 10.75 | 89 | 4 | $Q$ quasi-torsor | — | — | not formalised | his gap; settled since |
+| 10.76 | 90 | 4 | $\mathfrak{h}'$ | — | `bracket_mem_weight` | partial | grading of $\mathfrak{g}$ only |
+| 10.77 | 92 | 4 | Résumé | $\mathcal{M}$ semisimple | — | not formalised | rests on 10.75 |
+| 10.78 | 92 | 4 | complementary | — | — | not formalised | opposite parabolics |
 | 10.79 | 94 | 4 | Tate structure | — | — | reading to check | |
 | 10.80 | 94–95 | 4 | Exemple De Rham | motives | — | conjecture | |
 | 10.81 | 95 | 4/8 | Betti, Hodge | — | — | not formalised | |
-| 10.82 | 96 | 4 | $U \subset P \subset G$ | — | — | ready | Lie-algebra part |
-| 10.83 | 97 | 4 | $\mathfrak p$, $\mathfrak u$ | faithful $V$ | — | ready | sign slip |
+| 10.82 | 96 | 4 | $U \subset P \subset G$ | — | `bracket_mem_weight`, `mapsTo_eigenspace` | partial | Lie-algebra part |
+| 10.83 | 97 | 4 | $\mathfrak p$, $\mathfrak u$ | faithful $V$ | `fil_stable`, `fil_shift` | partial | sufficiency; sign slip |
 | 10.84 | 98 | 4/7 | Proposition | $G$ reductive | — | not formalised | CGP §2.1 |
 | 10.85 | 98 | 4 | Corollaire | $k$ perfect | — | not formalised | bracket to check |
 | 10.86 | 98 | 4 | Remarque | — | — | not formalised | |
-| 10.87 | 101 | 3 | 1) $\underline{C}_M$ | — | — | ready | |
-| 10.88 | 101 | 3 | central criterion | — | — | ready | « rang 2 » |
+| 10.87 | 101 | 3 | 1) $\underline{C}_M$ | — | — | not formalised | comodules |
+| 10.88 | 101 | 3 | central criterion | — | — | not formalised | « rang 2 » slip |
 | 10.89 | 102 | 3/8 | Hodge functor | motives | — | conjecture | |
 | 10.90 | 102 | 3/8 | 2) De Rham | — | — | not formalised | |
-| 10.91 | 103–104 | 4 | filtered dictionary | 10.75 | — | gap | |
+| 10.91 | 103–104 | 4 | filtered dictionary | 10.75 | — | not formalised | same gap as 10.75 |
 | 10.92 | 104–105 | 4 | pro-unipotent $H'$ | countable | — | not formalised | |
-| 10.93 | 105 | 8 | 3) pré-Hodge | — | — | ready | |
+| 10.93 | 105 | 8 | 3) pré-Hodge | — | — | not formalised | bigradings |
 | 10.94 | 106 | 8 | Hodge conjecture | — | — | conjecture | open |
 | 10.95 | 106 | 8 | polarisation | — | — | not formalised | |
 | 10.96 | 107 | 8 | Question | — | — | conjecture | open |
-| 10.97 | 107 | 8 | semisimple | — | — | suspect | |
+| 10.97 | 107 | 8 | semisimple | — | — | refuted | as written; true for polarisable ones (not in Lean) |
 | 10.98 | 107 | 8 | exercise | — | — | not formalised | |
 | 10.99 | 107 | 8 | 4) $f_\infty$ | — | — | conjecture | question |
-| 10.100 | 108 | 2/3 | 5) profinite | char. 0 | — | gap | « A prouver » |
-| 10.101 | 110 | 2 | Ind | — | — | ready | |
+| 10.100 | 108 | 2/3 | 5) profinite | char. 0 | — | not formalised | « A prouver »; known |
+| 10.101 | 110 | 2 | Ind | — | — | not formalised | comodules |
 | 10.102 | 110–111 | 2 | $\underline{C}(G_T)$ | — | — | not formalised | |
-| 10.103 | 112 | 2 | $G(A) \to \mathrm{Aut}_\otimes$ | — | `TannakaDuality.FiniteGroup.equiv` (Mathlib, finite groups) | gap | surjectivity « à détailler » |
+| 10.103 | 112 | 2 | $G(A) \to \mathrm{Aut}_\otimes$ | — | `TannakaDuality.FiniteGroup.equiv` (Mathlib, finite groups) | partial | surjectivity « à détailler »; finite groups in Mathlib |
 | 10.104 | 112 | 2 | Question | — | — | conjecture | settled over a field |
 | 10.105 | 117 | 1 §1–2 | Définition | — | `rightUnitor_eq_leftUnitor_iff`, `braiding_unit_unit` | proved | Mathlib's symmetric monoidal preadditive categories |
 | 10.106 | 117 | 1 §1.3 | unit unique | — | `UnitData.hom_eq_of_compatible`, `UnitData.compatible_unique` | partial | uniqueness only |
