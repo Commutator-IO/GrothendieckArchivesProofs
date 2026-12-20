@@ -87,6 +87,7 @@ public import Grothendieck.AlgebraicGeometry.Folder93
 public import Grothendieck.AlgebraicGeometry.Folder93Connections
 public import Grothendieck.AlgebraicGeometry.Folder93Exponents
 public import Grothendieck.AlgebraicGeometry.Folder93Hochschild
+public import Grothendieck.AlgebraicGeometry.Folder93Jacobson
 public import Grothendieck.AlgebraicGeometry.Folder93Scan196
 public import Grothendieck.AlgebraicGeometry.Folder93Stacks
 public import Grothendieck.AlgebraicGeometry.Folder9SymmetricDeterminant
