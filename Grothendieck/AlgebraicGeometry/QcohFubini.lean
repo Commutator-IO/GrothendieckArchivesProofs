@@ -242,7 +242,7 @@ theorem primes_fubini :
   ⟨fubini_neBot primesCol_fiber_infinite, fubini_le_cofinite primesCol,
     fun _ => finite_of_forall_inter_compl, fubiniFamily_coherent _ _ _,
     fubiniFamily_not_isTrivial _ _ _ primesCol_fiber_infinite fun p => by
-      have : Fact (p : ℕ).Prime := ⟨p.2⟩
+      have : Fact (p : ℕ).Prime := ⟨p.prop⟩
       exact zero_ne_one⟩
 
 end Grothendieck.QcohFubini
