@@ -1,0 +1,696 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
+module
+
+public import Grothendieck.Order.Folder156_7Answers
+public import Grothendieck.Order.Folder156_234
+public import Grothendieck.Order.Folder156_6Answers
+import Grothendieck.Attr
+
+/-!
+# Folder 156-7: the statements of pp. 17–19 (At C, At supp, At ens), pp. 40–41 (`Λ`), p. 55
+
+The last open rows of chapter VII (`docs/geometrie-des-formes/chapter-7-supports.md`), on the
+ateliers of the third mouture (`Grothendieck.Folder156_7.Atelier`) and on the data
+`(𝓜, ≤, ≪, ≬, Λ)` of pages 39–42 (`MLambdaOrd`, in `Folder156_234.lean`).
+
+## Main results
+
+* 7.42, p. 17, Cor. Main 1 « (Moyennant At C) Recollement des raffinements, quand
+  `F = Sup Fᵢ` », in the version that glues on sub-figures: a compatible system `F'ᵢ ≪ Fᵢ`
+  (`F'ᵢ`, `F'ⱼ` induce the same refinement of `Fᵢ ∩ Fⱼ`) is induced by a unique `F' ≪ F` as soon
+  as the `F'ᵢ` are majorised (`Atelier.glue_of_bddAbove`, no further axiom), and under At C
+  (`Atelier.AtC`, p. 14) when the family is finite (`Atelier.corMain1_17`): At C makes the
+  strates of the `F'ᵢ` pairwise compatible, and At 3 bounds a finite family. For an infinite
+  family At C gives only pairwise compatibility; whether the family is then majorised is not
+  settled. The page gives no proof; the route is ours (At C for strates, then At 3).
+* 7.44, p. 18, Prop.: At supp for a figure `F` in place of `X` (`Atelier.prop_18`), from
+  At supp and At D. Proof: a multistrate `Y ∥ G` not disjoint from `F` is not disjoint from
+  some strate `X` of `F`; At supp for `X` and `G|X` gives `Y' ≪ X`; At D, applied to `Y' ≪ X`
+  and each strate `W` of `G` with its least strate in `F`, gives `Y' ∥ G`. The page gives no
+  proof; the Question that follows invokes At D for the same step.
+* 7.45, p. 18, Question: for `G ≪ F`, `Y ∥ G`, `Y` not disjoint from `F`, is there `Y' ≪ Y`
+  with `Y' ≪ F`? Yes when `Y ≬ F` (`Atelier.question_18_of_compat`), and yes under At ens, as
+  the page says (`Atelier.question_18_of_atEns`). No in general: the three-element atelier
+  `Ex45` (two incompatible points) satisfies At 1 to At 7, At L 1, At L 2, At L 3, At D and
+  At supp, and the answer there is no (`Ex45.not_question_18`); At ens fails in it.
+* 7.46, p. 19, Cor 1–3 of At ens: `F ∥ G ⟺ Omb F ∩ Omb G = ∅` (`Atelier.cor1_19`),
+  `x ∥ F ⟺ x ∉ omb F` (`Atelier.cor2_19`), `x ∥ y ⟺ x ≠ y` (`Atelier.cor3_19`); the NB
+  At ens ⇒ At supp (`Atelier.atSupp_of_atEns`). Direct, as the page says.
+* 7.49, 7.51, 7.52, 7.53, p. 40–41, Lemmes A, C, the Corollaire, Lemme A′, for the data with
+  MΛ 0 to MΛ 5 and `≪` an order: all the equivalences, with `omb_Λ`, `omb_Λ°`
+  (`MLambdaOrd.lemmeA_40`, `MLambdaOrd.lemmeC_40`, `MLambdaOrd.cor_40`,
+  `MLambdaOrd.lemmeA'_41`). The page proves them by « les raisonnements précédents » (Lemme 1 of
+  p. 25, Cor. 1–3 of p. 28); the proofs follow them, with MΛ 1, MΛ 2, MΛ 5 in place of the
+  ML axioms.
+* 7.58, p. 55, Lemme 1: for `Λ` dense in `𝓜`, `F' ↦ multomb_Λ F'` is a bijection from the
+  sub-figures of `F` onto the sub-figures of the set figure `multomb_Λ F`
+  (`Atelier.le_iff_ombΛ`, `Atelier.multombΛ_injOn`, `Atelier.exists_multombΛ_eq`). The argument
+  of (1.53) in 156-6 (`Folder156_6.Atelier.exists_multomb_eq`), with `Λ` for the lieux, as the
+  page says (« Ça a été vu pour `Λ = 𝓜` »).
+
+## Where the two transcriptions differ
+
+Page 40: the Corollaire's (iv) writes `X̃^Y = {X' ∈ X̃ | Z ≪ X'}` in ours, keeping the `Z` of
+page 28; it is read with `Y`. Page 18: At supp's last words, « (choisie) », are uncertain in
+ours; they do not change the statement.
+
+## References
+
+* A. Grothendieck, *Vers une géométrie des formes*, chapter VII, « Analysis situs (troisième
+  mouture) » (23–26 June 1986), Folder 156-7, pp. 14–19, 39–41, 55–56 (reading
+  `transcripts/156-7/156-7.modern.tex`)
+-/
+
+@[expose] public section
+
+namespace Grothendieck.Folder156_7
+
+open Grothendieck.Folder156_6.Atelier (IsMult depl Compat Disj IntLl mem_depl
+  not_isMult_of_isBot depl_mono mem_depl_self depl_of_isLUB compat_of_le le_of_compat SubFam)
+
+namespace Atelier
+
+variable {𝔉 : Type*} [PartialOrder 𝔉] {A : Atelier 𝔉}
+
+/-! ### The axioms of pp. 14–18 -/
+
+variable (A) in
+/-- At C (page 14, criterion of compatibility of refinements of sub-figures): for `X ≬ Y`,
+`L = X ∩ Y`, `X' ≪ X`, `Y' ≪ Y`, `X'_L ≬ Y'_L ⇒ X' ≬ Y'`. -/
+@[montpellier "156-7, 14"]
+def AtC : Prop :=
+  ∀ X Y X' Y' L R S, IsMult X → IsMult Y → IsMult X' → IsMult Y' → A.ll X' X → A.ll Y' Y →
+    Compat X Y → IsGLB {X, Y} L → A.IsRestr X' L R → A.IsRestr Y' L S → Compat R S →
+      Compat X' Y'
+
+variable (A) in
+/-- At supp (page 18, axiom of the supports of a refinement): for `X ∈ 𝓜` and `G ≪ X`, if some
+`Y ∈ 𝓜` is disjoint from `G` and not from `X`, there is one with `Y ≪ X`. -/
+@[montpellier "156-7, 18"]
+def AtSupp : Prop :=
+  ∀ X G, IsMult X → A.ll G X → (∃ Y, IsMult Y ∧ Disj Y G ∧ ¬ Disj Y X) →
+    ∃ Y, IsMult Y ∧ Disj Y G ∧ ¬ Disj Y X ∧ A.ll Y X
+
+variable (A) in
+/-- At ens (page 18, criterion of set-theoretic disjunction): for `X, Y ∈ 𝓜`, `X ∥ Y` iff
+`Omb X ∩ Omb Y = ∅`, i.e. no `Z ∈ 𝓜` refines both. -/
+@[montpellier "156-7, 18"]
+def AtEns : Prop :=
+  ∀ X Y, IsMult X → IsMult Y → (Disj X Y ↔ ∀ Z, IsMult Z → A.ll Z X → ¬ A.ll Z Y)
+
+variable (A) in
+/-- The Question of page 18: for `G ≪ F`, `Y ∥ G` and `Y` not disjoint from `F`, is there
+`Y' ≪ Y` with `Y' ≪ F`? -/
+def Question18 : Prop :=
+  ∀ F G Y, A.ll G F → IsMult Y → Disj Y G → ¬ Disj Y F →
+    ∃ Y', IsMult Y' ∧ A.ll Y' Y ∧ A.ll Y' F
+
+/-! ### Helpers -/
+
+section Helpers
+
+theorem compat_comm' {F G : 𝔉} (h : Compat F G) : Compat G F := by
+  obtain ⟨K, h1, h2⟩ := le_of_compat h
+  exact compat_of_le h2 h1
+
+theorem compat_mono {F G F' G' : 𝔉} (h : Compat F G) (hF : F' ≤ F) (hG : G' ≤ G) :
+    Compat F' G' := by
+  obtain ⟨K, h1, h2⟩ := le_of_compat h
+  exact compat_of_le (hF.trans h1) (hG.trans h2)
+
+/-- A strate refining a sub-figure `G` of `F`: the least strate of `F` it refines lies in `G`. -/
+theorem least_le_of_ll {Z F G X : 𝔉} (hX : ∀ Y' ∈ depl F, A.ll Z Y' → X ≤ Y') (hGF : G ≤ F)
+    (hZG : A.ll Z G) (hZ : IsMult Z) : X ≤ G := by
+  obtain ⟨W, hW, hZW⟩ := (A.at4 Z G).1 hZG Z (mem_depl_self hZ)
+  exact (hX W (depl_mono hGF hW) hZW).trans (mem_depl.1 hW).2
+
+/-- A restriction `F'_L` refines `L` (At 4). -/
+theorem IsRestr.ll' {F' L R : 𝔉} (h : A.IsRestr F' L R) : A.ll R L := by
+  refine (A.at4 R L).2 fun Z hZ => ?_
+  rw [h.2] at hZ
+  exact (A.at4 Z L).1 hZ.2 Z (mem_depl_self (mem_depl.1 hZ.1).1)
+
+/-- `Y` is disjoint from `F` as soon as it is disjoint from every strate of `F`. -/
+theorem disj_of_forall_strate (A : Atelier 𝔉) {Y F : 𝔉} (h : ∀ X ∈ depl F, Disj Y X) :
+    Disj Y F := by
+  refine A.disj_of_strates fun Y₁ hY₁ X hX => disj_of_le (h X hX) (mem_depl.1 hY₁).2
+
+/-- A non-empty figure has a strate. -/
+theorem exists_strate (A : Atelier 𝔉) {H : 𝔉} (hH : ¬ IsBot H) : ∃ W, W ∈ depl H := by
+  by_contra h
+  push Not at h
+  exact hH (A.isBot_iff_depl_eq_empty.2 (Set.eq_empty_iff_forall_notMem.2 h))
+
+end Helpers
+
+/-! ### Page 17, Cor. Main 1 (7.42) -/
+
+section Page17
+
+/-- The gluing of page 17 when the `F'ᵢ` are majorised: for `F = Sup Fᵢ` (`Fᵢ ∈ S`), a
+compatible system `F'ᵢ ≪ Fᵢ` with an upper bound is induced by a unique refinement of `F`. -/
+theorem glue_of_bddAbove {F : 𝔉} {S : Set 𝔉} (hS : IsLUB S F) {R : 𝔉 → 𝔉}
+    (hR : ∀ G ∈ S, A.ll (R G) G)
+    (hc : ∀ G₁ ∈ S, ∀ G₂ ∈ S, ∀ K K₁ K₂, IsGLB {G₁, G₂} K → A.IsRestr (R G₁) K K₁ →
+      A.IsRestr (R G₂) K K₂ → K₁ = K₂)
+    (hb : BddAbove (R '' S)) :
+    ∃ F', A.ll F' F ∧ (∀ G ∈ S, A.IsRestr F' G (R G)) ∧
+      ∀ F'', A.ll F'' F → (∀ G ∈ S, A.IsRestr F'' G (R G)) → F'' = F' := by
+  obtain ⟨F', hF'⟩ := A.at1.2 _ hb
+  have hd : depl F' = ⋃ G ∈ S, depl (R G) := by
+    rw [depl_of_isLUB hF']
+    simp
+  -- a strate `Z` of `R G₂` refining `G` is a strate of `R G`
+  have key : ∀ G ∈ S, ∀ G₂ ∈ S, ∀ Z ∈ depl (R G₂), A.ll Z G → Z ∈ depl (R G) := by
+    intro G hG G₂ hG₂ Z hZ hZG
+    have hZm := (mem_depl.1 hZ).1
+    have hZF : A.ll Z F := A.ll_trans _ _ _ (A.at0 _ _ (mem_depl.1 hZ).2)
+      (A.ll_trans _ _ _ (hR G₂ hG₂) (A.at0 _ _ (hS.1 hG₂)))
+    obtain ⟨X, -, hZX, hXmin⟩ := A.exists_least_strate hZm hZF
+    have hXG : X ≤ G := least_le_of_ll hXmin (hS.1 hG) hZG hZm
+    have hXG₂ : X ≤ G₂ := least_le_of_ll hXmin (hS.1 hG₂)
+      (A.ll_trans _ _ _ (A.at0 _ _ (mem_depl.1 hZ).2) (hR G₂ hG₂)) hZm
+    obtain ⟨K, hK⟩ := A.exists_isGLB G G₂
+    have hXK : X ≤ K := hK.2 fun _ h => by
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
+      rcases h with rfl | rfl
+      · exact hXG
+      · exact hXG₂
+    obtain ⟨K₁, hK₁⟩ := A.exists_restr (R G) K
+    obtain ⟨K₂, hK₂⟩ := A.exists_restr (R G₂) K
+    have e := hc G hG G₂ hG₂ K K₁ K₂ hK hK₁ hK₂
+    have hZK₂ : Z ∈ depl K₂ := by
+      rw [hK₂.2]
+      exact ⟨hZ, A.ll_trans _ _ _ hZX.1 (A.at0 _ _ hXK)⟩
+    rw [← e] at hZK₂
+    exact depl_mono hK₁.1 hZK₂
+  have hres : ∀ G ∈ S, A.IsRestr F' G (R G) := by
+    intro G hG
+    refine ⟨hF'.1 (Set.mem_image_of_mem R hG), Set.ext fun Z => ⟨fun hZ => ⟨?_, ?_⟩, ?_⟩⟩
+    · rw [hd]
+      exact Set.mem_biUnion hG hZ
+    · exact A.ll_trans _ _ _ (A.at0 _ _ (mem_depl.1 hZ).2) (hR G hG)
+    · rintro ⟨hZ, hZG⟩
+      rw [hd] at hZ
+      simp only [Set.mem_iUnion, exists_prop] at hZ
+      obtain ⟨G₂, hG₂, hZ₂⟩ := hZ
+      exact key G hG G₂ hG₂ Z hZ₂ hZG
+  have hF'F : A.ll F' F := by
+    refine (A.at4 F' F).2 fun Z hZ => ?_
+    rw [hd] at hZ
+    simp only [Set.mem_iUnion, exists_prop] at hZ
+    obtain ⟨G, hG, hZG⟩ := hZ
+    exact (A.at4 Z F).1 (A.ll_trans _ _ _ (A.at0 _ _ (mem_depl.1 hZG).2)
+      (A.ll_trans _ _ _ (hR G hG) (A.at0 _ _ (hS.1 hG)))) Z (mem_depl_self (mem_depl.1 hZG).1)
+  refine ⟨F', hF'F, hres, fun F'' hF'' hR'' => le_antisymm ?_ ?_⟩
+  · refine (A.at2 F'').2 fun Z hZ => ?_
+    obtain ⟨X, hX, hZX⟩ := (A.at4 F'' F).1 hF'' Z hZ
+    obtain ⟨G, hG, hXG⟩ := (mem_depl.1 hX).1 S F hS (mem_depl.1 hX).2
+    have hZR : Z ∈ depl (R G) := by
+      rw [(hR'' G hG).2]
+      exact ⟨hZ, A.ll_trans _ _ _ hZX (A.at0 _ _ hXG)⟩
+    exact (mem_depl.1 hZR).2.trans (hF'.1 (Set.mem_image_of_mem R hG))
+  · exact hF'.2 fun _ ⟨G, hG, e⟩ => e ▸ (hR'' G hG).1
+
+/-- Under At C, the strates of the members of a compatible system are pairwise compatible. -/
+theorem compat_strates_of_atC (hC : A.AtC) {F : 𝔉} {S : Set 𝔉} (hS : IsLUB S F)
+    {R : 𝔉 → 𝔉} (hR : ∀ G ∈ S, A.ll (R G) G)
+    (hc : ∀ G₁ ∈ S, ∀ G₂ ∈ S, ∀ K K₁ K₂, IsGLB {G₁, G₂} K → A.IsRestr (R G₁) K K₁ →
+      A.IsRestr (R G₂) K K₂ → K₁ = K₂)
+    {G₁ G₂ X' Y' : 𝔉} (h₁ : G₁ ∈ S) (h₂ : G₂ ∈ S) (hX' : X' ∈ depl (R G₁))
+    (hY' : Y' ∈ depl (R G₂)) : Compat X' Y' := by
+  have hX'm := (mem_depl.1 hX').1
+  have hY'm := (mem_depl.1 hY').1
+  have hX'G : A.ll X' G₁ := A.ll_trans _ _ _ (A.at0 _ _ (mem_depl.1 hX').2) (hR G₁ h₁)
+  have hY'G : A.ll Y' G₂ := A.ll_trans _ _ _ (A.at0 _ _ (mem_depl.1 hY').2) (hR G₂ h₂)
+  obtain ⟨X, hX, hX'X, hXmin⟩ :=
+    A.exists_least_strate hX'm (A.ll_trans _ _ _ hX'G (A.at0 _ _ (hS.1 h₁)))
+  obtain ⟨Y, hY, hY'Y, hYmin⟩ :=
+    A.exists_least_strate hY'm (A.ll_trans _ _ _ hY'G (A.at0 _ _ (hS.1 h₂)))
+  have hXG : X ≤ G₁ := least_le_of_ll hXmin (hS.1 h₁) hX'G hX'm
+  have hYG : Y ≤ G₂ := least_le_of_ll hYmin (hS.1 h₂) hY'G hY'm
+  obtain ⟨L, hL⟩ := A.exists_isGLB X Y
+  obtain ⟨K, hK⟩ := A.exists_isGLB G₁ G₂
+  have hLX : L ≤ X := hL.1 (by simp)
+  have hLY : L ≤ Y := hL.1 (by simp)
+  have hLK : L ≤ K := hK.2 fun _ h => by
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
+    rcases h with rfl | rfl
+    · exact hLX.trans hXG
+    · exact hLY.trans hYG
+  obtain ⟨R₁, hR₁⟩ := A.exists_restr X' L
+  obtain ⟨S₁, hS₁⟩ := A.exists_restr Y' L
+  obtain ⟨K₁, hK₁⟩ := A.exists_restr (R G₁) K
+  obtain ⟨K₂, hK₂⟩ := A.exists_restr (R G₂) K
+  have e := hc G₁ h₁ G₂ h₂ K K₁ K₂ hK hK₁ hK₂
+  have hR₁K : R₁ ≤ K₁ := (A.le_iff_depl_subset).2 fun Z hZ => by
+    rw [hR₁.2] at hZ
+    rw [hK₁.2]
+    exact ⟨depl_mono (mem_depl.1 hX').2 hZ.1, A.ll_trans _ _ _ hZ.2 (A.at0 _ _ hLK)⟩
+  have hS₁K : S₁ ≤ K₁ := (A.le_iff_depl_subset).2 fun Z hZ => by
+    rw [hS₁.2] at hZ
+    rw [e, hK₂.2]
+    exact ⟨depl_mono (mem_depl.1 hY').2 hZ.1, A.ll_trans _ _ _ hZ.2 (A.at0 _ _ hLK)⟩
+  exact hC X Y X' Y' L R₁ S₁ (mem_depl.1 hX).1 (mem_depl.1 hY).1 hX'm hY'm hX'X.1 hY'Y.1
+    (compat_of_le (mem_depl.1 hX).2 (mem_depl.1 hY).2) hL hR₁ hS₁ (compat_of_le hR₁K hS₁K)
+
+/-- **Page 17, Cor. Main 1** (7.42), gluing on sub-figures, for a finite family: under At C, for
+`F = Sup Fᵢ` (`Fᵢ ∈ S`, `S` finite), a compatible system `F'ᵢ ≪ Fᵢ` is induced by a unique
+refinement of `F`. -/
+@[montpellier "156-7, 17"]
+theorem corMain1_17 (hC : A.AtC) {F : 𝔉} {S : Set 𝔉} (hfin : S.Finite) (hS : IsLUB S F)
+    {R : 𝔉 → 𝔉} (hR : ∀ G ∈ S, A.ll (R G) G)
+    (hc : ∀ G₁ ∈ S, ∀ G₂ ∈ S, ∀ K K₁ K₂, IsGLB {G₁, G₂} K → A.IsRestr (R G₁) K K₁ →
+      A.IsRestr (R G₂) K K₂ → K₁ = K₂) :
+    ∃ F', A.ll F' F ∧ (∀ G ∈ S, A.IsRestr F' G (R G)) ∧
+      ∀ F'', A.ll F'' F → (∀ G ∈ S, A.IsRestr F'' G (R G)) → F'' = F' := by
+  refine glue_of_bddAbove hS hR hc ?_
+  have hcs := fun {G₁ G₂ X' Y'} => compat_strates_of_atC (A := A) hC hS hR hc
+    (G₁ := G₁) (G₂ := G₂) (X' := X') (Y' := Y')
+  -- every finite subfamily is majorised
+  suffices h : ∀ T : Set 𝔉, T.Finite → T ⊆ S → BddAbove (R '' T) from h S hfin le_rfl
+  intro T hT
+  refine Set.Finite.induction_on (motive := fun T _ => T ⊆ S → BddAbove (R '' T)) T hT ?_ ?_
+  · intro _
+    obtain ⟨b⟩ := A.at1.1
+    exact ⟨b, by simp⟩
+  · intro G T _ _ ih hsub
+    obtain ⟨s, hs⟩ := A.at1.2 _ (ih ((Set.subset_insert G T).trans hsub))
+    have hds : depl s = ⋃ G' ∈ T, depl (R G') := by
+      rw [depl_of_isLUB hs]
+      simp
+    have hcs' : Compat s (R G) := A.at3 s (R G) fun X hX Y hY => by
+      rw [hds] at hX
+      simp only [Set.mem_iUnion, exists_prop] at hX
+      obtain ⟨G', hG', hX⟩ := hX
+      exact hcs (hsub (Set.mem_insert_of_mem G hG')) (hsub (Set.mem_insert G T)) hX hY
+    obtain ⟨u, hsu, hGu⟩ := le_of_compat hcs'
+    refine ⟨u, ?_⟩
+    rintro _ ⟨G', hG', rfl⟩
+    rcases hG' with rfl | hG'
+    · exact hGu
+    · exact (hs.1 (Set.mem_image_of_mem R hG')).trans hsu
+
+end Page17
+
+/-! ### Pages 18–19: At supp, the Question, At ens (7.44–7.46) -/
+
+section Page18
+
+/-- **Page 18, Prop.** (7.44): At supp with a figure `F` in place of `X ∈ 𝓜`, from At supp and
+At D. -/
+@[montpellier "156-7, 18"]
+theorem prop_18 (hS : A.AtSupp) (hD : A.AtD) {F G : 𝔉} (hGF : A.ll G F)
+    (hY : ∃ Y, IsMult Y ∧ Disj Y G ∧ ¬ Disj Y F) :
+    ∃ Y, IsMult Y ∧ Disj Y G ∧ ¬ Disj Y F ∧ A.ll Y F := by
+  obtain ⟨Y, hYm, hYG, hYF⟩ := hY
+  obtain ⟨X, hX, hYX⟩ : ∃ X ∈ depl F, ¬ Disj Y X := by
+    by_contra h
+    push Not at h
+    exact hYF (A.disj_of_forall_strate h)
+  have hXm := (mem_depl.1 hX).1
+  obtain ⟨R, hR⟩ := A.exists_restr G X
+  have hRG : R ≤ G := hR.1
+  obtain ⟨Y', hY'm, hY'R, hY'X, hY'Xll⟩ :=
+    hS X R hXm hR.ll' ⟨Y, hYm, disj_comm (disj_of_le (disj_comm hYG) hRG), hYX⟩
+  refine ⟨Y', hY'm, ?_, fun h => hY'X (disj_comm (disj_of_le (disj_comm h) (mem_depl.1 hX).2)),
+    A.ll_trans _ _ _ hY'Xll (A.at0 _ _ (mem_depl.1 hX).2)⟩
+  refine A.disj_of_forall_strate fun W hW => ?_
+  have hWm := (mem_depl.1 hW).1
+  obtain ⟨V, hV, hWV, -⟩ :=
+    A.exists_least_strate hWm (A.ll_trans _ _ _ (A.at0 _ _ (mem_depl.1 hW).2) hGF)
+  obtain ⟨L, hL⟩ := A.exists_isGLB X V
+  obtain ⟨R₁, hR₁⟩ := A.exists_restr Y' L
+  obtain ⟨S₁, hS₁⟩ := A.exists_restr W L
+  have hS₁R : S₁ ≤ R := (A.le_iff_depl_subset).2 fun Z hZ => by
+    rw [hS₁.2] at hZ
+    rw [hR.2]
+    exact ⟨depl_mono (mem_depl.1 hW).2 hZ.1,
+      A.ll_trans _ _ _ hZ.2 (A.at0 _ _ (hL.1 (by simp)))⟩
+  have hd : Disj R₁ S₁ :=
+    disj_comm (disj_of_le (disj_comm (disj_of_le hY'R hR₁.1)) hS₁R)
+  exact hD X V Y' W L R₁ S₁ hXm (mem_depl.1 hV).1 hY'm hWm hY'Xll hWV.1
+    (compat_of_le (mem_depl.1 hX).2 (mem_depl.1 hV).2) hL hR₁ hS₁ hd
+
+/-- **Page 18, Question** (7.45), when `Y ≬ F`: the answer is yes (a strate of a common non-empty
+sub-figure). -/
+theorem question_18_of_compat {F Y : 𝔉} (hc : Compat Y F) (hYF : ¬ Disj Y F) :
+    ∃ Y', IsMult Y' ∧ A.ll Y' Y ∧ A.ll Y' F := by
+  obtain ⟨H, hHY, hHF, hH⟩ : ∃ H, H ≤ Y ∧ H ≤ F ∧ ¬ IsBot H := by
+    by_contra h
+    push Not at h
+    exact hYF ⟨hc, fun H h1 h2 => h H h1 h2⟩
+  obtain ⟨W, hW⟩ := A.exists_strate hH
+  exact ⟨W, (mem_depl.1 hW).1, A.at0 _ _ ((mem_depl.1 hW).2.trans hHY),
+    A.at0 _ _ ((mem_depl.1 hW).2.trans hHF)⟩
+
+/-- **Page 19, Cor 1** (7.46): under At ens, `F ∥ G` iff `Omb F ∩ Omb G = ∅`. -/
+@[montpellier "156-7, 19"]
+theorem cor1_19 (hE : A.AtEns) {F G : 𝔉} :
+    Disj F G ↔ ∀ Z, IsMult Z → A.ll Z F → ¬ A.ll Z G := by
+  constructor
+  · intro h Z hZ hZF hZG
+    obtain ⟨X, hX, hZX⟩ := (A.at4 Z F).1 hZF Z (mem_depl_self hZ)
+    obtain ⟨Y, hY, hZY⟩ := (A.at4 Z G).1 hZG Z (mem_depl_self hZ)
+    have hXY : Disj X Y :=
+      disj_comm (disj_of_le (disj_comm (disj_of_le h (mem_depl.1 hX).2)) (mem_depl.1 hY).2)
+    exact (hE X Y (mem_depl.1 hX).1 (mem_depl.1 hY).1).1 hXY Z hZ hZX hZY
+  · intro h
+    refine A.disj_of_strates fun X hX Y hY => ?_
+    refine (hE X Y (mem_depl.1 hX).1 (mem_depl.1 hY).1).2 fun Z hZ hZX hZY => ?_
+    exact h Z hZ (A.ll_trans _ _ _ hZX (A.at0 _ _ (mem_depl.1 hX).2))
+      (A.ll_trans _ _ _ hZY (A.at0 _ _ (mem_depl.1 hY).2))
+
+/-- **Page 19, Cor 2** (7.46): under At ens, for a lieu `x`, `x ∥ F` iff `x ∉ omb F`. -/
+@[montpellier "156-7, 19"]
+theorem cor2_19 (hE : A.AtEns) {x F : 𝔉} (hx : A.IsLieu x) : Disj x F ↔ x ∉ A.omb F := by
+  have hxm := A.isMult_of_isLieu hx
+  rw [cor1_19 hE]
+  constructor
+  · exact fun h hxF => h x hxm (A.ll_refl x) hxF.2
+  · intro h Z hZ hZx hZF
+    rw [(isLieu_iff hxm).1 hx Z hZ hZx] at hZF
+    exact h ⟨hx, hZF⟩
+
+/-- **Page 19, Cor. 3** (7.46): under At ens, two lieux are disjoint iff they are distinct. -/
+@[montpellier "156-7, 19"]
+theorem cor3_19 (hE : A.AtEns) {x y : 𝔉} (hx : A.IsLieu x) (hy : A.IsLieu y) :
+    Disj x y ↔ x ≠ y := by
+  rw [cor2_19 hE hx]
+  constructor
+  · rintro h rfl
+    exact h ⟨hx, A.ll_refl x⟩
+  · intro hne hxy
+    exact hne ((isLieu_iff (A.isMult_of_isLieu hy)).1 hy x (A.isMult_of_isLieu hx) hxy.2)
+
+/-- **Page 19, NB**: At ens implies At supp (« trivialement »). -/
+@[montpellier "156-7, 19"]
+theorem atSupp_of_atEns (hE : A.AtEns) : A.AtSupp := by
+  rintro X G hX - ⟨Y, hY, hYG, hYX⟩
+  have hex : ∃ Z, IsMult Z ∧ A.ll Z Y ∧ A.ll Z X := by
+    by_contra h
+    push Not at h
+    exact hYX ((hE Y X hY hX).2 fun Z hZ hZY => h Z hZ hZY)
+  obtain ⟨Z, hZ, hZY, hZX⟩ := hex
+  refine ⟨Z, hZ, (cor1_19 hE).2 fun W hW hWZ hWG => ?_, fun h => ?_, hZX⟩
+  · exact (cor1_19 hE).1 hYG W hW (A.ll_trans _ _ _ hWZ hZY) hWG
+  · exact (hE Z X hZ hX).1 h Z hZ (A.ll_refl Z) hZX
+
+/-- **Page 18, Question** (7.45), under At ens: yes, as the page says. -/
+@[montpellier "156-7, 18"]
+theorem question_18_of_atEns (hE : A.AtEns) : A.Question18 := by
+  intro F G Y _ _ _ hYF
+  by_contra h
+  push Not at h
+  exact hYF ((cor1_19 hE).2 fun Z hZ hZY hZF => h Z hZ hZY hZF)
+
+end Page18
+
+/-! ### Page 55, Lemme 1 (7.58) -/
+
+section Page55
+
+variable (A) in
+/-- `omb_Λ X`: the elements of `Λ` refining `X`. -/
+def ombΛ (Λ : Set 𝔉) (X : 𝔉) : Set 𝔉 := {Z | Z ∈ Λ ∧ A.ll Z X}
+
+variable (A) in
+/-- `φ_Λ F = multomb_Λ F`: the family of the `omb_Λ` of the strates of `F` (page 55). -/
+def multombΛ (Λ : Set 𝔉) (F : 𝔉) : Set (Set 𝔉) := A.ombΛ Λ '' depl F
+
+/-- For `Λ` dense, `X ↦ omb_Λ X` is an order embedding on the strates of one figure. -/
+theorem le_iff_ombΛ {Λ : Set 𝔉} (hΛm : ∀ Z ∈ Λ, IsMult Z)
+    (hΛ : ∀ X, IsMult X → ∃ Z ∈ Λ, IntLl A.ll Z X) {F X Y : 𝔉}
+    (hX : X ∈ depl F) (hY : Y ∈ depl F) : X ≤ Y ↔ A.ombΛ Λ X ⊆ A.ombΛ Λ Y := by
+  refine ⟨fun h Z hZ => ⟨hZ.1, A.ll_trans _ _ _ hZ.2 (A.at0 _ _ h)⟩, fun h => ?_⟩
+  obtain ⟨Z, hZΛ, hZX⟩ := hΛ X (mem_depl.1 hX).1
+  have hZm := hΛm Z hZΛ
+  obtain ⟨X₀, hX₀, hZX₀, hmin⟩ :=
+    A.exists_least_strate hZm (A.ll_trans _ _ _ hZX.1 (A.at0 _ _ (mem_depl.1 hX).2))
+  have e : X₀ = X := hZX.2 X₀ (mem_depl.1 hX₀).1 hZX₀.1 (hmin X hX hZX.1)
+  exact e ▸ hmin Y hY (h ⟨hZΛ, hZX.1⟩).2
+
+theorem depl_subset_of_multombΛ_subset {Λ : Set 𝔉} (hΛm : ∀ Z ∈ Λ, IsMult Z)
+    (hΛ : ∀ X, IsMult X → ∃ Z ∈ Λ, IntLl A.ll Z X) {F F₁ F₂ : 𝔉} (h₁ : F₁ ≤ F) (h₂ : F₂ ≤ F)
+    (h : A.multombΛ Λ F₁ ⊆ A.multombΛ Λ F₂) : depl F₁ ⊆ depl F₂ := by
+  intro X hX
+  obtain ⟨Y, hY, hYX⟩ := h (Set.mem_image_of_mem (A.ombΛ Λ) hX)
+  have hXF := depl_mono h₁ hX
+  have hYF := depl_mono h₂ hY
+  have hXY : X ≤ Y := (le_iff_ombΛ hΛm hΛ hXF hYF).2 hYX.ge
+  have hYX' : Y ≤ X := (le_iff_ombΛ hΛm hΛ hYF hXF).2 hYX.le
+  exact le_antisymm hXY hYX' ▸ hY
+
+/-- **Page 55, Lemme 1** (7.58), injectivity: for `Λ` dense, `F' ↦ multomb_Λ F'` is injective on
+the sub-figures of `F`. -/
+@[montpellier "156-7, 55"]
+theorem multombΛ_injOn {Λ : Set 𝔉} (hΛm : ∀ Z ∈ Λ, IsMult Z)
+    (hΛ : ∀ X, IsMult X → ∃ Z ∈ Λ, IntLl A.ll Z X) {F F₁ F₂ : 𝔉} (h₁ : F₁ ≤ F) (h₂ : F₂ ≤ F)
+    (h : A.multombΛ Λ F₁ = A.multombΛ Λ F₂) : F₁ = F₂ :=
+  le_antisymm ((A.le_iff_depl_subset).2 (depl_subset_of_multombΛ_subset hΛm hΛ h₁ h₂ h.le))
+    ((A.le_iff_depl_subset).2 (depl_subset_of_multombΛ_subset hΛm hΛ h₂ h₁ h.ge))
+
+/-- **Page 55, Lemme 1** (7.58): the image of a sub-figure is a sub-figure of `multomb_Λ F`. -/
+@[montpellier "156-7, 55"]
+theorem subFam_multombΛ {Λ : Set 𝔉} (hΛm : ∀ Z ∈ Λ, IsMult Z)
+    (hΛ : ∀ X, IsMult X → ∃ Z ∈ Λ, IntLl A.ll Z X) {F F' : 𝔉} (h : F' ≤ F) :
+    SubFam (A.multombΛ Λ F') (A.multombΛ Λ F) := by
+  refine ⟨Set.image_mono (depl_mono h), ?_⟩
+  rintro _ ⟨X, hX, rfl⟩ _ ⟨Y, hY, rfl⟩ hYX
+  have hYX' : Y ≤ X := (le_iff_ombΛ hΛm hΛ hY (depl_mono h hX)).2 hYX
+  exact ⟨Y, mem_depl.2 ⟨(mem_depl.1 hY).1, hYX'.trans (mem_depl.1 hX).2⟩, rfl⟩
+
+/-- **Page 55, Lemme 1** (7.58), surjectivity: for `Λ` dense, every sub-figure (closed
+sub-family) of `multomb_Λ F` is the `multomb_Λ` of a sub-figure of `F`. -/
+@[montpellier "156-7, 55"]
+theorem exists_multombΛ_eq {Λ : Set 𝔉} (hΛm : ∀ Z ∈ Λ, IsMult Z)
+    (hΛ : ∀ X, IsMult X → ∃ Z ∈ Λ, IntLl A.ll Z X) {F : 𝔉} {Ψ : Set (Set 𝔉)}
+    (hΨ : SubFam Ψ (A.multombΛ Λ F)) : ∃ F', F' ≤ F ∧ A.multombΛ Λ F' = Ψ := by
+  set D : Set 𝔉 := {X | X ∈ depl F ∧ A.ombΛ Λ X ∈ Ψ} with hD
+  obtain ⟨s, hs⟩ := A.at1.2 D ⟨F, fun X hX => (mem_depl.1 hX.1).2⟩
+  have hds : depl s = D := by
+    rw [depl_of_isLUB hs]
+    apply Set.Subset.antisymm
+    · refine Set.iUnion₂_subset fun X hX Z hZ => ?_
+      have hZF : Z ∈ depl F :=
+        mem_depl.2 ⟨(mem_depl.1 hZ).1, (mem_depl.1 hZ).2.trans (mem_depl.1 hX.1).2⟩
+      refine ⟨hZF, hΨ.2 _ hX.2 _ (Set.mem_image_of_mem (A.ombΛ Λ) hZF) ?_⟩
+      exact (le_iff_ombΛ hΛm hΛ hZF hX.1).1 (mem_depl.1 hZ).2
+    · intro X hX
+      exact Set.mem_biUnion hX (mem_depl_self (mem_depl.1 hX.1).1)
+  refine ⟨s, hs.2 fun X hX => (mem_depl.1 hX.1).2, ?_⟩
+  rw [multombΛ, hds]
+  apply Set.Subset.antisymm
+  · rintro a ⟨X, hX, rfl⟩
+    exact hX.2
+  · intro a ha
+    obtain ⟨X, hX, rfl⟩ := hΨ.1 ha
+    exact ⟨X, ⟨hX, ha⟩, rfl⟩
+
+end Page55
+
+end Atelier
+
+/-! ### Pages 40–41: Lemmes A, C, the Corollaire, Lemme A′ (7.49–7.53) -/
+
+namespace MLambdaOrd
+
+variable {M : Type*} [PartialOrder M] {ll compat : M → M → Prop} {Λ : Set M}
+
+/-- `omb_Λ X = {Z ∈ Λ | Z ≪ X}` (page 39). -/
+def ombΛ (ll : M → M → Prop) (Λ : Set M) (X : M) : Set M := {Z | Z ∈ Λ ∧ ll Z X}
+
+/-- `omb_Λ(X)° = {Z ∈ Λ | Z ≪̊ X}` (page 39). -/
+def ombΛInt (ll : M → M → Prop) (Λ : Set M) (X : M) : Set M := {Z | Z ∈ Λ ∧ IntLlD ll Z X}
+
+/-- The equivalences of Lemme A for `X ≬ Y`. -/
+theorem lemmeA_of_compat (H : MLambdaOrd M ll compat Λ) {X Y : M} (hc : compat X Y) :
+    (X ≤ Y ↔ ll X Y) ∧ (X ≤ Y ↔ ombΛ ll Λ X ⊆ ombΛ ll Λ Y) ∧
+      (X ≤ Y ↔ ombΛInt ll Λ X ⊆ ombΛ ll Λ Y) ∧
+      (X ≤ Y ↔ (ombΛInt ll Λ X ∩ ombΛ ll Λ Y).Nonempty) := by
+  have h1 : X ≤ Y → ll X Y := H.mΛ0 X Y
+  have h2 : ll X Y → ombΛ ll Λ X ⊆ ombΛ ll Λ Y := fun h Z hZ => ⟨hZ.1, H.ll_trans _ _ _ hZ.2 h⟩
+  have h3 : ombΛ ll Λ X ⊆ ombΛ ll Λ Y → ombΛInt ll Λ X ⊆ ombΛ ll Λ Y :=
+    fun h Z hZ => h ⟨hZ.1, hZ.2.1⟩
+  have h4 : ombΛInt ll Λ X ⊆ ombΛ ll Λ Y → (ombΛInt ll Λ X ∩ ombΛ ll Λ Y).Nonempty := by
+    intro h
+    obtain ⟨Z, hZ, hZX⟩ := H.mΛ2 X
+    exact ⟨Z, ⟨hZ, hZX⟩, h ⟨hZ, hZX⟩⟩
+  have h5 : (ombΛInt ll Λ X ∩ ombΛ ll Λ Y).Nonempty → X ≤ Y := by
+    rintro ⟨Z, ⟨hZ, hZX⟩, -, hZY⟩
+    exact H.le_of_intLlD_of_compat hZ hZX hZY hc
+  exact ⟨⟨h1, fun h => h5 (h4 (h3 (h2 h)))⟩, ⟨fun h => h2 (h1 h), fun h => h5 (h4 (h3 h))⟩,
+    ⟨fun h => h3 (h2 (h1 h)), fun h => h5 (h4 h)⟩, ⟨fun h => h4 (h3 (h2 (h1 h))), h5⟩⟩
+
+/-- **Page 40, Lemme A** (7.49): for `X`, `Y` under a common element, (i) `X ≤ Y`,
+(ii) `X ≪ Y`, (ii bis) `omb_Λ X ⊂ omb_Λ Y`, (iii) `omb_Λ(X)° ⊂ omb_Λ Y`,
+(iv) `omb_Λ(X)° ∩ omb_Λ Y ≠ ∅` are equivalent. -/
+@[montpellier "156-7, 40"]
+theorem lemmeA_40 (H : MLambdaOrd M ll compat Λ) {X Y Z : M} (hXZ : X ≤ Z) (hYZ : Y ≤ Z) :
+    (X ≤ Y ↔ ll X Y) ∧ (X ≤ Y ↔ ombΛ ll Λ X ⊆ ombΛ ll Λ Y) ∧
+      (X ≤ Y ↔ ombΛInt ll Λ X ⊆ ombΛ ll Λ Y) ∧
+      (X ≤ Y ↔ (ombΛInt ll Λ X ∩ ombΛ ll Λ Y).Nonempty) :=
+  H.lemmeA_of_compat (H.compat_of_le_le hXZ hYZ)
+
+/-- **Page 41, Lemme A′** (7.53): Lemme A with `X ≬ Y` in place of a common bound, under MΛ 5,
+the axiom the page posits for it. -/
+@[montpellier "156-7, 41"]
+theorem lemmeA'_41 (H : MLambdaOrd M ll compat Λ) {X Y : M} (hc : compat X Y) :
+    (X ≤ Y ↔ ll X Y) ∧ (X ≤ Y ↔ ombΛ ll Λ X ⊆ ombΛ ll Λ Y) ∧
+      (X ≤ Y ↔ ombΛInt ll Λ X ⊆ ombΛ ll Λ Y) ∧
+      (X ≤ Y ↔ (ombΛInt ll Λ X ∩ ombΛ ll Λ Y).Nonempty) :=
+  H.lemmeA_of_compat hc
+
+/-- **Page 40, Lemme C** (7.51): for `Y ≪ X ≥ X'`, (i) `Y ≪ X'`, (i bis)
+`omb_Λ Y ⊂ omb_Λ X'`, (ii) `omb_Λ(Y)° ⊂ omb_Λ X'`, (iii) `omb_Λ(Y)° ∩ omb_Λ X' ≠ ∅` are
+equivalent. -/
+@[montpellier "156-7, 40"]
+theorem lemmeC_40 (H : MLambdaOrd M ll compat Λ) {Y X X' : M} (hYX : ll Y X) (hX' : X' ≤ X) :
+    (ll Y X' ↔ ombΛ ll Λ Y ⊆ ombΛ ll Λ X') ∧ (ll Y X' ↔ ombΛInt ll Λ Y ⊆ ombΛ ll Λ X') ∧
+      (ll Y X' ↔ (ombΛInt ll Λ Y ∩ ombΛ ll Λ X').Nonempty) := by
+  have h2 : ll Y X' → ombΛ ll Λ Y ⊆ ombΛ ll Λ X' := fun h Z hZ => ⟨hZ.1, H.ll_trans _ _ _ hZ.2 h⟩
+  have h3 : ombΛ ll Λ Y ⊆ ombΛ ll Λ X' → ombΛInt ll Λ Y ⊆ ombΛ ll Λ X' :=
+    fun h Z hZ => h ⟨hZ.1, hZ.2.1⟩
+  have h4 : ombΛInt ll Λ Y ⊆ ombΛ ll Λ X' → (ombΛInt ll Λ Y ∩ ombΛ ll Λ X').Nonempty := by
+    intro h
+    obtain ⟨Z, hZ, hZY⟩ := H.mΛ2 Y
+    exact ⟨Z, ⟨hZ, hZY⟩, h ⟨hZ, hZY⟩⟩
+  have h5 : (ombΛInt ll Λ Y ∩ ombΛ ll Λ X').Nonempty → ll Y X' := by
+    rintro ⟨Z, ⟨hZ, hZY⟩, -, hZX'⟩
+    exact H.ll_of_intLlD hZ hZY hYX hX' hZX'
+  exact ⟨⟨h2, fun h => h5 (h4 (h3 h))⟩, ⟨fun h => h3 (h2 h), fun h => h5 (h4 h)⟩,
+    ⟨fun h => h4 (h3 (h2 h)), h5⟩⟩
+
+/-- **Page 40, Corollaire** (7.52): for `Y ≪ X ≥ X'`, with `X̃^Y = {X'' ≤ X | Y ≪ X''}`,
+(i) `Y ≪̊ X'`, (ii) `omb_Λ(Y)° ⊂ omb_Λ(X')°`, (iii) `omb_Λ(Y)° ∩ omb_Λ(X')° ≠ ∅`,
+(iv) `X'` is minimal in `X̃^Y`, (v) `X'` is the least element of `X̃^Y` are equivalent. -/
+@[montpellier "156-7, 40"]
+theorem cor_40 (H : MLambdaOrd M ll compat Λ) {Y X X' : M} (hYX : ll Y X) (hX' : X' ≤ X) :
+    (IntLlD ll Y X' ↔ ombΛInt ll Λ Y ⊆ ombΛInt ll Λ X') ∧
+      (IntLlD ll Y X' ↔ (ombΛInt ll Λ Y ∩ ombΛInt ll Λ X').Nonempty) ∧
+      (IntLlD ll Y X' ↔ (X' ≤ X ∧ ll Y X') ∧
+        ∀ X'', X'' ≤ X → ll Y X'' → X'' ≤ X' → X'' = X') ∧
+      (IntLlD ll Y X' ↔ IsLeast {X'' | X'' ≤ X ∧ ll Y X''} X') := by
+  have h2 : IntLlD ll Y X' → ombΛInt ll Λ Y ⊆ ombΛInt ll Λ X' :=
+    fun h Z hZ => ⟨hZ.1, H.intLlD_trans hZ.2 h⟩
+  have h3 : ombΛInt ll Λ Y ⊆ ombΛInt ll Λ X' → (ombΛInt ll Λ Y ∩ ombΛInt ll Λ X').Nonempty := by
+    intro h
+    obtain ⟨Z, hZ, hZY⟩ := H.mΛ2 Y
+    exact ⟨Z, ⟨hZ, hZY⟩, h ⟨hZ, hZY⟩⟩
+  have h5 : (ombΛInt ll Λ Y ∩ ombΛInt ll Λ X').Nonempty →
+      IsLeast {X'' | X'' ≤ X ∧ ll Y X''} X' := by
+    rintro ⟨Z, ⟨hZ, hZY⟩, -, hZX'⟩
+    refine ⟨⟨hX', H.ll_of_intLlD hZ hZY hYX hX' hZX'.1⟩, fun X'' hX'' => ?_⟩
+    exact H.le_of_intLlD_of_compat hZ hZX' (H.ll_trans _ _ _ hZY.1 hX''.2)
+      (H.compat_of_le_le hX' hX''.1)
+  have h4 : IsLeast {X'' | X'' ≤ X ∧ ll Y X''} X' →
+      (X' ≤ X ∧ ll Y X') ∧ ∀ X'', X'' ≤ X → ll Y X'' → X'' ≤ X' → X'' = X' :=
+    fun h => ⟨h.1, fun X'' h1 h2 h3 => le_antisymm h3 (h.2 ⟨h1, h2⟩)⟩
+  have h1 : ((X' ≤ X ∧ ll Y X') ∧ ∀ X'', X'' ≤ X → ll Y X'' → X'' ≤ X' → X'' = X') →
+      IntLlD ll Y X' :=
+    fun h => ⟨h.1.2, fun X'' hle hll => h.2 X'' (hle.trans hX') hll hle⟩
+  exact ⟨⟨h2, fun h => h1 (h4 (h5 (h3 h)))⟩, ⟨fun h => h3 (h2 h), fun h => h1 (h4 (h5 h))⟩,
+    ⟨fun h => h4 (h5 (h3 (h2 h))), h1⟩, ⟨fun h => h5 (h3 (h2 h)), fun h => h1 (h4 h)⟩⟩
+
+end MLambdaOrd
+
+/-! ### The atelier `Ex45`: the Question of page 18 has a negative answer in general -/
+
+/-- Three figures: the empty one and two incompatible points. -/
+inductive Ex45
+  /-- The empty figure. -/
+  | bot
+  /-- The first point. -/
+  | a
+  /-- The second point. -/
+  | b
+  deriving DecidableEq, Fintype
+
+namespace Ex45
+
+/-- The order: `⊥` below everything, nothing else. -/
+def le (p q : Ex45) : Prop := p = q ∨ p = bot
+
+instance : DecidableRel le := fun _ _ => inferInstanceAs (Decidable (_ ∨ _))
+
+theorem le_trans' : ∀ p q r : Ex45, le p q → le q r → le p r := by decide +kernel
+
+theorem le_antisymm' : ∀ p q : Ex45, le p q → le q p → p = q := by decide +kernel
+
+instance : PartialOrder Ex45 where
+  le := le
+  le_refl _ := Or.inl rfl
+  le_trans := le_trans'
+  le_antisymm := le_antisymm'
+
+instance (p q : Ex45) : Decidable (p ≤ q) := inferInstanceAs (Decidable (le p q))
+
+theorem isMult_iff (p : Ex45) : IsMult p ↔ (p = a ∨ p = b) := by
+  rw [Folder156_6.Atelier.isMult_iff_finset]
+  revert p
+  decide +kernel
+
+instance : DecidablePred (IsMult : Ex45 → Prop) := fun p => decidable_of_iff _ (isMult_iff p).symm
+
+/-- The atelier `Ex45`, with `≪ := ≤` (At 0 to At 7). -/
+def atelier : Atelier Ex45 where
+  ll := (· ≤ ·)
+  ll_refl := le_refl
+  ll_trans _ _ _ := le_trans
+  ll_antisymm _ _ := le_antisymm
+  at0 _ _ h := h
+  at1 := ⟨⟨bot⟩, (Folder156_6.Atelier.forall_set_iff
+    (P := fun S => BddAbove S → ∃ s, IsLUB S s)).2 (by
+      simp only [Folder156_6.Atelier.bddAbove_iff', Folder156_6.Atelier.isLUB_iff',
+        Finset.mem_coe]
+      decide +kernel)⟩
+  at2 := by
+    simp only [Folder156_6.Atelier.isLUB_iff']
+    decide +kernel
+  at3 := by decide +kernel
+  at4 := by decide +kernel
+  at5 := by decide +kernel
+  at6 := by
+    simp only [Folder156_6.Atelier.isLeast_iff', Set.mem_ofPred_eq]
+    decide +kernel
+  at7 := by decide +kernel
+
+instance : DecidableRel atelier.ll := inferInstanceAs (DecidableRel (· ≤ · : Ex45 → Ex45 → Prop))
+
+instance (x : Ex45) : Decidable (atelier.IsLieu x) :=
+  inferInstanceAs (Decidable (¬ IsBot x ∧ ∀ G, atelier.ll G x → IsBot G ∨ G = x))
+
+/-- `Ex45` satisfies At L 1, At L 2, At L 3, At D and At supp, not At ens. -/
+theorem axioms : atelier.AtL1 ∧ atelier.AtL2 ∧ atelier.AtL3 ∧ atelier.AtD ∧ atelier.AtSupp ∧
+    ¬ atelier.AtEns := by
+  have hL2 : atelier.AtL2 := by
+    unfold Atelier.AtL2 Atelier.omb
+    simp only [Set.mem_ofPred_eq]
+    decide +kernel
+  have hL3 : atelier.AtL3 := by
+    unfold Atelier.AtL3 Atelier.ombInt
+    simp only [Set.mem_ofPred_eq]
+    decide +kernel
+  refine ⟨fun X hX => ?_, hL2, hL3, Atelier.atD_of_atL2_atL3 hL2 hL3, ?_, ?_⟩
+  · have h : ∀ X, IsMult X → ∃ x, atelier.IsLieu x ∧ IntLl atelier.ll x X := by decide +kernel
+    obtain ⟨x, hx⟩ := h X hX
+    exact ⟨x, hx⟩
+  · unfold Atelier.AtSupp
+    decide +kernel
+  · unfold Atelier.AtEns
+    decide +kernel
+
+/-- **Page 18, Question** (7.45): the answer is no in general. In `Ex45`, `bot ≪ a`,
+`b ∥ bot`, `b` is not disjoint from `a` (they are not compatible), and nothing non-empty refines
+both `a` and `b`. -/
+theorem not_question_18 : ¬ atelier.Question18 := by
+  unfold Atelier.Question18
+  decide +kernel
+
+end Ex45
+
+end Grothendieck.Folder156_7
