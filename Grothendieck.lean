@@ -95,6 +95,7 @@ public import Grothendieck.AlgebraicGeometry.Folder9SymmetricDeterminant
 public import Grothendieck.AlgebraicGeometry.QcohFubini
 public import Grothendieck.AlgebraicGeometry.QcohFubiniDescent
 public import Grothendieck.AlgebraicGeometry.QcohFubiniEqualizer
+public import Grothendieck.AlgebraicGeometry.QcohFubiniF2
 public import Grothendieck.AlgebraicTopology.Folder68
 public import Grothendieck.Attr
 public import Grothendieck.CategoryTheory.Folder104

@@ -45,9 +45,9 @@ compatible, vanishes at `{p}ᶜ`, hence is torsion; the primes `q` with `d_{{q}�
 
 ## Not formalised
 
-The necessity of (F2) (the paper's test module `⊕_p ℤ/p`), Stacks 0EUA (from the equalizer
-condition to a universal effective epimorphism of affine schemes), and the passage to schemes
-(the paper's Claim II, in ZF + BPI).
+Stacks 0EUA (from the equalizer condition to a universal effective epimorphism of affine
+schemes), and the passage to schemes (the paper's Claim II, in ZF + BPI). The necessity of (F2)
+is in `QcohFubiniF2.lean`.
 
 ## References
 
