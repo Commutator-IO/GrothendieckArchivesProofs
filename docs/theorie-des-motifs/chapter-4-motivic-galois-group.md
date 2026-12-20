@@ -5,8 +5,8 @@ runs *Descriptions transcendantes de motifs en car. 0 … doubles réseaux etc.*
 pleinement fidèles sur catégories des motifs, liés à théorie de Hodge* and *Remarques sur la
 caractérisation des classes de coh. D.R. essentiellement algébriques*; folder 13 (51 pages).
 Lean: `Grothendieck/AlgebraicGeometry/Folder13.lean` (pp. 33, 47), restated in
-`Solution/Folder13.lean`.
-Issue #235, steps 0 and 1.
+`Solution/Folder13.lean`; `Folder13Hodge.lean` (pp. 3–5).
+Issue #235, steps 0, 1 and 5.
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -43,9 +43,10 @@ no period domains, no Tannakian categories in characteristic `0`, and not the tr
 
 | His term | Current name | Lean |
 |---|---|---|
-| `𝕊 = ∏_{ℂ/ℝ} 𝔾_m`, `𝕌` (p. 3) | Deligne torus, its norm-one subtorus | — |
-| `j : 𝕊 → G_ℝ`, `i`, `ε` (pp. 3–4) | Hodge cocharacter datum, weight, Tate character | — |
-| `G' = Ker ε` (p. 5; `G^1` in the reading) | | — |
+| `𝕊 = ∏_{ℂ/ℝ} 𝔾_m`, `𝕌` (p. 3) | Deligne torus, its norm-one subtorus | on real points: `ℂˣ`, `Grothendieck.Folder13.circleU` |
+| `λ^p λ̄^q` (p. 3, N.B.) | character of `𝕊` of type `(p, q)` | `Grothendieck.Folder13.chi` |
+| `j : 𝕊 → G_ℝ`, `i`, `ε` (pp. 3–4) | Hodge cocharacter datum, weight, Tate character | on real points: `Grothendieck.Folder13.HodgeHom` |
+| `G' = Ker ε` (p. 5; `G^1` in the reading) | | `ε.ker`; `Grothendieck.Folder13.CircleHom` |
 | `G`-subordination, `𝒥` (pp. 6–11) | variation of Hodge structure of type `G`, period domain (Mumford–Tate domain) | — |
 | `T_B`, `T_DR`, `T_Hdg`, `T_{B-H}` (pp. 26, 45) | Betti, de Rham, Hodge, Betti–Hodge realisations | — |
 | `P = Isom(T_B ⊗ k, T_DR)`, `φ ∈ P(ℂ)` (p. 26) | torsor of periods, the period point | — |
@@ -78,21 +79,41 @@ is the same as `j : 𝕊 → G_ℝ`.
 **13.3 — Conditions a) and b) (pp. 3–4).** For `i` central, `V^n_ℂ = ⊕_{p+q=n} V^{p,q}` iff
 `j|_{𝔾_m} = i` (a); for `ε` with `ε i(λ) = λ²`, the Tate object has bidegree `(1,1)` iff
 `ε j = Norm` (b), i.e. `ε j(λ) = λ²` on `ℝ^*` and `ε j(u) = 1` on `𝕌`.
-**Lean:** none. Status: *ready*. A computation on characters of `𝕊` (`ℤ²` with the swap). The page
-writes « `ℚ(1)` est de bidegré `(1,1)` » for the object on which `G` acts by `ε`, which it calls
-`ℚ(-1)` two lines before.
+**Lean:** `Grothendieck.Folder13.weight_iff`, `star_iff_norm`, `bidegree_iff` (with `chi`,
+`chi_ofReal`, `chi_one_one`). Status: *proved*, on the real points `𝕊(ℝ) = ℂ*`, which are
+Zariski-dense in `𝕊`, so equalities of characters are decided there. (a): `λ^p λ̄^q` restricted to
+`ℝ*` is `λ^n` iff `p + q = n`. « (*) i.e. (b) »: any homomorphism `χ : ℂ* → ℂ*` with `χ(λ) = λ²`
+on `ℝ*` and `χ = 1` on the unit circle is `z ↦ z z̄`, and conversely; the line on which `𝕊` acts
+by `λ^p λ̄^q` satisfies (*) iff `(p, q) = (1, 1)`. That the algebraic characters of `𝕊` are the
+`λ^p λ̄^q` is not formalised (no algebraic tori in Mathlib); the statement takes them in that
+form, as the page's N.B. does. The page writes « `ℚ(1)` est de bidegré `(1,1)` » for the object on
+which `G` acts by `ε`, which it calls `ℚ(-1)` two lines before (both transcriptions).
 
 **13.4 — Polarisations (pp. 4–5).** `φ : V ⊗ V → ℚ(-n)` polarises the Hodge structure given by
 `j` iff `φ_ℝ(x, Cy)` is definite positive, `C = j(√-1)`; then `φ` is alternating for `n` odd,
 symmetric for `n` even.
-**Lean:** none. Status: *ready*.
-`C² = (-1)^n` on `V` of weight `n` and `φ` is `C`-invariant, so
-`φ(y, x) = (-1)^n φ(x, y)` by positivity of the symmetric form `φ(x, Cy)`.
+**Lean:** `Grothendieck.Folder13.polarisation_parity`, `not_parity_of_pos` (with `skewForm`).
+Status: *proved*. The bracket of p. 5: from `C² = (-1)^n` on weight `n` (condition a): `C² = j(-1)
+= i(-1)`), `φ(Cx, Cy) = φ(x, y)` (condition b): `ε(C) = Norme(√-1) = 1`) and the symmetry of
+`φ(x, Cy)`, `φ(y, x) = (-1)^n φ(x, y)`; positivity is not needed. The « iff » of (**) is the
+definition of a polarisation (Deligne's, without the factor `(2πi)^n`). **Reading:** the word
+« symétrique » before « définie positive » is struck in ours and inserted in Book II (scan 005);
+the proof uses the symmetric form, Book II's reading and the usual sense of « forme définie
+positive ». `not_parity_of_pos` shows the symmetry is needed: on `ℝ²` in weight `0` with `C = id`,
+`x₀y₀ + x₁y₁ + x₀y₁ - x₁y₀` has `φ(x, Cx) > 0` for `x ≠ 0` and is not symmetric. Not false on the
+page under either reading in the usual sense.
 
 **13.5 — `G ≃ G' ×_{ℤ/2} 𝔾_m` (p. 5, margin).** With `G' = Ker ε`, `G` is recovered from `G'`
 and `η = i(-1)`; `j` satisfying a), b) is the same as `j' : 𝕌 → G'_ℝ` with `j'(-1) = η`.
-**Lean:** none. Status: *ready* on points over an algebraically closed field (an abstract group
-statement); the statement for group schemes needs fppf quotients, not in Mathlib.
+**Lean:** `Grothendieck.Folder13.mulMap`, `mulMap_surjective`, `mulMap_eq_one_iff`, `recover`,
+`neg_one_mem_ker`; `hodgeEquiv` (with `HodgeHom`, `CircleHom`, `circleU`, `ofRealU`, `normU`,
+`dirU`). Status: *partial*. On points over a field where every element is a square, with `i`
+central and `ε i(λ) = λ²`: `(g, λ) ↦ g i(λ)` maps `G' × K*` onto `G` with kernel
+`{(1, 1), (η, -1)}`, so `G ≃ (G' × K*)/⟨(η, -1)⟩`. On real points, restriction to the unit circle
+is a bijection between the `j : ℂ* → G` with a) and b) and the `j' : 𝕌(ℝ) → G'` with
+`j'(-1) = η`, the inverse being `z ↦ i(|z|) j'(z/|z|)`. Not formalised: the same for group
+schemes (fppf quotient by `μ_2`, homomorphisms of algebraic groups rather than of groups of
+points).
 
 **13.6 — Théorème (p. 5).** For `j` with a), b), the conditions (i) every `V` of weight `n` has a
 `G`-invariant polarising form; (i bis) the same for a faithful family; (ii) the same over `ℝ` —
@@ -323,9 +344,9 @@ of pp. 33–34.
 |---|---|---|---|---|---|---|
 | 13.1 | 3 | `Rep(𝕊)` | | — | not formalised | Deligne, Hodge II. |
 | 13.2 | 3 | bigrading ⟺ `j` | | — | not formalised | Tannakian. |
-| 13.3 | 3–4 | (a), (b) | | — | ready | Characters of `𝕊`; `ℚ(1)` / `ℚ(-1)`. |
-| 13.4 | 4–5 | (**) | | — | ready | Symmetric / alternating. |
-| 13.5 | 5 | N.B. `G'` | | — | ready | On points; fppf not in Mathlib. |
+| 13.3 | 3–4 | (a), (b) | | `Grothendieck.Folder13.weight_iff`, `Grothendieck.Folder13.star_iff_norm`, `Grothendieck.Folder13.bidegree_iff` | proved | On `𝕊(ℝ) = ℂ*`; `ℚ(1)` / `ℚ(-1)`. |
+| 13.4 | 4–5 | (**) | | `Grothendieck.Folder13.polarisation_parity`, `Grothendieck.Folder13.not_parity_of_pos` | proved | « symétrique » struck (ours) / inserted (Book II); needed. |
+| 13.5 | 5 | N.B. `G'` | | `Grothendieck.Folder13.mulMap_eq_one_iff`, `Grothendieck.Folder13.recover`, `Grothendieck.Folder13.hodgeEquiv` | partial | On points; fppf not in Mathlib. |
 | 13.6 | 5 | Théorème | `G` reductive | — | not formalised | Cartan involution; (iii) equivalent under reductivity. |
 | 13.7 | 6–7 | `G`-subordination, `𝒥` | | — | not formalised | Griffiths–Schmid. |
 | 13.8 | 8–10 | classification | | — | not formalised | |
@@ -367,7 +388,7 @@ of pp. 33–34.
 | 13.44 | 50 | 2° | | — | reading to check | Partly illegible. |
 | 13.45 | 51 | 3° | | — | gap | Last line. |
 
-Totals: proved 1, partial 2, not formalised 13, ready 4, gap 9, conjecture 14, reading to check 2;
+Totals: proved 3, partial 3, not formalised 13, ready 1, gap 9, conjecture 14, reading to check 2;
 45 statements.
 
 ## 5. Divergences and doubts
@@ -390,7 +411,8 @@ Totals: proved 1, partial 2, not formalised 13, ready 4, gap 9, conjecture 14, r
 4. **Transcriptions differ** on p. 36, property 1) (ours `i_2^ℂ = i_1^ℂ`, the second
    `\overline{i_1^ℂ}`), and on p. 29 (« dans » / « alors » the subgroup); see
    `review/transcriptions.md`.
-5. **Within reach now (step 5)**: 13.3, 13.4, 13.5 on points, 13.17, and 13.18 to settle; the
+5. **Step 5 of #235.** Done on pp. 3–5 (`Folder13Hodge.lean`): 13.3 and 13.4 *proved*, 13.5
+   *partial* (on points). Still within reach at the start of step 5: 13.17, and 13.18 to settle; the
    double-lattice criterion 13.26 in the setting of an abstract group acting on a vector space
    with two rational structures, if `H` is replaced by the abstract subgroup generated by the
    transporter (the scheme-theoretic closure is out of reach); 13.38 without `hπ` once Lindemann's

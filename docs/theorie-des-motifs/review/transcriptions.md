@@ -86,10 +86,11 @@ The slips of 12.5 (p. 2), 12.33 (p. 33), 12.37 (p. 38), 12.65 (p. 72), 12.75 (p.
 
 ## 13
 
-Scan = page + 1 checked on pp. 1, 5, 19, 34 and 47.
+Scan = page + 1 checked on pp. 1, 3, 4, 5, 19, 22, 23, 34 and 47 (the « archive sheet number » comment of each scan).
 
 | Folder, page | Ours | Book II | Kept, and why |
 |---|---|---|---|
+| 13, 4 ((**)) | « forme \struck{symétrique} définie positive » (struck) | « forme \inserted{symétrique} définie positive » (inserted) | Book II's, which is also the usual sense of « définie positive »; the symmetry is what gives the bracket of p. 5 (`polarisation_parity`), and positivity alone would not (`not_parity_of_pos`), 13.4. |
 | 13, 5 (margin NB) | mostly illegible | (iii bis) on `G^{ad}`, (iii ter) on a quotient by a finite subgroup of `G'` | Book II's for the content of the margin; no effect on 13.6. |
 | 13, 29 (image of `π`) | « doit être dans le sous-groupe … engendré par `i_1, i_2` » | « doit être alors le sous-groupe rationnel » | Undecided; 13.21 is a conjecture either way (an inclusion, or the Hodge conjecture's equality). |
 | 13, 34 (end) | `V ∩ T'(W) = V^H` | `V ∩ T'(V|W) = V^H` (doubtful) | `T'(V)` is meant (13.26). |
