@@ -10,7 +10,13 @@ module
 
 Section « Topoi and stacks » of the note on the open problems of the Montpellier notes
 (`docs/problems/article.tex`): problems p:noncoh, p:fol, p:pic, p:domram. None of them can be
-stated faithfully with Mathlib and the Stacks library; for each, what is missing. A first-order
+stated faithfully with Mathlib and the Stacks library alone; for each, what is missing. Since
+issue 276 of the edition, each has a proposition: p:noncoh in
+`OpenProblems/TopoiStacksCoherence.lean` (`NoncohNilradicalNotCoherent`,
+`NoncohZeroDimNotCoherent`, `NoncohEnoughPoints`, with lean-pool's geometric theories), and
+p:fol, p:pic, p:domram on assumed data in `OpenProblems/ProblemsAssumedData.lean`
+(`FoliationQuotientEquivalence`, `PicardSymmetryRealised`, `RamificationHomFullyFaithful`). All
+are open in Lean. A first-order
 part of p:noncoh is proved in `OpenProblems/TopoiStacksNoncoh.lean`, and the ring computation
 behind its non-coherence in `Literature/CategoryTheory/Alderliefste2612_04461NilpotenceIndex.lean`.
 
