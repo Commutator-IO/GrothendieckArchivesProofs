@@ -148,6 +148,7 @@ public import Grothendieck.Combinatorics.Folder88
 public import Grothendieck.Combinatorics.Folder88Hyperbolic
 public import Grothendieck.Combinatorics.Folder89
 public import Grothendieck.Geometry.Folder161_6
+public import Grothendieck.Geometry.Folder161_6Group
 public import Grothendieck.Geometry.Folder69
 public import Grothendieck.Geometry.Folder69Count432
 public import Grothendieck.Geometry.Folder69FiveBases
@@ -179,6 +180,7 @@ public import Grothendieck.Order.Folder156_7
 public import Grothendieck.Order.Folder156_7Ficelle
 public import Grothendieck.Order.Folder156_7Grid
 public import Grothendieck.Order.Folder156_8
+public import Grothendieck.Order.Folder156_8Magasin
 public import Grothendieck.Order.Folder156_9
 public import Grothendieck.Order.Folder156_9Spatios
 public import Grothendieck.Order.Folder161_2Join
