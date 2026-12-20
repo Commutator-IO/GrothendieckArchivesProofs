@@ -38,18 +38,19 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below (6c9a0a0), and only the
 # modules this repository imports are compiled, with lean-pool's own options. Its requirement on
 # Tau Ceti is replaced by the direct one below; only the Tau Ceti modules used are built.
-# Pinned to the fork mycaule/lean-pool, branch main-1433-moise (dcb46db): lean-pool main of
-# 20 December 2026 (4979a11), which contains LeanPool/lean-pool#1433 (NumberTheoryToolkit:
+# Pinned to the fork mycaule/lean-pool, branch main-1433-moise (eaf7705): lean-pool main of
+# 20 December 2026 (78d75ca), which contains LeanPool/lean-pool#1433 (NumberTheoryToolkit:
 # Chebotarev's theorem on the minors of the prime Fourier matrix, OppositeBorels,
 # WeightedCyclicShift, ToriInApposition, imported by the folder 123 files and the
-# hexagon:2612.01515 checks), merged with the former pin ca952df (branch moise-numeric-projections:
+# hexagon:2612.01515 checks) and #1466 (OrthogonalitySpaces, imported by the folder 156-9 files),
+# merged with the former pin ca952df (branch moise-numeric-projections:
 # LeanPool/lean-pool#1389, which the ClassificationOfSurfaces/Moise files that
 # lean-low-dimensional-topology imports need against Mathlib 6c9a0a0). Back to LeanPool/lean-pool
 # once #1389 is merged.
 [[require]]
 name = "lean-pool"
 git = "https://github.com/mycaule/lean-pool"
-rev = "dcb46dbc13da2dc2027a0e88d946e58f49d0b0bf"
+rev = "eaf770532eb4fbb37cc8a9e96f006d78d5c3d00b"
 
 # Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
 # on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is

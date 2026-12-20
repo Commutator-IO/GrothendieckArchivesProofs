@@ -9,6 +9,8 @@ public import Grothendieck.Order.Folder156_9
 public import Grothendieck.Order.Folder156_9Spatios
 public import Mathlib.Data.Set.Lattice.Image
 public import Mathlib.Data.Set.Lattice.Order
+public import LeanPool.OrthogonalitySpaces.Transposes
+public import LeanPool.OrthogonalitySpaces.Commensurable
 import Grothendieck.Attr
 
 /-!
@@ -68,6 +70,20 @@ sub-spatios are formalised as distributive ones (`∁` is then a complement by S
   `{1} ≪ {1, 3}` has `A = {{1}}` commensurable but is not commensurable itself (Lemme 2 of page
   108). `lemme3_corrected`: the converse holds when condition a) of Lemme 2 holds at each step.
 
+## lean-pool
+
+The general lemmas on disjoint parts, transposes and commensurable families were moved to
+lean-pool, `LeanPool/OrthogonalitySpaces` (`Transposes`, `Commensurable`, `PartialSuprema`;
+LeanPool/lean-pool#1466, adapted from this file and `Folder156_9Spatios.lean`) and are imported
+from there through `Disposition.toOrthogonalitySpace` and `Spatios.toCompleteOrtholattice`: `SDisj`
+is `OrthSets`, `bar` is `relImage`, `alphaStar` is `closedMap`, `eJ` is `partialSup`, `famExt` is
+`extendTop`, and the page's `IsBoolSub` (with stability by Inf) is equivalent to
+`IsCompleteBooleanSubalgebra` (`isBoolSub_iff`). `prop3` is `transposes_tfae`, `prop4`
+`exists_transposes_tfae`, `transpose_unique` `Transposes.closure_eq`, `alphaStar_eq_iSup`
+`closedMap_eq_iSup`, `lemme1_p114` `commensurable_range_iff`, `cor1_p115`
+`commensurable_range_extendTop_iff`. The page's definitions, statements, attributes,
+counterexamples and the atelier material stay here.
+
 ## Not formalised here
 
 * 9.8: the atelier axioms At 1–At 4 of the chapter and the equivalence « atelier spatial = data
@@ -102,7 +118,7 @@ sub-spatios are formalised as distributive ones (`∁` is then a complement by S
 
 namespace Grothendieck.Folder156_9
 
-open Spatios
+open LeanPool Spatios
 
 /-! ### Disjoint parts of a disposition (page 41) -/
 
@@ -116,55 +132,48 @@ first is disjoint from every element of the second. -/
 def SDisj (A B : Set E) : Prop := ∀ x ∈ A, ∀ y ∈ B, D.disj x y
 
 lemma sdisj_comm {A B : Set E} : D.SDisj A B ↔ D.SDisj B A :=
-  ⟨fun h x hx y hy => D.disp1 (h y hy x hx), fun h x hx y hy => D.disp1 (h y hy x hx)⟩
+  OrthogonalitySpaces.OrthogonalitySpace.orthSets_comm (S := D.toOrthogonalitySpace)
 
 lemma sdisj_iff_subset_cosupp {A B : Set E} : D.SDisj A B ↔ B ⊆ D.cosupp A :=
-  ⟨fun h y hy x hx => D.disp1 (h x hx y hy), fun h x hx _ hy => D.disp1 (h hy x hx)⟩
+  OrthogonalitySpaces.OrthogonalitySpace.orthSets_iff_subset_perp (S := D.toOrthogonalitySpace)
 
-lemma mem_cosupp_iff {B : Set E} {y : E} : y ∈ D.cosupp B ↔ D.SDisj B {y} := by
-  rw [sdisj_iff_subset_cosupp, Set.singleton_subset_iff]
+lemma mem_cosupp_iff {B : Set E} {y : E} : y ∈ D.cosupp B ↔ D.SDisj B {y} :=
+  OrthogonalitySpaces.OrthogonalitySpace.mem_perp_iff_orthSets (S := D.toOrthogonalitySpace)
 
 /-- `A |o| B` does not change when `A` is replaced by its support (page 90). -/
-lemma sdisj_supp_left {A B : Set E} : D.SDisj (D.supp A) B ↔ D.SDisj A B := by
-  rw [sdisj_iff_subset_cosupp, sdisj_iff_subset_cosupp, cosupp_supp]
+lemma sdisj_supp_left {A B : Set E} : D.SDisj (D.supp A) B ↔ D.SDisj A B :=
+  OrthogonalitySpaces.OrthogonalitySpace.orthSets_closure_left (S := D.toOrthogonalitySpace)
 
-lemma sdisj_supp_right {A B : Set E} : D.SDisj A (D.supp B) ↔ D.SDisj A B := by
-  rw [sdisj_comm, sdisj_supp_left, sdisj_comm]
+lemma sdisj_supp_right {A B : Set E} : D.SDisj A (D.supp B) ↔ D.SDisj A B :=
+  OrthogonalitySpaces.OrthogonalitySpace.orthSets_closure_right (S := D.toOrthogonalitySpace)
 
 lemma supp_mono {A B : Set E} (h : A ⊆ B) : D.supp A ⊆ D.supp B :=
-  cosupp_anti (cosupp_anti h)
+  OrthogonalitySpaces.OrthogonalitySpace.closure_mono (S := D.toOrthogonalitySpace) h
 
 lemma supp_le_supp {A B : Set E} (h : A ⊆ D.supp B) : D.supp A ⊆ D.supp B :=
-  (supp_mono h).trans (supp_supp B).le
+  OrthogonalitySpaces.OrthogonalitySpace.closure_subset_closure (S := D.toOrthogonalitySpace) h
 
 lemma supp_biUnion_supp {ι : Type*} (A : Set ι) (f : ι → Set E) :
     D.supp (⋃ i ∈ A, D.supp (f i)) = D.supp (⋃ i ∈ A, f i) :=
-  Set.Subset.antisymm (supp_le_supp (Set.iUnion₂_subset fun _ hi =>
-      supp_mono (Set.subset_biUnion_of_mem (u := f) hi)))
-    (supp_mono (Set.iUnion₂_mono fun i _ => subset_supp (f i)))
+  OrthogonalitySpaces.OrthogonalitySpace.closure_biUnion_closure (S := D.toOrthogonalitySpace) A f
 
 /-- The Sup in `Σ_E` is the support of the union. -/
-lemma sSup_val (F : Set D.Supports) : (sSup F).val = D.supp (⋃ S ∈ F, S.val) := by
-  refine Set.Subset.antisymm ?_ (supp_subset (Set.iUnion₂_subset fun S hS =>
-    (le_sSup hS : S ≤ sSup F)))
-  have h : sSup F ≤ ⟨D.supp (⋃ S ∈ F, S.val), supp_supp _⟩ := sSup_le fun S hS =>
-    (Set.subset_biUnion_of_mem (u := fun S : D.Supports => S.val) hS).trans (subset_supp _)
-  exact h
+lemma sSup_val (F : Set D.Supports) : (sSup F).val = D.supp (⋃ S ∈ F, S.val) :=
+  OrthogonalitySpaces.OrthogonalitySpace.ClosedSet.sSup_val (S := D.toOrthogonalitySpace) F
 
 lemma biSup_val {ι : Type*} (f : ι → D.Supports) (A : Set ι) :
-    (⨆ i ∈ A, f i).val = D.supp (⋃ i ∈ A, (f i).val) := by
-  rw [← sSup_image, sSup_val, Set.biUnion_image]
+    (⨆ i ∈ A, f i).val = D.supp (⋃ i ∈ A, (f i).val) :=
+  OrthogonalitySpaces.OrthogonalitySpace.ClosedSet.biSup_val (S := D.toOrthogonalitySpace) f A
 
 /-- The support generated by a part: `⨆_{x ∈ A} σ_E(x) = supp° A`. -/
-lemma biSup_sigma_val (A : Set E) : (⨆ x ∈ A, D.sigma x).val = D.supp A := by
-  rw [biSup_val]
-  simp only [sigma_val]
-  rw [supp_biUnion_supp, Set.biUnion_of_singleton]
+lemma biSup_sigma_val (A : Set E) : (⨆ x ∈ A, D.sigma x).val = D.supp A :=
+  OrthogonalitySpaces.OrthogonalitySpace.ClosedSet.biSup_principal_val
+    (S := D.toOrthogonalitySpace) A
 
-/-- `σ_E` respects the disjunction exactly (page 76). -/
-lemma condA_sigma : CondA D D.sigma := fun x y => by
-  rw [sigma_le_iff, cpl_val, sigma_val, cosupp_supp]
-  simp [cosupp]
+/-- `σ_E` respects the disjunction exactly (page 76; lean-pool's
+`OrthogonalitySpace.isOrthEmbedding_principal`). -/
+lemma condA_sigma : CondA D D.sigma :=
+  OrthogonalitySpaces.isOrthEmbedding_principal (S := D.toOrthogonalitySpace)
 
 end Disposition
 
@@ -506,29 +515,28 @@ variable {E E' : Type*} {D : Disposition E} {D' : Disposition E'}
 `E` (page 88). -/
 def bar (α : E → Set E') (A : Set E) : Set E' := ⋃ x ∈ A, α x
 
-lemma bar_singleton (α : E → Set E') (x : E) : bar α {x} = α x := by simp [bar]
+lemma bar_singleton (α : E → Set E') (x : E) : bar α {x} = α x :=
+  OrthogonalitySpaces.OrthogonalitySpace.relImage_singleton α x
 
 lemma bar_mono (α : E → Set E') {A B : Set E} (h : A ⊆ B) : bar α A ⊆ bar α B :=
-  Set.biUnion_subset_biUnion_left h
+  OrthogonalitySpaces.OrthogonalitySpace.relImage_mono α h
 
 lemma subset_bar (α : E → Set E') {A : Set E} {x : E} (hx : x ∈ A) : α x ⊆ bar α A :=
-  Set.subset_biUnion_of_mem (u := α) hx
+  OrthogonalitySpaces.OrthogonalitySpace.subset_relImage α hx
 
 lemma sdisj_bar_left {α : E → Set E'} {A : Set E} {B : Set E'} :
-    D'.SDisj (bar α A) B ↔ ∀ x ∈ A, D'.SDisj (α x) B := by
-  simp only [SDisj, bar, Set.mem_iUnion]
-  exact ⟨fun h x hx y hy => h y ⟨x, hx, hy⟩, fun h y ⟨x, hx, hy⟩ => h x hx y hy⟩
+    D'.SDisj (bar α A) B ↔ ∀ x ∈ A, D'.SDisj (α x) B :=
+  OrthogonalitySpaces.OrthogonalitySpace.orthSets_relImage_left (S' := D'.toOrthogonalitySpace)
 
 lemma sdisj_bar_right {β : E' → Set E} {A : Set E} {A' : Set E'} :
-    D.SDisj A (bar β A') ↔ ∀ x' ∈ A', D.SDisj A (β x') := by
-  rw [sdisj_comm, sdisj_bar_left]
-  exact forall₂_congr fun _ _ => sdisj_comm
+    D.SDisj A (bar β A') ↔ ∀ x' ∈ A', D.SDisj A (β x') :=
+  OrthogonalitySpaces.OrthogonalitySpace.orthSets_relImage_right (S := D.toOrthogonalitySpace)
 
-lemma sdisj_singleton_left {x : E} {B : Set E} : D.SDisj {x} B ↔ ∀ y ∈ B, D.disj x y := by
-  simp [SDisj]
+lemma sdisj_singleton_left {x : E} {B : Set E} : D.SDisj {x} B ↔ ∀ y ∈ B, D.disj x y :=
+  OrthogonalitySpaces.OrthogonalitySpace.orthSets_singleton_left (S := D.toOrthogonalitySpace)
 
-lemma sdisj_singleton_right {x : E} {B : Set E} : D.SDisj B {x} ↔ ∀ y ∈ B, D.disj y x := by
-  simp [SDisj]
+lemma sdisj_singleton_right {x : E} {B : Set E} : D.SDisj B {x} ↔ ∀ y ∈ B, D.disj y x :=
+  OrthogonalitySpaces.OrthogonalitySpace.orthSets_singleton_right (S := D.toOrthogonalitySpace)
 
 variable (D D') in
 /-- **Transposes (page 89, condition (i) of Proposition 3).** `α : E → 𝔓(E')` and
@@ -540,14 +548,15 @@ def Transposes (α : E → Set E') (β : E' → Set E) : Prop :=
 parts `ᾱ(A)` and `ᾱ(supp° A)` have the same orthogonal, hence the same support (page 91). -/
 lemma cosupp_bar_supp {α : E → Set E'} {β : E' → Set E}
     (h : ∀ A A', D'.SDisj (bar α A) A' ↔ D.SDisj A (bar β A')) (A : Set E) :
-    D'.cosupp (bar α (D.supp A)) = D'.cosupp (bar α A) := by
-  ext y
-  rw [mem_cosupp_iff, mem_cosupp_iff, h, h, sdisj_supp_left]
+    D'.cosupp (bar α (D.supp A)) = D'.cosupp (bar α A) :=
+  OrthogonalitySpaces.OrthogonalitySpace.perp_relImage_closure
+    (S := D.toOrthogonalitySpace) (S' := D'.toOrthogonalitySpace) h A
 
 lemma supp_bar_supp {α : E → Set E'} {β : E' → Set E}
     (h : ∀ A A', D'.SDisj (bar α A) A' ↔ D.SDisj A (bar β A')) (A : Set E) :
     D'.supp (bar α (D.supp A)) = D'.supp (bar α A) :=
-  congrArg D'.cosupp (cosupp_bar_supp h A)
+  OrthogonalitySpaces.OrthogonalitySpace.closure_relImage_closure
+    (S := D.toOrthogonalitySpace) (S' := D'.toOrthogonalitySpace) h A
 
 /-- **Proposition 3 (page 89).** For `α : E → 𝔓(E')` and `β : E' → 𝔓(E)`, the following are
 equivalent: (i) `x |o| β(x') ↔ α(x) |o| x'`; (ii) `A |o| β̄(A') ↔ ᾱ(A) |o| A'` for all parts;
@@ -561,30 +570,9 @@ theorem prop3 (α : E → Set E') (β : E' → Set E) :
       (∀ A A', D.supp A = A → D'.supp A' = A' →
           (D.SDisj A (D.supp (bar β A')) ↔ D'.SDisj (D'.supp (bar α A)) A')) ∧
         (∀ A, D'.supp (bar α (D.supp A)) = D'.supp (bar α A)) ∧
-        ∀ A', D.supp (bar β (D'.supp A')) = D.supp (bar β A')] := by
-  tfae_have 2 → 1 := fun h x x' => by
-    simpa only [bar_singleton] using h {x} {x'}
-  tfae_have 1 → 2 := fun h A A' => by
-    rw [sdisj_bar_right, sdisj_bar_left]
-    constructor
-    · intro H x hx y hy x' hx'
-      exact sdisj_singleton_right.1 ((h x x').1 (sdisj_singleton_left.2 fun z hz =>
-        H x' hx' x hx z hz)) y hy
-    · intro H x' hx' x hx z hz
-      exact sdisj_singleton_left.1 ((h x x').2 (sdisj_singleton_right.2 fun y hy =>
-        H x hx y hy x' hx')) z hz
-  tfae_have 2 → 3 := by
-    intro h
-    have h1 : ∀ A A', D'.SDisj (bar α A) A' ↔ D.SDisj A (bar β A') := fun A A' => (h A A').symm
-    have h2 : ∀ A' A, D.SDisj (bar β A') A ↔ D'.SDisj A' (bar α A) := fun A' A => by
-      rw [sdisj_comm, h, sdisj_comm]
-    refine ⟨fun A A' _ _ => ?_, supp_bar_supp h1, supp_bar_supp h2⟩
-    rw [sdisj_supp_right, sdisj_supp_left, h]
-  tfae_have 3 → 2 := by
-    rintro ⟨ha, hb, hc⟩ A A'
-    rw [← sdisj_supp_left, ← sdisj_supp_right, ← hc, ha _ _ (supp_supp A) (supp_supp A'),
-      hb, sdisj_supp_left, sdisj_supp_right]
-  tfae_finish
+        ∀ A', D.supp (bar β (D'.supp A')) = D.supp (bar β A')] :=
+  OrthogonalitySpaces.OrthogonalitySpace.transposes_tfae
+    (S := D.toOrthogonalitySpace) (S' := D'.toOrthogonalitySpace) α β
 
 /-- **Corollaire (page 91).** If `α` and `β` are transposes, `ᾱ(A)` and `ᾱ(supp° A)` have the
 same support for every part `A` of `E`, and likewise for `β`. -/
@@ -609,31 +597,25 @@ def alphaStar (D' : Disposition E') (α : E → Set E') (S : D.Supports) : D'.Su
 `α'(x) = supp°_E'(α x)`. -/
 @[montpellier "156-9, 92"]
 theorem alphaStar_eq_iSup (α : E → Set E') (S : D.Supports) :
-    alphaStar D' α S = ⨆ x ∈ S.val, (⟨D'.supp (α x), supp_supp _⟩ : D'.Supports) := by
-  apply Subtype.ext
-  change D'.supp (bar α S.val) = _
-  rw [biSup_val]
-  exact (supp_biUnion_supp S.val α).symm
+    alphaStar D' α S = ⨆ x ∈ S.val, (⟨D'.supp (α x), supp_supp _⟩ : D'.Supports) :=
+  OrthogonalitySpaces.OrthogonalitySpace.closedMap_eq_iSup
+    (S := D.toOrthogonalitySpace) (S' := D'.toOrthogonalitySpace) α S
 
 /-- **Uniqueness of the transpose (pages 90 and 93).** Two transposes of `α` have the same
 supports `β'(x') = supp°_E(β x')`, hence the same `β_*`. -/
 @[montpellier "156-9, 90"]
 theorem transpose_unique {α : E → Set E'} {β₁ β₂ : E' → Set E} (h₁ : Transposes D D' α β₁)
-    (h₂ : Transposes D D' α β₂) (x' : E') : D.supp (β₁ x') = D.supp (β₂ x') := by
-  refine congrArg D.cosupp (Set.ext fun x => ?_)
-  rw [mem_cosupp_iff, mem_cosupp_iff, sdisj_comm, h₁, ← h₂, sdisj_comm]
+    (h₂ : Transposes D D' α β₂) (x' : E') : D.supp (β₁ x') = D.supp (β₂ x') :=
+  OrthogonalitySpaces.OrthogonalitySpace.Transposes.closure_eq
+    (S := D.toOrthogonalitySpace) (S' := D'.toOrthogonalitySpace) h₁ h₂ x'
 
 /-- `γ(x') = {x | α(x) |o| x'}` (page 94, condition (iv)). -/
 def gammaP (D' : Disposition E') (α : E → Set E') (x' : E') : Set E := {x | D'.SDisj (α x) {x'}}
 
 lemma alphaStar_sSup_val (α : E → Set E') (F : Set D.Supports) :
-    (sSup (alphaStar D' α '' F)).val = D'.supp (bar α (⋃ S ∈ F, S.val)) := by
-  rw [sSup_val, Set.biUnion_image]
-  change D'.supp (⋃ S ∈ F, D'.supp (bar α S.val)) = _
-  rw [supp_biUnion_supp F (fun S => bar α S.val)]
-  congr 1
-  ext y
-  simp [bar]
+    (sSup (alphaStar D' α '' F)).val = D'.supp (bar α (⋃ S ∈ F, S.val)) :=
+  OrthogonalitySpaces.OrthogonalitySpace.closedMap_sSup_val
+    (S := D.toOrthogonalitySpace) (S' := D'.toOrthogonalitySpace) α F
 
 /-- **Proposition 4 (page 94).** For `α : E → 𝔓(E')`, with `α_*(S) = supp°_E'(ᾱ S)`, the
 following are equivalent: (i) `α` has a transpose; (ii) `α_*(supp° A) = supp°(ᾱ A)` for every
@@ -647,49 +629,9 @@ theorem prop4 (α : E → Set E') :
       ∀ S', D'.supp S' = S' → D.supp {x | α x ⊆ S'} = {x | α x ⊆ S'},
       ∀ x', D.supp (gammaP D' α x') = gammaP D' α x',
       (∀ F : Set D.Supports, alphaStar D' α (sSup F) = sSup (alphaStar D' α '' F)) ∧
-        ∀ x, (alphaStar D' α (D.sigma x)).val = D'.supp (α x)] := by
-  tfae_have 1 → 2 := fun ⟨_, h⟩ => (cor_p91 h).1
-  tfae_have 2 → 3 := by
-    intro h S' hS'
-    refine Set.Subset.antisymm (fun x hx => ?_) (subset_supp _)
-    have hsub : bar α {x | α x ⊆ S'} ⊆ S' := Set.iUnion₂_subset fun _ h => h
-    calc α x ⊆ bar α (D.supp {x | α x ⊆ S'}) := subset_bar α hx
-      _ ⊆ D'.supp (bar α (D.supp {x | α x ⊆ S'})) := subset_supp _
-      _ = D'.supp (bar α {x | α x ⊆ S'}) := h _
-      _ ⊆ S' := (supp_mono hsub).trans hS'.le
-  tfae_have 3 → 4 := by
-    intro h x'
-    have : gammaP D' α x' = {x | α x ⊆ D'.cosupp {x'}} := by
-      ext x
-      change D'.SDisj (α x) {x'} ↔ α x ⊆ D'.cosupp {x'}
-      rw [sdisj_comm, sdisj_iff_subset_cosupp]
-    rw [this]
-    exact h _ (supp_cosupp _)
-  tfae_have 4 → 1 := by
-    intro h
-    refine ⟨fun x' => D.cosupp (gammaP D' α x'), fun x x' => ?_⟩
-    rw [sdisj_comm, ← mem_cosupp_iff]
-    change x ∈ D.supp (gammaP D' α x') ↔ _
-    rw [h]
-    rfl
-  tfae_have 2 → 5 := by
-    intro h
-    refine ⟨fun F => Subtype.ext ?_, fun x => ?_⟩
-    · rw [alphaStar_sSup_val]
-      change D'.supp (bar α (sSup F).val) = _
-      rw [sSup_val, h]
-    · change D'.supp (bar α (D.supp {x})) = _
-      rw [h, bar_singleton]
-  tfae_have 5 → 2 := by
-    rintro ⟨ha, hb⟩ A
-    have hA : (⟨D.supp A, supp_supp A⟩ : D.Supports) = sSup (D.sigma '' A) :=
-      Subtype.ext (by rw [sSup_image, biSup_sigma_val])
-    have key := congrArg Subtype.val (ha (D.sigma '' A))
-    rw [← hA, sSup_val, Set.biUnion_image, Set.biUnion_image] at key
-    simp only [hb] at key
-    rw [supp_biUnion_supp] at key
-    exact key
-  tfae_finish
+        ∀ x, (alphaStar D' α (D.sigma x)).val = D'.supp (α x)] :=
+  OrthogonalitySpaces.OrthogonalitySpace.exists_transposes_tfae
+    (S := D.toOrthogonalitySpace) (S' := D'.toOrthogonalitySpace) α
 
 end Transposes
 
@@ -1012,10 +954,18 @@ def IsBoolSub (T : Set S) : Prop :=
 algebra. -/
 def Commensurable (A : Set S) : Prop := ∃ T, A ⊆ T ∧ IsBoolSub T
 
+/-- The page's `IsBoolSub` (stable by Sup, Inf and `∁`, distributive) is lean-pool's
+`IsCompleteBooleanSubalgebra` (stability by Inf follows from De Morgan). -/
+lemma isBoolSub_iff {T : Set S} : IsBoolSub T ↔ OrthogonalitySpaces.IsCompleteBooleanSubalgebra T :=
+  ⟨fun h => ⟨h.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.1, fun _ hF => h.sInf_mem hF, h.2.1, h.2.2⟩⟩
+
+/-- `Commensurable` is lean-pool's `Commensurable`. -/
+lemma commensurable_iff {A : Set S} : Commensurable A ↔ OrthogonalitySpaces.Commensurable A :=
+  exists_congr fun _ => and_congr_right' isBoolSub_iff
+
 lemma Commensurable.mono {A B : Set S} (h : Commensurable A) (hBA : B ⊆ A) :
     Commensurable B :=
-  let ⟨T, hT, hT'⟩ := h
-  ⟨T, hBA.trans hT, hT'⟩
+  commensurable_iff.2 ((commensurable_iff.1 h).mono hBA)
 
 namespace IsBoolSub
 
@@ -1029,172 +979,99 @@ lemma cpl_mem {x : S} (hx : x ∈ T) : cpl x ∈ T := hT.2.2.1 x hx
 lemma bot_mem : (⊥ : S) ∈ T := sSup_empty (α := S) ▸ hT.sSup_mem (Set.empty_subset T)
 
 lemma sup_mem {x y : S} (hx : x ∈ T) (hy : y ∈ T) : x ⊔ y ∈ T :=
-  sSup_pair (a := x) (b := y) ▸ hT.sSup_mem (Set.insert_subset hx (Set.singleton_subset_iff.2 hy))
+  (isBoolSub_iff.1 hT).sup_mem hx hy
 
 lemma inf_mem {x y : S} (hx : x ∈ T) (hy : y ∈ T) : x ⊓ y ∈ T :=
-  sInf_pair (a := x) (b := y) ▸ hT.2.1 _ (Set.insert_subset hx (Set.singleton_subset_iff.2 hy))
+  (isBoolSub_iff.1 hT).inf_mem hx hy
 
 /-- In a Boolean sub-spatios, a complement of `x` is `∁ x`. -/
 lemma eq_cpl {x y : S} (hx : x ∈ T) (hy : y ∈ T) (h1 : x ⊓ y = ⊥) (h2 : x ⊔ y = ⊤) :
-    y = cpl x := by
-  have hc := hT.cpl_mem hx
-  have d := hT.2.2.2
-  calc y = y ⊓ (x ⊔ cpl x) := by rw [sup_cpl, inf_top_eq]
-    _ = y ⊓ x ⊔ y ⊓ cpl x := d y hy x hx _ hc
-    _ = cpl x ⊓ y := by rw [inf_comm y x, h1, bot_sup_eq, inf_comm]
-    _ = cpl x ⊓ x ⊔ cpl x ⊓ y := by rw [inf_comm (cpl x) x, spat3, bot_sup_eq]
-    _ = cpl x ⊓ (x ⊔ y) := (d _ hc x hx y hy).symm
-    _ = cpl x := by rw [h2, inf_top_eq]
+    y = cpl x :=
+  (isBoolSub_iff.1 hT).eq_orth hx hy h1 h2
 
-lemma gen_subset {G : Set S} (hG : G ⊆ T) {x : S} (hx : Gen G x) : x ∈ T := by
-  induction hx with
-  | base h => exact hG h
-  | sup _ _ ih1 ih2 => exact hT.sup_mem ih1 ih2
-  | inf _ _ ih1 ih2 => exact hT.inf_mem ih1 ih2
-  | compl _ ih => exact hT.cpl_mem ih
+lemma gen_subset {G : Set S} (hG : G ⊆ T) {x : S} (hx : Gen G x) : x ∈ T :=
+  (isBoolSub_iff.1 hT).generated_mem hG (gen_iff.1 hx)
 
 end IsBoolSub
 
-lemma sInf_eq_cpl_sSup (F : Set S) : sInf F = cpl (sSup (cpl '' F)) := by
-  rw [cpl_sSup, iInf_image, sInf_eq_iInf]
-  simp only [cpl_cpl]
+lemma sInf_eq_cpl_sSup (F : Set S) : sInf F = cpl (sSup (cpl '' F)) :=
+  OrthogonalitySpaces.CompleteOrtholattice.sInf_eq_orth_sSup F
 
 /-! #### Lemme 1 and Corollaire 1 (pages 114–115) -/
 
 variable {I : Type*}
 
-/-- `e_J = Sup_{i ∈ J} e_i` (page 114). -/
-def eJ (e : I → S) (J : Set I) : S := ⨆ i ∈ J, e i
+/-- `e_J = Sup_{i ∈ J} e_i` (page 114; lean-pool's `partialSup`). -/
+abbrev eJ (e : I → S) (J : Set I) : S := OrthogonalitySpaces.partialSup e J
 
 lemma eJ_le_cpl {e : I → S} (hd : ∀ i j, i ≠ j → e i ≤ cpl (e j)) {J K : Set I}
     (h : Disjoint J K) : eJ e J ≤ cpl (eJ e K) :=
-  iSup₂_le fun i hi => le_cpl_comm.1 (iSup₂_le fun j hj =>
-    hd j i fun hji => Set.disjoint_left.1 h hi (hji ▸ hj))
+  OrthogonalitySpaces.partialSup_le_orth hd h
 
 omit [Spatios S] in
-lemma eJ_union (e : I → S) (J K : Set I) : eJ e (J ∪ K) = eJ e J ⊔ eJ e K := iSup_union
+lemma eJ_union (e : I → S) (J K : Set I) : eJ e (J ∪ K) = eJ e J ⊔ eJ e K :=
+  OrthogonalitySpaces.partialSup_union e J K
 
 omit [Spatios S] in
-lemma eJ_singleton (e : I → S) (i : I) : eJ e {i} = e i := by simp [eJ]
+lemma eJ_singleton (e : I → S) (i : I) : eJ e {i} = e i :=
+  OrthogonalitySpaces.partialSup_singleton e i
 
 lemma eJ_inter {e : I → S} (hc : ∀ J, cpl (eJ e J) = eJ e Jᶜ) (J K : Set I) :
-    eJ e (J ∩ K) = eJ e J ⊓ eJ e K := by
-  apply cpl_injective
-  rw [hc, cpl_inf, hc, hc, Set.compl_inter, eJ_union]
+    eJ e (J ∩ K) = eJ e J ⊓ eJ e K :=
+  OrthogonalitySpaces.partialSup_inter hc J K
 
 /-- Under (ii) of Lemme 1, the image of `J ↦ e_J` is a Boolean sub-spatios, the smallest one
-containing the `e_i` (page 115). -/
+containing the `e_i` (page 115; lean-pool's `isCompleteBooleanSubalgebra_range_partialSup`). -/
 @[montpellier "156-9, 115"]
 theorem lemme1_p114_min {e : I → S} (hc : ∀ J, cpl (eJ e J) = eJ e Jᶜ) :
     IsBoolSub (Set.range (eJ e)) ∧
-      ∀ T, Set.range e ⊆ T → IsBoolSub T → Set.range (eJ e) ⊆ T := by
-  have hsSup : ∀ F ⊆ Set.range (eJ e), sSup F ∈ Set.range (eJ e) := fun F hF =>
-    ⟨⋃₀ {J | eJ e J ∈ F}, by
-      refine le_antisymm ?_ (sSup_le fun x hx => ?_)
-      · rw [eJ, iSup_sUnion]
-        exact iSup₂_le fun J hJ => le_sSup hJ
-      · obtain ⟨J, rfl⟩ := hF hx
-        change _ ≤ ⨆ i ∈ ⋃₀ {J | eJ e J ∈ F}, e i
-        rw [iSup_sUnion]
-        exact le_iSup₂ (f := fun J (_ : J ∈ {J | eJ e J ∈ F}) => ⨆ i ∈ J, e i) J hx⟩
-  have hcpl : ∀ x ∈ Set.range (eJ e), cpl x ∈ Set.range (eJ e) := by
-    rintro _ ⟨J, rfl⟩
-    exact ⟨Jᶜ, (hc J).symm⟩
-  refine ⟨⟨hsSup, fun F hF => ?_, hcpl, ?_⟩, fun T hT hT' => ?_⟩
-  · rw [sInf_eq_cpl_sSup]
-    exact hcpl _ (hsSup _ (by rintro _ ⟨x, hx, rfl⟩; exact hcpl x (hF hx)))
-  · rintro _ ⟨J, rfl⟩ _ ⟨K, rfl⟩ _ ⟨L, rfl⟩
-    rw [← eJ_union, ← eJ_inter hc, ← eJ_inter hc, ← eJ_inter hc, ← eJ_union,
-      Set.inter_union_distrib_left]
-  · rintro _ ⟨J, rfl⟩
-    rw [eJ, ← sSup_image]
-    exact hT'.sSup_mem ((Set.image_subset_range e J).trans hT)
+      ∀ T, Set.range e ⊆ T → IsBoolSub T → Set.range (eJ e) ⊆ T :=
+  have h := OrthogonalitySpaces.isCompleteBooleanSubalgebra_range_partialSup hc
+  ⟨isBoolSub_iff.2 h.1, fun T hT hT' => h.2 T hT (isBoolSub_iff.1 hT')⟩
 
 /-- **Lemme 1 (page 114).** Let `(e_i)` be mutually disjoint elements of a spatios with
 `Sup e_i = 1`. They lie in a sub-spatios that is a Boolean algebra iff `J ↦ e_J` commutes with
 `∁`: `∁ e_J = e_{I ∖ J}`. (The page also asks the `e_i` to be non-zero; this is used only by the
-NB, `lemme1_p114_nb`.) -/
+NB, `lemme1_p114_nb`.) This is lean-pool's `commensurable_range_iff`. -/
 @[montpellier "156-9, 114"]
 theorem lemme1_p114 {e : I → S} (hd : ∀ i j, i ≠ j → e i ≤ cpl (e j))
     (htop : ⨆ i, e i = ⊤) :
-    Commensurable (Set.range e) ↔ ∀ J, cpl (eJ e J) = eJ e Jᶜ := by
-  refine ⟨fun ⟨T, hT, hT'⟩ J => ?_, fun hc => ⟨Set.range (eJ e), ?_, (lemme1_p114_min hc).1⟩⟩
-  · have hJ : ∀ K, eJ e K ∈ T := fun K => by
-      rw [eJ, ← sSup_image]
-      exact hT'.sSup_mem ((Set.image_subset_range e K).trans hT)
-    refine (hT'.eq_cpl (hJ J) (hJ Jᶜ) (le_bot_iff.1 ?_) ?_).symm
-    · calc eJ e J ⊓ eJ e Jᶜ ≤ eJ e J ⊓ cpl (eJ e J) :=
-            inf_le_inf_left _ (eJ_le_cpl hd disjoint_compl_left)
-        _ = ⊥ := spat3 _
-    · rw [← eJ_union, Set.union_compl_self, eJ, iSup_univ, htop]
-  · rintro _ ⟨i, rfl⟩
-    exact ⟨{i}, eJ_singleton e i⟩
+    Commensurable (Set.range e) ↔ ∀ J, cpl (eJ e J) = eJ e Jᶜ :=
+  commensurable_iff.trans (OrthogonalitySpaces.commensurable_range_iff hd htop)
 
 /-- **Lemme 1 (page 114), NB.** When the `e_i` are non-zero, `J = {i | e_i ≤ e_J}`: the map
-`J ↦ e_J` is injective. -/
+`J ↦ e_J` is injective (lean-pool's `partialSup_injective`). -/
 @[montpellier "156-9, 114"]
 theorem lemme1_p114_nb {e : I → S} (hd : ∀ i j, i ≠ j → e i ≤ cpl (e j))
-    (hne : ∀ i, e i ≠ ⊥) : (∀ J i, e i ≤ eJ e J ↔ i ∈ J) ∧ Function.Injective (eJ e) := by
-  have key : ∀ J i, e i ≤ eJ e J ↔ i ∈ J := fun J i => by
-    refine ⟨fun h => ?_, fun h => le_iSup₂ (f := fun i (_ : i ∈ J) => e i) i h⟩
-    by_contra hi
-    have h2 : e i ≤ cpl (e i) :=
-      h.trans ((eJ_le_cpl hd (Set.disjoint_singleton_right.2 hi)).trans_eq (by
-        rw [eJ_singleton]))
-    exact hne i (by simpa [inf_eq_left.2 h2] using spat3 (e i))
-  refine ⟨key, fun J K h => Set.ext fun i => ?_⟩
-  rw [← key, ← key, h]
+    (hne : ∀ i, e i ≠ ⊥) : (∀ J i, e i ≤ eJ e J ↔ i ∈ J) ∧ Function.Injective (eJ e) :=
+  OrthogonalitySpaces.partialSup_injective hd hne
 
-/-- The family `(e_i)` completed by `e₀ = ∁ (Sup e_i)`, indexed by `I ⊔ {0}` (page 115). -/
-def famExt (e : I → S) : Option I → S := fun o => o.elim (cpl (⨆ i, e i)) e
+/-- The family `(e_i)` completed by `e₀ = ∁ (Sup e_i)`, indexed by `I ⊔ {0}` (page 115;
+lean-pool's `extendTop`). -/
+abbrev famExt (e : I → S) : Option I → S := OrthogonalitySpaces.extendTop e
 
 lemma famExt_disj {e : I → S} (hd : ∀ i j, i ≠ j → e i ≤ cpl (e j)) :
-    ∀ i j, i ≠ j → famExt e i ≤ cpl (famExt e j) := by
-  rintro (_ | i) (_ | j) hij
-  · exact absurd rfl hij
-  · exact cpl_le_cpl (le_iSup e j)
-  · exact (le_iSup e i).trans_eq (cpl_cpl _).symm
-  · exact hd i j fun h => hij (congrArg some h)
+    ∀ i j, i ≠ j → famExt e i ≤ cpl (famExt e j) :=
+  OrthogonalitySpaces.extendTop_orthogonal hd
 
-lemma famExt_top (e : I → S) : ⨆ o, famExt e o = ⊤ := by
-  rw [iSup_option]
-  exact sup_comm _ (⨆ i, e i) ▸ sup_cpl _
+lemma famExt_top (e : I → S) : ⨆ o, famExt e o = ⊤ := OrthogonalitySpaces.iSup_extendTop e
 
 lemma eJ_famExt (e : I → S) (J : Set (Option I)) :
     eJ (famExt e) J = (⨆ (_ : none ∈ J), cpl (⨆ i, e i)) ⊔ eJ e (some ⁻¹' J) :=
-  iSup_option _
+  OrthogonalitySpaces.partialSup_extendTop e J
 
 /-- **Corollaire 1 (page 115).** For mutually disjoint `e_i` with `e = Sup e_i` possibly `≠ 1`,
 the family completed by `e₀ = ∁ e` satisfies the lemma iff `∁ e_{I'} = e_{I''} ∨ e₀` for every
-partition `I = I' ⊔ I''`, or equivalently `e_{I'} = e ∧ ∁ e_{I''}`. -/
+partition `I = I' ⊔ I''`, or equivalently `e_{I'} = e ∧ ∁ e_{I''}` (lean-pool's
+`commensurable_range_extendTop_iff`). -/
 @[montpellier "156-9, 115"]
 theorem cor1_p115 {e : I → S} (hd : ∀ i j, i ≠ j → e i ≤ cpl (e j)) :
     (Commensurable (Set.range (famExt e)) ↔
       ∀ I' : Set I, cpl (eJ e I') = eJ e I'ᶜ ⊔ cpl (⨆ i, e i)) ∧
     ((∀ I' : Set I, cpl (eJ e I') = eJ e I'ᶜ ⊔ cpl (⨆ i, e i)) ↔
       ∀ I' : Set I, eJ e I' = (⨆ i, e i) ⊓ cpl (eJ e I'ᶜ)) := by
-  refine ⟨?_, forall_congr' fun I' => ?_⟩
-  · rw [lemme1_p114 (famExt_disj hd) (famExt_top e)]
-    constructor
-    · intro h I'
-      have := h (some '' I')
-      rw [eJ_famExt, eJ_famExt, Set.preimage_compl,
-        Set.preimage_image_eq _ (Option.some_injective I)] at this
-      have hn : none ∉ some '' I' := by simp
-      have hn' : none ∈ (some '' I')ᶜ := hn
-      rw [iSup_neg hn, iSup_pos hn', bot_sup_eq, sup_comm] at this
-      exact this
-    · intro h J
-      rw [eJ_famExt, eJ_famExt, Set.preimage_compl]
-      by_cases hn : none ∈ J
-      · have hn' : none ∉ Jᶜ := fun h' => h' hn
-        rw [iSup_pos hn, iSup_neg hn', bot_sup_eq]
-        have := h (some ⁻¹' J)ᶜ
-        rw [compl_compl] at this
-        rw [← cpl_cpl (eJ e (some ⁻¹' J)ᶜ), this, sup_comm]
-      · have hn' : none ∈ Jᶜ := hn
-        rw [iSup_neg hn, iSup_pos hn', bot_sup_eq, h, sup_comm]
-  · rw [cpl_sup_eq_iff, cpl_sup, cpl_cpl, inf_comm]
+  rw [commensurable_iff]
+  exact OrthogonalitySpaces.commensurable_range_extendTop_iff hd
 
 /-- An *admissible* part (page 115): its elements are mutually disjoint and
 `Sup Y = Sup X ∧ ∁ Sup (X ∖ Y)` for every `Y ⊆ X` (the condition of Corollaire 1). -/
@@ -1210,7 +1087,8 @@ lemma admissible_iff {X : Set S} : Admissible X ↔
   have hsup : (⨆ i : X, (i : S)) = sSup X := (sSup_eq_iSup' X).symm
   have hrange : Set.range (famExt (Subtype.val : X → S)) = insert (cpl (sSup X)) X := by
     ext x
-    simp only [Set.mem_range, Option.exists, famExt, Option.elim, hsup, Set.mem_insert_iff,
+    simp only [Set.mem_range, Option.exists, OrthogonalitySpaces.extendTop, Option.elim, hsup,
+      Set.mem_insert_iff,
       Subtype.exists, exists_prop, exists_eq_right]
     exact or_congr eq_comm Iff.rfl
   have himg : ∀ J : Set X, eJ Subtype.val J = sSup (Subtype.val '' J) := fun J => sSup_image.symm
@@ -1331,7 +1209,8 @@ theorem lemme2_p118_min {A B : Set S} (ha : ∀ a ∈ A, a = restP B a ⊔ restP
   have hrange : Set.range (famExt (Subtype.val : bHat A B → S)) =
       insert (cpl (sSup (bHat A B))) (bHat A B) := by
     ext x
-    simp only [Set.mem_range, Option.exists, famExt, Option.elim, hsup, Set.mem_insert_iff,
+    simp only [Set.mem_range, Option.exists, OrthogonalitySpaces.extendTop, Option.elim, hsup,
+      Set.mem_insert_iff,
       Subtype.exists, exists_prop, exists_eq_right]
     exact or_congr eq_comm Iff.rfl
   have hc := (lemme1_p114 (famExt_disj hd) (famExt_top _)).1 (hrange ▸ hcomm)
@@ -1473,7 +1352,7 @@ lemma commensurable_singleton (x : S) : Commensurable ({x} : Set S) := by
     exact sup_cpl x
   have hc : ∀ J : Set Bool, cpl (eJ e J) = eJ e Jᶜ := by
     intro J
-    simp only [eJ, iSup_bool_eq, e, Set.mem_compl_iff]
+    simp only [eJ, OrthogonalitySpaces.partialSup, iSup_bool_eq, e, Set.mem_compl_iff]
     by_cases h1 : true ∈ J <;> by_cases h2 : false ∈ J <;>
       simp [h1, h2, sup_cpl, Bool.false_eq_true]
   exact ((lemme1_p114 hd htop).2 hc).mono (by simp [e])
