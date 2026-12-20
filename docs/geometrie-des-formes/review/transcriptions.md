@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#223, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#226, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -24,8 +24,12 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-3, 27 (subscript in $\mathcal{L}_{\le x}$) | hesitates between $\le$ and $<$ | the same | Page 28 has $<$. |
 | 156-3, 28 (description of $S$) | $T \subset \mathcal{L}_{<x}$ | $T \subset \mathcal{L}_{<a}$ | Ours (`PT.Prop28Set`), the one that agrees with b). Both are refuted as a description of $S$. |
 | 156-3, 28 (« Cor 2 ») | a second corollary | a struck beginning; the right interstitial defined « de même » | `PT.Cor2` formalises the « de même » sentence; the mathematics is the same. |
+| 156-4, 41 (a) ⇒ b) of the Proposition) | $F \cup F_X$ | the same | Both slip: $F' \cup F_X$ is meant (`Depart3.prop_p41_ab`). |
 | 156-4, 74 (axiom invoked for the Lemma) | — | « C5 » over a struck « 6 » | No effect: the Lemma is proved from C 6 (a) (`Depart5.lemma_p73`). |
+| 156-4, 78 (Proposition b)) | « caractérisé par » the induced sub-figure being $\neq X$ | an insertion citing « C12 », doubtful | No effect: the claim formalised, a least stratum exists, is common to both (`Depart5.PropP78b`, refuted). |
 | 156-4, 82 (reference in the Corollaire) | « p. 78 », doubtful | « prop. p. 76 » | The Proposition meant is that of pp. 78–79. |
+| 156-4, 88 (margin) | « on utilise … » | « on a utilisé axiome d'invention » | No effect on the Proposition (`Depart5.not_prop_p88`). |
+| 156-5, 1 (Proposition 1) | « pour tout $x \in L$ » in 1°, « $\forall x \in \mathfrak{L}$ » in β), $B \subset A$ in $\partial A$ | the same | Both slip: points of $\vert F \vert$ and strict inclusion are meant (`prop1_one_iff_two`). |
 | 156-5, 31 (margin) | b), c), d) « équivalentes à a) » | « impliquées par a) » | No effect: a) is struck, and the Corollaire is refuted either way (`Sets.not_corP31`). |
 | 156-5, 31–33 (proof of d) ⇒ b)) | $\varphi \vert F \smallsetminus G$ is « l'identité » | « l'inclusion can. » | Same mathematics. |
 | 156-6, 23 | « Corollaire ! » | « Corollaire 1 » | Label only. |
