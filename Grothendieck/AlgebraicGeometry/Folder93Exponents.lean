@@ -28,6 +28,14 @@ reductions lie in subgroups of a given kind (unipotent rank zero, affine, unipot
 the universal vector extension of the dual abelian scheme (question c), question d), and e) on
 lifting through Verschiebung. « Fin 1ère partie » closes page 197.
 
+Question d) in the semi-abelian case (an extension `E` of an abelian scheme by a torus over `S`
+integral, of finite type and dominant over `Spec ℤ`; if `ω(s)` lies in a connected subgroup proper
+over `k(s)` for almost all closed `s`, does a positive multiple of `ω(η)` lie in an abelian
+subvariety?) is answered yes in hexagon:2612.04460v2 (Theorem 1, AI-produced, checked by no
+person), through a density theorem for the orders of `ω(s)` modulo the largest abelian subvariety
+of `E_s`. Its Corollaries 5 and 6 extend this to smooth commutative `E` with connected fibres and
+generic abelian quotient of dimension at most one. None of this is formalised here.
+
 ## Exponents (the model case of question b) of page 194, and its higher-rank complement)
 
 For `ω = a dx/x` the connection `d + ω`, written along `D = x d/dx`, is `D + a`. In characteristic
@@ -68,6 +76,9 @@ On an arbitrary module, for a subgroup `S` stable under `∇` and `∇'` (a sub-
 
 * A. Grothendieck, Folder 93
 * N. Katz, « Nilpotent connections and the monodromy theorem », Publ. IHÉS 39 (1970), 13.0
+* hexagon:2612.04460v2, *Reduction detects containment up to a multiple in an abelian subvariety
+  of a semiabelian variety*, by Gemini 4 Neon and GPT-6.3 Astra, coordinated by F. Alderliefste
+  (AI-produced, checked by no person), Theorem 1 and Corollaries 5–6 (question d)
 -/
 
 @[expose] public section
