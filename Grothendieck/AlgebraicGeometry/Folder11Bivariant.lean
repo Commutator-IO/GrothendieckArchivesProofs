@@ -21,7 +21,8 @@ push-forward adjoint to a pull-back into a Poincaré algebra (`Folder11.lean`).
 * `adj_id`, `adj_comp` (p. 26): `f^* ↦ f_*` is a contravariant functor on Poincaré algebras.
 * `exchange_pull_pr`, `exchange_push_pr`, `adj_tensor_comm`, `graph_exchange` (p. 30): for maps
   of even degree, the exchange formulas for the projections `X × S → X`, the compatibility of the
-  symmetry, and the exchange formula for the square of graphs that page 10 needs.
+  symmetry, and the exchange formula for the square of graphs (page 30's check; page 10 needs it
+  only at `1`, where base change along a projection gives it, see `Folder11Correspondences`).
 * `GHom.id`, `GHom.comp`, `GHom.IsIso`, `GHom.isIso_iff`, `GHom.good_iff` (p. 33): `(f_*, f^*)` is
   an isomorphism if and only if `f^*` is bijective and `f_*(1)` invertible; the good ones are those
   with `f_*(1) = 1`.
@@ -31,10 +32,13 @@ push-forward adjoint to a pull-back into a Poincaré algebra (`Folder11.lean`).
 * `two_projection_formulas` (p. 33): for graded anticommutative algebras (`ℤ`-graded, Koszul sign
   `(-1)^{ij}`), `f^*` graded and `f_*` homogeneous of even degree, the two projection formulas are
   equivalent.
+* `exists_push_iff_ring`, `push_unique_of_inj_ring`, `graded_push_formulas` (p. 33): the same for
+  rings that need not be commutative, hence for graded anticommutative algebras; with `f_*`
+  homogeneous of even degree both projection formulas follow, with no diagonal class assumed.
 * `push_mem_degree` (p. 35): `f_*` raises degrees by `d(B) - d(A)`.
 * `GHom.tensor_isProduct` (p. 37): for Poincaré algebras `A ⊗ B` is the product of `A` and `B` in
-  the bivariant category; `tensor_not_isProduct`: for `A = k` with the zero form, it is not (no
-  diagonal).
+  the bivariant category; `tensor_not_isProduct`: for `A = k` with the zero form, `k ⊗ k` with its
+  canonical projections is not (no diagonal).
 * `GHom.scale`, `GHom.scale_isIso` (p. 41, (*)): an isomorphism with `f_*(1) = σ ≠ 1`.
 * `Folder11.adjoin_small_diagonals` (p. 52): the generators listed for `T(X^k)` generate the
   algebra of the `yᵢ` and the `δ_{ij}`, redundantly.
@@ -138,7 +142,9 @@ variable {A B C : Type*} [CommRing A] [Algebra k A] [CommRing B] [Algebra k B] [
 /-- **The exchange formula for the square of graphs (page 30)**, `λ'^* λ_* = Γ_{f*} Γ_{gf}^*`,
 for `A ← B ← C` (`f^* : B → A`, `g^* : C → B`) between Poincaré algebras: here
 `λ^* : A ⊗ B ⊗ C → A ⊗ C`, `a ⊗ b ⊗ c ↦ a f^*(b) ⊗ c`, and `λ'^* : a ⊗ b ⊗ c ↦ a ⊗ b g^*(c)`.
-This is the square that page 10 needs for `φ(g) φ(f) = φ(gf)`. -/
+This is page 30's check of the square of graphs drawn on page 10; page 10 itself needs it only
+at `1`, where it follows from base change along a projection
+(`Folder11.Correspondences.Bivariant.graphExch_one`). -/
 @[montpellier "11, 30"]
 theorem graph_exchange (hA : IsPoincare A κA) (hB : IsPoincare B κB) (hC : IsPoincare C κC)
     (f : B →ₐ[k] A) (g : C →ₐ[k] B) (w : A ⊗[k] C) :
@@ -311,6 +317,74 @@ theorem push_mem_degree {K : Type*} [AddCommGroup K] (κA : A →+ K) (κB : B �
   exact SetLike.coe_mem _
 
 end Graded
+
+/-! ### Page 33 without commutativity: the graded case
+
+The proofs of `exists_push_iff` and `push_unique_of_inj` never use commutativity. Restated for
+rings, they cover the graded anticommutative algebras of the page, with no further axiom; the
+second projection formula then follows from page 33's equivalence (`two_projection_formulas`). -/
+
+section DeterminedRing
+
+variable {R A B : Type*} [CommRing R] [Ring A] [Ring B] [Algebra R A] [Algebra R B]
+  {κA : A →ₗ[R] R} {κB : B →ₗ[R] R}
+
+omit [Algebra R A] in
+theorem eq_of_pairing_inj_ring (hB : ∀ z, (∀ y, κB (y * z) = 0) → z = 0) {z z' : B}
+    (h : ∀ y, κB (y * z) = κB (y * z')) : z = z' :=
+  sub_eq_zero.1 (hB _ fun y => by rw [mul_sub, map_sub, h, sub_self])
+
+/-- **Page 33, `(***)`, for rings that need not be commutative.** Let `y ↦ κ_B(· y)` be
+injective. An algebra map `f^* : B → A` is the pull-back of a morphism `(f_*, f^*)` (projection
+formula `f_*(f^*(y) x) = y f_*(x)` and `κ_B f_* = κ_A`) if and only if `ᵗf^*` maps `Im φ_A` into
+`Im φ_B`. Graded anticommutative algebras are rings, so the graded case of the page is covered. -/
+@[montpellier "11, 33"]
+theorem exists_push_iff_ring (hB : ∀ z, (∀ y, κB (y * z) = 0) → z = 0) (f : B →ₐ[R] A) :
+    (∃ push : A →ₗ[R] B, (∀ y x, push (f y * x) = y * push x) ∧ ∀ x, κB (push x) = κA x) ↔
+      ∀ x, ∃ z, ∀ y, κB (y * z) = κA (f y * x) := by
+  constructor
+  · rintro ⟨p, hp, hg⟩ x
+    exact ⟨p x, fun y => by rw [← hp, hg]⟩
+  · intro h
+    choose p hp using h
+    let P : A →ₗ[R] B :=
+      { toFun := p
+        map_add' := fun x x' => eq_of_pairing_inj_ring hB fun y => by
+          rw [hp, mul_add, mul_add, map_add, map_add, hp, hp]
+        map_smul' := fun c x => eq_of_pairing_inj_ring hB fun y => by
+          rw [hp, RingHom.id_apply, mul_smul_comm, map_smul, mul_smul_comm, map_smul, hp] }
+    refine ⟨P, fun y x => eq_of_pairing_inj_ring hB fun w => ?_, fun x => ?_⟩
+    · change κB (w * p (f y * x)) = κB (w * (y * p x))
+      rw [hp, ← mul_assoc, ← mul_assoc, hp, map_mul f]
+    · change κB (p x) = κA x
+      simpa using hp x 1
+
+/-- **Page 33: « complètement déterminé par `f^*` »**, for rings that need not be commutative. -/
+@[montpellier "11, 33"]
+theorem push_unique_of_inj_ring (hB : ∀ z, (∀ y, κB (y * z) = 0) → z = 0) (f : B →ₐ[R] A)
+    {p q : A →ₗ[R] B} (hp : ∀ y x, p (f y * x) = y * p x) (hpg : ∀ x, κB (p x) = κA x)
+    (hq : ∀ y x, q (f y * x) = y * q x) (hqg : ∀ x, κB (q x) = κA x) : p = q :=
+  LinearMap.ext fun x => eq_of_pairing_inj_ring hB fun y => by rw [← hp, ← hq, hpg, hqg]
+
+/-- **Page 33, the graded case.** For `ℤ`-graded anticommutative algebras, `f^*` graded, and a map
+`f_*` homogeneous of even degree with `κ_B(y f_*(x)) = κ_A(f^*(y) x)`, `y ↦ κ_B(· y)` injective:
+`f_*` satisfies both projection formulas and `κ_B f_* = κ_A`. No diagonal class is assumed. -/
+@[montpellier "11, 33"]
+theorem graded_push_formulas {𝒜 : ℤ → AddSubgroup A} {ℬ : ℤ → AddSubgroup B} [GradedRing 𝒜]
+    [GradedRing ℬ] (hA : AntiComm 𝒜) (hBc : AntiComm ℬ)
+    (hB : ∀ z, (∀ y, κB (y * z) = 0) → z = 0) (f : B →ₐ[R] A)
+    (hf : ∀ j b, b ∈ ℬ j → f b ∈ 𝒜 j) (push : A →ₗ[R] B)
+    (hp : ∀ x y, κB (y * push x) = κA (f y * x)) {δ : ℤ} (hδ : Even δ)
+    (hpush : ∀ i a, a ∈ 𝒜 i → push a ∈ ℬ (i + δ)) :
+    (∀ y x, push (f y * x) = y * push x) ∧ (∀ x y, push (x * f y) = push x * y) ∧
+      ∀ x, κB (push x) = κA x := by
+  have left : ∀ y x, push (f y * x) = y * push x := fun y x =>
+    eq_of_pairing_inj_ring hB fun w => by rw [hp, ← mul_assoc, ← mul_assoc, hp, map_mul f]
+  refine ⟨left, fun x y => ?_, fun x => by simpa using hp x 1⟩
+  exact (two_projection_formulas hA hBc (f : B →+* A) push.toAddMonoidHom hf hδ hpush).2
+    (fun x y => left y x) x y
+
+end DeterminedRing
 
 end Folder11.Bivariant
 

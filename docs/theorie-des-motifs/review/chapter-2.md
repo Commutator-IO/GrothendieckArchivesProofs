@@ -140,3 +140,68 @@ category of the `X^I`.
 scan038, scan040.
 *Action:* add « with its canonical projections » to 11.21. Consider moving 11.23 to *ready*, with
 Book II's reading and the slip `H^*(X^m)` for `A_m` in (i) a).
+
+## Answers
+
+Answered on 20 December 2026 (branch `answer-motifs-2`). New Lean in
+`Folder11Correspondences.lean` and `Folder11Bivariant.lean`, compiled with the library's options
+and `warningAsError`; no declaration renamed or removed.
+
+**To correct.**
+
+- *11.1 (M2), final object.* Recorded, not generalised. Restating pp. 2–24 over chosen binary
+  products would duplicate the whole file under new names, for no new mathematics: the proofs of
+  11.1–11.6 and 11.8–11.12 already use binary products only. The chapter now says so in § 2 (new
+  paragraph « Final object »), in 11.1, 11.2, 11.27, 11.28, in the table (11.1, « Assumes ») and in
+  Divergence 2; the module docstring of `Folder11Correspondences.lean` says the same. The row
+  « 11, 2 » of `review/transcriptions.md` no longer says that no statement depends on it.
+- *11.12 (M3).* Settled. `Sub.pageSet` is the page's set read with Book II's « `1` ou », no sums;
+  `pageSet_counterexample` is the counterexample proposed (constant theory `ℤ[a]`, `A' = ℤ`,
+  `E = {a}`: `1` and `a` are in the page's set, `1 + a` is not, and it is in `gen`). Also proved:
+  `Sub.pageSet_closed`, the monoid version (without sums the page's set is stable under `f^*`,
+  `f_*`, products, and contains `A'` and the `E_X`; commutative case). Status *corrected*
+  (commutative case); Divergence 5 and the errata row rewritten; rows for pp. 20 and 24 added to
+  `review/transcriptions.md`.
+
+**Main comments.**
+
+- *M1.* Done. `graphExch_one` proves the one instance page 10 uses, `λ^* λ'_*(1) = Γ_{f*}(1)`, from
+  `Exch.base`; `graphClass_comp_of_exch` and `graphFunctorOfExch` (with
+  `graphFunctorOfExch_comp_actFunctor`) need `Exch` alone. `graphClass_comp`, `graphFunctor`,
+  `GraphExch` are kept. 11.3 (text and table), 11.15 and the docstring of `graph_exchange` now say
+  that the square of graphs is not needed and that `graph_exchange` is p. 30's check.
+- *M2.* See 11.1 above.
+- *M3.* See 11.12 above; the row for the margin of p. 6 is added too.
+- *M4.* Unlabelled mention under 11.7, not in the count, with the corollary proposed:
+  `push_eq_of_gauge` (with the final object, a nondegenerate gauge pairing determines `f_*` from
+  `f^*`), tagged « 11, 16 ».
+- *M5.* The rule is now stated in Divergence 8: *partial* when the identity is proved only for
+  commutative rings, *proved* when the page claims it only « mod signes » and a sign-free form is
+  proved for all rings. 11.27 meets it (`act_comp` for all rings); 11.6 and 11.11 do not and stay
+  *partial*; 11.27's row now cites the rule. The graded route for 11.19 was quick:
+  `exists_push_iff_ring` and `push_unique_of_inj_ring` are the same proofs over rings (they never
+  used commutativity), and `graded_push_formulas` adds the second projection formula through
+  `two_projection_formulas` when `f_*` is homogeneous of even degree. No `DiagonalData`. 11.19 is
+  *proved*.
+- *M6.* 11.21 now says « with its canonical projections » and that the refuting half is complete
+  (status stays *partial*: the positive half is commutative only). 11.23: not proved (the category
+  of the `X^I` would have to be built, and it has no final object for `I ≠ ∅`); moved to *ready*
+  with Book II's « ss-vectoriel » kept, the slip `H^*(X^m)` for `A_m`, and the route through
+  `stable_iff_cond2`. The row « 11, 39 » of `review/transcriptions.md` is updated.
+
+**Smaller remarks.**
+
+- *11.2.* The slip `Δ_X ∘ u` for `Δ_Y ∘ u` is noted in 11.2 and Divergence 4; the margin difference
+  has its own row in `review/transcriptions.md`.
+- *11.8.* Row for p. 20 (« somme » / illegible abbreviation) added; additive subgroups kept.
+- *11.10.* The remark that the `CH_0` part of `f_*(1_Y)` comes only from the 0-dimensional
+  components is added; status unchanged (*not formalised*).
+- *11.14.* Attributes changed (nothing else): `poincare_tensor` « 11, 28, 37, 41 », `adj_tensor`
+  « 11, 28, 30, 41 ». The row mentions `Algebra.TensorProduct.productMap` for the coproduct.
+- *11.27 (b), 11.28.* The `X^I` for non-empty `I` need `I = ∅` added: stated in both rows.
+- *11.33.* The note on the stroke under the index of « `δ_I` » is in 11.33, Divergence 4 and the
+  errata row: the page may already mean `I − {i}`; Lean's `δ_{I ∖ {i}}` is right either way.
+- *Divergence 7.* « (cartésien) » is now « certain in Book II, doubtful in ours ».
+- *11.5, 11.6, 11.7, 11.16–11.18, 11.22, 11.24, 11.29.* Remarks that confirm the register; no change.
+
+New totals for folder 11: proved 13, corrected 2, partial 15, not formalised 2, ready 1 (33).

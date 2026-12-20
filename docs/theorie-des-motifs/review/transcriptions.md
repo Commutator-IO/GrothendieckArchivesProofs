@@ -45,19 +45,22 @@ check* rather than listed word by word.
 
 ## 11
 
-Scan = page + 1 checked on pp. 2, 20, 39, 50 and 56 (the scans of the typescript versos are
+Scan = page + 1 checked on pp. 2, 6, 20, 24, 39, 50 and 56 (the scans of the typescript versos are
 absent, and the parity of the scan numbers follows the leaves in his hand).
 
 | Folder, page | Ours | Book II | Kept, and why |
 |---|---|---|---|
-| 11, 2 (first line) | « (\uncertain{et un} objet final) » | « (pas néc objet final) » | Book II's: pp. 16 and 20 treat a final object as an extra case. No statement depends on it. |
+| 11, 2 (first line) | « (\uncertain{et un} objet final) » | « (pas néc objet final) » | Book II's: pp. 16 and 20 treat a final object as an extra case. The Lean setting of pp. 2–24 and 45–47 has a final object all the same, a hypothesis the kept reading excludes (chapter 2, § 2); only 11.7 and the unlabelled claim of p. 16 use it. |
+| 11, 6 (margin) | « pour ces signes voir calculs pour `Δ_X ∘ v = v` » (doubtful) | « pas de signe pour calculer `Δ_X ∘ v = v` » | Undecided; no effect on 11.2, whose Lean needs no sign. |
 | 11, 14 (`s`) | « iso. foncteur » (doubtful), source and target `𝒱^{A°}` | « anti-foncteur canonique » | Book II's: p. 16 uses `s` as `(𝒱^A)° → 𝒱^A` (11.6). |
+| 11, 20 (hypothesis on `A'`) | « stables par somme » (doubtful) | an illegible dotted abbreviation after « stable par » | Ours, read as additive subgroups (`Sub`): p. 22 heads the section « Sous-anneaux bivariants » in both. Bears on 11.8 and 11.12. |
 | 11, 22 (NB on `A_sp`) | « dans car. 0 si on admet la résolution »; `U_Y` | « du moins si on admet la résolution »; `1_Y`; « projectifs lisses équidim » | No effect on 11.10, suspect either way. |
+| 11, 24 (`B(X)`) | « `A'(X) ∪` » then an illegible word | a struck illegible word, then the insertions « `A'(X) ∪` » and « `1` ou » | Book II's: the page's set is `A'(X) ∪ {1} ∪ {φ(x_1, …, x_n)}`, with no sums; false for sub-functors closed under sums (11.12, `pageSet_counterexample`). |
 | 11, 26 (NB) | « Un morph. » of the category is not compatible with the `κ` | « Un isom » | No effect. |
 | 11, 28 (box) | `(f_* ⊗^{ord} g_*)(id_A ⊗ [(-1)^B]^{deg f}_{B'})`, placement doubtful | `[(-1)_{B'}]^{deg f}` with `(-1)^B` struck | Reading to check; 11.14 is formalised only where no sign occurs. |
 | 11, 33 (Remarque) | iso iff `f^*` « bijectif » and `f_*(1)` invertible | iso iff `f^*` and `f_*` bijective | Same conclusion (11.17). |
 | 11, 35 | « sous-catégories pleines des `A` tels que `d(A)` pair et commutatives »; « il n'est pas question de se borner aux algèbres de Poincaré » | « la sous-catégorie pleine des `A` tels que `d(A)` pair est commode »; « il n'est pas commode … les constructions universelles … en feront sortir » | Same sense (11.20). |
-| 11, 39 (Proposition) | `A_n` a « ss-algèbre »; (i) b) `x ⊠ y` | « ss-vectoriel »; `x ⊗ y` | Undecided: 11.23 is *reading to check*. Book II's fits (ii) « sont des sous-algèbres ». |
+| 11, 39 (Proposition) | `A_n` a « ss-algèbre »; (i) b) `x ⊠ y` | « ss-vectoriel »; `x ⊗ y` | Book II's (with « gpe » struck before « ss-vectoriel »): it fits (ii) « sont des sous-algèbres » and is the weaker hypothesis; `⊗` and `⊠` agree through Künneth. 11.23 is *ready*. |
 | 11, 43 (example 2) | « `τ`-algébrique »; « `0`-cycles de degré max. » | « `τ`, algébrique »; « cycles de degré max » | No effect (example, not counted). |
 
 ## 12
