@@ -113,7 +113,9 @@ fundamental system of neighbourhoods of the vertex — true for a compact base
 (`Cone.exists_level_subset`), false without it (`Cone.not_exists_level_subset_nat`, the cone on
 $\mathbb{N}$), so « compact » on p. 1 is needed; (2) the boundary $S_t$ must be a lieu, regularly
 immersed; (3) the locality of regular immersion (p. 2, NB (1)), for c) inside $F_{x,y}$ and for
-transitivity on the lieux of p. 6. (2) and (3) are not formalised; no counterexample.
+transitivity on the lieux of p. 6. (2) and (3) are not formalised; no counterexample. `PropP9Page` lists
+reflexivity, antisymmetry, a), b), b′), c) but not transitivity, which the page includes in « ens.
+ordonné »; for the lieux of p. 6 (`LieuLeReg`) it is open.
 
 *Unlabelled, pp. 3, 6–13 (not in the count).* Not formalised: the reduction to reduced failles
 (p. 3), the Example of p. 6, the equivalences of categories (pp. 7–9), c′), d) for the halves,
@@ -135,7 +137,7 @@ separately.
 | 2.1 | 5 | Proposition | faille a)–c) | `prop_p5` | proved | His proof, without contracting. d) not used. |
 | 2.2 | 6 | Lemme | closed parts meeting in `c` | `lemmeP6Page_false`, `lemme_p6` | corrected | False without `Z = Z′ ∪ Z″` (`Z = ℚ`); true with it, cones with compact base. |
 | 2.3 | 7 | Lemme | faille, lieu | `lemme_p7`, `lieuInt_xSide_iff` | partial | Proved for the lieux of p. 4; those of p. 6 need the locality NB (1) of p. 2. |
-| 2.4 | 9 | Proposition | faille, lieu | `prop_p9_refl_antisymm_a`, `lieuLe_iff`, `lieuLe_trans`, `prop_p9_a`, `nb1_p9`, `Cone.not_exists_level_subset_nat` | partial | Order, a), NB (1) proved. b), b′), c) not: they need « compact » (p. 1), boundaries of cones as lieux, and locality of regular immersion. |
+| 2.4 | 9 | Proposition | faille, lieu | `prop_p9_refl_antisymm_a`, `lieuLe_iff`, `lieuLe_trans`, `prop_p9_a`, `nb1_p9`, `Cone.not_exists_level_subset_nat` | partial | Reflexivity, antisymmetry, a) proved; transitivity and NB (1) for the lieux of p. 4 only (`PropP9Page` omits transitivity). b), b′), c) not: they need « compact » (p. 1), boundaries of cones as lieux, and locality of regular immersion. |
 
 ## 5. Divergences and doubts
 
@@ -143,14 +145,17 @@ separately.
    (`lemmeP6Page_false`); with it, it holds (`lemme_p6`).
 2. **Gap** (2.4, p. 9). No proof on the page; order, a) and NB (1) are proved, b), b′), c) are not
    (divergence 6).
-3. **False** (remark on bi-rives, p. 15). The page says that the two elements of a bi-rive are
-   distinct « if $A$ is not empty »; the right condition is « $A$ not open », since
+3. **Reading to check** (remark on bi-rives, p. 15). Our transcription says that the two elements
+   of a bi-rive are distinct « if $A$ is not empty »; Book V reads « not open », and with it the
+   page is right. On our reading the remark is false: the right condition is « $A$ not open », since
    $\mathrm{Riv}(A, X) = 0$ exactly when $A$ is open (`riv_one_eq_zero_iff`). For $A$ open,
    closed and non-empty the page's condition holds and the conclusion fails. The reading makes
    the correction.
 4. **False** (p. 7, unlabelled). « Tout lieu d'une des failles composantes est un lieu de $F$ »
-   fails in the « T » (`lieuComposantePage_false`).
-5. **False** (p. 8, unlabelled). « $\mathcal{F}_C \subset \mathcal{F}_D$ » and « $C \in
+   fails in the « T » (`lieuComposantePage_false`). The lieu $D$ used there is disconnected; for
+   $D$ a point in a reduced faille the claim holds (hand check of the review): what fails is the
+   reduction to points, which does not preserve lieux.
+5. **False** (p. 8, unlabelled; a consequence of 4). « $\mathcal{F}_C \subset \mathcal{F}_D$ » and « $C \in
    \mathcal{F}_D$ » differ (`ordreP8Page_false`); they agree on lieux of $F$
    (`lieuLe_iff_subset`).
 6. **Gap** (2.4 b), b′), c), p. 9). The fundamental system of cone neighbourhoods needs the base

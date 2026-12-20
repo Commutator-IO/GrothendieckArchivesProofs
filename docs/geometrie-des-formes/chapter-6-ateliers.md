@@ -181,10 +181,16 @@ counterexample of p. 60 to (1.58) for Atens♯ is not formalised.
 **6.10 — Corollaire (p. 62).** Under At 9 and Atens 2 (two distinct lieux are compatible), two
 figures are disjoint iff their lieux are pairwise disjoint; second corollary: (1.58) « si At 9 ».
 **Lean:** `Atelier.cor62`, `Atelier.Atens2`, `Atelier.disj_of_omb`, `Atelier.disj_of_ll_of_atens2`,
-`Atelier.disj_iff_omb` in `Grothendieck/Order/Folder156_6Lieux.lean`. Status: *proved*. Stated in an abstract atelier, Atens 2
+`Atelier.disj_iff_omb` in `Grothendieck/Order/Folder156_6Lieux.lean`; `atelierN4`,
+`atelierN4_at8`, `atelierN4_at9`, `page62_cor2_false` in `Grothendieck/Order/Folder156_6Page62.lean`.
+Status: *corrected*. The first corollary holds, the second is false as written. Stated in an abstract atelier, Atens 2
 (a property of the set ateliers) taken as a hypothesis. $\Leftarrow$ needs At 9 alone
-(`disj_of_omb`). The second corollary is proved only with Atens 2 added
-(`disj_of_ll_of_atens2`); the page does not show At 9 alone suffices. With At 11 in place of
+(`disj_of_omb`). The second corollary, stated « dans le cas des ateliers quelconques », fails in a
+six-element atelier satisfying At 1–At 9 (`page62_cor2_false`): the multistrates are $a$, $b$, $x$,
+$y$, incomparable for $\le$, with $x \ll a$, $y \ll b$, and $a \between b$ the only compatible pair;
+the figures are $\emptyset$, $a$, $b$, $a \vee b$, $x$, $y$. The lieux $x$, $y$ are not compatible,
+so At 9 holds vacuously; $a \parallel b$, but $x$ and $y$ are not disjoint. It holds with Atens 2
+added (`disj_of_ll_of_atens2`), and (1.58) holds under At 11 (`disj_of_ll`). With At 11 in place of
 Atens 2 the criterion holds in any atelier (`disj_iff_omb`). The page's route: $\Leftarrow$ by At 9
 on pairs of strates and the Proposition of p. 59; $\Rightarrow$ because a lieu cannot refine two
 disjoint figures, then Atens 2 and (1.59). No support argument (the reading's footnote uses
@@ -277,7 +283,7 @@ because $F' \vee x \ll F$, checked strate by strate with At 4.
 | 6.7 | 49 | Lemme | posets | `pull_injective`, `exists_pull`, `pull_iSup₂`, `pull_iInf₂` | proved | False for preorders: `not_pull_injective_preorder`. |
 | 6.8 | 57–58 | Corollaire | Atens♯1, Atens♯2 | `Ensembliste.cor57` | proved | In the Scholie's encoding (parts of `Fig(𝓛)`). |
 | 6.9 | 59 | Proposition | At 2, At 3 | `Atelier.disj_iff_strates`, `Atelier.disj_of_ll` | proved | (1.58) proved from At 11, as on p. 70 (`disj_of_ll`). The counterexample of p. 60 to (1.58) (Atens♯) is not formalised. |
-| 6.10 | 62 | Corollaire | At 9, Atens 2 | `Atelier.cor62`, `Atelier.disj_of_ll_of_atens2` | proved | Abstract atelier, Atens 2 as hypothesis. The second corollary only with Atens 2. |
+| 6.10 | 62 | Corollaires | At 9, Atens 2 | `Atelier.cor62`, `page62_cor2_false`, `Atelier.disj_of_ll_of_atens2`, `Atelier.disj_of_ll` | corrected | First corollary proved (abstract atelier, Atens 2 as hypothesis). The second, (1.58) « si At 9 », is false in a six-element atelier with At 1–At 9; true with Atens 2, or under At 11. |
 | 6.11 | 64 | Proposition | At 1, At 2, At 4, At 5, At 7 | `Atelier.prop64`, `Atelier.IsRestr.ll` | proved | `F′∣G` is the predicate `IsRestr` (formula (1.60)). |
 | 6.12 | 65 | Lemme | At 4, At 5, At 7 | `Atelier.lemma65` | proved |  |
 | 6.13 | 66 | Corollaire 1 | At 2, At 4, At 6 | `Atelier.restr_isGLB` | proved |  |
@@ -303,14 +309,15 @@ because $F' \vee x \ll F$, checked strate by strate with At 4.
    (At 12), under which it holds for figures (`Atelier.prop73`).
 4. **Gap** (At 10, p. 64). The axiom is an oblique note read by fragments; the statement used is
    the reading's restitution, and the two transcriptions disagree on whether its hypothesis
-   $X \between Y$ is struck. `Atelier.cor5_72` depends on it. Checked by hand.
+   $X \between Y$ is struck. At L 3 of 156-7, p. 20, has the same form, which supports it
+   (`at10_iff_atL3`). `Atelier.cor5_72` depends on it. Checked by hand.
 5. **Gap** (6.1, 6.11, 6.13). Hypotheses the page leaves implicit (At 6 in 6.1 and 6.13; At 1,
    At 2, At 5 in 6.11) are written out in Lean. Checked by hand.
 6. **False** (Lemme of p. 49 for preorders, as first written). The struck « pré » is needed:
    `not_pull_injective_preorder`.
-7. **Gap** (6.10, p. 62). The second corollary, (1.58) « si At 9 », is proved only with Atens 2
-   (`Atelier.disj_of_ll_of_atens2`); whether At 9 alone suffices is not settled. (1.58) itself
-   holds from At 11 (`Atelier.disj_of_ll`).
+7. **False** (6.10, p. 62). The second corollary, (1.58) « si At 9 », fails in a six-element
+   atelier satisfying At 1–At 9 (`page62_cor2_false`). It holds with Atens 2 added
+   (`Atelier.disj_of_ll_of_atens2`); (1.58) itself holds from At 11 (`Atelier.disj_of_ll`).
 8. **Gap** (6.20, p. 82). « on sait par hyp. » refers to (1.58), which needs At 11
    (`Atelier.lemma82`). Checked by hand.
 9. **Misprint** (6.21, p. 83). (ii) is written with $\mathrm{omb}\,X$ where the proof, and the

@@ -123,7 +123,8 @@ under an interstitial strate not in $F$, and conversely the interstitial strates
 H, and $F = \{L\}$ has $F^* = \emptyset$, $\mathrm{supp}^\circ F = \mathcal{A}(L) \neq \emptyset =
 \mathrm{Omb}^\circ(F^{**})$ (`cor1_page_false`). True with $F^* \neq \emptyset$, the reading's
 hypothesis, in place of $H_L$ (`cor1_p15`), by the Théorème applied to $F$ and to $F^*$. The
-first equality holds for every $F$ (`hsupp_eq_supp_hOmb`).
+first equality holds for every $F$ (`hsupp_eq_supp_hOmb`). The refutation is this degenerate case,
+to which the Théorème, stated for non-empty préfigures, does not apply.
 
 *Unlabelled, pp. 11–15 (not in the count).* Not formalised: the Corollaire of p. 11
 ($\Sigma_{\hat{\mathcal{A}}(L)} \simeq \Sigma_{\mathcal{A}(L)}$), the description of $F^{**}$ by
@@ -334,9 +335,14 @@ elements do; any finite family of pairwise disjoint elements does.
 is it Boolean?
 **Lean:** `o6_not_orthomodular`, `o6_supports`, `mo2_orthomodular`, `mo2_not_distrib`,
 `mo2_supports` in `Grothendieck/Order/Folder156_9.lean`. Status: *refuted*. All three answers are
-no, as he suspected for the first two: the six-element hexagon of the four-point path is a
+no. He doubted the first, and for the second the margin says no, with a counterexample of 10
+elements; ours has 6: the six-element hexagon of the four-point path is a
 finite spatios that is not orthomodular; the spatios of the disposition $0 \perp 1$, $2 \perp 3$
-is orthomodular and not distributive.
+is orthomodular and not distributive. The latter also answers his fourth question, whether the
+analogue of the condition for arbitrary families of disjoint elements makes $\Sigma$ Boolean: no,
+`MO2` being finite (by hand). The page ends by asking for the spatios of an ordered set with $x$,
+$y$ disjoint iff $x < y$ or $y < x$: the four-point path is that of the fence $0 < 1 > 2 < 3$, so
+orthomodularity fails there too (by hand).
 
 **9.27 — Lemme 1 (pp. 114–115).** Let $(e_i)$ be mutually disjoint elements of a spatios with
 supremum $1$. They lie in a sub-spatios that is a Boolean algebra (they are commensurable) iff
@@ -413,7 +419,7 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
 | 9.23 | 108 | Lemme 1 | lattice, antitone `∁` | `lemme1`, `lemme1_max` | proved |  |
 | 9.24 | 108 | Lemme 2 | spatios | `lemme2`, `Lemme2ivPage`, `lemme2_iv_page_iff`, `lemme2_iv_page_false`, `lemme2_iv_variant_iff`, `lemme2_ii_unit` | corrected | The last line of (iv) as we read it forces `c = 1`: refuted. The second transcription's reading is equivalent to (iii). (ii) needs `Σ ≠ 0`. The NB on `n` is not formalised. |
 | 9.25 | 108–110 | Corollaire | spatios | `corollaire_p108` | proved | The cardinals in parentheses in (iii) are not formalised. |
-| 9.26 | 110 | Question | spatios | `o6_not_orthomodular`, `mo2_orthomodular`, `mo2_not_distrib` | refuted | All three answers are no, as he suspected for the first two. |
+| 9.26 | 110 | Question | spatios | `o6_not_orthomodular`, `mo2_orthomodular`, `mo2_not_distrib` | refuted | All three answers are no. He doubted the first; for the second his margin announces a counterexample with 10 elements (ours has 6). |
 | 9.27 | 114–115 | Lemme 1 | spatios | `lemme1_p114`, `lemme1_p114_min`, `lemme1_p114_nb` | proved | « non nuls » used only for the NB. |
 | 9.28 | 115 | Corollaire 1 | spatios | `cor1_p115`, `admissible_iff` | proved | Cardinals not formalised. |
 | 9.29 | 117–118 | Lemme 2 | spatios | `lemme2_p118`, `lemme2_p118_min` | proved | The generated algebra is `𝔓(B̂ ⊔ {e₀})`, not `𝔓(B̂)`, when `Sup A ≠ 1`; not formalised. |
@@ -436,7 +442,7 @@ each step, by induction on $i$. The page gives no proof (p. 121 is partly illegi
    (`cor1_p104`, `cor1_p104_g`). Checked by hand on the transcriptions.
 6. **False** (9.26, p. 110, as a hope). Spatios need not be orthomodular, even finite ones
    (`o6_not_orthomodular`), and orthomodular ones need not be Boolean (`mo2_not_distrib`). The
-   author doubted the first two himself.
+   author doubted the first, and his margin denies the second.
 7. **Gap** (9.13, pp. 83–86). Condition (ii) is unfinished on the page; it is formalised in the
    form the proof uses (`cor1_p83`). With « surjection », which Book V keeps, it is not
    equivalent (`cor1_p83_surjection_false`).

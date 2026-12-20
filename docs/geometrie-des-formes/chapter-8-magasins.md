@@ -91,7 +91,9 @@ Status: *proved*. The page's proof (Mag 3, Mag 4).
 **Lean:** `dis_of_compat`, `twoSegments_isMagasin`, `twoSegments_not_compat` in
 `Grothendieck/Order/Folder156_8.lean`. Status: *corrected*. Only $\Leftarrow$ holds: two distinct
 compatible elements are interiorly disjoint. The converse fails on two segments of the plane, the
-end of one inside the other (footnote of the reading).
+end of one inside the other (footnote of the reading). Book V reads the margin otherwise: for $X
+\lessgtr Y$, $X \mathbin{\vert\circ\vert} Y \iff X \neq Y$, which is true (`dis_of_compat` and
+the antireflexivity of Mag 3). The status is that of our reading, whose « $X \neq Y$ » is uncertain.
 
 **8.3 — Corollaire 1 (p. 9).** If $X \lessgtr Y$ and $Z \mathring{\ll} X$, then $Z \ll Y \iff X
 \le Y$.
@@ -137,7 +139,7 @@ that $G \vert F'$ lies above every figure $H$ with $H \ll F'$ and $H \ll G$, amo
 and `figRef_antisymm` makes $\ll$ an order on figures, so the page's name
 $\mathrm{Inf}^{\ll}(F', G)$ is literally an infimum. The commutation with intersections is stated
 for non-empty families of sub-figures of $F$ (for the empty family the infimum is $F$, not
-$\bigcap \emptyset$); with unions it holds for any family and any $G$. The struck hypothesis $F
+$\bigcap \emptyset$); with unions it holds for any family and any $G$. The hypothesis $F
 \lessgtr G$ of the page is not used. The page gives no proof; the reading's footnote is
 completed: closedness because a face of a refinement of $X$ still refines $X$; the infimum
 property and the commutation with intersections by Mag 2 and the uniqueness of the element in
@@ -306,7 +308,10 @@ and (iv) of the support function are used. His proof (p. 85): two cases, $x \in 
 **8.20 — Corollaires (p. 86).** Under the same hypotheses, $\Phi \mapsto \mathrm{supp}^\circ \Phi$
 ($\Phi \subset F$) commutes with suprema, infima and difference.
 **Lean:** `suppM_iInter`, `suppM_iUnion`, `suppM_sdiff`, `cor2_p86_sup`, `cor2_p86_inf`,
-`cor2_p86_sdiff` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*. Corollaires 1 and 2. The difference formula
+`cor2_p86_sdiff` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*. Corollaires 1 and 2. Infima and
+difference assume in addition that the support function is faithful (`IsFaithfulSupport`; « [fidèle] »
+in the definition of p. 84), which 8.19 does not; the margin of p. 85 says that full faithfulness
+implies it, not checked. The difference formula
 holds for any $\Phi, \Psi \subset F$, not only $\Phi \subset \Psi$. The page gives no proof; ours
 uses the remark of p. 79 ($X \in S$ iff $\vert X \vert^\circ \subset \vert S \vert^\circ$ for a
 support $S$), 8.19, and the disjointness of the open cells of distinct elements of $F$.
@@ -486,7 +491,7 @@ finite flag.
 interior vertex in $\Phi$ (`isRedundantVertex_iff`).
 
 *Unlabelled, pp. 50–51, 71–72, 81–87, 125–126 (not in the count).* Not formalised: Corollaire 3 of
-p. 50 (struck, its proof on p. 51 entirely struck); pp. 81–84 under the hypothesis of p. 82; the
+p. 50 (not struck; its proof on p. 51 is partly struck and finished in the margin); pp. 81–84 under the hypothesis of p. 82; the
 Scholie, the Question and the Axiom supp 1 of pp. 86–87; Examples 1–2 of pp. 71–72; the
 « présentation plus simple » and the complementary préfigure of pp. 125–126.
 
@@ -505,11 +510,11 @@ the margin of p. 99: not formalised.
 |---|---|---|---|---|---|---|
 | 8.1 | 9 | Proposition 1₀ | Mag 1–4 | `compat_refl`, `compat_symm`, `compat_mono` | proved |  |
 | 8.2 | 9 | Proposition 2 | Mag 4 | `dis_of_compat` | corrected | The margin writes an equivalence; the converse is refuted by `twoSegments_not_compat`. |
-| 8.3 | 9 | Corollaire 1 | Mag 2–4 | `ref_iff_of_compat_of_intLe`, `le_of_compat_of_intLe` | proved | The second transcription reads `X ≤ Y` on the right; the two forms agree by Corollaire 3. |
+| 8.3 | 9 | Corollaire 1 | Mag 2–4 | `ref_iff_of_compat_of_intLe`, `le_of_compat_of_intLe` | proved | Both transcriptions now read `X ≤ Y` on the right; with `X ≪ Y` the form agrees by Corollaire 3. |
 | 8.4 | 9 | Corollaire 2 | Mag 2–4 | `eq_of_compat_of_intLe` | proved |  |
 | 8.5 | 10 | Corollaire 3 | Mag 2–4 | `ref_iff_le_of_compat` | proved | With `≪̊`, a reading the ink allows, it fails: `twoSegments_cor3_as_transcribed`. |
 | 8.6 | 10 | Proposition 3 | Mag 2–4 | `intLe_trans` | proved | The NB is `intLe_of_ref_of_ref`, with `subSegment_nb`. |
-| 8.7 | 11 | Proposition 3 (second) | Mag 1–4 | `restr`, `isFigure_restr`, `figRef_restr`, `subset_restr`, `figRef_restr_of_figRef`, `figRef_antisymm`, `restr_mono`, `restr_iUnion`, `restr_iInter`, `restr_of_subset` | proved | With Cor. 1 of p. 12. `G∣F'` is the infimum for `≪` among all figures. Inf: non-empty families. The struck hypothesis `F ≶ G` is not used. |
+| 8.7 | 11 | Proposition 3 (second) | Mag 1–4 | `restr`, `isFigure_restr`, `figRef_restr`, `subset_restr`, `figRef_restr_of_figRef`, `figRef_antisymm`, `restr_mono`, `restr_iUnion`, `restr_iInter`, `restr_of_subset` | proved | With Cor. 1 of p. 12. `G∣F'` is the infimum for `≪` among all figures. Inf: non-empty families. The page's hypothesis `F ≶ G` is not used. |
 | 8.8 | 12 | Proposition 4 | Mag 1–4 | `Raff`, `restr_mem_raff`, `eq_of_restr_eq`, `raff_glue`, `raff_eq_of_restr_tilde`, `raff_glue_tilde` | proved | Was suspect: no further axiom is needed in `Fig(𝓜)`; the axiom of p. 19 concerns ateliers. With Cor. 1. |
 | 8.9 | 12 | Proposition 5 | Mag 1–4 | `figCompat_iff_restr`, `figPar_iff_restr`, `figPar_of_restr_eq_empty`, `figPar_raff` | proved | Was gap: no proof on the page. The corollary is proved for every `G' ≪ G`, which covers the page's `G' ≤ G`. |
 | 8.10 | 33–35 | Proposition | Mag 1–4 | `IsIndexedFigure`, `isIndexedFigure_iff` | proved | Both directions; necessity of c) uses Prop. 2. Trivial magasins of p. 33: not in the count. |
@@ -522,7 +527,7 @@ the margin of p. 99: not formalised.
 | 8.17 | 76–77 | Proposition | Mag L 2, Mag 3 | `prop_p76`, `sigmaIsoO`, `sigmaIsoLieux` | proved | The « formel » statement of p. 77, along the reading's footnote. |
 | 8.18 | 77 | Corollaire | Mag L | `sigmaIsoQuasi` | proved |  |
 | 8.19 | 85 | Proposition | Mag 1–4 | `prop_p85` | proved | Full faithfulness with `P` (margin). |
-| 8.20 | 86 | Corollaires | as above | `suppM_iInter`, `suppM_iUnion`, `suppM_sdiff` | proved | Difference for any `Φ, Ψ ⊂ F`. |
+| 8.20 | 86 | Corollaires | as above | `suppM_iInter`, `suppM_iUnion`, `suppM_sdiff` | proved | Difference for any `Φ, Ψ ⊂ F`. Infima and difference assume the support function faithful (p. 84). |
 | 8.20a | 92 | Lemme | magasin of `L` | `magL2_iff`, `magL1_iff`, `iv_of_condII`, `anti_magL2_not_condIII`, `condIII'_of_condII`, `threeLines_condIII'_not_magL2` | corrected | Row added by #207. The (i)+(ii) form holds. (iii) as written fails; corrected, it follows from (i)+(ii) but does not imply (ii). The reading's form without (i) is false: `fin2_condII_not_magL2`. |
 | 8.20b | 93 | Lemme | magasin of `L` | `isFidele_iff` | proved | Row added by #207. The page's four cases. |
 | 8.20c | 93 | Corollaire | magasin of `L` | `magL2_lieux_iff` | proved | Row added by #207. « parfait » (second transcription: « ponctuel »), formalised as quasi-ensembliste. |

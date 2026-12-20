@@ -12,6 +12,7 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 
 | Folder, page | Ours | Book V | Kept, and why |
 |---|---|---|---|
+| 156-1, 6 (margin, F′3) | fragmentary | « Il manque partie (b) de F3 ou F′3 », with the statement in full | Book V's: its second form is the field `F3'`. |
 | 156-1, 7 (margin of Cor. 1) | illegible | « prolongement d'un segment à une extrémité régulière » | No effect: the two agree on Corollaires 1 and 2. |
 | 156-1, 5–8 (margin of F4) | « recollement » | « recomposition » | No effect on the axiom. |
 | 156-1, 15 (Théorème) | « Si $\mathfrak{X}$ est régulier, et ses comp. connexes le sont » | « est régulier, ssi ses comp. connexes le sont » | No effect: the theorem is stated for a regular connected model (`Data.Theorem16`). |
@@ -24,6 +25,7 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-2, 6 (added condition on lieux) | « $C \in \{A,B\}$ ou $C$ régulièrement immergé dans $X$ » | « Li c) $C$ régulièrement immergé dans $U$ » | Ours (`IsLieuReg`). |
 | 156-2, 8 | $\mathcal{F}_B$ illegible; « signifie simplement »; « disjoints » with $\Leftrightarrow$ | « $= \mathcal{L}$ »; « signifie aussi »; $\Rightarrow$ | Book V's for $\mathcal{F}_B$; Lean gives $\Leftrightarrow$ (`nb1_p9`). The claim is false either way (`ordreP8Page_false`). |
 | 156-2, 9 (margin) | « $F_{A,C} \subset F_{A,D}$, $F_{A,C} = F_{A,D} \Rightarrow C = D$ » | « $X_{A,C} \subset X_{A,D}$ (and even $=$) does not imply $C \le D$ » | Book V's agrees with `lieuLe_iff`; not formalised. |
+| 156-2, 15 (bi-rive) | « si $A$ n'est pas vide » | « si $A$ n'est pas ouvert » | To check on the facsimile. Book V's is the true one (`riv_one_eq_zero_iff`). |
 | 156-3, 17 (struck passage on the intersection) | mostly illegible, « larges » and « modérée » uncertain | read in full: the intersection of two closed (« larges ») sub-tronçons in moderate position is a tronçon, its frontier among theirs | No effect: the closed case of 3.5, proved for all pseudo-tronçons (`PT.prop27`, `PT.exists_inter`). |
 | 156-3, 18 (Théorème) | « $I$ est unique »; struck words in 2° illegible | « $I$ est l'unique »; struck « $I = \emptyset$ ou » | Same content (`PT.thm18_unique`, `PT.union_eq_empty_iff`). |
 | 156-3, 19 (Proposition) | « des parties modérées » for two parts, « fermées modérées » for families; margin partly read | « parties modérées ordonnées par l'inclusion »; the family statement called « Cor »; margin « Dém double récurrence sur nb de comp. conn. » | Closed moderate parts in both forms; Book V's margin is the proof followed (`PT.exists_modSup`). |
@@ -36,6 +38,7 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-4, 63 (margin) | fragmentary | « Dans tout ceci, on n'a pas besoin de C3 » | Book V's: C 3 is not used (`Depart5.prop_p62`). |
 | 156-4, 74 (axiom invoked for the Lemma) | — | « C5 » over a struck « 6 » | No effect: the Lemma is proved from C 6 (a) (`Depart5.lemma_p73`). |
 | 156-4, 78 (Proposition b)) | « caractérisé par » the induced sub-figure being $\neq X$ | an insertion citing « C12 », doubtful | No effect: the claim formalised, a least stratum exists, is common to both (`Depart5.PropP78b`, refuted). |
+| 156-4, 80 (Corollaire, 4.18) | « prop. p. 78 »; $\tilde F$: the $X \ll F$; $G' \preccurlyeq G \preccurlyeq F$ | « prop. page 76 »; $\tilde F$: the $X \le F$; $G' \ll G \preccurlyeq F$ | Neither sign decides: the page's prose is formalised (`Depart5.cor_p80_82`). |
 | 156-4, 82 (reference in the Corollaire) | « p. 78 », doubtful | « prop. p. 76 » | The Proposition meant is that of pp. 78–79. |
 | 156-4, 88 (margin) | « on utilise … » | « on a utilisé axiome d'invention » | No effect on the Proposition (`Depart5.not_prop_p88`). |
 | 156-5, 1 (Proposition 1) | « pour tout $x \in L$ » in 1°, « $\forall x \in \mathfrak{L}$ » in β), $B \subset A$ in $\partial A$ | the same | Both slip: points of $\vert F \vert$ and strict inclusion are meant (`prop1_one_iff_two`). |
@@ -75,11 +78,13 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-7, 99 | « dans le cas quasi-ensembliste » | « non quasi-ensembliste » | Neither decides: the Lemme is refuted for ateliers (`lemme99_false`). |
 | 156-7, 103 (Proposition 2) | « ⇒ semble toujours vrai » | « sûrement toujours vrai » | Same claim; $\Rightarrow$ is proved (`MagSpec.prop2_103_mp`). |
 | 156-7, 104 (margin) | « At L2 (?) » | « At L2⁺ » | No effect: the converse fails even with divisibility (`prop2_103_mpr_false`). |
+| 156-8, 9 (margin, Proposition 2, 8.2) | $X \neq Y$ (uncertain) as hypothesis, $\Leftrightarrow X \lessgtr Y$ | $X \lessgtr Y$ as hypothesis, $\Leftrightarrow X \neq Y$ | To decide. Ours is refuted (`twoSegments_not_compat`); Book V's is true and fits the margin's proof. |
 | 156-8, 9 (right side of Cor. 1) | $\ll$ overwritten into $\le$ (an earlier pass read $\ll$) | $X \le Y$ | Both forms are proved; they agree by Corollaire 3 (`le_of_compat_of_intLe`, `ref_iff_of_compat_of_intLe`). |
 | 156-8, 10 (Cor. 3) | $\ll$, the ink not deciding against $\mathring{\ll}$ | — | $\ll$: with $\mathring{\ll}$ it is false (`twoSegments_cor3_as_transcribed`). |
 | 156-8, 11 (Proposition 3) | « est croissante et » struck, « commutant aux » added | « est croissant et » kept, as an insertion | No effect: monotonicity is proved (`restr_mono`) along with the commutation. |
 | 156-8, 12 (margin by Proposition 5) | « demande prop. 4 » | « descend après prop 4 » | No effect: our proof of Proposition 5 repeats the case split of Proposition 4 without using it. |
 | 156-8, 12 (corollary of Proposition 5) | « $G' \le G$ » | « $G \le G$ » | Ours; Book V's is a slip. The Lean statement covers every $G' \ll G$ (`figPar_of_restr_eq_empty`). |
+| 156-8, 30 (Mag 4′) | « alors non $X \mathbin{\vert\circ\vert} Y$ », « non » uncertain | « non » struck | Book V's: the positive form agrees with Mag 4 of p. 7 (`IsMagasin'`). |
 | 156-8, 35 (titles and NB) | « Morphismes de magasins »; « Variantes polyidéales »; the NB: the conditions « signifient que » $\varphi$ is injective (uncertain) | « Morphismes de maquettes »; « Variante polyédrale »; « impliquent » | No effect on the statements: the morphisms are those of magasins. The NB is formalised as an implication (`injective_of_trivial`). |
 | 156-8, 37 (margin on the converse of c)) | « on devrait plutôt supposer » | « on n'a pas supposé pourtant » | Same formula, opposite tone; not formalised. |
 | 156-8, 39 (Mag 4′ from Mag 2′ a)) | the remark is struck | the remark is inserted | Either way it holds: `isMagasin'_disOf_iff` proves Mag 4′ from Mag 2′ a). |

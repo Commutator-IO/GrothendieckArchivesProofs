@@ -179,12 +179,16 @@ the set $\mathfrak{T}$ of topologies finer than $\tau$ inducing $\tau'_0$ has a 
 $\tau'$, with explicit closed sets (points (a)–(d)).
 **Lean:** `glue`, `glue_isPreorder`, `glue_admits`, `le_glue` in
 `Grothendieck/Order/Folder156_5.lean`; `GlueClosed`, `topSet`, `glueTop`, `lemma_p40_a`,
-`lemma_p40_b`, `lemma_p40_c`, `lemma_p40_d` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*. (a), (b), (c) for
+`lemma_p40_b`, `lemma_p40_c`, `lemma_p40_d` in `Grothendieck/Order/Folder156_5Contree.lean`;
+`specRel_glueTop`, `specializationPreorder_glueTop`, `isClosed_glueTop_iff_downClosed` in
+`Grothendieck/Order/Folder156_234.lean`. Status: *proved*. (a), (b), (c) for
 arbitrary topological spaces (Mathlib `TopologicalSpace`), by the page's proof of pp. 42–43: the
 closed sets of (b) form a topology finer than $\tau$ inducing $\tau'_0$, coarser than every element
 of $\mathfrak{T}$. (d): $\tau'$ is Alexandrov when $\tau$ and $\tau'_0$ are (`lemma_p40_d`), and
-the preorder of (d) is `glue` (`glue_admits`, `le_glue`). That `glue` is the specialisation
-preorder of `glueTop` is not proved (divergence 8). (b) reads « fermée pour $\mathcal{T}'$ » in
+the preorder of (d) is `glue` (`glue_admits`, `le_glue`): it is the specialisation preorder of
+`glueTop` as soon as $\tau'_0$ is finer than the induced topology (`specRel_glueTop`), and under
+the Alexandrov hypotheses the closed sets of $\tau'$ are the parts closed downwards for it
+(`isClosed_glueTop_iff_downClosed`, #255). The page states (d) without proof; this one is ours. (b) reads « fermée pour $\mathcal{T}'$ » in
 ours, « pour $\tau$ » in Book V.
 
 *Unlabelled, pp. 41–48 (not in the count).* The corollary of p. 45 ($\tau$ is final for
@@ -218,7 +222,7 @@ element $x$. Weak contractibility and the quotients $I$, $I'$ need the homotopy 
 | 5.9 | 29 | Proposition | admissible | `prop_p29` | proved |  |
 | 5.10 | 29 | Corollaire | admissible | `cor_p29`, `eq_trace`, `setFig_c6a` | proved | Not detailed on the page. |
 | 5.11 | 31 | Corollaire | admissible | `Sets.not_corP31`, `Sets.example1_p31`, `Sets.example2_p31`, `Sets.condB_iff_condC`, `Sets.condC_condD_iff`, `Sets.subd_extended` | corrected | b) ⇔ c) ⇔ d) ⇔ `F″ = F′` is false on two points. True: b) ⇔ c); c) ∧ d) ⇔ `F″ = F′`; the struck a). |
-| 5.12 | 40 | Lemme | topology | `glue_admits`, `le_glue`, `lemma_p40_a`, `lemma_p40_b`, `lemma_p40_c`, `lemma_p40_d` | proved | (a)–(c) for any topological space; (d) Alexandrov. `glue` as specialisation preorder of `glueTop` not proved. |
+| 5.12 | 40 | Lemme | topology | `glue_admits`, `le_glue`, `lemma_p40_a`, `lemma_p40_b`, `lemma_p40_c`, `lemma_p40_d`, `specRel_glueTop`, `isClosed_glueTop_iff_downClosed` | proved | (a)–(c) for any topological space; (d) Alexandrov, with `glue` the specialisation preorder of `glueTop` (#255). |
 | 5.13 | 46 | Corollaire | finite posets | `cor_p46` | partial | In the preorder encoding, for properties holding with a greatest element. Weak contractibility not encoded (no nerves in Mathlib). |
 
 ## 5. Divergences and doubts
@@ -226,7 +230,7 @@ element $x$. Weak contractibility and the quotients $I$, $I'$ need the homotopy 
 1. **False** (5.11, p. 31). The four characterisations are not equivalent (`Sets.not_corP31`,
    `Sets.example1_p31`, `Sets.example2_p31`). The margin of p. 42 says the author had forgotten a
    condition at p. 31.
-2. **False** (pp. 12–14). $\mathcal{M}$ is not connected and C 4 is not vacuous (`not_C4`).
+2. **False** (pp. 12–14; on p. 13 in a labelled « Prop. », not among the rows counted). $\mathcal{M}$ is not connected and C 4 is not vacuous (`not_C4`).
 3. **False** (e), pp. 41–42, refuted by the author on p. 48). Checked in Lean on his three-point
    model (`threePoint_e_false`).
 4. **Gap** (5.10, p. 29). Not detailed on the page; proved from 5.9 (`cor_p29`).
@@ -240,8 +244,7 @@ element $x$. Weak contractibility and the quotients $I$, $I'$ need the homotopy 
 7. **Misprint** (5.3, p. 8). In b) ⇒ c) both transcriptions read the intersection closed « dans
    $\Psi$ »; the argument needs $\mathfrak{L} \cap \Psi$ closed in $\mathfrak{L}$ (`prop_p7`).
    Likewise « $A \cap F$ » for $A \cap B$ on p. 19 (`prop_p19`). Checked by hand.
-8. **Gap** (5.12 (d), pp. 40–41). The preorder of (d) and the topology of (a)–(c) are proved
-   separately (`glue_admits`, `lemma_p40_b`); that `glue` is the specialisation preorder of
-   `glueTop` is not proved. Checked by hand.
+8. **Gap** (5.12 (d), pp. 40–41), closed. No proof on the page; that `glue` is the specialisation
+   preorder of `glueTop` is proved (`specRel_glueTop`, `isClosed_glueTop_iff_downClosed`).
 9. **Gap** (5.13, p. 46). Weak contractibility is not encoded; only the page's step is
    (`cor_p46`). Checked by hand.

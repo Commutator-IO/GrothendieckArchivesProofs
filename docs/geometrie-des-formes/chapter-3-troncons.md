@@ -107,7 +107,8 @@ $0$, $0'$ between the negative and positive rationals) satisfies a)–d) of p. 8
 empty or a pseudo-tronçon, whose ends are among theirs.
 **Lean:** `PT.prop27`, `PT.exists_inter`, `PT.valid_of_nonempty` in `Grothendieck/Order/Folder156_3Moderate.lean`. Status:
 *proved*. As on the page, and without any tronçon axiom: data with a point are a pseudo-tronçon
-(`PT.valid_of_nonempty`). The page says « Immédiat », and the proof is the immediate one: the
+(`PT.valid_of_nonempty`). The encoding `PT` carries the ends as data, since the points do not
+always determine them (divergence 9). The page says « Immédiat », and the proof is the immediate one: the
 intersection runs from the larger lower end to the smaller upper end, each end kept iff it lies in
 both parts. The struck passage of p. 17, which Book V reads in full, states the closed case (« tronçons larges »).
 
@@ -118,21 +119,26 @@ interstitial $S$ is described as the set of $x$ with $T < x < T'$.
 **Lean:** `PT.Prop28`, `PT.Prop28Set` (the page), `DO.not_prop28`, `DO.not_condC`,
 `DO.not_prop28Set` (counterexamples), `PT.sup_le_inf`, `PT.prop28_corrected`,
 `PT.interstitial_spec`, `PT.interstitial_unique` (corrected form) in
-`Grothendieck/Order/Folder156_3.lean`. Status: *corrected*. With $\prec$ as in the body of
-p. 27, the statement fails: in `DO`, $]-1, 0[ \prec \{0'\}$ satisfies a) but neither b) nor c).
+`Grothendieck/Order/Folder156_3.lean`. Status: *corrected*. In Lean $a$, $b$ are
+the ends of a chosen closure of $T$, $T'$ (p. 25), not a supremum and an infimum. Read so, and with
+$\prec$ as in the body of p. 27, the statement fails: in `DO`, $]-1, 0[ \prec \{0'\}$ satisfies a) but neither b) nor c).
 The description of $S$ as $\{x \mid T < x < T'\}$ fails even in moderate position (for
 $]-1,0[$ and $]0,1[$ it gives $\{0, 0'\}$). Corrected: in a tronçon, for $T$, $T'$ in moderate
 position (a standing hypothesis — b) does not imply it), a), b), c) are equivalent, and the
 interstitial is the pseudo-tronçon with ends $a$, $b$ containing $a$ iff $a \notin T$ and $b$ iff
 $b \notin T'$, unique. Moderate position is used once, for $\sup T \le \inf T'$ (`sup_le_inf`).
 The page's argument ($a \le b$, then $x$ between $a$ and $b$) is followed, completed.
+The counterexamples depend on that reading: in `DO`, $]-1, 0[$ has no supremum ($0$ and $0'$ are
+two minimal upper bounds). If $a$ is the supremum of $T$ and $b$ the infimum of $T'$, as the page
+writes, then $T \prec T'$ gives $a \le b$, and the Proposition and the description of $S$ hold as
+stated. Checked by hand; not in Lean.
 
 **3.7 — Corollaire 1 (p. 28).** For a tronçon $T$ strictly bounded below, the set of its strict
 minorants is a pseudo-tronçon $S \prec T$, abutting $T$, without minorant.
 **Lean:** `PT.Cor1` (the page), `DO.not_cor1`, `PT.cor1_corrected`, `PT.cor1_unique` in
 `Grothendieck/Order/Folder156_3.lean`. Status: *corrected*. The strict minorants of $]0,1[$ in
 `DO` are $\mathcal{L}_{<0} \cup \{0, 0'\}$, no pseudo-tronçon. Corrected: the left interstitial
-is $\mathcal{L}_{\le c}$ or $\mathcal{L}_{<c}$ ($c$ the lower end of $T$), characterised by the
+is $\mathcal{L}_{\le c}$ or $\mathcal{L}_{<c}$ ($c$ the chosen lower end of $T$), characterised by the
 conditions $(*)$; « sans minorant » is read « without strict minorant ».
 
 **3.8 — Corollaire 2 (p. 28).** The same on the right, for $T$ strictly bounded above.
@@ -160,23 +166,25 @@ and $\Phi \mapsto X_\Phi$ is injective.
 | 3.3 | 18 | Théorème | tronçon, moderate position | `PT.thm18_unique`, `PT.thm18_comps`, `PT.union_eq_empty_iff`, `PT.thm18_frontier` | proved | Not proved on the page; the reading's footnote. `𝓛` a tronçon (the page: « biordonné »). |
 | 3.4 | 19 | Proposition | tronçon, moderate position | `PT.prop19_inter`, `PT.prop19_sup`, `PT.prop19_inter_family`, `PT.prop19_sup_family` | proved | Also for finite families. Moderate position read on all ends of the components. |
 | 3.5 | 27 | Proposition | none | `PT.prop27`, `PT.exists_inter` | proved | « Immédiat ». No tronçon axiom needed. |
-| 3.6 | 28 | Proposition | tronçon, `T ≺ T′` | `PT.Prop28`, `DO.not_prop28`, `PT.Prop28Set`, `DO.not_prop28Set`, `PT.prop28_corrected`, `PT.interstitial_spec`, `PT.interstitial_unique` | corrected | Fails with `≺` of the body of p. 27 (doubled origin). Proved with moderate position as a standing hypothesis; `S` = ends `a, b`. |
+| 3.6 | 28 | Proposition | tronçon, `T ≺ T′` | `PT.Prop28`, `DO.not_prop28`, `PT.Prop28Set`, `DO.not_prop28Set`, `PT.prop28_corrected`, `PT.interstitial_spec`, `PT.interstitial_unique` | corrected | With `a`, `b` the ends of chosen closures, fails for `≺` of the body of p. 27 (doubled origin); with `a = Sup T`, `b = Inf T′` true as stated (by hand, not in Lean). Proved with moderate position as a standing hypothesis; `S` = ends `a, b`. |
 | 3.7 | 28 | Corollaire 1 | tronçon | `PT.Cor1`, `DO.not_cor1`, `PT.cor1_corrected`, `PT.cor1_unique` | corrected | The strict minorants of `]0,1[` (doubled origin) are no ps.-tronçon. Corrected: `S = 𝓛_{≤c}` or `𝓛_{<c}`. |
 | 3.8 | 28 | Corollaire 2 | tronçon | `PT.Cor2`, `DO.not_cor2`, `PT.cor2_corrected`, `PT.cor2_unique` | corrected | Dual of 3.7. The second transcription reads « Cor 2 » as struck. |
 | 3.9 | 29 | Proposition | tronçon, `≪` on `Tr(L)` | `PT.prop29`, `PT.prop29_comps`, `PT.flag_pairwiseDisjoint` | proved | On parts of `𝓛`; the empty flag admitted. |
 
 ## 5. Divergences and doubts
 
-1. **False** (3.6, p. 28). Without moderate position the Proposition fails:
+1. **False** (3.6, p. 28), for $a$, $b$ the ends of chosen closures (divergence 9); true with $a =
+   \sup T$, $b = \inf T'$ (checked by hand). Without moderate position the Proposition fails:
    $]-1, 0[ \prec \{0'\}$ in the doubled origin satisfies a) and not b), c) (`DO.not_prop28`,
    `DO.not_condC`). Corrected under moderate position (`PT.prop28_corrected`).
-2. **False** (3.6, p. 28). The interstitial is not $\{x \mid T < x < T'\}$ even in moderate
-   position (`DO.not_prop28Set`); it is described by its ends (`PT.interstitial_spec`).
+2. **False** (3.6, p. 28), in the same sense. The interstitial is not $\{x \mid T < x < T'\}$
+   even in moderate position (`DO.not_prop28Set`); it is described by its ends (`PT.interstitial_spec`).
 3. **False** (3.7, 3.8, p. 28). The strict minorants (majorants) of a tronçon need not form a
    pseudo-tronçon (`DO.not_cor1`, `DO.not_cor2`).
 4. **False** (margin of p. 27, as the second transcription reads it). Read as a claim, « $\prec$
    implies moderate position », the margin is false (`DO.prec_not_moderate`); our transcription
-   reads it as a requirement, which is how $\prec$ is taken in the corrected statements.
+   reads it as a requirement, which is how $\prec$ is taken in the corrected statements. The
+   counterexample is divergence 9 again: $]-1, 0[$ has no supremum.
 5. **False** (the reading, p. 11). « $\bar{\mathcal{R}}(a,b,c)$ iff $\mathcal{R}(a,b,c)$ or
    $b \in \{a, c\}$ » fails for incomparable $a, c$ (`btwLe_reading_fails`); the exact condition
    is `btwLe_iff`. The lemma of p. 13 never meets the bad case.
@@ -189,3 +197,8 @@ and $\Phi \mapsto X_\Phi$ is injective.
 8. **Gap** (3.4, p. 19). « Moderate position » of two closed moderate parts is read on all the
    ends of their components, not on $\dot X \cup \dot Y$; the two differ only by extreme elements
    of $\mathcal{L}$. Checked by hand.
+9. **False** (NB in the margin of p. 25). The writing $T' = T \smallsetminus \alpha$, $T$ closed, is
+   not unique in a tronçon that is not totally ordered: in the doubled origin $]-1, 0[ = [-1, 0]
+   \smallsetminus \{-1, 0\} = [-1, 0'] \smallsetminus \{-1, 0'\}$, so there is no smallest closure.
+   This is what makes 3.6 fail when $a$, $b$ are read as ends. Checked by hand (`DO.lt_iff`,
+   `DO.not_cmp`).

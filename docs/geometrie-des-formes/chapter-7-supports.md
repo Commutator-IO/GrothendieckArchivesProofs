@@ -67,11 +67,15 @@ literally the same.
 **7.1 — Proposition 1 (p. 8).** For compatible $F$, $G$ with $L = F \cap G$, and refinements $F'
 \ll F$, $G' \ll G$: $F' \between G'$ iff $F'_L \between G'_L$.
 **Lean:** `Atelier.prop1_8`, `Atelier.prop1_8_mp`, `Atelier.prop1_8_mpr`,
-`Atelier.ll_of_intLl_of_ll`, `Atelier.disj_of_not_ll` in `Grothendieck/Order/Folder156_7Supports.lean`. Status: *partial*.
+`Atelier.ll_of_intLl_of_ll`, `Atelier.disj_of_not_ll` in `Grothendieck/Order/Folder156_7Supports.lean`;
+`Atelier.Prop1_8Mpr`, `N7`, `hN7`, `Atelier.not_prop1_8Mpr_N7`, `Atelier.not_atL3_and_atCL_N7` in
+`Grothendieck/Order/Folder156_234.lean`. Status: *corrected*.
 $\Rightarrow$ holds in every atelier (the restrictions are sub-figures). $\Leftarrow$ is proved
 under At L 3 and At CL (spéc), which the page does not assume: it says « on voudrait » and then
-posits $\Leftarrow$ as the axiom At CD 1. Whether At 1–At 7 alone give it is not settled; the
-margin says the criterion fails in the simplicial case. Every atelier of the Théorème-Scholie
+posits $\Leftarrow$ as the axiom At CD 1. At 1–At 7 alone do not give it
+(`Atelier.not_prop1_8Mpr_N7`, #255): the margin says the criterion is « faux dans le cas simplicial »,
+and the atelier of seven multistrates built from its drawing (two triangles, their common side, two
+points on it, the two arcs joining them) refutes it. The reconstruction of the drawing is ours. Every atelier of the Théorème-Scholie
 (any sous-atelier spécieux of an ML datum, the clique ateliers included) satisfies At L 3 and
 At CL, hence $\Leftarrow$; a countermodel from At 1–At 7 alone must be built outside that range,
 and the margin's simplicial example (a rhombus with a circle) was not reconstructed (#239). Our proof (he gives none): by At 3,
@@ -105,7 +109,8 @@ $\mathrm{omb}(X)^\circ \cap \mathrm{omb}\,Y \neq \emptyset$ are equivalent.
 **Lean:** `ML.lemme1`, `ML.le_of_ombInt_of_bound` in `Grothendieck/Order/Folder156_7ML.lean`.
 Status: *proved*. The hypothesis « $X$, $Y$ under a common element » is added: the page's
 hypothesis is illegible; its proof applies ML 1 to $X \le W \ge Y$, the reading adds it, and the
-Lemme A of p. 40 states it.
+Lemme A of p. 40 states it. It cannot be dropped: the review gives a three-element example (hand
+check, not in Lean).
 
 **7.5 — Corollaire (p. 26).** Two distinct such strates have disjoint interiors; NB: the strate
 given by ML 3 is the least one refined by $x$.
@@ -160,7 +165,8 @@ of the atelier $\Phi$ built from the data is an atelier with these axioms.
 directions. What differs from the page:
 - the statement does not assume that $\ll$ is an order, since both sides force it;
 - necessity uses only At L 1 and At L 3, not At L 2 or At CL;
-- the atelier $\Phi$ also satisfies At D (`ML.atD`), which the page does not say;
+- the atelier $\Phi$ also satisfies At D (`ML.atD`), which the statement does not say (p. 22 (c)
+  announces At L 2 and At L 3 $\Rightarrow$ At D; that implication is not in Lean);
 - non-emptiness of $\mathfrak{F}$ is added to (i)–(iii) of a sous-atelier (`ML.IsSousAtelier`;
   (iii) gives it when $\mathcal{M} \neq \emptyset$);
 - (iii) reads « $\{\{X\}\}$ » in both transcriptions; $\tilde X = \mathcal{M}_{\le X}$ is used, as
@@ -181,15 +187,17 @@ ML 6 (two multistrates are disjoint iff their lieux are; this is At L 2).
 **7.15 — Proposition (p. 42).** Characteristic properties MΛ 0–MΛ 5 of the data $(\mathcal{M},
 \le, \ll, \between, \Lambda)$ of an atelier with a part $\Lambda$ of multistrates dense for
 $\mathring{\ll}$.
-**Lean:** `MLambda`, `IntLlD`, `Atelier.prop42` in `Grothendieck/Order/Folder156_7Supports.lean`. Status: *partial*. Necessity
-only: every atelier with a dense $\Lambda$ satisfies MΛ 0–MΛ 5; density is used only for MΛ 2. As
+**Lean:** `MLambda`, `IntLlD`, `Atelier.prop42` in `Grothendieck/Order/Folder156_7Supports.lean`;
+`MLambdaOrd`, `MLambdaOrd.atelier`, `MLambdaOrd.prop42_sufficiency`, `Atelier.prop42_ord` in
+`Grothendieck/Order/Folder156_234.lean`. Status: *proved*, in both directions, with $\ll$ an order, as for the
+data of the Théorème-Scholie (p. 33, « deux relations d'ordre »). Necessity: every atelier with a dense $\Lambda$ satisfies MΛ 0–MΛ 5; density is used only for MΛ 2. As
 in the necessity proof of the Théorème-Scholie, with any multistrate in place of a lieu; MΛ 5 by
 At 6 on a common upper bound. Sufficiency is not proved on the page (pp. 43–49 end on « Non »,
-« on tourne en rond »). MΛ 1 is taken with $X' \le X$, as on p. 39 and in Book V; our
+« on tourne en rond »); ours (#255) is the construction of pp. 35–36 with an element of $\Lambda$
+interior to $X$ in place of a lieu. MΛ 1 is taken with $X' \le X$, as on p. 39 and in Book V; our
 transcription of p. 42 reads $X' \ll X$. The structure `MLambda` has no order axioms on $\ll$,
-so sufficiency in its Lean form is trivially false (a non-antisymmetric $\ll$ on two
-incomparable points satisfies MΛ 0–MΛ 5); the meaningful question, with $\ll$ an order, is open
-(#239).
+and without them sufficiency is trivially false (a non-antisymmetric $\ll$ on two incomparable
+points satisfies MΛ 0–MΛ 5); `MLambdaOrd` adds transitivity and antisymmetry.
 
 *Unlabelled, pp. 61–63 (not in the count).* Cosupport, support, supports as the closed parts of
 the polarity. **Lean:** `cosupp`, `supp`, `IsSupp` in `Grothendieck/Order/Folder156_7.lean`.
@@ -267,7 +275,9 @@ the supports: (a) $S_A \subset S_B \iff A \subset B$; (b) it commutes with $\vee
 `Atelier.interior`, `Atelier.SA`, `Atelier.thm93_a_atelier`, `Atelier.thm93_sup_atelier`,
 `thm93_inf_false_atelier`, `thm93_diff_false_atelier`, `thm93_diff_false_cycle_atelier`,
 `cliqueAtelier`, `cliqueAtelier_axioms`, `inf_false_of_graph`, `diff_false_of_graph` in
-`Grothendieck/Order/Folder156_7Atelier.lean`. Status: *refuted*. First for the formal lemma of p. 96 ($\parallel$ symmetric and
+`Grothendieck/Order/Folder156_7Atelier.lean`. Status: *corrected*: (a), (b) for suprema and (d) hold,
+(b) for infima and (c) are false. The author already writes « ? Faux » beside the formal lemma in
+the margin of p. 96. First for the formal lemma of p. 96 ($\parallel$ symmetric and
 antireflexive, non-empty parts $A_X = X^\circ$ pairwise $\parallel$): (a), by Lemmes 1 and 2 of
 p. 97 as on the page; (b) for suprema (« trivial »); (d), from the corollary of Lemme 1 of p. 89
 taken as a hypothesis, as p. 94 takes it. Refuted for the formal lemma: (b) for infima, on a
@@ -322,8 +332,8 @@ $y$ interior to $X$ and $u$, $p$, $q$, $z$; the disjunctions $u \parallel y$, $u
 \{\tilde p\}$, but $\tilde y \in \tilde X^\circ$, and $\tilde z$ is disjoint from $\tilde p$
 but not from $\tilde y$. $F \preccurlyeq X$ is encoded as $F \ll X$ with the same support (p. 100,
 `Atelier.Subdiv`). The page proves $\supset$, reduces $\subset$ to lieux and to points, and stops;
-it checks the lemma only on a realisation by points, and that version is not settled.
-
+it checks the lemma only on a realisation by points, and that version is not settled. In the counterexample the cosupports of $\tilde P$ and $\tilde X$ are
+both empty, so « same support » carries no information there.
 **7.28 — Corollaire (p. 100).** If $Z$ is disjoint from all $\mathrm{omb}(X')^\circ$, $X'$ the
 interior strates of $F$, it is disjoint from $\mathrm{omb}(X)^\circ$.
 **Lean:** `Atelier.Cor100`, `lemme99_false` in `Grothendieck/Order/Folder156_7Supports.lean`. Status: *refuted*. The same
@@ -366,7 +376,7 @@ even with divisibility, in the same magasin `N6`.
 
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
-| 7.1 | 8 | Proposition 1 | At 1–At 7; At L 3, At CL for `⇐` | `Atelier.prop1_8`, `Atelier.prop1_8_mp`, `Atelier.prop1_8_mpr` | partial | `⇒` in every atelier. `⇐` under At L 3 and At CL (spéc), not assumed on the page (it posits `⇐` as At CD 1). Open from At 1–At 7 alone. |
+| 7.1 | 8 | Proposition 1 | At 1–At 7; At L 3, At CL for `⇐` | `Atelier.prop1_8`, `Atelier.prop1_8_mp`, `Atelier.prop1_8_mpr`, `Atelier.not_prop1_8Mpr_N7` | corrected | `⇒` in every atelier. `⇐` false from At 1–At 7 alone (the simplicial example of the margin); true under At L 3 and At CL (spéc). The page posits it as At CD 1. |
 | 7.2 | 21 | Lemme 1 | At 1–At 7 | `Atelier.lemme1_21` | proved | The hypotheses `P ≤ Q`, `x ∈ omb Q` are not needed. |
 | 7.3 | 21 | Lemme 2 | At 1–At 7, At D for `⇒` | `Atelier.lemme2_21` | proved | `⇒` completed from « by At D ». |
 | 7.4 | 25 | Lemme 1 | ML 0–ML 2 | `ML.lemme1` | proved | Hypothesis « `X`, `Y` under a common element » added, as the reading and the Lemme A of p. 40 do; the page's hypothesis is illegible. |
@@ -380,7 +390,7 @@ even with divisibility, in the same magasin `N6`.
 | 7.12 | 32 | Lemme 7 | ML 0, ML 4 | `ML.lemme7` | proved | Part a). Part b) needs the built atelier; see 7.13. |
 | 7.13 | 33 | Lemme 8 | ML 0, ML 2, ML 4 | `ML.lemme8` | proved | Disjunction in the built atelier iff all lieux pairwise `∥`. |
 | 7.14 | 33–37 | Théorème-Scholie | ML 0–ML 5 | `theoreme_scholie`, `ML.atelier`, `ML.isSousAtelier_phi`, `Atelier.toML`, `Atelier.sous_atelier`, `ML.atD` | proved | Both directions. Necessity uses only At L 1, At L 3. `Φ` also satisfies At D. Non-emptiness added to sous-ateliers; `X̃` for the page's `{{X}}`. |
-| 7.15 | 42 | Proposition | MΛ | `MLambda`, `Atelier.prop42` | partial | Necessity only; sufficiency not proved on the page, and open with `≪` an order (`MLambda` has no order axioms on `≪`). MΛ 1 with `X′ ≤ X` (p. 39). |
+| 7.15 | 42 | Proposition | MΛ | `MLambda`, `Atelier.prop42`, `MLambdaOrd.prop42_sufficiency`, `Atelier.prop42_ord` | proved | Both directions, with `≪` an order (p. 33). Sufficiency, not proved on the page, by the construction of pp. 35–36 (#255). MΛ 1 with `X′ ≤ X` (p. 39). |
 | 7.16 | 76 | Lemme | (iii)_𝓜 | `lemme76`, `lemme76_converse`, `lemme76_converse_false` | proved | Converse when `B` is a support; false otherwise. |
 | 7.17 | 76 | Corollaire | (iii)_𝓜 | `cor76`, `cor76_injective` | proved |  |
 | 7.18 | 78 | Lemme 2 | (iii)_𝓜, Hyp | `lemme2_78`, `hyp77_iff` | proved | (vi a)_𝓜 not needed. Hyp′ for intersections not formalised. |
@@ -388,7 +398,7 @@ even with divisibility, in the same magasin `N6`.
 | 7.20 | 86 | Corollaire | At D, At supp | `Atelier.cor86` | proved | `Y_{∂X} = ∅` read as `Y ∥ ∂X` (p. 89). The axiom is « un peu artificiel » (margin). |
 | 7.21 | 89 | Lemme 1 | At D₀, At L 2, At L 3 | `Atelier.lemme1_89` | proved |  |
 | 7.22 | 89 | Lemme 2 | At L 1–At L 3, At D | `Atelier.lemme2a_89`, `Atelier.lemme2b_89` | proved | Partly on the lieux, not by the restrictions of pp. 90–91. |
-| 7.23 | 93 | Théorème | At L 1–At L 3, At D | `thm93_a`, `thm93_sup`, `thm93_d`, `Atelier.thm93_a_atelier`, `Atelier.thm93_sup_atelier`, `Atelier.thm93_d_atelier`, `thm93_inf_false_atelier`, `thm93_diff_false_atelier`, `thm93_diff_false_cycle_atelier`, `cliqueAtelier_axioms` | refuted | (b) for infima and (c) false for ateliers: clique ateliers satisfy At 1–7, At L 1–3, At CL, At D. (a), (b) for suprema and (d) hold. |
+| 7.23 | 93 | Théorème | At L 1–At L 3, At D | `thm93_a`, `thm93_sup`, `thm93_d`, `Atelier.thm93_a_atelier`, `Atelier.thm93_sup_atelier`, `Atelier.thm93_d_atelier`, `thm93_inf_false_atelier`, `thm93_diff_false_atelier`, `thm93_diff_false_cycle_atelier`, `cliqueAtelier_axioms` | corrected | (a), (b) for suprema and (d) proved for ateliers; (b) for infima and (c) false: clique ateliers satisfy At 1–7, At L 1–3, At CL, At D. |
 | 7.24 | 93–94 | Lemme 3 | At L 1–At L 3, At D | `Atelier.lemme3_94`, `Atelier.interior_nonempty`, `lemme97_1` | proved | `B ∪ {X}` admissible. |
 | 7.25 | 93–95 | Lemme 4 | At D | `Atelier.lemme4_95` | proved | His proof; needs `Y′ ≪ Y` on p. 95. |
 | 7.26 | 97 | Lemme 3 | symmetric relation; At L 1–3 | `path_lemma3_false`, `lemme3_97_false_atelier` | refuted | Refuted on p. 98 by the author. At L 1 does not restore it (`lemme3_97_false_atelier`). |
@@ -431,8 +441,8 @@ even with divisibility, in the same magasin `N6`.
     Y$ (Book V's reading, `Atelier.lemme4_95`).
 11. **Gap** (7.23 (d), p. 93). The page takes the corollary of Lemme 1 of p. 89 for granted; it
     is proved, and (d) holds for ateliers (`Atelier.thm93_d_atelier`).
-12. **Gap** (7.15, p. 42). Sufficiency of MΛ 0–MΛ 5 is not proved on the page (« on tourne en
-    rond »); only necessity is formalised (`Atelier.prop42`). MΛ 1 is read with $X' \le X$, as on
+12. **Gap** (7.15, p. 42), closed. Sufficiency of MΛ 0–MΛ 5 is not proved on the page (« on tourne
+    en rond »); it holds with $\ll$ an order (`MLambdaOrd.prop42_sufficiency`). MΛ 1 is read with $X' \le X$, as on
     p. 39, where our transcription of p. 42 has $X' \ll X$. Checked by hand.
 13. **Gap** (magasin spécial, pp. 101–105). Mag 1″–Mag 3″ are not written on the page; `MagSpec`
     takes them as the variants of Prat Λ 1, 3, 4 (p. 51) with $\Lambda = \mathcal{M}$, Mag 3″
@@ -440,5 +450,6 @@ even with divisibility, in the same magasin `N6`.
     page writes $X \mathbin{\vert\circ\vert} Y$. Checked by hand.
 14. **Gap** (7.27, p. 100). The subdivision $F \preccurlyeq X$ is encoded as $F \ll X$ with the
     same support (`Atelier.Subdiv`), as p. 100 suggests. Checked by hand.
-15. **Gap** (7.1, p. 8). The converse, wished for and posited as At CD 1, holds under At L 3 and
-    At CL (spéc) (`Atelier.prop1_8_mpr`); whether At 1–At 7 alone give it is open.
+15. **False** (7.1, p. 8). The converse, wished for and posited as At CD 1, does not follow from
+    At 1–At 7 (`Atelier.not_prop1_8Mpr_N7`), as the margin says of the simplicial case; it holds
+    under At L 3 and At CL (spéc) (`Atelier.prop1_8_mpr`).

@@ -59,7 +59,7 @@ Each cell says what the draft of the row gives in the draft of the column.
 | compatible, $X \ll Y \Rightarrow X \le Y$ | — | At 6 | At 5 | Cor. 3, p. 10 | `toThird`, `figAtelier`; for (1.29): not decided |
 | $\mathring{\ll}$ transitive | — | At 7 | At 7, Lemme 2 Cor. 4 (ML) | Prop. 3, p. 10 | `figAtelier`; for (1.29): not decided |
 | divisibility | p. 88 (false, 4.20) | At 8 | At L 1, ML 2 | Mag L 1 | `at8_iff_atL1`, `atL1_figAtelier_iff`; ✗ `fin2_isMagasin_not_magL1`, `cellAtelier_fin2_not_atL1` |
-| disjunction by lieux | — | At 9 | At L 2 | — | `at9_of_atL2`, `atL2_of_at9_at11`, `atL2_of_at9_atD`; At 9 alone gives At L 2: not decided |
+| disjunction by lieux | — | At 9 | At L 2 | — | `at9_of_atL2`, `atL2_of_at9_at11`, `atL2_of_at9_atD`; ✗ At 9 alone does not give At L 2: `atelierN4_not_atL2` |
 | lieux of compatible strata | — | At 10 | At L 3, ML 5 | Mag 4 | `at10_iff_atL3`, `isMagasin_mult` (Mag 4 from At L 3) |
 | compatibility of refinements | — | At 12 | At CD 1, from At L 3 and At CL | — | `at12_of_atL3_atCL` |
 | induced refinements | C 6 (a) | Prop. p. 64 | ML 1, Mag 3″ | consequence of Mag 1–4 | `induced_of_isMagasin` |
@@ -84,7 +84,7 @@ Each cell says what the draft of the row gives in the draft of the column.
 
 - **V.1.** A sup-prime element is irreducible. With At 2, every irreducible element is a strate of itself, hence sup-prime. So the strata of the two drafts coincide, and At 3 is C 3. In $M_3$ the atoms are irreducible and not sup-prime. This is ours: the page only renames.
 - **V.2.** The order properties come from C 6 (a) and C 7₀ (`raff_trans`, `raff_antisymm`, which follow pp. 73 and 82–83). At 4 in one direction is his Prop. 78 a). At 5, restated with equal strata, is 4.16 b).
-- **V.3–V.5.** Checked field by field. (1.58) comes from At 11 (his route) or from At D, and At 12 from `prop1_8_mpr`.
+- **V.3–V.5.** Checked field by field. (1.58) comes from At 11 (his route) or from At D, not from At 1–At 9 (`page62_cor2_false`), and At 12 from `prop1_8_mpr`.
 - **V.6.** Ours. Mag 2 gives $Y' \le Y$ with $Z \mathring{\ll} Y'$, then $X'' \le X$ with $Y' \mathring{\ll} X''$. Prop. 3 gives $Z \mathring{\ll} X''$. Two faces of $X$ in which $Z$ is interior coincide, so $X'' \le X'$.
 - **V.8.** His argument of p. 105.
 - **V.9.** The figures are closed under bounded unions, and the multistrates are the $\tilde X$. At 5, At 6 and At 7 are Cor. 3 p. 10, Mag 2 with Cor. 2 p. 9, and Prop. 3 p. 10.
@@ -98,7 +98,6 @@ Each cell says what the draft of the row gives in the draft of the column.
 ## 6. Not decided
 
 - At 4 (⇐), At 6 and At 7 for (1.29) in an arbitrary contrée.
-- Whether At 1–At 7 give (1.58), and hence whether At 9 alone gives At L 2.
 - Whether every atelier of 156-7 comes from a magasin (156-8 p. 19 asks for At Fil).
 - Mag′ ⇒ Mag.
 - The fourth start of 156-4 against the fifth, beyond the shared model.

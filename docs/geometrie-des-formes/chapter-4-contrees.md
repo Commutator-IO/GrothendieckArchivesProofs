@@ -116,7 +116,7 @@ corrected): $G = A \subset F = A \cup B$, $F' = B$, $G' = D$, and $\Phi = X$ ref
 but not $D$. The page's proof asserts $\bar F' \cap \tilde G = \bar G'$ without argument
 (induction commuting with intersection); that is the step that fails.
 
-*Unlabelled, p. 54 (not in the count).* Corollaire 1 of p. 54, « $F \mapsto \bar F$ turns
+*P. 54 (labelled; not among the rows counted).* Corollaire 1 of p. 54, « $F \mapsto \bar F$ turns
 suprema into unions », fails under C 1–C 4: in the diamond $M_3$ the strata of $a \vee b$ are
 $a, b, c$. It holds when the multistrates are sup-prime. The injectivity half holds under C 2.
 **Lean:** `Depart5.Cor1P54`, `Depart5.not_cor1_p54`, `Depart5.cor1_p54_of_supPrime`,
@@ -137,7 +137,8 @@ bijection $\mathfrak{F}_{\le F} \times \mathfrak{F}_{\le G} \to \mathfrak{F}_{\l
 **Lean:** `Depart5.PropP56b`, `Depart5.not_prop_p56_57` in
 `Grothendieck/Order/Folder156_4Axioms.lean`. Status: *refuted*. In $M_3$ the atoms $a$, $b$ are
 disjoint, $a \cup b = 1$, and the sub-figure $c$ of $1$ is no $F' \cup G'$. Under sup-primeness
-the page's argument should apply; not formalised.
+the decomposition of a sub-figure $K$ of $F \cup G$ as $(K \wedge F) \sqcup (K \wedge G)$ is proved
+inside `Depart5.lemma_p61_of_supPrime`; the bijection itself is not stated as a theorem.
 
 **4.10 — Proposition (pp. 59–61).** Under C 1–C 3, with figures of finite type, $(\mathfrak{F},
 \le)$ is the same as $(\mathcal{M}, \le, R)$ with $R$ reflexive, symmetric and hereditary, the
@@ -271,7 +272,9 @@ the union of the members it contains.
 `Grothendieck/Order/Folder156_4Axioms.lean`. Status: *refuted*. On the closed segment $a, b < c$
 with $\preccurlyeq$ the equality (C 1–C 4 by `Segment.axioms`, C 5–C 8 by `eq_axioms`), the
 shadow of ${\downarrow} c$ is the union of those of $\{a\}$ and $\{b\}$, members strictly inside
-it, so a) fails. The folder stops on the statement; 156-6 p. 45 turns it into the axiom At 8.
+it, so a) fails. This is under C 1–C 8 as written: p. 86 announces further
+axioms « de disjonction et de support ». The folder stops on the statement; 156-6 p. 45 turns it
+into the axiom At 8.
 
 ## 4. Status table
 
@@ -285,7 +288,7 @@ it, so a) fails. The folder stops on the statement; 156-6 p. 45 turns it into th
 | 4.6 | 50 | Proposition | C 1, C 3, C 6 | `Depart4.prop_p50` | proved | The page's argument through `F′ ∩ Ḡ′`. |
 | 4.7 | 51 | Corollaire | C 1–C 7 (fourth start) | `Depart4.not_cor_p51`, `Depart4.TwoCellsSets.contree` | refuted | Eight-figure model. The failing step is the unproved `F̄′ ∩ G̃ = Ḡ′`. |
 | 4.8 | 56 | Proposition | C 1–C 3 | `Depart5.not_prop_p56_a`, `Depart5.prop_p56_a_of_supPrime`, `Depart5.prop_p56_b`, `Depart5.strates_injective` | corrected | a) fails under C 1–C 4 in `M₃` (`Depart5.DiamondM3`), where Cor. 1 of p. 54 fails too (`Depart5.not_cor1_p54`); a) holds under sup-primeness. b) from C 1. |
-| 4.9 | 56–57 | Proposition | C 1–C 3 | `Depart5.not_prop_p56_57` | refuted | In `M₃` the sub-figure `c` of `a ∨ b` is no `F′ ∪ G′`. Under sup-primeness the page's argument should apply; not formalised. |
+| 4.9 | 56–57 | Proposition | C 1–C 3 | `Depart5.not_prop_p56_57` | refuted | In `M₃` the sub-figure `c` of `a ∨ b` is no `F′ ∪ G′`. Under sup-primeness the surjectivity is proved inside `lemma_p61_of_supPrime`; no separate theorem. |
 | 4.10 | 59–61 | Proposition | C 1–C 3, finite type | `Depart5.not_prop_p61`, `Depart5.prop_p61_of_supPrime`, `Depart5.le_iff_strates_subset` | corrected | False in `M₃`; true with sup-prime multistrates. |
 | 4.11 | 61–63 | Proposition | C 1, C 2, sup-prime | `Depart5.not_lemma_p61`, `Depart5.lemma_p61_of_supPrime`, `Depart5.prop_p62`, `Depart5.prop_p62_bij` | corrected | False in `M₃`; Lemme and Proposition proved under sup-primeness. C 3 not needed (margin of p. 63, Book V). |
 | 4.12 | 73 | Lemme | C 5 | `Depart5.lemma_p73`, `Depart5.not_cor_p74`, `Depart5.eq_axioms` | proved | From the uniqueness in C 6 (a) alone, not C 5. The Corollaire of p. 74 the page argues through does not follow from C 1–C 8, as the page says. |
