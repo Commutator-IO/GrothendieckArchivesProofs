@@ -159,6 +159,7 @@ public import Grothendieck.Geometry.Folder72
 public import Grothendieck.Geometry.Folder73
 public import Grothendieck.Geometry.Folder85
 public import Grothendieck.Geometry.Folder85Factorisation
+public import Grothendieck.Geometry.Folder85Order
 public import Grothendieck.Geometry.Folder86
 public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.LinearAlgebra.Folder1
