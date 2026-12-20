@@ -2,7 +2,8 @@
 
 *Algèbre des figures*, chapter V, handwritten notes of 14–18 June 1986, folder 156-5 (48 pages).
 Lean: `Grothendieck/Order/Folder156_5.lean` (pp. 12–14, 38–48),
-`Grothendieck/Order/Folder156_5Sets.lean` (p. 31).
+`Grothendieck/Order/Folder156_5Sets.lean` (p. 31), `Grothendieck/Order/Folder156_5Model.lean`
+(pp. 1–11 and the true parts of p. 31).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -47,13 +48,34 @@ down-closed sets, a finer topology has a smaller preorder).
 
 ## 3. Results, in the order of the pages
 
-**5.1 — Proposition 1 (pp. 1–2).** Three forms of « admissible family » (least member containing
-each point; non-empty open strata; the partition into open strata).
-**Lean:** none (the definition is `Admissible`, `Sets.IsFigure`). Status: *ready*.
+**5.1 — Proposition 1 (pp. 1–2).** For a family $F$ of parts of a set, equivalent: 1° every
+point of $\vert F \vert$ lies in a least member; 2° α) $A \cap B$ is the union of the members it
+contains and β) every point lies in an open stratum; 3° γ) the open strata partition $\vert F
+\vert$, δ) every member is a union of open strata, η) $A^\circ \subset B$, $A^\circ \neq \emptyset$
+imply $A \subset B$. Admissible means 1° with non-empty open strata.
+**Lean:** `Cond1`, `CondAlpha`, `CondBeta`, `CondGamma`, `CondDelta`, `CondEta`,
+`prop1_one_iff_two`, `prop1_two_three`, `prop1_three_one`, `least_of_mem_stratum`,
+`admissible_iff` in `Grothendieck/Order/Folder156_5Model.lean`. Status: *proved*. For any family of parts of any set. 1° and
+β) are stated for points of $\vert F \vert$; both transcriptions write « $x \in L$ » and « $x \in
+\mathfrak{L}$ » (divergence 6). $\partial A$ uses strict inclusion (both write $B \subset A$). His
+proof: the key step 2° ⇒ 3° is that a point of $A^\circ$ lying in $B$ lies in a member $C \subset
+A \cap B$, which cannot be strictly inside $A$.
 
-**5.2 — Proposition (pp. 6–7).** Two forms of « sub-figure »: $G \subset F$ closed in $F$, or $G$
-admissible with the induced partition.
-**Lean:** none. Status: *ready*.
+**5.2 — Proposition (pp. 6–7).** For $\Psi \subset F$, $F$ admissible: $\Psi$ is closed in $F$
+(a sub-figure) iff $\Psi$ is admissible and its partition into open strata is induced by that of
+$F$ on $\vert \Psi \vert$.
+**Lean:** `stratum_subFig`, `admissible_of_subFig`, `Rel`, `SubfamCondB`, `prop_p6` in `Grothendieck/Order/Folder156_5Model.lean`.
+Status: *proved*. b) ⇒ a) needs neither the saturation of $\vert \Psi \vert$ added in the margin
+nor more than $R_\Psi \subset R_F$. His proof: a closed sub-family has the same open strata and
+least members (p. 6); for b) ⇒ a), a point of $B^\circ$ lies in some $C^\circ$ of $\Psi$, in
+$B^\circ$'s class, and $C = B$ by η) and leastness.
+
+*Unlabelled, pp. 10–11 (not in the count).* The set model of the axioms C of the first mouture:
+the admissible families ordered by sub-figure satisfy C 1 (a bounded family has its union for
+supremum) and C 2 (a figure is the supremum of its multiplicities $F_A$, which are irreducible).
+With `not_C4`, C 4 fails; C 3 and C 5–C 8 are not formalised (they rest on 5.3, 5.5–5.10).
+**Lean:** `SetFig`, `setFig_c1`, `setFig_c2`, `isLUB_union`, `val_eq_union`, `irred_restrict` in
+`Grothendieck/Order/Folder156_5Model.lean`.
 
 *Scholie (p. 7, not in the count).*
 
@@ -102,12 +124,18 @@ $F'' \smallsetminus G' \to F \smallsetminus G$; c) every $A^\circ$, $A \in F \sm
 an open stratum of $F''$; d) $F'' \supset F \smallsetminus G$.
 **Lean:** `Sets.CorP31` (b) ⇔ c) ⇔ d) ⇔ $F'' = F'$, as stated), `Sets.example1_p31`,
 `Sets.example2_p31`, `Sets.not_corP31`, `Sets.condD_iff` in
-`Grothendieck/Order/Folder156_5Sets.lean`. Status: *refuted*. On two points $p, q$:
+`Grothendieck/Order/Folder156_5Sets.lean`; `Sets.condB_iff_condC`, `Sets.condC_condD_iff`,
+`Sets.eq_of_condC_condD`, `Sets.condC_extended`, `Sets.subd_extended` in `Grothendieck/Order/Folder156_5Model.lean`. Status:
+*corrected*. As stated, refuted: On two points $p, q$:
 $F = \{\{p,q\}\}$, $G = G' = \emptyset$, $F'' = \{\{p\},\{p,q\}\}$ satisfies d) not b), and
 $F'' \neq F'$; $F = \{\{p\},\{p,q\}\}$, $G = G' = \{\{p\}\}$, $F'' = \{\{p\},\{q\}\}$ satisfies b)
 and c) not d), and $F'' \neq F'$. These are the reading's examples, checked by `decide`.
-`condD_iff`: d) says exactly $F' \subset F''$. The true parts (b ⇔ c; c and d together
-characterise $F'$; a) holds) are not formalised.
+`condD_iff`: d) says exactly $F' \subset F''$. The true parts are proved (#226): b) ⇔ c)
+(`condB_iff_condC`, his argument of p. 33 made precise: open strata of $F''$ and of $F$ outside
+$\vert G \vert$); c) and d) together characterise $F'$ (`condC_condD_iff`, the reading's
+correction); and a), struck on the page with « Ultra faux », is true: every subdivision $F''$ of
+$F$ inducing $G'$ subdivides $F'$, so $F'$ is the largest (`subd_extended`, the reading's
+argument).
 
 **5.12 — Lemme (p. 40).** For $T$ closed in $(S, \tau)$ and $\tau'_0$ finer than $\tau$ on $T$,
 the set $\mathfrak{T}$ of topologies finer than $\tau$ inducing $\tau'_0$ has a coarsest element
@@ -133,8 +161,8 @@ $J$ has a greatest element.
 
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
-| 5.1 | 1–2 | Proposition 1 | sets | — | ready |  |
-| 5.2 | 6–7 | Proposition | admissible | — | ready |  |
+| 5.1 | 1–2 | Proposition 1 | sets | `prop1_one_iff_two`, `prop1_two_three`, `prop1_three_one`, `admissible_iff` | proved | For points of `|F|` (both transcriptions: « `x ∈ L` »). |
+| 5.2 | 6–7 | Proposition | admissible | `prop_p6`, `stratum_subFig`, `admissible_of_subFig` | proved | b) ⇒ a) without the margin's saturation. |
 | 5.3 | 7–11 | Proposition | admissible | — | ready |  |
 | 5.4 | 9–10 | Corollaires 1–3 | admissible | — | ready | The converse of 1) is false, as the page says. |
 | 5.5 | 19–22 | Proposition | admissible | — | ready |  |
@@ -143,7 +171,7 @@ $J$ has a greatest element.
 | 5.8 | 28 | Proposition | admissible | — | ready |  |
 | 5.9 | 29 | Proposition | admissible | — | ready |  |
 | 5.10 | 29 | Corollaire | admissible | — | ready | Not detailed on the page. |
-| 5.11 | 31 | Corollaire | admissible | `Sets.not_corP31`, `Sets.example1_p31`, `Sets.example2_p31`, `Sets.condD_iff` | refuted | a) is struck on the page; b) ⇔ c) ⇔ d) ⇔ `F″ = F′` is false on two points. The true parts are not formalised. |
+| 5.11 | 31 | Corollaire | admissible | `Sets.not_corP31`, `Sets.example1_p31`, `Sets.example2_p31`, `Sets.condB_iff_condC`, `Sets.condC_condD_iff`, `Sets.subd_extended` | corrected | b) ⇔ c) ⇔ d) ⇔ `F″ = F′` is false on two points. True: b) ⇔ c); c) ∧ d) ⇔ `F″ = F′`; the struck a). |
 | 5.12 | 40 | Lemme | topology | `glue_admits`, `le_glue` | partial | Proved for preorders (Alexandrov topologies). The page has any topological space, with (b) and (c). |
 | 5.13 | 46 | Corollaire | finite posets | — | ready | Needs a notion of (weakly) contractible poset. |
 
@@ -157,4 +185,9 @@ $J$ has a greatest element.
    model (`threePoint_e_false`).
 4. **Gap** (5.10, p. 29). Not detailed on the page. Checked by hand.
 5. **Gap** (5.11, pp. 32–33). The proof of b ⇔ c ⇔ d rests on a lemma announced and never
-   written; the two examples refute it in each direction. Checked by hand.
+   written; the two examples refute it in each direction. What is true is proved
+   (`Sets.condB_iff_condC`, `Sets.condC_condD_iff`), and the struck a) holds
+   (`Sets.subd_extended`), against the margin « Ultra faux ».
+6. **Misprint** (5.1, pp. 1–2). Both transcriptions write « pour tout $x \in L$ » in 1° and
+   « $\forall x \in \mathfrak{L}$ » in β) where points of $\vert F \vert$ are meant
+   (`prop1_one_iff_two`). Checked by hand.

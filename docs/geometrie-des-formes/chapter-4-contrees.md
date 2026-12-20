@@ -2,7 +2,9 @@
 
 *Analysis situs (première mouture)*, chapter IV, handwritten notes of 10–14 June 1986, folder
 156-4 (88 pages). Lean: `Grothendieck/Order/Folder156_4.lean` (supports, pp. 65–68),
-`Grothendieck/Order/Folder156_4Axioms.lean` (the axioms C of the fourth and fifth starts).
+`Grothendieck/Order/Folder156_4Axioms.lean` (the axioms C of the fourth and fifth starts),
+`Grothendieck/Order/Folder156_4Starts.lean` (third start, p. 51 of the fourth, pp. 59–63 of the
+fifth), `Grothendieck/Order/Folder156_4Rest.lean` (pp. 76–88 and the eight-figure model).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -23,8 +25,15 @@ Mathlib has partial orders, `IsLUB`, `IsGLB`, complete lattices and the Birkhoff
 of finite distributive lattices, nothing on stratified spaces or pairs of orders. Because the two
 lists named « C » differ, they get two namespaces with one structure each, fields named after
 his numbering: `Depart4.Contree` (fourth start, C 4 in the corrected form of the margin of
-p. 47) and `Depart5.Contree` (fifth start). Each theorem assumes only the axioms it uses. The
-topological model of pp. 1–44 is not encoded.
+p. 47) and `Depart5.Contree` (fifth start). The third start (pp. 32–44, axioms Fig and Cont) is
+in `Depart3`, with the axioms as propositions on a set of figures. Each theorem assumes only the
+axioms it uses. The topological model of pp. 1–31 is not encoded.
+
+The main finding concerns the infimum property of the induced refinement (4.7, 4.13, 4.15–4.17).
+It does not follow from the axioms, C 5 included: one model with eight figures satisfies C 1–C 8
+of the fifth start, with sup-prime multistrates, and C 1–C 7 of the fourth, and refutes all of
+these statements as written. What the page's plan needs is the margin NB of p. 78, that the
+induced subdivision commutes with infima (`Depart5.InfComm`); under it the plan goes through.
 
 ## 2. Setting and notation
 
@@ -45,31 +54,45 @@ topological model of pp. 1–44 is not encoded.
 | $G \ll F$ (p. 73) | $G \le F' \preccurlyeq F$ | `Depart5.Raff` |
 | (reading's hypothesis) multistrates sup-prime | completely sup-prime | `Depart5.SupPrime` |
 | contrée (fifth start) | — | `Depart5.Contree` |
+| Fig 1, Fig 2, Fig 4 (third start, pp. 33–34) | — | `Depart3.Fig1`, `Depart3.Fig2`, `Depart3.Fig4` |
+| raffinement, compatible, subdivision (third start, pp. 38–40) | — | `Depart3.RaffF`, `Depart3.CompatF`, `Depart3.IsSubdiv` |
+| NB of the margin of p. 78 | induction commutes with infima | `Depart5.InfComm` |
+| the eight-figure model | — | `Depart5.TwoCells`, `Depart4.TwoCellsSets` |
+| lieu, ombre, multiombre (pp. 87–88) | — | `Depart5.IsLieu`, `Depart5.ombre`, `Depart5.multiombre` |
 | cosupport, support, partie saturée (pp. 65–68) | polar, double polar, Galois-closed set | `cosupp`, `supp`, `IsSaturated` (`Folder156_4.lean`) |
 
 ## 3. Results, in the order of the pages
 
 **4.1 — Proposition (pp. 5–6).** In the topological model, two forms of the compatibility of two
 figures (traces of strata saturated on both sides).
-**Lean:** none. Status: *ready*. The page's induction stops; the reading gives a direct argument
-by density of the open strata. The topological model is not encoded.
+**Lean:** none. Status: *not formalised*: the topological model (stratified spaces) is not
+encoded, and the page's induction on the dimension stops; the reading gives a direct argument by
+density of the open strata.
 
 *Scholie (p. 23, not in the count).*
 
 **4.2 — Proposition (p. 38).** $F$ is a sub-figure of $G$ iff $F$ refines $G$ and is compatible
 with it.
-**Lean:** none. Status: *ready*. Short proof on the page (third start, axioms Fig 2, Cont).
+**Lean:** `Depart3.prop_p38`, `Depart3.Fig2`, `Depart3.RaffF`, `Depart3.CompatF` in `Grothendieck/Order/Folder156_4Starts.lean`.
+Status: *proved*. Third start, from Fig 2 and the reflexivity of $\ll$. Compatibility of two
+figures is read as pairwise compatibility of their elements (Fig 4, p. 34). The page's proof:
+$X \ll Y$ and $X$ compatible with $Y$ give $X \le Y$, so $X \in G$, $G$ being closed.
 
 *Scholie (pp. 36–37, not in the count).*
 
-**4.3 — Proposition (p. 41).** Under Cont 6 and Cont 7, three forms of « $F'$ is a subdivision of
-$F$ » for a refinement $F'$ of $F$.
-**Lean:** none. Status: *ready*. Cont 7 was added to close the proof.
+**4.3 — Proposition (p. 41).** For a refinement $F'$ of $F$, three forms of « $F'$ is a
+subdivision of $F$ » (maximal among the refinements of $F$): a) that; b) no $X$ refining $F$ has
+its elementary figure disjoint from $F'$; c) the same for lieux.
+**Lean:** `Depart3.IsSubdiv`, `Depart3.prop_p41_ab`, `Depart3.prop_p41_bc` in `Grothendieck/Order/Folder156_4Starts.lean`.
+Status: *partial*. a) ⇒ b) (Fig 1, Fig 4) and b) ⇒ c) (« tautologique ») are proved, by the
+page's proof. c) ⇒ a), « à vérifier » on the page, needs Cont 7 and is not formalised. Both
+transcriptions write $F \cup F_X$ where $F' \cup F_X$ is meant (divergence 9).
 
 **4.4 — Corollaire (p. 44).** If $F'$ refines $F$, every open shadow of an element of $F'$ lies in
 the open shadow of a unique element of $F$.
-**Lean:** none. Status: *ready*. The author then objects with pseudo-discs; it is to be checked
-that the axioms are consistent with that case.
+**Lean:** none. Status: *not formalised*: it rests on Cont 8 and on open shadows of the third
+start, and the page itself says (p. 42) « il manque quelque chose »; the author then objects with
+pseudo-discs.
 
 **4.5 — Corollaire 3 (p. 48).** $G \le F$ iff $G$ is compatible with $F$ and refines it.
 **Lean:** `Depart4.cor3_p48` in `Grothendieck/Order/Folder156_4Axioms.lean`. Status: *proved*.
@@ -81,9 +104,13 @@ $G' = \{X \in F' \mid X \ll G\}$ is the largest sub-figure of $F'$ refining $G$.
 **Lean:** `Depart4.prop_p50` in `Grothendieck/Order/Folder156_4Axioms.lean`. Status: *proved*.
 Uses C 1, C 3, C 6; the page's argument through $F' \cap \bar G'$.
 
-**4.7 — Corollaire (p. 51).** $G'$ is the infimum of $F'$ and $G$ for $\ll$.
-**Lean:** none. Status: *gap*. The step from $\Phi \subset \bar G'$ to $\Phi \ll G'$ is not
-written on the page. Not attempted in Lean.
+**4.7 — Corollaire (p. 51).** $G'$ is the infimum of $F'$ and $G$ for $\ll$: every figure $\Phi$
+refining $F'$ and $G$ refines $G'$.
+**Lean:** `Depart4.CorP51`, `Depart4.not_cor_p51`, `Depart4.TwoCellsSets.contree` in `Grothendieck/Order/Folder156_4Starts.lean`.
+Status: *refuted*. In the eight-figure model as a contrée of the fourth start (C 1–C 7, C 4
+corrected): $G = A \subset F = A \cup B$, $F' = B$, $G' = D$, and $\Phi = X$ refines $A$ and $B$
+but not $D$. The page's proof asserts $\bar F' \cap \tilde G = \bar G'$ without argument
+(induction commuting with intersection); that is the step that fails.
 
 *Unlabelled, p. 54 (not in the count).* Corollaire 1 of p. 54, « $F \mapsto \bar F$ turns
 suprema into unions », fails under C 1–C 4: in the diamond $M_3$ the strata of $a \vee b$ are
@@ -111,11 +138,24 @@ the page's argument should apply; not formalised.
 **4.10 — Proposition (pp. 59–61).** Under C 1–C 3, with figures of finite type, $(\mathfrak{F},
 \le)$ is the same as $(\mathcal{M}, \le, R)$ with $R$ reflexive, symmetric and hereditary, the
 figures being the closed pairwise compatible parts.
-**Lean:** none. Status: *ready*. Base of steps 4 and 8 of the plan.
+**Lean:** `Depart5.PropP61`, `Depart5.not_prop_p61`, `Depart5.prop_p61_of_supPrime`,
+`Depart5.le_iff_strates_subset`, `Depart5.compat_hered`, `Depart5.bddAbove_of_compat` in
+`Grothendieck/Order/Folder156_4Starts.lean`. Status: *corrected*. False in $M_3$: $\{a, b\}$ is a finite closed part of pairwise
+compatible multistrates and the set of strata of no figure (`not_prop_p61`). With sup-prime
+multistrates, the reading's hypothesis, $F \mapsto \bar F$ is an order isomorphism onto the
+finite closed pairwise compatible parts: under C 2 it is an order embedding
+(`le_iff_strates_subset`); compatibility is hereditary; a finite compatible family is bounded
+by induction (C 3, sup-primeness, C 1), and a) of p. 56 under sup-primeness gives the figure.
 
-**4.11 — Proposition (pp. 62–63).** $F_0 \le F$ is a connected component of $F$ iff $\bar F_0$ is
-a connected component of the poset $\bar F$, and $F$ is the disjoint union of its components.
-**Lean:** none. Status: *ready*.
+**4.11 — Proposition (pp. 61–63).** Lemme (pp. 61–62): if $F = F' \sqcup F''$ with $F'$, $F''$
+disjoint, a connected sub-figure of $F$ lies in $F'$ or in $F''$. Proposition (pp. 62–63): $F_0
+\le F$ is a connected component of $F$ iff $\bar F_0$ is a connected component of the poset
+$\bar F$, and $F$ is the disjoint union of its components.
+**Lean:** `Depart5.Connexe`, `Depart5.LemmaP61`, `Depart5.not_lemma_p61`,
+`Depart5.lemma_p61_of_supPrime` in `Grothendieck/Order/Folder156_4Starts.lean`. Status: *partial*. The Lemme fails in $M_3$ (the
+atom $c$ is a connected sub-figure of $a \sqcup b = 1$ under neither) and holds under
+sup-primeness, by the page's argument ($G = (G \wedge F') \sqcup (G \wedge F'')$, disjoint, by
+4.9 under sup-primeness). The Proposition of pp. 62–63 is not formalised.
 
 *Unlabelled, pp. 65–68 (not in the count).* The page presumes that the saturated parts form a
 Boolean algebra. They form a complete ortholattice, not in general Boolean: the seven-element
@@ -143,9 +183,13 @@ and C 7₀; C 8 (0) follows from C 6 (a).
 **4.13 — Proposition (p. 76).** For $G \ll F$ and $F' \le F$, there is a largest sub-figure $G'$
 of $G$ refining $F'$ (the refinement of $F'$ induced by $G$); its strata are the strata of $G$
 refining $F'$, and $G'$ is the infimum of $G$ and $F'$ for $\ll$.
-**Lean:** `Depart5.prop_p76` in `Grothendieck/Order/Folder156_4Axioms.lean`. Status: *partial*.
-Existence, maximality and the strata are proved from C 1, C 2, C 6 (a)(b), as on p. 77
-($G' = G \wedge \bar F'$). The infimum property is Lemme 2 (4.15), open.
+**Lean:** `Depart5.prop_p76` in `Grothendieck/Order/Folder156_4Axioms.lean`;
+`Depart5.PropP76Inf`, `Depart5.not_propP76Inf`, `Depart5.prop_p76_inf_of_infComm` in `Grothendieck/Order/Folder156_4Rest.lean`.
+Status: *corrected*. Existence, maximality and the strata are proved from C 1, C 2, C 6 (a)(b),
+as on p. 77 ($G' = G \wedge \bar F'$). The infimum half is false in the eight-figure model
+(`not_propP76Inf`: $A \ll A \cup B$, $B \le A \cup B$, the induced $G'$ is $D$, and $X$ refines $A$
+and $B$ but not $D$). It holds under `InfComm`, the NB of the margin of p. 78, by the page's plan:
+Lemme 1, then Lemme 2 under `InfComm` (C 1, C 2, C 6 (a)(b), C 7₀).
 
 **4.14 — Lemme 1 (p. 77).** If $G \preccurlyeq F$, $F' \le F$ and $G'$ is the subdivision of $F'$
 induced by $G$, every $K$ refining $G$ and $F'$ refines $G'$.
@@ -153,27 +197,50 @@ induced by $G$, every $K$ refining $G$ and $F'$ refines $G'$.
 The page's argument, with C 6 (b); the transitivity of induction, used without being said, is
 proved from the uniqueness in C 6 (a).
 
-**4.15 — Lemme 2 (p. 78).** The second half of the infimum property of 4.13.
-**Lean:** none. Status: *gap*. Abandoned on the page. A search among set
-models (closed compatible parts of a poset, at most six figures, every order $\preccurlyeq$,
-C 1–C 8 checked) found no counterexample; counterexamples exist once C 5 is dropped.
+**4.15 — Lemme 2 (p. 78).** For $G \le F$ and $F' \le F$, every $K$ refining $G$ and $F'$
+refines $G \wedge F'$: the second half of the infimum property of 4.13.
+**Lean:** `Depart5.Lemma2P78`, `Depart5.not_lemma2_p78`, `Depart5.lemma2_p78_of_infComm`,
+`Depart5.InfComm` in `Grothendieck/Order/Folder156_4Rest.lean`. Status: *corrected*. Abandoned on the page. False in the
+eight-figure model `TwoCells` (`not_lemma2_p78`): points $a < d < p, q$ and $a < d' < x$; figures
+the closed parts $\emptyset$, $\{a\}$, $D = {\downarrow} d$, $A = {\downarrow} p$, $B = {\downarrow}
+q$, $A \cup B$, $P_D = {\downarrow} d'$, $X = {\downarrow} x$; subdivisions $P_D \preccurlyeq D$ and
+$X \preccurlyeq A, B, A \cup B$. It satisfies C 1–C 8 (`Depart5.TwoCells.contree`), its
+multistrates are sup-prime (`Depart5.TwoCells.supPrime`), and $X$ refines $A$ and $B$ but not $A
+\wedge B = D$. C 5 holds because every non-empty figure contains $a$. An earlier search (« no
+counterexample among set models with at most six figures satisfying C 1–C 8 ») stopped too
+early: adding a bottom point to a counterexample without C 5 keeps the other axioms and makes C 5
+hold, so C 5 cannot be what makes the lemma true. Proved under `InfComm`, the NB in the margin of
+p. 78 (for a fixed $P \preccurlyeq F$, the induced subdivision sends $A \wedge B$ to $A' \wedge
+B'$): C 7₀ gives $\bar F \preccurlyeq F$ inducing $\bar G$, each stratum of $K$ lies under $\bar G$
+and, by C 6 (b), under $\bar F'$, and `InfComm` identifies their infimum with the subdivision
+induced on $G \wedge F'$.
 
 **4.16 — Proposition (pp. 78–79).** For $X \in \mathcal{M}$ with $X \ll F$: a) some strate $Y$ of
 $F$ has $X \ll Y$; b) among them there is a least one.
-**Lean:** `Depart5.prop_p78_a` in `Grothendieck/Order/Folder156_4Axioms.lean`. Status: *partial*.
-a) is proved under sup-primeness, by C 2 and C 6 (c): the subdivision is the supremum of those
-induced on the strata, and $X$, irreducible, lies under one. The page uses the commutation of
-induction with suprema instead. b) uses the unproved commutation of induction with infima; no
-counterexample in the finite search.
+**Lean:** `Depart5.prop_p78_a` in `Grothendieck/Order/Folder156_4Axioms.lean`;
+`Depart5.PropP78b`, `Depart5.not_prop_p78_b`, `Depart5.prop_p78_b_of_infComm` in `Grothendieck/Order/Folder156_4Rest.lean`.
+Status: *corrected*. a) is proved under sup-primeness, by C 2 and C 6 (c): the subdivision is the
+supremum of those induced on the strata, and $X$, irreducible, lies under one. The page uses the
+commutation of induction with suprema instead. b) is false in `TwoCells` (`not_prop_p78_b`): $X$
+refines the strata $A$ and $B$ of $A \cup B$ and no smaller one, so there is no least. b) holds
+under `InfComm`, sup-primeness and well-foundedness (`WellFoundedLT`, the page's finite
+dimension), by the page's argument: take $Y$ minimal, Lemme 2 gives $X \ll Y \wedge Y'$, a) a
+stratum $Z$ of $Y \wedge Y'$ with $X \ll Z$, and minimality $Z = Y$.
 
 **4.17 — Corollaire (p. 80).** If $F \ll G$, sending a strate of $F$ to the least strate of $G$ it
-refines is an increasing map $\bar F \to \bar G$.
-**Lean:** none. Status: *ready*. Depends on 4.16 b).
+refines is defined and is an increasing map $\bar F \to \bar G$.
+**Lean:** `Depart5.CorP80`, `Depart5.not_cor_p80`, `Depart5.cor_p80_of_propP78b`,
+`Depart5.propP78b_of_corP80`, `Depart5.cor_p80_mono`, `Depart5.cor_p80_of_infComm` in `Grothendieck/Order/Folder156_4Rest.lean`.
+Status: *corrected*. Equivalent to 4.16 b) (`cor_p80_of_propP78b`, `propP78b_of_corP80`), hence
+false in `TwoCells` and true under the same hypotheses. The monotonicity (« trivial ») is the
+page's (`cor_p80_mono`).
 
 **4.18 — Corollaire (pp. 80–82).** If $G \le F$, every strate of $F$ refining $G$ is a strate of
 $G$: $\bar F \cap \mathcal{M}_{\ll G} = \bar G$.
-**Lean:** none (C 8 (0) is redundant: `Depart5.c8₀_of_c6a`). Status: *ready*. The proof needs the
-inverse images of 4.15. No counterexample in the finite search.
+**Lean:** `Depart5.cor_p80_82` in `Grothendieck/Order/Folder156_4Rest.lean` (C 8 (0) is redundant: `Depart5.c8₀_of_c6a`).
+Status: *proved*. From C 6 (b) applied to the subdivision $F \preccurlyeq F$ and the sub-figure
+$G$, whose induced subdivision is $G$ itself, with $\preccurlyeq$ reflexive. Not the page's route
+(inverse images and C 8 (0)), which needs Lemme 2 for a multistrate.
 
 **4.19 — Corollaire (pp. 82–83).** If $F \ll G$ and $G \ll F$ then $F = G$.
 **Lean:** `Depart5.raff_antisymm`, `Depart5.raff_trans`, `Depart5.remarque_p84_i` in
@@ -184,35 +251,41 @@ the page invokes C 8 (a), which is stated for multistrates only. Book V, *Tame t
 finite figures*, working version of 15 December 2026, chapter `05r_abstract_calculus`
 (AI-produced, no human review), reaches the same no-cycle law from C 6 (a).
 
-**4.20 — Proposition (p. 88).** The multishadow of a figure is an admissible family of parts of
-$\mathcal{L}$.
-**Lean:** none. Status: *gap*. The folder stops on the statement; 156-6 p. 45 turns it into the
-axiom At 8.
+**4.20 — Proposition (p. 88).** The multishadow of a figure (the shadows of its strata, a
+shadow being the set of lieux refining a figure) is an admissible family of parts of
+$\mathcal{L}$: a) every member has a non-empty open part; b) the intersection of two members is
+the union of the members it contains.
+**Lean:** `Depart5.IsLieu`, `Depart5.ombre`, `Depart5.multiombre`, `Depart5.PropP88`,
+`Depart5.not_prop_p88`, `Depart5.Segment.axioms`, `Depart5.eq_axioms` in `Grothendieck/Order/Folder156_4Rest.lean` and
+`Grothendieck/Order/Folder156_4Axioms.lean`. Status: *refuted*. On the closed segment $a, b < c$
+with $\preccurlyeq$ the equality (C 1–C 4 by `Segment.axioms`, C 5–C 8 by `eq_axioms`), the
+shadow of ${\downarrow} c$ is the union of those of $\{a\}$ and $\{b\}$, members strictly inside
+it, so a) fails. The folder stops on the statement; 156-6 p. 45 turns it into the axiom At 8.
 
 ## 4. Status table
 
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
-| 4.1 | 5–6 | Proposition | topological model, pp. 1–4 | — | ready | The page's induction stops; the reading gives a direct argument by density of the open strata. |
-| 4.2 | 38 | Proposition | Fig 2, Cont | — | ready | Short proof on the page. |
-| 4.3 | 41 | Proposition | Cont 6, Cont 7 | — | ready | Cont 7 was added to close the proof. |
-| 4.4 | 44 | Corollaire | Cont 8 | — | ready | The author then objects with pseudo-discs: check the axioms are consistent with that case. |
+| 4.1 | 5–6 | Proposition | topological model, pp. 1–4 | — | not formalised | The topological model is not encoded; the page's induction stops. |
+| 4.2 | 38 | Proposition | Fig 2 | `Depart3.prop_p38` | proved | The page's proof. Compatibility of figures read pairwise (Fig 4). |
+| 4.3 | 41 | Proposition | Fig 1, Fig 4; Cont 7 for c) ⇒ a) | `Depart3.prop_p41_ab`, `Depart3.prop_p41_bc` | partial | a) ⇒ b) ⇒ c) proved. c) ⇒ a) (« à vérifier », Cont 7) not formalised. `F ∪ F_X` read `F′ ∪ F_X`. |
+| 4.4 | 44 | Corollaire | Cont 8 | — | not formalised | Rests on Cont 8 and open shadows; the page says (p. 42) « il manque quelque chose ». |
 | 4.5 | 48 | Corollaire 3 | C 4 (corrected) | `Depart4.cor3_p48` | proved | Fourth start. `⇒` uses `Σ` reflexive, needed by the page's Cor. 2 but not stated. |
 | 4.6 | 50 | Proposition | C 1, C 3, C 6 | `Depart4.prop_p50` | proved | The page's argument through `F′ ∩ Ḡ′`. |
-| 4.7 | 51 | Corollaire | C 4, C 6 | — | gap | The step from `Φ ⊂ Ḡ′` to `Φ ≪ G′` is not written on the page. Not attempted in Lean. |
+| 4.7 | 51 | Corollaire | C 1–C 7 (fourth start) | `Depart4.not_cor_p51`, `Depart4.TwoCellsSets.contree` | refuted | Eight-figure model. The failing step is the unproved `F̄′ ∩ G̃ = Ḡ′`. |
 | 4.8 | 56 | Proposition | C 1–C 3 | `Depart5.not_prop_p56_a`, `Depart5.prop_p56_a_of_supPrime`, `Depart5.prop_p56_b`, `Depart5.strates_injective` | corrected | a) fails under C 1–C 4 in `M₃` (`Depart5.DiamondM3`), where Cor. 1 of p. 54 fails too (`Depart5.not_cor1_p54`); a) holds under sup-primeness. b) from C 1. |
 | 4.9 | 56–57 | Proposition | C 1–C 3 | `Depart5.not_prop_p56_57` | refuted | In `M₃` the sub-figure `c` of `a ∨ b` is no `F′ ∪ G′`. Under sup-primeness the page's argument should apply; not formalised. |
-| 4.10 | 59–61 | Proposition | C 1–C 3, finite type | — | ready | Base of steps 4 and 8. |
-| 4.11 | 62–63 | Proposition | C 1–C 3 | — | ready |  |
+| 4.10 | 59–61 | Proposition | C 1–C 3, finite type | `Depart5.not_prop_p61`, `Depart5.prop_p61_of_supPrime`, `Depart5.le_iff_strates_subset` | corrected | False in `M₃`; true with sup-prime multistrates. |
+| 4.11 | 61–63 | Proposition | C 1–C 3 | `Depart5.not_lemma_p61`, `Depart5.lemma_p61_of_supPrime` | partial | The Lemme of pp. 61–62 fails in `M₃`, holds under sup-primeness. The Proposition of pp. 62–63 not formalised. |
 | 4.12 | 73 | Lemme | C 5 | `Depart5.lemma_p73`, `Depart5.not_cor_p74`, `Depart5.eq_axioms` | proved | From the uniqueness in C 6 (a) alone, not C 5. The Corollaire of p. 74 the page argues through does not follow from C 1–C 8, as the page says. |
-| 4.13 | 76 | Proposition | C 6 | `Depart5.prop_p76` | partial | Existence, maximality and strata proved. The infimum property is Lemme 2 (4.15), open. |
+| 4.13 | 76 | Proposition | C 6 | `Depart5.prop_p76`, `Depart5.not_propP76Inf`, `Depart5.prop_p76_inf_of_infComm` | corrected | Existence, maximality, strata proved. The infimum half is false (`TwoCells`), true under `InfComm` (NB of p. 78). |
 | 4.14 | 77 | Lemme 1 | C 6 (b) | `Depart5.lemma1_p77` | proved | Transitivity of the induction proved by the uniqueness in C 6 (a). |
-| 4.15 | 78 | Lemme 2 | C 6 | — | gap | Abandoned on the page. No counterexample among set models (≤ 6 figures) satisfying C 1–C 8; counterexamples once C 5 is dropped. |
-| 4.16 | 78–79 | Proposition | C 6 (c), finite dimension | `Depart5.prop_p78_a` | partial | a) under sup-primeness. b) uses the unproved commutation of induction with infima; no counterexample in the finite search. |
-| 4.17 | 80 | Corollaire | as above | — | ready | Depends on 4.16 b). |
-| 4.18 | 80–82 | Corollaire | C 7, C 8 (a) | — | ready | C 8 (0) follows from C 6 (a) (`Depart5.c8₀_of_c6a`); the proof also needs the inverse images of 4.15. No counterexample in the finite search. |
+| 4.15 | 78 | Lemme 2 | C 6, C 7₀ | `Depart5.not_lemma2_p78`, `Depart5.TwoCells.contree`, `Depart5.lemma2_p78_of_infComm` | corrected | Abandoned on the page. False in an eight-figure model of C 1–C 8 with sup-prime multistrates; true under `InfComm`. |
+| 4.16 | 78–79 | Proposition | C 6 (c), finite dimension | `Depart5.prop_p78_a`, `Depart5.not_prop_p78_b`, `Depart5.prop_p78_b_of_infComm` | corrected | a) under sup-primeness. b) false (`TwoCells`); true under `InfComm`, sup-primeness, well-foundedness. |
+| 4.17 | 80 | Corollaire | as above | `Depart5.not_cor_p80`, `Depart5.cor_p80_of_infComm`, `Depart5.cor_p80_mono` | corrected | Equivalent to 4.16 b). |
+| 4.18 | 80–82 | Corollaire | C 6 (b) | `Depart5.cor_p80_82` | proved | C 6 (b) for `F ≼ F`; not the page's route. C 8 (0) follows from C 6 (a) (`Depart5.c8₀_of_c6a`). |
 | 4.19 | 82–83 | Corollaire | C 7₀, C 8 | `Depart5.raff_antisymm`, `Depart5.raff_trans`, `Depart5.remarque_p84_i` | proved | The page's proof, with `F ≤ H ≼ F ⇒ F = H` from C 6 (a) instead of C 8 (a). |
-| 4.20 | 88 | Proposition | fifth start | — | gap | The folder stops on the statement. 156-6 p. 45 turns it into axiom At 8. |
+| 4.20 | 88 | Proposition | fifth start | `Depart5.PropP88`, `Depart5.not_prop_p88` | refuted | Closed segment `a, b < c`, `≼` the equality: a) fails. 156-6 p. 45 turns it into axiom At 8. |
 
 ## 5. Divergences and doubts
 
@@ -229,8 +302,24 @@ axiom At 8.
    arbitrary figure; closed by C 6 (a) (`Depart5.eq_of_le_sd`).
 5. **Gap** (4.5, p. 48). The reflexivity of $\Sigma$ is used but not stated (`Depart4.cor3_p48`
    takes it as a hypothesis).
-6. **Gap** (4.7, p. 51; 4.15, p. 78). The step $\Phi \subset \bar G' \Rightarrow \Phi \ll G'$ is
-   missing; Lemme 2 is abandoned on the page. Checked by hand; finite search for 4.15.
+6. **False** (4.7, p. 51; 4.13, p. 76; 4.15, p. 78; 4.16 b), pp. 78–79; 4.17, p. 80). The
+   infimum property of the induced refinement does not follow from the axioms, C 5 included: the
+   eight-figure model satisfies C 1–C 8 (`Depart5.TwoCells.contree`, sup-prime) and C 1–C 7 of
+   the fourth start (`Depart4.TwoCellsSets.contree`) and refutes all five (`Depart4.not_cor_p51`,
+   `Depart5.not_propP76Inf`, `Depart5.not_lemma2_p78`, `Depart5.not_prop_p78_b`,
+   `Depart5.not_cor_p80`). The earlier finite search had stopped at six figures; a
+   counterexample without C 5 becomes one with C 5 by adding a bottom point. The NB in the margin
+   of p. 78 (`Depart5.InfComm`) is what the plan needs: under it 4.13, 4.15, 4.16 b), 4.17 hold
+   (`Depart5.prop_p76_inf_of_infComm`, `Depart5.lemma2_p78_of_infComm`,
+   `Depart5.prop_p78_b_of_infComm`, `Depart5.cor_p80_of_infComm`).
 7. **False** (presumption of p. 68). The saturated parts need not form a Boolean algebra
    (`hexagon_not_distrib`).
-8. **Gap** (4.20, p. 88). The folder stops on the statement. Checked by hand.
+8. **False** (4.20, p. 88). The multishadow need not be admissible (`Depart5.not_prop_p88`); the
+   folder stops on the statement, and 156-6 makes it an axiom.
+9. **Misprint** (4.3, p. 41). Both transcriptions write $F \cup F_X$ where $F' \cup F_X$ is meant
+   (`Depart3.prop_p41_ab`). Checked by hand.
+10. **False** (4.10, 4.11, pp. 59–62). Without sup-primeness both fail in $M_3$
+    (`Depart5.not_prop_p61`, `Depart5.not_lemma_p61`); with it they hold
+    (`Depart5.prop_p61_of_supPrime`, `Depart5.lemma_p61_of_supPrime`).
+11. **Gap** (4.3, 4.11). c) ⇒ a) of 4.3 (« à vérifier », Cont 7) and the Proposition of
+    pp. 62–63 are not formalised; nor the Remarque (ii), (iii) of pp. 84–85.
