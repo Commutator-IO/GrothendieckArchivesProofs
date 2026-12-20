@@ -29,12 +29,12 @@ sources, not a check by us: a « ready » statement can still turn out false.
 | 156-2 | · | · | · | · | 3 | 1 | · | 4 |
 | 156-3 | 2 | 3 | · | · | 4 | · | · | 9 |
 | 156-4 | 5 | 1 | 1 | 2 | 8 | 3 | · | 20 |
-| 156-5 | · | · | · | 1 | 11 | · | 1 | 13 |
+| 156-5 | · | · | 1 | 1 | 11 | · | · | 13 |
 | 156-6 | 1 | · | · | · | 17 | 3 | · | 21 |
 | 156-7 | 1 | · | 1 | · | 24 | 6 | · | 32 |
 | 156-8 | 9 | 2 | · | 1 | 19 | 1 | 1 | 33 |
 | 156-9 | 7 | 2 | 1 | · | 20 | · | · | 30 |
-| **Total** | **27** | **8** | **3** | **5** | **106** | **17** | **2** | **168** |
+| **Total** | **27** | **8** | **4** | **5** | **106** | **17** | **1** | **168** |
 
 ## 156-1
 
@@ -105,7 +105,7 @@ Lean: `Grothendieck/Order/Folder156_4.lean`, `Folder156_4Axioms.lean` (axioms C 
 
 ## 156-5
 
-Lean: `Grothendieck/Order/Folder156_5.lean`.
+Lean: `Grothendieck/Order/Folder156_5.lean`, `Folder156_5Sets.lean` (page 31).
 
 | No. | Page | Label | Content | Axioms | Lean | Status | Note |
 |---|---|---|---|---|---|---|---|
@@ -119,7 +119,7 @@ Lean: `Grothendieck/Order/Folder156_5.lean`.
 | 5.8 | 28 | Proposition | `F.G`, and any family, has an infimum for `≪` | admissible | — | ready |  |
 | 5.9 | 29 | Proposition | `F ↦ F.G` respects `≪`, `≼` and `≤` | admissible | — | ready |  |
 | 5.10 | 29 | Corollaire | Axiom C 6 holds for set figures | admissible | — | ready | Not detailed on the page. |
-| 5.11 | 31 | Corollaire | Four characterisations a)–d) of the extended subdivision `F′` | admissible | — | suspect | The reading: a) is true; b) ⇔ c); d) is equivalent to neither (two-point examples). c) and d) together characterise `F′`. Target: both the refutation and the corrected statement. |
+| 5.11 | 31 | Corollaire | Four characterisations a)–d) of the extended subdivision `F′` | admissible | `Sets.not_corP31`, `example1_p31`, `example2_p31`, `condD_iff` | refuted | a) is struck on the page; b) ⇔ c) ⇔ d) ⇔ `F″ = F′` as stated is false on two points: `{{p},{p,q}}` subdividing `{{p,q}}` satisfies d) not b); `{{p},{q}}` subdividing `{{p},{p,q}}` with `G = {{p}}` satisfies b), c) not d). `condD_iff`: d) means `F′ ⊂ F″`. The true parts (b ⇔ c, c ∧ d characterise `F′`, a) holds) are not formalised. |
 | 5.12 | 40 | Lemme | The coarsest topology finer than `τ` inducing `τ′₀` on a closed `T`, and its closed sets | topology | `glue_admits`, `le_glue` | partial | Proved for preorders (Alexandrov topologies). The page has any topological space, with (b) and (c). |
 | 5.13 | 46 | Corollaire | Contractibility of the fibres passes from `J` to `I` | finite posets | — | ready | Needs a notion of (weakly) contractible poset; a fibre outside `J` has a greatest element. |
 

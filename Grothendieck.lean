@@ -176,6 +176,7 @@ public import Grothendieck.Order.Folder156_3
 public import Grothendieck.Order.Folder156_4
 public import Grothendieck.Order.Folder156_4Axioms
 public import Grothendieck.Order.Folder156_5
+public import Grothendieck.Order.Folder156_5Sets
 public import Grothendieck.Order.Folder156_6
 public import Grothendieck.Order.Folder156_7
 public import Grothendieck.Order.Folder156_7Ficelle
