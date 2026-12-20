@@ -1,0 +1,43 @@
+# Where the two transcriptions differ
+
+Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the second, independent
+transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
+number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
+person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
+requests #207–#213, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
+statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
+`≶`) are not listed.
+[Back to the register](../README.md).
+
+| Folder, page | Ours | Book V | Kept, and why |
+|---|---|---|---|
+| 156-1, 7 (margin of Cor. 1) | illegible | « prolongement d'un segment à une extrémité régulière » | No effect: the two agree on Corollaires 1 and 2. |
+| 156-1, 5–8 (margin of F4) | « recollement » | « recomposition » | No effect on the axiom. |
+| 156-3, 27 (margin beside $\prec$) | a requirement: $T$, $T'$ must be in moderate position, disjoint | a claim: $\prec$ implies it | Ours: read as a claim the margin is false (`DO.prec_not_moderate`). Moderate position is a standing hypothesis of `PT.prop28_corrected`. |
+| 156-3, 27 (subscript in $\mathcal{L}_{\le x}$) | hesitates between $\le$ and $<$ | the same | Page 28 has $<$. |
+| 156-3, 28 (description of $S$) | $T \subset \mathcal{L}_{<x}$ | $T \subset \mathcal{L}_{<a}$ | Ours (`PT.Prop28Set`), the one that agrees with b). Both are refuted as a description of $S$. |
+| 156-3, 28 (« Cor 2 ») | a second corollary | a struck beginning; the right interstitial defined « de même » | `PT.Cor2` formalises the « de même » sentence; the mathematics is the same. |
+| 156-4, 74 (axiom invoked for the Lemma) | — | « C5 » over a struck « 6 » | No effect: the Lemma is proved from C 6 (a) (`Depart5.lemma_p73`). |
+| 156-4, 82 (reference in the Corollaire) | « p. 78 », doubtful | « prop. p. 76 » | The Proposition meant is that of pp. 78–79. |
+| 156-5, 31 (margin) | b), c), d) « équivalentes à a) » | « impliquées par a) » | No effect: a) is struck, and the Corollaire is refuted either way (`Sets.not_corP31`). |
+| 156-5, 31–33 (proof of d) ⇒ b)) | $\varphi \vert F \smallsetminus G$ is « l'identité » | « l'inclusion can. » | Same mathematics. |
+| 156-6, 23 | « Corollaire ! » | « Corollaire 1 » | Label only. |
+| 156-6, 41 | « spécieuses » | « spacieuses » | Ours, the word used elsewhere in the folder. |
+| 156-6, 45 | $\partial X$ | $\delta X$ | Notation for the boundary only. |
+| 156-6, 64 (At 10) | hypothesis $X \between Y$ struck | hypothesis written in as an insertion | Book V's: the hypothesis is kept, as in the reading and on p. 83 (`Atelier.At10`). |
+| 156-8, 9 (right side of Cor. 1) | $\ll$ overwritten into $\le$ (an earlier pass read $\ll$) | $X \le Y$ | Both forms are proved; they agree by Corollaire 3 (`le_of_compat_of_intLe`, `ref_iff_of_compat_of_intLe`). |
+| 156-8, 10 (Cor. 3) | $\ll$, the ink not deciding against $\mathring{\ll}$ | — | $\ll$: with $\mathring{\ll}$ it is false (`twoSegments_cor3_as_transcribed`). |
+| 156-8, 91 (Mag 4) | relation illegible | $X < Y$ or $X \le Y$, doubtful index | Both forms of Mag 4 are proved for the magasin of $L$. |
+| 156-8, 92 (after b)) | « b) vraisemblablement … (i) L soit div. », mostly illegible | « b) résulte de a) » | Book V's, which is what `iv_of_condII` proves (with divisibility). |
+| 156-8, 93 (Corollaire) | « parfait », doubtful | « ponctuel » | Neither word decides; formalised as quasi-ensembliste (`magL2_lieux_iff`). |
+| 156-8, 93 | « intérieur commun » | « raffinement interne commun » | Same mathematics. |
+| 156-9, 76–87 | « disposition » | « disjoncteur », « structure de disjonction » | Ours, the word of the rest of the folder. |
+| 156-9, 108 (Lemme 2 (iv), last line) | $\complement(\beta)$ | $\complement(\beta \vert \gamma)$, with $\gamma$ as first reading | Neither: with ours the line is false (`lemme2_iv_page_false`); with Book V's it is equivalent to (iii) (`lemme2_iv_variant_iff`). The restored relations are formalised (`Lemme2iv`). |
+| 156-9, 108 (Lemme 2 (iv)) | « engendrent une sous-alg. de Boole … satisfaisant aux relations » | « … ou encore, on a les relations » | Book V's: the relations are the whole of (iv), as formalised. |
+| 156-9, 108 (labels) | (iii) of Lemme 2; (iiii) of the Corollaire | « (iii\|iii′) »; « (iii!) » | Labels only. |
+
+Both transcriptions agree on a misreading in one place: 156-8, p. 89, b) of $\mathring{\ll}$, where
+both read $x \in \vert X \vert^\circ$ and $\vert Y \vert^\circ$ is meant. On 156-7, pp. 25–34 and
+89–98, both read the numbering of ML (« ML 0 » on p. 29, « ML 4 » on p. 30, the renumbering of
+p. 34, the footnote « l'axiome ML 4 est vide ») the same way.

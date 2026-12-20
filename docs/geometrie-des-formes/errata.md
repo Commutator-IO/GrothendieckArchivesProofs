@@ -1,0 +1,45 @@
+# Errata — false or incomplete statements
+
+Every statement of folders 156-1 to 156-9 found false or incomplete so far: the refuted and
+corrected ones, the false parts of partial ones, and the gaps whose failure is located. The
+number is that of the chapter's status table (`—` for a statement outside the count); the status
+itself is only in the chapter. Many of these are the author's own question marks: these are
+private working notes, and several failures are pointed out on the page itself.
+[Back to the register](README.md).
+
+| No. | Page | What fails | Lean | Corrected form |
+|---|---|---|---|---|
+| [1.2](chapter-1-segments.md) | 156-1, 7 | The sketch needs a segment from $x$ meeting $I$ only in $x$; F3 gives disjointness near $x$ only. No countermodel found. | `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint` | Holds under the added hypothesis `Shrink` (`Data.Axioms.cor1At_of_shrink`). |
+| [1.3](chapter-1-segments.md) | 156-1, 8 | Rests on 1.2. | `Data.Axioms.cor2_of_cor1` | Holds wherever 1.2 does. |
+| — | 156-2, 15 | Bi-rive remark: « $A$ not empty » should be « $A$ not open ». | `riv_one_eq_zero_iff` | $\mathrm{Riv}(A, X) = 0$ iff $A$ is open. |
+| [3.6](chapter-3-troncons.md) | 156-3, 28 | With $\prec$ as in the body of p. 27, a) does not give b) or c) (doubled origin); the interstitial is not $\{x \mid T < x < T'\}$. | `DO.not_prop28`, `DO.not_condC`, `DO.not_prop28Set` | In moderate position a), b), c) are equivalent; the interstitial is given by its ends (`PT.prop28_corrected`, `PT.interstitial_spec`). |
+| [3.7](chapter-3-troncons.md) | 156-3, 28 | The strict minorants of a tronçon need not be a pseudo-tronçon. | `DO.not_cor1` | The left interstitial $\mathcal{L}_{\le c}$ or $\mathcal{L}_{<c}$ (`PT.cor1_corrected`). |
+| [3.8](chapter-3-troncons.md) | 156-3, 28 | Dually for strict majorants. | `DO.not_cor2` | `PT.cor2_corrected`. |
+| — | 156-3, 27 (margin) | Read as a claim (second transcription), « $\prec$ implies moderate position » is false. | `DO.prec_not_moderate` | Read as a requirement (our transcription). |
+| — | 156-4, 54 | Corollaire 1: $F \mapsto \bar F$ does not turn suprema into unions under C 1–C 4 ($M_3$). | `Depart5.not_cor1_p54` | True under sup-primeness (`Depart5.cor1_p54_of_supPrime`). |
+| [4.8](chapter-4-contrees.md) | 156-4, 56 | a): not every closed part of $\bar F$ comes from a sub-figure ($M_3$). | `Depart5.not_prop_p56_a` | True under sup-primeness (`Depart5.prop_p56_a_of_supPrime`); b) holds (`Depart5.prop_p56_b`). |
+| [4.9](chapter-4-contrees.md) | 156-4, 56–57 | For disjoint $F$, $G$, sub-figures of $F \cup G$ are not unions of sub-figures ($M_3$). | `Depart5.not_prop_p56_57` | Expected under sup-primeness; not formalised. |
+| [4.12](chapter-4-contrees.md) | 156-4, 73–74 | The page's route goes through the Corollaire of p. 74, which does not follow from C 1–C 8 (as the page says). | `Depart5.not_cor_p74` | The Lemma holds by C 6 (a) (`Depart5.lemma_p73`). |
+| [4.13](chapter-4-contrees.md), [4.15](chapter-4-contrees.md) | 156-4, 76–78 | The infimum property (Lemme 2) is abandoned on the page; counterexamples exist without C 5, none found with it. | — | Open. |
+| [4.19](chapter-4-contrees.md) | 156-4, 82–83 | The proof applies C 8 (a), stated for multistrates, to a figure. | — | Closed by C 6 (a) (`Depart5.eq_of_le_sd`, `Depart5.raff_antisymm`). |
+| — | 156-4, 68 | The presumed Boolean algebra of saturated parts is not distributive in general. | `hexagon_not_distrib` | A complete ortholattice (`supp_union_cosupp`, `isSaturated_iInter`). |
+| — | 156-5, 12–14 | $\mathcal{M}$ is not connected and C 4 is not vacuous, for any $L$ with two points. | `not_C4`, `sameComp_univ` | — |
+| [5.11](chapter-5-set-figures.md) | 156-5, 31 | b), c), d) are not equivalent, nor equivalent to $F'' = F'$. | `Sets.not_corP31`, `Sets.example1_p31`, `Sets.example2_p31` | The reading's: b ⇔ c, and c, d together characterise $F'$ (not formalised); d) is $F' \subset F''$ (`Sets.condD_iff`). |
+| — | 156-5, 41–48 | Characterisation e) is false (« ultra faux », p. 48). | `threePoint_e_false` | The closing condition of p. 48 (`eq_glue_iff_closure`). |
+| — | 156-6, 49 | The Lemma for preorders (the struck « pré ») is false. | `not_pull_injective_preorder` | For ordered sets (`pull_injective`, `exists_pull`). |
+| [6.18](chapter-6-ateliers.md) | 156-6, 73 | Converse not proved; made into At 12. | — | Direct sense `Atelier.prop73_of_compat`. |
+| [7.23](chapter-7-supports.md) | 156-7, 93 | For the formal lemma of p. 96, (b) fails for infima and (c) fails. For ateliers, only through Book V's check of the clique ateliers. | `thm93_inf_false`, `thm93_diff_false`, `thm93_diff_false_cycle` | (a), (b) for suprema, (d) hold (`thm93_a`, `thm93_sup`, `thm93_d`). |
+| [7.26](chapter-7-supports.md) | 156-7, 97 | $S \parallel S' \Rightarrow S' = (S \vee S') \cap \complement S$ (orthomodular law) fails; refuted by the author on p. 98. | `path_lemma3_false` | — |
+| [8.2](chapter-8-magasins.md) | 156-8, 9 | The margin's equivalence is only an implication. | `twoSegments_not_compat` | $X \neq Y$, $X \lessgtr Y \Rightarrow X \mathbin{\vert\circ\vert} Y$ (`dis_of_compat`). |
+| [8.5](chapter-8-magasins.md) | 156-8, 10 | With $\mathring{\ll}$ (a reading of the ink) the corollary fails. | `twoSegments_cor3_as_transcribed` | With $\ll$ (`ref_iff_le_of_compat`). |
+| [8.20a](chapter-8-magasins.md) | 156-8, 92 | (iii) as written is not equivalent to Mag L 2; corrected it does not imply (ii); the reading's form without divisibility is false. | `anti_magL2_not_condIII`, `threeLines_condIII'_not_magL2`, `fin2_condII_not_magL2` | Mag L 2 iff (i) divisible and (ii) (`magL2_iff`). |
+| — | 156-8, 102 | « Canular »: $\mathrm{supp}^\circ\{P_a\} = \{P_a, P_b\}$ is wrong. | `can_supp_pa` | $\mathrm{supp}^\circ\{P_a\} = \{P_a\}$; what fails without H is the interval case (`can_supp_segment`). |
+| [9.9](chapter-9-spatios.md) | 156-9, 71 | The announced bijection is only an injection. | `lemme_p71_not_bijective` | Formula and injection (`lemme_p71`, `lemme_p71_injective`). |
+| [9.24](chapter-9-spatios.md) | 156-9, 108 | The last line of (iv) as we read it forces $c = 1$; (ii) fails in the one-element spatios. | `lemme2_iv_page_false`, `lemme2_ii_unit` | The restored relations (`lemme2`); with $\complement\gamma$, as the second transcription reads, the line is (iii) (`lemme2_iv_variant_iff`). |
+| [9.26](chapter-9-spatios.md) | 156-9, 110 | The hopes (every spatios orthomodular; every finite one; orthomodular implies Boolean) all fail, as he suspected for the first two. | `o6_not_orthomodular`, `mo2_orthomodular`, `mo2_not_distrib` | — |
+
+## Suspected, not yet checked
+
+| No. | Page | Why |
+|---|---|---|
+| [8.8](chapter-8-magasins.md) | 156-8, 12 | Gluing needs the union of compatible refinements to be a figure; p. 19 says ateliers need a further axiom. |

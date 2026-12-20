@@ -1,0 +1,128 @@
+# Chapter I — Segments and lieux (folder 156-1)
+
+*Vers une géométrie des formes (topologiques)*, chapter I, handwritten notes of 5–7 June 1986,
+folder 156-1 (26 pages). Lean: `Grothendieck/Order/Folder156_1.lean`.
+[Back to the register](README.md).
+
+## 1. What the chapter does
+
+The chapter tries to describe a one-dimensional « form » (a graph whose edges are continua) by
+two primitive notions only: *lieux* (points) and *segments*, each segment carrying a set of
+lieux and two extremities. It starts three times; the third start (from page 5) keeps the
+axioms F1 (divisibility), F2, F3 (branches at a lieu), F4 (gluing two segments at a regular
+lieu) and F5 (a regular lieu has order two), plus a filtering condition F′3 that the reading
+reconstructs from the foot of page 6. The main result (pages 10–13) is that a model which is a
+single segment is the same thing as a bounded poset, dense and locally directed both ways, the
+segments being the intervals; the order need not be total. The chapter then tries to orient the
+connected models (pages 15–17), meets a counterexample (page 21), adds a sixth axiom, and calls
+the resulting object a *réseau*.
+
+Mathlib has partial orders, `DenselyOrdered`, `BoundedOrder` and the intervals `Set.Icc`, but no
+axiomatics of segments and lieux, and no notion of a « locally directed » order. The setting
+chosen is a structure `Data L S` (a type of lieux, a type of segments, for each segment its set
+of lieux and its set of extremities) and a `Prop`-valued structure `Data.Axioms` with one field
+per axiom, named after his numbering.
+
+## 2. Setting and notation
+
+| His term | Current name | Lean |
+|---|---|---|
+| lieu | point | the type `L` |
+| segment $I$ | arc, closed interval | the type `S` |
+| $\tilde I$, the lieux of $I$ | carrier | `Data.car` |
+| $\partial I$, extremities | endpoints | `Data.bd` |
+| $I^\circ = \tilde I \smallsetminus \partial I$ | interior | `Data.intr` |
+| $I_{x,z}$, sub-segment given by F1 | sub-interval | `Data.IsSub` |
+| lieu régulier | interior point of some arc | `Data.Regular` |
+| branche, $I \mathrel{R_x} J$ | germ of arc at $x$ | `Data.SameBranch` |
+| lieu d'ordre deux | point of valence two | `Data.OrderTwo` |
+| axioms F1–F5, F′3 (pp. 5–8) | — | `Data.Axioms` (fields `F1`, `F2`, `F3`, `F3'`, `F4`, `F5`) |
+| modèle-segment (p. 10) | a model that is one arc | `Data.SegModel` |
+| the order of p. 11 from an extremity $x_0$ | — | `Data.le`, `Data.SegModel.toPartialOrder` |
+| localement filtrant (p. 12) | locally directed | `LocDirDown`, `LocDirUp` |
+| the intervals of a poset | — | `Seg`, `intervals` |
+
+## 3. Results, in the order of the pages
+
+**1.1 — Corollaires 1–4 (pp. 5–6).** From F1 and F2: the interior $I^\circ$ of a segment is
+infinite; the two inclusions offered by F2 exclude each other; $J \mapsto \partial J$ is
+injective, with an explicit image; a segment is determined by its lieux.
+**Lean:** `Data.SegModel.bd_inj` in `Grothendieck/Order/Folder156_1.lean`. Status: *partial*.
+Only the injectivity of $J \mapsto \partial J$ is proved, and only in a model that is a single
+segment (`SegModel`), where it follows from the uniqueness clause of F1. The page proves only
+the first corollary; the reading's footnote proves all four. The other three are not formalised.
+
+**1.2 — Corollaire 1 (p. 7).** A segment extends beyond a regular extremity: if
+$\partial I = \{x, y\}$ and $x$ is regular, some segment $J \supset I$ has $x \in J^\circ$.
+**Lean:** `Data.Cor1` (the statement as on the page), `Data.Axioms.cor1At_iff`,
+`Data.Axioms.exists_branch_disjoint`, `Data.Shrink`, `Data.Axioms.cor1At_of_shrink` in
+`Grothendieck/Order/Folder156_1.lean`. Status: *gap*. The page's sketch takes a segment $K$
+issued from $x$ in the other branch and glues it to $I$ by F4; that needs $K \cap I = \{x\}$.
+`cor1At_iff` shows that this is exactly what is needed: for $x$ regular, the conclusion at
+$(I, x)$ holds iff some $K$ issued from $x$ meets $I$ only in $x$. `exists_branch_disjoint`
+shows what F1, F2, F′3, F3 do give: $K_{x,v} \cap I_{x,u} = \{x\}$, disjointness near $x$ only.
+Under the added hypothesis `Shrink` (such a $K_{x,v}$ can be shortened to avoid
+$I \smallsetminus \{x\}$) the page's sketch goes through (`cor1At_of_shrink`). No model of
+F1–F5, F′3 where the corollary fails has been found.
+
+**1.3 — Corollaire 2 (p. 8).** If both extremities of $I$ are regular, $\tilde I \subset J^\circ$
+for some segment $J$.
+**Lean:** `Data.Cor2`, `Data.Axioms.cor2_of_cor1` in `Grothendieck/Order/Folder156_1.lean`.
+Status: *gap*. That Corollaire 1 implies Corollaire 2 (« appliqué deux fois ») is proved, as on
+the page; so 1.3 holds wherever 1.2 does, for instance under `Shrink`, and inherits its gap.
+
+**1.4 — Proposition (p. 11).** For a model-segment with extremities $x_0, x_1$, four conditions
+defining $x \preccurlyeq y$ from $x_0$ are equivalent, and the relation is an order.
+**Lean:** `Data.SegModel.le_iff`, `Data.SegModel.car_sub`, `Data.SegModel.le_swap`,
+`Data.SegModel.toPartialOrder` in `Grothendieck/Order/Folder156_1.lean`. Status: *proved*.
+The relation is `Data.le` ($a \le b$ iff $a = b$ or $a$ lies on the segment from $x_0$ to $b$);
+`le_iff` reads it on any segment with extremities $x_0, b$, `car_sub` says
+$[x_0, b] \subset [x_0, c]$ for $b \in [x_0, c]$, `toPartialOrder` makes it an order, and
+`le_swap` says that exchanging the extremities gives the opposite order. The four forms are
+proved in pieces rather than as one equivalence. The page's argument is followed.
+
+**1.5 — Proposition (pp. 12–13).** The order of p. 11 has a least element $x_0$ and a greatest
+$x_1$, is dense (« infiniment divisible ») and locally directed downwards and upwards, and its
+segments are exactly the intervals $[a, b]$, $a < b$. Conversely every such poset is a
+model-segment.
+**Lean:** `Data.SegModel.biorder`, `intervals_axioms`, `intervals_segModel`, `intervals_le_iff`,
+`Diamond.example_segModel` in `Grothendieck/Order/Folder156_1.lean`. Status: *proved*.
+`biorder` is the forward direction and uses F1, F2, F′3, F4 only (F3 and F5 are not needed);
+F′3 gives the local directedness and F4 makes every interval a segment. The converse
+(`intervals_axioms`, `intervals_segModel`) holds on any dense poset locally directed both ways,
+F4 even without its regularity hypothesis; `intervals_le_iff` says that the order read back is
+the given one. `Diamond.example_segModel` is a model-segment whose order is not total (an open
+square standing on a vertex in $\mathbb{Q}^2$), which is why the chapter does not assume
+segments totally ordered. The page's argument is followed.
+
+**1.6 — Théorème (pp. 15–17).** A connected regular model has an orientation: a unique
+two-element set $\omega$ with compatible bijections to each $\partial I$ and each set of branches
+$B_x$.
+**Lean:** none. Status: *gap*. The page gives no proof and says that if it were false it would
+have to be made an axiom; either verdict is possible. Not attempted.
+
+## 4. Status table
+
+| No. | Page | Label | Axioms | Lean | Status | Notes |
+|---|---|---|---|---|---|---|
+| 1.1 | 5–6 | Corollaires 1–4 | F1, F2 | `Data.SegModel.bd_inj` | partial | Injectivity of `J ↦ ∂J` only, in a single-segment model. The page proves only the first corollary; the reading's footnote proves all four. |
+| 1.2 | 7 | Corollaire 1 | F1–F4 | `Data.Cor1`, `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint`, `Data.Axioms.cor1At_of_shrink` | gap | Gap located: Cor. 1 at `(I, x)` ⇔ some `K` issued from `x` with `K ∩ I = {x}`; F1–F3, F′3 give only `K_{x,v} ∩ I_{x,u} = {x}`. Proved under the added hypothesis `Shrink`. No model of F1–F5 where it fails found. |
+| 1.3 | 8 | Corollaire 2 | F1–F4 | `Data.Cor2`, `Data.Axioms.cor2_of_cor1` | gap | Cor. 1 ⇒ Cor. 2 proved, so it holds under `Shrink`; same gap as 1.2. |
+| 1.4 | 11 | Proposition | F1, F2, F′3, F4 | `Data.SegModel.le_iff`, `Data.SegModel.car_sub`, `Data.SegModel.le_swap`, `Data.SegModel.toPartialOrder` | proved | In pieces; one statement gathering the four conditions would be better. |
+| 1.5 | 12–13 | Proposition | F1–F5, F′3 | `Data.SegModel.biorder`, `intervals_axioms`, `intervals_segModel`, `intervals_le_iff` | proved | Not total in general: `Diamond.example_segModel`. F3, F5 not used. |
+| 1.6 | 15–17 | Théorème | F1–F5 | — | gap | Not proved on the page (« Si c'était faux, il faudrait le mettre en axiome »). Either verdict is possible. |
+
+## 5. Divergences and doubts
+
+1. **Gap** (1.2, p. 7). The sketch of Corollaire 1 uses a segment $K$ issued from $x$ with
+   $K \cap I = \{x\}$; F3 provides disjointness only near $x$. Evidence: `cor1At_iff` (the
+   condition is necessary and sufficient), `exists_branch_disjoint` (what the axioms give).
+   Closed under the added hypothesis `Shrink`; no countermodel found.
+2. **Gap** (1.3, p. 8). Corollaire 2 rests on Corollaire 1 (`cor2_of_cor1`), same gap.
+3. **Gap** (1.6, pp. 15–17). The orientation theorem has no proof on the page; the author
+   says so himself. Checked by hand that nothing in the folder proves it.
+4. **Gap** (pp. 5–6). Of Corollaires 1–4 the page proves only the first; the reading's footnote
+   supplies the rest. Checked by hand.
+5. **Gap** (axiom F′3, foot of p. 6). The filtering condition F′3 is the reading's
+   reconstruction of a passage that is not a clean statement on the page. The forward direction
+   of 1.5 needs it (`Data.SegModel.dir_down`, `Data.SegModel.dir_up`). Checked by hand.
