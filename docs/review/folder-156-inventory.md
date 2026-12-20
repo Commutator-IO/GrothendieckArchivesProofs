@@ -27,14 +27,14 @@ sources, not a check by us: a « ready » statement can still turn out false.
 |---|---|---|---|---|---|---|---|---|
 | 156-1 | 2 | · | · | 1 | · | 3 | · | 6 |
 | 156-2 | · | · | · | · | 3 | 1 | · | 4 |
-| 156-3 | · | · | · | 2 | 7 | · | · | 9 |
+| 156-3 | 2 | 3 | · | · | 4 | · | · | 9 |
 | 156-4 | 5 | 1 | 1 | 2 | 8 | 3 | · | 20 |
 | 156-5 | · | · | · | 1 | 11 | · | 1 | 13 |
 | 156-6 | 1 | · | · | · | 17 | 3 | · | 21 |
 | 156-7 | 1 | · | 1 | · | 24 | 6 | · | 32 |
 | 156-8 | 9 | 2 | · | 1 | 19 | 1 | 1 | 33 |
 | 156-9 | 7 | 2 | 1 | · | 20 | · | · | 30 |
-| **Total** | **25** | **5** | **3** | **7** | **109** | **17** | **2** | **168** |
+| **Total** | **27** | **8** | **3** | **5** | **106** | **17** | **2** | **168** |
 
 ## 156-1
 
@@ -43,8 +43,8 @@ Lean: `Grothendieck/Order/Folder156_1.lean`.
 | No. | Page | Label | Content | Axioms | Lean | Status | Note |
 |---|---|---|---|---|---|---|---|
 | 1.1 | 5–6 | Corollaires 1–4 | `I°` is infinite; F2's two inclusions exclude each other; `J ↦ ∂J` is injective, with its image; a segment is determined by its lieux | F1, F2 | `SegModel.bd_inj` (injectivity, in a single-segment model only) | partial | Page proves only the first; the reading's footnote proves all four. |
-| 1.2 | 7 | Corollaire 1 | A segment extends beyond a regular extremity | F1–F4 | — | gap | The segment `K` given by F3 may meet `I` again far from `x`. Find a model of F1–F5 where it fails, or the missing axiom. |
-| 1.3 | 8 | Corollaire 2 | If both extremities are regular, `I ⊂ J°` for some `J` | F1–F4 | — | gap | Corollaire 1 applied twice; same gap. |
+| 1.2 | 7 | Corollaire 1 | A segment extends beyond a regular extremity | F1–F4 | `Data.Cor1`, `Axioms.cor1At_iff`, `exists_branch_disjoint`, `cor1At_of_shrink` | gap | Gap located: Cor. 1 at `(I, x)` ⇔ some `K` issued from `x` with `K ∩ I = {x}` (`cor1At_iff`); F1–F3, F′3 give only `K_{x,v} ∩ I_{x,u} = {x}` (`exists_branch_disjoint`). Proved under the added hypothesis `Shrink`. No model of F1–F5 where it fails found. |
+| 1.3 | 8 | Corollaire 2 | If both extremities are regular, `I ⊂ J°` for some `J` | F1–F4 | `Data.Cor2`, `Axioms.cor2_of_cor1` | gap | Cor. 1 ⇒ Cor. 2 proved (`cor2_of_cor1`), so it holds under `Shrink`; same gap as 1.2. |
 | 1.4 | 11 | Proposition | Four equivalent forms of `x ≼ y`; it is an order | F1, F2, F′3, F4 | `SegModel.le_iff`, `car_sub`, `le_swap`, `toPartialOrder` | proved | In pieces; one statement gathering the four conditions would be better. |
 | 1.5 | 12–13 | Proposition | The order is bounded, dense, locally directed both ways, its segments are the intervals; converse | F1–F5, F′3 | `SegModel.biorder`, `intervals_axioms`, `intervals_segModel`, `intervals_le_iff` | proved | Not total in general: `Diamond.example_segModel`. |
 | 1.6 | 15–17 | Théorème | Orientation of a connected regular model: a unique two-element `ω` with compatible bijections to `∂I` and `B_x` | F1–F5 | — | gap | Not proved on the page (« Si c'était faux, il faudrait le mettre en axiome »). Either verdict is possible. |
@@ -66,14 +66,14 @@ Lean: `Grothendieck/Order/Folder156_3.lean`.
 
 | No. | Page | Label | Content | Axioms | Lean | Status | Note |
 |---|---|---|---|---|---|---|---|
-| 3.1 | 11 | Lemme | The ternary relation `R` determines a biordered tronçon | b), c) of p. 8 | `le_iff_readLe`, `order_eq_or_dual` | partial | `order_eq_or_dual` assumes that comparability is preserved. Missing: density derives comparability from `R`. |
-| 3.2 | 13 | Lemme | For `x < y`, `u, v` between them and `u` between `x` and `v`: `x ≤ u ≤ v ≤ y` | order | inside the proof of `le_iff_readLe` | partial | Extract it as a lemma. |
+| 3.1 | 11 | Lemme | The ternary relation `R` determines a biordered tronçon | b), c) of p. 8 | `le_iff_readLe`, `order_eq_or_dual`, `cmp_iff_exists_btw`, `troncon_order_of_btw` | proved | Comparability read on `R` by density (`cmp_iff_exists_btw`), as the page says. |
+| 3.2 | 13 | Lemme | For `x < y`, `u, v` between them and `u` between `x` and `v`: `x ≤ u ≤ v ≤ y` | order | `lemma_p13`, `lemma_p13'` | proved | With b), and with c) in its place (« une des deux suffit »). |
 | 3.3 | 18 | Théorème | A closed moderate part determines its components `T_i` | tronçon, moderate position | — | ready | Not proved on the page; argument in the reading's footnote. |
 | 3.4 | 19 | Proposition | Intersections and moderate joins of closed moderate parts, with their frontiers | tronçon, moderate position | — | ready | Not proved on the page; argument in the reading's footnote. |
 | 3.5 | 27 | Proposition | The intersection of two pseudo-tronçons in moderate position is empty or a pseudo-tronçon | tronçon | — | ready | « Immédiat ». |
-| 3.6 | 28 | Proposition | Three equivalent forms of « `T` and `T′` do not join »; the interstitial pseudo-tronçon | tronçon, `T ≺ T′` | — | ready | Moderate position must be part of `≺`: false without it (tronçon with a doubled origin, p. 22). |
-| 3.7 | 28 | Corollaire 1 | The interstitial pseudo-tronçon to the left of `T` | tronçon | — | ready | `S` is not the set of all strict minorants of `T`, as the page says (doubled origin). |
-| 3.8 | 28 | Corollaire 2 | The same to the right, for `T` strictly bounded above | tronçon | — | ready | Dual of Corollaire 1. |
+| 3.6 | 28 | Proposition | Three equivalent forms of « `T` and `T′` do not join »; the interstitial pseudo-tronçon | tronçon, `T ≺ T′` | `PT.Prop28`, `DO.not_prop28`, `PT.Prop28Set`, `DO.not_prop28Set`, `PT.prop28_corrected`, `interstitial_spec`, `interstitial_unique` | corrected | Fails with `≺` of the body of p. 27: `]-1,0[ ≺ {0′}` (doubled origin) satisfies a), not b), c). The set `{x ∣ T < x < T′}` is not a ps.-tronçon even in moderate position. Proved with moderate position as a standing hypothesis; `S` = ends `a, b`. |
+| 3.7 | 28 | Corollaire 1 | The interstitial pseudo-tronçon to the left of `T` | tronçon | `PT.Cor1`, `DO.not_cor1`, `PT.cor1_corrected`, `cor1_unique` | corrected | The strict minorants of `]0,1[` (doubled origin) are no ps.-tronçon. Corrected: `S = 𝓛_{≤c}` or `𝓛_{<c}`, characterised by `(*)`. |
+| 3.8 | 28 | Corollaire 2 | The same to the right, for `T` strictly bounded above | tronçon | `PT.Cor2`, `DO.not_cor2`, `PT.cor2_corrected`, `cor2_unique` | corrected | Dual of 3.7, same counterexample on `]-1,0[`. The second transcription reads « Cor 2 » as struck. |
 | 3.9 | 29 | Proposition | `Φ ↦ X_Φ` is injective on finite flags of pseudo-tronçons | tronçon, `≪` on `Tr(L)` | — | ready | The `T_i` are the maximal pseudo-tronçons in `X_Φ`. |
 
 ## 156-4
