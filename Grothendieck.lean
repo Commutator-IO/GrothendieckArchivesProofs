@@ -85,6 +85,7 @@ public import Grothendieck.AlgebraicGeometry.Folder93
 public import Grothendieck.AlgebraicGeometry.Folder93Stacks
 public import Grothendieck.AlgebraicGeometry.Folder93Connections
 public import Grothendieck.AlgebraicGeometry.Folder9SymmetricDeterminant
+public import Grothendieck.AlgebraicGeometry.QcohFubini
 public import Grothendieck.AlgebraicTopology.Folder68
 public import Grothendieck.Attr
 public import Grothendieck.CategoryTheory.Folder104
