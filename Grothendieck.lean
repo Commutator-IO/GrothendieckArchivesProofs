@@ -5,6 +5,8 @@ Authors: Michel Hua
 -/
 module
 
+public import Grothendieck.AlgebraicGeometry.EffectiveNagata12
+public import Grothendieck.AlgebraicGeometry.EffectiveNagata12Question
 public import Grothendieck.AlgebraicGeometry.EffectiveVenken
 public import Grothendieck.AlgebraicGeometry.EffectiveVenkenQuestion
 public import Grothendieck.AlgebraicGeometry.EffectiveVenkenRelation
