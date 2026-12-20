@@ -47,6 +47,46 @@ setting and notation; the results in the order of the pages, every labelled stat
 `N.1`, `N.2`, … whether formalised or not; the status table; divergences and doubts. Leaves that
 are not his text, or belong to another text, are listed in the chapter, outside the count.
 
+### His two plans
+
+He left two plans in these folders. The chapters above follow the folders, the order of the
+archive, and not either plan: the folders also hold work that neither plan names, such as hard
+Lefschetz (16) and the formalism of correspondences (11). The tables place each item of his plans
+in our chapters, from his titles only; a statement's own row says where it belongs once its
+chapter is read.
+
+**The treatise on ⊗-categories in nine chapters** (10, p. 114; the contents of his chapter 1 on
+pp. 115–116):
+
+| His chapter | Our chapters |
+|---|---|
+| 1. Generalities on ⊗ operations on a category | 1 (folder 10) |
+| 2. ⊗-categories with fibre functor, coalgebras, Tannaka duality | 1 |
+| 3. Examples, detailed dictionary | 1 |
+| 4. Filtrations on a fibre functor | 1 |
+| 5. Structure of ⊗-categories in terms of gerbes | 6 (folder 15: gerbes with commutative band) |
+| 6. Polarisation of a ⊗-category, Hodge groups | 1 (polarisations), 4 (folder 13) |
+| 7. ⊗-categories with reductive band, classification over ℝ | 4, in part |
+| 8. Hodge structures, Mumford–Tate groups, modular spaces | 4, 8 (folders 13, 18) |
+| 9. Questions of effectivity | 5 (folder 14: effectivity structures) |
+
+His margin adds three possible chapters: the noncommutative case, a variant for triangulated
+categories, and Picard categories.
+
+**The list « Motifs » in 19 points** (12, p. 20; the numbers are his):
+
+| His points | Our chapters |
+|---|---|
+| 1)–11): ℳ⁺(X), variances, X = lim Xᵢ, T_ℓ, ℚ_ℓ(n), ℳ(X), Hom and RHom, constant and twisted motives, filtrations, the rings M⁺(X) and M(X), levels | 3 (folder 12) |
+| 12) L(K) → M⁺(K) and birational invariants | 3, 5 |
+| 13) geometric characterisation of the filtrations (Tate conjecture) | 3, 5 |
+| 14) Galois invariants, commutation theorems | 6 |
+| 15) absolute cohomology of motives | 3 |
+| 16) relation with relative gr and abelian varieties over a scheme of finite type | 3 |
+| 17) positive forms | 3, 7 |
+| 18) motives and L-functions | 6 |
+| 19) relation with Hodge cohomology | 8 |
+
 ## Status
 
 The status of a statement is held in its chapter's status table and nowhere else.
