@@ -5,7 +5,8 @@
 `Grothendieck/Order/Folder156_4Axioms.lean` (the axioms C of the fourth and fifth starts),
 `Grothendieck/Order/Folder156_4Starts.lean` (third start, p. 51 of the fourth, pp. 59–63 of the
 fifth), `Grothendieck/Order/Folder156_4Rest.lean` (pp. 76–88 and the eight-figure model),
-`Grothendieck/Order/Folder156_4Completions.lean` (the components of a figure, pp. 62–63).
+`Grothendieck/Order/Folder156_4Completions.lean` (the components of a figure, pp. 62–63),
+`Grothendieck/Order/Folder156_4Finish.lean` (4.21, 4.24–4.27, 4.30, 4.41, 4.42, 4.45).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -141,9 +142,13 @@ is the first clause of C 4 in the corrected form of the margin (`Depart4.C4`), w
 « OK ».
 
 **4.21 — Cor. 2 (p. 47).** In the fourth start, the refinement $F \ll G$ is an order.
-**Lean:** none. Status: *not formalised*. In the fourth start it rests on the corrected C 4 and on
-$\Sigma$ reflexive (see 4.5), which `Depart4.Contree` does not state; the fifth start's form is
-proved (`Depart5.remarque_p84_i`, 4.28, 4.19).
+**Lean:** `Depart4.Swap.not_cor2_p47`, `Depart4.Swap.contree`, `Depart4.raff_refl`,
+`Depart4.raff_trans` in `Grothendieck/Order/Folder156_4Finish.lean`. Status: *refuted*, as stated: $\Sigma$ is a primitive relation with
+no property of its own, and in the contrée `Swap` (two incompatible points, $\Sigma$ exchanging
+them; C 1–C 7 hold) $\{0\} \ll \{0\}$ fails. With $\Sigma$ reflexive and transitive, $\ll$ is
+reflexive and transitive, by the corrected C 4, as the page announces (« pour ceci on va poser
+C 4 »); antisymmetry is not settled. The fifth start's form is proved (`Depart5.remarque_p84_i`,
+4.28, 4.19).
 
 **4.5 — Corollaire 3 (p. 48).** $G \le F$ iff $G$ is compatible with $F$ and refines it.
 **Lean:** `Depart4.cor3_p48` in `Grothendieck/Order/Folder156_4Axioms.lean`. Status: *proved*.
@@ -152,7 +157,13 @@ reflexive, which the page needs for $\ll$ to be an order (its Corollaire 2) but 
 
 **4.41 — Cor (p. 49).** For disjoint $F$, $G$ and $F' \ll F$, $G' \ll G$: $F'$, $G'$ are disjoint
 and $F' \cup G' \ll F \cup G$; for subdivisions, $F' \cup G'$ subdivides $F \cup G$.
-**Lean:** none. Status: *not formalised*: it needs C 7 (gluing) for the union; not attempted.
+**Lean:** `Depart4.cor_p49`, `Depart4.cor_p49_sd`, `Depart4.exists_glue_disj` in `Grothendieck/Order/Folder156_4Finish.lean`. Status:
+*partial*. Disjointness by C 5 (twice), and $F' \cup G' \ll F \cup G$ by gluing with C 7 (a
+subdivision of $\emptyset$ is empty, by C 5). For subdivisions, the glued subdivision of $F \cup
+G$ contains $F' \cup G'$ and induces $F'$ and $G'$ (C 6); that it is $F' \cup G'$ itself is what
+the page draws from C 4 as first written (« $G' \cup (F \smallsetminus G)$ est une
+subdivision »), which the margin corrects; it is not derived from the corrected C 4. The page
+writes $G' \ll F$ for $G' \ll G$.
 
 **4.6 — Proposition (p. 50).** For $G \le F$ and $F' \ll F$,
 $G' = \{X \in F' \mid X \ll G\}$ is the largest sub-figure of $F'$ refining $G$.
@@ -161,7 +172,9 @@ Uses C 1, C 3, C 6; the page's argument through $F' \cap \bar G'$.
 
 **4.42 — Cor (p. 50).** Two subdivisions of $F$ are equal iff they induce the same subdivision on
 each elementary sub-figure $F_X$.
-**Lean:** none. Status: *not formalised*: it follows from the uniqueness in C 7; not attempted.
+**Lean:** `Depart4.cor_p50`, `Depart4.inter_mem` in `Grothendieck/Order/Folder156_4Finish.lean`. Status: *proved*, from the uniqueness
+in C 7 over the cover by the $F_X$; the induced subdivisions agree on the $F_X \cap F_Y$ by the
+uniqueness in C 6 (with C 3 for $F_X \cap F_Y \in \mathfrak{F}$).
 
 **4.7 — Corollaire (p. 51).** $G'$ is the infimum of $F'$ and $G$ for $\ll$: every figure $\Phi$
 refining $F'$ and $G$ refines $G'$.
@@ -224,10 +237,13 @@ compatible.
 
 **4.45 — Cor (p. 58).** For $F$, $G$ compatible, $H$ is compatible with $F \cup G$ iff with $F$ and
 with $G$; likewise for a configuration $(F_i)$.
-**Lean:** `Depart5.cor2_p58` in `Grothendieck/Order/Folder156_4Axioms.lean`. Status: *partial*. For
-two figures, « only if » is proved; « if » is proved under C 3 and sup-primeness (a stratum of
-$F \cup G$ lies under $F$ or $G$), not from C 1–C 3 alone, where it is neither proved nor
-refuted. The family version is not formalised.
+**Lean:** `Depart5.cor2_p58` in `Grothendieck/Order/Folder156_4Axioms.lean`;
+`Depart5.cor2_p58_family`, `Depart5.Ex445.not_cor2_p58`, `Depart5.Ex445.axioms` in `Grothendieck/Order/Folder156_4Finish.lean`. Status:
+*corrected*. « Only if » holds outright. « If » does not follow from C 1–C 3: in the ten-element
+`Ex445` (three diamonds $M_3$ sharing atoms: $a, b, c < a \vee b$, $a, h, d < a \vee h$, $b, h,
+e < b \vee h$), C 1–C 3 hold, $h$ is compatible with $a$ and with $b$, not with $a \vee b$
+(its stratum $c$ is incompatible with $h$). Under C 3 and sup-primeness it holds, for two
+figures and for a family.
 
 **4.10 — Proposition (pp. 59–61).** Under C 1–C 3, with figures of finite type, $(\mathfrak{F},
 \le)$ is the same as $(\mathcal{M}, \le, R)$ with $R$ reflexive, symmetric and hereditary, the
@@ -261,22 +277,30 @@ iff $\bar F$ splits into two closed parts with no comparability between them.
 
 **4.24 — Corollaire 1 (p. 62).** Two connected components $F_0$, $F_1$ of $F$ are equal or
 disjoint, and then $F = F_0 \amalg F_1$ (« $\amalg H$ » struck).
-**Lean:** `Depart5.prop_p62` in `Grothendieck/Order/Folder156_4Completions.lean`. Status:
-*partial*. Equal or disjoint is proved under C 1, C 2 and sup-primeness (`prop_p62`, which also
-gives $F$ the supremum of all its components). The clause $F = F_0 \amalg F_1$, as read with
-« $\amalg H$ » struck, holds only when $F$ has exactly these two components (hand check: three
-disjoint points in the set model of 156-5); not formalised. The struck Corollaire 2 has no row.
+**Lean:** `Depart5.prop_p62` in `Grothendieck/Order/Folder156_4Completions.lean`;
+`Depart5.not_cor1_p62`, `Depart5.cor1_p62_two` in `Grothendieck/Order/Folder156_4Finish.lean`. Status: *corrected*. Equal or disjoint is
+proved under C 1, C 2 and sup-primeness (`prop_p62`, which also gives $F$ the supremum of all its
+components). The clause $F = F_0 \amalg F_1$, as read with « $\amalg H$ » struck, is false for
+three components (the finite parts of $\{0, 1, 2\}$: $\{0\}$, $\{1\}$ are components of
+$\{0, 1, 2\}$); it holds when $F_0 \neq F_1$ are the only components. The struck Corollaire 2
+has no row.
 
 **4.25 — Corollaires 1–3 (p. 64).** After C 4: the image of $\mathfrak{F} \to \prod \mathfrak{F}_i$
 (the components of $\mathcal{M}$) contains the families with almost all $F_i = \emptyset$; it is a
 bijection for $I$ finite; for figures of finite type (finite), the image is exactly those families.
-**Lean:** none. Status: *not formalised*: the decomposition of $\mathfrak{F}$ along the components
-of $\mathcal{M}$ is not encoded.
+**Lean:** `Depart5.IsCompFamily`, `Depart5.InComps`, `Depart5.cor1_p64`,
+`Depart5.eq_of_compFamily`, `Depart5.cor2_p64`, `Depart5.cor3_p64` in `Grothendieck/Order/Folder156_4Finish.lean`. Status: *proved*, under
+C 1–C 4 and sup-primeness (the reading's standing hypothesis up to p. 68). $F_i$ is the supremum
+of the strata of $F$ in $\mathcal{M}_i$, indexed by the quotient of $\mathcal{M}$ by
+comparability. The page's justification of Cor. 1 is C 4 itself; ours: C 4 and C 3 bound a finite
+family, sup-primeness computes the strata of the supremum. Injectivity is the statement of
+p. 63.
 
 **4.26 — Lemme (p. 65).** $F$ is of finite type (finite) iff its components $F_i$ are and almost
 all are empty.
-**Lean:** none. Status: *not formalised*, for the same reason as 4.25; figures of finite type are
-encoded only through `PropP61`.
+**Lean:** `Depart5.lemme_p65`, `Depart5.strates_comp` in `Grothendieck/Order/Folder156_4Finish.lean`. Status: *proved*, under C 2 and
+sup-primeness, « of finite type » read as finitely many strata (equivalently, by C 2, finitely
+many sub-figures): the strata of $F_i$ are those of $F$ in $\mathcal{M}_i$.
 
 *Unlabelled, pp. 65–68 (not in the count).* The page presumes that the saturated parts form a
 Boolean algebra. They form a complete ortholattice, not in general Boolean: the seven-element
@@ -287,9 +311,13 @@ hexagon, which is not distributive.
 
 **4.27 — Corollaire (p. 70).** The cosupport in $\mathfrak{F}$ of a figure $G$ (the figures
 disjoint from $G$) is closed for $\le$ and for $\preccurlyeq$, hence a sub-contrée.
-**Lean:** `Depart5.cor_p70` in `Grothendieck/Order/Folder156_4Axioms.lean`. Status: *partial*.
-Closed downwards for $\le$ (by the definitions) and both ways for $\preccurlyeq$ (C 5) is proved;
-« hence a sub-contrée » is not formalised (no notion of sub-contrée in Lean).
+**Lean:** `Depart5.cor_p70` in `Grothendieck/Order/Folder156_4Axioms.lean`;
+`Depart5.IsSousContree`, `Depart5.cor_p70_sousContree`, `Depart5.not_cor_p70_sousContree` in
+`Grothendieck/Order/Folder156_4Finish.lean`. Status: *corrected*. Closed downwards for $\le$ and both ways for $\preccurlyeq$ (C 5) is
+proved. « Hence a sub-contrée », with Définition 1 of p. 71 (closed for $\le$, stable under
+suprema, closed for $\preccurlyeq$): stability under suprema fails in $M_3$ with
+$\preccurlyeq$ the equality (C 1–C 8 hold): $a$, $b$ are disjoint from $c$, $a \vee b \ge c$ is
+not. Under C 2, C 3 and sup-primeness the cosupport is a sous-contrée.
 
 **4.12 — Lemme (p. 73).** If $F \preccurlyeq K \le F$ then $K = F$.
 **Lean:** `Depart5.lemma_p73` in `Grothendieck/Order/Folder156_4Axioms.lean`. Status: *proved*.
@@ -398,8 +426,10 @@ finite figures*, working version of 15 December 2026, chapter `05r_abstract_calc
 (AI-produced, no human review), reaches the same no-cycle law from C 6 (a).
 
 **4.30 — Cor. (p. 86).** For $F = \coprod F_i$, $\mathrm{Subdiv}(F) \simeq \prod_i \mathrm{Subdiv}(F_i)$.
-**Lean:** none. Status: *not formalised*: it would follow from C 8 and C 6 (a) for a disjoint
-family; not attempted.
+**Lean:** `Depart5.subdivEquiv`, `Depart5.glue_cond`, `Depart5.isLeast_of_sd` in `Grothendieck/Order/Folder156_4Finish.lean`. Status:
+*proved*: restriction by C 6 (a), gluing by C 8, mutually inverse by the uniqueness in C 6 (a); on
+pairwise disjoint figures the condition of C 8 is empty, a subdivision of the empty figure being
+empty (C 5).
 
 **4.20 — Proposition (p. 88).** The multishadow of a figure (the shadows of its strata, a
 shadow being the set of lieux refining a figure) is an admissible family of parts of
@@ -439,16 +469,16 @@ it, so a) fails. 156-6 p. 45 turns it into the axiom At 8.
 | 4.18 | 80–82 | Corollaire | C 6 (b) | `Depart5.cor_p80_82` | proved | C 6 (b) for `F ≼ F`; not the page's route. C 8 (0) follows from C 6 (a) (`Depart5.c8₀_of_c6a`). |
 | 4.19 | 82–83 | Corollaire | C 7₀, C 8 | `Depart5.raff_antisymm`, `Depart5.raff_trans`, `Depart5.remarque_p84_i` | proved | The page's proof, with `F ≤ H ≼ F ⇒ F = H` from C 6 (a) instead of C 8 (a). |
 | 4.20 | 88 | Proposition | fifth start | `Depart5.PropP88`, `Depart5.not_prop_p88` | refuted | False under C 1–C 8 as written (closed segment `a, b < c`, `≼` the equality: a) fails); the author announces further axioms (p. 86). 156-6 p. 45 turns it into axiom At 8. |
-| 4.21 | 47 | Cor. 2 | C 4 (corrected), fourth start | — | not formalised | `≪` an order; needs `Σ` reflexive, not stated in `Depart4.Contree`. The fifth start's form is proved (4.28, 4.19). |
+| 4.21 | 47 | Cor. 2 | C 4 (corrected), fourth start | `Depart4.Swap.not_cor2_p47`, `Depart4.raff_refl`, `Depart4.raff_trans` | refuted | False as stated (Σ has no property; model `Swap`, C 1–C 7). With Σ reflexive and transitive, ≪ is a preorder; antisymmetry not settled. |
 | 4.22 | 54 | Corollaire 1 | C 1, C 2 | `Depart5.not_cor1_p54`, `Depart5.cor1_p54_of_supPrime`, `Depart5.strates_injective` | corrected | Suprema to unions fails in `M₃`; true under sup-primeness. Injectivity from C 2. |
 | 4.23 | 54 | Corollaire 2 | C 1, C 2 | `Depart5.Cor2P54`, `Depart5.not_cor2_p54`, `Depart5.cor2_p54_of_supPrime` | corrected | a) fails in `M₃` (`{a} ∪ {b}` is no `F̄`); true under sup-primeness. b) always. |
-| 4.24 | 62 | Corollaire 1 | C 1, C 2, sup-prime | `Depart5.prop_p62` | partial | Two components equal or disjoint, proved. `F = F₀ ⊔ F₁` (« ⊔ H » struck) only with exactly two components; not formalised. |
-| 4.25 | 64 | Corollaires 1–3 | C 4 | — | not formalised | Decomposition along the components of `𝓜` not encoded. |
-| 4.26 | 65 | Lemme | C 4 | — | not formalised | Same; figures of finite type not encoded beyond `PropP61`. |
-| 4.27 | 70 | Corollaire | C 5 | `Depart5.cor_p70` | partial | Cosupport closed for `≤` and `≼` proved; « sous-contrée » not formalised. |
+| 4.24 | 62 | Corollaire 1 | C 1, C 2, sup-prime | `Depart5.prop_p62`, `Depart5.not_cor1_p62`, `Depart5.cor1_p62_two` | corrected | Equal or disjoint proved. `F = F₀ ⊔ F₁` false for three components; true when they are the only two. |
+| 4.25 | 64 | Corollaires 1–3 | C 1–C 4, sup-prime | `Depart5.cor1_p64`, `Depart5.eq_of_compFamily`, `Depart5.cor2_p64`, `Depart5.cor3_p64` | proved | Decomposition along the components of `𝓜`; finite type read as finitely many strata. |
+| 4.26 | 65 | Lemme | C 2, sup-prime | `Depart5.lemme_p65` | proved | Finite type read as finitely many strata. |
+| 4.27 | 70 | Corollaire | C 5 | `Depart5.cor_p70`, `Depart5.cor_p70_sousContree`, `Depart5.not_cor_p70_sousContree` | corrected | Closed for `≤`, `≼` proved; « sous-contrée » (stable under suprema) false in `M₃`, true under C 2, C 3, sup-primeness. |
 | 4.28 | 73 | Corollaire | C 7₀ | `Depart5.raff_trans` | proved | As on the page. |
 | 4.29 | 74 | Corollaire | C 1–C 8 | `Depart5.not_cor_p74`, `Depart5.eq_axioms` | refuted | Does not follow from the axioms, in the page's own model, as the page says. |
-| 4.30 | 86 | Cor. | C 8 | — | not formalised | `Subdiv(∐ Fᵢ) ≃ ∏ Subdiv(Fᵢ)`; not attempted. |
+| 4.30 | 86 | Cor. | C 5, C 6 (a), C 8 | `Depart5.subdivEquiv` | proved | `Subdiv(∐ Fᵢ) ≃ ∏ Subdiv(Fᵢ)`. |
 | 4.31 | 24 | Cor. | second start | — | not formalised | Shadows of the second start not encoded. |
 | 4.32 | 26 | Corollaire | Cont 2 (second start) | — | not formalised | Open strata cover the support only for finite figures (errata, hand check). |
 | 4.33 | 29 | Cor. | second start | — | not formalised | Configurations not encoded. |
@@ -459,11 +489,11 @@ it, so a) fails. 156-6 p. 45 turns it into the axiom At 8.
 | 4.38 | 41 | Cor. 1 | third start | — | not formalised | Lieux and open shadows not encoded. |
 | 4.39 | 43 | Cor | third start | — | not formalised | Open shadows not encoded. |
 | 4.40 | 47 | Cor. 1 | C 4 (corrected) | `Depart4.cor1_p47` | proved | The first clause of the corrected C 4. |
-| 4.41 | 49 | Cor | C 5, C 7 | — | not formalised | Needs C 7 for the union; not attempted. |
-| 4.42 | 50 | Cor | C 7 | — | not formalised | From the uniqueness in C 7; not attempted. |
+| 4.41 | 49 | Cor | C 5, C 7 | `Depart4.cor_p49`, `Depart4.cor_p49_sd` | partial | Disjointness and `F' ∪ G' ≪ F ∪ G` proved; `F' ∪ G'` itself a subdivision rests on C 4 as first written, not derived. |
+| 4.42 | 50 | Cor | C 3, C 6, C 7 | `Depart4.cor_p50` | proved | From the uniqueness in C 7. |
 | 4.43 | 53 | Corollaire | C 1 | `Depart5.cor_p53` | proved | Least figure, the supremum of `∅`. |
 | 4.44 | 58 | Cor (margin) | C 3 | `Depart5.cor_p58_compat` | proved | Compatible iff strata pairwise compatible. |
-| 4.45 | 58 | Cor | C 3 | `Depart5.cor2_p58` | partial | « If » under C 3 and sup-primeness; open from C 1–C 3; family version not formalised. |
+| 4.45 | 58 | Cor | C 3 | `Depart5.cor2_p58`, `Depart5.cor2_p58_family`, `Depart5.Ex445.not_cor2_p58` | corrected | « If » false under C 1–C 3 (`Ex445`); true under sup-primeness, for two figures and for a family. |
 
 ## 5. Divergences and doubts
 
