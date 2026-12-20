@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#230, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#233, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -30,8 +30,18 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-4, 82 (reference in the Corollaire) | « p. 78 », doubtful | « prop. p. 76 » | The Proposition meant is that of pp. 78–79. |
 | 156-4, 88 (margin) | « on utilise … » | « on a utilisé axiome d'invention » | No effect on the Proposition (`Depart5.not_prop_p88`). |
 | 156-5, 1 (Proposition 1) | « pour tout $x \in L$ » in 1°, « $\forall x \in \mathfrak{L}$ » in β), $B \subset A$ in $\partial A$ | the same | Both slip: points of $\vert F \vert$ and strict inclusion are meant (`prop1_one_iff_two`). |
+| 156-5, 7 (margin of the Proposition) | an illegible word | « pg 11 » | Book V's: d) is the Remarque of p. 11 (`prop_p7`). |
+| 156-5, 8 (b) ⇒ c)) | « $\Psi$ fermé dans $\Psi$ » | « $\Phi \cap \Psi$ est $\Psi$-fermé dans $\Psi$ » | Neither as written: the argument needs $\mathfrak{L} \cap \Psi$ closed in $\mathfrak{L}$ (`prop_p7`). |
+| 156-5, 9 (Corollaire 1) | « Corollaire ! » | « Corollaire 1 » | Label only (`cor1_p9`). |
+| 156-5, 11 (Remarque) | — | — | Both give d) without proof; a) ⇒ d) ⇒ c) is ours (`compatD_of_compatA`, `compatC_of_compatD`). |
+| 156-5, 19 (margin) | « et exiger $\vert F \vert \subset \vert G \vert$ » | « Cela implique » | No effect: it follows from a) (`prop_p19`). |
+| 156-5, 22 (a) of the Proposition) | « élément maximal » | « minimal » | Ours: the proof needs maximal for $\le$ (`prop_p22`). |
+| 156-5, 25 (Proposition) | « subdivision $G'$ de $G$ », $x \in \vert G \vert \smallsetminus \vert F \vert$ | « de $F$ », $\vert F \vert \smallsetminus \vert G \vert$ | Ours, which the proof needs (`prop_p25`). |
+| 156-5, 28 | « demi-treillis » | « modération » | Ours: the infimum is proved (`prop_p28`). |
 | 156-5, 31 (margin) | b), c), d) « équivalentes à a) » | « impliquées par a) » | No effect: a) is struck, and the Corollaire is refuted either way (`Sets.not_corP31`). |
 | 156-5, 31–33 (proof of d) ⇒ b)) | $\varphi \vert F \smallsetminus G$ is « l'identité » | « l'inclusion can. » | Same mathematics. |
+| 156-5, 40 (Lemme, (b)) | « fermée pour $\mathcal{T}'$ » | « pour $\tau$ » | (b) as the page's proof uses it (`lemma_p40_b`). |
+| 156-5, 46 (Corollaire) | « surjectif » | « submersif » | No effect on the encoding of `cor_p46`. |
 | 156-6, 23 | « Corollaire ! » | « Corollaire 1 » | Label only. |
 | 156-6, 33 (margin NB on At\*4) | « il suffit » | « il ne suffit pas » | No effect on the refutation: both read At\*2 without the membership clause on p. 33 and with it on p. 31 (`Ensembliste.theoremeScholie_false`). |
 | 156-6, 41 | « spécieuses » | « spacieuses » | Ours, the word used elsewhere in the folder. |
@@ -62,6 +72,11 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-8, 35 (titles and NB) | « Morphismes de magasins »; « Variantes polyidéales »; the NB: the conditions « signifient que » $\varphi$ is injective (uncertain) | « Morphismes de maquettes »; « Variante polyédrale »; « impliquent » | No effect on the statements: the morphisms are those of magasins. The NB is formalised as an implication (`injective_of_trivial`). |
 | 156-8, 37 (margin on the converse of c)) | « on devrait plutôt supposer » | « on n'a pas supposé pourtant » | Same formula, opposite tone; not formalised. |
 | 156-8, 39 (Mag 4′ from Mag 2′ a)) | the remark is struck | the remark is inserted | Either way it holds: `isMagasin'_disOf_iff` proves Mag 4′ from Mag 2′ a). |
+| 156-8, 45 (Proposition, 8.13) | the hypothesis $i \le j \Rightarrow X_i \subset X_j$ in the margin | in the body | Kept: without it the Proposition fails (`famCondI_not_condIII_without_mono`). |
+| 156-8, 46 (margin on α), β), γ)) | mostly illegible | « non, cf page 44 » / « non plus, voir deuxième exemple » | Book V's, in agreement with `ex52_spec`, `ex53_spec`. |
+| 156-8, 47 | « Cor. Main 1 », doubtful | « Corollaire 1 » | Label only (`fam_cor1`). |
+| 156-8, 53 | $A_i - A_{i-1}$ | the same | Both slip: $A_i \smallsetminus A_{i+1}$ is meant (`ex53_spec`). |
+| 156-8, 76 | $\mathrm{Omb}(A)$ | the same | Both slip: $\mathrm{Omb}^\circ(A)$ is meant (`prop_p76`). |
 | 156-8, 91 (Mag 4) | relation illegible | $X < Y$ or $X \le Y$, doubtful index | Both forms of Mag 4 are proved for the magasin of $L$. |
 | 156-8, 92 (after b)) | « b) vraisemblablement … (i) L soit div. », mostly illegible | « b) résulte de a) » | Book V's, which is what `iv_of_condII` proves (with divisibility). |
 | 156-8, 93 (Corollaire) | « parfait », doubtful | « ponctuel » | Neither word decides; formalised as quasi-ensembliste (`magL2_lieux_iff`). |
@@ -70,6 +85,8 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-8, 108 (Théorème, 8.25) | $F_D$ « la figure fermée des strates constructibles », doubtful | « formée des strates interstitielles » | Both mean $F_D$ (`prefigConn`). |
 | 156-8, 112 (margin) | « Ici il faut supposer $\Phi, \Psi$ des profigures » | « Oui, il faut supposer … des préfigures » | Same content; proved for préfigures (`supp_union_of_posLt'`). |
 | 156-8, 116 (Théorème, 8.27) | « maximaux pour $\mathring{\ll}$ » | adds « (ou pour $\ll$, c'est pareil) », and « réunion disjointe » inserted | No effect on the statement (`eq_maximal_ombIntSet`, `ombInt_disjoint`). |
+| 156-8, 122 (data of a préfigure) | the datum $\Psi$ numbered « 1°) » | « 4°) » | Numbering only (`PrefigData`). |
+| 156-8, 124 (Proposition) | « Toute préfigure » | « Toute figure » | Ours: the statement is about préfigures (`prefigEquiv`). |
 | 156-9, 49 (Atspat 2) | $X \trianglelefteq Y$ (a stroke after $\mathbin{\vert o\vert}$ noted) | $X \triangleleft Y$ | Book V's: with ours Atspat 2 contradicts antireflexivity (`atspat2_page_false`). |
 | 156-9, 76–87 | « disposition » | « disjoncteur », « structure de disjonction » | Ours, the word of the rest of the folder. |
 | 156-9, 83 (Corollaire 1 (ii)) | « surjection » struck | « est surjection » kept, underlined | Ours: with « surjection » onto $\mathfrak{P}(E')$, (ii) is not equivalent (`cor1_p83_surjection_false`). |

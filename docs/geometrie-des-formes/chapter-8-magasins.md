@@ -5,7 +5,10 @@ folder 156-8 (126 pages). Lean: `Grothendieck/Order/Folder156_8.lean` (the axiom
 pp. 7–10, and the supports of pp. 89–102), `Grothendieck/Order/Folder156_8Magasin.lean` (p. 30
 and the magasin of an ordered set, pp. 89–101), `Grothendieck/Order/Folder156_8Figures.lean`
 (figures, refinements, indexed figures, morphisms and faithful magasins, pp. 8–39),
-`Grothendieck/Order/Folder156_8Prefigures.lean` (préfigures, components and supports, pp. 96–125).
+`Grothendieck/Order/Folder156_8Prefigures.lean` (préfigures, components and supports, pp. 96–125),
+`Grothendieck/Order/Folder156_8Supports.lean` (indexed families, support functions, interior
+supports, pp. 45–88), `Grothendieck/Order/Folder156_8Data.lean` (the data of a préfigure,
+pp. 118–124).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -243,35 +246,70 @@ Status: *proved*. Stated with `IsMagasin'` (Mag 1′–Mag 4′ of p. 30), $\le$
 primitive. His remark is followed: Mag 3′ comes from the transitivity of $\mathring{\ll}$, and
 Mag 4′ from Mag 2′ a), as in the line that our transcription strikes and Book V keeps.
 
-**8.13 — Proposition (pp. 45–50).** Four forms of « indexed figure of sets ».
-**Lean:** none. Status: *ready*. The counterexamples of pp. 52–53 should be formalised too.
+**8.13 — Proposition (pp. 45–50).** For a family $(X_i)_{i \in I}$ of parts of a set, indexed by
+an ordered set, with $i \le j \Rightarrow X_i \subset X_j$, four equivalent forms of « an indexed
+figure of sets »: (i) every point has a least index; (ii), (iii) (with 1′)–3′)), (iv) = (i) and
+γ).
+**Lean:** `famBd`, `famInt`, `famSupp`, `famIdx`, `mem_famInt_iff`, `FamCondI`, `FamCondII`,
+`FamCondIII`, `FamCondIV`, `FamAlpha`, `FamBeta`, `FamGamma`, `famCondI_iff_condII`,
+`famCondI_iff_condIII`, `famCondI_iff_condIV`, `monotone_of_condII`,
+`famCondI_not_condIII_without_mono`, `famCondIII_b_of_finite`, `famCondIV_of_alpha_of_finite`,
+`ex52_spec`, `ex53_spec` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*. The monotonicity hypothesis is
+needed: our transcription has it in the margin, Book V in the body, and without it (i) does not
+give (iii) b) (`famCondI_not_condIII_without_mono`). His proof (pp. 46–50), including his Lemma
+$X_j^\circ \cap X_i \subset \bigcup_{k \le i, j} X_k$ for (ii) ⇒ (i). The counterexamples of
+pp. 52–53 ($A_n = \{-1\} \cup [n, \infty[$, $A_\infty = \{-1, -2\}$, $A = \{-2\}$ in
+$\mathbb{Z}$) are proved, the family ordered by inclusion, and so are the margins « automat. si I
+fini » and « Oui si I fini ».
 
-**8.14 — Corollaire 1 (p. 47).** $j \le i$ read on the $X_i$ (under (i) and $X_j^\circ \neq
-\emptyset$).
-**Lean:** none. Status: *ready*.
+**8.14 — Corollaire 1 (p. 47).** Under (i), if $X_j^\circ \cap X_i \neq \emptyset$ then $j \le i$.
+**Lean:** `fam_cor1` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*. His proof: $j$ is minimal, hence least,
+in $I^x$, which contains $i$.
 
-**8.15 — Corollaire 2 (p. 48).** If all interiors are non-empty, $i \mapsto X_i$ is an embedding.
-**Lean:** none. Status: *ready*.
+**8.15 — Corollaire 2 (p. 48).** Under (i), if all interiors are non-empty, $X_i \subset X_j$ iff
+$i \le j$: $i \mapsto X_i$ is an embedding.
+**Lean:** `fam_cor2`, `famEmbedding` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*. The page's last sentence
+refers to chapter V's notion of indexed set figure, not defined in this file.
 
-**8.16 — Théorème (p. 69).** Homomorphisms $\mathcal{M} \to \mathrm{Fig\acute el}(P)$ are the
-exact support functions.
-**Lean:** none. Status: *ready*.
+**8.16 — Théorème (pp. 66–69).** The homomorphisms $\mathcal{M} \to \mathrm{Fig\acute el}(P)$ are
+the exact support functions $X \mapsto \vert X \vert$ (conditions (i)–(iv) of p. 66).
+**Lean:** `suppBd`, `suppInt`, `IsExactSupport`, `IsFigElHom`, `suppInt_subset_of_intLe`,
+`theoreme_p69`, `figElHom_faces`, `IsNormalisedSupport`, `IsFaithfulSupport`,
+`trivial_exactSupport` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*. $\mathrm{Fig\acute el}(P)$ is not
+defined on these pages; a homomorphism is encoded through $X \mapsto \vert X \vert$ (formula (α) of
+p. 66), with the relations of $\mathrm{Fig\acute el}(P)$ as the page translates them (p. 68).
+Condition (i), written $\vert X \vert \le \vert Y \vert$, is read as inclusion. His proof
+(pp. 67–69).
 
-**8.17 — Proposition (pp. 76–77).** For $\mathcal{M}$ strictly divisible, $\Sigma_\mathcal{M}
-\simeq \Sigma_\mathcal{L}$.
-**Lean:** none. Status: *ready*. Verification written out in the reading.
+**8.17 — Proposition (pp. 76–77).** For $\mathcal{M}$ strictly divisible (Mag L 2), the supports
+of $\mathcal{M}$ and of its lieux correspond: $\Sigma_\mathcal{M} \simeq \Sigma_\mathcal{L}$,
+through $\mathrm{Omb}^\circ$.
+**Lean:** `cosuppM`, `suppM`, `IsSupportM`, `ombO`, `phiO`, `cosuppM_ombO`, `preimage_cosuppM`,
+`suppM_image_eq_phiO`, `sigmaIsoO`, `phiO_cosuppM`, `sigmaIsoLieux`, `prop_p76` in `Grothendieck/Order/Folder156_8Supports.lean`.
+Status: *proved*. The page leaves the verification (« Il faudra bien que je me tape la
+vérification ! ») and points to a « formel » statement (p. 77); that statement is proved
+(`sigmaIsoO`, any symmetric $\parallel$ on $\mathcal{L}$, any $o$ with $o(x) = \{x\}$) along the
+reading's footnote, and the magasin is an instance by Mag 3 and Mag L 2. Both transcriptions
+write $\mathrm{Omb}(A)$ where $\mathrm{Omb}^\circ(A)$ is meant (divergence 18).
 
 **8.18 — Corollaire (p. 77).** In the quasi-set case, $\Sigma_\mathcal{M} \simeq
 \mathfrak{P}(\mathcal{L})$.
-**Lean:** none. Status: *ready*.
+**Lean:** `sigmaIsoQuasi`, `preimage_suppM_quasi` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*.
 
-**8.19 — Proposition (p. 85).** For a fully faithful support function, $\vert
-\mathrm{supp}^\circ \Phi \vert^\circ = \vert \Phi \vert^\circ$.
-**Lean:** none. Status: *ready*.
+**8.19 — Proposition (p. 85).** For an exact support function, fully faithful for a figure $F$, and
+$\Phi \subset F$: $\vert \mathrm{supp}^\circ \Phi \vert^\circ = \vert \Phi \vert^\circ$.
+**Lean:** `suppIntSet`, `IsFullyFaithfulFor`, `prop_p85`, `mem_iff_suppInt_subset` in `Grothendieck/Order/Folder156_8Supports.lean`.
+Status: *proved*. Full faithfulness with $P$ for the page's $X$, as the margin corrects; only (ii)
+and (iv) of the support function are used. His proof (p. 85): two cases, $x \in \vert F \vert
+\smallsetminus \vert \Phi \vert^\circ$ and $x \notin \vert F \vert$.
 
-**8.20 — Corollaires (p. 86).** $\Phi \mapsto \mathrm{supp}^\circ \Phi$ commutes with suprema,
-infima and difference.
-**Lean:** none. Status: *ready*.
+**8.20 — Corollaires (p. 86).** Under the same hypotheses, $\Phi \mapsto \mathrm{supp}^\circ \Phi$
+($\Phi \subset F$) commutes with suprema, infima and difference.
+**Lean:** `suppM_iInter`, `suppM_iUnion`, `suppM_sdiff`, `cor2_p86_sup`, `cor2_p86_inf`,
+`cor2_p86_sdiff` in `Grothendieck/Order/Folder156_8Supports.lean`. Status: *proved*. Corollaires 1 and 2. The difference formula
+holds for any $\Phi, \Psi \subset F$, not only $\Phi \subset \Psi$. The page gives no proof; ours
+uses the remark of p. 79 ($X \in S$ iff $\vert X \vert^\circ \subset \vert S \vert^\circ$ for a
+support $S$), 8.19, and the disjointness of the open cells of distinct elements of $F$.
 
 *Scholie (pp. 86–87, not in the count).*
 
@@ -415,12 +453,30 @@ $\mathrm{cosupp}^\circ \Phi$ ($P_t$ itself, or an interval on its free side, giv
 ends). The existence of an irredundant representative is his route (gluing by 8.26, induction on
 the cardinal), and needs no H.
 
-**8.28 — Proposition (pp. 121–124).** Data describing a préfigure, and conversely.
-**Lean:** none. Status: *ready*.
+**8.28 — Proposition (pp. 121–124).** A préfigure is described by data ($\Psi$ given by a flag of
+intervals, and the sets of vertices $\Delta$, $\partial_0$, $\Delta_{\mathrm{lac}}$, …), and every
+valid datum comes from a unique préfigure; the vertex classes of pp. 118–119 (isolated, border,
+interior, redundant, lacunary) are read off the data.
+**Lean:** `IncBelow`, `IncAbove`, `ordV`, `ordV_eq`, `isolV`, `bordV`, `bord0V`, `intV`, `redV`,
+`lacV`, `pt_mem_of_mem_isolV`, `PrefigData`, `PrefigData.Valid`, `PrefigData.toPrefig`,
+`deltaF_toPrefig`, `bordV_toPrefig`, `bord0V_toPrefig`, `bordImp_toPrefig`, `intV_toPrefig`,
+`isolV_toPrefig`, `redV_toPrefig`, `lacV_toPrefig`, `toPrefig_injective`, `dataOf`,
+`valid_dataOf`, `toPrefig_dataOf`, `prefigEquiv` in `Grothendieck/Order/Folder156_8Data.lean`. Status: *proved*. For non-empty
+préfigures with finitely many vertices ($\mathrm{Drap}^*(\mathcal{L})$ read as non-empty finite
+flags), any ordered set, no Hypothesis H; `prefigEquiv` is the bijection. The page gives the
+construction and the identities, no proof; ours follows runs of intervals to the vertices of the
+finite flag.
 
 **8.29 — Corollaire 1 (p. 124).** $\Phi$ is irredundant iff $\Delta_{\mathrm{lac}} =
 \Delta_{\mathrm{int}}$.
-**Lean:** none. Status: *ready*.
+**Lean:** `irredundant_toPrefig_iff`, `irredundant_iff_lacV_eq_intV`, `isRedundantVertex_iff` in
+`Grothendieck/Order/Folder156_8Data.lean`. Status: *proved*. Both on the data and intrinsically: a redundant vertex is an
+interior vertex in $\Phi$ (`isRedundantVertex_iff`).
+
+*Unlabelled, pp. 50–51, 71–72, 81–87, 125–126 (not in the count).* Not formalised: Corollaire 3 of
+p. 50 (struck, its proof on p. 51 entirely struck); pp. 81–84 under the hypothesis of p. 82; the
+Scholie, the Question and the Axiom supp 1 of pp. 86–87; Examples 1–2 of pp. 71–72; the
+« présentation plus simple » and the complementary préfigure of pp. 125–126.
 
 **8.30 — Corollaire 2 (p. 125).** Under H, $\mathrm{supp}^\circ \Phi = \mathrm{Omb}^\circ \Phi_1
 \sqcup \Phi_0$ for $\Phi$ irredundant, $\Phi_1$ its intervals and $\Phi_0$ its points.
@@ -447,14 +503,14 @@ the margin of p. 99: not formalised.
 | 8.10 | 33–35 | Proposition | Mag 1–4 | `IsIndexedFigure`, `isIndexedFigure_iff` | proved | Both directions; necessity of c) uses Prop. 2. Trivial magasins of p. 33: not in the count. |
 | 8.11 | 36–37 | Corollaires 1–6 | Mag 1–4 | `IsMorphism`, `morphism_map_ref`, `morphism_cor1`, `morphism_cor2_compat`, `morphism_cor2_par`, `morphism_cor3`, `morphism_cor4`, `morphism_cor5`, `morphism_cor6`, `injective_of_trivial` | proved | Cor. 1–4 use a), c), d) only; Cor. 5–6 also b), and are our readings of the page. NB of p. 35: `injective_of_trivial`. |
 | 8.12 | 39 | Proposition | Mag 1′, Mag 2′ | `disOf`, `isMagasin'_disOf_iff`, `isFidele_disOf`, `dis_iff_disOf` | proved | Stated with `IsMagasin'` (Mag 1′–4′). |
-| 8.13 | 45–50 | Proposition | sets | — | ready | Formalise also the counterexamples of pp. 52–53. |
-| 8.14 | 47 | Corollaire 1 | (i), `X_j° ≠ ∅` | — | ready |  |
-| 8.15 | 48 | Corollaire 2 | (i) | — | ready |  |
-| 8.16 | 69 | Théorème | Mag 1–4, (i)–(iv) | — | ready |  |
-| 8.17 | 76–77 | Proposition | Mag L | — | ready | Verification written out in the reading. |
-| 8.18 | 77 | Corollaire | Mag L | — | ready |  |
-| 8.19 | 85 | Proposition | Mag 1–4 | — | ready |  |
-| 8.20 | 86 | Corollaires | as above | — | ready |  |
+| 8.13 | 45–50 | Proposition | sets, `X_i` increasing | `famCondI_iff_condII`, `famCondI_iff_condIII`, `famCondI_iff_condIV`, `famCondI_not_condIII_without_mono`, `ex52_spec`, `ex53_spec` | proved | Needs `i ≤ j ⇒ X_i ⊂ X_j` (margin in ours, body in Book V). Counterexamples of pp. 52–53 proved. |
+| 8.14 | 47 | Corollaire 1 | (i), `X_j° ≠ ∅` | `fam_cor1` | proved |  |
+| 8.15 | 48 | Corollaire 2 | (i) | `fam_cor2`, `famEmbedding` | proved |  |
+| 8.16 | 66–69 | Théorème | Mag 1–4, (i)–(iv) | `theoreme_p69`, `IsExactSupport`, `IsFigElHom` | proved | `Figél(P)` encoded by (α) of p. 66 and p. 68. |
+| 8.17 | 76–77 | Proposition | Mag L 2, Mag 3 | `prop_p76`, `sigmaIsoO`, `sigmaIsoLieux` | proved | The « formel » statement of p. 77, along the reading's footnote. |
+| 8.18 | 77 | Corollaire | Mag L | `sigmaIsoQuasi` | proved |  |
+| 8.19 | 85 | Proposition | Mag 1–4 | `prop_p85` | proved | Full faithfulness with `P` (margin). |
+| 8.20 | 86 | Corollaires | as above | `suppM_iInter`, `suppM_iUnion`, `suppM_sdiff` | proved | Difference for any `Φ, Ψ ⊂ F`. |
 | 8.20a | 92 | Lemme | magasin of `L` | `magL2_iff`, `magL1_iff`, `iv_of_condII`, `anti_magL2_not_condIII`, `condIII'_of_condII`, `threeLines_condIII'_not_magL2` | corrected | Row added by #207. The (i)+(ii) form holds. (iii) as written fails; corrected, it follows from (i)+(ii) but does not imply (ii). The reading's form without (i) is false: `fin2_condII_not_magL2`. |
 | 8.20b | 93 | Lemme | magasin of `L` | `isFidele_iff` | proved | Row added by #207. The page's four cases. |
 | 8.20c | 93 | Corollaire | magasin of `L` | `magL2_lieux_iff` | proved | Row added by #207. « parfait » (second transcription: « ponctuel »), formalised as quasi-ensembliste. |
@@ -466,8 +522,8 @@ the margin of p. 99: not formalised.
 | 8.25a | 112 | Lemme | magasin of `L` | `supp_union_of_posLt`, `supp_union_of_posLt'` | proved | Row added by #220. For préfigures with finitely many vertices, without H; his proof for the singular `X`. |
 | 8.26 | 114 | Lemme | magasin of `L` | `cosupp_compose`, `supp_compose`, `pt_mem_cosupp_pair` | proved | « Trivial (sans Hyp) »: without H. `P_b` is needed. |
 | 8.27 | 115–117 | Théorème | magasin of `L`, H | `supp_eq_ombIntSet`, `ombInt_disjoint`, `exists_irredundant`, `eq_maximal_ombIntSet`, `eq_of_supp_eq`, `constructible_support` | partial | 1) proved, directly, not by his route. 2) (« Vérifier ! ») and the page's other description of `Φ₀` not formalised. |
-| 8.28 | 121–124 | Proposition | magasin of `L` | — | ready |  |
-| 8.29 | 124 | Corollaire 1 | magasin of `L` | — | ready |  |
+| 8.28 | 121–124 | Proposition | magasin of `L` | `prefigEquiv`, `toPrefig_injective`, `toPrefig_dataOf` | proved | Non-empty préfigures with finitely many vertices; no H. |
+| 8.29 | 124 | Corollaire 1 | magasin of `L` | `irredundant_toPrefig_iff`, `irredundant_iff_lacV_eq_intV` | proved |  |
 | 8.30 | 125 | Corollaire 2 | magasin of `L`, H | `supp_eq_ombIntSet_union` | proved | « Pour mémoire ». Finitely many vertices. |
 
 ## 5. Divergences and doubts
@@ -516,3 +572,10 @@ the margin of p. 99: not formalised.
     (`supp_union_of_posLt'`). The row is not in the inventory; added by #220.
 17. **Gap** (8.27, pp. 116–117). Part 2) is doubted on the page (« je ne suis pas sûr »,
     « Vérifier ! »); not formalised.
+18. **Misprint** (8.13, p. 53; 8.17, p. 76). Both transcriptions read $A_i - A_{i-1}$ where $A_i
+    \smallsetminus A_{i+1}$ is meant (p. 53), and $\mathrm{Omb}(A)$ where $\mathrm{Omb}^\circ(A)$
+    is meant (p. 76). Checked by hand (`ex53_spec`, `prop_p76`).
+19. **Gap** (8.13, p. 45). Without the monotonicity of the family, (i) does not give (iii) b)
+    (`famCondI_not_condIII_without_mono`); the hypothesis is a margin in our transcription.
+20. **Gap** (8.16, p. 66). $\mathrm{Fig\acute el}(P)$ is never defined; it is encoded by (α) of
+    p. 66 and the relations of p. 68 (`IsFigElHom`). Checked by hand.

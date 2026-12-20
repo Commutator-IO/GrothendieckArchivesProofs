@@ -3,7 +3,9 @@
 *Algèbre des figures*, chapter V, handwritten notes of 14–18 June 1986, folder 156-5 (48 pages).
 Lean: `Grothendieck/Order/Folder156_5.lean` (pp. 12–14, 38–48),
 `Grothendieck/Order/Folder156_5Sets.lean` (p. 31), `Grothendieck/Order/Folder156_5Model.lean`
-(pp. 1–11 and the true parts of p. 31).
+(pp. 1–11 and the true parts of p. 31), `Grothendieck/Order/Folder156_5Contree.lean` (pp. 7–46:
+compatibility, refinement, subdivision, intersection, the Lemme of p. 40 for topological spaces,
+and the set model of the axioms C).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -73,19 +75,37 @@ $B^\circ$'s class, and $C = B$ by η) and leastness.
 *Unlabelled, pp. 10–11 (not in the count).* The set model of the axioms C of the first mouture:
 the admissible families ordered by sub-figure satisfy C 1 (a bounded family has its union for
 supremum) and C 2 (a figure is the supremum of its multiplicities $F_A$, which are irreducible).
-With `not_C4`, C 4 fails; C 3 and C 5–C 8 are not formalised (they rest on 5.3, 5.5–5.10).
+With 5.3–5.10 (#232) it also satisfies C 3, C 5, C 6 (a)(b)(c), C 7₀, C 8 (0) and C 8 of the
+fifth start of 156-4, with $\preccurlyeq$ an order (`setFig_axioms`); C 4 fails (`not_C4`). C 6
+(b), (c), C 8 (0) and C 8 are not stated on the page (p. 26 says only « C8 trivial »); C 8 is
+taken in the form of 156-4, p. 86.
 **Lean:** `SetFig`, `setFig_c1`, `setFig_c2`, `isLUB_union`, `val_eq_union`, `irred_restrict` in
-`Grothendieck/Order/Folder156_5Model.lean`.
+`Grothendieck/Order/Folder156_5Model.lean`; `setFig_c3`, `disj_iff`, `setFig_c5`, `setFig_c6a`,
+`setFig_c6b`, `setFig_c6c`, `admissible_extend`, `subd_extend`, `setFig_c7₀`, `setFig_c8₀`,
+`setFig_c8`, `setFig_isOrder`, `setFig_axioms` in `Grothendieck/Order/Folder156_5Contree.lean`.
 
 *Scholie (p. 7, not in the count).*
 
-**5.3 — Proposition (pp. 7–11).** Equivalent forms of the compatibility of two figures, starting
-with « $F \cup G$ is admissible and $F$, $G$ are sub-figures of it ».
-**Lean:** none. Status: *ready*.
+**5.3 — Proposition (pp. 7–11).** For admissible $F$, $G$, equivalent forms of their
+compatibility: a) $F \cup G$ is admissible and $F$, $G$ are sub-figures of it (a′) they are
+sub-figures of a common figure); b), c) conditions on $F \cap G$ and on the least members; d) the
+« Remarque à prop. p. 7 » of p. 11.
+**Lean:** `CompatA`, `CompatB`, `CompatC`, `CompatD`, `prop_p7`, `compatA_of_compatible`,
+`compatB_of_compatA`, `compatC_of_compatB`, `compatA_of_compatC`, `compatD_of_compatA`,
+`compatC_of_compatD` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*. His chain a′) ⇔ a) ⇒ b) ⇒ c) ⇒ a) is
+followed; d), with no proof on the page, is a) ⇒ d) ⇒ c), as in the reading. In b) ⇒ c) both
+transcriptions read the intersection closed « dans $\Psi$ »; the argument needs $\mathfrak{L} \cap
+\Psi$ closed in $\mathfrak{L}$ (divergence 7).
 
-**5.4 — Corollaires 1–3 (pp. 9–10).** For compatible $F$, $G$: traces on $\vert F \vert \cap
-\vert G \vert$ agree; supports determine inclusion; unions of compatible figures.
-**Lean:** none. Status: *ready*. The converse of 1) is false, as the page says.
+**5.4 — Corollaires 1–3 (pp. 9–10).** For compatible $F$, $G$: 1) they induce the same figure on
+$\vert F \vert \cap \vert G \vert$; 2) $F \subset G$ iff $\vert F \vert \subset \vert G \vert$;
+3) unions of compatible figures.
+**Lean:** `cor1_p9`, `cor2_p9`, `cor3_p10`, `strataFam`, `compatible_strataFam_iff`,
+`cor1_p9_converse_false` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*. Cor. 1 from 5.2 applied in $F \cup
+G$, Cor. 2 from c), not through the Scholie of p. 7, Cor. 3 from a). The converse of 1) is false,
+as the page says: $\mathfrak{L}$ and $\mathfrak{L}^\circ$ are compatible only if equal
+(`compatible_strataFam_iff`), with the example $\{\{p\}, \{p, q\}\}$ (`cor1_p9_converse_false`,
+ours).
 
 *Unlabelled, pp. 12–14 (not in the count).* The page asserts that the poset $\mathcal{M}$ of
 multiplicities is connected, so that the axiom C 4 of the first mouture is vacuous. False for
@@ -94,28 +114,45 @@ component, and $\{L\}$, $\{\{x\}\}$ are incompatible multiplicities in different
 **Lean:** `sameComp_univ`, `not_compatible_univ`, `not_C4` in
 `Grothendieck/Order/Folder156_5.lean`.
 
-**5.5 — Proposition (pp. 19–22).** Equivalent forms of $F \ll G$ (form a): every $A \in F$ has a
-least member $\varphi(A)$ of $G$ containing it, and $A \cap B$ is a union of members of $F$).
-**Lean:** none (form a) is the definition `Sets.Raff`). Status: *ready*.
+**5.5 — Proposition (pp. 19–22).** Equivalent forms of $F \ll G$: a) every $A \in F$ has a
+least member $\varphi(A)$ of $G$ containing it, and $A \cap B$ is a union of members of $F$; b),
+b′) through the open strata; b″) (margin of p. 21). $\ll$ is an order (p. 22).
+**Lean:** `Raff`, `RaffB`, `RaffB'`, `RaffSpec`, `prop_p19`, `raff_iff_spec`, `raff_of_subFig`,
+`raff_refl`, `raff_trans`, `raff_antisymm` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*. His proof: a) ⇒ b)
+(p. 20, $A^\circ \subset \varphi(A)^\circ$), b) ⇒ b′) by the marginal lemma of p. 20, b′) ⇒ a)
+(p. 21); b″) proved directly. The page writes « $A \cap F$ » for $A \cap B$.
 
-**5.6 — Proposition (pp. 22–23).** For $F \ll G$, three forms of « $F$ is a subdivision of $G$ »:
-$F$ maximal among refinements of $G$; $\vert F \vert = \vert G \vert$; a third.
-**Lean:** none (the definition used is $\vert F \vert = \vert G \vert$, `Sets.Subd`). Status:
-*ready*.
+**5.6 — Proposition (pp. 22–23).** For $F \ll G$, equivalent: a) $F$ is maximal among the
+refinements of $G$ (a subdivision); b) $\vert F \vert = \vert G \vert$; c) every open stratum of
+$G$ is a union of open strata of $F$ (margin of p. 23).
+**Lean:** `Subd`, `MaxRaff`, `StrataUnion`, `prop_p22`, `raff_union`, `pts`, `nb_p26` in `Grothendieck/Order/Folder156_5Contree.lean`.
+Status: *proved*. His argument for a) ⇒ b): for $x \in \vert G \vert \smallsetminus \vert F
+\vert$, $F \cup \{\{x\}\}$ refines $G$ (Corollaire of p. 23, `raff_union`). In a) ours reads
+« élément maximal », Book V « minimal »; the proof needs maximal.
 
 **5.7 — Proposition (p. 25).** $F \ll G$ iff $F$ is a sub-figure of a subdivision of $G$.
-**Lean:** none. Status: *ready*. The page's $G' = F \amalg \coprod \{\{x\}\}$.
+**Lean:** `prop_p25` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*. His proof, with $G' = F \amalg
+\coprod_{x \in \vert G \vert \smallsetminus \vert F \vert} \{\{x\}\}$ (Book V reads $\vert F \vert
+\smallsetminus \vert G \vert$ and « de $F$ »; ours, which the proof needs, is kept).
 
-**5.8 — Proposition (p. 28).** $F.G$ is the infimum of $F$ and $G$ for $\ll$; every family has an
-infimum, of support $\bigcap \vert F_i \vert$.
-**Lean:** none. Status: *ready*.
+**5.8 — Proposition (p. 28).** $F.G$ is the infimum of $F$ and $G$ for $\ll$, with support $\vert
+F \vert \cap \vert G \vert$; every family has an infimum, of support $\bigcap \vert F_i \vert$;
+$F.G = F \cap G$ for compatible $F$, $G$.
+**Lean:** `interFig`, `interFig_eq`, `prop_p28`, `infFig`, `prop_p28_family`, `interFig_eq_inter` in
+`Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*. For the empty family the infimum is $\{L\}$. Not his route (he
+reads the infimum off the diagram of p. 27): $F.G$ is the figure of $\vert F \vert \cap \vert G
+\vert$ with the intersection of the two preorders, then b″).
 
-**5.9 — Proposition (p. 29).** $F \mapsto F.G$ respects $\ll$, $\preccurlyeq$ and $\le$.
-**Lean:** none. Status: *ready*.
+**5.9 — Proposition (p. 29).** $F' \mapsto F'.G$ respects $\ll$, $\preccurlyeq$ and $\le$, and
+$F'.G = \{C \in F.G \mid C \subset \vert F' \vert\}$ for $F' \le F$.
+**Lean:** `prop_p29` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*. a), b) as on the page; c) by the
+preorder description, not his argument.
 
-**5.10 — Corollaire (p. 29).** Axiom C 6 holds for set figures: the subdivision of $G \le F$
-induced by $F' \preccurlyeq F$ is $F'.G$, and it is unique.
-**Lean:** none (`Sets.trace` is $F'.G$). Status: *ready*. Not detailed on the page.
+**5.10 — Corollaire (p. 29).** Axiom C 6 holds for set figures: for $G \le F$ and $F'
+\preccurlyeq F$, $F'.G = \{A \in F' \mid A \subset \vert G \vert\}$ is the unique subdivision of
+$G$ that is a sub-figure of $F'$.
+**Lean:** `cor_p29`, `eq_trace`, `setFig_c6a` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*. Not detailed on
+the page; proved as the reading suggests, from b) and c) of 5.9, with the margin's form.
 
 **5.11 — Corollaire (p. 31).** Among the subdivisions $F''$ of $F$ inducing $G'$ on the
 sub-figure $G$, $F' = G' \cup (F \smallsetminus G)$ is characterised by each of: a) the largest
@@ -141,9 +178,14 @@ argument).
 the set $\mathfrak{T}$ of topologies finer than $\tau$ inducing $\tau'_0$ has a coarsest element
 $\tau'$, with explicit closed sets (points (a)–(d)).
 **Lean:** `glue`, `glue_isPreorder`, `glue_admits`, `le_glue` in
-`Grothendieck/Order/Folder156_5.lean`. Status: *partial*. Proved for ultra-topologies (preorders):
-the glued preorder of point (d) is in $\mathfrak{T}$ and every element of $\mathfrak{T}$ is finer
-(point (a)). The page has arbitrary topological spaces, and points (b), (c) are not formalised.
+`Grothendieck/Order/Folder156_5.lean`; `GlueClosed`, `topSet`, `glueTop`, `lemma_p40_a`,
+`lemma_p40_b`, `lemma_p40_c`, `lemma_p40_d` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *proved*. (a), (b), (c) for
+arbitrary topological spaces (Mathlib `TopologicalSpace`), by the page's proof of pp. 42–43: the
+closed sets of (b) form a topology finer than $\tau$ inducing $\tau'_0$, coarser than every element
+of $\mathfrak{T}$. (d): $\tau'$ is Alexandrov when $\tau$ and $\tau'_0$ are (`lemma_p40_d`), and
+the preorder of (d) is `glue` (`glue_admits`, `le_glue`). That `glue` is the specialisation
+preorder of `glueTop` is not proved (divergence 8). (b) reads « fermée pour $\mathcal{T}'$ » in
+ours, « pour $\tau$ » in Book V.
 
 *Unlabelled, pp. 41–48 (not in the count).* The corollary of p. 45 ($\tau$ is final for
 $(S, \tau') \to S$ and $(T, \tau|_T) \to S$); characterisation e) of pp. 41–42 is false, as
@@ -154,8 +196,12 @@ of $U = S \smallsetminus T$ has the same closure for $\tau$ and $\tau'$) charact
 
 **5.13 — Corollaire (p. 46).** If the fibres $\varphi^{*-1}(J_{\le x})$ are weakly contractible,
 so are the $\varphi^{-1}(I_{\le x})$.
-**Lean:** none. Status: *ready*. Needs a notion of (weakly) contractible poset; a fibre outside
-$J$ has a greatest element.
+**Lean:** `cor_p46` in `Grothendieck/Order/Folder156_5Contree.lean`. Status: *partial*. In the preorder encoding of
+`Folder156_5.lean` ($I$, $I'$ replaced by $S$ with $r$ and with `glue r T r₀`), for every property
+of preordered parts that depends only on the induced preorder and holds when the part has a
+greatest element. The page's step is the proof: over $x \notin J$ the fibre has the greatest
+element $x$. Weak contractibility and the quotients $I$, $I'$ need the homotopy theory of posets
+(nerves), which Mathlib does not have; not encoded.
 
 ## 4. Status table
 
@@ -163,17 +209,17 @@ $J$ has a greatest element.
 |---|---|---|---|---|---|---|
 | 5.1 | 1–2 | Proposition 1 | sets | `prop1_one_iff_two`, `prop1_two_three`, `prop1_three_one`, `admissible_iff` | proved | For points of `|F|` (both transcriptions: « `x ∈ L` »). |
 | 5.2 | 6–7 | Proposition | admissible | `prop_p6`, `stratum_subFig`, `admissible_of_subFig` | proved | b) ⇒ a) without the margin's saturation. |
-| 5.3 | 7–11 | Proposition | admissible | — | ready |  |
-| 5.4 | 9–10 | Corollaires 1–3 | admissible | — | ready | The converse of 1) is false, as the page says. |
-| 5.5 | 19–22 | Proposition | admissible | — | ready |  |
-| 5.6 | 22–23 | Proposition | admissible | — | ready |  |
-| 5.7 | 25 | Proposition | admissible | — | ready |  |
-| 5.8 | 28 | Proposition | admissible | — | ready |  |
-| 5.9 | 29 | Proposition | admissible | — | ready |  |
-| 5.10 | 29 | Corollaire | admissible | — | ready | Not detailed on the page. |
+| 5.3 | 7–11 | Proposition | admissible | `prop_p7` | proved | a), a′), b), c), d) equivalent. d) (p. 11) has no proof on the page. |
+| 5.4 | 9–10 | Corollaires 1–3 | admissible | `cor1_p9`, `cor2_p9`, `cor3_p10`, `cor1_p9_converse_false` | proved | The converse of 1) is false, as the page says. |
+| 5.5 | 19–22 | Proposition | admissible | `prop_p19`, `raff_iff_spec`, `raff_antisymm` | proved | `≪` is an order. |
+| 5.6 | 22–23 | Proposition | admissible | `prop_p22`, `raff_union` | proved |  |
+| 5.7 | 25 | Proposition | admissible | `prop_p25` | proved |  |
+| 5.8 | 28 | Proposition | admissible | `prop_p28`, `prop_p28_family`, `interFig_eq_inter` | proved | Not his route: preorder description. |
+| 5.9 | 29 | Proposition | admissible | `prop_p29` | proved |  |
+| 5.10 | 29 | Corollaire | admissible | `cor_p29`, `eq_trace`, `setFig_c6a` | proved | Not detailed on the page. |
 | 5.11 | 31 | Corollaire | admissible | `Sets.not_corP31`, `Sets.example1_p31`, `Sets.example2_p31`, `Sets.condB_iff_condC`, `Sets.condC_condD_iff`, `Sets.subd_extended` | corrected | b) ⇔ c) ⇔ d) ⇔ `F″ = F′` is false on two points. True: b) ⇔ c); c) ∧ d) ⇔ `F″ = F′`; the struck a). |
-| 5.12 | 40 | Lemme | topology | `glue_admits`, `le_glue` | partial | Proved for preorders (Alexandrov topologies). The page has any topological space, with (b) and (c). |
-| 5.13 | 46 | Corollaire | finite posets | — | ready | Needs a notion of (weakly) contractible poset. |
+| 5.12 | 40 | Lemme | topology | `glue_admits`, `le_glue`, `lemma_p40_a`, `lemma_p40_b`, `lemma_p40_c`, `lemma_p40_d` | proved | (a)–(c) for any topological space; (d) Alexandrov. `glue` as specialisation preorder of `glueTop` not proved. |
+| 5.13 | 46 | Corollaire | finite posets | `cor_p46` | partial | In the preorder encoding, for properties holding with a greatest element. Weak contractibility not encoded (no nerves in Mathlib). |
 
 ## 5. Divergences and doubts
 
@@ -183,7 +229,7 @@ $J$ has a greatest element.
 2. **False** (pp. 12–14). $\mathcal{M}$ is not connected and C 4 is not vacuous (`not_C4`).
 3. **False** (e), pp. 41–42, refuted by the author on p. 48). Checked in Lean on his three-point
    model (`threePoint_e_false`).
-4. **Gap** (5.10, p. 29). Not detailed on the page. Checked by hand.
+4. **Gap** (5.10, p. 29). Not detailed on the page; proved from 5.9 (`cor_p29`).
 5. **Gap** (5.11, pp. 32–33). The proof of b ⇔ c ⇔ d rests on a lemma announced and never
    written; the two examples refute it in each direction. What is true is proved
    (`Sets.condB_iff_condC`, `Sets.condC_condD_iff`), and the struck a) holds
@@ -191,3 +237,11 @@ $J$ has a greatest element.
 6. **Misprint** (5.1, pp. 1–2). Both transcriptions write « pour tout $x \in L$ » in 1° and
    « $\forall x \in \mathfrak{L}$ » in β) where points of $\vert F \vert$ are meant
    (`prop1_one_iff_two`). Checked by hand.
+7. **Misprint** (5.3, p. 8). In b) ⇒ c) both transcriptions read the intersection closed « dans
+   $\Psi$ »; the argument needs $\mathfrak{L} \cap \Psi$ closed in $\mathfrak{L}$ (`prop_p7`).
+   Likewise « $A \cap F$ » for $A \cap B$ on p. 19 (`prop_p19`). Checked by hand.
+8. **Gap** (5.12 (d), pp. 40–41). The preorder of (d) and the topology of (a)–(c) are proved
+   separately (`glue_admits`, `lemma_p40_b`); that `glue` is the specialisation preorder of
+   `glueTop` is not proved. Checked by hand.
+9. **Gap** (5.13, p. 46). Weak contractibility is not encoded; only the page's step is
+   (`cor_p46`). Checked by hand.
