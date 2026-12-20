@@ -23,15 +23,15 @@ The statements are summarised in our words; the exact wording is on the page.
 
 | Chapter | Folder, dates | Document | Lean files |
 |---|---|---|---|
-| I. Segments and lieux | 156-1, 5–7 June | [chapter-1-segments.md](chapter-1-segments.md) | `Grothendieck/Order/Folder156_1.lean`, `Grothendieck/Order/Folder156_1Orientation.lean` |
+| I. Segments and lieux | 156-1, 5–7 June | [chapter-1-segments.md](chapter-1-segments.md) | `Grothendieck/Order/Folder156_1.lean`, `Grothendieck/Order/Folder156_1Orientation.lean`, `Grothendieck/Order/Folder156_1Completions.lean` |
 | II. Failles, lieux and rives | 156-2, 6–7 June | [chapter-2-failles.md](chapter-2-failles.md) | `Grothendieck/Order/Folder156_2.lean` |
 | III. Tronçons and cuts | 156-3, 8–9 June | [chapter-3-troncons.md](chapter-3-troncons.md) | `Grothendieck/Order/Folder156_3.lean`, `Grothendieck/Order/Folder156_3Moderate.lean` |
-| IV. Analysis situs, first mouture | 156-4, 10–14 June | [chapter-4-contrees.md](chapter-4-contrees.md) | `Grothendieck/Order/Folder156_4.lean`, `Grothendieck/Order/Folder156_4Axioms.lean`, `Grothendieck/Order/Folder156_4Starts.lean`, `Grothendieck/Order/Folder156_4Rest.lean` |
+| IV. Analysis situs, first mouture | 156-4, 10–14 June | [chapter-4-contrees.md](chapter-4-contrees.md) | `Grothendieck/Order/Folder156_4.lean`, `Grothendieck/Order/Folder156_4Axioms.lean`, `Grothendieck/Order/Folder156_4Starts.lean`, `Grothendieck/Order/Folder156_4Rest.lean`, `Grothendieck/Order/Folder156_4Completions.lean` |
 | V. Algèbre des figures | 156-5, 14–18 June | [chapter-5-set-figures.md](chapter-5-set-figures.md) | `Grothendieck/Order/Folder156_5.lean`, `Grothendieck/Order/Folder156_5Sets.lean`, `Grothendieck/Order/Folder156_5Model.lean`, `Grothendieck/Order/Folder156_5Contree.lean` |
 | VI. Analysis situs, second mouture | 156-6, 18–22 June | [chapter-6-ateliers.md](chapter-6-ateliers.md) | `Grothendieck/Order/Folder156_6.lean`, `Grothendieck/Order/Folder156_6Atelier.lean`, `Grothendieck/Order/Folder156_6Lieux.lean` |
 | VII. Analysis situs, third mouture | 156-7, 23–26 June | [chapter-7-supports.md](chapter-7-supports.md) | `Grothendieck/Order/Folder156_7.lean`, `Grothendieck/Order/Folder156_7ML.lean`, `Grothendieck/Order/Folder156_7Ficelle.lean`, `Grothendieck/Order/Folder156_7Grid.lean`, `Grothendieck/Order/Folder156_7Atelier.lean`, `Grothendieck/Order/Folder156_7Supports.lean` |
-| VIII. Analysis situs, fourth mouture | 156-8, 26 June – 4 July | [chapter-8-magasins.md](chapter-8-magasins.md) | `Grothendieck/Order/Folder156_8.lean`, `Grothendieck/Order/Folder156_8Magasin.lean`, `Grothendieck/Order/Folder156_8Figures.lean`, `Grothendieck/Order/Folder156_8Prefigures.lean`, `Grothendieck/Order/Folder156_8Supports.lean`, `Grothendieck/Order/Folder156_8Data.lean` |
-| IX. Dispositions and spatios | 156-9, 5–15 July | [chapter-9-spatios.md](chapter-9-spatios.md) | `Grothendieck/Order/Folder156_9.lean`, `Grothendieck/Order/Folder156_9Spatios.lean`, `Grothendieck/Order/Folder156_9Transposes.lean`, `Grothendieck/Order/Folder156_9Strates.lean` |
+| VIII. Analysis situs, fourth mouture | 156-8, 26 June – 4 July | [chapter-8-magasins.md](chapter-8-magasins.md) | `Grothendieck/Order/Folder156_8.lean`, `Grothendieck/Order/Folder156_8Magasin.lean`, `Grothendieck/Order/Folder156_8Figures.lean`, `Grothendieck/Order/Folder156_8Prefigures.lean`, `Grothendieck/Order/Folder156_8Supports.lean`, `Grothendieck/Order/Folder156_8Data.lean`, `Grothendieck/Order/Folder156_8Completions.lean` |
+| IX. Dispositions and spatios | 156-9, 5–15 July | [chapter-9-spatios.md](chapter-9-spatios.md) | `Grothendieck/Order/Folder156_9.lean`, `Grothendieck/Order/Folder156_9Spatios.lean`, `Grothendieck/Order/Folder156_9Transposes.lean`, `Grothendieck/Order/Folder156_9Strates.lean`, `Grothendieck/Order/Folder156_9Completions.lean` |
 
 Chapters IV, VI, VII and VIII are four successive versions (« moutures ») of the same *Analysis
 situs*; their axioms (C, At, ML, Mag) change meaning from one to the next, and each has its own
@@ -62,13 +62,13 @@ Totals, recomputed from the nine status tables by `scripts/check_register.py`:
 | 156-1 | 2 | · | · | 4 | · | · | · | · | 6 |
 | 156-2 | · | · | · | · | · | 3 | 1 | · | 4 |
 | 156-3 | 6 | 3 | · | · | · | · | · | · | 9 |
-| 156-4 | 7 | 6 | 3 | 2 | 2 | · | · | · | 20 |
+| 156-4 | 7 | 7 | 3 | 1 | 2 | · | · | · | 20 |
 | 156-5 | 11 | 1 | · | 1 | · | · | · | · | 13 |
 | 156-6 | 20 | · | 1 | · | · | · | · | · | 21 |
 | 156-7 | 24 | 2 | 4 | 2 | · | · | · | · | 32 |
-| 156-8 | 29 | 3 | · | 2 | · | · | · | · | 34 |
-| 156-9 | 23 | 5 | 1 | 1 | · | · | · | · | 30 |
-| **Total** | **122** | **20** | **9** | **12** | **2** | **3** | **1** | **·** | **169** |
+| 156-8 | 30 | 3 | · | 1 | · | · | · | · | 34 |
+| 156-9 | 23 | 6 | 1 | · | · | · | · | · | 30 |
+| **Total** | **123** | **22** | **9** | **9** | **2** | **3** | **1** | **·** | **169** |
 
 The register had 168 rows: the 165 of the inventory and 8.20a–c, added by #207. Row 8.25a
 (156-8, p. 112, a lemma on supports missing from the inventory) was added by #220, hence 169.

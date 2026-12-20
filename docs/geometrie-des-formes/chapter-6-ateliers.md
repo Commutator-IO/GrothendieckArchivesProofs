@@ -86,7 +86,10 @@ relabelling of it, while $(U_0)_{\{0\}} = \{\{0\}\} \notin H_0$. The page itself
 (« J'espère que je n'ai pas oublié d'axiome ! »). The witness is the one of Book V, *Tame
 topology and finite figures*, working version of 15 December 2026, chapter
 `06k_atstar_representation.tex` (AI-produced, no human review), here checked in Lean. The
-corrected equivalence (with the clause) is not proved.
+corrected equivalence (with the clause) is not proved; #239 did not advance it. It needs At\*1,
+At\*3, At\*4, At\*5 for $\{\mathrm{Multomb}\,F\}$ (At\*2 and the clause are done), the inverse
+construction $(\mathfrak{F}_\mathcal{M}, \subset, \ll_E)$ with At 1–At 7 checked, and the two
+natural isomorphisms; Book V's chapter gives a proof of this shape.
 
 *Unlabelled, p. 40 (not in the count).* In $\mathfrak{F} = \mathfrak{P}(I)$ ordered by inclusion,
 a closed family (an abstract simplicial complex) is specious iff it is $\mathfrak{P}(I')$; for

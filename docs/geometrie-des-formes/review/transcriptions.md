@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#236, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#239, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -25,6 +25,8 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-3, 28 (description of $S$) | $T \subset \mathcal{L}_{<x}$ | $T \subset \mathcal{L}_{<a}$ | Ours (`PT.Prop28Set`), the one that agrees with b). Both are refuted as a description of $S$. |
 | 156-3, 28 (« Cor 2 ») | a second corollary | a struck beginning; the right interstitial defined « de même » | `PT.Cor2` formalises the « de même » sentence; the mathematics is the same. |
 | 156-4, 41 (a) ⇒ b) of the Proposition) | $F \cup F_X$ | the same | Both slip: $F' \cup F_X$ is meant (`Depart3.prop_p41_ab`). |
+| 156-4, 62 (struck paragraph after Corollaire 2) | « Je n'ai pas pu déduire … » | that not every non-empty figure need have a component, but figures of finite type do | No effect: struck; the Proposition is proved for any figure under sup-primeness (`Depart5.prop_p62`). |
+| 156-4, 63 (margin) | fragmentary | « Dans tout ceci, on n'a pas besoin de C3 » | Book V's: C 3 is not used (`Depart5.prop_p62`). |
 | 156-4, 74 (axiom invoked for the Lemma) | — | « C5 » over a struck « 6 » | No effect: the Lemma is proved from C 6 (a) (`Depart5.lemma_p73`). |
 | 156-4, 78 (Proposition b)) | « caractérisé par » the induced sub-figure being $\neq X$ | an insertion citing « C12 », doubtful | No effect: the claim formalised, a least stratum exists, is common to both (`Depart5.PropP78b`, refuted). |
 | 156-4, 82 (reference in the Corollaire) | « p. 78 », doubtful | « prop. p. 76 » | The Proposition meant is that of pp. 78–79. |
@@ -85,6 +87,7 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-8, 108 (Théorème, 8.25) | $F_D$ « la figure fermée des strates constructibles », doubtful | « formée des strates interstitielles » | Both mean $F_D$ (`prefigConn`). |
 | 156-8, 112 (margin) | « Ici il faut supposer $\Phi, \Psi$ des profigures » | « Oui, il faut supposer … des préfigures » | Same content; proved for préfigures (`supp_union_of_posLt'`). |
 | 156-8, 116 (Théorème, 8.27) | « maximaux pour $\mathring{\ll}$ » | adds « (ou pour $\ll$, c'est pareil) », and « réunion disjointe » inserted | No effect on the statement (`eq_maximal_ombIntSet`, `ombInt_disjoint`). |
+| 156-8, 117 (Théorème, 2)) | $\bar S = \mathrm{supp}^\circ(\bar\Phi)$, « je ne suis pas sûr », « Vérifier ! » | $S = \mathrm{Supp}^\circ(\bar\Phi)$, « on fera attention que $\bar\Phi$ peut fort bien être morcelée », « À vérifier ! » | Same claim, proved (`thm_p117_2`, `supp_clos_supp`). |
 | 156-8, 122 (data of a préfigure) | the datum $\Psi$ numbered « 1°) » | « 4°) » | Numbering only (`PrefigData`). |
 | 156-8, 124 (Proposition) | « Toute préfigure » | « Toute figure » | Ours: the statement is about préfigures (`prefigEquiv`). |
 | 156-9, 5 (Corollaire, last line) | $X \triangleleft Y \Rightarrow X \mathbin{\vert o\vert} Y$ | a two-way arrow | Ours: the converse is false (`Strates.incid_iff_dis_false`). |
@@ -92,6 +95,8 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-9, 9 ($\mathring{\ll}$ on $I_{<a}$) | $X \le a$ | $X < a$ | Book V's: with ours the Lemme of p. 11 is false (`Strates.lemme_p11_page_false`). |
 | 156-9, 11 (Lemme) | « il f. et s. » | « il faut » | Ours: both directions hold (`Strates.lemme_p11`). |
 | 156-9, 15 (Théorème) | « $\hat{\mathcal{A}}$-préfigure » | « $\hat{\mathcal{A}}$-polygone » | Ours (`Strates.IsHPrefig`). |
+| 156-9, 46 (margin) | « qu'il faut supposer », uncertain | « rappeler\|supposer ici, comme condition (i) » | Same content: At 4 is assumed (`prop49`). |
+| 156-9, 49 (Proposition) | « avec les seuls axiomes » | the same | Both: as listed, false (`prop49_page_false`); At 4 added (`prop49`). |
 | 156-9, 49 (Atspat 2) | $X \trianglelefteq Y$ (a stroke after $\mathbin{\vert o\vert}$ noted) | $X \triangleleft Y$ | Book V's: with ours Atspat 2 contradicts antireflexivity (`atspat2_page_false`). |
 | 156-9, 76–87 | « disposition » | « disjoncteur », « structure de disjonction » | Ours, the word of the rest of the folder. |
 | 156-9, 83 (Corollaire 1 (ii)) | « surjection » struck | « est surjection » kept, underlined | Ours: with « surjection » onto $\mathfrak{P}(E')$, (ii) is not equivalent (`cor1_p83_surjection_false`). |

@@ -8,7 +8,7 @@ and the magasin of an ordered set, pp. 89–101), `Grothendieck/Order/Folder156_
 `Grothendieck/Order/Folder156_8Prefigures.lean` (préfigures, components and supports, pp. 96–125),
 `Grothendieck/Order/Folder156_8Supports.lean` (indexed families, support functions, interior
 supports, pp. 45–88), `Grothendieck/Order/Folder156_8Data.lean` (the data of a préfigure,
-pp. 118–124).
+pp. 118–124), `Grothendieck/Order/Folder156_8Completions.lean` (the closed support of p. 117).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -413,7 +413,11 @@ components; 4) it is closed (open) iff its components are.
 `prefigConn_injective`, `eq_prefigConn_of_isConn`, `IsClosedPart`, `isClosedPart_prefigConn_iff`,
 `comp`, `sUnion_components`, `sUnion_injective`, `exists_components`, `isClosedPart_sUnion_iff`
 in `Grothendieck/Order/Folder156_8Prefigures.lean`. Status: *partial*. Proved: 1), 3), and the « closed » halves of 2) and 4). Not
-formalised: the « open » halves, since « ouverte » is not defined on these pages. No H is needed,
+formalised: the « open » halves, since « ouverte » is not defined on these pages; nowhere in 156-8
+(the other occurrences are the « cellules ouvertes » $X^\circ$). The conditions the page gives
+($\mathrm{card}\,D \ge 2$, $\alpha = \partial D$ up to the extremal points of $L$, under H) fit
+« the realisation $\bigcup \vert X \vert^\circ$ is open in the order topology », a guess not
+formalised (#239). No H is needed,
 and surjectivity in 1) and existence in 3) need no finiteness. Our proofs, the page giving none:
 $F_D \smallsetminus \alpha$ is connected by induction along the flag; conversely in a connected
 préfigure every inner vertex $t$ has $P_t \in \Phi$ and every interval between consecutive
@@ -443,10 +447,18 @@ vertex), and then $\mathrm{supp}^\circ \Phi = \mathrm{Omb}^\circ \Phi$, a disjoi
 description of the smallest closed constructible support containing a given one.
 **Lean:** `IsRedundantVertex`, `Irredundant`, `ombIntSet`, `supp_eq_ombIntSet`, `ombInt_disjoint`,
 `exists_irredundant`, `eq_maximal_ombIntSet`, `eq_of_supp_eq`, `constructible_support` in
-`Grothendieck/Order/Folder156_8Prefigures.lean`. Status: *partial*. 1) is proved: $\Phi$ is the set of $\mathring{\ll}$-maximal
-elements of its support (`eq_maximal_ombIntSet`), which gives uniqueness; the page's other
-description of the points $\Phi_0$ is not formalised. 2), about which the page says « je ne suis
-pas sûr » and « Vérifier ! », is not formalised. The formula $\mathrm{supp}^\circ \Phi =
+`Grothendieck/Order/Folder156_8Prefigures.lean`; `thm_p117_2`, `supp_clos_supp`,
+`isClosedPart_supp`, `clos`, `isPrefig_clos` in `Grothendieck/Order/Folder156_8Completions.lean`. Status: *proved*. 1) is proved:
+$\Phi$ is the set of $\mathring{\ll}$-maximal elements of its support (`eq_maximal_ombIntSet`),
+which gives uniqueness; the page's other description of the points $\Phi_0$ is not formalised.
+2), about which the page says « je ne suis pas sûr » and « Vérifier ! », is proved (#239), for
+any partial order $L$ and without H: $\mathrm{supp}^\circ \bar\Phi$ ($\bar\Phi$ the closure of
+$\Phi$ under faces) is the support of a finite figure, contains $\mathrm{supp}^\circ \Phi$, and
+lies in the support of every finite figure whose support contains $\mathrm{supp}^\circ \Phi$; it
+equals $\mathrm{supp}^\circ \tilde S$, as the margin says. Ours, the page giving no proof: the
+support of a finite figure is closed for $\le$ (`isClosedPart_supp`; if $S_{a,b}$ is in it and
+$P_a$ in the cosupport, the first element of the figure after $a$ gives an interval of the
+cosupport meeting $S_{a,b}$). The formula $\mathrm{supp}^\circ \Phi =
 \mathrm{Omb}^\circ \Phi$ is proved directly, not by his route (components, the lemma of p. 112,
 the composition lemma): each vertex of an irredundant $\Phi$ is cut off by an element of
 $\mathrm{cosupp}^\circ \Phi$ ($P_t$ itself, or an interval on its free side, given by H at the
@@ -518,10 +530,10 @@ the margin of p. 99: not formalised.
 | 8.22 | 97–98 | Lemme et théorème | magasin of `L` | `canonFig_dis_iff`, `canonFig_pairwise_dis_iff`, `figOf_isFigure`, `figOf_injective`, `exists_figOf` | proved | The theorem, `𝒯 ↦ F_𝒯` bijective onto the finite figures, by the page's indication (#220). |
 | 8.23 | 99 | Lemme 1 | magasin of `L`, H | `supp_tilde`, `supp_pt`, `supp_iv`, `ombInt_iv`, `supp_iv_left`, `supp_iv_right` | proved | With Cor. 1–4 of p. 100. `Omb X ⊂ supp X` without H: `ombSet_subset_supp_tilde`. Fails without H: `can_supp_segment`. |
 | 8.24 | 107–108 | Lemme | magasin of `L` | `union_isPrefig_iff`, `components_iff`, `union_isPrefig_one_sided_false` | corrected | One-sided as both transcriptions write it, false by symmetry; with « or », the reading's form, proved. |
-| 8.25 | 108–110 | Théorème | magasin of `L` | `isPrefig_prefigConn`, `isConn_prefigConn`, `prefigConn_injective`, `eq_prefigConn_of_isConn`, `isClosedPart_prefigConn_iff`, `sUnion_components`, `sUnion_injective`, `exists_components`, `isClosedPart_sUnion_iff` | partial | 1), 3) and the « closed » halves of 2), 4) proved, without H. « Open » is not defined on these pages: not formalised. |
+| 8.25 | 108–110 | Théorème | magasin of `L` | `isPrefig_prefigConn`, `isConn_prefigConn`, `prefigConn_injective`, `eq_prefigConn_of_isConn`, `isClosedPart_prefigConn_iff`, `sUnion_components`, `sUnion_injective`, `exists_components`, `isClosedPart_sUnion_iff` | partial | 1), 3) and the « closed » halves of 2), 4) proved, without H. « Ouverte » is defined nowhere in 156-8: not formalised. |
 | 8.25a | 112 | Lemme | magasin of `L` | `supp_union_of_posLt`, `supp_union_of_posLt'` | proved | Row added by #220. For préfigures with finitely many vertices, without H; his proof for the singular `X`. |
 | 8.26 | 114 | Lemme | magasin of `L` | `cosupp_compose`, `supp_compose`, `pt_mem_cosupp_pair` | proved | « Trivial (sans Hyp) »: without H. `P_b` is needed. |
-| 8.27 | 115–117 | Théorème | magasin of `L`, H | `supp_eq_ombIntSet`, `ombInt_disjoint`, `exists_irredundant`, `eq_maximal_ombIntSet`, `eq_of_supp_eq`, `constructible_support` | partial | 1) proved, directly, not by his route. 2) (« Vérifier ! ») and the page's other description of `Φ₀` not formalised. |
+| 8.27 | 115–117 | Théorème | magasin of `L`, H for 1) | `supp_eq_ombIntSet`, `ombInt_disjoint`, `exists_irredundant`, `eq_maximal_ombIntSet`, `eq_of_supp_eq`, `constructible_support`, `thm_p117_2`, `isClosedPart_supp` | proved | 1) directly, not by his route. 2) (« Vérifier ! ») proved without H (#239). The page's other description of `Φ₀` not formalised. |
 | 8.28 | 121–124 | Proposition | magasin of `L` | `prefigEquiv`, `toPrefig_injective`, `toPrefig_dataOf` | proved | Non-empty préfigures with finitely many vertices; no H. |
 | 8.29 | 124 | Corollaire 1 | magasin of `L` | `irredundant_toPrefig_iff`, `irredundant_iff_lacV_eq_intV` | proved |  |
 | 8.30 | 125 | Corollaire 2 | magasin of `L`, H | `supp_eq_ombIntSet_union` | proved | « Pour mémoire ». Finitely many vertices. |
@@ -571,7 +583,7 @@ the margin of p. 99: not formalised.
     préfigures, and the proof of pp. 113–114 treats only the singular $X$. Proved for préfigures
     (`supp_union_of_posLt'`). The row is not in the inventory; added by #220.
 17. **Gap** (8.27, pp. 116–117). Part 2) is doubted on the page (« je ne suis pas sûr »,
-    « Vérifier ! »); not formalised.
+    « Vérifier ! »); it holds, without H (`thm_p117_2`).
 18. **Misprint** (8.13, p. 53; 8.17, p. 76). Both transcriptions read $A_i - A_{i-1}$ where $A_i
     \smallsetminus A_{i+1}$ is meant (p. 53), and $\mathrm{Omb}(A)$ where $\mathrm{Omb}^\circ(A)$
     is meant (p. 76). Checked by hand (`ex53_spec`, `prop_p76`).
