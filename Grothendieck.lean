@@ -149,6 +149,7 @@ public import Grothendieck.Combinatorics.Folder88Hyperbolic
 public import Grothendieck.Combinatorics.Folder89
 public import Grothendieck.Geometry.Folder161_6
 public import Grothendieck.Geometry.Folder161_6Group
+public import Grothendieck.Geometry.Folder161_6Gamma
 public import Grothendieck.Geometry.Folder69
 public import Grothendieck.Geometry.Folder69Count432
 public import Grothendieck.Geometry.Folder69FiveBases
