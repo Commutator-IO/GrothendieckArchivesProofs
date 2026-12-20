@@ -147,6 +147,7 @@ public import Grothendieck.Combinatorics.Folder89
 public import Grothendieck.Geometry.Folder161_6
 public import Grothendieck.Geometry.Folder69
 public import Grothendieck.Geometry.Folder69Count432
+public import Grothendieck.Geometry.Folder69FiveBases
 public import Grothendieck.Geometry.Folder69Petersen
 public import Grothendieck.Geometry.Folder69SkewPairs
 public import Grothendieck.Geometry.Folder70
