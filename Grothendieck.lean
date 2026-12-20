@@ -171,6 +171,7 @@ public import Grothendieck.NumberTheory.Folder6
 public import Grothendieck.NumberTheory.Folder6WeilPolynomial
 public import Grothendieck.NumberTheory.Folder78
 public import Grothendieck.Order.Folder156_1
+public import Grothendieck.Order.Folder156_1Orientation
 public import Grothendieck.Order.Folder156_2
 public import Grothendieck.Order.Folder156_3
 public import Grothendieck.Order.Folder156_4
