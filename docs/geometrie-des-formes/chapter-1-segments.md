@@ -3,7 +3,8 @@
 *Vers une géométrie des formes (topologiques)*, chapter I, handwritten notes of 5–7 June 1986,
 folder 156-1 (26 pages). Lean: `Grothendieck/Order/Folder156_1.lean`,
 `Grothendieck/Order/Folder156_1Orientation.lean` (Corollaire 1 and digons, the orientation theorem),
-`Grothendieck/Order/Folder156_1Completions.lean` (the shape of a failure of Corollaire 1).
+`Grothendieck/Order/Folder156_1Completions.lean` (the shape of a failure of Corollaire 1),
+`Grothendieck/Order/Folder156_1Finish.lean` (Corollaires 1–4 of pp. 5–6 in any model).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -56,13 +57,14 @@ axiom (`Data.Axioms.F3`).
 **1.1 — Corollaires 1–4 (pp. 5–6).** From F1 and F2: the interior $I^\circ$ of a segment is
 infinite; the two inclusions offered by F2 exclude each other; $J \mapsto \partial J$ is
 injective, with an explicit image; a segment is determined by its lieux.
-**Lean:** `Data.SegModel.bd_inj` in `Grothendieck/Order/Folder156_1.lean`. Status: *partial*.
-Only the injectivity of $J \mapsto \partial J$ is proved, and only in a model that is a single
-segment (`SegModel`), where it follows from the uniqueness clause of F1. The page proves only
-the first corollary; the reading's footnote proves all four. The other three are not formalised.
-They are within reach in any model, not only a model-segment: the proof of `bd_inj` works with
-$I$ in place of the whole model, and Cor. 1, 2, 4 follow from F1, F2 in a few lines (hand sketches
-in the review of this chapter). Left partial for want of time, not for a mathematical reason.
+**Lean:** `Data.SegModel.bd_inj` in `Grothendieck/Order/Folder156_1.lean`; `Data.Axioms.cor1_p5`,
+`Data.Axioms.cor2_p5`, `Data.Axioms.cor3a_p5`, `Data.Axioms.cor3b_p5`, `Data.Axioms.cor3c_p6`,
+`Data.Axioms.cor4_p6` in `Grothendieck/Order/Folder156_1Finish.lean`. Status: *proved*, in any model of the axioms, from `bd_pair`,
+`bd_sub`, F1 and F2 only. The page proves only the first corollary, in a word (« découle de la
+condition de divisibilité »); the proofs follow the reading's footnote: Cor. 1 by a strictly
+decreasing $\widetilde{I}_{x,z}$ (a finite $I^\circ$ would have a smallest one), Cor. 2 since
+$\widetilde{I}_{x,z} \cap \widetilde{I}_{y,z} = \{z\}$, Cor. 3 by F2 then F1 in one half,
+Cor. 4 by F1 if $\partial J$ meets $\partial I$, by F2 otherwise.
 
 **1.2 — Corollaire 1 (p. 7).** A segment extends beyond a regular extremity: if
 $\partial I = \{x, y\}$ and $x$ is regular, some segment $J \supset I$ has $x \in J^\circ$.
@@ -173,7 +175,7 @@ counted label; most are his own unfinished attempts.
 
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
-| 1.1 | 5–6 | Corollaires 1–4 | F1, F2 | `Data.SegModel.bd_inj` | partial | Injectivity of `J ↦ ∂J` only, in a single-segment model. The page proves only the first corollary; the reading's footnote proves all four. |
+| 1.1 | 5–6 | Corollaires 1–4 | F1, F2 | `Data.Axioms.cor1_p5`, `Data.Axioms.cor2_p5`, `Data.Axioms.cor3a_p5`, `Data.Axioms.cor3b_p5`, `Data.Axioms.cor3c_p6`, `Data.Axioms.cor4_p6`, `Data.SegModel.bd_inj` | proved | All four, in any model; the page proves only Cor. 1, in a word; the reading's proofs. |
 | 1.2 | 7 | Corollaire 1 | F1–F4 | `Data.Cor1`, `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint`, `Data.Axioms.exists_digon_of_not_cor1At`, `Data.Axioms.cor1_of_noDigon`, `Data.SegModel.cor1`, `intervals_cor1`, `Data.Axioms.interleave_of_not_cor1At`, `Data.Axioms.shrink_iff_cor1At` | partial | Open; holds in every model without digons (`cor1_of_noDigon`: segment and interval models), and a failure must interleave with `I` near `x` (`interleave_of_not_cor1At`). `Shrink` is the conclusion restated (`shrink_iff_cor1At`), not a partial result. No countermodel found. |
 | 1.3 | 8 | Corollaire 2 | F1–F4 | `Data.Cor2`, `Data.Axioms.cor2_of_cor1`, `Data.Axioms.cor2_of_noDigon` | partial | Cor. 1 ⇒ Cor. 2 proved, so it holds wherever 1.2 does, e.g. without digons; same gap as 1.2. |
 | 1.4 | 11 | Proposition | F1, F2, F′3, F4 | `Data.SegModel.le_iff`, `Data.SegModel.car_sub`, `Data.SegModel.le_swap`, `Data.SegModel.toPartialOrder` | proved | In pieces; one statement gathering the four conditions would be better. |

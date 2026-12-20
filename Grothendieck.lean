@@ -179,6 +179,7 @@ public import Grothendieck.NumberTheory.Folder78
 public import Grothendieck.Order.Folder156_1
 public import Grothendieck.Order.Folder156_1Orientation
 public import Grothendieck.Order.Folder156_1Completions
+public import Grothendieck.Order.Folder156_1Finish
 public import Grothendieck.Order.Folder156_2
 public import Grothendieck.Order.Folder156_2Failles
 public import Grothendieck.Order.Folder156_3
