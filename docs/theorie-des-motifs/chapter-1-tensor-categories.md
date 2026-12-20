@@ -3,7 +3,8 @@
 Montpellier, Grothendieck fonds, folder 10, 197 pages, group « Théorie des motifs » (dated by the
 archive 1958 – c. 1977, not dated on the leaves). Lean: `Grothendieck/RepresentationTheory/Folder10.lean`
 (pages 65 and 191–197), `Folder10TensorCategories.lean` (pp. 117–139), `Folder10Dictionary.lean`
-(pp. 120–168). Work tracked in issue #235, steps 0 and 1, then step 4 for this folder.
+(pp. 120–168), `Folder10RepresentationRings.lean` (pp. 142–188). Work tracked in issue #235, steps 0
+and 1, then step 4 for this folder.
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -822,67 +823,102 @@ with characters is the page's own; continuity is not formalised.
 
 ### Anneaux des représentations (pp. 142–154)
 
-**10.140 — (1)–(3) (p. 142).** $A^G$, contravariant $A^u$ with $A^{uv} = A^v A^u$, $\boxtimes$,
-$M \otimes M' = A^{\Delta}(M \boxtimes M')$. Status: *ready*.
+**10.140 — (1)–(3) (p. 142).** $A^G$, contravariant $A^u$ with $A^{uv} = A^v A^u$, $\boxtimes$, $M
+\otimes M' = A^{\Delta}(M \boxtimes M')$. **Lean:** `res_comp`, `tensor_eq_res_diag`. Status:
+*proved*: restriction is contravariant, $A^{uv} = A^v A^u$, and the internal tensor product is the
+restriction of the exterior one along the diagonal, $M \otimes M' = A^{\Delta}(M \boxtimes M')$
+(both definitional with Mathlib's `Representation.tprod`).
 
-**10.141 — (4)–(10) (p. 143).** Induction $I^u$ with $I^{uv} = I^u I^v$; (5)
-$A^u I^u(M) = M^{[G':G]}$ for $G \subset G'$; (8) $I^u = A^{u^{-1}}$ for $u$ an isomorphism; (9)
-$I^s(M \boxtimes M') = M' \boxtimes M$; $M \simeq I^{\sigma_g}M \simeq A^{\sigma_g}M$. Status:
-*suspect* for (5): false by Mackey's formula ($\langle(12)\rangle \subset S_3$, $M$ the sign:
-$\mathrm{Res}\,\mathrm{Ind}\,M = 1 + 2\,\mathrm{sgn}$); the others *ready*.
+**10.141 — (4)–(10) (p. 143).** Induction $I^u$ with $I^{uv} = I^u I^v$; (5) $A^u I^u(M) =
+M^{[G':G]}$ for $G \subset G'$; (8) $I^u = A^{u^{-1}}$ for $u$ an isomorphism; (9) $I^s(M \boxtimes
+M') = M' \boxtimes M$; $M \simeq I^{\sigma_g}M \simeq A^{\sigma_g}M$. **Lean:** `res_ind_sgn_ne`.
+Status: *refuted* for (5): for $G = \langle(0\,1)\rangle \subset \mathfrak S_3$ and $M =
+\mathrm{sgn}$, $A^u I^u(M)$ has a non-zero $G$-fixed vector, so it is not $M^3$, on which $(0\,1)$
+acts by $-1$ (by Mackey, $1 + 2\,\mathrm{sgn}$). Induction is modelled as the functions $f :
+\mathfrak S_3 \to \mathbb{Q}$ with $f(hy) = \mathrm{sgn}(h) f(y)$. The other items — (4′)
+transitivity, (8) $I^u = A^{u^{-1}}$, (9), the marginal (10) — are not formalised; they are true.
 
-**10.142 — (11)–(13) (p. 143).** $M * M' = I^{u_{p,q}}(M \boxtimes M')$, commutative and associative.
-Status: *ready* (induction product).
+**10.142 — (11)–(13) (p. 143).** $M * M' = I^{u_{p,q}}(M \boxtimes M')$, commutative and
+associative. Status: *not formalised*: the induction product $M * M'$ and its commutativity and
+associativity need transitivity of induction and its compatibility with $\boxtimes$, which Mathlib's
+`Representation.ind` does not provide. True (standard).
 
-**10.143 — (15)–(20) (p. 144).** $T^n$ non-additive; (16) $T^n(M + M') \simeq \sum_{p+q=n}
-T^p(M) * T^q(M')$; compatibility with $A^u$; $T^m(T^n M) \simeq A^{u_{m,n}}(T^{mn} M)$. Status:
-*ready*.
+**10.143 — (15)–(20) (p. 144).** $T^n$ non-additive; (16) $T^n(M + M') \simeq \sum_{p+q=n} T^p(M) *
+T^q(M')$; compatibility with $A^u$; $T^m(T^n M) \simeq A^{u_{m,n}}(T^{mn} M)$. Status: *not
+formalised*: $T^n(M) = M^{\otimes n}$ with its $\mathfrak S_n \times G$ action and the formula (16)
+need 10.142. True (the exponential property of tensor powers).
 
-**10.144 — (21) (p. 145).** $T^n(M \otimes M') \simeq T^n(M) \otimes T^n(M')$. Status: *ready*.
+**10.144 — (21) (p. 145).** $T^n(M \otimes M') \simeq T^n(M) \otimes T^n(M')$. Status: *not
+formalised*: the reordering isomorphism $T^n(M \otimes M') \simeq T^n M \otimes T^n M'$ of
+$\mathfrak S_n \times G$-modules is not set up. True.
 
 **10.145 — (22)–(24) (p. 146).** $*$ bi-additive with unit $K \in A^{\mathfrak S_0}$; $A(G) =
-K(A^G)$ a commutative augmented Chern ring, contravariant; $\alpha \boxdot \beta$. Status:
-*ready*.
+K(A^G)$ a commutative augmented Chern ring, contravariant; $\alpha \boxdot \beta$. Status: *not
+formalised*: $A(G) = K(A^G)$ as a ring and Chern rings (λ-rings with Chern classes) are not in
+Mathlib.
 
 **10.146 — (25)–(26) (p. 146).** $I(u)$ additive, not multiplicative; $A(u)I(u) = I(u)A(u)$ =
-multiplication by $[G':G]$. Status: *suspect* — both false in general: $\{e\} \subset
-\mathbb{Z}/2$, $I(u)A(u)(1) = [k[\mathbb{Z}/2]] = 1 + \mathrm{sgn} \ne 2$; the first by Mackey as
-in 10.141. Both transcriptions agree.
+multiplication by $[G':G]$. **Lean:** `ind_res_one_ne`. Status: *refuted*: for $u : \{e\} \to
+\mathfrak S_2$, $I(u) A(u)(1)$ is the regular representation, on which the generator acts
+non-trivially, so it is not $2 \cdot 1$; $A(u) I(u)$ fails by Mackey as in 10.141. Both
+transcriptions read (26) as written. Correct forms: $I(u)A(u)(\beta) = \beta \cdot I(u)(1)$
+(projection formula) and Mackey's formula. The classes differ in $A(G)$ (characters, characteristic
+0); the Lean statement is at the level of modules.
 
-**10.147 — (27) (p. 147).** $A(\sigma_g) = I(\sigma_g) = \mathrm{id}$. Status: *ready*.
+**10.147 — (27) (p. 147).** $A(\sigma_g) = I(\sigma_g) = \mathrm{id}$. **Lean:** `res_inner_iso`.
+Status: *partial*: restriction along an inner automorphism $\sigma_g$ is isomorphic to the identity,
+through $\rho(g^{-1})$, so $A(\sigma_g) = \mathrm{id}$. Not formalised: $I(\sigma_g) = \mathrm{id}$,
+which needs (8).
 
 **10.148 — (28)–(30) (p. 147).** $A^\bullet = \coprod A(\mathfrak S_n)$ graded commutative ring;
 (29) $A(u_{p,q})(\alpha * \beta) = \binom{p+q}{p}\,\alpha \boxdot \beta$; (30) its diagonal form.
-Status: *suspect* — (29) fails by Mackey ($p = 2$, $q = 1$, $\alpha$ = sign, $\beta = 1$:
-$1 + 2\,\mathrm{sgn} \ne 3\,\mathrm{sgn}$); (30) also has $(2p)!/p!\,q!$ for $(2p)!/(p!)^2$.
+**Lean:** `res_ind_sgn_ne`. Status: *refuted*: for $p = 2$, $q = 1$, $\alpha = \mathrm{sgn}$, $\beta
+= 1$, $\alpha * \beta = \mathrm{Ind}_{\mathfrak S_2 \times \mathfrak S_1}^{\mathfrak
+S_3}\mathrm{sgn}$ and $A(u_{2,1})(\alpha * \beta)$ is the module of 10.141, with a non-zero fixed
+vector, not $3\,\mathrm{sgn}$. (30) also has $(2p)!/p!\,q!$ for $(2p)!/(p!)^2$, and is false in the
+same way (10.150).
 
-**10.149 — (31)–(34) (pp. 147–148).** $T : A(G) \to 1 + \widehat{A(G)^{\bullet +}}$ with
-$T^n(\alpha + \beta) = \sum T^p(\alpha) * T^q(\beta)$, $T^n(\alpha\beta) = T^n(\alpha) T^n(\beta)$,
-functorial. Status: *ready*.
+**10.149 — (31)–(34) (pp. 147–148).** $T : A(G) \to 1 + \widehat{A(G)^{\bullet +}}$ with $T^n(\alpha
++ \beta) = \sum T^p(\alpha) * T^q(\beta)$, $T^n(\alpha\beta) = T^n(\alpha) T^n(\beta)$, functorial.
+Status: *not formalised*: $T$ into $1 + \widehat{A(G)^{\bullet +}}$ rests on 10.142–10.145. (33)
+$T^n(\alpha + \beta) = \sum T^p(\alpha) * T^q(\beta)$ is true; (33) bis $T^n(\alpha\beta) =
+T^n(\alpha)T^n(\beta)$ is 10.144 on classes.
 
 **10.150 — Récapitulation (p. 149).** (i)–(iv), with $\frac{(2p)!}{(p!)^2}\alpha\beta =
-A(u_p)(\alpha * \beta)$. Status: *suspect* (Mackey again: $p = 2$, $\alpha = \beta = 1$ gives
-$4 + 2\,\mathrm{sgn} \ne 6$); (iv) writes $T^q(\alpha)$ for $T^q(\beta)$.
+A(u_p)(\alpha * \beta)$. **Lean:** `res_ind_diag_ne`. Status: *refuted*: for $p = 2$, $\alpha =
+\beta = 1$, the restriction of $\mathrm{Ind}_{\mathfrak S_2 \times \mathfrak S_2}^{\mathfrak S_4} 1$
+to the diagonal $\mathfrak S_2$ is not the trivial module $6 \cdot 1$: $(0\,1)(2\,3)$ moves the
+indicator of a coset (it is $4 + 2\,\mathrm{sgn}$). (iv) writes $T^q(\alpha)$ for $T^q(\beta)$
+(errata).
 
 **10.151 — pp. 150–151.** $A(T) = \mathbb{Z}(\hat T) \to \mathbb{Z} \times (1 + \mathbb{Z}[[\hat
-T]]^+)$, $\chi \mapsto (1, 1 + \chi)$, is injective with dense image. Status: *ready* (true:
-independence of the $e^\chi$; products of $(1 + \ell)^{\pm1}$ reach every integral form).
+T]]^+)$, $\chi \mapsto (1, 1 + \chi)$, is injective with dense image. Status: *not formalised*: the
+completion $1 + \mathbb{Z}[[\hat T]]^+$ and density are not set up. True as stated (independence of
+the $e^\chi$; products of $(1 + \ell)^{\pm 1}$, i.e. virtual families, reach every integral form —
+compare 10.152).
 
 **10.152 — Lemme (p. 151).** Linear forms $\alpha^1, \dots, \alpha^N$ with $\sigma^1 = \dots =
-\sigma^{n-1} = 0$ and $\sigma^n$ a given integral form. Status: *suspect* — false with genuine
-forms ($n = 2$, $C^2 = X^2$: $\sigma^2 = -\frac12 \sum (\alpha^i)^2 \le 0$); with virtual families
-(signs) the density of 10.151 holds.
+\sigma^{n-1} = 0$ and $\sigma^n$ a given integral form. **Lean:** `sigma_two_nonpos`,
+`lemme_151_false`. Status: *refuted* with genuine families of forms: if $\sigma^1 = \sum \alpha^i =
+0$ then $\sigma^2 = -\tfrac12 \sum (\alpha^i)^2 \le 0$, so $\sigma^2$ is never the square of a
+non-zero form (real forms, a fortiori integral ones). With virtual families (signs allowed), which
+is what the density of 10.151 needs, the statement holds.
 
-**10.153 — p. 151.** « Il faudrait prouver » $\mathbb{Z}[\hat T] \to$ the Chern ring of
-$A(T)$ is an isomorphism; diagram with $H^*(B_T, \mathbb{Z})$. Status: *gap*.
+**10.153 — p. 151.** « Il faudrait prouver » $\mathbb{Z}[\hat T] \to$ the Chern ring of $A(T)$ is an
+isomorphism; diagram with $H^*(B_T, \mathbb{Z})$. Status: *not formalised*: « Il faudrait prouver »
+is left open on the page; Chern rings and $H^*(B_T, \mathbb{Z})$ are not in Mathlib. The comparison
+$\mathbb{Z}[\hat T] \simeq H^*(B_T, \mathbb{Z})$ is classical (reference to check).
 
 **10.154 — p. 152.** $K(G)$, $CK(G)$, $c_G$, trivial action of inner automorphisms, characteristic
 homomorphism $CK(G) \to A(X)$ of a principal bundle, (3)–(4). Status: *not formalised* (algebraic
 groups, vector bundles).
 
-**10.155 — Proposition (p. 153).** Torus of dimension $r$: $K(T) \simeq \mathbb{Z}(\hat T)$,
-$CK(T) \simeq \mathbb{Z}[\hat T]$, $c_T(\chi) = 1 + \chi$. Status: *reading to check* ($\lambda
-x^i = 1 - x^i t$ against $\lambda(\chi) = 1 + \chi t$ on the same page).
+**10.155 — Proposition (p. 153).** Torus of dimension $r$: $K(T) \simeq \mathbb{Z}(\hat T)$, $CK(T)
+\simeq \mathbb{Z}[\hat T]$, $c_T(\chi) = 1 + \chi$. Status: *not formalised*: $K(T)$, $CK(T)$ for an
+algebraic torus need λ-rings and algebraic tori. Reading settled: both transcriptions have $\lambda
+x^i = 1 - x^i t$ in the brace and $\lambda(\chi) = 1 + \chi t$ below; the second is the right one
+($\lambda_t$ of a line), the first a slip (errata). Ours has $c_T^i(\chi) = 0$ for $i > 1$, the
+second transcription « $i > 0$ »; ours is right.
 
 **10.156 — (5), (5 bis) (p. 154).** $CK(G) \to \mathbb{Z}[\hat T]^W$, not bijective in general,
 « sans doute » bijective without torsion; over $k$ bijective when $\mathrm{char}\,k$ is prime to
@@ -975,64 +1011,89 @@ pseudo-algebraic group ($G$ total), algebraic group ($A$ f.g.). Status: *not for
 
 ### Indecomposable classes and three rings (pp. 180–197)
 
-**10.169 — p. 180.** Krull–Schmidt makes $\mathbb{Z}(I)$ an ordered group with $I^+$ the
-isomorphism classes; distinguished $e$, involution with $\check e = e$, additive $n(i) = \dim
-M_i$. Status: *ready* (Krull–Schmidt for finite-length modules is not in Mathlib).
+**10.169 — p. 180.** Krull–Schmidt makes $\mathbb{Z}(I)$ an ordered group with $I^+$ the isomorphism
+classes; distinguished $e$, involution with $\check e = e$, additive $n(i) = \dim M_i$. Status: *not
+formalised*: the Krull–Schmidt theorem for finite-length modules is not in Mathlib. True.
 
-**10.170 — p. 181.** ⊗ makes $\Gamma$ a commutative algebra with unit $e$, $n$ multiplicative, $\vee$
-an automorphism; $i * \check\imath$ always has a component along $e$ — « hypergroupe discret ».
-Status: *suspect* — the last claim fails in characteristic $p$: for $\mathbb{Z}/p$, $V = k[\mathbb{Z}/p]$,
-$V \otimes V^*$ is free with no trivial summand (Benson–Carlson 1986: $k \mid V \otimes V^*$ iff
-$p \nmid \dim V$); true in characteristic 0.
+**10.170 — p. 181.** ⊗ makes $\Gamma$ a commutative algebra with unit $e$, $n$ multiplicative,
+$\vee$ an automorphism; $i * \check\imath$ always has a component along $e$ — « hypergroupe discret
+». **Lean:** `no_trivial_summand`. Status: *refuted*: in characteristic 2, for $V = k[\mathbb{Z}/2]$
+(indecomposable), $\mathrm{End}\, V \simeq V \otimes V^*$ has no direct summand isomorphic to the
+trivial representation — every invariant linear form kills every invariant endomorphism — so $i *
+\check\imath$ has no component along $e$ (Benson–Carlson 1986: it has one iff $p \nmid \dim V$).
+True in characteristic 0 (the trace splits $k \to V \otimes V^*$). The rest of the page (commutative
+algebra with unit $e$, $n$ multiplicative, $\vee$ an automorphism) is not formalised.
 
 **10.171 — p. 182.** Completely reducible case: $\Gamma$ ≃ class functions, $n \mapsto f(e)$; $G$
 semisimple: functions on $T/W$; question of an intrinsic characterisation of the irreducibles;
 $\Gamma(k^*) \simeq \mathbb{Z}[\mathbb{Z}]$. Status: *not formalised*; known (characters, Weyl).
 
 **10.172 — p. 183.** $G = k$: rational representations are unipotent, classified by nilpotent
-operators, $I \simeq \mathbb{N}^+$ via $k[X]/X^i$; « Quelle est la multiplication ? »; margin
-« Caractéristique 0 ? ». Status: *suspect* — true in characteristic 0 only (10.176); p. 185
-shows the characteristic-$p$ phenomenon (10.175), as his margin anticipates.
+operators, $I \simeq \mathbb{N}^+$ via $k[X]/X^i$; « Quelle est la multiplication ? »; margin «
+Caractéristique 0 ? ». **Lean:** `frobRep_not_exp`. Status: *refuted* outside characteristic 0, as
+his margin anticipates: over an infinite field of characteristic $p$, $E_1(y) = \begin{psmallmatrix}
+1 & y^p \\ 0 & 1 \end{psmallmatrix}$ is isomorphic to no $y \mapsto 1 + yN$, so rational
+representations of $k$ are not classified by nilpotent operators. True in characteristic 0 (10.176,
+not formalised).
 
 **10.173 — Prop. (pp. 184–185).** An irreducible rational representation of $k$ is of dimension 1:
-$P(x+y) = P(x)P(y)$ with $\deg P = n > 0$ gives degree $n$ against $2n$. Status: *ready* — ours
-reads « indécomposables », which would be false ($k[X]/X^n$); the second transcription reads
-« irréductible » (kept).
+$P(x+y) = P(x)P(y)$ with $\deg P = n > 0$ gives degree $n$ against $2n$. **Lean:**
+`poly_char_eq_one`. Status: *partial*: the page's key step — a non-zero polynomial with $P(x+y) =
+P(x)P(y)$ is $1$ — is proved over an infinite field (comparing leading coefficients of $P(X + y) =
+P(y)P(X)$, a variant of his « degree $n$ against $2n$ »). Not formalised: the reduction of an
+irreducible rational representation to a polynomial character with values in the commutant $Z$. Ours
+reads « indécomposables », which would be false ($k[X]/X^n$); the second transcription «
+irréductible » (kept).
 
 **10.174 — Corollaire (p. 185).** Every rational representation of $k$ is triangulable with 1's on
-the diagonal. Status: *ready*.
+the diagonal. Status: *not formalised*: triangulation with 1's on the diagonal follows from 10.173
+by a composition series, not set up for rational representations. True (Lie–Kolchin for unipotent
+groups).
 
 **10.175 — p. 185.** Characteristic $p$: $E_h(y) = \begin{psmallmatrix} 1 & y^{p^h} \\ 0 & 1
 \end{psmallmatrix}$, pairwise inequivalent: infinitely many classes in dimension 2, against two in
-characteristic 0. Status: *ready*.
+characteristic 0. **Lean:** `frobRep_add`, `frobRep_inequiv`. Status: *partial*: in characteristic
+$p$, over an infinite field, each $E_h(y) = \begin{psmallmatrix} 1 & y^{p^h} \\ 0 & 1
+\end{psmallmatrix}$ is a representation of $(k, +)$ and the $E_h$ are pairwise inequivalent —
+infinitely many classes in dimension 2. Not formalised: « deux » classes in characteristic 0
+(10.176).
 
 **10.176 — Prop. 2, Corollaire (p. 186).** Characteristic 0: representations of $k$ = nilpotent
 representations of its Lie algebra, classified by $X$-primary $k[X]$-modules; indecomposables
-$k[X]/X^n$; $A(k)$ has basis the $E_n$. Status: *ready* (nilpotent Jordan form is not in Mathlib).
-Ours « des groupes abéliens », the second transcription « du groupe abélien $k$ » (kept: the first
-is false for $\mathbb{G}_m$).
+$k[X]/X^n$; $A(k)$ has basis the $E_n$. Status: *not formalised*: the Jordan normal form of a
+nilpotent operator and the passage from rational representations of $k$ to its Lie algebra are not
+in Mathlib. True in characteristic 0. Ours « des groupes abéliens », the second transcription « du
+groupe abélien $k$ » (kept: the first is false for $\mathbb{G}_m$).
 
-**10.177 — p. 187.** $d(E_n) = n$, $E_1$ unit, $\vee = \mathrm{id}$; $\xi^n$ = class of
-$F_n = k[X_1..X_n]/(X_i^2)$ with $T$ = multiplication by $\dot S$, $T^k = k!\sum \dot X_{i_1}\cdots
-\dot X_{i_k}$; $T^n F_n$ of dimension 1, $T^{n+1} = 0$. Status: *ready*; the Clebsch–Gordan step
-$\xi \cdot E_k = E_{k+1} + E_{k-1}$ is `xi_tensor_string` at $p = 0$, $n = 0$ (not attributed to
-this page). The conclusion's index (« celui de $E_n$ ») should be $E_{n+1}$ (errata).
+**10.177 — p. 187.** $d(E_n) = n$, $E_1$ unit, $\vee = \mathrm{id}$; $\xi^n$ = class of $F_n =
+k[X_1..X_n]/(X_i^2)$ with $T$ = multiplication by $\dot S$, $T^k = k!\sum \dot X_{i_1}\cdots \dot
+X_{i_k}$; $T^n F_n$ of dimension 1, $T^{n+1} = 0$. Status: *partial*: the Clebsch–Gordan step $\xi
+\cdot E_k = E_{k+1} + E_{k-1}$ is `xi_tensor_string` at $p = 0$, $n = 0$ (not attributed to this
+page). Not formalised: the algebra $F_n = k[X_1..X_n]/(X_i^2)$ with $T^k = k!\sum \dot X_{i_1}
+\cdots \dot X_{i_k}$, and the passage to classes (Krull–Schmidt). The conclusion's index (« celui de
+$E_n$ ») should be $E_{n+1}$ (errata).
 
-**10.178 — Proposition 3 (p. 188).** $A(k) = \mathbb{Z}[\xi]$, $d(\xi) = 2$, with a table of
-$\xi^n$ and $E_n$ for $n \le 4$. Status: *ready*; the table's $E_5 = \xi^4 - 3\xi^2 + 5$ is wrong,
-$+1$ (both transcriptions read 5), and $\xi^n = \sum_{i=1}^n c_{ni}E_i$, $c_{nn} = 1$ should run to
-$n+1$.
+**10.178 — Proposition 3 (p. 188).** $A(k) = \mathbb{Z}[\xi]$, $d(\xi) = 2$, with a table of $\xi^n$
+and $E_n$ for $n \le 4$. **Lean:** `table_188`. Status: *corrected*: with $E_1 = 1$, $E_2 = \xi$ and
+$\xi E_k = E_{k+1} + E_{k-1}$, the left column of the table is right ($\xi^4 = 2E_1 + 3E_3 + E_5$)
+and the right column gives $E_5 = \xi^4 - 3\xi^2 + 1$, not $+5$ (both transcriptions read 5); the
+sum $\xi^n = \sum_{i=1}^{n} c_{ni}E_i$, $c_{nn} = 1$ should run to $n+1$. Not formalised: $A(k) =
+\mathbb{Z}[\xi]$ itself (Krull–Schmidt and 10.176).
 
-**10.179 — II, Proposition and Corollaire (p. 189).** Irreducible rational representations of
-$k^*$ go through $P(\lambda) = \sum \lambda^i c_i$ with $P(\lambda\lambda') = P(\lambda)P(\lambda')$,
+**10.179 — II, Proposition and Corollaire (p. 189).** Irreducible rational representations of $k^*$
+go through $P(\lambda) = \sum \lambda^i c_i$ with $P(\lambda\lambda') = P(\lambda)P(\lambda')$,
 whence orthogonal idempotents, one $c_n = 1$: the $\sigma_n$; $\sigma_n\sigma_m = \sigma_{n+m}$,
-$\check\sigma_n = \sigma_{-n}$. Status: *ready* (as $k[T^{\pm1}]$-comodules any $k$; as functions
-on $k^*$, $k$ infinite — the second transcription has « corps infini »).
+$\check\sigma_n = \sigma_{-n}$. Status: *not formalised*: the orthogonal idempotents $c_i$ from
+$P(\lambda\mu) = P(\lambda)P(\mu)$ need the independence of the characters $(\lambda, \mu) \mapsto
+\lambda^i\mu^j$ with operator coefficients, or comodules over $k[T, T^{-1}]$; neither is set up.
+True (as $k[T^{\pm1}]$-comodules for any $k$; as functions on $k^*$ for $k$ infinite — the second
+transcription has « corps infini »).
 
-**10.180 — Proposition, Corollaire (p. 190).** Every rational representation of $k^*$ is
-completely reducible; $A(k^*) \simeq \mathbb{Z}(\mathbb{Z})$; tori: $A(G) \simeq \mathbb{Z}(\Gamma)$.
-Status: *ready*. Ours « $C^*$ », « $k$ corps \ill{} quelconque »; the second transcription « $k$ corps
-infini quelconque ».
+**10.180 — Proposition, Corollaire (p. 190).** Every rational representation of $k^*$ is completely
+reducible; $A(k^*) \simeq \mathbb{Z}(\mathbb{Z})$; tori: $A(G) \simeq \mathbb{Z}(\Gamma)$. Status:
+*not formalised*: complete reducibility and $A(k^*) \simeq \mathbb{Z}(\mathbb{Z})$ rest on 10.179
+and Krull–Schmidt. True. Ours « $C^*$ », « $k$ corps \ill{} quelconque »; the second transcription «
+$k$ corps infini quelconque ».
 
 **10.181 — III (p. 191).** $G = k \rtimes k^*$ ($\lambda \cdot t = \lambda^p t$), characteristic
 0, $[Y, X] = pX$; $V = \sum V_n$ with $Y = n$ on $V_n$; $(j - i)X_{ji} = pX_{ji}$, so $X_{ji} = 0$
@@ -1071,7 +1132,9 @@ $(-X^{\mathsf T}, -Y^{\mathsf T})$.
 
 **10.186 — p. 195.** $A(H) \xrightarrow{j^*} A(G) \xrightarrow{i^*} A(F)$, $j^*(\sigma_n) =
 e_{n,1}$, $i^*(e_{n,k}) = e_k$, $A(F) = \mathbb{Z}[e_2]$; $A(G) = \Lambda[\xi]$ reduces to (1)
-$\xi^n = \sum_{i=1}^{n+1} c_{ni} e_{0i}$, $c_{ni} \in \Lambda$, $c_{n,n+1} = 1$. Status: *ready*.
+$\xi^n = \sum_{i=1}^{n+1} c_{ni} e_{0i}$, $c_{ni} \in \Lambda$, $c_{n,n+1} = 1$. Status: *not
+formalised*: the maps $j^*$, $i^*$ on classes need the rings $A(H)$, $A(G)$, $A(F)$ (Krull–Schmidt
+and the classification of 10.184). The reduction to (1) is correct given 10.187.
 
 **10.187 — pp. 196–197.** $c_{ni} = 0$ for $i > n+1$, $c_{n,n+1} = \sigma_\alpha$, and $\alpha = 0$ by
 weights. **Lean:** `xi_tensor_string`. Status: *partial*. Proved:
@@ -1233,22 +1296,22 @@ pp. 115–116).
 | 10.137 | 138 | 3 | $\underline{C}^{K'}$ | — | — | not formalised | base change of representations |
 | 10.138 | 139 | 3/6 | $(E_\varphi)^\vee$ | motives | — | conjecture | |
 | 10.139 | 139 | 3 | $L_\chi^\vee \simeq L_\chi$ | — | `line_iso_iff`, `line_dual_iso_iff` | proved |  |
-| 10.140 | 142 | 3 | (1)–(3) | — | — | ready | |
-| 10.141 | 143 | 3 | (4)–(10) | — | — | suspect | (5) Mackey |
-| 10.142 | 143 | 3 | (11)–(13) | — | — | ready | |
-| 10.143 | 144 | 3 | (15)–(20) | — | — | ready | |
-| 10.144 | 145 | 3 | (21) | — | — | ready | |
-| 10.145 | 146 | 3 | (22)–(24) | — | — | ready | |
-| 10.146 | 146 | 3 | (25)–(26) | — | — | suspect | Mackey |
-| 10.147 | 147 | 3 | (27) | — | — | ready | |
-| 10.148 | 147 | 3 | (28)–(30) | — | — | suspect | Mackey; coefficient |
-| 10.149 | 147–148 | 3 | (31)–(34) | — | — | ready | |
-| 10.150 | 149 | 3 | Récapitulation | — | — | suspect | Mackey |
-| 10.151 | 150–151 | 3 | $A(T)$ dense | — | — | ready | |
-| 10.152 | 151 | 3 | Lemme | — | — | suspect | $n = 2$ |
-| 10.153 | 151 | 3 | Chern ring | — | — | gap | « Il faudrait prouver » |
+| 10.140 | 142 | 3 | (1)–(3) | — | `res_comp`, `tensor_eq_res_diag` | proved |  |
+| 10.141 | 143 | 3 | (4)–(10) | — | `res_ind_sgn_ne` | refuted | (5) false (Mackey) |
+| 10.142 | 143 | 3 | (11)–(13) | — | — | not formalised | induction product |
+| 10.143 | 144 | 3 | (15)–(20) | — | — | not formalised | $T^n$ with $\mathfrak S_n \times G$ actions |
+| 10.144 | 145 | 3 | (21) | — | — | not formalised |  |
+| 10.145 | 146 | 3 | (22)–(24) | — | — | not formalised | Grothendieck groups, Chern rings |
+| 10.146 | 146 | 3 | (25)–(26) | — | `ind_res_one_ne` | refuted | (26) false |
+| 10.147 | 147 | 3 | (27) | — | `res_inner_iso` | partial | the $A$ half |
+| 10.148 | 147 | 3 | (28)–(30) | — | `res_ind_sgn_ne` | refuted | (29) false (Mackey) |
+| 10.149 | 147–148 | 3 | (31)–(34) | — | — | not formalised | rests on 10.142–10.145 |
+| 10.150 | 149 | 3 | Récapitulation | — | `res_ind_diag_ne` | refuted | (iii) false (Mackey) |
+| 10.151 | 150–151 | 3 | $A(T)$ dense | — | — | not formalised | completed group rings |
+| 10.152 | 151 | 3 | Lemme | — | `lemme_151_false`, `sigma_two_nonpos` | refuted | $n = 2$ |
+| 10.153 | 151 | 3 | Chern ring | — | — | not formalised | Chern rings; « Il faudrait prouver » |
 | 10.154 | 152 | 3 | $CK(G)$ | — | — | not formalised | |
-| 10.155 | 153 | 3 | Proposition (torus) | — | — | reading to check | sign of $\lambda$ |
+| 10.155 | 153 | 3 | Proposition (torus) | — | — | not formalised | sign slip $1 - x^i t$ (both transcriptions) |
 | 10.156 | 154 | 3 | (5), (5 bis) | — | — | conjecture | Borel |
 | 10.157 | 156 | 1 §6, 2 | Lemme I | — | Mathlib `ModuleCat.ringEquivEndForget₂` | partial | case $\underline{C} = \mathrm{Mod}(R)$ |
 | 10.158 | 157–158 | 2 | permitted modules | — | — | reading to check | |
@@ -1262,24 +1325,24 @@ pp. 115–116).
 | 10.166 | 170–171 | 2 | $G$ total | — | — | reading to check | Cartier |
 | 10.167 | 171–178 | 2 | reversed problem | — | — | reading to check | |
 | 10.168 | 179 | 2 | Schéma | — | — | not formalised | |
-| 10.169 | 180 | 3 | $\mathbb{Z}(I)$ | — | — | ready | Krull–Schmidt |
-| 10.170 | 181 | 3 | hypergroupe discret | — | — | suspect | char. $p$ |
+| 10.169 | 180 | 3 | $\mathbb{Z}(I)$ | — | — | not formalised | Krull–Schmidt |
+| 10.170 | 181 | 3 | hypergroupe discret | — | `no_trivial_summand` | refuted | char. 2, $k[\mathbb{Z}/2]$ |
 | 10.171 | 182 | 3 | class functions | — | — | not formalised | |
-| 10.172 | 183 | 3 | $G = k$ | — | — | suspect | char. 0 only |
-| 10.173 | 184–185 | 3 | Prop. | — | — | ready | « irréductible » |
-| 10.174 | 185 | 3 | Corollaire | — | — | ready | |
-| 10.175 | 185 | 3 | char. $p$, $E_h(y)$ | — | — | ready | |
-| 10.176 | 186 | 3 | Prop. 2, Cor. | char. 0 | — | ready | « du groupe $k$ » |
-| 10.177 | 187 | 3 | $\xi^n$ | char. 0 | (`xi_tensor_string`, $p = 0$) | ready | index slip |
-| 10.178 | 188 | 3 | Proposition 3 | char. 0 | — | ready | $+5$ → $+1$ |
-| 10.179 | 189 | 3 | II Prop., Cor. | — | — | ready | « infini » |
-| 10.180 | 190 | 3 | II Prop., Cor. | — | — | ready | |
+| 10.172 | 183 | 3 | $G = k$ | — | `frobRep_not_exp` | refuted | char. $p$; his margin « Caractéristique 0 ? » |
+| 10.173 | 184–185 | 3 | Prop. | — | `poly_char_eq_one` | partial | degree argument; reduction to $Z$ not formalised |
+| 10.174 | 185 | 3 | Corollaire | — | — | not formalised | rests on 10.173 |
+| 10.175 | 185 | 3 | char. $p$, $E_h(y)$ | — | `frobRep_add`, `frobRep_inequiv` | partial | char. $p$ part proved |
+| 10.176 | 186 | 3 | Prop. 2, Cor. | char. 0 | — | not formalised | nilpotent Jordan form |
+| 10.177 | 187 | 3 | $\xi^n$ | char. 0 | (`xi_tensor_string`, $p = 0$) | partial | index slip |
+| 10.178 | 188 | 3 | Proposition 3 | char. 0 | `table_188` | corrected | $+5$ → $+1$ |
+| 10.179 | 189 | 3 | II Prop., Cor. | — | — | not formalised | comodules over $k[T^{\pm1}]$ |
+| 10.180 | 190 | 3 | II Prop., Cor. | — | — | not formalised | rests on 10.179 |
 | 10.181 | 191 | 3 | III, $[Y,X] = pX$ | char. 0 | `sY_sX`, `Y_X_pow` | partial | |
 | 10.182 | 192–193 | 3 | Lemme 1 | — | via `indecomposable_is_string` | partial | other route |
 | 10.183 | 193 | 3 | Lemme 2 | — | via `indecomposable_is_string` | partial | other route |
 | 10.184 | 194 | 3 | Proposition | char. 0 | `indecomposable_is_string`, `indecomposable_is_string'`, `string_indecomposable`, `string_end_scalar` | partial | Lie-algebra level; $p \in \mathbb{N}$, $p \ne 0$; $Y$ diagonalisable |
 | 10.185 | 194 | 3 | inequivalent, dual | — | `string_iso_imp`, `string_dual` | proved | |
-| 10.186 | 195 | 3 | reduction to (1) | — | — | ready | |
+| 10.186 | 195 | 3 | reduction to (1) | — | — | not formalised | needs $A(G)$ |
 | 10.187 | 196–197 | 3 | leading term | — | `xi_tensor_string` | partial | |
 | 10.188 | 197 | 3 | Proposition | — | `string_dual`, `xi_tensor_string` | partial | ring not formalised |
 

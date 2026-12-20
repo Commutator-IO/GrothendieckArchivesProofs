@@ -26,16 +26,17 @@ Found by reading in steps 0–1 of #235; in step 4 the rows with a Lean name wer
 | 10.122 | 10, 128 | Question whether $B$ is commutative when $A$ is. | `twisted_group_algebra_not_comm`, `pauli_not_coboundary` | No: a non-trivial class of $H^2(G, k^*)$ gives a twisted group algebra (his own p. 130). |
 | 10.129 | 10, 131 | « Sans doute … même résultat négatif en toute caractéristique » for graded fibre functors. | — | False: for $G = \mathbb{Z}/2$, $\sigma(1,1) = -1$ is the category of super vector spaces, with a super fibre functor. |
 | 10.135 | 10, 135 | Conjecture: cocompleteness ⟺ $G$ « fini unipotent » for $G$ of finite type. | — | « Unipotent » ($\mathbb{G}_a$ is cocomplete and not finite); the margin word « unipotent » may already replace « fini unipotent ». |
-| 10.141 | 10, 143 | (5) $A^u I^u(M) = M^{[G':G]}$. | — | Mackey's formula; fails for $\langle(12)\rangle \subset \mathfrak S_3$, $M$ the sign. |
-| 10.146 | 10, 146 | (26) $A(u)I(u) = I(u)A(u) =$ multiplication by $[G':G]$ (both transcriptions). | — | $I(u)A(u)(\beta) = \beta \cdot I(u)(1)$ (projection formula); $A(u)I(u)$ by Mackey. |
-| 10.148 | 10, 147 | (29) $A(u_{p,q})(\alpha * \beta) = \binom{p+q}{p}\alpha \boxdot \beta$; (30) $(2p)!/p!\,q!$. | — | Mackey's formula; (30) coefficient $(2p)!/(p!)^2$ as on p. 149, which is still false in general. |
-| 10.150 | 10, 149 | (iii) $\frac{(2p)!}{(p!)^2}\alpha\beta = A(u_p)(\alpha * \beta)$; (iv) $T^q(\alpha)$ for $T^q(\beta)$. | — | Mackey's formula; $T^q(\beta)$. |
-| 10.152 | 10, 151 | Lemme: linear forms with $\sigma^1 = \dots = \sigma^{n-1} = 0$, $\sigma^n$ given. | — | False with genuine forms ($n = 2$, $\sigma^2 = X^2$); holds with virtual families, which is all the density claim needs. |
+| 10.141 | 10, 143 | (5) $A^u I^u(M) = M^{[G':G]}$. | `res_ind_sgn_ne` | Mackey's formula; fails for $\langle(12)\rangle \subset \mathfrak S_3$, $M$ the sign. |
+| 10.146 | 10, 146 | (26) $A(u)I(u) = I(u)A(u) =$ multiplication by $[G':G]$ (both transcriptions). | `ind_res_one_ne` | $I(u)A(u)(\beta) = \beta \cdot I(u)(1)$ (projection formula); $A(u)I(u)$ by Mackey. |
+| 10.148 | 10, 147 | (29) $A(u_{p,q})(\alpha * \beta) = \binom{p+q}{p}\alpha \boxdot \beta$; (30) $(2p)!/p!\,q!$. | `res_ind_sgn_ne` | Mackey's formula; (30) coefficient $(2p)!/(p!)^2$ as on p. 149, which is still false in general. |
+| 10.150 | 10, 149 | (iii) $\frac{(2p)!}{(p!)^2}\alpha\beta = A(u_p)(\alpha * \beta)$; (iv) $T^q(\alpha)$ for $T^q(\beta)$. | `res_ind_diag_ne` | Mackey's formula; $T^q(\beta)$. |
+| 10.152 | 10, 151 | Lemme: linear forms with $\sigma^1 = \dots = \sigma^{n-1} = 0$, $\sigma^n$ given. | `lemme_151_false` | False with genuine forms ($n = 2$, $\sigma^2 = X^2$); holds with virtual families, which is all the density claim needs. |
+| 10.155 | 10, 153 | « $\lambda x^i = 1 - x^i t$ » in the brace, against « $\lambda(\chi) = 1 + \chi t$ » on the next line (both transcriptions). | — | $1 + x^i t$: $\lambda_t$ of a line is $1 + \chi t$. |
 | 10.162 | 10, 166–167 | $P(\vee \otimes 1)\Delta = P(1 \otimes \vee)\Delta = 1$. | `contract_intertwines_iff` | $= \eta \circ \varepsilon$ (antipode axiom). |
-| 10.170 | 10, 181 | $i * \check\imath$ always contains $e$. | — | Characteristic 0 (fails for $k[\mathbb{Z}/p]$ in characteristic $p$, Benson–Carlson). |
-| 10.172 | 10, 183 | Representations of $k$ classified by nilpotent operators. | — | Characteristic 0 only (p. 185–186; his margin « Caractéristique 0 ? »). |
+| 10.170 | 10, 181 | $i * \check\imath$ always contains $e$. | `no_trivial_summand` | Characteristic 0 (fails for $k[\mathbb{Z}/p]$ in characteristic $p$, Benson–Carlson). |
+| 10.172 | 10, 183 | Representations of $k$ classified by nilpotent operators. | `frobRep_not_exp` | Characteristic 0 only (p. 185–186; his margin « Caractéristique 0 ? »). |
 | 10.177 | 10, 187 | « $\xi^n$ combinaison des $E_1, \dots, E_n$ … celui de $E_n$ étant 1 ». | — | $E_1, \dots, E_{n+1}$, coefficient of $E_{n+1}$ equal to 1. |
-| 10.178 | 10, 188 | $\xi^n = \sum_{i=1}^{n} c_{ni}E_i$, $c_{nn} = 1$; $E_5 = \xi^4 - 3\xi^2 + 5$ (both transcriptions). | — | Sum to $n+1$, $c_{n,n+1} = 1$; $E_5 = \xi^4 - 3\xi^2 + 1$. |
+| 10.178 | 10, 188 | $\xi^n = \sum_{i=1}^{n} c_{ni}E_i$, $c_{nn} = 1$; $E_5 = \xi^4 - 3\xi^2 + 5$ (both transcriptions). | `table_188` | Sum to $n+1$, $c_{n,n+1} = 1$; $E_5 = \xi^4 - 3\xi^2 + 1$. |
 
 ## 11
 
