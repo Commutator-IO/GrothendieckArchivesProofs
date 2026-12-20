@@ -5,6 +5,7 @@ Authors: Michel Hua
 -/
 module
 
+public import Grothendieck.AlgebraicGeometry.EffectiveCubeZero
 public import Grothendieck.AlgebraicGeometry.EffectiveNagata12
 public import Grothendieck.AlgebraicGeometry.EffectiveNagata12Question
 public import Grothendieck.AlgebraicGeometry.EffectiveVenken
