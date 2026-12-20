@@ -105,6 +105,9 @@ point (`ρ₀² ≠ 1`, `ρ₁² ≠ 1`, `ρ₀ρ₁ ≠ ρ₁ρ₀` in `PGL₂(
   `P₆ = A² − 1`, `P₇ = A³ + A² − 2A − 1`. Exact orders 3, 4, 6 on every fibre:
   `isScalar_pow_three_iff`, `order_four_iff` (needs `2` invertible),
   `order_six_iff` (needs `6` invertible), condition c) of the corollary.
+  `Folder85Factorisation.lean` identifies `Pₙ` with `Fₙ = ∏_{d ∣ n, d ≥ 3} Ψ_d` for every `n`
+  (`chebP_eq_eval`, `F_eq_prod_Psi`) and proves Proposition 1°) of page 29 on split `PGL₂`
+  (`isScalar_pow_iff_F`).
 
 ### Representations of `𝔻_∞` (pages 16 to 20)
 
@@ -145,8 +148,8 @@ that they generate the unit ideal (`NullePartScalaire`). Since 5 is prime,
   reach here; the homomorphism from `𝔄₅` and its injectivity.
 * `G₂`: forms of `PGL₂` and descent from `R[ℓ]` to `R` (the realisation
   over `R` itself lives in a form, not in the split group in general); conjugacy
-  over a general base or over a field without `ℓ`; the identification of `Pₙ` with
-  `Fₙ = ∏_{d ∣ n, d ≥ 3} Ψ_d` for general `n`.
+  over a general base or over a field without `ℓ`; part 2°) of the Proposition of page 29
+  (order exactly `n` at every point).
 * `𝔻_∞`: forms of `PGL₂`, local rings and torsors over `S` are not formalised.
 
 ## References
