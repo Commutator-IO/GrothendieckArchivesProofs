@@ -48,8 +48,12 @@ closed in `V ∖ A` encoded by their indicators, functions `X → 𝔽₂` local
 ## Main results
 
 * `toComp_injective` — **the map `(*)` is injective**, for any subset `A` of any space.
-* `riv_one_eq_zero_iff` — `Riv(A, X) = 0` iff `A` is open: the reading's « A non ouvert » for
-  the page's « A ≠ ∅ » in the remark on bi-rives.
+* `riv_one_eq_zero_iff` — `Riv(A, X) = 0` iff `A` is open. This is the margin NB of page 15
+  (the algebra Riv is zero iff `A` is open, as the second transcription, Book V, reads it; ours
+  reads only a few words of it), and it makes the remark on bi-rives right as the page
+  has it: « si A n'est pas ouvert, ρ ≠ ρ' ». Our transcription read « si A n'est pas vide »
+  there; the facsimile has « ouvert », as Book V reads (see `review/transcriptions.md` of the
+  register).
 
 ## Implementation notes
 
@@ -61,14 +65,18 @@ reading names but does not specify), the image of each rive is clopen.
 
 ## Not formalised
 
-The bijectivity for `X` paracompact (Godement's theorem, Tier 3 of issue #54),
+The bijectivity for `X` paracompact (Godement's theorem: R. Godement, *Topologie algébrique et
+théorie des faisceaux*, II, Théorème 3.3.1; G. Bredon, *Sheaf Theory*, 2nd ed., Theorem II.9.5;
+both for `A` closed in `X` paracompact; Tier 3 of issue #54),
 the identification `Comp(Ã) ≃ Γ(A, (j_* 𝔽₂)|_A)`, regularly immersed `A`, and the cut space
 `X̄` of pages 16–17.
 
 ## References
 
 * A. Grothendieck, Folder 156-2, pp. 14–15 (reading `transcripts/156-2/156-2.modern.tex`)
-* Godement's theorem (for the bijectivity, not formalised)
+* R. Godement, *Topologie algébrique et théorie des faisceaux*, Hermann, 1958, II, Théorème
+  3.3.1 (for the bijectivity, not formalised)
+* G. E. Bredon, *Sheaf Theory*, 2nd ed., Springer GTM 170, 1997, Theorem II.9.5
 -/
 
 @[expose] public section
@@ -326,9 +334,10 @@ theorem toComp_one : toComp (1 : Riv A) = ⊤ := by
   have : res p.1.property (1 : Riv A) = 1 := Subtype.ext rfl
   rw [this, map_one]
 
-/-- The correction of the reading (page 15, « A non ouvert » for the page's « A ≠ ∅ »): the
-Boolean ring of rives is zero, so that `ρ = ρ'` and `ρ + ρ' = 1` can hold together, exactly when
-`A` is open. -/
+/-- The margin NB of page 15, as the second transcription (Book V) reads it: the Boolean ring of
+rives is zero exactly when `A` is open. Hence `ρ = ρ'` and `ρ + ρ' = 1` can hold together only
+for `A` open, which is the page's parenthesis on bi-rives, « si `A` n'est pas ouvert, `ρ ≠ ρ'` »
+(read « vide » in our transcription, « ouvert » in Book V and on the facsimile). -/
 @[montpellier "156-2, 15"]
 theorem riv_one_eq_zero_iff : (1 : Riv A) = 0 ↔ IsOpen A := by
   rw [Subtype.ext_iff]
