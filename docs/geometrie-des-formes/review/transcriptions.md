@@ -73,6 +73,7 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-6, 82 (Lemme) | no label | « Lemme » | Label only (`Atelier.lemma82`). |
 | 156-6, 83 (Corollaire) | « Corollaire », $\mathrm{omb}(X)$ in (ii) | « Corollaire 1 », $\mathrm{domb}(X)$ | Neither: the proof uses $\mathrm{omb}\,F$, as `Atelier.cor83` does. |
 | 156-6, 84 | a barred $\le$ | $\lneq$ | Same reading (strict); (iv) is struck and not formalised. |
+| 156-7, 25 (Lemme 1, hypothesis) | an illegible word | no hypothesis | Neither alone: without a hypothesis the Lemme is false (`ML.lemme1_without_bound_false`); « under a common element » is added (`ML.lemme1`). |
 | 156-7, 33 (Théorème-Scholie) | « il faut et suffit » | « il faut s. » | Same: both directions are proved (`theoreme_scholie`). |
 | 156-7, 33, 35 | « atelier », « spécieux » | « atlas », « spacieux » | Ours, the words of the rest of the folder. |
 | 156-7, 36 (figures of finite type) | read differently | for the figures of $\mathfrak{F}$ to be of finite type, iff $\mathfrak{F} = \mathfrak{F}_0$, an atelier only under b) | Not formalised. Both read « $\{\{X\}\}$ » in (iii), formalised as $\tilde X$. |
@@ -84,17 +85,20 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-7, 99 | « dans le cas quasi-ensembliste » | « non quasi-ensembliste » | Neither decides: the Lemme is refuted for ateliers (`lemme99_false`). |
 | 156-7, 103 (Proposition 2) | « ⇒ semble toujours vrai » | « sûrement toujours vrai » | Same claim; $\Rightarrow$ is proved (`MagSpec.prop2_103_mp`). |
 | 156-7, 104 (margin) | « At L2 (?) » | « At L2⁺ » | No effect: the converse fails even with divisibility (`prop2_103_mpr_false`). |
+| 156-8, 9 (margin, Proposition 2) | « si $X \neq Y$, $X \mathbin{\vert\circ\vert} Y \Leftrightarrow X \lessgtr Y$ », « $X \neq Y$ » uncertain | « Prop. $2_0$ : si $X \lessgtr Y$, $X \mathbin{\vert\circ\vert} Y \Leftrightarrow X \neq Y$ » | Book V's: the margin's proof (« ⇒ par Mag 3 a) », « Inv. ») fits it (`prop2_p9`); ours is refuted (`twoSegments_not_compat`). |
 | 156-8, 9 (right side of Cor. 1) | $\ll$ overwritten into $\le$ (an earlier pass read $\ll$) | $X \le Y$ | Both forms are proved; they agree by Corollaire 3 (`le_of_compat_of_intLe`, `ref_iff_of_compat_of_intLe`). |
 | 156-8, 10 (Cor. 3) | $\ll$, the ink not deciding against $\mathring{\ll}$ | — | $\ll$: with $\mathring{\ll}$ it is false (`twoSegments_cor3_as_transcribed`). |
 | 156-8, 11 (Proposition 3) | « est croissante et » struck, « commutant aux » added | « est croissant et » kept, as an insertion | No effect: monotonicity is proved (`restr_mono`) along with the commutation. |
 | 156-8, 12 (margin by Proposition 5) | « demande prop. 4 » | « descend après prop 4 » | No effect: our proof of Proposition 5 repeats the case split of Proposition 4 without using it. |
 | 156-8, 12 (corollary of Proposition 5) | « $G' \le G$ » | « $G \le G$ » | Ours; Book V's is a slip. The Lean statement covers every $G' \ll G$ (`figPar_of_restr_eq_empty`). |
+| 156-8, 30 (Mag 4′) | « alors *non* $X \mathbin{\vert\circ\vert} Y$ », « non » uncertain | the negation struck | The positive form, the only one compatible with Mag 4 of p. 7 (`IsMagasin'`). |
 | 156-8, 35 (titles and NB) | « Morphismes de magasins »; « Variantes polyidéales »; the NB: the conditions « signifient que » $\varphi$ is injective (uncertain) | « Morphismes de maquettes »; « Variante polyédrale »; « impliquent » | No effect on the statements: the morphisms are those of magasins. The NB is formalised as an implication (`injective_of_trivial`). |
 | 156-8, 37 (margin on the converse of c)) | « on devrait plutôt supposer » | « on n'a pas supposé pourtant » | Same formula, opposite tone; not formalised. |
 | 156-8, 39 (Mag 4′ from Mag 2′ a)) | the remark is struck | the remark is inserted | Either way it holds: `isMagasin'_disOf_iff` proves Mag 4′ from Mag 2′ a). |
 | 156-8, 45 (Proposition, 8.13) | the hypothesis $i \le j \Rightarrow X_i \subset X_j$ in the margin | in the body | Kept: without it the Proposition fails (`famCondI_not_condIII_without_mono`). |
 | 156-8, 46 (margin on α), β), γ)) | mostly illegible | « non, cf page 44 » / « non plus, voir deuxième exemple » | Book V's, in agreement with `ex52_spec`, `ex53_spec`. |
 | 156-8, 47 | « Cor. Main 1 », doubtful | « Corollaire 1 » | Label only (`fam_cor1`). |
+| 156-8, 50 (Corollaire 3, b)) | illegible | « $i \neq j \Leftrightarrow X_i^\circ \cap X_j^\circ = \varnothing$ » | Book V's; the Corollaire is not struck in either (8.32, not formalised). |
 | 156-8, 53 | $A_i - A_{i-1}$ | the same | Both slip: $A_i \smallsetminus A_{i+1}$ is meant (`ex53_spec`). |
 | 156-8, 76 | $\mathrm{Omb}(A)$ | the same | Both slip: $\mathrm{Omb}^\circ(A)$ is meant (`prop_p76`). |
 | 156-8, 91 (Mag 4) | relation illegible | $X < Y$ or $X \le Y$, doubtful index | Both forms of Mag 4 are proved for the magasin of $L$. |
