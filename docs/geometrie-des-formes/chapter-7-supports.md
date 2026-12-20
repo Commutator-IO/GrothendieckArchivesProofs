@@ -71,7 +71,10 @@ literally the same.
 $\Rightarrow$ holds in every atelier (the restrictions are sub-figures). $\Leftarrow$ is proved
 under At L 3 and At CL (spéc), which the page does not assume: it says « on voudrait » and then
 posits $\Leftarrow$ as the axiom At CD 1. Whether At 1–At 7 alone give it is not settled; the
-margin says the criterion fails in the simplicial case. Our proof (he gives none): by At 3,
+margin says the criterion fails in the simplicial case. Every atelier of the Théorème-Scholie
+(any sous-atelier spécieux of an ML datum, the clique ateliers included) satisfies At L 3 and
+At CL, hence $\Leftarrow$; a countermodel from At 1–At 7 alone must be built outside that range,
+and the margin's simplicial example (a rhombus with a circle) was not reconstructed (#239). Our proof (he gives none): by At 3,
 reduce to strates, then to At CL (spéc) on lieux outside the intersection; a lieu not refining
 $L$ has least strates in $F$, $G$ that differ, and At L 3 applies; two lieux refining $L$ have
 their least strates in $F'_L$, $G'_L$, compatible, and At L 3 applies. Book V
@@ -183,7 +186,10 @@ only: every atelier with a dense $\Lambda$ satisfies MΛ 0–MΛ 5; density is u
 in the necessity proof of the Théorème-Scholie, with any multistrate in place of a lieu; MΛ 5 by
 At 6 on a common upper bound. Sufficiency is not proved on the page (pp. 43–49 end on « Non »,
 « on tourne en rond »). MΛ 1 is taken with $X' \le X$, as on p. 39 and in Book V; our
-transcription of p. 42 reads $X' \ll X$.
+transcription of p. 42 reads $X' \ll X$. The structure `MLambda` has no order axioms on $\ll$,
+so sufficiency in its Lean form is trivially false (a non-antisymmetric $\ll$ on two
+incomparable points satisfies MΛ 0–MΛ 5); the meaningful question, with $\ll$ an order, is open
+(#239).
 
 *Unlabelled, pp. 61–63 (not in the count).* Cosupport, support, supports as the closed parts of
 the polarity. **Lean:** `cosupp`, `supp`, `IsSupp` in `Grothendieck/Order/Folder156_7.lean`.
@@ -374,7 +380,7 @@ even with divisibility, in the same magasin `N6`.
 | 7.12 | 32 | Lemme 7 | ML 0, ML 4 | `ML.lemme7` | proved | Part a). Part b) needs the built atelier; see 7.13. |
 | 7.13 | 33 | Lemme 8 | ML 0, ML 2, ML 4 | `ML.lemme8` | proved | Disjunction in the built atelier iff all lieux pairwise `∥`. |
 | 7.14 | 33–37 | Théorème-Scholie | ML 0–ML 5 | `theoreme_scholie`, `ML.atelier`, `ML.isSousAtelier_phi`, `Atelier.toML`, `Atelier.sous_atelier`, `ML.atD` | proved | Both directions. Necessity uses only At L 1, At L 3. `Φ` also satisfies At D. Non-emptiness added to sous-ateliers; `X̃` for the page's `{{X}}`. |
-| 7.15 | 42 | Proposition | MΛ | `MLambda`, `Atelier.prop42` | partial | Necessity only; sufficiency not proved on the page. MΛ 1 with `X′ ≤ X` (p. 39). |
+| 7.15 | 42 | Proposition | MΛ | `MLambda`, `Atelier.prop42` | partial | Necessity only; sufficiency not proved on the page, and open with `≪` an order (`MLambda` has no order axioms on `≪`). MΛ 1 with `X′ ≤ X` (p. 39). |
 | 7.16 | 76 | Lemme | (iii)_𝓜 | `lemme76`, `lemme76_converse`, `lemme76_converse_false` | proved | Converse when `B` is a support; false otherwise. |
 | 7.17 | 76 | Corollaire | (iii)_𝓜 | `cor76`, `cor76_injective` | proved |  |
 | 7.18 | 78 | Lemme 2 | (iii)_𝓜, Hyp | `lemme2_78`, `hyp77_iff` | proved | (vi a)_𝓜 not needed. Hyp′ for intersections not formalised. |

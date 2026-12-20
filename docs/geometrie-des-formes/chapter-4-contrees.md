@@ -4,7 +4,8 @@
 156-4 (88 pages). Lean: `Grothendieck/Order/Folder156_4.lean` (supports, pp. 65–68),
 `Grothendieck/Order/Folder156_4Axioms.lean` (the axioms C of the fourth and fifth starts),
 `Grothendieck/Order/Folder156_4Starts.lean` (third start, p. 51 of the fourth, pp. 59–63 of the
-fifth), `Grothendieck/Order/Folder156_4Rest.lean` (pp. 76–88 and the eight-figure model).
+fifth), `Grothendieck/Order/Folder156_4Rest.lean` (pp. 76–88 and the eight-figure model),
+`Grothendieck/Order/Folder156_4Completions.lean` (the components of a figure, pp. 62–63).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -85,7 +86,10 @@ subdivision of $F$ » (maximal among the refinements of $F$): a) that; b) no $X$
 its elementary figure disjoint from $F'$; c) the same for lieux.
 **Lean:** `Depart3.IsSubdiv`, `Depart3.prop_p41_ab`, `Depart3.prop_p41_bc` in `Grothendieck/Order/Folder156_4Starts.lean`.
 Status: *partial*. a) ⇒ b) (Fig 1, Fig 4) and b) ⇒ c) (« tautologique ») are proved, by the
-page's proof. c) ⇒ a), « à vérifier » on the page, needs Cont 7 and is not formalised. Both
+page's proof. c) ⇒ a), « à vérifier » on the page, is not formalised: it needs the open shadows
+$\mathcal{L}^\circ_X$ of the third start, Cont 6, Cont 7, and that the open shadows of the
+elements of $F'$ cover $\mathcal{L}_{F'}$, which none of Cont 1–Cont 8 states (the page: « il
+faut un axiome pour l'assurer »). Both
 transcriptions write $F \cup F_X$ where $F' \cup F_X$ is meant (divergence 9).
 
 **4.4 — Corollaire (p. 44).** If $F'$ refines $F$, every open shadow of an element of $F'$ lies in
@@ -152,10 +156,17 @@ disjoint, a connected sub-figure of $F$ lies in $F'$ or in $F''$. Proposition (p
 \le F$ is a connected component of $F$ iff $\bar F_0$ is a connected component of the poset
 $\bar F$, and $F$ is the disjoint union of its components.
 **Lean:** `Depart5.Connexe`, `Depart5.LemmaP61`, `Depart5.not_lemma_p61`,
-`Depart5.lemma_p61_of_supPrime` in `Grothendieck/Order/Folder156_4Starts.lean`. Status: *partial*. The Lemme fails in $M_3$ (the
-atom $c$ is a connected sub-figure of $a \sqcup b = 1$ under neither) and holds under
-sup-primeness, by the page's argument ($G = (G \wedge F') \sqcup (G \wedge F'')$, disjoint, by
-4.9 under sup-primeness). The Proposition of pp. 62–63 is not formalised.
+`Depart5.lemma_p61_of_supPrime` in `Grothendieck/Order/Folder156_4Starts.lean`;
+`Depart5.prop_p62`, `Depart5.prop_p62_bij`, `Depart5.connexe_iff`, `Depart5.decomp_iff`,
+`Depart5.IsComponent`, `Depart5.IsPosetComponent` in `Grothendieck/Order/Folder156_4Completions.lean`. Status: *corrected*. The
+Lemme fails in $M_3$ (the atom $c$ is a connected sub-figure of $a \sqcup b = 1$ under neither)
+and holds under sup-primeness, by the page's argument ($G = (G \wedge F') \sqcup (G \wedge F'')$,
+disjoint, by 4.9 under sup-primeness). The Proposition of pp. 62–63 is proved (#239) under C 1,
+C 2 and sup-primeness: $F_0 \le F$ is a component iff $\bar F_0$ is a component of the ordered
+set $\bar F$, $F_0 \mapsto \bar F_0$ is a bijection, distinct components are disjoint and $F$ is
+their supremum. C 3 is not used, as the margin of p. 63 says in Book V's reading. The page gives
+only the Lemme; the reading's comment is followed: by a) of p. 56, $F = F' \sqcup F''$ disjoint
+iff $\bar F$ splits into two closed parts with no comparability between them.
 
 *Unlabelled, pp. 65–68 (not in the count).* The page presumes that the saturated parts form a
 Boolean algebra. They form a complete ortholattice, not in general Boolean: the seven-element
@@ -268,7 +279,7 @@ it, so a) fails. The folder stops on the statement; 156-6 p. 45 turns it into th
 |---|---|---|---|---|---|---|
 | 4.1 | 5–6 | Proposition | topological model, pp. 1–4 | — | not formalised | The topological model is not encoded; the page's induction stops. |
 | 4.2 | 38 | Proposition | Fig 2 | `Depart3.prop_p38` | proved | The page's proof. Compatibility of figures read pairwise (Fig 4). |
-| 4.3 | 41 | Proposition | Fig 1, Fig 4; Cont 7 for c) ⇒ a) | `Depart3.prop_p41_ab`, `Depart3.prop_p41_bc` | partial | a) ⇒ b) ⇒ c) proved. c) ⇒ a) (« à vérifier », Cont 7) not formalised. `F ∪ F_X` read `F′ ∪ F_X`. |
+| 4.3 | 41 | Proposition | Fig 1, Fig 4; Cont 7 for c) ⇒ a) | `Depart3.prop_p41_ab`, `Depart3.prop_p41_bc` | partial | a) ⇒ b) ⇒ c) proved. c) ⇒ a) (« à vérifier ») needs a covering axiom the page says is missing. `F ∪ F_X` read `F′ ∪ F_X`. |
 | 4.4 | 44 | Corollaire | Cont 8 | — | not formalised | Rests on Cont 8 and open shadows; the page says (p. 42) « il manque quelque chose ». |
 | 4.5 | 48 | Corollaire 3 | C 4 (corrected) | `Depart4.cor3_p48` | proved | Fourth start. `⇒` uses `Σ` reflexive, needed by the page's Cor. 2 but not stated. |
 | 4.6 | 50 | Proposition | C 1, C 3, C 6 | `Depart4.prop_p50` | proved | The page's argument through `F′ ∩ Ḡ′`. |
@@ -276,7 +287,7 @@ it, so a) fails. The folder stops on the statement; 156-6 p. 45 turns it into th
 | 4.8 | 56 | Proposition | C 1–C 3 | `Depart5.not_prop_p56_a`, `Depart5.prop_p56_a_of_supPrime`, `Depart5.prop_p56_b`, `Depart5.strates_injective` | corrected | a) fails under C 1–C 4 in `M₃` (`Depart5.DiamondM3`), where Cor. 1 of p. 54 fails too (`Depart5.not_cor1_p54`); a) holds under sup-primeness. b) from C 1. |
 | 4.9 | 56–57 | Proposition | C 1–C 3 | `Depart5.not_prop_p56_57` | refuted | In `M₃` the sub-figure `c` of `a ∨ b` is no `F′ ∪ G′`. Under sup-primeness the page's argument should apply; not formalised. |
 | 4.10 | 59–61 | Proposition | C 1–C 3, finite type | `Depart5.not_prop_p61`, `Depart5.prop_p61_of_supPrime`, `Depart5.le_iff_strates_subset` | corrected | False in `M₃`; true with sup-prime multistrates. |
-| 4.11 | 61–63 | Proposition | C 1–C 3 | `Depart5.not_lemma_p61`, `Depart5.lemma_p61_of_supPrime` | partial | The Lemme of pp. 61–62 fails in `M₃`, holds under sup-primeness. The Proposition of pp. 62–63 not formalised. |
+| 4.11 | 61–63 | Proposition | C 1, C 2, sup-prime | `Depart5.not_lemma_p61`, `Depart5.lemma_p61_of_supPrime`, `Depart5.prop_p62`, `Depart5.prop_p62_bij` | corrected | False in `M₃`; Lemme and Proposition proved under sup-primeness. C 3 not needed (margin of p. 63, Book V). |
 | 4.12 | 73 | Lemme | C 5 | `Depart5.lemma_p73`, `Depart5.not_cor_p74`, `Depart5.eq_axioms` | proved | From the uniqueness in C 6 (a) alone, not C 5. The Corollaire of p. 74 the page argues through does not follow from C 1–C 8, as the page says. |
 | 4.13 | 76 | Proposition | C 6 | `Depart5.prop_p76`, `Depart5.not_propP76Inf`, `Depart5.prop_p76_inf_of_infComm` | corrected | Existence, maximality, strata proved. The infimum half is false (`TwoCells`), true under `InfComm` (NB of p. 78). |
 | 4.14 | 77 | Lemme 1 | C 6 (b) | `Depart5.lemma1_p77` | proved | Transitivity of the induction proved by the uniqueness in C 6 (a). |
@@ -321,5 +332,7 @@ it, so a) fails. The folder stops on the statement; 156-6 p. 45 turns it into th
 10. **False** (4.10, 4.11, pp. 59–62). Without sup-primeness both fail in $M_3$
     (`Depart5.not_prop_p61`, `Depart5.not_lemma_p61`); with it they hold
     (`Depart5.prop_p61_of_supPrime`, `Depart5.lemma_p61_of_supPrime`).
-11. **Gap** (4.3, 4.11). c) ⇒ a) of 4.3 (« à vérifier », Cont 7) and the Proposition of
-    pp. 62–63 are not formalised; nor the Remarque (ii), (iii) of pp. 84–85.
+11. **Gap** (4.3, p. 41). c) ⇒ a) (« à vérifier ») needs that the open shadows of the elements
+    of $F'$ cover $\mathcal{L}_{F'}$, which no axiom Cont 1–Cont 8 states; not formalised. Nor is
+    the Remarque (ii), (iii) of pp. 84–85. The Proposition of pp. 62–63 (4.11) is now proved
+    under sup-primeness (`Depart5.prop_p62`).
