@@ -177,6 +177,8 @@ public import Grothendieck.Order.Folder156_3
 public import Grothendieck.Order.Folder156_3Moderate
 public import Grothendieck.Order.Folder156_4
 public import Grothendieck.Order.Folder156_4Axioms
+public import Grothendieck.Order.Folder156_4Rest
+public import Grothendieck.Order.Folder156_4Starts
 public import Grothendieck.Order.Folder156_5
 public import Grothendieck.Order.Folder156_5Sets
 public import Grothendieck.Order.Folder156_6
