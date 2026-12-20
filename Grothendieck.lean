@@ -184,6 +184,7 @@ public import Grothendieck.Order.Folder156_5Model
 public import Grothendieck.Order.Folder156_5Sets
 public import Grothendieck.Order.Folder156_6
 public import Grothendieck.Order.Folder156_6Atelier
+public import Grothendieck.Order.Folder156_6Lieux
 public import Grothendieck.Order.Folder156_7
 public import Grothendieck.Order.Folder156_7Atelier
 public import Grothendieck.Order.Folder156_7Ficelle
