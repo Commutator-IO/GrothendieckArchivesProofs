@@ -37,9 +37,12 @@ A connection along a derivation `δ` of `A` is an additive endomorphism `∇` of
 
 ## Not formalised
 
-The `p`-linearity of `ψ` in the derivation (page 208, through Hochschild's formula
-`(fD)ᵖ = fᵖ Dᵖ + (fD)^{p-1}(f) D`), the sheaf version on a smooth scheme, and the injectivity of
-`B ⊗_{Bᵖ} M^∇ → M` (only surjectivity is proved: the horizontal sections span).
+The sheaf version on a smooth scheme, and the injectivity of `B ⊗_{Bᵖ} M^∇ → M` (only
+surjectivity is proved: the horizontal sections span). The `p`-linearity of `ψ` in the derivation
+(page 208) is not here but in `Folder93Hochschild.lean` (`psi_smul`: `ψ(f D) = fᵖ ψ(D)`, through
+Hochschild's formula `(fD)ᵖ = fᵖ Dᵖ + (fD)^{p-1}(f) D`) and `Folder93Jacobson.lean` (`psi_add`,
+`psi_pLinear`: additivity, hence `p`-linearity, for an integrable connection, through Jacobson's
+formula).
 
 ## References
 

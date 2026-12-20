@@ -53,12 +53,14 @@ For a connection `∇ : D ↦ ∇_D` on an `A`-module `M` (`Conn`: additive and 
 
 ## Not formalised
 
-Additivity `ψ(D + D') = ψ(D) + ψ(D')` for non-commuting derivations in several variables. It needs
-Jacobson's formula `(x + y)ᵖ = xᵖ + yᵖ + ∑ sᵢ(x, y)`, the `sᵢ` Lie polynomials, applied both in
-`End(A)` and in `End(M)`, and an integrable connection (`∇` a Lie morphism), so that `∇` carries
-`∑ sᵢ(D, D')` to `∑ sᵢ(∇_D, ∇_{D'})`. `Folder93.lean` has Jacobson's formula only in rank one
-(`jacobson`). Not formalised either: the sheaf version, the identification of the tensor with a
-section of `End(E) ⊗ F^*Ω¹_{X'/S}`, and the rank-one map `K₀` of page 208 (Cartier operator).
+Additivity `ψ(D + D') = ψ(D) + ψ(D')` for non-commuting derivations in several variables is not
+in this file. It needs Jacobson's formula `(x + y)ᵖ = xᵖ + yᵖ + ∑ sᵢ(x, y)`, the `sᵢ` Lie
+polynomials, applied both in `End(A)` and in `End(M)`, and an integrable connection (`∇` a Lie
+morphism), so that `∇` carries `∑ sᵢ(D, D')` to `∑ sᵢ(∇_D, ∇_{D'})`; this is done in
+`Folder93Jacobson.lean` (`jacobson` in any ring with `p = 0`, `psi_add`, and `psi_pLinear`: `ψ` is
+`p`-linear in `D` for an integrable connection). Not formalised: the sheaf version, the
+identification of the tensor with a section of `End(E) ⊗ F^*Ω¹_{X'/S}`, and the rank-one map `K₀`
+of page 208 (Cartier operator).
 
 ## References
 
