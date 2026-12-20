@@ -56,8 +56,10 @@ question.
 
 ## Not formalised
 
-The isomorphism `C₁ ⊗_A C₂ ≃ C₁[T]/(T^p)` itself is not formalised, nor is the
-identification of the group law of `H¹(A, α_p)` with addition in `A/A^p`.
+The isomorphism `C₁ ⊗_A C₂ ≃ C₁[T]/(T^p)` of page 27 is formalised at the end of this file
+(`fibreEquiv`, over `k[[X]]`) and, over any commutative ring with `p = 0` and any element `x`,
+in `Folder40FibreProduct.lean` (`fibreEquiv`, an instance of `baseChangeEquiv`). Not
+formalised: the identification of the group law of `H¹(A, α_p)` with addition in `A/A^p`.
 
 ## References
 

@@ -72,8 +72,9 @@ is still a universal effective epimorphism of schemes (in ZF + BPI, the argument
 finite), and the same extension, with value `1` on the columns that the complement of `A` meets in
 an infinite set, is not effective. This needs no hypothesis beyond ZFC. The edition has checked
 the filter, the coherence and non-triviality of this family (in Lean:
-`Grothendieck.QcohFubini.primes_fubini`), the non-effectivity of the module datum
-(`Grothendieck.QcohFubini.not_isEffective_primesFamily`) and, on paper, the module descent;
+`Literature.Alderliefste2612_04455.primes_fubini`), the non-effectivity of the module datum
+(`Literature.Alderliefste2612_04455.not_isEffective_primesFamily`) and, on paper, the module
+descent;
 the same paper's independence result for ultrafilters (Cohen model) is not checked.
 
 Choices: descent data of quasi-coherent sheaves are descent data of sheaves of modules with

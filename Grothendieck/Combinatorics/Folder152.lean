@@ -71,8 +71,11 @@ fixed-point-free involution, the graph has at most `n + 1` vertices (orbits of
 `ρ_Γ = ρ_C σ_C`), and exactly `n + 1`, that is, it is a tree (it is connected by
 `connexe_of_une_face` and has `n` edges), iff `σ_C` is non-crossing
 (`Grothendieck.Folder152.numCycles_finRotate_mul_eq_iff`). The direction « tree ⇒
-one polygon » would need the genus bound for maps with several faces; it is not
-formalised. Morphisms are not examined.
+one polygon » goes through the genus bound for maps with several faces,
+`numCycles ρ + numCycles (ρ σ) ≤ n + 2` for a transitive pair, proved combinatorially in
+`Grothendieck/Combinatorics/Folder152Genus.lean` (`numCycles_add_numCycles_le`,
+`une_face_of_arbre`), where the whole boxed equivalence is assembled (`critere`). The genus of
+the glued surface itself is not formalised. Morphisms are not examined.
 
 The trees of the *Énoncé final* (pages 10 and 12) are counted in
 `Grothendieck/Combinatorics/Folder152Catalan.lean`, with the plane trees of the vendored

@@ -91,7 +91,11 @@ paragraph; the co-operations are formalised below without it.)
 ## Not formalised
 
 Whether `K₀ ⊗ K₀ = K₀` alone suffices for the injectivity of `K₀ ⊗_{k₀} Ω → K₀[T]` (page 3) is
-left open.
+answered in `Folder153Injective.lean`: not without a hypothesis on `Ω` (for `ℤ ⊂ ℚ × 𝔽₂` the
+map is not injective and `Ω` has torsion, `Counterexample.not_omegaBaseChange_injective`), and
+yes when `k₀` is a Dedekind domain with finite residue rings (e.g. `ℤ`) and `Ω` is torsion-free,
+e.g. free (`omegaBaseChange_injective_of_hasFiniteQuotients`, `omegaBaseChange_injective_int`).
+The case of `Ω` free over a general `k₀` stays open.
 
 ## References
 

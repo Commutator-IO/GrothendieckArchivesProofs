@@ -9,7 +9,7 @@ public import Mathlib
 import Grothendieck.Attr
 
 /-!
-# Folder 156-1, the segment model is a biorder (pages 10–13)
+# Folder 156-1, the segment model is a biorder (pages 10–13); Corollaire 1 (pages 7–8)
 
 The modernised reading `transcripts/156-1/156-1.modern.tex` gives, for the third
 draft of chapter I of *Vers une géométrie des formes* (pages 5–9), a model of a
@@ -40,13 +40,29 @@ statement is new: the finding stays open as a literature question.
   read back from it at `⊥` is the given one;
 * `Diamond.example_segModel` — a poset of this kind that is not totally
   ordered (the points between `(0, 0)` and `(2, 0)` for the open-cone order on
-  `ℚ²`), hence a model-segment whose order is not total.
+  `ℚ²`), hence a model-segment whose order is not total;
+* `Data.Cor1`, `Data.Cor2` — Corollaires 1 and 2 of pages 7–8, as on the page;
+* `Data.Axioms.cor1At_iff` — for `x` regular, Corollaire 1 at `(I, x)` holds iff some segment
+  issued from `x` meets `I` only in `x`: the `K` of the page's sketch is exactly what is needed;
+* `Data.Axioms.exists_branch_disjoint` — what F1, F2, F′3, F3 do give: `K` issued from `x` with
+  `I_{x,u} ∩ K_{x,v} = {x}`, not `K ∩ I = {x}`. This is the gap: F3 controls `K` only near
+  `x`, and nothing in F1–F5 visibly stops `K_{x,v}` from meeting `I` away from `x`;
+* `Data.Axioms.cor1At_of_shrink` — Corollaire 1 under the hypothesis `Data.Shrink` (such
+  a `K_{x,v}` can be shortened to avoid `I ∖ {x}`), by the page's sketch. This is not a partial
+  result: for `x` regular `Shrink I x` is equivalent to the conclusion at `(I, x)`
+  (`Data.Axioms.shrink_iff_cor1At`), since its conclusion does not use its antecedents. The
+  real partial results are `Data.Axioms.cor1_of_noDigon` (`Folder156_1Orientation.lean`) and
+  `Data.Axioms.interleave_of_not_cor1At` (`Folder156_1Completions.lean`);
+* `Data.Axioms.cor2_of_cor1` — Corollaire 2 follows from Corollaire 1, as the page says.
 
 ## Implementation notes
 
 The axioms are F1 (divisibility), F2, F3
-(branches), the filtering condition F′3 that the reading reconstructs from the
-foot of page 6, F4 (gluing at a regular lieu) and F5 (a regular lieu has order
+(branches), the filtering condition F′3 of the margin at the foot of page 6 (read only in
+fragments in our transcription, in full in the second transcription, Book V: « Il manque
+partie (b) de F3 ou F′3 », for `∂I = {x, y}` and `u, v ∈ I°` some `w ∈ I°` with
+`u, v ∈ I°_{x,w}`, « donc » some `w'` in `I_{x,u} ∩ I_{x,v}`; the second form is the field
+`F3'`), F4 (gluing at a regular lieu) and F5 (a regular lieu has order
 two). They are written as the reading states them, with `I_{x,z}` the
 sub-segment of `I` with extremities `x, z` given by F1, which here is a
 hypothesis `IsSub I x z J` on a segment `J`.
@@ -56,6 +72,14 @@ F3 and F5 are not needed for it. F′3 gives local directedness and nothing else
 does: F4, at a regular lieu, is what makes every interval a segment. In the
 converse F4 holds without its regularity hypothesis, and of the bounds only
 `⊥ ≠ ⊤` and `Icc ⊥ ⊤ = univ` are used, for the whole set to be a segment.
+
+Corollaire 1 is not settled: no model of F1–F5, F′3 where it fails has been found, and the
+axioms do not visibly give `Shrink`, which is the conclusion restated (`shrink_iff_cor1At`).
+The orientation theorem of pages 15–17 is not treated here.
+The two transcriptions agree on Corollaires 1 and 2 (pages 7–8); the margin beside Cor. 1,
+illegible in ours, reads « prolongement d'un segment à une extrémité régulière » in the
+second transcription (Book V), and the margin of F4 reads « recomposition » there,
+« recollement » in ours.
 
 ## References
 
@@ -122,7 +146,9 @@ structure Axioms : Prop where
   /-- **F3** (branches), in the margin's form `u ∈ I ∖ {x}`, `v ∈ J ∖ {x}`. -/
   F3 : ∀ I J x, x ∈ M.bd I → x ∈ M.bd J → ∃ u ∈ M.car I, u ≠ x ∧ ∃ v ∈ M.car J, v ≠ x ∧
     ∃ Iu Jv, M.IsSub I x u Iu ∧ M.IsSub J x v Jv ∧ (Iu = Jv ∨ M.car Iu ∩ M.car Jv = {x})
-  /-- **F′3** (filtering at an extremity), the reading's reconstruction. -/
+  /-- **F′3** (filtering at an extremity), the margin at the foot of page 6 as the second
+  transcription (Book V) reads it in full (ours reads it in fragments): for `u, v ∈ I°` some
+  `w'` with `I_{x,w'} ⊆ I_{x,u} ∩ I_{x,v}`. -/
   F3' : ∀ I x, x ∈ M.bd I → ∀ u ∈ M.intr I, ∀ v ∈ M.intr I, ∃ w ∈ M.intr I,
     ∀ Iu Iv Iw, M.IsSub I x u Iu → M.IsSub I x v Iv → M.IsSub I x w Iw →
       M.car Iw ⊆ M.car Iu ∩ M.car Iv
@@ -830,5 +856,171 @@ theorem example_segModel :
   exact ⟨h, not_total, h, intervals_segModel locDirDown locDirUp h⟩
 
 end Diamond
+
+section Corollaire1
+
+namespace Data
+
+variable {L S : Type*} (M : Data L S)
+
+/-- The conclusion of Corollaire 1 (page 7) for `I` with `∂I = {x, y}`: a segment `J ⊇ I`
+with `∂J = {y', y}`, `y' ≠ x`, and `x ∈ J°`. -/
+def Cor1At (I : S) (x y : L) : Prop :=
+  ∃ J y', M.car I ⊆ M.car J ∧ M.bd J = {y', y} ∧ y' ≠ x ∧ x ∈ M.intr J
+
+/-- **Corollaire 1, page 7**, as on the page: a segment extends beyond a regular
+extremity. -/
+@[montpellier "156-1, 7"]
+def Cor1 : Prop := ∀ I x y, M.Regular x → M.bd I = {x, y} → M.Cor1At I x y
+
+/-- **Corollaire 2, page 8**, as on the page: if both extremities of `I` are regular,
+`Ĩ ⊆ J°` for some segment `J`. -/
+@[montpellier "156-1, 8"]
+def Cor2 : Prop := ∀ I x y, M.Regular x → M.Regular y → M.bd I = {x, y} → ∃ J, M.car I ⊆ M.intr J
+
+/-- The hypothesis that makes the sketch of Corollaire 1 go through (ours, not on the page): a
+segment `K_{x,v}` meeting `I_{x,u}` only in `x`, as F3 provides, can be shortened to a segment
+issued from `x` that meets the whole of `I` only in `x`. Its conclusion uses none of its bound
+variables, so for `x` regular it is equivalent to the conclusion of Corollaire 1 at `(I, x)`
+(`Axioms.shrink_iff_cor1At`): a restatement, not a weaker hypothesis. -/
+def Shrink (I : S) (x : L) : Prop :=
+  ∀ K u v Iu Kv, x ∈ M.bd K → M.IsSub I x u Iu → u ≠ x → M.IsSub K x v Kv → v ≠ x →
+    M.car Iu ∩ M.car Kv = {x} → ∃ K' v', M.bd K' = {x, v'} ∧ M.car K' ∩ M.car I = {x}
+
+variable {M}
+
+namespace Axioms
+
+variable (hM : M.Axioms)
+include hM
+
+/-- **Corollaire 1, where the sketch of page 7 really leads.** For `x` regular and
+`∂I = {x, y}`, the conclusion of Corollaire 1 holds iff some segment `K` issued from `x`
+meets `I` only in `x`. « Si » is the page's last step (F4); « seulement si » shows that no
+other route exists: the `K` of the sketch is necessary. -/
+theorem cor1At_iff {I : S} {x y : L} (hx : M.Regular x) (hI : M.bd I = {x, y}) :
+    M.Cor1At I x y ↔ ∃ K v, M.bd K = {x, v} ∧ M.car K ∩ M.car I = {x} := by
+  constructor
+  · rintro ⟨J, y', hIJ, hJ, -, hxJ⟩
+    have hxy' : x ≠ y' := fun e => hxJ.2 (by rw [hJ, e]; simp)
+    have hy'J : y' ∈ M.bd J := by rw [hJ]; simp
+    obtain ⟨K, hK, -⟩ := hM.F1 J y' hy'J x hxJ.1 hxy'
+    have hIsub : M.IsSub J y x I := ⟨hIJ, by rw [hI, pair_comm]⟩
+    exact ⟨K, y', by rw [hK.2, pair_comm], (hM.F2 J y' y x hJ hxJ K I hK hIsub).1⟩
+  · rintro ⟨K, v, hK, hKI⟩
+    obtain ⟨J, ⟨hJ, hJbd⟩, -⟩ :=
+      hM.F4 K I v y x hx hKI (by rw [hK, pair_comm]) (by rw [hI, pair_comm])
+    have hvx : v ≠ x := (hM.ne_of_bd hK).symm
+    have hxy : x ≠ y := hM.ne_of_bd hI
+    refine ⟨J, v, fun t ht => hJ (Or.inr ht), hJbd, hvx,
+      hJ (Or.inr (hM.left_mem hI)), ?_⟩
+    rw [hJbd]
+    rintro (e | e)
+    · exact hvx e.symm
+    · exact hxy e
+
+/-- **Corollaire 1, the steps of the sketch that hold** (F1, F2, F′3, F3): for `x` regular
+and `∂I = {x, y}`, there are a segment `K` issued from `x` and `u ∈ Ĩ ∖ {x}`,
+`v ∈ K̃ ∖ {x}` with `Ĩ_{x,u} ∩ K̃_{x,v} = {x}`. This is what F3 gives, and it is weaker
+than what the page then uses, `K̃ ∩ Ĩ = {x}` (`cor1At_iff`): the segment may come back to `I`
+away from `x`. -/
+theorem exists_branch_disjoint {I : S} {x y : L} (hx : M.Regular x)
+    (hI : M.bd I = {x, y}) : ∃ K, x ∈ M.bd K ∧ ∃ u v Iu Kv, M.IsSub I x u Iu ∧ u ≠ x ∧
+      M.IsSub K x v Kv ∧ v ≠ x ∧ M.car Iu ∩ M.car Kv = {x} := by
+  obtain ⟨L₀, hxL⟩ := hx
+  obtain ⟨a, b, -, hL⟩ := hM.bd_pair L₀
+  have hxa : x ≠ a := fun e => hxL.2 (by rw [hL, e]; simp)
+  have hxb : x ≠ b := fun e => hxL.2 (by rw [hL, e]; simp)
+  obtain ⟨A, hA, -⟩ := hM.F1 L₀ a (by rw [hL]; simp) x hxL.1 hxa
+  obtain ⟨B, hB, -⟩ := hM.F1 L₀ b (by rw [hL]; simp) x hxL.1 hxb
+  have hAB := (hM.F2 L₀ a b x hL hxL A B hA hB).1
+  have hxI : x ∈ M.bd I := by rw [hI]; simp
+  have hxA : x ∈ M.bd A := by rw [hA.2]; simp
+  have hxB : x ∈ M.bd B := by rw [hB.2]; simp
+  obtain ⟨u, huI, hux, v, -, hvx, Iu, Av, hIu, hAv, hA'⟩ := hM.F3 I A x hxI hxA
+  rcases hA' with hA' | hA'
+  swap
+  · exact ⟨A, hxA, u, v, Iu, Av, hIu, hux, hAv, hvx, hA'⟩
+  obtain ⟨u', hu'I, hu'x, v', -, hv'x, Iu', Bv', hIu', hBv', hB'⟩ := hM.F3 I B x hxI hxB
+  rcases hB' with hB' | hB'
+  swap
+  · exact ⟨B, hxB, u', v', Iu', Bv', hIu', hu'x, hBv', hv'x, hB'⟩
+  exfalso
+  subst hA' hB'
+  -- an interior point of `I_{x,u}` is interior to `I`
+  have interior : ∀ {w : L} {P : S}, M.IsSub I x w P → w ∈ M.car I → w ≠ x →
+      ∃ t ∈ M.intr I, ∃ Q, M.IsSub I x t Q ∧ M.car Q ⊆ M.car P := by
+    intro w P hP hwI hwx
+    obtain ⟨t, htP, htbd⟩ := hM.F2_intr P
+    have htx : t ≠ x := fun e => htbd (by rw [hP.2, e]; simp)
+    have htw : t ≠ w := fun e => htbd (by rw [hP.2, e]; simp)
+    have hty : t ≠ y := by
+      intro e
+      subst e
+      have hwy : w ≠ t := htw.symm
+      have hwint : w ∈ M.intr I := ⟨hwI, by rw [hI]; rintro (e | e); exacts [hwx e, hwy e]⟩
+      obtain ⟨Q, hQ, -⟩ := hM.F1 I t (by rw [hI]; simp) w hwI hwy
+      have := (hM.F2 I x t w hI hwint P Q hP hQ).1
+      exact htw ((this.subset ⟨htP, hM.left_mem hQ.2⟩ :))
+    have htint : t ∈ M.intr I :=
+      ⟨hP.1 htP, by rw [hI]; rintro (e | e); exacts [htx e, hty e]⟩
+    obtain ⟨Q, hQ, -⟩ := hM.F1 P x (by rw [hP.2]; simp) t htP htx
+    exact ⟨t, htint, Q, ⟨hQ.1.trans hP.1, hQ.2⟩, hQ.1⟩
+  obtain ⟨t, ht, Q, hQ, hQP⟩ := interior hIu huI hux
+  obtain ⟨t', ht', Q', hQ', hQP'⟩ := interior hIu' hu'I hu'x
+  obtain ⟨w, hw, hW⟩ := hM.F3' I x hxI t ht t' ht'
+  have hwx : w ≠ x := fun e => hw.2 (e ▸ hxI)
+  obtain ⟨W, hWs, -⟩ := hM.F1 I x hxI w hw.1 hwx
+  have hwW : w ∈ M.car W := hM.right_mem hWs.2
+  have h1 := hW Q Q' W hQ hQ' hWs hwW
+  have : w ∈ M.car A ∩ M.car B := ⟨hAv.1 (hQP h1.1), hBv'.1 (hQP' h1.2)⟩
+  rw [hAB] at this
+  exact hwx this
+
+/-- **Corollaire 1 under `Shrink`.** Under `Shrink` (a segment meeting `I_{x,u}` only in `x` can
+be shortened to meet `I` only in `x`), the sketch of page 7 goes through. Since `Shrink` is the
+conclusion restated (`shrink_iff_cor1At`), this only shows where the sketch's last step lies. -/
+theorem cor1At_of_shrink {I : S} {x y : L} (hx : M.Regular x) (hI : M.bd I = {x, y})
+    (hs : M.Shrink I x) : M.Cor1At I x y := by
+  obtain ⟨K, hxK, u, v, Iu, Kv, hIu, hux, hKv, hvx, h⟩ := hM.exists_branch_disjoint hx hI
+  obtain ⟨K', v', hK', hK'I⟩ := hs K u v Iu Kv hxK hIu hux hKv hvx h
+  exact (hM.cor1At_iff hx hI).2 ⟨K', v', hK', hK'I⟩
+
+/-- `Shrink` is Corollaire 1 restated: for `x` regular and `∂I = {x, y}`, `Shrink I x` holds iff
+the conclusion of Corollaire 1 does at `(I, x)`. « If » because the conclusion of `Shrink` is the
+right-hand side of `cor1At_iff`; « only if » is `cor1At_of_shrink`. -/
+theorem shrink_iff_cor1At {I : S} {x y : L} (hx : M.Regular x) (hI : M.bd I = {x, y}) :
+    M.Shrink I x ↔ M.Cor1At I x y := by
+  refine ⟨hM.cor1At_of_shrink hx hI, fun h => ?_⟩
+  obtain ⟨K, v, hK, hKI⟩ := (hM.cor1At_iff hx hI).1 h
+  exact fun _ _ _ _ _ _ _ _ _ _ _ => ⟨K, v, hK, hKI⟩
+
+/-- **Corollaire 2, page 8, from Corollaire 1** (« Corollaire 1 appliqué deux fois »):
+Corollaire 2 follows from Corollaire 1, so it is proved wherever Corollaire 1 is, for
+instance without digons (`cor2_of_noDigon`). -/
+theorem cor2_of_cor1 (h : M.Cor1) : M.Cor2 := by
+  intro I x y hx hy hI
+  obtain ⟨J₁, y', hIJ₁, hJ₁, hy'x, hxJ₁⟩ := h I x y hx hI
+  obtain ⟨J₂, y'', hJ₁J₂, hJ₂, hy''y, hyJ₂⟩ := h J₁ y y' hy (by rw [hJ₁, pair_comm])
+  refine ⟨J₂, fun t ht => ⟨hJ₁J₂ (hIJ₁ ht), ?_⟩⟩
+  rw [hJ₂]
+  rintro (e | e) <;> subst e
+  · -- `y''` is not on `J₁`: F2 on `J₂` at `y`
+    obtain ⟨B, hB, -⟩ := hM.F1 J₂ t (by rw [hJ₂]; simp) y hyJ₂.1 hy''y.symm
+    have hJ₁s : M.IsSub J₂ y' y J₁ := ⟨hJ₁J₂, hJ₁⟩
+    have := (hM.F2 J₂ t y' y hJ₂ hyJ₂ B J₁ hB hJ₁s).1
+    exact hy''y ((this.subset ⟨hM.left_mem hB.2, hIJ₁ ht⟩ :))
+  · -- `y'` is not on `I`: F2 on `J₁` at `x`
+    have hxy' : x ≠ t := fun e => hy'x e.symm
+    obtain ⟨A, hA, -⟩ := hM.F1 J₁ t (by rw [hJ₁]; simp) x hxJ₁.1 hxy'
+    have hIs : M.IsSub J₁ y x I := ⟨hIJ₁, by rw [hI, pair_comm]⟩
+    have := (hM.F2 J₁ t y x hJ₁ hxJ₁ A I hA hIs).1
+    exact hy'x ((this.subset ⟨hM.left_mem hA.2, ht⟩ :))
+
+end Axioms
+
+end Data
+
+end Corollaire1
 
 end Grothendieck.Folder156_1

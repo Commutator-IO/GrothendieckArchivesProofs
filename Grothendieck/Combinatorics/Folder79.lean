@@ -86,14 +86,20 @@ separate question.
   ring `commutant_dist_three` (distance exactly `3` for `λ ≠ 1, σ`), and over
   `Z/n`, `n ≥ 2`, `zmod_scal_dist_three` (units `μ ≠ ± 1`).
 
+* **Page 275, the double cone.** `double_cone`: in a connected triangulated 2-polyhedron
+  whose vertices all have the same order `n ≥ 3`, two distinct vertices with the same star
+  force `n = 4` and the octahedron (the graph is `K_{2,2,2}`). It serves on page 188 for
+  abstract graphs (`homothety_dist_le_two`).
+
 ## Implementation notes
 
 The model is `Adj`, edges of type `± e` on `M*/±1`. On page 188 the double-cone lemma of
-page 275 is replaced, in the model, by `same_star_iff`.
+page 275 is replaced, in the model, by `same_star_iff`; for abstract triangulated graphs it is
+`double_cone`.
 
 ## Not formalised
 
-The double-cone lemma of page 275 (equal stars only for the octahedron).
+Nothing of the double-cone lemma of page 275 is left out (`double_cone`).
 
 ## References
 
