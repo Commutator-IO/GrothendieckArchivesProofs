@@ -195,6 +195,7 @@ public import Grothendieck.Order.Folder156_8
 public import Grothendieck.Order.Folder156_8Magasin
 public import Grothendieck.Order.Folder156_8Figures
 public import Grothendieck.Order.Folder156_8Prefigures
+public import Grothendieck.Order.Folder156_8Supports
 public import Grothendieck.Order.Folder156_9
 public import Grothendieck.Order.Folder156_9Spatios
 public import Grothendieck.Order.Folder156_9Transposes
