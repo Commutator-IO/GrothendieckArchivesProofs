@@ -39,7 +39,7 @@ The chapter numbers are ours; he did not number these folders.
 | 4. Motivic Galois group, Hodge group, periods | 13 | [chapter-4-motivic-galois-group.md](chapter-4-motivic-galois-group.md) | `Grothendieck/AlgebraicGeometry/Folder13.lean` |
 | 5. Algebraic cycles and Albanese equivalence | 14 | [chapter-5-algebraic-cycles.md](chapter-5-algebraic-cycles.md) | `Grothendieck/AlgebraicGeometry/Folder14AlbaneseProduct.lean` |
 | 6. Arithmetic theory | 15 | [chapter-6-arithmetic-theory.md](chapter-6-arithmetic-theory.md) | none |
-| 7. Hard Lefschetz and the standard conjectures | 16 | [chapter-7-hard-lefschetz.md](chapter-7-hard-lefschetz.md) | `Grothendieck/AlgebraicGeometry/Folder16.lean`, `Grothendieck/AlgebraicGeometry/Folder16Primitive.lean`, `Grothendieck/AlgebraicGeometry/Folder16Problem5.lean`, `Grothendieck/AlgebraicGeometry/Folder16Graduation.lean` |
+| 7. Hard Lefschetz and the standard conjectures | 16 | [chapter-7-hard-lefschetz.md](chapter-7-hard-lefschetz.md) | `Grothendieck/AlgebraicGeometry/Folder16.lean`, `Grothendieck/AlgebraicGeometry/Folder16Primitive.lean`, `Grothendieck/AlgebraicGeometry/Folder16Problem5.lean`, `Grothendieck/AlgebraicGeometry/Folder16Graduation.lean`, `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean` |
 | 8. Motives and Hodge theory | 18 | [chapter-8-hodge-theory.md](chapter-8-hodge-theory.md) | `Grothendieck/AlgebraicGeometry/Folder18.lean`, `Grothendieck/AlgebraicGeometry/Folder18Coboundary.lean` |
 
 A chapter document has five sections: what the chapter does (and what Mathlib has and lacks);
@@ -80,9 +80,9 @@ checks each row and the Total against the chapters.
 | 13 | 1 | · | · | 2 | 13 | 14 | 2 | 4 | 9 | · | 45 |
 | 14 | · | · | · | 2 | 40 | 17 | 5 | 6 | 12 | 4 | 86 |
 | 15 | · | · | · | · | 85 | 24 | 1 | 37 | 10 | 9 | 166 |
-| 16 | 20 | 3 | 2 | 6 | 2 | 1 | · | 15 | 1 | 1 | 51 |
+| 16 | 23 | 3 | 2 | 11 | 10 | 1 | 1 | · | · | · | 51 |
 | 18 | 1 | · | · | 1 | · | 10 | 4 | 23 | 1 | 4 | 44 |
-| **Total** | **23** | **4** | **3** | **28** | **205** | **137** | **29** | **202** | **51** | **50** | **732** |
+| **Total** | **26** | **4** | **3** | **33** | **213** | **137** | **30** | **187** | **50** | **49** | **732** |
 
 ## Conjectures, errata and review
 
