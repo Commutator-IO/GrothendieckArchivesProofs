@@ -13,6 +13,8 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Set.Finite.Range
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.TFAE
+public import LeanPool.OrthogonalitySpaces.Representation
+public import LeanPool.OrthogonalitySpaces.Orthomodular
 import Grothendieck.Attr
 
 /-!
@@ -61,6 +63,19 @@ numbering of the register `docs/geometrie-des-formes/chapter-9-spatios.md`.
 « Generates a Boolean subalgebra » (`GeneratesBoolean`) is formalised as: the elements generated
 by `∨`, `∧`, `∁` form a distributive lattice; `∁` is then a complement there by Spat 3.
 
+## lean-pool
+
+The general part of this file was moved to lean-pool, `LeanPool/OrthogonalitySpaces`
+(LeanPool/lean-pool#1466, adapted from this file), and is imported from there: a spatios is a
+`CompleteOrtholattice` (`Spatios.toCompleteOrtholattice`, `orth = ∁`), a disposition an
+`OrthogonalitySpace` (`Disposition.toOrthogonalitySpace`), `Σ_E` its `ClosedSet`s. The page's own
+definitions (`Spatios` with Spat 1–3, `Disposition` with Disp 1–2, `cosupp`, `supp`, `CondA`,
+`CondB`, `Gen`, `L1`, the forms of (iv)) are kept, and the statements of the pages are derived
+from lean-pool's: `prop1` from `orderIsoClosedSet_orth`, `prop2` from `exists_orderIso_iff`,
+`prop2_unique` from `orderIso_apply_eq_iSup`, `cor2_p86` from `isJoinDense_iff`, `lemme2` from
+`generatesBoolean_pair_tfae`, `corollaire_p108` from `isOrthomodular_tfae`. The names of the
+intermediate lemmas are kept as restatements of lean-pool's.
+
 ## Not formalised here
 
 * 9.8 (page 49, the atelier axioms Atspat 1–3), 9.13 (Corollaire 1, five forms of density; its
@@ -87,6 +102,8 @@ the relations the whole of (iv), as formalised here); the label (iiii) of the co
 
 namespace Grothendieck.Folder156_9
 
+open LeanPool
+
 /-! ### Dispositions (pages 60–61 and 75) -/
 
 /-- A *disposition* (page 75): a set `E` with a relation `x |o| y` (« disjoint ») that is
@@ -104,42 +121,52 @@ namespace Disposition
 
 variable {E : Type*} (D : Disposition E)
 
-/-- `cosupp° A`: the elements disjoint from every element of `A`. -/
+/-- A disposition is an orthogonality space in the sense of lean-pool
+(`LeanPool.OrthogonalitySpaces.OrthogonalitySpace`, the version where a self-orthogonal point is
+orthogonal to everything): Disp 1 is `symm`, Disp 2 is `orth_of_orth_self`. -/
+def toOrthogonalitySpace : OrthogonalitySpaces.OrthogonalitySpace E where
+  Orth := D.disj
+  symm := D.disp1
+  orth_of_orth_self := D.disp2
+
+/-- `cosupp° A`: the elements disjoint from every element of `A` (lean-pool's
+`OrthogonalitySpace.perp`). -/
 def cosupp (A : Set E) : Set E := {x | ∀ y ∈ A, D.disj x y}
 
-/-- `supp° A = cosupp° (cosupp° A)`, the support of `A`. -/
+/-- `supp° A = cosupp° (cosupp° A)`, the support of `A` (lean-pool's
+`OrthogonalitySpace.closure`). -/
 def supp (A : Set E) : Set E := D.cosupp (D.cosupp A)
 
 variable {D}
 
 lemma cosupp_anti {A B : Set E} (h : A ⊆ B) : D.cosupp B ⊆ D.cosupp A :=
-  fun _ hx y hy => hx y (h hy)
+  OrthogonalitySpaces.OrthogonalitySpace.perp_anti (S := D.toOrthogonalitySpace) h
 
 lemma subset_supp (A : Set E) : A ⊆ D.supp A :=
-  fun x hx _ hy => D.disp1 (hy x hx)
+  OrthogonalitySpaces.OrthogonalitySpace.subset_closure (S := D.toOrthogonalitySpace) A
 
 lemma cosupp_supp (A : Set E) : D.cosupp (D.supp A) = D.cosupp A :=
-  Set.Subset.antisymm (cosupp_anti (subset_supp A)) (subset_supp _)
+  OrthogonalitySpaces.OrthogonalitySpace.perp_closure (S := D.toOrthogonalitySpace) A
 
 lemma supp_supp (A : Set E) : D.supp (D.supp A) = D.supp A :=
-  congrArg D.cosupp (cosupp_supp A)
+  OrthogonalitySpaces.OrthogonalitySpace.closure_closure (S := D.toOrthogonalitySpace) A
 
 lemma supp_cosupp (A : Set E) : D.supp (D.cosupp A) = D.cosupp A :=
-  cosupp_supp A
+  OrthogonalitySpaces.OrthogonalitySpace.closure_perp (S := D.toOrthogonalitySpace) A
 
 variable (D)
 
-/-- `supp°` as a closure operator on the parts of `E`. -/
-def closure : ClosureOperator (Set E) :=
-  ClosureOperator.mk' D.supp (fun _ _ h => cosupp_anti (cosupp_anti h)) subset_supp
-    (fun A => (supp_supp A).le)
+/-- `supp°` as a closure operator on the parts of `E` (lean-pool's
+`OrthogonalitySpace.closureOperator`). -/
+def closure : ClosureOperator (Set E) := D.toOrthogonalitySpace.closureOperator
 
-/-- `Σ_E`, the supports of `E`: the parts `S` with `supp° S = S`, ordered by inclusion. -/
+/-- `Σ_E`, the supports of `E`: the parts `S` with `supp° S = S`, ordered by inclusion (lean-pool's
+`OrthogonalitySpace.ClosedSet`). -/
 abbrev Supports : Type _ := D.closure.Closeds
 
 instance : CompleteLattice D.Supports := D.closure.gi.liftCompleteLattice
 
-/-- `σ_E(x) = supp° {x}`, as a support. -/
+/-- `σ_E(x) = supp° {x}`, as a support (lean-pool's `OrthogonalitySpace.principal`). -/
 def sigma (x : E) : D.Supports := ⟨D.supp {x}, supp_supp _⟩
 
 variable {D}
@@ -148,21 +175,20 @@ lemma supp_val (A : D.Supports) : D.supp A.val = A.val := A.property
 
 lemma le_iff_subset {A B : D.Supports} : A ≤ B ↔ A.val ⊆ B.val := Iff.rfl
 
-lemma supp_subset {A : Set E} {B : D.Supports} (h : A ⊆ B.val) : D.supp A ⊆ B.val := by
-  rw [← supp_val B]; exact cosupp_anti (cosupp_anti h)
+lemma supp_subset {A : Set E} {B : D.Supports} (h : A ⊆ B.val) : D.supp A ⊆ B.val :=
+  OrthogonalitySpaces.OrthogonalitySpace.ClosedSet.closure_subset (S := D.toOrthogonalitySpace) h
 
 lemma sigma_val (x : E) : (D.sigma x).val = D.supp {x} := rfl
 
 lemma mem_sigma (x : E) : x ∈ (D.sigma x).val := subset_supp _ rfl
 
-/-- Every support is the Sup of the `σ_E(x)`, `x ∈ A` (page 71). -/
-lemma iSup_sigma (A : D.Supports) : A = ⨆ x ∈ A.val, D.sigma x := by
-  refine le_antisymm (fun x hx => ?_) (iSup₂_le fun x hx => supp_subset ?_)
-  · exact (le_iSup₂ (f := fun x (_ : x ∈ A.val) => D.sigma x) x hx : _) (mem_sigma x)
-  · simpa using hx
+/-- Every support is the Sup of the `σ_E(x)`, `x ∈ A` (page 71; lean-pool's
+`OrthogonalitySpace.ClosedSet.iSup_principal`). -/
+lemma iSup_sigma (A : D.Supports) : A = ⨆ x ∈ A.val, D.sigma x :=
+  OrthogonalitySpaces.OrthogonalitySpace.ClosedSet.iSup_principal (S := D.toOrthogonalitySpace) A
 
 lemma sigma_le_iff {x : E} {A : D.Supports} : D.sigma x ≤ A ↔ x ∈ A.val :=
-  ⟨fun h => h (mem_sigma x), fun h => supp_subset (by simpa using h)⟩
+  OrthogonalitySpaces.OrthogonalitySpace.ClosedSet.principal_le_iff (S := D.toOrthogonalitySpace)
 
 end Disposition
 
@@ -248,41 +274,45 @@ class Spatios (S : Type*) [CompleteLattice S] where
   /-- Spat 3: `x ∧ ∁ x = 0`. -/
   spat3 : ∀ x, x ⊓ cpl x = ⊥
 
+/-- A spatios is a complete ortholattice in the sense of lean-pool
+(`LeanPool.OrthogonalitySpaces.CompleteOrtholattice`), with `orth = ∁`: Spat 2 gives `orth_orth`
+and `le_iff_orth_le_orth`, Spat 3 gives `inf_orth_self`. The lemmas below are lean-pool's. -/
+instance (priority := 100) Spatios.toCompleteOrtholattice (S : Type*) [CompleteLattice S]
+    [Spatios S] : OrthogonalitySpaces.CompleteOrtholattice S where
+  orth := Spatios.cpl
+  orth_orth := Spatios.spat2_invol
+  le_iff_orth_le_orth := Spatios.spat2_le
+  inf_orth_self := Spatios.spat3
+
 namespace Spatios
+
+open OrthogonalitySpaces.CompleteOrtholattice
 
 variable {S : Type*} [CompleteLattice S] [Spatios S]
 
 @[simp] lemma cpl_cpl (x : S) : cpl (cpl x) = x := spat2_invol x
 
-lemma cpl_le_cpl {x y : S} (h : x ≤ y) : cpl y ≤ cpl x := (spat2_le x y).1 h
+lemma cpl_le_cpl {x y : S} (h : x ≤ y) : cpl y ≤ cpl x := orth_le_orth h
 
-@[simp] lemma cpl_le_cpl_iff {x y : S} : cpl y ≤ cpl x ↔ x ≤ y := (spat2_le x y).symm
+@[simp] lemma cpl_le_cpl_iff {x y : S} : cpl y ≤ cpl x ↔ x ≤ y := orth_le_orth_iff
 
-lemma le_cpl_comm {x y : S} : x ≤ cpl y ↔ y ≤ cpl x := by
-  rw [← cpl_le_cpl_iff, cpl_cpl]
+lemma le_cpl_comm {x y : S} : x ≤ cpl y ↔ y ≤ cpl x := le_orth_comm
 
-lemma cpl_injective : Function.Injective (cpl : S → S) := fun x y h => by
-  rw [← cpl_cpl x, h, cpl_cpl]
+lemma cpl_injective : Function.Injective (cpl : S → S) := orth_injective
 
-@[simp] lemma cpl_inj {x y : S} : cpl x = cpl y ↔ x = y := cpl_injective.eq_iff
+@[simp] lemma cpl_inj {x y : S} : cpl x = cpl y ↔ x = y := orth_inj
 
-lemma cpl_sup (x y : S) : cpl (x ⊔ y) = cpl x ⊓ cpl y :=
-  le_antisymm (le_inf (cpl_le_cpl le_sup_left) (cpl_le_cpl le_sup_right))
-    (le_cpl_comm.1 (sup_le (le_cpl_comm.1 inf_le_left) (le_cpl_comm.1 inf_le_right)))
+lemma cpl_sup (x y : S) : cpl (x ⊔ y) = cpl x ⊓ cpl y := orth_sup x y
 
-lemma cpl_inf (x y : S) : cpl (x ⊓ y) = cpl x ⊔ cpl y := by
-  rw [← cpl_cpl (cpl x ⊔ cpl y), cpl_sup, cpl_cpl, cpl_cpl]
+lemma cpl_inf (x y : S) : cpl (x ⊓ y) = cpl x ⊔ cpl y := orth_inf x y
 
-lemma cpl_sSup (A : Set S) : cpl (sSup A) = ⨅ a ∈ A, cpl a :=
-  le_antisymm (le_iInf₂ fun _ ha => cpl_le_cpl (le_sSup ha))
-    (le_cpl_comm.1 (sSup_le fun a ha => le_cpl_comm.1 (iInf₂_le a ha)))
+lemma cpl_sSup (A : Set S) : cpl (sSup A) = ⨅ a ∈ A, cpl a := orth_sSup A
 
-@[simp] lemma cpl_bot : cpl (⊥ : S) = ⊤ := top_unique (le_cpl_comm.1 bot_le)
+@[simp] lemma cpl_bot : cpl (⊥ : S) = ⊤ := orth_bot
 
-@[simp] lemma cpl_top : cpl (⊤ : S) = ⊥ := by rw [← cpl_bot, cpl_cpl]
+@[simp] lemma cpl_top : cpl (⊤ : S) = ⊥ := orth_top
 
-lemma sup_cpl (x : S) : x ⊔ cpl x = ⊤ := by
-  rw [← cpl_bot, ← spat3 x, cpl_inf, cpl_cpl, sup_comm]
+lemma sup_cpl (x : S) : x ⊔ cpl x = ⊤ := sup_orth_self x
 
 variable (S) in
 /-- The canonical disposition of a spatios (page 78): `x |o| y` when `x ≤ ∁ y`. -/
@@ -305,22 +335,17 @@ variable {E : Type*} {D : Disposition E}
 def cplS (A : D.Supports) : D.Supports := ⟨D.cosupp A.val, supp_cosupp _⟩
 
 /-- **The spatios of a disposition (page 78).** `(Σ_E, ⊆, cosupp°)` is a spatios: Spat 1 and
-Spat 2 use Disp 1 only, Spat 3 uses Disp 2. -/
+Spat 2 use Disp 1 only, Spat 3 uses Disp 2. The axioms are lean-pool's
+`OrthogonalitySpace.instCompleteOrtholattice`. -/
 @[montpellier "156-9, 78"]
 instance instSpatios : Spatios D.Supports where
   cpl := cplS
-  spat2_invol A := Subtype.ext (supp_val A)
-  spat2_le A B := by
-    refine ⟨fun h => cosupp_anti h, fun h => ?_⟩
-    have h' : D.supp A.val ⊆ D.supp B.val := cosupp_anti h
-    rw [supp_val, supp_val] at h'
-    exact h'
-  spat3 A := by
-    refine le_antisymm (fun x hx => ?_) bot_le
-    have h1 : x ∈ A.val := (inf_le_left : A ⊓ cplS A ≤ A) hx
-    have h2 : x ∈ D.cosupp A.val := (inf_le_right : A ⊓ cplS A ≤ cplS A) hx
-    have hxx : D.disj x x := h2 x h1
-    exact (show x ∈ D.supp ∅ from fun y _ => D.disp2 hxx)
+  spat2_invol :=
+    OrthogonalitySpaces.CompleteOrtholattice.orth_orth (α := D.toOrthogonalitySpace.ClosedSet)
+  spat2_le := OrthogonalitySpaces.CompleteOrtholattice.le_iff_orth_le_orth
+    (α := D.toOrthogonalitySpace.ClosedSet)
+  spat3 :=
+    OrthogonalitySpaces.CompleteOrtholattice.inf_orth_self (α := D.toOrthogonalitySpace.ClosedSet)
 
 lemma cpl_val (A : D.Supports) : (cpl A).val = D.cosupp A.val := rfl
 
@@ -332,44 +357,36 @@ section Prop1
 
 variable {S : Type*} [CompleteLattice S] [Spatios S]
 
-lemma cosupp_canonical (A : Set S) :
-    (disposition S).cosupp A = Set.Iic (cpl (sSup A)) := by
-  ext x
-  simp only [Disposition.cosupp, disposition, Set.mem_ofPred_eq, Set.mem_Iic]
-  rw [le_cpl_comm, sSup_le_iff]
-  exact forall₂_congr fun _ _ => le_cpl_comm
+/-- The canonical disposition of `Σ` is lean-pool's canonical orthogonality space. -/
+lemma toOrthogonalitySpace_disposition :
+    (disposition S).toOrthogonalitySpace = OrthogonalitySpaces.canonical S :=
+  rfl
 
-lemma supp_canonical (A : Set S) : (disposition S).supp A = Set.Iic (sSup A) := by
-  rw [Disposition.supp, cosupp_canonical, cosupp_canonical, isLUB_Iic.sSup_eq, cpl_cpl]
+lemma cosupp_canonical (A : Set S) :
+    (disposition S).cosupp A = Set.Iic (cpl (sSup A)) :=
+  OrthogonalitySpaces.perp_canonical A
+
+lemma supp_canonical (A : Set S) : (disposition S).supp A = Set.Iic (sSup A) :=
+  OrthogonalitySpaces.closure_canonical A
 
 /-- `σ(x) = supp° {x} = {y | y ≤ x}` (page 79). -/
-lemma sigma_canonical (x : S) : ((disposition S).sigma x).val = Set.Iic x := by
-  rw [Disposition.sigma_val, supp_canonical, sSup_singleton]
+lemma sigma_canonical (x : S) : ((disposition S).sigma x).val = Set.Iic x :=
+  OrthogonalitySpaces.principal_canonical x
 
 /-- The canonical map `σ : Σ → Σ_Σ` of Proposition 1 (page 79), as an order isomorphism with
-inverse `S ↦ Sup S`. -/
-def prop1Iso : S ≃o (disposition S).Supports where
-  toFun x := (disposition S).sigma x
-  invFun A := sSup A.val
-  left_inv x := by
-    simp only [sigma_canonical, isLUB_Iic.sSup_eq]
-  right_inv A := Subtype.ext <| by
-    rw [sigma_canonical, ← supp_canonical, Disposition.supp_val]
-  map_rel_iff' {x y} := by
-    rw [Equiv.coe_fn_mk, Disposition.le_iff_subset, sigma_canonical, sigma_canonical]
-    exact Set.Iic_subset_Iic
+inverse `S ↦ Sup S` (lean-pool's `orderIsoClosedSet`). -/
+def prop1Iso : S ≃o (disposition S).Supports := OrthogonalitySpaces.orderIsoClosedSet
 
 /-- **Proposition 1 (page 79).** For a spatios `Σ` with its canonical disposition, the canonical
 map `σ : Σ → Σ_Σ`, `x ↦ supp° {x}`, is an isomorphism of spatios: an order isomorphism commuting
-with `∁`, whose inverse is `S ↦ Sup S`. -/
+with `∁`, whose inverse is `S ↦ Sup S`. The commutation with `∁` is lean-pool's
+`orderIsoClosedSet_orth`. -/
 @[montpellier "156-9, 79"]
 theorem prop1 :
     (∀ x : S, prop1Iso x = (disposition S).sigma x) ∧
       (∀ x : S, prop1Iso (cpl x) = cpl (prop1Iso x)) ∧
-      ∀ A : (disposition S).Supports, prop1Iso.symm A = sSup A.val := by
-  refine ⟨fun _ => rfl, fun x => Subtype.ext ?_, fun _ => rfl⟩
-  change ((disposition S).sigma (cpl x)).val = (disposition S).cosupp ((disposition S).sigma x).val
-  rw [sigma_canonical, sigma_canonical, cosupp_canonical, isLUB_Iic.sSup_eq]
+      ∀ A : (disposition S).Supports, prop1Iso.symm A = sSup A.val :=
+  ⟨fun _ => rfl, OrthogonalitySpaces.orderIsoClosedSet_orth, fun _ => rfl⟩
 
 end Prop1
 
@@ -399,34 +416,26 @@ def CondB (α : E → S) : Prop := ∀ s : S, s = ⨆ (x) (_ : x ∈ {x | α x �
 /-- `β(S) = {x | α(x) ≤ S}` (page 81). -/
 def betaP (α : E → S) (s : S) : Set E := {x | α x ≤ s}
 
+/-- Condition a) is lean-pool's `IsOrthEmbedding`. -/
+lemma condA_iff : CondA D α ↔ OrthogonalitySpaces.IsOrthEmbedding D.toOrthogonalitySpace α :=
+  Iff.rfl
+
+omit [Spatios S] in
+/-- Condition b) is lean-pool's `IsJoinDense`. -/
+lemma condB_iff : CondB α ↔ OrthogonalitySpaces.IsJoinDense α := Iff.rfl
+
 lemma betaP_eq_cosupp (ha : CondA D α) (hb : CondB α) (s : S) :
-    betaP α s = D.cosupp (betaP α (cpl s)) := by
-  ext x
-  simp only [betaP, Disposition.cosupp, Set.mem_ofPred_eq]
-  refine ⟨fun h y hy => (ha x y).2 (le_cpl_comm.1 (hy.trans (cpl_le_cpl h))), fun h => ?_⟩
-  rw [← cpl_le_cpl_iff, hb (cpl s)]
-  exact iSup₂_le fun y hy => le_cpl_comm.1 ((ha x y).1 (h y hy))
+    betaP α s = D.cosupp (betaP α (cpl s)) :=
+  OrthogonalitySpaces.lowerPreimage_eq_perp (condA_iff.1 ha) hb s
 
 lemma mem_of_le_iSup (ha : CondA D α) (A : D.Supports) {x : E}
-    (hx : α x ≤ ⨆ z ∈ A.val, α z) : x ∈ A.val := by
-  rw [← Disposition.supp_val A]
-  intro y hy
-  exact (ha x y).2 (hx.trans (iSup₂_le fun z hz => (ha z y).1 (D.disp1 (hy z hz))))
+    (hx : α x ≤ ⨆ z ∈ A.val, α z) : x ∈ A.val :=
+  OrthogonalitySpaces.mem_of_le_iSup (condA_iff.1 ha) A hx
 
 /-- The isomorphism `α̃ : Σ_E → Σ` of Proposition 2, `α̃(A) = Sup_{x ∈ A} α(x)`, with inverse
-`β`. -/
-def prop2Iso (ha : CondA D α) (hb : CondB α) : D.Supports ≃o S where
-  toFun A := ⨆ x ∈ A.val, α x
-  invFun s := ⟨betaP α s, by
-    change D.supp _ = _
-    rw [betaP_eq_cosupp ha hb s]
-    exact Disposition.supp_cosupp _⟩
-  left_inv A := Subtype.ext <| Set.Subset.antisymm (fun _ hx => mem_of_le_iSup ha A hx)
-    fun x hx => le_iSup₂ (f := fun x (_ : x ∈ A.val) => α x) x hx
-  right_inv s := (hb s).symm
-  map_rel_iff' {A B} := by
-    refine ⟨fun h x hx => mem_of_le_iSup ha B ((le_iSup₂ (f := fun x (_ : x ∈ A.val) => α x)
-      x hx).trans h), fun h => biSup_mono fun x hx => h hx⟩
+`β` (lean-pool's `orderIsoOfDense`). -/
+def prop2Iso (ha : CondA D α) (hb : CondB α) : D.Supports ≃o S :=
+  OrthogonalitySpaces.orderIsoOfDense (condA_iff.1 ha) hb
 
 lemma prop2Iso_symm_val (ha : CondA D α) (hb : CondB α) (s : S) :
     ((prop2Iso ha hb).symm s).val = betaP α s := rfl
@@ -434,44 +443,21 @@ lemma prop2Iso_symm_val (ha : CondA D α) (hb : CondB α) (s : S) :
 /-- **Proposition 2 (pages 80–83).** For a disposition `E`, a spatios `Σ` and a map
 `α : E → Σ`, there is an isomorphism of spatios `α̃ : Σ_E ≃ Σ` with `α̃ ∘ σ_E = α` if and only
 if a) `α` respects the disjunction exactly and b) every element of `Σ` is the Sup of the
-`α(x)` below it. -/
+`α(x)` below it. This is lean-pool's `exists_orderIso_iff`, a) being `IsOrthEmbedding` and b)
+`IsJoinDense`. -/
 @[montpellier "156-9, 80–83"]
 theorem prop2 :
     (∃ Φ : D.Supports ≃o S, (∀ A, Φ (cpl A) = cpl (Φ A)) ∧ ∀ x, Φ (D.sigma x) = α x) ↔
-      CondA D α ∧ CondB α := by
-  constructor
-  · rintro ⟨Φ, hcpl, hσ⟩
-    have key : ∀ s x, α x ≤ s ↔ x ∈ (Φ.symm s).val := fun s x => by
-      rw [← hσ x, ← OrderIso.le_symm_apply, Disposition.sigma_le_iff]
-    refine ⟨fun x y => ?_, fun s => ?_⟩
-    · rw [← hσ x, ← hσ y, ← hcpl, Φ.le_iff_le, Disposition.sigma_le_iff, Disposition.cpl_val]
-      change _ ↔ x ∈ D.cosupp (D.supp {y})
-      rw [Disposition.cosupp_supp]
-      simp [Disposition.cosupp]
-    · conv_lhs => rw [← Φ.apply_symm_apply s, Disposition.iSup_sigma (Φ.symm s)]
-      simp only [OrderIso.map_iSup, hσ]
-      exact iSup_congr fun x => iSup_congr_Prop (key s x).symm fun _ => rfl
-  · rintro ⟨ha, hb⟩
-    refine ⟨prop2Iso ha hb, fun A => ?_, fun x => ?_⟩
-    · symm
-      rw [← OrderIso.symm_apply_eq]
-      apply Subtype.ext
-      rw [prop2Iso_symm_val, betaP_eq_cosupp ha hb, cpl_cpl, ← prop2Iso_symm_val ha hb,
-        OrderIso.symm_apply_apply]
-      rfl
-    · refine le_antisymm (iSup₂_le fun y hy => ?_) (le_iSup₂ (f := fun y (_ : y ∈ _) => α y) x
-        (Disposition.mem_sigma x))
-      have : D.sigma x ≤ (prop2Iso ha hb).symm (α x) :=
-        Disposition.sigma_le_iff.2 (show α x ≤ α x from le_rfl)
-      exact this hy
+      CondA D α ∧ CondB α :=
+  OrthogonalitySpaces.exists_orderIso_iff
 
 omit [Spatios S] in
-/-- **Proposition 2 (page 83), uniqueness.** Such an isomorphism is `A ↦ Sup_{x ∈ A} α(x)`. -/
+/-- **Proposition 2 (page 83), uniqueness.** Such an isomorphism is `A ↦ Sup_{x ∈ A} α(x)`
+(lean-pool's `orderIso_apply_eq_iSup`). -/
 @[montpellier "156-9, 83"]
 theorem prop2_unique (Φ : D.Supports ≃o S) (hσ : ∀ x, Φ (D.sigma x) = α x) (A : D.Supports) :
-    Φ A = ⨆ x ∈ A.val, α x := by
-  conv_lhs => rw [Disposition.iSup_sigma A]
-  simp only [OrderIso.map_iSup, hσ]
+    Φ A = ⨆ x ∈ A.val, α x :=
+  OrthogonalitySpaces.orderIso_apply_eq_iSup Φ hσ A
 
 /-- **Lemme (page 85).** Let `E` be a part of a spatios `Σ`, dense for the Sup, `S'` a part of
 `Σ` and `ξ ≥ Sup S'`. Then `ξ = Sup S'` iff every `η ∈ E` disjoint from `S'` is disjoint
@@ -487,17 +473,11 @@ theorem lemme_p85 {Ed : Set S} (hd : ∀ s : S, s = sSup {e | e ∈ Ed ∧ e ≤
 
 /-- **Corollaire 2 (page 86).** Under a), condition b) of Proposition 2 is equivalent to b'):
 `β` maps `Σ` into `Σ_E` and is injective. (The implication b') ⇒ b) does not use a), nor the
-first half of b').) -/
+first half of b').) This is lean-pool's `isJoinDense_iff`. -/
 @[montpellier "156-9, 86"]
 theorem cor2_p86 (ha : CondA D α) :
-    CondB α ↔ (∀ s, D.supp (betaP α s) = betaP α s) ∧ Function.Injective (betaP α) := by
-  refine ⟨fun hb => ⟨fun s => ?_, fun s t h => ?_⟩, fun ⟨_, hinj⟩ s => ?_⟩
-  · rw [betaP_eq_cosupp ha hb s]
-    exact Disposition.supp_cosupp _
-  · have hb' : ∀ s, s = ⨆ x ∈ betaP α s, α x := hb
-    rw [hb' s, hb' t, h]
-  · exact hinj (Set.ext fun x => ⟨fun hx => le_iSup₂ (f := fun x (_ : α x ≤ s) => α x) x hx,
-      fun hx => le_trans hx (iSup₂_le fun _ h => h)⟩)
+    CondB α ↔ (∀ s, D.supp (betaP α s) = betaP α s) ∧ Function.Injective (betaP α) :=
+  OrthogonalitySpaces.isJoinDense_iff (condA_iff.1 ha)
 
 end Prop2
 
@@ -523,16 +503,33 @@ def GeneratesBoolean (G : Set S) : Prop :=
 (`Grothendieck.Folder156_9.lemme1`). -/
 def L1 (b c : S) : Prop := b ⊔ (cpl b ⊓ c) = c
 
-lemma gen_mono {G G' : Set S} (h : ∀ x ∈ G, Gen G' x) {x : S} (hx : Gen G x) : Gen G' x := by
-  induction hx with
-  | base hx => exact h _ hx
-  | sup _ _ ih1 ih2 => exact .sup ih1 ih2
-  | inf _ _ ih1 ih2 => exact .inf ih1 ih2
-  | compl _ ih => exact .compl ih
+/-- `Gen G` is lean-pool's `Generated G` (the constructor `compl` is `orth` there). -/
+lemma gen_iff {G : Set S} {x : S} : Gen G x ↔ OrthogonalitySpaces.Generated G x := by
+  constructor
+  · intro hx
+    induction hx with
+    | base hx => exact .base hx
+    | sup _ _ ih1 ih2 => exact .sup ih1 ih2
+    | inf _ _ ih1 ih2 => exact .inf ih1 ih2
+    | compl _ ih => exact .orth ih
+  · intro hx
+    induction hx with
+    | base hx => exact .base hx
+    | sup _ _ ih1 ih2 => exact .sup ih1 ih2
+    | inf _ _ ih1 ih2 => exact .inf ih1 ih2
+    | orth _ ih => exact .compl ih
+
+/-- `GeneratesBoolean` is lean-pool's `GeneratesBoolean`. -/
+lemma generatesBoolean_iff {G : Set S} :
+    GeneratesBoolean G ↔ OrthogonalitySpaces.GeneratesBoolean G := by
+  simp only [GeneratesBoolean, OrthogonalitySpaces.GeneratesBoolean, gen_iff]
+
+lemma gen_mono {G G' : Set S} (h : ∀ x ∈ G, Gen G' x) {x : S} (hx : Gen G x) : Gen G' x :=
+  gen_iff.2 ((gen_iff.1 hx).mono fun y hy => gen_iff.1 (h y hy))
 
 lemma generatesBoolean_mono {G G' : Set S} (h : ∀ x ∈ G, Gen G' x) (hG : GeneratesBoolean G') :
-    GeneratesBoolean G := fun x y z hx hy hz =>
-  hG x y z (gen_mono h hx) (gen_mono h hy) (gen_mono h hz)
+    GeneratesBoolean G :=
+  generatesBoolean_iff.2 ((generatesBoolean_iff.1 hG).mono fun y hy => gen_iff.1 (h y hy))
 
 /-! #### A finite family whose partial Sups are closed under `∁` -/
 
@@ -540,77 +537,35 @@ section Partition
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (e : ι → S)
 
-/-- The Sups of the subfamilies of `e`. -/
-def partRange : Set S := Set.range fun s : Finset ι => s.sup e
+/-- The Sups of the subfamilies of `e` (lean-pool's `partialSups`). -/
+abbrev partRange : Set S := OrthogonalitySpaces.partialSups e
 
 variable {e}
 variable (hc : ∀ s : Finset ι, cpl (s.sup e) = sᶜ.sup e)
 include hc
 
-lemma part_inf (s t : Finset ι) : (s ∩ t).sup e = s.sup e ⊓ t.sup e := by
-  apply cpl_injective
-  rw [hc, cpl_inf, hc, hc, Finset.compl_inter, Finset.sup_union]
+lemma part_inf (s t : Finset ι) : (s ∩ t).sup e = s.sup e ⊓ t.sup e :=
+  OrthogonalitySpaces.finsetSup_inter hc s t
 
 lemma gen_subset_part {G : Set S} (hG : G ⊆ partRange e) {x : S} (hx : Gen G x) :
-    x ∈ partRange e := by
-  induction hx with
-  | base h => exact hG h
-  | sup _ _ ih1 ih2 =>
-    obtain ⟨s, rfl⟩ := ih1
-    obtain ⟨t, rfl⟩ := ih2
-    exact ⟨s ∪ t, Finset.sup_union⟩
-  | inf _ _ ih1 ih2 =>
-    obtain ⟨s, rfl⟩ := ih1
-    obtain ⟨t, rfl⟩ := ih2
-    exact ⟨s ∩ t, part_inf hc s t⟩
-  | compl _ ih =>
-    obtain ⟨s, rfl⟩ := ih
-    exact ⟨sᶜ, (hc s).symm⟩
+    x ∈ partRange e :=
+  OrthogonalitySpaces.mem_partialSups_of_generated hc hG (gen_iff.1 hx)
 
 /-- A family whose partial Sups are closed under `∁` generates a Boolean subalgebra. -/
-lemma part_boolean {G : Set S} (hG : G ⊆ partRange e) : GeneratesBoolean G := by
-  intro x y z hx hy hz
-  obtain ⟨s, rfl⟩ := gen_subset_part hc hG hx
-  obtain ⟨t, rfl⟩ := gen_subset_part hc hG hy
-  obtain ⟨u, rfl⟩ := gen_subset_part hc hG hz
-  rw [← Finset.sup_union, ← part_inf hc, ← part_inf hc, ← part_inf hc, ← Finset.sup_union,
-    Finset.inter_union_distrib_left]
+lemma part_boolean {G : Set S} (hG : G ⊆ partRange e) : GeneratesBoolean G :=
+  generatesBoolean_iff.2 (OrthogonalitySpaces.generatesBoolean_of_subset_partialSups hc hG)
 
 /-- Its cardinal is `2 ^ n`, `n` the number of non-zero members of the family. -/
-lemma part_ncard : ∃ N : Finset ι, (∀ i, i ∈ N ↔ e i ≠ ⊥) ∧ (partRange e).ncard = 2 ^ N.card := by
-  classical
-  set N := Finset.univ.filter fun i => e i ≠ ⊥
-  refine ⟨N, fun i => by simp [N], ?_⟩
-  have hN : ∀ s : Finset ι, s.sup e = (s ∩ N).sup e := fun s => by
-    refine le_antisymm (Finset.sup_le fun i hi => ?_) (Finset.sup_mono Finset.inter_subset_left)
-    by_cases h : e i = ⊥
-    · simp [h]
-    · exact Finset.le_sup (Finset.mem_inter.2 ⟨hi, Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩⟩)
-  have hinj : Set.InjOn (fun s : Finset ι => s.sup e) N.powerset := by
-    have key : ∀ s t : Finset ι, s ⊆ N → s.sup e = t.sup e → s ⊆ t := fun s t hs hst i hi => by
-      by_contra hit
-      have h1 : e i ⊓ t.sup e = e i := inf_eq_left.2 (hst ▸ Finset.le_sup hi)
-      have h2 : e i ⊓ t.sup e = ⊥ := by
-        rw [← Finset.sup_singleton (f := e) (b := i), ← part_inf hc,
-          Finset.singleton_inter_of_notMem hit, Finset.sup_empty]
-      exact (Finset.mem_filter.1 (hs hi)).2 (h1.symm.trans h2)
-    intro s hs t ht hst
-    exact Finset.Subset.antisymm (key s t (Finset.mem_powerset.1 hs) hst)
-      (key t s (Finset.mem_powerset.1 ht) hst.symm)
-  have hrange : partRange e = ↑(N.powerset.image fun s => s.sup e) := by
-    ext x
-    simp only [partRange, Set.mem_range, Finset.coe_image, Set.mem_image, Finset.mem_coe,
-      Finset.mem_powerset]
-    exact ⟨fun ⟨s, hs⟩ => ⟨s ∩ N, Finset.inter_subset_right, (hN s).symm.trans hs⟩,
-      fun ⟨s, _, hs⟩ => ⟨s, hs⟩⟩
-  rw [hrange, Set.ncard_coe_finset, Finset.card_image_of_injOn hinj, Finset.card_powerset]
+lemma part_ncard : ∃ N : Finset ι, (∀ i, i ∈ N ↔ e i ≠ ⊥) ∧ (partRange e).ncard = 2 ^ N.card :=
+  OrthogonalitySpaces.ncard_partialSups hc
 
 end Partition
 
 /-! #### Lemme 2 (page 108) -/
 
-/-- The three elements `α = b`, `β = c ∧ ∁ b`, `γ = ∁ c` of Lemme 2 (iv). -/
-def abc (b c : S) : Fin 3 → S := ![b, c ⊓ cpl b, cpl c]
+/-- The three elements `α = b`, `β = c ∧ ∁ b`, `γ = ∁ c` of Lemme 2 (iv) (lean-pool's
+`pieces`). -/
+abbrev abc (b c : S) : Fin 3 → S := OrthogonalitySpaces.pieces b c
 
 /-- Lemme 2 (iv), restored: `∁(α ∨ β) = γ`, `∁(β ∨ γ) = α`, `∁(γ ∨ α) = β`. -/
 def Lemme2iv (b c : S) : Prop :=
@@ -639,62 +594,19 @@ lemma cpl_sup_eq_iff {x y : S} : cpl x = y ↔ x = cpl y := by
   rw [← cpl_inj, cpl_cpl]
 
 lemma iii_of_generatesBoolean (hbc : b ≤ c) (h : GeneratesBoolean ({b, c} : Set S)) :
-    L1 b c ∧ L1 (cpl c) (cpl b) := by
-  have gb : Gen {b, c} b := .base (by simp)
-  have gc : Gen {b, c} c := .base (by simp)
-  have hcb : cpl c ≤ cpl b := cpl_le_cpl hbc
-  constructor
-  · have := h (cpl b) b (cpl c) gb.compl gb gc.compl
-    rw [inf_comm (cpl b) b, spat3, bot_sup_eq, inf_eq_right.2 hcb] at this
-    rw [L1, ← cpl_inj, cpl_sup, cpl_inf, cpl_cpl]
-    exact this
-  · have := h c (cpl c) b gc gc.compl gb
-    rw [spat3, bot_sup_eq, inf_eq_right.2 hbc] at this
-    rw [L1, cpl_cpl, ← cpl_inj, cpl_sup, cpl_inf, cpl_cpl, cpl_cpl]
-    exact this
+    L1 b c ∧ L1 (cpl c) (cpl b) :=
+  OrthogonalitySpaces.orthomodular_pair_of_generatesBoolean hbc (generatesBoolean_iff.1 h)
 
 lemma abc_compl (h1 : L1 b c) (h2 : L1 (cpl c) (cpl b)) (s : Finset (Fin 3)) :
-    cpl (s.sup (abc b c)) = sᶜ.sup (abc b c) := by
-  have hβ : b ⊔ c ⊓ cpl b = c := by rw [inf_comm]; exact h1
-  have hβ' : c ⊓ cpl b ⊔ cpl c = cpl b := by
-    rw [sup_comm]; unfold L1 at h2; rwa [cpl_cpl] at h2
-  have base : ∀ t : Finset (Fin 3), t = ∅ ∨ t = {0} ∨ t = {1} ∨ t = {2} →
-      cpl (t.sup (abc b c)) = tᶜ.sup (abc b c) := by
-    rintro t (rfl | rfl | rfl | rfl)
-    · rw [show (∅ : Finset (Fin 3))ᶜ = {0, 1, 2} by decide]
-      simp [abc, ← sup_assoc, hβ, sup_cpl]
-    · rw [show ({0} : Finset (Fin 3))ᶜ = {1, 2} by decide]
-      simp [abc, hβ']
-    · rw [show ({1} : Finset (Fin 3))ᶜ = {0, 2} by decide]
-      simp [abc, cpl_inf, sup_comm]
-    · rw [show ({2} : Finset (Fin 3))ᶜ = {0, 1} by decide]
-      simp [abc, hβ]
-  have hcases : ∀ t : Finset (Fin 3), (t = ∅ ∨ t = {0} ∨ t = {1} ∨ t = {2}) ∨
-      (tᶜ = ∅ ∨ tᶜ = {0} ∨ tᶜ = {1} ∨ tᶜ = {2}) := by decide
-  rcases hcases s with hs | hs
-  · exact base s hs
-  · have := base sᶜ hs
-    rw [compl_compl] at this
-    rw [← this, cpl_cpl]
+    cpl (s.sup (abc b c)) = sᶜ.sup (abc b c) :=
+  OrthogonalitySpaces.orth_finsetSup_pieces h1 h2 s
 
 lemma gen_abc (h1 : L1 b c) :
-    ({b, c} : Set S) ⊆ partRange (abc b c) := by
-  rintro x (rfl | rfl)
-  · exact ⟨{0}, by simp [abc]⟩
-  · refine ⟨{0, 1}, ?_⟩
-    simp only [abc, Finset.sup_insert, Finset.sup_singleton]
-    rw [inf_comm]
-    exact h1
+    ({b, c} : Set S) ⊆ partRange (abc b c) :=
+  OrthogonalitySpaces.pair_subset_partialSups h1
 
-lemma part_abc_subset_gen (s : Finset (Fin 3)) : Gen {b, c} (s.sup (abc b c)) := by
-  have gb : Gen {b, c} b := .base (by simp)
-  have gc : Gen {b, c} c := .base (by simp)
-  refine Finset.sup_induction ?_ (fun _ h1 _ h2 => .sup h1 h2) fun i _ => ?_
-  · rw [← spat3 b]; exact .inf gb gb.compl
-  · fin_cases i
-    · exact gb
-    · exact .inf gc gb.compl
-    · exact gc.compl
+lemma part_abc_subset_gen (s : Finset (Fin 3)) : Gen {b, c} (s.sup (abc b c)) :=
+  gen_iff.2 (OrthogonalitySpaces.generated_finsetSup_pieces s)
 
 /-- **Lemme 2 (page 108).** For `b ≤ c` in a non-trivial spatios, the following are equivalent:
 (i) `b, c` generate a Boolean subalgebra; (ii) they generate a finite one, of cardinal `2 ^ n`
@@ -705,38 +617,11 @@ with `n ∈ {1, 2, 3}`; (iii) `(b, c)` and `(∁ c, ∁ b)` satisfy the conditio
 theorem lemme2 [Nontrivial S] (hbc : b ≤ c) :
     List.TFAE [GeneratesBoolean ({b, c} : Set S), Lemme2ii b c, L1 b c ∧ L1 (cpl c) (cpl b),
       Lemme2iv b c] := by
-  tfae_have 1 → 3 := iii_of_generatesBoolean hbc
-  tfae_have 2 → 1 := fun h => h.2.1
-  tfae_have 3 → 2 := by
-    rintro ⟨h1, h2⟩
-    have hc := abc_compl h1 h2
-    have hG := gen_abc h1
-    have heq : {x | Gen {b, c} x} = partRange (abc b c) := Set.Subset.antisymm
-      (fun x hx => gen_subset_part hc hG hx) (by rintro _ ⟨s, rfl⟩; exact part_abc_subset_gen s)
-    obtain ⟨N, hNmem, hcard⟩ := part_ncard hc
-    refine ⟨heq ▸ Set.finite_range _, part_boolean hc hG, _, ?_, heq ▸ hcard⟩
-    have hle : N.card ≤ 3 := (Finset.card_le_univ N).trans (by simp)
-    have hpos : N.card ≠ 0 := by
-      intro h0
-      have hN : N = ∅ := Finset.card_eq_zero.1 h0
-      have : (Finset.univ : Finset (Fin 3)).sup (abc b c) = ⊥ :=
-        (Finset.sup_eq_bot_iff _ _).2 fun i _ => by
-          by_contra hi
-          exact Finset.notMem_empty i (hN ▸ (hNmem i).2 hi)
-      have htop := hc ∅
-      rw [Finset.sup_empty, cpl_bot, Finset.compl_empty, this] at htop
-      exact top_ne_bot htop
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    omega
-  tfae_have 3 ↔ 4 := by
-    unfold Lemme2iv L1
-    rw [cpl_sup_eq_iff, ← cpl_cpl b, cpl_sup_eq_iff, cpl_cpl, cpl_cpl, cpl_sup, cpl_cpl]
-    constructor
-    · rintro ⟨h1, h2⟩
-      exact ⟨by rw [inf_comm]; exact h1, by rw [sup_comm]; exact h2, rfl⟩
-    · rintro ⟨h1, h2, -⟩
-      exact ⟨by rw [inf_comm]; exact h1, by rw [sup_comm]; exact h2⟩
-  tfae_finish
+  have hset : {x | Gen {b, c} x} = {x | OrthogonalitySpaces.Generated {b, c} x} :=
+    Set.ext fun _ => gen_iff
+  unfold Lemme2ii
+  rw [hset, generatesBoolean_iff]
+  exact OrthogonalitySpaces.generatesBoolean_pair_tfae hbc
 
 /-- **Lemme 2 (iv), the line of the page.** For `b ≤ c`, the last line of (iv) as written,
 `∁ α ∧ (γ ∨ α) = γ` and `∁ β ∧ (γ ∨ α) = α`, holds iff `(b, c)` satisfies Lemme 1 *and*
@@ -802,34 +687,8 @@ theorem lemme2_iv_variant_iff : Lemme2ivVariant b c ↔ L1 b c ∧ L1 (cpl c) (c
 /-! #### The corollary of page 108: four forms of orthomodularity -/
 
 lemma boolean_of_orthomodular (hOM : ∀ b c : S, b ≤ c → L1 b c) {n : ℕ} (a : Fin n → S)
-    (ha : ∀ i j, i ≠ j → a i ≤ cpl (a j)) : GeneratesBoolean (Set.range a) := by
-  classical
-  let e : Option (Fin n) → S := fun o => o.elim (cpl (Finset.univ.sup a)) a
-  have hdisj : ∀ i j, i ≠ j → e i ≤ cpl (e j) := by
-    rintro (_ | i) (_ | j) hij
-    · exact absurd rfl hij
-    · exact cpl_le_cpl (Finset.le_sup (f := a) (Finset.mem_univ j))
-    · exact (Finset.le_sup (f := a) (Finset.mem_univ i)).trans_eq (cpl_cpl _).symm
-    · exact ha i j fun h => hij (congrArg some h)
-  have hst : ∀ s t : Finset (Option (Fin n)), Disjoint s t → s.sup e ≤ cpl (t.sup e) :=
-    fun s t hst => Finset.sup_le fun i hi => le_cpl_comm.1 <| Finset.sup_le fun j hj =>
-      le_cpl_comm.1 (hdisj i j fun h => Finset.disjoint_left.1 hst hi (h ▸ hj)) |>
-      fun h => le_cpl_comm.1 h |> fun h => le_cpl_comm.1 h
-  have htop : (Finset.univ : Finset (Option (Fin n))).sup e = ⊤ := by
-    refine top_unique ?_
-    rw [← sup_cpl (Finset.univ.sup a), sup_comm]
-    refine sup_le (Finset.le_sup (f := e) (Finset.mem_univ none)) (Finset.sup_le fun i _ => ?_)
-    exact Finset.le_sup (f := e) (Finset.mem_univ (some i))
-  have hc : ∀ s : Finset (Option (Fin n)), cpl (s.sup e) = sᶜ.sup e := fun s => by
-    have hxy := hst s sᶜ disjoint_compl_right
-    have hsup : s.sup e ⊔ sᶜ.sup e = ⊤ := by
-      rw [← Finset.sup_union, Finset.union_compl, htop]
-    have h1 := hOM _ _ hxy
-    rw [L1, ← cpl_sup, hsup, cpl_top, sup_bot_eq] at h1
-    rw [h1, cpl_cpl]
-  refine part_boolean hc ?_
-  rintro _ ⟨i, rfl⟩
-  exact ⟨{some i}, Finset.sup_singleton⟩
+    (ha : ∀ i j, i ≠ j → a i ≤ cpl (a j)) : GeneratesBoolean (Set.range a) :=
+  generatesBoolean_iff.2 (OrthogonalitySpaces.generatesBoolean_range_of_isOrthomodular hOM a ha)
 
 /-- **Corollaire (pages 108–110): four forms of orthomodularity.** For a spatios `Σ`, the
 following are equivalent: (i) every `b ≤ c` satisfies Lemme 1, `b ∨ (∁ b ∧ c) = c` (the
@@ -843,27 +702,8 @@ theorem corollaire_p108 :
       ∀ a b : S, a ≤ cpl b → GeneratesBoolean ({a, b} : Set S),
       ∀ (n : ℕ) (a : Fin n → S), (∀ i j, i ≠ j → a i ≤ cpl (a j)) →
         GeneratesBoolean (Set.range a)] := by
-  tfae_have 1 → 4 := fun h n a ha => boolean_of_orthomodular h a ha
-  tfae_have 4 → 3 := by
-    intro h a b hab
-    refine generatesBoolean_mono ?_ (h 2 ![a, b] ?_)
-    · rintro x (rfl | rfl)
-      · exact .base ⟨0, rfl⟩
-      · exact .base ⟨1, rfl⟩
-    · intro i j hij
-      fin_cases i <;> fin_cases j
-      · exact absurd rfl hij
-      · exact hab
-      · exact le_cpl_comm.1 hab
-      · exact absurd rfl hij
-  tfae_have 3 → 2 := by
-    intro h b c hbc
-    refine generatesBoolean_mono ?_ (h b (cpl c) (by rwa [cpl_cpl]))
-    rintro x (rfl | rfl)
-    · exact .base (by simp)
-    · rw [← cpl_cpl x]; exact .compl (.base (by simp))
-  tfae_have 2 → 1 := fun h b c hbc => (iii_of_generatesBoolean hbc (h b c hbc)).1
-  tfae_finish
+  simp only [generatesBoolean_iff]
+  exact OrthogonalitySpaces.isOrthomodular_tfae
 
 end Orthomodular
 
