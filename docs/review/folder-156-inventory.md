@@ -6,7 +6,8 @@ theorem, lemma, corollary or question in the modernised readings
 ([grothendieck-project](https://github.com/Commutator-IO/grothendieck-project),
 `transcripts/156-N/156-N.modern.tex`), with the axioms it uses, its Lean name and its status.
 
-The content is summarised in our words: the exact statement is the one of the reading. The axioms
+The content is summarised in our words: the exact statement is the one of the page, in the
+transcription (`transcripts/156-N/batch-*.fr.tex`); the reading says what it corrects. The axioms
 are those named around the statement there; they are to be confirmed when it is formalised, since
 the same name (At, Mag, C) changes meaning from one draft to the next. A combined label
 (« Corollaires 1–4 ») is one line. Pages are the archive's.
@@ -197,7 +198,7 @@ Lean: `Grothendieck/Order/Folder156_8.lean`.
 |---|---|---|---|---|---|---|---|
 | 8.1 | 9 | Proposition 1₀ | Compatibility is reflexive, symmetric, hereditary | Mag 1–4 | `compat_refl`, `compat_symm`, `compat_mono` | proved |  |
 | 8.2 | 9 | Proposition 2 | Distinct compatible elements are interiorly disjoint | Mag 4 | `dis_of_compat` | corrected | The margin writes an equivalence; the converse is refuted by `twoSegments_not_compat`. |
-| 8.3 | 9 | Corollaire 1 | If `X ≶ Y` and `Z ≪̊ X` then `Z ≪ Y ⇔ X ≪ Y` | Mag 2–4 | `ref_iff_of_compat_of_intLe`, `le_of_compat_of_intLe` | proved |  |
+| 8.3 | 9 | Corollaire 1 | If `X ≶ Y` and `Z ≪̊ X` then `Z ≪ Y ⇔ X ≪ Y` | Mag 2–4 | `ref_iff_of_compat_of_intLe`, `le_of_compat_of_intLe` | proved | Book V of Kokuno's edition reads `X ≤ Y` on the right; the two forms agree by Corollaire 3. |
 | 8.4 | 9 | Corollaire 2 | If `Z ≪̊ X`, `Z ≪̊ Y` and `X ≶ Y` then `X = Y` | Mag 2–4 | `eq_of_compat_of_intLe` | proved |  |
 | 8.5 | 10 | Corollaire 3 | If `X ≶ Y` then `X ≪ Y ⇔ X ≤ Y` | Mag 2–4 | `ref_iff_le_of_compat` | proved | With `≪̊`, an earlier reading, it fails: `twoSegments_cor3_as_transcribed`. |
 | 8.6 | 10 | Proposition 3 | `≪̊` is transitive | Mag 2–4 | `intLe_trans` | proved | The NB is `intLe_of_ref_of_ref`, with `subSegment_nb`. |
