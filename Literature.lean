@@ -65,3 +65,4 @@ public import Literature.RepresentationTheory.Alderliefste2612_01515Composite
 public import Literature.RepresentationTheory.Alderliefste2612_01515Prime
 public import Literature.RingTheory.Alderliefste2612_00979SurjectiveTowers
 public import Literature.RingTheory.Alderliefste2612_04459SplitExact
+public import Literature.Topology.Alderliefste2612_00412MembershipNerves
