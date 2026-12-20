@@ -180,6 +180,7 @@ public import Grothendieck.Order.Folder156_7Ficelle
 public import Grothendieck.Order.Folder156_7Grid
 public import Grothendieck.Order.Folder156_8
 public import Grothendieck.Order.Folder156_9
+public import Grothendieck.Order.Folder156_9Spatios
 public import Grothendieck.Order.Folder161_2Join
 public import Grothendieck.RepresentationTheory.Folder10
 public import Grothendieck.RepresentationTheory.Folder123Kostant
