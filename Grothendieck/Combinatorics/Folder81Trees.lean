@@ -82,6 +82,8 @@ hold, `X` is the vertex set and the hemispheres are the two half-trees: `edgeDec
 
 @[expose] public section
 
+universe u
+
 namespace Grothendieck.Folder81
 
 /-! ## Nested systems of half-spaces -/
