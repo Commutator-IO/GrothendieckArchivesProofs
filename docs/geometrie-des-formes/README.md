@@ -59,16 +59,16 @@ Totals, recomputed from the nine status tables by `scripts/check_register.py`:
 
 | Folder | proved | corrected | refuted | partial | not formalised | ready | gap | suspect | Total |
 |---|---|---|---|---|---|---|---|---|---|
-| 156-1 | 2 | · | · | 1 | · | · | 3 | · | 6 |
+| 156-1 | 2 | · | · | 3 | · | · | 1 | · | 6 |
 | 156-2 | · | · | · | · | · | 3 | 1 | · | 4 |
 | 156-3 | 2 | 3 | · | · | · | 4 | · | · | 9 |
 | 156-4 | 5 | 1 | 1 | 2 | · | 8 | 3 | · | 20 |
 | 156-5 | · | · | 1 | 1 | · | 11 | · | · | 13 |
 | 156-6 | 13 | · | · | 1 | · | 5 | 2 | · | 21 |
-| 156-7 | 11 | · | 1 | 2 | · | 13 | 5 | · | 32 |
+| 156-7 | 11 | · | 1 | 3 | · | 12 | 5 | · | 32 |
 | 156-8 | 15 | 2 | · | 1 | · | 15 | · | · | 33 |
 | 156-9 | 7 | 2 | 1 | · | · | 20 | · | · | 30 |
-| **Total** | **55** | **8** | **4** | **8** | **·** | **79** | **14** | **·** | **168** |
+| **Total** | **55** | **8** | **4** | **11** | **·** | **78** | **12** | **·** | **168** |
 
 Statements outside the count — unlabelled results, scholies — appear in the chapter documents at
 their page, marked « not in the count ».

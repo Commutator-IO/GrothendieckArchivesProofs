@@ -107,7 +107,7 @@ common strate iff all lieux of $X$ and $Y$ are pairwise $\parallel$.
 
 **7.14 — Théorème-Scholie (pp. 33–37).** ML 0–ML 5 characterise the data coming from a specious
 atelier satisfying At 1–At 7, At L 1–At L 3, At CL.
-**Lean:** none. Status: *ready*. Its proof, Lemmes 1–8 (7.4–7.13), is formalised in
+**Lean:** `ML.lemme1` … `ML.lemme8` in `Grothendieck/Order/Folder156_7ML.lean`. Status: *partial*. Its proof, Lemmes 1–8 (7.4–7.13), is formalised in
 `Folder156_7ML.lean`; the construction of the atelier $\Phi$ of p. 35 and the converse are not.
 
 **7.15 — Proposition (p. 42).** Characteristic properties MΛ 0–MΛ 4 of an atelier with a dense
@@ -238,7 +238,7 @@ interior lieux.
 | 7.11 | 32 | Lemme 6 | ML 0–ML 4 | `ML.lemme6`, `ML.lemme6_cor` | proved | Compare `le_of_compat_of_intLe` (156-8). |
 | 7.12 | 32 | Lemme 7 | ML 0, ML 4 | `ML.lemme7` | proved | Part a). Part b) needs the built atelier; see 7.13. |
 | 7.13 | 33 | Lemme 8 | ML 0, ML 2, ML 4 | `ML.lemme8` | proved | Disjunction in the built atelier iff all lieux pairwise `∥`. |
-| 7.14 | 33–37 | Théorème-Scholie | ML 0–ML 5 | — | ready | Its proof, Lemmes 1–8 (7.4–7.13), is formalised; the construction of the atelier `Φ` of p. 35 and the converse are not. |
+| 7.14 | 33–37 | Théorème-Scholie | ML 0–ML 5 | `ML.lemme1`, `ML.lemme8` | partial | Its proof, Lemmes 1–8 (7.4–7.13), is formalised; the construction of the atelier `Φ` of p. 35 and the converse are not. |
 | 7.15 | 42 | Proposition | MΛ | — | ready |  |
 | 7.16 | 76 | Lemme | (iii)_𝓜 | — | ready | Same definitions as `img`, `supp`. |
 | 7.17 | 76 | Corollaire | (iii)_𝓜 | — | ready |  |
