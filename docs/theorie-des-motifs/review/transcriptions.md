@@ -43,6 +43,51 @@ check* rather than listed word by word.
 | 10, 188 (table, 10.178) | $E_5 = \xi^4 - 3\xi^2 + 5$ | the same | Both: his slip ($+1$), see errata. |
 | 10, 146 ((26), 10.146) | $A(u)I(u) = I(u)A(u) = [G':G]$ | the same | Both: his statement, false in general (errata). |
 
+## 11
+
+Scan = page + 1 checked on pp. 2, 20, 39, 50 and 56 (the scans of the typescript versos are
+absent, and the parity of the scan numbers follows the leaves in his hand).
+
+| Folder, page | Ours | Book II | Kept, and why |
+|---|---|---|---|
+| 11, 2 (first line) | « (\uncertain{et un} objet final) » | « (pas néc objet final) » | Book II's: pp. 16 and 20 treat a final object as an extra case. No statement depends on it. |
+| 11, 14 (`s`) | « iso. foncteur » (doubtful), source and target `𝒱^{A°}` | « anti-foncteur canonique » | Book II's: p. 16 uses `s` as `(𝒱^A)° → 𝒱^A` (11.6). |
+| 11, 22 (NB on `A_sp`) | « dans car. 0 si on admet la résolution »; `U_Y` | « du moins si on admet la résolution »; `1_Y`; « projectifs lisses équidim » | No effect on 11.10, suspect either way. |
+| 11, 26 (NB) | « Un morph. » of the category is not compatible with the `κ` | « Un isom » | No effect. |
+| 11, 28 (box) | `(f_* ⊗^{ord} g_*)(id_A ⊗ [(-1)^B]^{deg f}_{B'})`, placement doubtful | `[(-1)_{B'}]^{deg f}` with `(-1)^B` struck | Reading to check; 11.14 is formalised only where no sign occurs. |
+| 11, 33 (Remarque) | iso iff `f^*` « bijectif » and `f_*(1)` invertible | iso iff `f^*` and `f_*` bijective | Same conclusion (11.17). |
+| 11, 35 | « sous-catégories pleines des `A` tels que `d(A)` pair et commutatives »; « il n'est pas question de se borner aux algèbres de Poincaré » | « la sous-catégorie pleine des `A` tels que `d(A)` pair est commode »; « il n'est pas commode … les constructions universelles … en feront sortir » | Same sense (11.20). |
+| 11, 39 (Proposition) | `A_n` a « ss-algèbre »; (i) b) `x ⊠ y` | « ss-vectoriel »; `x ⊗ y` | Undecided: 11.23 is *reading to check*. Book II's fits (ii) « sont des sous-algèbres ». |
+| 11, 43 (example 2) | « `τ`-algébrique »; « `0`-cycles de degré max. » | « `τ`, algébrique »; « cycles de degré max » | No effect (example, not counted). |
+
+## 12
+
+Scan = page + 1 checked on pp. 1, 2, 15, 29, 30, 33, 115, 119 and 154; the scans of the blank
+pages are absent (scans 20, 103, 110, 124).
+
+| Folder, page | Ours | Book II | Kept, and why |
+|---|---|---|---|
+| 12, 1 (§ 1) | « Résumé » | « Réserves » | No effect. |
+| 12, 1 (§ 3) | `𝓜^+(X)` (doubtful) | `𝓜^{+0}(k)` | No effect on 12.1. |
+| 12, 8 (box `(*)`) | « se factorise donc en un isomorphisme canonique » | « en un épimorphisme canonique », then « on peut voir … que `(*)` est un isomorphisme » | Book II's: the argument that follows proves the isomorphism under Tate (12.14), as the modern reading has it. |
+| 12, 29 (box) | `Tr T_ℓ(u) = Tr T_{ℓ'}(u)` | `Tr T_ℓ(u) = Tr T_ℓ(u')` | Ours: the line before introduces `T_{ℓ'}(u)` (12.31). |
+| 12, 36 (point 10) | « les `Ext^i` (`i > 0`) \uncertain{sont nuls} » | « sont nuls » | Same reading; 12.35 suspect either way. |
+| 12, 132 (label) | « Proposition 1 » | « Proposition 4 » | Ours kept for the numbering; both read `d + d' - 1` (Book II: `-2` struck, `-1` written), 12.103. |
+
+The slips of 12.5 (p. 2), 12.33 (p. 33), 12.37 (p. 38), 12.65 (p. 72), 12.75 (p. 90) and 12.88
+(p. 111) are read the same way by both.
+
+## 13
+
+Scan = page + 1 checked on pp. 1, 5, 19, 34 and 47.
+
+| Folder, page | Ours | Book II | Kept, and why |
+|---|---|---|---|
+| 13, 5 (margin NB) | mostly illegible | (iii bis) on `G^{ad}`, (iii ter) on a quotient by a finite subgroup of `G'` | Book II's for the content of the margin; no effect on 13.6. |
+| 13, 29 (image of `π`) | « doit être dans le sous-groupe … engendré par `i_1, i_2` » | « doit être alors le sous-groupe rationnel » | Undecided; 13.21 is a conjecture either way (an inclusion, or the Hodge conjecture's equality). |
+| 13, 34 (end) | `V ∩ T'(W) = V^H` | `V ∩ T'(V|W) = V^H` (doubtful) | `T'(V)` is meant (13.26). |
+| 13, 36 (property 1)) | `i_2^ℂ = i_1^ℂ` | `i_2^ℂ = \overline{i_1^ℂ}` | Book II's: the Hodge cocharacters are conjugate (13.27). |
+
 ## 16
 
 | Folder, page | Ours | Book II | Kept, and why |
