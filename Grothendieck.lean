@@ -203,6 +203,7 @@ public import Grothendieck.Order.Folder156_6Lieux
 public import Grothendieck.Order.Folder156_6Scholie
 public import Grothendieck.Order.Folder156_6Answers
 public import Grothendieck.Order.Folder156_6Finish
+public import Grothendieck.Order.Folder156_6Open
 public import Grothendieck.Order.Folder156_7
 public import Grothendieck.Order.Folder156_7Atelier
 public import Grothendieck.Order.Folder156_7Ficelle
