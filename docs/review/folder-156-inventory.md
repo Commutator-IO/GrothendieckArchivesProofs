@@ -30,11 +30,11 @@ sources, not a check by us: a « ready » statement can still turn out false.
 | 156-3 | 2 | 3 | · | · | 4 | · | · | 9 |
 | 156-4 | 5 | 1 | 1 | 2 | 8 | 3 | · | 20 |
 | 156-5 | · | · | 1 | 1 | 11 | · | · | 13 |
-| 156-6 | 1 | · | · | · | 17 | 3 | · | 21 |
+| 156-6 | 13 | · | · | 1 | 5 | 2 | · | 21 |
 | 156-7 | 1 | · | 1 | · | 24 | 6 | · | 32 |
 | 156-8 | 9 | 2 | · | 1 | 19 | 1 | 1 | 33 |
 | 156-9 | 7 | 2 | 1 | · | 20 | · | · | 30 |
-| **Total** | **27** | **8** | **4** | **5** | **106** | **17** | **1** | **168** |
+| **Total** | **39** | **8** | **4** | **6** | **94** | **16** | **1** | **168** |
 
 ## 156-1
 
@@ -125,28 +125,28 @@ Lean: `Grothendieck/Order/Folder156_5.lean`, `Folder156_5Sets.lean` (page 31).
 
 ## 156-6
 
-Lean: `Grothendieck/Order/Folder156_6.lean`.
+Lean: `Grothendieck/Order/Folder156_6.lean`, `Grothendieck/Order/Folder156_6Atelier.lean` (the structure `Atelier`, At 1–At 7 as fields, At 8–At 13 as `Atelier.At8` … `Atelier.At13`).
 
 | No. | Page | Label | Content | Axioms | Lean | Status | Note |
 |---|---|---|---|---|---|---|---|
-| 6.1 | 23 | Proposition | `F ≤ G` iff `Multomb F` is a sub-figure of `Multomb G` | At 1–At 5 | — | ready |  |
-| 6.2 | 23 | Corollaire | `Multomb` commutes with `∨` and `∧` of compatible figures | At 1–At 5 | — | ready | The converse on compatibility is false. |
-| 6.3 | 24–27 | Proposition | `G ≪ F` iff `Multomb G ≪ Multomb F` | At 4, At 5 | — | ready |  |
+| 6.1 | 23 | Proposition | `F ≤ G` iff `Multomb F` is a sub-figure of `Multomb G` | At 1, At 2, At 6 | `Atelier.prop23` | proved | The step « sub-figure » uses At 6 (the page: « connu et trivial »). |
+| 6.2 | 23 | Corollaire | `Multomb` commutes with `∨` and `∧` of compatible figures | At 1, At 2 | `Atelier.multomb_sup`, `Atelier.multomb_inf` | proved | `F ≬ G` is the existence of `F ∨ G`. The NB (converse false) is not formalised. |
+| 6.3 | 24–27 | Proposition | `G ≪ F` iff `Multomb G ≪ Multomb F` | At 4, At 5, At 7 | `Atelier.ll_iff_multombLl` | proved | `Multomb G ≪ Multomb F` as on p. 25: `Omb G ⊂ Omb F` and an increasing `f` making (1.42) commute (`MultombLl`). Converse uses At 4 only, not the growth of `f` (p. 27). |
 | 6.4 | 32–33 | Théorème-scholie | Ateliers (At 1–At 7) are the same as pairs `(𝓜, 𝔉)` with At\*1–At\*4 | At 1–At 7 | — | gap | Not proved; the category is not specified, and nothing ensures At 6 and At 7. |
-| 6.5 | 41 | Proposition | Specious closed parts of `𝔉` correspond to closed parts of `𝓜` | At 1, At 2 | — | ready | Birkhoff representation. `specious_iff` is the trivial case of p. 40. |
-| 6.6 | 45–46 | Corollaire | Four forms of `X ≤ Y` by small shadows; bijection of sub-figures | At 1–At 8 | — | ready | At 8 is strong: `at8_iff_discrete` (a trivial atelier satisfies it only if discrete). |
+| 6.5 | 41 | Proposition | Specious closed parts of `𝔉` correspond to closed parts of `𝓜` | At 2 | `Atelier.speciousEquiv` | proved | An `Equiv`; only At 2 is used. `specious_iff` is the trivial case of p. 40. |
+| 6.6 | 45–46 | Corollaire | Four forms of `X ≤ Y` by small shadows; bijection of sub-figures | At 1, At 2, At 5, At 8 | `Atelier.le_iff_omb`, `Atelier.multomb_injOn`, `Atelier.exists_multomb_eq` | proved | Four forms a)–d) and the bijection (1.53). Not formalised: « `F` élémentaire iff `multomb F` l'est ». `at8_iff_discrete`: At 8 is strong. |
 | 6.7 | 49 | Lemme | `φ ↦ φ⁻¹` from increasing maps to maps of closed parts: injective, with its image | posets | `pull_injective`, `exists_pull`, `pull_iSup₂`, `pull_iInf₂` | proved | False for preorders: `not_pull_injective_preorder`. |
 | 6.8 | 58 | Corollaire | Finitely specious set-theoretic ateliers correspond to pairs `(𝓛, 𝓜)` | Atens♯1, Atens♯2 | — | ready |  |
-| 6.9 | 59 | Proposition | `F ∥ G` iff all their strates are pairwise disjoint | At 1–At 3 | — | ready | Stability (1.58) does not follow from Atens♯ (counterexample p. 60): formalise it too. |
+| 6.9 | 59 | Proposition | `F ∥ G` iff all their strates are pairwise disjoint | At 2, At 3 | `Atelier.disj_iff_strates` | proved | The counterexample of p. 60 to (1.58) (Atens♯) is not formalised. |
 | 6.10 | 62 | Corollaire | Two figures are disjoint iff their lieux are; stability (1.58) | At 9, Atens 2 | — | ready |  |
-| 6.11 | 64 | Proposition | `Inf≪(F′, G)` exists and is `{X ∈ F′ : X ≪ G}` | At 4, At 7 | — | ready |  |
-| 6.12 | 65 | Lemme | A strate of `F′` with an interior refinement in `G` refines `G` | At 4, At 7 | — | ready |  |
-| 6.13 | 66 | Corollaire 1 | If `F′ ≤ F` then `F′∣G = F′ ∧ G` | At 4, At 7 | — | ready |  |
-| 6.14 | 66 | Corollaire 2 | `G ↦ F′∣G` commutes with suprema and infima | At 4, At 7 | — | ready | It is `φ⁻¹`: reuse `pull`. |
-| 6.15 | 66 | Corollaire 3 | A refinement of `sup F_i` is known by its restrictions | At 4, At 7 | — | ready |  |
+| 6.11 | 64 | Proposition | `Inf≪(F′, G)` exists and is `{X ∈ F′ : X ≪ G}` | At 1, At 2, At 4, At 5, At 7 | `Atelier.prop64`, `Atelier.IsRestr.ll` | proved | `F′∣G` is the predicate `IsRestr` (formula (1.60)). |
+| 6.12 | 65 | Lemme | A strate of `F′` with an interior refinement in `G` refines `G` | At 4, At 5, At 7 | `Atelier.lemma65` | proved |  |
+| 6.13 | 66 | Corollaire 1 | If `F′ ≤ F` then `F′∣G = F′ ∧ G` | At 2, At 4, At 6 | `Atelier.restr_isGLB` | proved |  |
+| 6.14 | 66 | Corollaire 2 | `G ↦ F′∣G` commutes with suprema and infima | At 2, At 4, At 5 | `Atelier.restr_isLUB`, `Atelier.restr_isGLB_of_nonempty` | proved | Infima of non-empty families. By `φ⁻¹` as on the page (`ll_iff_least_le`), stated on deployments rather than through `pull`. |
+| 6.15 | 66 | Corollaire 3 | A refinement of `sup F_i` is known by its restrictions | At 2, At 4, At 5 | `Atelier.cor3_66` | proved | (i)–(iii). |
 | 6.16 | 71–72 | Corollaire 4 | Which sets of lieux are discrete figures refining `F` | At 11 | — | gap | Stated without proof. |
-| 6.17 | 72 | Corollaire 5 | A proper sub-figure `G < F` misses a lieu of `F` | At 8–At 10 | — | ready |  |
-| 6.18 | 73 | Proposition (?) | `F′ ≬ G′` iff `F′∣K ≬ G′∣K` | At 4, then At 12 | — | gap | Marked « ? »; the converse became an axiom. |
+| 6.17 | 72 | Corollaire 5 | A proper sub-figure `G < F` misses a lieu of `F` | At 2, At 3, At 5, At 8–At 10 | `Atelier.cor5_72` | proved | The page's first route (At 9, At 10). At 10 is the reading's restitution of the oblique note of p. 64. |
+| 6.18 | 73 | Proposition (?) | `F′ ≬ G′` iff `F′∣K ≬ G′∣K` | At 4, then At 12 | `Atelier.prop73_of_compat` | partial | Direct sense (`F′ ≬ G′ ⇒ F′∣K ≬ G′∣K`, and `F′ ∨ G′ ≪ F ∨ G`) proved. The converse is not proved on the page; it became At 12. |
 | 6.19 | 81 | Proposition | A figure disjoint from `F′` and not from `F` can be taken refining `F` | At 8–At 10, At 13 | — | ready |  |
 | 6.20 | 82 | Lemme | `H ∥ F′` iff `H ∥ F′_G`, for `H ≪ G ≤ F` | At 4, At 9, At 10 | — | ready |  |
 | 6.21 | 83–84 | Corollaire | Three forms of « `F′` is a subdivision of `F` » | At 4, At 13 | — | ready |  |
