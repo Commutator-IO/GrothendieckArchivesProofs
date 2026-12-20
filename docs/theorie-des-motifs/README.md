@@ -69,13 +69,20 @@ check.
 
 ### Totals
 
-To be filled when all eight chapter documents exist (step 0 of #235); until then the table is
-empty and `scripts/check_register.py` prints the counts of the chapters present without comparing
-them. Once a row is written it is checked against the status table of its chapter; the Total row
-is checked once all eight chapters exist.
+Counted from the eight status tables at the end of step 0 of #235; `scripts/check_register.py`
+checks each row and the Total against the chapters.
 
 | Folder | proved | corrected | refuted | partial | not formalised | conjecture | reading to check | ready | gap | suspect | Total |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| 10 | 1 | · | · | 7 | 41 | 23 | 15 | 78 | 9 | 14 | 188 |
+| 11 | · | 1 | · | 8 | · | · | 1 | 20 | 1 | 2 | 33 |
+| 12 | · | · | 1 | 2 | 24 | 48 | 1 | 19 | 8 | 16 | 119 |
+| 13 | 1 | · | · | 2 | 13 | 14 | 2 | 4 | 9 | · | 45 |
+| 14 | · | · | · | 2 | 40 | 17 | 5 | 6 | 12 | 4 | 86 |
+| 15 | · | · | · | · | 85 | 24 | 1 | 37 | 10 | 9 | 166 |
+| 16 | 9 | · | 2 | 8 | · | 1 | 2 | 21 | 5 | 3 | 51 |
+| 18 | 1 | · | · | 1 | · | 10 | 4 | 23 | 1 | 4 | 44 |
+| **Total** | **12** | **1** | **3** | **30** | **203** | **137** | **31** | **208** | **55** | **52** | **732** |
 
 ## Conjectures, errata and review
 
