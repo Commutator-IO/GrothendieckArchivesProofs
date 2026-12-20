@@ -12,16 +12,19 @@ import Grothendieck.Attr
 # Alderliefste, hexagon:2612.00472: coset gradings and the odd-order corollary
 
 Alderliefste (AI-produced research programme; not checked by a human), hexagon:2612.00472,
-version 3 (https://hexagonmath.org/2612.00472v3), posted as *Sharp two-point concentration
-bounds for convolutions of finite sets in groups, with all equality cases* (versions 1–2:
-*Grothendieck's convolution programme: coset gradings, torsion lifts, and sharp two-point
-concentration*): Definition 1.2, Theorem A, Lemma 3.5, Example 4.1 and Corollary 1.3, read in
-the source posted on Hexagon. Version 4, the current one (*Cyclic convolution gradings of coset
-complements exist exactly under a quotient parity condition*), keeps only this part, with the
-same statements: Definition 1.1, Theorem A, Lemma 2.1, Example 2.2, Corollary 3.1. Below, the
-version 4 numbers are given in parentheses; equation numbers are those of version 4. Version 5
-(18 December 2026, the current one) keeps these numbers and takes in the two remarks below
-(« Discrepancies »): Theorem A (i) under `aʳ = e`, and Remark 3.2.
+version 5 (18 December 2026, https://hexagonmath.org/2612.00472v5), *Cyclic convolution
+gradings of coset complements exist exactly under a quotient parity condition*, read in the TeX
+source posted on Hexagon: Definition 1.1, Theorem A, Lemma 2.1, Example 2.2, Corollary 3.1 and
+Remark 3.2. The file was first written on version 3 (https://hexagonmath.org/2612.00472v3,
+*Sharp two-point concentration bounds for convolutions of finite sets in groups, with all
+equality cases*; versions 1–2: *Grothendieck's convolution programme: coset gradings, torsion
+lifts, and sharp two-point concentration*), where these statements are Definition 1.2,
+Theorem A, Lemma 3.5, Example 4.1 and Corollary 1.3; version 4 keeps only this part, with the
+numbers of version 5. Below, the version 3 number comes first and the version 4–5 number in
+parentheses; equation numbers are those of versions 4–5. Version 5 changes two hypotheses and
+no proof: Theorem A (i) assumes `aʳ = e` instead of « `a` has order `r` », and the new
+Remark 3.2 says that the last assertion of Corollary 3.1 needs only a bijection
+`T(G) ≅ ker ρ`. Version 5 adopts the weaker hypotheses of this file (« Discrepancies »).
 
 Montpellier folder 68, pages 14–21, in the reading of Commutator-IO/grothendieck-project
 (`transcripts/68/batch-01.fr.tex`, `batch-02.fr.tex`, `68.modern.tex` § IV): the paper's
@@ -52,10 +55,11 @@ paper's definition allows an infinite `G`; every statement checked here is about
 * `convPow_cosetCompl`, `top_level_mem` ((2.2)–(2.3) (§ 2.1)): `f^{*n} = a_n J + (−1)ⁿ
   s^{n−1} 𝟙_{vⁿK}` for `f = 𝟙_{G ∖ vK}`; its highest level is `vⁿK` (`n` even) or `G ∖ vⁿK`
   (`n` odd) and lies in `𝒜_{aⁿ}`.
-* `theoremA_i` (Theorem A (i)): in any chain grading, if `𝟙_{G ∖ vK} ∈ 𝒞_a` and `a` has
-  order `r`, then `q = vK ∈ N_G(K)/K` satisfies `qʳ = K` (`r` even), `q²ʳ = K ≠ qʳ` (`r` odd).
-  `parity_of_mem_cone` proves it under `aʳ = e` alone; `parity_iff_quotient` translates the
-  condition from `N_G(K)/K` to `vʳ ∈ K`, `v²ʳ ∈ K`, `vʳ ∉ K` (`Parity`).
+* `theoremA_i` (Theorem A (i), as version 5 states it): in any chain grading, if
+  `𝟙_{G ∖ vK} ∈ 𝒞_a` and `aʳ = e`, then `q = vK ∈ N_G(K)/K` satisfies `qʳ = K` (`r` even),
+  `q²ʳ = K ≠ qʳ` (`r` odd). `parity_of_mem_cone` is the same statement with the condition
+  written on `v`: `vʳ ∈ K`, `v²ʳ ∈ K`, `vʳ ∉ K` (`Parity`); `parity_iff_quotient` translates
+  between the two. `theoremA_i_orderOf` is the statement of versions 3–4 (`a` of order `r`).
 * `theoremA_ii`, `theoremA_ii_construction` (Theorem A (ii)): a `C_r`-grading with
   `𝟙_{G ∖ vK} ∈ 𝒞_1` exists iff the parity condition holds; it can be chosen aligned, with `G`
   and at most two other sets in each family (the constructions (2.4) and (2.6)).
@@ -70,13 +74,18 @@ paper's definition allows an infinite `G`; every statement checked here is about
   `N − 1` (no co-singleton); a cardinality-complete chain grading with finite indexing group and
   a homomorphism `ρ` into `G` has `|ker ρ|` even; a cardinality-complete core system has no
   exact two-torsion data.
+* `corollary_no_bijection` (Remark 3.2): the last assertion of the corollary with only a
+  bijection `{t | t² = e} ≃ ker ρ`, for any cardinality-complete chain grading with a
+  homomorphism `ρ : G̃ →* G` (a core system is one); `corollary_no_twoTorsion` follows from it.
 
 ## Discrepancies
 
-None found: every statement listed above holds as the paper states it. Theorem A (i) needs only
-`aʳ = e`, not that `a` has order exactly `r` (`parity_of_mem_cone`); the corollary's last
-assertion needs only a bijection `T(G) ≃ ker ρ`, and no finiteness of `G̃`. Version 5 states
-both (Theorem A (i) with `aʳ = e`, Remark 3.2).
+None in version 5: every statement listed above holds as version 5 states it. Versions 3–4
+assumed in Theorem A (i) that `a` has order `r`, and stated the last assertion of the corollary
+only with exact two-torsion data; this file proved both under the weaker hypotheses
+(`parity_of_mem_cone`, `corollary_no_bijection`), which version 5 adopts (Theorem A (i) with
+`aʳ = e`, Remark 3.2). Neither needs `G̃` finite, and Remark 3.2 needs neither reflection nor
+alignment: a cardinality-complete chain grading with a homomorphism `ρ` suffices.
 
 ## Not formalised
 
@@ -598,7 +607,7 @@ theorem top_level_mem (𝒢 : ChainGrading L G) (hK : K ≠ ⊤) {v : G}
 
 /-- **Theorem A (i)**, in the form proved: if `𝟙_{G ∖ vK} ∈ 𝒞_a` and `aʳ = e`, then `vʳ ∈ K`
 when `r` is even, and `v²ʳ ∈ K`, `vʳ ∉ K` when `r` is odd. Neither reflection nor alignment is
-used. (The paper assumes that `a` has order `r`; `aʳ = e` suffices.) -/
+used. (Versions 3–4 assume that `a` has order `r`; version 5 assumes `aʳ = e`, as here.) -/
 @[montpellier "68, 16"]
 theorem parity_of_mem_cone (𝒢 : ChainGrading L G) (hK : K ≠ ⊤) {v : G}
     (hv : v ∈ Subgroup.normalizer (K : Set G)) {a : L}
@@ -1110,16 +1119,24 @@ theorem parity_iff_quotient (v : Subgroup.normalizer (K : Set G)) (r : ℕ) :
       (Odd r → (v : NQ K) ^ (2 * r) = 1 ∧ (v : NQ K) ^ r ≠ 1)) ↔ Parity K (v : G) r := by
   simp only [Parity, ne_eq, q_pow_eq_one_iff]
 
-/-- **Theorem A (i)** as stated: in any chain grading, if `𝟙_{G ∖ vK} ∈ 𝒞_a` and `a` has
-order `r`, then `q = vK ∈ N_G(K)/K` satisfies `qʳ = K` for `r` even, `q²ʳ = K ≠ qʳ` for `r`
+/-- **Theorem A (i)** as version 5 states it: in any chain grading, if `𝟙_{G ∖ vK} ∈ 𝒞_a` and
+`aʳ = e`, then `q = vK ∈ N_G(K)/K` satisfies `qʳ = K` for `r` even, `q²ʳ = K ≠ qʳ` for `r`
 odd. -/
 @[montpellier "68, 16"]
 theorem theoremA_i (𝒢 : ChainGrading L G) (hK : K ≠ ⊤) (v : Subgroup.normalizer (K : Set G))
-    {a : L} (hf : ind (cosetCompl K v) ∈ cone (𝒢.fam a)) {r : ℕ} (hr : orderOf a = r) :
+    {a : L} (hf : ind (cosetCompl K v) ∈ cone (𝒢.fam a)) {r : ℕ} (hr : a ^ r = 1) :
     (Even r → (v : NQ K) ^ r = 1) ∧
       (Odd r → (v : NQ K) ^ (2 * r) = 1 ∧ (v : NQ K) ^ r ≠ 1) :=
-  (parity_iff_quotient v r).mpr
-    (parity_of_mem_cone 𝒢 hK v.property hf (hr ▸ pow_orderOf_eq_one a))
+  (parity_iff_quotient v r).mpr (parity_of_mem_cone 𝒢 hK v.property hf hr)
+
+/-- **Theorem A (i)** as versions 3–4 state it, with `a` of order `r`: a special case of
+`theoremA_i`. -/
+theorem theoremA_i_orderOf (𝒢 : ChainGrading L G) (hK : K ≠ ⊤)
+    (v : Subgroup.normalizer (K : Set G)) {a : L} (hf : ind (cosetCompl K v) ∈ cone (𝒢.fam a))
+    {r : ℕ} (hr : orderOf a = r) :
+    (Even r → (v : NQ K) ^ r = 1) ∧
+      (Odd r → (v : NQ K) ^ (2 * r) = 1 ∧ (v : NQ K) ^ r ≠ 1) :=
+  theoremA_i 𝒢 hK v hf (hr ▸ pow_orderOf_eq_one a)
 
 /-! ### Example 4.1 (2.2): the quotient condition without a lift, on `C₉` -/
 
@@ -1229,27 +1246,44 @@ theorem corollary_even_kernel (hG : Odd (Fintype.card G)) (hG1 : 1 < Fintype.car
     rw [← Nat.card_eq_fintype_card]; exact Subgroup.card_subgroup_dvd_card _)
   exact (Nat.even_mul.mp hL).resolve_right (Nat.not_even_iff_odd.mpr hodd)
 
+omit [DecidableEq G] in
+/-- In a group of odd order, `e` is the only element with `t² = e`. -/
+theorem eq_one_of_sq_eq_one (hG : Odd (Fintype.card G)) {t : G} (ht : t ^ 2 = 1) : t = 1 := by
+  have h2 : orderOf t ∣ 2 := orderOf_dvd_of_pow_eq_one ht
+  have hN : orderOf t ∣ Fintype.card G := by
+    rw [← Nat.card_eq_fintype_card]; exact orderOf_dvd_natCard t
+  have h1 : orderOf t = 1 := by
+    rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
+    · exact h
+    · rw [h] at hN; exact absurd (even_iff_two_dvd.mpr hN) (Nat.not_even_iff_odd.mpr hG)
+  exact orderOf_eq_one_iff.mp h1
+
+/-- **Remark 3.2**: the last assertion of Corollary 3.1 needs only a bijection between
+`T(G) = {t | t² = e}` and `ker ρ`, neither a homomorphism nor the covariance `𝒜_{i(t)a} = t𝒜_a`.
+Stated for any cardinality-complete chain grading with a homomorphism `ρ : G̃ →* G` on a group
+of odd order `N ≥ 3`; neither reflection, alignment nor finiteness of `G̃` is used. -/
+@[montpellier "68, 16"]
+theorem corollary_no_bijection (hG : Odd (Fintype.card G)) (hG1 : 1 < Fintype.card G)
+    (𝒢 : ChainGrading L G) (h𝒢 : 𝒢.CardComplete) (ρ : L →* G) :
+    IsEmpty ({t : G // t ^ 2 = 1} ≃ ρ.ker) := by
+  refine ⟨fun e => ?_⟩
+  have : Subsingleton ρ.ker := by
+    refine ⟨fun x y => e.symm.injective ?_⟩
+    ext
+    rw [eq_one_of_sq_eq_one hG (e.symm x).property, eq_one_of_sq_eq_one hG (e.symm y).property]
+  have hker : ρ.ker = ⊥ := Subgroup.eq_bot_of_subsingleton _
+  obtain ⟨a, A, hA, hf⟩ := h𝒢 (Fintype.card G - 1) (by omega) (by omega)
+  exact corollary_injective hG hG1 𝒢 ρ ((MonoidHom.ker_eq_bot_iff _).mp hker) a A hA hf
+
 /-- **Corollary 1.3 (3.1)**, last assertion: a cardinality-complete core system on a group of odd
-order `N ≥ 3` cannot have exact two-torsion data (no finiteness assumed on `G̃`). -/
+order `N ≥ 3` cannot have exact two-torsion data (no finiteness assumed on `G̃`). A special case
+of `corollary_no_bijection`. -/
 @[montpellier "68, 16"]
 theorem corollary_no_twoTorsion (hG : Odd (Fintype.card G)) (hG1 : 1 < Fintype.card G)
     (𝒮 : CoreSystem L G) (h𝒮 : 𝒮.CardComplete) : IsEmpty 𝒮.TwoTorsionData := by
-  refine ⟨fun D => ?_⟩
-  have hT : D.T = ⊥ := by
-    refine (Subgroup.eq_bot_iff_forall _).mpr fun t ht => ?_
-    have h2 : orderOf t ∣ 2 := orderOf_dvd_of_pow_eq_one ((D.mem_T t).mp ht)
-    have hN : orderOf t ∣ Fintype.card G := by
-      rw [← Nat.card_eq_fintype_card]; exact orderOf_dvd_natCard t
-    have h1 : orderOf t = 1 := by
-      rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-      · exact h
-      · rw [h] at hN; exact absurd (even_iff_two_dvd.mpr hN) (Nat.not_even_iff_odd.mpr hG)
-    exact orderOf_eq_one_iff.mp h1
-  have hker : 𝒮.ρ.ker = ⊥ := by
-    rw [← Subgroup.card_eq_one, ← Nat.card_congr D.i.toEquiv, Subgroup.card_eq_one, hT]
-  obtain ⟨a, A, hA, hf⟩ := h𝒮 (Fintype.card G - 1) (by omega) (by omega)
-  exact corollary_injective hG hG1 𝒮.toChainGrading 𝒮.ρ
-    ((MonoidHom.ker_eq_bot_iff _).mp hker) a A hA hf
+  refine ⟨fun D => (corollary_no_bijection hG hG1 𝒮.toChainGrading h𝒮 𝒮.ρ).false ?_⟩
+  exact ((Equiv.subtypeEquivRight fun t => (D.mem_T t).symm).trans D.i.toEquiv)
+
 
 end Corollary
 
