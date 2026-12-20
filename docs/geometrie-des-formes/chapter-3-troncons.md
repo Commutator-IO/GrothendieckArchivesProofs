@@ -1,7 +1,8 @@
 # Chapter III — Tronçons and cuts (folder 156-3)
 
 *Réseaux via découpages*, chapter III, handwritten notes of 8–9 June 1986, folder 156-3
-(40 pages). Lean: `Grothendieck/Order/Folder156_3.lean`.
+(40 pages). Lean: `Grothendieck/Order/Folder156_3.lean`, `Grothendieck/Order/Folder156_3Moderate.lean`
+(closed moderate parts and flags, pp. 17–29).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -38,6 +39,9 @@ belongs to the part); the tronçon with doubled origin `DO` as the counterexampl
 | « se raccorder » (p. 27) | abutting | `PT.Raccord` |
 | pseudo-tronçon interstitiel (p. 28) | — | `PT.interstitial`, `PT.leftInterstitial`, `PT.rightInterstitial` |
 | tronçon à origine dédoublée (p. 22) | the line with doubled origin | `DO` |
+| partie fermée modérée (pp. 17–19): its components $T_i$ | finite family of closed pseudo-tronçons, pairwise disjoint, in moderate position | `PT.ModFam` |
+| $\dot X = \bigcup \dot T_i$ (pp. 17, 29) | frontier: the ends, without the extreme elements of $\mathcal{L}$ | `PT.frontier` |
+| drapeau fini de $(\mathrm{Tr}(\mathcal{L}), \ll)$ (p. 29) | finite chain of pseudo-tronçons for $\ll$ | `IsFlag` |
 
 ## 3. Results, in the order of the pages
 
@@ -67,20 +71,45 @@ and $v$, then $x \le u \le v \le y$.
 `lemma_p13` with the hypothesis b) of the page, `lemma_p13'` with c) in its place (« une des deux
 suffit »). Elementary case analysis, as on the page.
 
-**3.3 — Théorème (p. 18).** A closed moderate part of a tronçon determines its components $T_i$.
-**Lean:** none. Status: *ready*. Not proved on the page; argument in the reading's footnote.
+**3.3 — Théorème (p. 18).** In a tronçon $\mathcal{L}$, let $X$ be the union of a finite family
+$I$ of closed pseudo-tronçons, pairwise disjoint and in moderate position. 1° $I$ is determined by
+$X$: the $T_i$ are the components of $X$, its maximal pseudo-tronçons. 2° $\dot X = \emptyset$
+iff $X = \emptyset$ or $X = \mathcal{L}$.
+**Lean:** `PT.ModFam`, `PT.thm18_unique`, `PT.thm18_comps`, `PT.union_eq_empty_iff`,
+`PT.thm18_frontier` in `Grothendieck/Order/Folder156_3Moderate.lean`. Status: *proved*. The hypothesis is that $\mathcal{L}$ is a
+tronçon (p. 8); the page says « tronçon biordonné ». $\dot T$ is the set of ends of $T$ without
+the extreme elements of $\mathcal{L}$, unless $T$ is that point (pp. 17, 29). The page gives no
+proof; the reading's footnote is followed: two disjoint closed pseudo-tronçons in moderate
+position are $\ll$-comparable (their ends form a chain), then the argument of p. 29 (3.9). 2°
+follows from 1° applied to the family $\{\mathcal{L}\}$.
 
-**3.4 — Proposition (p. 19).** Intersections and moderate joins of closed moderate parts, with
-their frontiers.
-**Lean:** none. Status: *ready*. Not proved on the page; argument in the reading's footnote.
+**3.4 — Proposition (p. 19).** For closed moderate parts $X$, $Y$ in moderate position, $X \cap
+Y$ is a closed moderate part, and there is a least closed moderate part $X \cup_{\mathrm{mod}} Y$
+containing $X \cup Y$; the components of both have their ends among those of $X$ and $Y$. The
+same holds for finite families (« Cor » in Book V).
+**Lean:** `PT.prop19_inter`, `PT.prop19_sup`, `PT.prop19_inter_family`, `PT.prop19_sup_family`,
+`PT.exists_modSup`, `PT.exists_hull` in `Grothendieck/Order/Folder156_3Moderate.lean`. Status: *proved*. Moderate position is
+read on all the ends of the components (p. 26), which differs from $\dot X \cup \dot Y$ only by
+extreme elements of $\mathcal{L}$; the frontier inclusions are stated on all ends. The
+intersection needs no tronçon axiom; the family version of the intersection asks for a non-empty
+family. The page gives no proof. The intersection is built component by component, as the reading
+says (`PT.exists_inter`). For the join, the margin as Book V reads it is followed (« double
+récurrence sur nb de comp. conn. »): by induction on the number of components, two components
+that meet are replaced by their hull (`PT.exists_modSup`, `PT.exists_hull`). Minimality by the
+argument of p. 29: each member lies in a single component of any closed moderate part containing
+it.
 
 *Unlabelled, p. 22 (not in the count).* The tronçon with doubled origin (two incomparable points
 $0$, $0'$ between the negative and positive rationals) satisfies a)–d) of p. 8.
 **Lean:** `DO.troncon` in `Grothendieck/Order/Folder156_3.lean`.
 
 **3.5 — Proposition (p. 27).** The intersection of two pseudo-tronçons in moderate position is
-empty or a pseudo-tronçon.
-**Lean:** none. Status: *ready*. « Immédiat » on the page.
+empty or a pseudo-tronçon, whose ends are among theirs.
+**Lean:** `PT.prop27`, `PT.exists_inter`, `PT.valid_of_nonempty` in `Grothendieck/Order/Folder156_3Moderate.lean`. Status:
+*proved*. As on the page, and without any tronçon axiom: data with a point are a pseudo-tronçon
+(`PT.valid_of_nonempty`). The page says « Immédiat », and the proof is the immediate one: the
+intersection runs from the larger lower end to the smaller upper end, each end kept iff it lies in
+both parts. The struck passage of p. 17, which Book V reads in full, states the closed case (« tronçons larges »).
 
 **3.6 — Proposition (p. 28).** For pseudo-tronçons $T \prec T'$ with $a = \sup T$,
 $b = \inf T'$, three conditions are equivalent: a) $T$ and $T'$ do not « se raccorder »;
@@ -112,9 +141,15 @@ conditions $(*)$; « sans minorant » is read « without strict minorant ».
 $]-1, 0[$. The second transcription reads « Cor 2 » as struck; `Cor2` formalises the « de même »
 sentence.
 
-**3.9 — Proposition (p. 29).** $\Phi \mapsto X_\Phi$ is injective on finite flags of
-pseudo-tronçons.
-**Lean:** none. Status: *ready*. The $T_i$ are the maximal pseudo-tronçons in $X_\Phi$.
+**3.9 — Proposition (p. 29).** In a tronçon, $\Phi \mapsto X_\Phi = \bigcup_{T \in \Phi} T$ is
+injective on the finite flags of $(\mathrm{Tr}(\mathcal{L}), \ll)$; the union is disjoint, and the
+members of $\Phi$ are the maximal pseudo-tronçons in $X_\Phi$.
+**Lean:** `IsFlag`, `PT.prop29`, `PT.prop29_comps`, `PT.flag_pairwiseDisjoint` in `Grothendieck/Order/Folder156_3Moderate.lean`.
+Status: *proved*. Stated on parts of $\mathcal{L}$, because the encoding `PT` by ends is not
+unique; the empty flag is admitted. The page gives no proof; the reading's footnote is followed: a
+convex part of $X_\Phi$ meeting two members $A \ll B$ would contain a point between $A$ and the
+next member, which lies in no member. So the members are the maximal pseudo-tronçons in $X_\Phi$,
+and $\Phi \mapsto X_\Phi$ is injective.
 
 ## 4. Status table
 
@@ -122,13 +157,13 @@ pseudo-tronçons.
 |---|---|---|---|---|---|---|
 | 3.1 | 11 | Lemme | b), c) of p. 8 | `le_iff_readLe`, `order_eq_or_dual`, `cmp_iff_exists_btw`, `troncon_order_of_btw` | proved | Comparability read on `R` by density, as the page says. |
 | 3.2 | 13 | Lemme | order | `lemma_p13`, `lemma_p13'` | proved | With b), and with c) in its place (« une des deux suffit »). |
-| 3.3 | 18 | Théorème | tronçon, moderate position | — | ready | Not proved on the page; argument in the reading's footnote. |
-| 3.4 | 19 | Proposition | tronçon, moderate position | — | ready | Not proved on the page; argument in the reading's footnote. |
-| 3.5 | 27 | Proposition | tronçon | — | ready | « Immédiat ». |
+| 3.3 | 18 | Théorème | tronçon, moderate position | `PT.thm18_unique`, `PT.thm18_comps`, `PT.union_eq_empty_iff`, `PT.thm18_frontier` | proved | Not proved on the page; the reading's footnote. `𝓛` a tronçon (the page: « biordonné »). |
+| 3.4 | 19 | Proposition | tronçon, moderate position | `PT.prop19_inter`, `PT.prop19_sup`, `PT.prop19_inter_family`, `PT.prop19_sup_family` | proved | Also for finite families. Moderate position read on all ends of the components. |
+| 3.5 | 27 | Proposition | none | `PT.prop27`, `PT.exists_inter` | proved | « Immédiat ». No tronçon axiom needed. |
 | 3.6 | 28 | Proposition | tronçon, `T ≺ T′` | `PT.Prop28`, `DO.not_prop28`, `PT.Prop28Set`, `DO.not_prop28Set`, `PT.prop28_corrected`, `PT.interstitial_spec`, `PT.interstitial_unique` | corrected | Fails with `≺` of the body of p. 27 (doubled origin). Proved with moderate position as a standing hypothesis; `S` = ends `a, b`. |
 | 3.7 | 28 | Corollaire 1 | tronçon | `PT.Cor1`, `DO.not_cor1`, `PT.cor1_corrected`, `PT.cor1_unique` | corrected | The strict minorants of `]0,1[` (doubled origin) are no ps.-tronçon. Corrected: `S = 𝓛_{≤c}` or `𝓛_{<c}`. |
 | 3.8 | 28 | Corollaire 2 | tronçon | `PT.Cor2`, `DO.not_cor2`, `PT.cor2_corrected`, `PT.cor2_unique` | corrected | Dual of 3.7. The second transcription reads « Cor 2 » as struck. |
-| 3.9 | 29 | Proposition | tronçon, `≪` on `Tr(L)` | — | ready | The `T_i` are the maximal pseudo-tronçons in `X_Φ`. |
+| 3.9 | 29 | Proposition | tronçon, `≪` on `Tr(L)` | `PT.prop29`, `PT.prop29_comps`, `PT.flag_pairwiseDisjoint` | proved | On parts of `𝓛`; the empty flag admitted. |
 
 ## 5. Divergences and doubts
 
@@ -145,5 +180,12 @@ pseudo-tronçons.
 5. **False** (the reading, p. 11). « $\bar{\mathcal{R}}(a,b,c)$ iff $\mathcal{R}(a,b,c)$ or
    $b \in \{a, c\}$ » fails for incomparable $a, c$ (`btwLe_reading_fails`); the exact condition
    is `btwLe_iff`. The lemma of p. 13 never meets the bad case.
-6. **Gap** (3.3, 3.4, pp. 18–19). Stated without proof on the page; the reading's footnotes give
-   arguments. Checked by hand.
+6. **Gap** (3.3, 3.4, 3.9, pp. 18–19, 29). Stated without proof on the page; the reading's
+   footnotes and the margin of p. 19 give the arguments, which work (`PT.thm18_unique`,
+   `PT.prop19_sup`, `PT.prop29`).
+7. **Gap** (3.3, p. 18). The page asks for a « tronçon biordonné »; a tronçon (p. 8) is enough.
+   $\dot X$ is read without the extreme elements of $\mathcal{L}$, as on pp. 17 and 29
+   (`PT.thm18_frontier`). Checked by hand.
+8. **Gap** (3.4, p. 19). « Moderate position » of two closed moderate parts is read on all the
+   ends of their components, not on $\dot X \cup \dot Y$; the two differ only by extreme elements
+   of $\mathcal{L}$. Checked by hand.

@@ -1,7 +1,8 @@
 # Chapter I — Segments and lieux (folder 156-1)
 
 *Vers une géométrie des formes (topologiques)*, chapter I, handwritten notes of 5–7 June 1986,
-folder 156-1 (26 pages). Lean: `Grothendieck/Order/Folder156_1.lean`.
+folder 156-1 (26 pages). Lean: `Grothendieck/Order/Folder156_1.lean`,
+`Grothendieck/Order/Folder156_1Orientation.lean` (Corollaire 1 and digons, the orientation theorem).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -41,6 +42,9 @@ per axiom, named after his numbering.
 | the order of p. 11 from an extremity $x_0$ | — | `Data.le`, `Data.SegModel.toPartialOrder` |
 | localement filtrant (p. 12) | locally directed | `LocDirDown`, `LocDirUp` |
 | the intervals of a poset | — | `Seg`, `intervals` |
+| no digon (ours) | a segment is determined by its extremities | `Data.NoDigon` |
+| $\coprod \partial I \amalg \coprod B_x$, the relation $R$ of p. 16 | — | `Data.Ext`, `Data.Corr`, `Data.Elem`, `Data.OrRel` |
+| orientation (pp. 15–17) | — | `Data.Orientable`, `Data.Theorem16` |
 
 ## 3. Results, in the order of the pages
 
@@ -64,12 +68,22 @@ shows what F1, F2, F′3, F3 do give: $K_{x,v} \cap I_{x,u} = \{x\}$, disjointne
 Under the added hypothesis `Shrink` (such a $K_{x,v}$ can be shortened to avoid
 $I \smallsetminus \{x\}$) the page's sketch goes through (`cor1At_of_shrink`). No model of
 F1–F5, F′3 where the corollary fails has been found.
+Narrowed by #223 (`Data.Axioms.exists_digon_of_not_cor1At`, `Data.NoDigon`,
+`Data.Axioms.cor1_of_noDigon`, `Data.SegModel.cor1`, `intervals_noDigon`, `intervals_cor1` in
+`Grothendieck/Order/Folder156_1Orientation.lean`): if Corollaire 1 fails at $(I, x)$, some $w \in I \smallsetminus \{x\}$ is joined to
+$x$ by two distinct segments, a digon. Take $w \in K_{x,v} \cap I \smallsetminus \{x\}$: $I_{x,w}$
+and $(K_{x,v})_{x,w}$ have the same extremities and differ, since by F′3 $I_{x,w}$ shares an
+initial piece with $I_{x,u}$, which $K_{x,v}$ avoids. So Corollaire 1 holds in every model where
+a segment is determined by its extremities (the hypothesis `NoDigon`, ours), in particular in
+the segment model and the interval models. The natural candidate for a countermodel (the
+quotient by $t \mapsto t + 1$ of the line with doubled integers) breaks F1.
 
 **1.3 — Corollaire 2 (p. 8).** If both extremities of $I$ are regular, $\tilde I \subset J^\circ$
 for some segment $J$.
 **Lean:** `Data.Cor2`, `Data.Axioms.cor2_of_cor1` in `Grothendieck/Order/Folder156_1.lean`.
 Status: *partial* (proved under the added hypothesis `Shrink`). What is missing: as for 1.2. That Corollaire 1 implies Corollaire 2 (« appliqué deux fois ») is proved, as on
-the page; so 1.3 holds wherever 1.2 does, for instance under `Shrink`, and inherits its gap.
+the page; so 1.3 holds wherever 1.2 does, under `Shrink` or without digons
+(`Data.Axioms.cor2_of_noDigon` in `Grothendieck/Order/Folder156_1Orientation.lean`), and inherits its gap.
 
 **1.4 — Proposition (p. 11).** For a model-segment with extremities $x_0, x_1$, four conditions
 defining $x \preccurlyeq y$ from $x_0$ are equivalent, and the relation is an order.
@@ -95,34 +109,54 @@ the given one. `Diamond.example_segModel` is a model-segment whose order is not 
 square standing on a vertex in $\mathbb{Q}^2$), which is why the chapter does not assume
 segments totally ordered. The page's argument is followed.
 
-**1.6 — Théorème (pp. 15–17).** A connected regular model has an orientation: a unique
-two-element set $\omega$ with compatible bijections to each $\partial I$ and each set of branches
-$B_x$.
-**Lean:** none. Status: *gap*. The page gives no proof and says that if it were false it would
-have to be made an axiom; either verdict is possible. Not attempted.
+**1.6 — Théorème (pp. 15–17).** A connected regular model has an orientation: the equivalence
+relation $R$ on the extremities and branches ($\coprod \partial I \amalg \coprod B_x$), generated
+by a) passing to a sub-segment and b) its counterpart for branches, has exactly two classes, and
+the two extremities of each segment lie in distinct classes.
+**Lean:** `Data.Ext`, `Data.Corr`, `Data.Elem`, `Data.OrRel`, `Data.Orientable`,
+`Data.Theorem16`, `Data.Axioms.classes_le_two`, `Data.Axioms.orientable_iff`,
+`intervals_invariant`, `theorem16_intervals` in `Grothendieck/Order/Folder156_1Orientation.lean`. Status: *partial*. Stated as on the
+page (`Theorem16`); a) is read with the order of p. 11 on $I$ ($u$ the least element of $J$ for
+the order with least element $x$). Proved: the step the page calls « immédiat », at most two
+classes in a regular connected model (`classes_le_two`); hence the theorem is equivalent to the
+two extremities of a single segment lying in distinct classes (`orientable_iff`), which is the
+statement the page proposes to make an axiom. Proved in full for regular connected interval
+models, the linear case (`theorem16_intervals`), where the orientation is the order. Not proved
+and not refuted in general: a loop of overlapping segments reversing the order would give a
+non-orientable model, and none was found or excluded. The page has no proof; ours for the bound:
+a sub-segment carries the classes of $I$; at a regular $z$ inside $L_0$, F3 compares a segment
+issued from $z$ with $L_0{}_{a,z}$ and $L_0{}_{b,z}$, and it shares an initial piece with one of
+them, since three segments meeting pairwise only in $z$ contradict F5 and F′3; connectedness
+propagates. Only a) and b) are used, not $R_x$.
 
 ## 4. Status table
 
 | No. | Page | Label | Axioms | Lean | Status | Notes |
 |---|---|---|---|---|---|---|
 | 1.1 | 5–6 | Corollaires 1–4 | F1, F2 | `Data.SegModel.bd_inj` | partial | Injectivity of `J ↦ ∂J` only, in a single-segment model. The page proves only the first corollary; the reading's footnote proves all four. |
-| 1.2 | 7 | Corollaire 1 | F1–F4 | `Data.Cor1`, `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint`, `Data.Axioms.cor1At_of_shrink` | partial | Gap located: Cor. 1 at `(I, x)` ⇔ some `K` issued from `x` with `K ∩ I = {x}`; F1–F3, F′3 give only `K_{x,v} ∩ I_{x,u} = {x}`. Proved under the added hypothesis `Shrink`. No model of F1–F5 where it fails found. |
-| 1.3 | 8 | Corollaire 2 | F1–F4 | `Data.Cor2`, `Data.Axioms.cor2_of_cor1` | partial | Cor. 1 ⇒ Cor. 2 proved, so it holds under `Shrink`; same gap as 1.2. |
+| 1.2 | 7 | Corollaire 1 | F1–F4 | `Data.Cor1`, `Data.Axioms.cor1At_iff`, `Data.Axioms.exists_branch_disjoint`, `Data.Axioms.cor1At_of_shrink`, `Data.Axioms.exists_digon_of_not_cor1At`, `Data.Axioms.cor1_of_noDigon`, `Data.SegModel.cor1`, `intervals_cor1` | partial | Gap located: Cor. 1 at `(I, x)` ⇔ some `K` issued from `x` with `K ∩ I = {x}`. A failure forces a digon, so Cor. 1 holds without digons (segment and interval models) and under `Shrink`. No model of F1–F5 where it fails found. |
+| 1.3 | 8 | Corollaire 2 | F1–F4 | `Data.Cor2`, `Data.Axioms.cor2_of_cor1`, `Data.Axioms.cor2_of_noDigon` | partial | Cor. 1 ⇒ Cor. 2 proved, so it holds under `Shrink` and without digons; same gap as 1.2. |
 | 1.4 | 11 | Proposition | F1, F2, F′3, F4 | `Data.SegModel.le_iff`, `Data.SegModel.car_sub`, `Data.SegModel.le_swap`, `Data.SegModel.toPartialOrder` | proved | In pieces; one statement gathering the four conditions would be better. |
 | 1.5 | 12–13 | Proposition | F1–F5, F′3 | `Data.SegModel.biorder`, `intervals_axioms`, `intervals_segModel`, `intervals_le_iff` | proved | Not total in general: `Diamond.example_segModel`. F3, F5 not used. |
-| 1.6 | 15–17 | Théorème | F1–F5 | — | gap | Not proved on the page (« Si c'était faux, il faudrait le mettre en axiome »). Either verdict is possible. |
+| 1.6 | 15–17 | Théorème | F1–F5 | `Data.Theorem16`, `Data.Axioms.classes_le_two`, `Data.Axioms.orientable_iff`, `theorem16_intervals` | partial | At most two classes proved; so the theorem ⇔ the two ends of one segment are in distinct classes, the page's proposed axiom. Proved for interval models. Open in general. |
 
 ## 5. Divergences and doubts
 
 1. **Gap** (1.2, p. 7). The sketch of Corollaire 1 uses a segment $K$ issued from $x$ with
    $K \cap I = \{x\}$; F3 provides disjointness only near $x$. Evidence: `cor1At_iff` (the
    condition is necessary and sufficient), `exists_branch_disjoint` (what the axioms give).
-   Closed under the added hypothesis `Shrink`; no countermodel found.
+   Closed under the added hypothesis `Shrink`, and in models without digons
+   (`exists_digon_of_not_cor1At`, `cor1_of_noDigon`); no countermodel found.
 2. **Gap** (1.3, p. 8). Corollaire 2 rests on Corollaire 1 (`cor2_of_cor1`), same gap.
 3. **Gap** (1.6, pp. 15–17). The orientation theorem has no proof on the page; the author
-   says so himself. Checked by hand that nothing in the folder proves it.
+   says so himself. The « immédiat » bound of two classes holds (`classes_le_two`); what remains
+   is exactly the axiom the page proposes (`orientable_iff`). Open outside interval models
+   (`theorem16_intervals`).
 4. **Gap** (pp. 5–6). Of Corollaires 1–4 the page proves only the first; the reading's footnote
    supplies the rest. Checked by hand.
 5. **Gap** (axiom F′3, foot of p. 6). The filtering condition F′3 is the reading's
    reconstruction of a passage that is not a clean statement on the page. The forward direction
    of 1.5 needs it (`Data.SegModel.dir_down`, `Data.SegModel.dir_up`). Checked by hand.
+6. **Gap** (1.6, p. 16). Relation a) is read with the order of p. 11 on $I$: $u$ is the least
+   element of $J$ for the order with least element $x$ (`Data.Corr`); branches are represented
+   by the pairs $(I, x)$, identified by $R_x$. Checked by hand.
