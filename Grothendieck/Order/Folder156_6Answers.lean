@@ -14,10 +14,10 @@ import Grothendieck.Attr
 /-!
 # Folder 156-6: the second corollary of page 62, models, and the statements left out
 
-Answers to the review of chapter VI (`docs/geometrie-des-formes/review/chapter-6.md`) on the
-ateliers of the second mouture (`Grothendieck.Folder156_6.Atelier`, numbering of this draft). The
-numbers 6.x are those of `docs/geometrie-des-formes/chapter-6-ateliers.md`; 6.22 to 6.39 are the
-labelled statements of the folder that the first inventory left out.
+Answers to the review of chapter VI (`docs/registers/geometrie-des-formes/review/chapter-6.md`) on
+the ateliers of the second mouture (`Grothendieck.Folder156_6.Atelier`, numbering of this draft).
+The numbers 6.x are those of `docs/registers/geometrie-des-formes/chapter-6-ateliers.md`; 6.22 to
+6.39 are the labelled statements of the folder that the first inventory left out.
 
 ## Main results
 

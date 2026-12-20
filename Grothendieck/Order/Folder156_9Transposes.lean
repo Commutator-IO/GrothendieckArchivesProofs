@@ -19,7 +19,7 @@ import Grothendieck.Attr
 Chapter IX of *Vers une géométrie des formes* (July 1986), continued from
 `Grothendieck.Order.Folder156_9Spatios` (dispositions, spatios `Σ_E`, Propositions 1 and 2), in
 the order of the pages, with the numbering of the register
-`docs/geometrie-des-formes/chapter-9-spatios.md`.
+`docs/registers/geometrie-des-formes/chapter-9-spatios.md`.
 A *disposition* is an orthogonality space, a *spatios* a complete ortholattice; « Boolean »
 sub-spatios are formalised as distributive ones (`∁` is then a complement by Spat 3), as in
 `GeneratesBoolean`.

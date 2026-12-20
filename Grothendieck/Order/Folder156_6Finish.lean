@@ -11,8 +11,8 @@ import Grothendieck.Attr
 /-!
 # Folder 156-6: Corollaire 2 of p. 27, the gluings of pp. 69–70 and p. 86
 
-The last open rows of chapter VI (`docs/geometrie-des-formes/chapter-6-ateliers.md`), on the
-ateliers of the second mouture (`Grothendieck.Folder156_6.Atelier`).
+The last open rows of chapter VI (`docs/registers/geometrie-des-formes/chapter-6-ateliers.md`), on
+the ateliers of the second mouture (`Grothendieck.Folder156_6.Atelier`).
 
 ## Main results
 

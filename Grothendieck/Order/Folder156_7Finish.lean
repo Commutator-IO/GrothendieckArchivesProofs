@@ -13,8 +13,8 @@ import Grothendieck.Attr
 /-!
 # Folder 156-7: the statements of pp. 17–19 (At C, At supp, At ens), pp. 40–41 (`Λ`), p. 55
 
-The last open rows of chapter VII (`docs/geometrie-des-formes/chapter-7-supports.md`), on the
-ateliers of the third mouture (`Grothendieck.Folder156_7.Atelier`) and on the data
+The last open rows of chapter VII (`docs/registers/geometrie-des-formes/chapter-7-supports.md`), on
+the ateliers of the third mouture (`Grothendieck.Folder156_7.Atelier`) and on the data
 `(𝓜, ≤, ≪, ≬, Λ)` of pages 39–42 (`MLambdaOrd`, in `Folder156_234.lean`).
 
 ## Main results

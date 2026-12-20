@@ -11,8 +11,8 @@ import Grothendieck.Attr
 /-!
 # Folder 156-1: Corollaires 1–4 of pages 5–6, in any model
 
-1.1 of `docs/geometrie-des-formes/chapter-1-segments.md`: the four corollaries of F1 and F2,
-for any data satisfying the axioms (`Data.Axioms`), not only for a model which is a single
+1.1 of `docs/registers/geometrie-des-formes/chapter-1-segments.md`: the four corollaries of F1 and
+F2, for any data satisfying the axioms (`Data.Axioms`), not only for a model which is a single
 segment. Only `bd_pair`, `bd_sub`, F1 and F2 are used.
 
 ## Main results

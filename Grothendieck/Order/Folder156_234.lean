@@ -15,7 +15,8 @@ import Grothendieck.Attr
 Three statements of *Vers une géométrie des formes* recorded as reachable but not done: point (d)
 of the Lemme of 156-5 p. 40, the sufficiency in the Proposition of 156-7 p. 42, and the converse
 of Proposition 1 of 156-7 p. 8 from At 1–At 7 alone. The numbers 5.x, 7.x are those of the
-registers `docs/geometrie-des-formes/chapter-5-set-figures.md` and `chapter-7-supports.md`.
+registers `docs/registers/geometrie-des-formes/chapter-5-set-figures.md` and
+`chapter-7-supports.md`.
 
 ## Main results
 

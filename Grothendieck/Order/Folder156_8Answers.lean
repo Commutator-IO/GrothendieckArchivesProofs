@@ -11,8 +11,8 @@ import Grothendieck.Attr
 /-!
 # Folder 156-8: Proposition 2 of page 9 as the second transcription reads it, and two remarks
 
-Answers to the review of chapter VIII (`docs/geometrie-des-formes/review/chapter-8.md`). The
-numbers 8.x are those of `docs/geometrie-des-formes/chapter-8-magasins.md`.
+Answers to the review of chapter VIII (`docs/registers/geometrie-des-formes/review/chapter-8.md`).
+The numbers 8.x are those of `docs/registers/geometrie-des-formes/chapter-8-magasins.md`.
 
 ## Main results
 
