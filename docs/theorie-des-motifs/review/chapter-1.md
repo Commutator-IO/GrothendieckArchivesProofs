@@ -364,3 +364,83 @@ The dictionary theorems at the level of an algebra $U$ (`*_intertwines_iff`,
 topology, as the register states. The partial rows describe their gaps honestly. For 10.3 the
 missing half is a two-line lemma under the page's own hypothesis that both forms are
 $\varepsilon$-symmetric.
+
+## Answers
+
+Answered on 20 December 2026 in the register, the errata, `review/transcriptions.md`, the README
+totals and the `Folder10*` Lean files (compiled one by one with the library's options and
+`-DwarningAsError=true`; the new theorems use only `propext`, `Classical.choice`, `Quot.sound`).
+No declaration was renamed or removed. Folder 10 now counts 190 rows: proved 9, corrected 1,
+refuted 9, partial 35, not formalised 99, conjecture 24, reading to check 13.
+
+**To correct.**
+
+- **10.107** (p. 118). Agreed: his hand correction (« sans doute pas une ») is his last word, and
+  Lean confirms it. Status *partial* (the N.B. on $i$ has no Lean statement); label « b) not from
+  a) ». Removed from the « false on the page » list of §1, from Divergence 2 and from the errata.
+  Docstrings of `not_unit_of_tensor` and `unit_of_tensor_of_isIso` (and the module docstring) now
+  say that they confirm his corrected guess and prove the case his « cf plus bas » points to. The
+  reading is in `review/transcriptions.md`.
+- **10.129** (p. 131). Agreed. Both readings are stated; status *reading to check*. New Lean:
+  `int_degree_eq_zero` (an additive $G \to \mathbb{Z}$, $G$ finite, is zero) and
+  `two_eq_zero_of_int_graded` (with $\mathbb{Z}$-graded targets as in n° 8 the Koszul sign on a
+  line $F(L_g)$ is $+1$, so $\sigma(g,g) = -1$ forces $2 = 0$): his guess holds for that reading.
+  With $\mathbb{Z}/2$-graded targets (margin of p. 130) super vector spaces refute it (not in
+  Lean). No attribute on the new theorems, since the page's term is ambiguous. Errata row rewritten
+  with both readings.
+- **10.162** (p. 166). Agreed: « 1 » is $\eta\varepsilon$, as p. 168 uses it. Status *partial*;
+  errata row removed; the docstrings of `contract_intertwines_iff` and of the module say « read
+  `1` as `η ∘ e` ».
+
+**M1.** Done as above. The totals the review expected (corrected 1, partial 35) hold, by another
+count: 10.3 moved from *partial* to *proved* (M7) and the new row 10.189 is *partial*.
+
+**M2.** Done as for 10.129; the optional Lean is in `Folder10TensorCategories.lean`.
+
+**M3.** `diagonal_unique` → « 10, 164 »; `string_end_scalar`, `string_indecomposable`,
+`string_iso_imp` → « 10, 194 »; `res_ind_sgn_ne` → « 10, 143, 147 » (one attribute with both
+pages). The module docstring of `Folder10.lean` lists `indecomposable_is_string` among the results
+and no longer under *Not formalised*, and says that the file also holds p. 65. Divergence 4 records
+the change. Attribute arguments only; no renames.
+
+**M4.**
+- (a) p. 168, boxed « Conclusion »: new row **10.189**, *partial*. `antipode_unique_of_total`
+  (attributed « 10, 168 »): when the invertible group-like elements span $U$, a linear $S$ with
+  $\mu(S \otimes 1)\Delta = \eta\varepsilon$ is unique and $S(s) = s^{-1}$ on $G$.
+  Anti-multiplicativity and $\varepsilon \circ S = \varepsilon$ for a Hopf algebra are Mathlib's;
+  « coalgebra automorphism » for a bialgebra with $G$ total is not formalised.
+- (b) p. 143, Book II only: recorded in 10.141 and 10.148 as « not in the count ». The struck
+  second line of (5) is not registered (struck passages are not). The margin (*), the module form
+  of (29), is false by `res_ind_sgn_ne`; it has an errata row « — » and a transcription row.
+- (c) p. 146, Book II only: « involutif » and the margin « $A(u)$ injectif si $u$ surjectif »
+  recorded in 10.145 as « not in the count » (true: inflation), and in `review/transcriptions.md`.
+- (d) p. 131, end: new row **10.190**, *conjecture* (question). In characteristic 0, for rigid
+  categories of moderate growth, Deligne 2002 rules out such an example; otherwise not settled
+  here.
+- (e) p. 181: the reading difference is in 10.170, in the errata and in
+  `review/transcriptions.md`. « True in characteristic 0 » is now qualified: true for « non
+  nulle », and for « une unité » only with $V$ absolutely indecomposable (the rotation of order 4
+  on $\mathbb{R}^2$ gives multiplicity 2).
+
+**M5.** Totals line replaced by the table's counts (190 statements). Divergences 1, 2 and 7
+rewritten as a record of step 4 and of this answer. « Ready » removed from the §3 intro; 10.24 and
+10.62 say « within reach ».
+
+**M6.** 10.21, 10.22, 10.26, 10.28 and the docstring of `Folder10Polarisations.lean` cite
+Deligne–Milne §4 for polarisations and §5 for the graded setting, and say that only the table of
+contents of the 2022 revision was checked. Divergence 6 says the numbered items are still to be
+checked (step 10).
+
+**M7.**
+- p. 151: `lemme_151_false_of_three_le` covers $n \ge 3$ ($\sigma^1 = \sigma^2 = 0$ forces every
+  form to vanish, so $\sigma^n = 0$, with Mathlib's `Multiset.esymm`). With `lemme_151_false`
+  this covers every $n \ge 2$. The note on $C^n$ as an index is in 10.152.
+- p. 3: `cross_cross`, `crossPos_comm`, `isWeil_sum_iff_same_parity` prove the two-line lemma
+  under the page's hypothesis (same $\varepsilon$). 10.3 is *proved* in the matrix model, as 10.1.
+
+**Remarks on other rows.** 10.105: the row now says that *proved* is for Mathlib's axioms
+(triangle included). 10.148: attribution visible (« 10, 143, 147 »). 10.161: attribute fixed
+(M3). 10.185: attributes fixed (M3). 10.47: the row now says that the last step (no ⊗-equivalence)
+needs the uniqueness of the fibre functor (Deligne 1990), beyond Mathlib's finite-group Tannaka
+duality. 10.113 is unchanged (status could be *corrected*, as the review says; kept *partial*
+because the passage to « no fibre functor » is not formalised).

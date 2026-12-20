@@ -26,11 +26,12 @@ his `φ, ψ, u, v` are `α_, β_, λ_, ρ_`.
   left unit isomorphisms is the composite `u(𝟙') ∘ v'(𝟙)⁻¹` of the page, hence unique. That such a
   `w` is compatible with all of `u, v, u', v'` (« A vérifier ») is not proved here.
 * `not_unit_of_tensor` (p. 118, 3) b)): compatibility of a morphism of ⊗-functors with the unit
-  is *not* a formal consequence of compatibility with `c`: the zero endomorphism of the identity
-  ⊗-functor of `ℚ`-vector spaces is compatible with `c` and not with the unit.
-  `unit_of_tensor_of_isIso` gives the correct form: it is a consequence when the component at
-  `𝟙` is invertible (and the unit maps `ε` of the two functors are). The argument is the one of
-  p. 168 for group-like elements: `a ∘ a = a` in `End(𝟙)`.
+  is not a formal consequence of compatibility with `c`, as his hand correction of the typescript
+  guesses (« peut-être » struck, « sans doute pas une » written in): the zero endomorphism of the
+  identity ⊗-functor of `ℚ`-vector spaces is compatible with `c` and not with the unit.
+  `unit_of_tensor_of_isIso`: it is a consequence when the component at `𝟙` is invertible (and the
+  unit maps `ε` of the two functors are), the case his « cf plus bas » points to. The argument is
+  the one of p. 168 for group-like elements: `a ∘ a = a` in `End(𝟙)`.
 * `endUnit_tensor_eq_comp`, `endUnit_comm` (p. 119, 5)): for `u, v ∈ End(𝟙)`, `u ⊗ v = uv = vu`
   (Eckmann–Hilton); the symmetry is not used.
 * `two_eq_zero_of_koszul_line` (p. 121, « A prouver », « ??? »): the core of the claim that
@@ -38,6 +39,13 @@ his `φ, ψ, u, v` are `α_, β_, λ_, ρ_`.
   identity (`comm_eq_id_of_finrank_one`), so the Koszul sign `-1` can only go to it if
   `2 = 0`. The claim is therefore false in characteristic `2`; the passage from this lemma to
   « no fibre functor » (that a fibre functor sends an odd line to a line) is not formalised.
+* `int_degree_eq_zero`, `two_eq_zero_of_int_graded` (p. 131, « fibre functors gradués »): read
+  with the `ℤ`-graded targets of n° 8, a ⊗-functor from `G`-graded spaces, `G` finite, puts every
+  invertible object in degree `0` (an additive `G → ℤ` vanishes), so it is an ordinary fibre
+  functor and the Koszul sign does not help: for `σ(g, g) = -1` the line `F(L_g)` gives `2 = 0`.
+  This is his « sans doute … même résultat négatif » for that reading. With `ℤ/2`-graded targets
+  (his margin of p. 130) the identity functor of super vector spaces is a counterexample (not in
+  Lean).
 * `twisted_group_algebra_not_comm` (p. 128, question « B est-il commutatif ? »): no, by his own
   example of p. 130: the twisted group algebra of `(ℤ/2)²` is `M₂(K)`, not commutative.
 * `pauli_not_coboundary` (p. 130): `H²((ℤ/2)², Kˣ) ≠ 0` for every field `K` of characteristic
@@ -147,8 +155,9 @@ def TensorCompatible {F G : C ⥤ D} [F.LaxMonoidal] [G.LaxMonoidal] (η : F ⟶
 def UnitCompatible {F G : C ⥤ D} [F.LaxMonoidal] [G.LaxMonoidal] (η : F ⟶ G) : Prop :=
   ε F ≫ η.app (𝟙_ C) = ε G
 
-/-- Page 118, 3) b) asks whether b) is a formal consequence of a) (« peut-être … à regarder »;
-margin « sans doute pas »). It is not: the zero endomorphism of the identity ⊗-functor of
+/-- Page 118, 3) b): b) is not a formal consequence of a). The typescript had « peut-être
+conséquence formelle »; his hand correction reads « sans doute pas une » conséquence formelle, and
+this confirms his corrected guess: the zero endomorphism of the identity ⊗-functor of
 `ℚ`-vector spaces satisfies a) and not b). -/
 @[montpellier "10, 118"]
 theorem not_unit_of_tensor :
@@ -159,10 +168,10 @@ theorem not_unit_of_tensor :
     simp only [ModuleCat.hom_comp] at h1
     exact zero_ne_one (α := ℚ) h1
 
-/-- The correct form of page 118, 3) b): if the unit maps `ε` of `F` and `G` and the component of
-`η` at `𝟙` are invertible, compatibility with `c` implies compatibility with the unit. With
-`b = ε_F ≫ η_𝟙` and `a = b ≫ ε_G⁻¹ ∈ End(𝟙)`, compatibility with `c` at `(𝟙, 𝟙)` gives
-`a ≫ b = b`, the argument of p. 168 (`ε(s)² = ε(s)`). -/
+/-- Page 118, 3) b), the case his « cf plus bas » points to (p. 168): if the unit maps `ε` of
+`F` and `G` and the component of `η` at `𝟙` are invertible, compatibility with `c` implies
+compatibility with the unit. With `b = ε_F ≫ η_𝟙` and `a = b ≫ ε_G⁻¹ ∈ End(𝟙)`, compatibility
+with `c` at `(𝟙, 𝟙)` gives `a ≫ b = b`, the argument of p. 168 (`ε(s)² = ε(s)`). -/
 theorem unit_of_tensor_of_isIso {F G : C ⥤ D} [F.LaxMonoidal] [G.LaxMonoidal] (η : F ⟶ G)
     [IsIso (ε F)] [IsIso (ε G)] [IsIso (η.app (𝟙_ C))] (h : TensorCompatible η) :
     UnitCompatible η := by
@@ -247,6 +256,25 @@ theorem two_eq_zero_of_koszul_line {K L : Type*} [Field K] [AddCommGroup L] [Mod
   have h1 : t = -t := (comm_eq_id_of_finrank_one hL t).symm.trans (h t)
   have h2 : (2 : K) • t = 0 := by rw [two_smul]; nth_rewrite 2 [h1]; exact add_neg_cancel t
   exact (smul_eq_zero.mp h2).resolve_right ht
+
+/-- An additive map from a finite group to `ℤ` is zero: degrees of invertible objects of the
+category of `G`-graded spaces under a `ℤ`-graded ⊗-functor (they add, `G` is finite). -/
+theorem int_degree_eq_zero {G : Type*} [AddGroup G] [Finite G] (d : G →+ ℤ) (g : G) :
+    d g = 0 := by
+  have h := congrArg d (card_nsmul_eq_zero' (x := g))
+  rw [map_nsmul, map_zero, nsmul_eq_mul] at h
+  exact (mul_eq_zero.mp h).resolve_left (by exact_mod_cast Nat.card_pos.ne')
+
+/-- Page 131, with `ℤ`-graded twisted fibre functors as in n° 8: if `L = F(L_g)` is a line of
+degree `d g`, `d : G → ℤ` additive, `G` finite, and the symmetry `σ(g, g) = -1` goes to the
+Koszul-signed flip `(-1)^{(d g)²} · flip`, then `2 = 0`. So for this reading graded fibre
+functors do not help in any characteristic, as he guesses (« sans doute »). -/
+theorem two_eq_zero_of_int_graded {G : Type*} [AddGroup G] [Finite G] (d : G →+ ℤ) (g : G)
+    {K L : Type*} [Field K] [AddCommGroup L] [Module K L] (hL : Module.finrank K L = 1)
+    (h : ∀ t : L ⊗[K] L, ((-1 : K) ^ (d g * d g).natAbs) • TensorProduct.comm K L L t = -t) :
+    (2 : K) = 0 := by
+  refine two_eq_zero_of_koszul_line hL fun t => ?_
+  simpa [int_degree_eq_zero d g] using h t
 
 /-- Page 130 (answering the question of page 128): the 2-cocycle `(a, b) ↦ a₁ b₂` of
 `(ℤ/2)²` with values in `ℤ/2 = μ₂`. -/

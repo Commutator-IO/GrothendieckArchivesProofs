@@ -5,7 +5,8 @@ archive 1958 – c. 1977, not dated on the leaves). Lean: `Grothendieck/Represen
 (pages 65 and 191–197), `Folder10TensorCategories.lean` (pp. 117–139), `Folder10Dictionary.lean`
 (pp. 120–168), `Folder10RepresentationRings.lean` (pp. 142–188), `Folder10Polarisations.lean`
 (pp. 3–25), `Folder10Filtrations.lean` (pp. 63–97). Work tracked in issue #235, steps 0
-and 1, then step 4 for this folder.
+and 1, then step 4 for this folder; the fresh-reader review is
+[review/chapter-1.md](review/chapter-1.md), with its answers at the end.
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -85,12 +86,15 @@ at the level of an algebra $U$ with an arbitrary diagonal (`Folder10Dictionary`)
 in Lean, at the level of their algebraic core: the linear algebra of Weil forms (pp. 3–25), the
 grading of $\mathfrak g$ and the filtration (pp. 96–97), the axioms of ⊗-categories and the
 dictionary ⊗ ↔ diagonal for an algebra $U$ (pp. 117–168). False on the page and refuted: the
-formulas (5), (26), (29), (iii) of pp. 143–149 (Mackey), the Lemme of p. 151 for genuine forms,
-« hypergroupe discret » (p. 181) and the classification by nilpotent operators (p. 183) in
-characteristic $p$, « b) conséquence formelle de a) » (p. 118, corrected), the antipode axiom
-written « $= 1$ » (p. 166, corrected), the table entry $E_5$ (p. 188, corrected), the question of
-p. 128 (answered no by his own p. 130), and the semisimplicity of pre-Hodge structures (p. 107).
-The twelve *reading to check* rows need the facsimile.
+formulas (5), (26), (29), (iii) of pp. 143–149 (Mackey), the Lemme of p. 151 for genuine forms
+(every $n \ge 2$), « hypergroupe discret » (p. 181) and the classification by nilpotent operators
+(p. 183) in characteristic $p$, the table entry $E_5$ (p. 188, corrected), the question of p. 128
+(answered no by his own p. 130), and the semisimplicity of pre-Hodge structures (p. 107). Not
+false on the page (review, M1–M2): on p. 118 his hand correction already says that b) is « sans
+doute pas » a formal consequence of a), which Lean confirms (10.107); on p. 166 « $= 1$ » is the
+unit $\etaarepsilon$ of the convolution algebra, as p. 168 uses it (10.162); on p. 131 the
+verdict on « foncteurs fibres gradués » depends on the grading group (10.129, *reading to check*).
+The thirteen *reading to check* rows need the facsimile.
 
 ## 2. Setting and notation
 
@@ -131,8 +135,8 @@ last third of p. 135) are not registered. The empty « Cor. » that ends p. 83 i
 
 ## 3. Results, in the order of the pages
 
-Status words are those of issue #235. « Ready » means: nobody has started, and the algebraic core
-can be stated and very likely proved in Lean now. « Not formalised » says what is missing.
+Status words are those of issue #235 (no row is *ready*, *gap* or *suspect* since step 4).
+« Not formalised » says what is missing.
 
 ### Polarisations sur les ⊗-catégories graduées (pp. 3–16)
 
@@ -155,12 +159,15 @@ $\mathrm{Tr}\, u^*u = 0$ for $u \in I$).
 
 **10.3 — §3 (p. 3).** $\varphi \oplus \psi$ is Weil iff $\varphi$, $\psi$ are and $\mathrm{Tr}\,
 u^*u > 0$ for all $u : M \to N$, $u \ne 0$ (« compatibles »). **Lean:** `trace_sum_form`,
-`isWeil_sum_iff`. Status: *partial*: in the matrix model, $\mathrm{Tr}(u^*u)$ for $\varphi \oplus
-\psi$ splits along the four blocks of $u$, so $\varphi \oplus \psi$ is a Weil form iff $\varphi$,
-$\psi$ are and $\mathrm{Tr}(c^\dagger c) > 0$ for all non-zero $c : M \to N$ and $c : N \to M$. The
-page states the condition for $u : M \to N$ only; for forms of the same parity the two are
-equivalent through $c \mapsto c^\dagger$, which is not formalised; nor are subobjects of the
-category.
+`isWeil_sum_iff`, `cross_cross`, `crossPos_comm`, `isWeil_sum_iff_same_parity`. Status: *proved* in
+the matrix model (as 10.1): $\mathrm{Tr}(u^*u)$ for $\varphi \oplus \psi$ splits along the four
+blocks of $u$, so $\varphi \oplus \psi$ is a Weil form iff $\varphi$, $\psi$ are and
+$\mathrm{Tr}(c^\dagger c) > 0$ for all non-zero $c : M \to N$ and $c : N \to M$. With $\varphi$,
+$\psi$ both $\varepsilon$-symmetric, as on the page, $(c^\dagger)^\dagger = c$ and
+$\mathrm{Tr}(c\,c^\dagger) = \mathrm{Tr}(c^\dagger c)$, so the two halves are equivalent and the
+condition for $u : M \to N$ alone suffices, as the page states (`isWeil_sum_iff_same_parity`).
+For opposite parities the two halves exclude each other, which is why the hypothesis matters. The
+category (morphisms a $*$-stable subspace, subobjects) is not modelled.
 
 **10.4 — §4 (p. 4).** Compatibility is reflexive and symmetric, not transitive (margin: when
 $\mathrm{Hom}(M,N) = \mathrm{Hom}(N,M) = 0$). **Lean:** `not_compatible_neg`. Status: *partial*:
@@ -259,13 +266,15 @@ structure. Correct as read (« = ∅ » confirmed, #263).
 
 **10.21 — Questions §16 (p. 12).** Is every polarisation of $\mathrm{Rep}(G)$ given by such a $C$?
 For $G$ connected? For $G' = \mathrm{Ker}\,\varepsilon$ compact? Status: *conjecture* (question);
-answered in the framework of Deligne–Milne 1982 §5 (polarisations ↔ Weil elements whose inner
-automorphism is a Cartan involution), reference to check.
+answered in the framework of Deligne–Milne 1982 §4 « Polarizations » (Weil forms, polarisations
+described by elements of Hodge type whose inner automorphism is a Cartan involution); §5 « Graded
+Tannakian categories » is the graded setting with Tate triples, the frame of pp. 3–16. Only the
+section titles were checked, on the table of contents of the 2022 revision.
 
 **10.22 — NB §16 (p. 12).** $C$ is unique mod centre and conjugation for $G$ connected; the
 indeterminacy is ${}_2Z(\mathbb{R})$ and conjugation. Status: *not formalised*: uniqueness of $C$
 modulo centre and conjugation is the content of 10.26 (maximal compact subgroups); known
-(Deligne–Milne 1982 §5).
+(Deligne–Milne 1982 §4; §5 for the graded setting).
 
 **10.23 — Re NB §16 (p. 12).** A $C$ giving a polarisation exists iff some $C \in G'(\mathbb{R})$
 makes every representation of $G'$ with $\eta = \pm 1$ $C$-polarisable; definition of a hodgian
@@ -275,7 +284,9 @@ group. Status: *reading to check* (ours « f. et suffit », the second transcrip
 $\mathrm{Centr}_{G'}(C)(\mathbb{R})$ is a maximal compact subgroup of $G'(\mathbb{R})$; in the
 compact case $C$ is central, via $C^\pm$ orthogonal involutions with $\varphi^\pm(x, C^\pm y)$
 positive definite ⇒ $C^\pm = \pm\mathrm{id}$. Status: *not formalised* (real algebraic groups,
-maximal compacts); the linear-algebra core is *ready*. Reading « réductif » confirmed (#265).
+maximal compacts); the linear-algebra core (orthogonal involutions with positive definite
+$\varphi^\pm(x, C^\pm y)$ are $\pm\mathrm{id}$) is within reach. Reading « réductif » confirmed
+(#265).
 
 **10.25 — §17, case $\eta \ne 1$ (p. 14).** $gCg^{-1} \in \{C, \eta C\}$ and the sign character $G
 \to \mu_2$ is trivial by positivity. Status: *not formalised*: the sign character $G \to \mu_2$
@@ -285,7 +296,7 @@ correct.
 **10.26 — §18 (p. 15).** Two hodgian $C$, $C'$ with $C^2 = C'^2$ define the same polarisation iff
 conjugate by $G'(\mathbb{R})^\circ$ ($G'$ connected); the hodgian polarisations form a torsor
 under ${}_2Z(\mathbb{R})$. Status: *not formalised* (conjugacy of maximal compacts); known
-(Deligne–Milne 1982 §5). Transcriptions differ on « avec » / « sans avoir même » $C^2 = C'^2$.
+(Deligne–Milne 1982 §4; §5 for the graded setting). Transcriptions differ on « avec » / « sans avoir même » $C^2 = C'^2$.
 
 **10.27 — §19 (p. 16).** For $z \in {}_2Z(K)$, $\varphi \mapsto \varphi^z$ preserves Weil forms and
 compatibility; for $z$ trivial on $K(1)$, ${}^zP$ is a polarisation, and ${}_2Z(\mathbb{R})$ acts
@@ -294,7 +305,7 @@ needs the category with its centre (band). True.
 
 **10.28 — Question §19 (p. 16).** Is $\mathrm{Pol}(\mathcal{M})$ a pseudo-torsor under
 ${}_2Z(\mathbb{R})$? Status: *conjecture* (question; not settled here; compare Deligne–Milne 1982
-§5).
+§4, and §5 for the graded setting).
 
 ### Notes anciennes (pp. 18–30)
 
@@ -402,8 +413,10 @@ algebraically closed field of characteristic 0, even for finite groups (« à v�
 littérature »). **Lean:** `dihedral_not_iso_quaternion`. Status: *partial*. True: $D_4$ and $Q_8$
 have the same character table and the same tensor-product multiplicities, and are not isomorphic
 (proved: 6 against 2 elements of square 1), hence their categories of representations are not
-⊗-equivalent by Tannaka duality (Mathlib's finite-group form). Not formalised: the equality of the
-numerical characters (character tables).
+⊗-equivalent. That last step needs more than Mathlib's finite-group Tannaka duality, which
+recovers $G$ from `FDRep k G` *with* its forgetful functor: an abstract ⊗-equivalence also needs
+the uniqueness of the fibre functor over an algebraically closed field (Deligne 1990). Not
+formalised: that step, and the equality of the numerical characters (character tables).
 
 **10.48 — p. 64.** Exception: diagonalisable band — $\Sigma$ is a subgroup of $K^*$ and the map
 $\Sigma \to \mathrm{Br}\,k$ determines everything. Status: *not formalised* (gerbes).
@@ -481,7 +494,7 @@ canonical section is determined. Status: *conjecture* (conditional on 6.2).
 envelope of $\mathbb{Z}$, $G_u \times G_r$ with $X(G_r) = \bar{\mathbb{Q}}_p^*$; $F_E$ extends to
 a $\hat{\mathbb{Z}}$-action iff its eigenvalues are units; $0 \to H \to G \to G' \to 0$ with
 $H = D(\mathbb{Q})$ by $v_p$; Tate augmentation $\mathbb{Z} \hookrightarrow \mathbb{Q}$. Status:
-*not formalised* (pro-algebraic envelopes); the eigenvalue criterion is *ready*.
+*not formalised* (pro-algebraic envelopes); the eigenvalue criterion is within reach.
 
 **10.63 — 8.2 (pp. 76–77).** $i : G(\mathbb{F}_p) \to \Pi_p(\mathbb{F}_p)$ is the identity on
 bands and is given by the image of the unramified torsor $P_o$ under $\hat{\mathbb{Z}} \to G'$.
@@ -695,7 +708,9 @@ independent of $\psi$, b) of $\varphi$. **Lean:** `rightUnitor_eq_leftUnitor_iff
 `braiding_unit_unit`. Status: *proved*. The definition is Mathlib's additive symmetric monoidal
 category; with $v(X) = u(X)\,\psi(X, \mathbf 1)$ as on the page, $u(\mathbf 1) = v(\mathbf 1)$ iff
 $\psi(\mathbf 1, \mathbf 1) = \mathrm{id}$, and this holds in every braided category. The N.B. (a)
-independent of $\psi$, b) of $\varphi$) is true by inspection of the axioms.
+independent of $\psi$, b) of $\varphi$) is true by inspection of the axioms. *Proved* is for
+Mathlib's axioms, which include the triangle; on the page the compatibility of $(\mathbf 1, u,
+v)$ with $\varphi$ is only a margin of d), and p. 119 asks whether it is a consequence (10.108).
 
 **10.106 — p. 117.** The unit is unique up to a unique isomorphism compatible with $u, v$, without
 $\varphi$, $\psi$; hence an axiom of existence, not a datum. **Lean:**
@@ -706,14 +721,18 @@ unique (the proof uses $u'(\mathbf 1') = v'(\mathbf 1')$ and the naturality of $
 that this composite is compatible with all of $u, v, u', v'$, his « A vérifier ».
 
 **10.107 — 2)–3) (p. 118).** ⊗-functor; $i : F(\mathbf 1) \simeq \mathbf 1'$ unique if it exists;
-morphisms of ⊗-functors; « b) peut-être conséquence formelle de a) ». **Lean:** `TensorCompatible`,
-`UnitCompatible`, `not_unit_of_tensor`, `unit_of_tensor_of_isIso`. Status: *corrected*. As a general
-claim it is false: the zero endomorphism of the identity ⊗-functor of $\mathbb{Q}$-vector spaces
-satisfies a) and not b) (`not_unit_of_tensor`); his margin already doubts it. Correct form
-(`unit_of_tensor_of_isIso`): if the unit maps of both functors and the component of $\eta$ at
-$\mathbf 1$ are invertible, a) implies b) — with $a = \varepsilon_F \eta_{\mathbf 1}
-\varepsilon_G^{-1} \in \mathrm{End}(\mathbf 1)$, a) at $(\mathbf 1, \mathbf 1)$ gives $a^2 = a$, the
-argument he uses on p. 168 for $\varepsilon(s)$.
+morphisms of ⊗-functors; b) not a formal consequence of a) (his corrected remark). **Lean:**
+`TensorCompatible`, `UnitCompatible`, `not_unit_of_tensor`, `unit_of_tensor_of_isIso`. Status:
+*partial*. Reading: the typescript's « peut-être conséquence formelle de a) » is corrected by hand,
+« peut-être » struck and « sans doute pas une » written in (both transcriptions, Book II scan 119;
+see `review/transcriptions.md`); on p. 119 he adds « (mais bien de b)) ». So the page guesses that
+b) does not follow from a), and Lean confirms the guess: the zero endomorphism of the identity
+⊗-functor of $\mathbb{Q}$-vector spaces satisfies a) and not b) (`not_unit_of_tensor`). His « cf
+plus bas » points to p. 168, the invertible case (`unit_of_tensor_of_isIso`): if the unit maps of
+both functors and the component of $\eta$ at $\mathbf 1$ are invertible, a) implies b) — with $a =
+\varepsilon_F \eta_{\mathbf 1} \varepsilon_G^{-1} \in \mathrm{End}(\mathbf 1)$, a) at $(\mathbf 1,
+\mathbf 1)$ gives $a^2 = a$, his argument for $\varepsilon(s)$. Not formalised: the N.B. that $i$
+is then uniquely determined.
 
 **10.108 — 4) (pp. 118–119).** Dissociation into a) associativity, b) unit, c) symmetry; the
 compatibility a)–b) is not a consequence and must be added; morphisms of ⊗-functors depend only on
@@ -861,11 +880,20 @@ with its constraints. Known (symmetric categories of graded vector spaces, braid
 bicharacter).
 
 **10.129 — p. 131.** Graded fibre functors cannot help in characteristic 2, « et sans doute … même
-résultat négatif en toute caractéristique ». Status: *refuted* by inspection (not in Lean): for $G =
-\mathbb{Z}/2$ and $\sigma(1,1) = -1$ the category is that of super vector spaces, whose identity
-functor is a graded fibre functor with the Koszul rule, compatible with $\sigma$; so graded fibre
-functors do help in every characteristic $\ne 2$, against his « sans doute … même résultat négatif
-en toute caractéristique » (Deligne 2002).
+résultat négatif en toute caractéristique ». **Lean:** `int_degree_eq_zero`,
+`two_eq_zero_of_int_graded`. Status: *reading to check*: the verdict depends on what « foncteurs
+fibres gradués » means. (a) With n° 8 (pp. 121–122), twisted fibre functors take values in
+$\mathbb{Z}$-graded spaces with the Koszul rule. For $G$ finite, a ⊗-functor to $\mathbb{Z}$-graded
+spaces sends each invertible $L_g$ to a line of degree $d(g)$ with $d : G \to \mathbb{Z}$ additive,
+so $d = 0$ (`int_degree_eq_zero`); it is then an ordinary fibre functor, which the page has just
+excluded for $\sigma \ne 1$ when $H^2(G, k^*) = 0$. For $\sigma(g, g) = -1$ the line $F(L_g)$
+gives $2 = 0$ (`two_eq_zero_of_int_graded`). Under this reading his guess holds. (b) With
+$\mathbb{Z}/2$-gradings, which his margin of p. 130 considers (« gradués mod 2 »), $G =
+\mathbb{Z}/2$ and $\sigma(1,1) = -1$ give the category of super vector spaces, whose identity
+functor is a graded fibre functor with the Koszul rule compatible with $\sigma$ (Deligne 2002; not
+in Lean); under this reading the guess fails in every characteristic $\ne 2$. Not formalised: the
+category of $G$-graded spaces with its constraints, and the step « degree 0 ⇒ ordinary fibre
+functor ⇒ none » for $\sigma \ne 1$ in general.
 
 **10.130 — c) (p. 132).** $\mathrm{Coh}(X)$, $X$ proper with $H^0 = k$: ⊗, $\varphi$, $\psi$,
 $\mathbf 1$, internal Hom, not rigid; fibre functors at points are neither exact nor faithful
@@ -942,6 +970,11 @@ Status: *refuted* for (5): for $G = \langle(0\,1)\rangle \subset \mathfrak S_3$ 
 acts by $-1$ (by Mackey, $1 + 2\,\mathrm{sgn}$). Induction is modelled as the functions $f :
 \mathfrak S_3 \to \mathbb{Q}$ with $f(hy) = \mathrm{sgn}(h) f(y)$. The other items — (4′)
 transitivity, (8) $I^u = A^{u^{-1}}$, (9), the marginal (10) — are not formalised; they are true.
+Not in the count (second transcription only, scan 144): a struck second line of (5), $I^u A^u(M') =
+M'^{[G':G]}$ (struck passages are not registered), and a margin (*), $A^{u_{p,q}}(M * M') = (M
+\boxtimes M')^{(p+q)!/p!\,q!}$, the module form of (29) — false by the same witness
+`res_ind_sgn_ne` (10.148). The equation numbers differ: (11)–(14) in the second transcription
+against (10)–(13) in ours.
 
 **10.142 — (11)–(13) (p. 143).** $M * M' = I^{u_{p,q}}(M \boxtimes M')$, commutative and
 associative. Status: *not formalised*: the induction product $M * M'$ and its commutativity and
@@ -960,7 +993,9 @@ $\mathfrak S_n \times G$-modules is not set up. True.
 **10.145 — (22)–(24) (p. 146).** $*$ bi-additive with unit $K \in A^{\mathfrak S_0}$; $A(G) =
 K(A^G)$ a commutative augmented Chern ring, contravariant; $\alpha \boxdot \beta$. Status: *not
 formalised*: $A(G) = K(A^G)$ as a ring and Chern rings (λ-rings with Chern classes) are not in
-Mathlib.
+Mathlib. Not in the count (second transcription only, scan 147): the word « involutif », and a
+margin « $A(u)$ injectif si $u$ surjectif (Jordan–Hölder) » — true: restriction along a surjection
+(inflation) is fully faithful and keeps composition series, so it is injective on classes.
 
 **10.146 — (25)–(26) (p. 146).** $I(u)$ additive, not multiplicative; $A(u)I(u) = I(u)A(u)$ =
 multiplication by $[G':G]$. **Lean:** `ind_res_one_ne`. Status: *refuted*: for $u : \{e\} \to
@@ -981,7 +1016,8 @@ which needs (8).
 = 1$, $\alpha * \beta = \mathrm{Ind}_{\mathfrak S_2 \times \mathfrak S_1}^{\mathfrak
 S_3}\mathrm{sgn}$ and $A(u_{2,1})(\alpha * \beta)$ is the module of 10.141, with a non-zero fixed
 vector, not $3\,\mathrm{sgn}$. (30) also has $(2p)!/p!\,q!$ for $(2p)!/(p!)^2$, and is false in the
-same way (10.150).
+same way (10.150). `res_ind_sgn_ne` carries « 10, 143, 147 »; the module form of (29) in a margin
+of p. 143 (second transcription only, 10.141) is refuted by the same witness.
 
 **10.149 — (31)–(34) (pp. 147–148).** $T : A(G) \to 1 + \widehat{A(G)^{\bullet +}}$ with $T^n(\alpha
 + \beta) = \sum T^p(\alpha) * T^q(\beta)$, $T^n(\alpha\beta) = T^n(\alpha) T^n(\beta)$, functorial.
@@ -1007,7 +1043,11 @@ compare 10.152).
 `lemme_151_false`. Status: *refuted* with genuine families of forms: if $\sigma^1 = \sum \alpha^i =
 0$ then $\sigma^2 = -\tfrac12 \sum (\alpha^i)^2 \le 0$, so $\sigma^2$ is never the square of a
 non-zero form (real forms, a fortiori integral ones). With virtual families (signs allowed), which
-is what the density of 10.151 needs, the statement holds.
+is what the density of 10.151 needs, the statement holds. The failure holds for every $n \ge 2$
+($C^n$ is an index, not a power; `lemme_151_false` takes the case $C^2 = C \cdot C$): for $n \ge 3$
+the hypotheses include $\sigma^1 = \sigma^2 = 0$, so $\sum (\alpha^i)^2 = 0$, every $\alpha^i$
+vanishes and $\sigma^n = 0$ is never $C^n$ with $C \ne 0$ (`lemme_151_false_of_three_le`, with
+Mathlib's `Multiset.esymm`).
 
 **10.153 — p. 151.** « Il faudrait prouver » $\mathbb{Z}[\hat T] \to$ the Chern ring of $A(T)$ is an
 isomorphism; diagram with $H^*(B_T, \mathbb{Z})$. Status: *not formalised*: « Il faudrait prouver »
@@ -1061,18 +1101,21 @@ Reading: ours is mostly illegible; the second transcription reads it whole — a
 $\otimes_k$ determines a unique diagonal, under his supposition that the $U$-homotheties of $V
 \otimes V$ are sums $\sum u_i \otimes v_i$ (automatic, his margin says, when $k^U$ is semisimple);
 kept. Proved: a diagonal gives the ⊗ (`tens`, 10.110), and the module structures on $U \otimes U$
-determine the diagonal (`diagonal_unique`). Not formalised: the existence of the diagonal from a ⊗,
+determine the diagonal (`diagonal_unique`, attributed to p. 164, where the sentence is; the
+earlier « 10, 165 » was a scan number). Not formalised: the existence of the diagonal from a ⊗,
 through the artinian quotients $U_V$.
 
 **10.162 — pp. 165–166.** $\Delta$ associative, commutative, augmented; $(V \otimes W)' \simeq V'
 \otimes W'$ ⟺ $\vee$ a coalgebra isomorphism; $P(\vee \otimes 1)\Delta = P(1 \otimes \vee)\Delta =
 1$; $\bar\varphi$ ⊗-compatible iff $\varphi$ commutes with $\Delta$. **Lean:**
 `assoc_intertwines_iff`, `comm_intertwines_iff`, `unit_intertwines_iff`, `contract_intertwines_iff`,
-`restrict_tens_iff`. Status: *corrected*. Proved at the algebra level: $\Delta$ associative,
+`restrict_tens_iff`. Status: *partial*. Proved at the algebra level: $\Delta$ associative,
 commutative, augmented ↔ the constraints (as in 10.110); the evaluation $V' \otimes V \to k$ is
-$U$-linear for all $V$ iff $\mu(\vee \otimes 1)\Delta = \eta\varepsilon$ — the page's « $P(\vee
-\otimes 1)\Delta = 1$ » (both transcriptions) must read $\eta\varepsilon$, the antipode axiom; and
-(p. 166) $\varphi : V \to U$ is compatible with ⊗ iff it is compatible with $\Delta$. Not
+$U$-linear for all $V$ iff $\mu(\vee \otimes 1)\Delta = \eta\varepsilon$, the antipode axiom.
+The page's « $P(\vee \otimes 1)\Delta = 1$ » (both transcriptions) is that axiom in convolution
+notation: « 1 » is the unit $\eta\varepsilon$ of the convolution algebra, which is how p. 168 uses
+it to get $\check s s = 1$ for $s \in G$ (with $1 = \mathrm{id}_U$ it would give $\check s s = s$).
+And (p. 166) $\varphi : V \to U$ is compatible with ⊗ iff it is compatible with $\Delta$. Not
 formalised: $\vee$ a coalgebra isomorphism (p. 165), the right-hand evaluation.
 
 **10.163 — p. 167.** Summary: $U$ a topological Hopf algebra (continuous coassociative $\Delta$,
@@ -1088,7 +1131,7 @@ $\Delta s = s \otimes s$, $\varepsilon(s) = 1$ by the page's argument ($\varepsi
 \varepsilon(s)$ and $\varepsilon(s)$ invertible), for an arbitrary diagonal with counit; $\check s =
 s^{-1}$ for a group-like element of a Hopf algebra is Mathlib's
 (`IsGroupLikeElem.antipode_mul_cancel`, `IsGroupLikeElem.mul_antipode_cancel`). $A = U'$ is a
-definition.
+definition. The boxed « Conclusion » of the same page is 10.189.
 
 **10.165 — p. 169.** Elements of $A$ are the coefficients $u \mapsto \langle u\cdot a, b\rangle$;
 $U^*$ ↔ automorphisms of the forgetful functor; primitive elements form a Lie algebra. Status:
@@ -1126,7 +1169,12 @@ $\vee$ an automorphism; $i * \check\imath$ always has a component along $e$ — 
 (indecomposable), $\mathrm{End}\, V \simeq V \otimes V^*$ has no direct summand isomorphic to the
 trivial representation — every invariant linear form kills every invariant endomorphism — so $i *
 \check\imath$ has no component along $e$ (Benson–Carlson 1986: it has one iff $p \nmid \dim V$).
-True in characteristic 0 (the trace splits $k \to V \otimes V^*$). The rest of the page (commutative
+Reading: ours « a toujours pour composante une unité suivant $e$ », the second transcription
+(scan 182) « composante non nulle »; the refutation holds for both. In characteristic 0, Book II's
+« non nulle » is true (the trace splits $k \to V \otimes V^*$). Ours, « une unité » (multiplicity
+exactly 1), is true for absolutely indecomposable $V$ over an algebraically closed field of
+characteristic 0, and fails over a non-closed field: the rotation of order 4 on $\mathbb{R}^2$ is
+irreducible with $\dim \mathrm{End}_G = 2$, so $e$ occurs twice in $V \otimes V^\vee$. The rest of the page (commutative
 algebra with unit $e$, $n$ multiplicative, $\vee$ an automorphism) is not formalised.
 
 **10.171 — p. 182.** Completely reducible case: $\Gamma$ ≃ class functions, $n \mapsto f(e)$; $G$
@@ -1233,7 +1281,8 @@ page's chain $E_0 \to \cdots \to E_k$.
 $n + p(k-1)$), and $\check e_{n,k} = e_{-n-p(k-1),k}$. **Lean:** `string_iso_imp`, `string_dual`.
 Status: *proved*. `string_iso_imp` uses dimension and the trace of $Y$ rather than the extreme
 weights (characteristic 0, $k \ge 1$); `string_dual` holds over any field, the dual taken as
-$(-X^{\mathsf T}, -Y^{\mathsf T})$.
+$(-X^{\mathsf T}, -Y^{\mathsf T})$. `string_iso_imp`, `string_end_scalar` and
+`string_indecomposable` now carry « 10, 194 », where the statements are.
 
 **10.186 — p. 195.** $A(H) \xrightarrow{j^*} A(G) \xrightarrow{i^*} A(F)$, $j^*(\sigma_n) =
 e_{n,1}$, $i^*(e_{n,k}) = e_k$, $A(F) = \mathbb{Z}[e_2]$; $A(G) = \Lambda[\xi]$ reduces to (1)
@@ -1255,6 +1304,34 @@ usual augmentation, $d(\xi) = 2$, usual involution on $\Lambda$, $\check\xi = e_
 Status: *partial*. Not formalised: the ring $A(G)$ itself, which needs the classification for
 rational representations and Krull–Schmidt.
 
+### Statements registered after the review (numbered after 10.188)
+
+Added in answer to the review (M4), numbered after the last row so that the numbers already cited
+stay valid.
+
+**10.189 — Conclusion (p. 168, boxed).** If $G$ is total in $U$, there is at most one continuous
+linear $\vee$ with $P(\vee \otimes 1)\Delta = 1$; it is automatically an algebra
+anti-automorphism, $\varepsilon$-invariant, a coalgebra automorphism, and characterised by
+$s^\vee = s^{-1}$ on $G$. Read in the second transcription (scan 169); ours is mostly illegible
+there. **Lean:** `antipode_unique_of_total`. Status: *partial*. Proved at the level of an algebra
+$U$ whose invertible group-like elements span $U$ (« total » taken as « span everything », no
+topology): a linear $S$ with $\mu(S \otimes 1)\Delta = \eta\varepsilon$ is unique, since on $G$ it
+gives $S(s)\,s = \varepsilon(s) = 1$ (`counit_eq_one_of_isUnit`), so $S(s) = s^{-1}$. For a Hopf
+algebra, $S$ anti-multiplicative and $\varepsilon \circ S = \varepsilon$ are Mathlib's
+(`HopfAlgebra.antipode_mul_antidistrib`, `HopfAlgebra.counit_antipode`). Not formalised: that the
+unique $\vee$ is an anti-automorphism and a coalgebra automorphism for a bialgebra with $G$ total
+(on $G$, $s \mapsto s^{-1}$ is both, so by totality this is true), and the topological setting.
+
+**10.190 — Question (p. 131, end).** Give an example of a ⊗-category definable by a bialgebra that
+admits a commutativity constraint compatible with the rest, but no commutativity constraint for
+which a fibre functor (graded if need be) exists over any extension of $k$. His margin adds that
+$A$ must then be non-commutative and $U$ non-commutative. Status: *conjecture* (question, no row
+before the review). Partly settled: in characteristic 0, for a rigid category of moderate growth
+(comodules over a Hopf algebra with finite-dimensional comodules), Deligne 2002 gives a
+$\mathbb{Z}/2$-graded fibre functor for the given constraint itself, so no such example exists
+there; for bialgebras without antipode and in characteristic $p$, not settled here (reference to
+check).
+
 ## 4. Status table
 
 Plan: chapter of his plan (p. 114) the statement belongs to (1 = chapter 1 with its paragraph,
@@ -1264,7 +1341,7 @@ pp. 115–116).
 |---|---|---|---|---|---|---|---|
 | 10.1 | 3 | 6 | §1 | non-degenerate form | `adj_adj`, `adj_mul`, `transpose_form_eq` | proved | matrix model; $\varepsilon$ confirmed |
 | 10.2 | 3 | 6 | §2 Weil condition | — | — | not formalised | $*$-stable subalgebra, subobjects |
-| 10.3 | 3 | 6 | §3 | — | `isWeil_sum_iff`, `trace_sum_form` | partial | both directions $M \to N$, $N \to M$ in the Lean statement |
+| 10.3 | 3 | 6 | §3 | same parity | `isWeil_sum_iff_same_parity`, `isWeil_sum_iff`, `crossPos_comm`, `trace_sum_form` | proved | matrix model; one direction suffices for the same parity, as on the page |
 | 10.4 | 4 | 6 | §4 non-transitivity | — | `not_compatible_neg` | partial | category with $\mathrm{Hom} = 0$ not modelled |
 | 10.5 | 4 | 6 | §4 | — | — | not formalised | no proof on the page |
 | 10.6 | 4–5 | 6 | §5 | — | `compatible_self_iff` | partial | criterion only |
@@ -1282,10 +1359,10 @@ pp. 115–116).
 | 10.18 | 10–11 | 6 | §14 criterion | — | — | reading to check | $\ge$; twist sign |
 | 10.19 | 11 | 6 | §15 a) | — | — | not formalised | core: $\mathrm{Tr}(P^{-1}c^{\mathsf T}Qc) > 0$ |
 | 10.20 | 11–12 | 6 | §15 b)–c) | $\varepsilon(C) = 1$ | — | not formalised | real algebraic groups |
-| 10.21 | 12 | 6/7 | Questions §16 | — | — | conjecture | Deligne–Milne §5 |
+| 10.21 | 12 | 6/7 | Questions §16 | — | — | conjecture | Deligne–Milne §4 (§5 graded) |
 | 10.22 | 12 | 6 | NB §16 | $G$ connected | — | not formalised | see 10.26 |
 | 10.23 | 12 | 6 | Re NB, hodgien | — | — | reading to check | iff / if |
-| 10.24 | 13–14 | 7 | §17 | — | — | not formalised | real groups; core ready |
+| 10.24 | 13–14 | 7 | §17 | — | — | not formalised | real groups; core within reach |
 | 10.25 | 14 | 7 | §17, $\eta \ne 1$ | — | — | not formalised | real algebraic groups |
 | 10.26 | 15 | 7 | §18 torsor | $G'$ connected | — | not formalised | maximal compacts |
 | 10.27 | 16 | 6 | §19 free action | — | — | not formalised | centre ${}_2Z$ |
@@ -1323,7 +1400,7 @@ pp. 115–116).
 | 10.59 | 72 | 5 | Question 6.2 | — | — | conjecture | answered for $k$ finite |
 | 10.60 | 73–74 | 5 | 7 | 6.2 | — | conjecture | conditional |
 | 10.61 | 74 | 9 | effectivity | — | — | not formalised | $\ge$ / $>$ |
-| 10.62 | 74–76 | 5 | 8.1 | — | — | not formalised | eigenvalue criterion ready |
+| 10.62 | 74–76 | 5 | 8.1 | — | — | not formalised | eigenvalue criterion within reach |
 | 10.63 | 76–77 | 5 | 8.2 | — | — | not formalised | |
 | 10.64 | 77–78 | 5 | 8.3 | — | — | not formalised | sign convention |
 | 10.65 | 78 | 5 | 8.4 | — | — | not formalised | Dieudonné–Manin |
@@ -1368,7 +1445,7 @@ pp. 115–116).
 | 10.104 | 112 | 2 | Question | — | — | conjecture | settled over a field |
 | 10.105 | 117 | 1 §1–2 | Définition | — | `rightUnitor_eq_leftUnitor_iff`, `braiding_unit_unit` | proved | Mathlib's symmetric monoidal preadditive categories |
 | 10.106 | 117 | 1 §1.3 | unit unique | — | `UnitData.hom_eq_of_compatible`, `UnitData.compatible_unique` | partial | uniqueness only |
-| 10.107 | 118 | 1 §4 | ⊗-functors, b) from a)? | — | `not_unit_of_tensor`, `unit_of_tensor_of_isIso` | corrected | zero transformation; true when the component at $\mathbf 1$ is invertible |
+| 10.107 | 118 | 1 §4 | ⊗-functors, b) not from a) | — | `not_unit_of_tensor`, `unit_of_tensor_of_isIso` | partial | his corrected guess confirmed; invertible case proved; N.B. on $i$ not formalised |
 | 10.108 | 118–119 | 1 §2, §4 | dissociation | — | — | not formalised | needs a model without the triangle axiom |
 | 10.109 | 119 | 1 §1.3 | $\mathrm{End}(\mathbf 1)$ | — | `endUnit_tensor_eq_comp`, `endUnit_comm` | partial | Eckmann–Hilton; $k$-linear structure not formalised |
 | 10.110 | 120 | 1 §5–6, 2 | 6) dictionary | — | `assoc_intertwines_iff`, `unit_intertwines_iff`, `counit_unique`, `comm_intertwines_iff`, `acts_monoidally_iff`, `unitAct_eq_one_iff` | partial | algebra level, no topology |
@@ -1390,7 +1467,7 @@ pp. 115–116).
 | 10.126 | 129 | 2 | Question | rigidity | — | conjecture | settled |
 | 10.127 | 130 | 3 | 12) b) | — | `pauli_not_coboundary` | partial | $H^2 \ne 0$ for $(\mathbb{Z}/2)^2$ |
 | 10.128 | 131 | 3 | constraints | — | — | not formalised | needs the category of $k(G)$-modules |
-| 10.129 | 131 | 3 | « sans doute » | — | — | refuted | super vector spaces (by inspection, not in Lean) |
+| 10.129 | 131 | 3 | « sans doute » | — | `int_degree_eq_zero`, `two_eq_zero_of_int_graded` | reading to check | $\mathbb{Z}$-graded (n° 8): his guess holds; $\mathbb{Z}/2$-graded (margin p. 130): fails (super vector spaces) |
 | 10.130 | 132 | 3 | c) $\mathrm{Coh}(X)$ | — | — | not formalised | |
 | 10.131 | 132 | 2 | « A prouver » | rigidity | — | not formalised | rigid abelian ⊗-categories |
 | 10.132 | 133 | 1 §6 | 13) | — | — | not formalised | $\mathrm{End}(F \otimes F) = U \hat\otimes U$ topological |
@@ -1413,7 +1490,7 @@ pp. 115–116).
 | 10.149 | 147–148 | 3 | (31)–(34) | — | — | not formalised | rests on 10.142–10.145 |
 | 10.150 | 149 | 3 | Récapitulation | — | `res_ind_diag_ne` | refuted | (iii) false (Mackey) |
 | 10.151 | 150–151 | 3 | $A(T)$ dense | — | — | not formalised | completed group rings |
-| 10.152 | 151 | 3 | Lemme | — | `lemme_151_false`, `sigma_two_nonpos` | refuted | $n = 2$ |
+| 10.152 | 151 | 3 | Lemme | — | `lemme_151_false`, `lemme_151_false_of_three_le`, `sigma_two_nonpos` | refuted | every $n \ge 2$ |
 | 10.153 | 151 | 3 | Chern ring | — | — | not formalised | Chern rings; « Il faudrait prouver » |
 | 10.154 | 152 | 3 | $CK(G)$ | — | — | not formalised | |
 | 10.155 | 153 | 3 | Proposition (torus) | — | — | not formalised | sign slip $1 - x^i t$ (both transcriptions) |
@@ -1423,7 +1500,7 @@ pp. 115–116).
 | 10.159 | 159–160 | 2 | morphisms | — | — | not formalised | needs 10.157 in general |
 | 10.160 | 160–161 | 2 | duality | — | `dualAct` | partial | $S \mapsto$ dual module only |
 | 10.161 | 162–164 | 2 | diagonal | — | `diagonal_unique` | partial | reading settled by the second transcription |
-| 10.162 | 165–166 | 2 | axioms | — | `contract_intertwines_iff`, `restrict_tens_iff`, `comm_intertwines_iff` | corrected | « $= 1$ » → $\eta\varepsilon$ |
+| 10.162 | 165–166 | 2 | axioms | — | `contract_intertwines_iff`, `restrict_tens_iff`, `comm_intertwines_iff` | partial | « 1 » $= \eta\varepsilon$ (convolution unit), as p. 168 uses it; coalgebra part not formalised |
 | 10.163 | 167 | 2 | summary | — | Mathlib `HopfAlgebra`; see 10.110, 10.162 | partial | finite level |
 | 10.164 | 168 | 2 | group $G$ | — | `counit_eq_one_of_isUnit`; Mathlib `IsGroupLikeElem.antipode_mul_cancel` | proved |  |
 | 10.165 | 169 | 2 | coefficients | — | Mathlib `IsPrimitiveElem.commutator` | partial | Lie algebra of primitives |
@@ -1431,7 +1508,7 @@ pp. 115–116).
 | 10.167 | 171–178 | 2 | reversed problem | — | — | reading to check | |
 | 10.168 | 179 | 2 | Schéma | — | — | not formalised | |
 | 10.169 | 180 | 3 | $\mathbb{Z}(I)$ | — | — | not formalised | Krull–Schmidt |
-| 10.170 | 181 | 3 | hypergroupe discret | — | `no_trivial_summand` | refuted | char. 2, $k[\mathbb{Z}/2]$ |
+| 10.170 | 181 | 3 | hypergroupe discret | — | `no_trivial_summand` | refuted | char. 2, $k[\mathbb{Z}/2]$; « une unité » / « non nulle » (Book II) |
 | 10.171 | 182 | 3 | class functions | — | — | not formalised | |
 | 10.172 | 183 | 3 | $G = k$ | — | `frobRep_not_exp` | refuted | char. $p$; his margin « Caractéristique 0 ? » |
 | 10.173 | 184–185 | 3 | Prop. | — | `poly_char_eq_one` | partial | degree argument; reduction to $Z$ not formalised |
@@ -1450,34 +1527,39 @@ pp. 115–116).
 | 10.186 | 195 | 3 | reduction to (1) | — | — | not formalised | needs $A(G)$ |
 | 10.187 | 196–197 | 3 | leading term | — | `xi_tensor_string` | partial | |
 | 10.188 | 197 | 3 | Proposition | — | `string_dual`, `xi_tensor_string` | partial | ring not formalised |
+| 10.189 | 168 | 2 | Conclusion (boxed) | $G$ total | `antipode_unique_of_total`; Mathlib `HopfAlgebra.antipode_mul_antidistrib` | partial | uniqueness and $s^\vee = s^{-1}$; coalgebra automorphism not formalised |
+| 10.190 | 131 | 3 | question, bialgebra example | — | — | conjecture | settled in characteristic 0 for moderate growth (Deligne 2002) |
 
-**Totals (188 statements).** proved 1 · partial 7 · corrected 0 · refuted 0 · conjecture 23 ·
-reading to check 15 · suspect 14 · gap 9 · not formalised 41 · ready 78.
+**Totals (190 statements).** proved 9 · corrected 1 · refuted 9 · partial 35 · not formalised 99 ·
+conjecture 24 · reading to check 13.
 
 ## 5. Divergences and doubts
 
-1. **Suspect, finite counterexamples by hand** (10.141 (5), 10.146 (26), 10.148 (29), 10.150).
-   The relations between restriction and induction on pp. 143–149 ignore Mackey's formula; each
-   fails on $\langle(12)\rangle \subset \mathfrak S_3$ or $\{e\} \subset \mathbb{Z}/2$, and both
-   transcriptions agree on the formulas. These are the clearest candidates for *refuted* in
-   step 4 (`Rep.ind` exists in Mathlib).
-2. **Suspect** (10.113, 10.129). « No fibre functor à la Koko » is false in characteristic 2
-   (his own remark on p. 123); « même résultat négatif en toute caractéristique » is false for
-   super vector spaces. (10.170) $i * \check\imath \ni e$ fails in characteristic $p$.
-   (10.107) Compatibility with the unit does not follow from compatibility with ⊗ (zero
-   transformation). (10.122) answered negatively by his own p. 130. (10.152) the Lemma fails for
-   $n = 2$ with genuine forms; the density claim it serves is true. (10.97) semisimplicity of
-   non-polarised pre-Hodge structures. (10.64, 10.120) signs and order of factors he does not
-   guarantee. (10.172) characteristic 0 only, as his margin asks.
+1. **Mackey** (10.141 (5), 10.146 (26), 10.148 (29), 10.150 (iii)). The relations between
+   restriction and induction on pp. 143–149 ignore Mackey's formula; both transcriptions agree on
+   the formulas. Step 4 refuted each in Lean on the smallest case ($\langle(0\,1)\rangle \subset
+   \mathfrak S_3$, $\{e\} \subset \mathfrak S_2$, the diagonal $\mathfrak S_2 \subset \mathfrak
+   S_4$), with induction modelled as functions $f(hy) = h \cdot f(y)$.
+2. **What step 4 decided on the rows that were suspect.** (10.113) « no fibre functor à la
+   Koko » is false in characteristic 2, his own remark on p. 123; the core is proved in
+   characteristic $\ne 2$ (*partial*). (10.129) depends on the grading group: true for
+   $\mathbb{Z}$-gradings (n° 8, proved core), false for $\mathbb{Z}/2$-gradings (super vector
+   spaces); *reading to check*. (10.170) $i * \check\imath \ni e$ fails in characteristic $p$
+   (*refuted*). (10.107) b) does not follow from a), as his hand correction already says
+   (*partial*, his guess confirmed). (10.162) « $= 1$ » is convolution notation for
+   $\eta\varepsilon$ (*partial*). (10.122) answered negatively by his own p. 130 (*refuted*).
+   (10.152) the Lemme fails for every $n \ge 2$ with genuine forms; the density claim it serves is
+   true (*refuted*). (10.97) semisimplicity of non-polarised pre-Hodge structures (*not
+   formalised*, hand counterexample). (10.64, 10.120) signs and order of factors he does not
+   guarantee. (10.172) characteristic 0 only, as his margin asks (*refuted*).
 3. **Errata of computation** (10.178, 10.177). $E_5 = \xi^4 - 3\xi^2 + 1$, not $+5$; the
    expansion of $\xi^n$ ends with $E_{n+1}$, as the table on the same page shows. Both
    transcriptions agree, so these are his slips.
-4. **Lean file.** The module docstring of `Folder10.lean` still lists « every indecomposable is a
-   string (Lemmes 1 and 2) » under *Not formalised*, while `indecomposable_is_string` (same file,
-   later section) proves it at the Lie-algebra level; the docstring should be updated (no Lean is
-   edited in this step). `string_end_scalar`, `string_indecomposable`, `string_iso_imp` carry the
-   range attribute « 10, 191–197 »; the statements are on p. 194. `Y_X_pow` and
-   `indecomposable_is_string'` carry no attribute.
+4. **Lean file.** Fixed after the review (M3): the module docstring of `Folder10.lean` lists
+   `indecomposable_is_string` among the results; `string_end_scalar`, `string_indecomposable`,
+   `string_iso_imp` carry « 10, 194 »; `diagonal_unique` carries « 10, 164 » (it carried the scan
+   number); `res_ind_sgn_ne` carries « 10, 143, 147 ». `Y_X_pow` and `indecomposable_is_string'`
+   carry no attribute.
 5. **Transcriptions.** Where they differ on a statement, see `review/transcriptions.md`, rows
    under « 10 ». The second transcription reads far more of pp. 7, 28, 156–179 than ours; the
    entries for those pages that rely on it are marked *reading to check*. Three disagreements
@@ -1489,10 +1571,17 @@ reading to check 15 · suspect 14 · gap 9 · not formalised 41 · ready 78.
    *Catégories tannakiennes*, Grothendieck Festschrift II, 1990, and *Catégories tensorielles*,
    Mosc. Math. J. 2, 2002; Manin 1963; Katz 1973, 1979; Katz–Messing 1974; Milnor–Moore 1965;
    Benson–Carlson 1986; Conrad–Gabber–Prasad 2015; Ziegler 2015; Etingof–Ostrik 2018; Waterhouse
-   1979); they are to be checked at the review (step R).
-7. **Order of work (step 4).** What Lean can reach now, with little set-up: 10.105, 10.106,
-   10.107, 10.109 (Mathlib's monoidal API); 10.125, 10.127, 10.128, 10.129, 10.122 (graded vector
-   spaces over a finite group, Pauli matrices for $(\mathbb{Z}/2)^2$); 10.141, 10.146, 10.148,
-   10.150 (Mackey counterexamples); 10.173, 10.175, 10.177, 10.178, 10.179, 10.180 ($\mathbb{G}_a$,
-   $\mathbb{G}_m$ through polynomials and comodules); 10.139; 10.170 ($\mathbb{Z}/2$ in
-   characteristic 2); 10.24 core, 10.30, 10.33, 10.83 (linear algebra); 10.164; 10.45.
+   1979); they are to be checked at the review (step R). The review checked only the table of
+   contents of the 2022 revision of Deligne–Milne: §4 is « Polarizations », §5 « Graded Tannakian
+   categories »; polarisations are now cited to §4 (§5 for the graded setting). The numbered items
+   (1.19, 2.8, 2.11, 2.20, 2.21, 3.2) are still unchecked against the text (step 10).
+7. **What step 4 did.** Through Mathlib's monoidal API: 10.105, 10.106, 10.107, 10.109. Graded
+   vector spaces and Pauli matrices: 10.122, 10.127 ($(\mathbb{Z}/2)^2$); 10.125, 10.128 stayed
+   *not formalised* (the category of $G$-graded spaces is not set up). Mackey counterexamples:
+   10.141, 10.146, 10.148, 10.150. $\mathbb{G}_a$, $\mathbb{G}_m$: 10.173, 10.175, 10.177, 10.178
+   in Lean; 10.179, 10.180 stayed *not formalised* (comodules). Linear algebra: 10.30, 10.33,
+   10.83, and 10.45. Also 10.139, 10.170 ($\mathbb{Z}/2$ in characteristic 2), 10.164, the
+   dictionary 10.110–10.115 and 10.160–10.165, and the strings 10.181–10.188. Left for later: the
+   core of 10.24.
+   After the review: 10.3 (same-parity lemma), 10.129 ($\mathbb{Z}$-graded core), 10.152 (every
+   $n \ge 2$), 10.189.

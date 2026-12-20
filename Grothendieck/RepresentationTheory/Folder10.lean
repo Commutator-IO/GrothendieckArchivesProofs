@@ -11,6 +11,9 @@ import Grothendieck.Attr
 /-!
 # Folder 10, pages 191–197: the indecomposables of `𝔾_a ⋊ 𝔾_m`
 
+(The file also holds, in a later section with its own docstring, page 65: `H²` of a norm-one
+torus, and the classification of the indecomposables, Lemmes 1–2 of pp. 192–194.)
+
 The modernised reading `transcripts/10/10.modern.tex` (« III. Le produit semi-direct »)
 takes `G = k ⋊ k^*` over a field of characteristic `0`, `k^*` acting on `k` by
 `λ ↦ λ^p`. Its Lie algebra has generators `X` (of `𝔾_a`) and `Y` (of `𝔾_m`) with
@@ -39,11 +42,14 @@ two endomorphisms `X`, `Y`; maps of representations are linear maps commuting wi
 * `xi_tensor_string`: `ξ ⊗ e_{n,k} ≅ e_{n,k+1} ⊕ e_{n+p,k-1}` for `k ≥ 2`, as soon as `k`
   is invertible in `K`; no hypothesis on `p`. This is the step that makes `ξ^n` triangular
   with leading coefficient `1` (`α = 0` on page 197).
+* `indecomposable_is_string`, `indecomposable_is_string'` (Lemmes 1–2, p. 194, last section of
+  the file): every indecomposable `(V, X, Y)` with `[Y, X] = p X` and `Y` diagonalisable with
+  integer weights is a string, at the Lie-algebra level and by another route than the page's.
 
 ## Not formalised
 
-That every indecomposable is a string (Lemmes 1 and 2), and the ring `R(G) = Λ[ξ]` itself,
-which needs that classification and the Krull–Schmidt theorem, neither in mathlib; the
+The passage from rational representations of `G` to the pair `(X, Y)`, and the ring
+`R(G) = Λ[ξ]` itself, which needs the Krull–Schmidt theorem, not in mathlib; the
 algebraic-group packaging.
 
 ## References
@@ -117,7 +123,7 @@ theorem sY_sX (p : ℕ) (n : ℤ) {k : ℕ} (u : Fin k → K) :
 /-! ## Endomorphisms of a string -/
 
 /-- In characteristic `0` with `p ≥ 1`, every endomorphism of `e_{n,k}` is a scalar. -/
-@[montpellier "10, 191–197"]
+@[montpellier "10, 194"]
 theorem string_end_scalar [CharZero K] {p : ℕ} (hp : p ≠ 0) (n : ℤ) {k : ℕ}
     (f : Module.End K (Fin k → K)) (hX : f ∘ₗ sX k = sX k ∘ₗ f)
     (hY : f ∘ₗ sY p n k = sY p n k ∘ₗ f) : ∃ c : K, f = c • LinearMap.id := by
@@ -162,7 +168,7 @@ theorem string_end_scalar [CharZero K] {p : ℕ} (hp : p ≠ 0) (n : ℤ) {k : �
   rfl
 
 /-- `e_{n,k}` is indecomposable: an idempotent endomorphism is `0` or the identity. -/
-@[montpellier "10, 191–197"]
+@[montpellier "10, 194"]
 theorem string_indecomposable [CharZero K] {p : ℕ} (hp : p ≠ 0) (n : ℤ) {k : ℕ}
     (f : Module.End K (Fin k → K)) (hX : f ∘ₗ sX k = sX k ∘ₗ f)
     (hY : f ∘ₗ sY p n k = sY p n k ∘ₗ f) (hf : f * f = f) : f = 0 ∨ f = 1 := by
@@ -187,7 +193,7 @@ lemma trace_sY (p : ℕ) (n : ℤ) (k : ℕ) :
   simp
 
 /-- `e_{n,k} ≅ e_{n',k'}` with `k ≥ 1` forces `(n, k) = (n', k')`. -/
-@[montpellier "10, 191–197"]
+@[montpellier "10, 194"]
 theorem string_iso_imp [CharZero K] (p : ℕ) {n n' : ℤ} {k k' : ℕ} (hk : 0 < k)
     (h : IsoRep (sX k) (sY p n k) (sX (K := K) k') (sY p n' k')) : k = k' ∧ n = n' := by
   obtain ⟨e, -, hY⟩ := h
