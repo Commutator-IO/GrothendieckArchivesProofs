@@ -6,7 +6,8 @@
 (lieux, gluing and subdivisions, pp. 59–84; the set ateliers of p. 57; the At* of pp. 31–33),
 `Grothendieck/Order/Folder156_6Scholie.lean` (the Théorème-scholie of pp. 32–33, corrected),
 `Grothendieck/Order/Folder156_6Answers.lean` (the counterexample to the second corollary of p. 62,
-the statements 6.22–6.39, a model of At 1–At 13, the Remarque of p. 44).
+the statements 6.22–6.39, a model of At 1–At 13, the Remarque of p. 44),
+`Grothendieck/Order/Folder156_6Finish.lean` (6.26, 6.30, 6.31 (ii), 6.39).
 [Back to the register](README.md).
 
 ## 1. What the chapter does
@@ -99,7 +100,15 @@ follows (least strates are interior, At 7 composes them).
 **6.26 — Corollaire 2 de la prop. (p. 27).** $F \ll G$ iff $\mathrm{Omb}\,F \subset \mathrm{Omb}\,G$
 and the equivalence relation of $\varphi_F$ on $\mathrm{Omb}\,F$ is finer than the one induced from
 $\mathrm{Omb}\,G$.
-**Lean:** none. Status: *suspect*. The margin doubts it (« Ce ne sera … vrai »); not formalised.
+**Lean:** `Atelier.cor2_27`, `Atelier.cor2_27_multomb`, `Atelier.ll_iff_Omb_subset`,
+`Ex3.cor2_27_petite_false` in `Grothendieck/Order/Folder156_6Finish.lean`. Status: *proved*,
+under At 1–At 7. The page draws it from the proof of the Proposition (« On n'a pas utilisé le
+fait que $f$ soit croissante »); in fact $\mathrm{Omb}\,F \subset \mathrm{Omb}\,G$ alone
+suffices (At 4), the relation condition then holding by At 7. The margin doubts it; the second
+transcription (Book V, scan 028) reads the doubt as bearing on the passage to the small
+multifigures, i.e. with $\mathrm{omb}$ for $\mathrm{Omb}$: that version is false in the model
+`Ex3` of At 1–At 13 ($\mathrm{omb}\,\mathrm{cell} \subset \mathrm{omb}\,\mathrm{pt}$, $\mathrm{cell}
+\not\ll \mathrm{pt}$).
 
 *Scholie (p. 28, not in the count).*
 
@@ -272,15 +281,25 @@ sub-figures.
 **6.30 — Corollaire 2 (p. 69).** For $F = \mathrm{Sup}\,F_i$ (as in Cor. 3 of p. 66), a compatible
 system of refinements $F'_i \ll F_i$ comes from a unique refinement of $F$; for finite $I$, At 11'
 suffices.
-**Lean:** none. Status: *ready*. The page's indication (pp. 68–69): restrict to the strates and
-glue by At 11; uniqueness by 6.15.
+**Lean:** `Atelier.cor2_69`, `Atelier.restr_eq_of_compat` in
+`Grothendieck/Order/Folder156_6Finish.lean`. Status: *proved*, under At 11, for any family. His
+route (pp. 68–69): restrict to the strates of $F$ (each lies in some $F_i$), glue by At 11, and
+compare $F' \vert F_i$ with $F'_i$ through the least strate $\varphi_F Z$; uniqueness by Cor. 3
+(iii) of p. 66 ($F' = \mathrm{Sup}\, F' \vert F_i$). « Système compatible » is not defined on
+the page; it is read as in Cor. 3 (ii) of p. 66. The remark that At 11' suffices for finite $I$
+is not formalised.
 
 **6.31 — Cor. 3 (p. 70).** For $F \parallel G$: (i) $F' \ll F$, $G' \ll G$ give $F' \parallel G'$
 and $F' \amalg G' \ll F \amalg G$; (ii) $(F', G') \mapsto F' \amalg G'$ is a bijection
 $\mathrm{Raff}(F) \times \mathrm{Raff}(G) \to \mathrm{Raff}(F \amalg G)$, inverse $H' \mapsto (H'
 \vert F, H' \vert G)$.
-**Lean:** `Atelier.disj_of_ll` in `Grothendieck/Order/Folder156_6Lieux.lean`. Status: *partial*.
-(i) is (1.58), proved from At 11 by the page's route (6.9); (ii) is not formalised.
+**Lean:** `Atelier.disj_of_ll` in `Grothendieck/Order/Folder156_6Lieux.lean`;
+`Atelier.cor3_70_sup`, `Atelier.cor3_70_restr`, `Atelier.raffEquiv` in
+`Grothendieck/Order/Folder156_6Finish.lean`. Status: *proved*. (i) is (1.58), proved from At 11
+by the page's route (6.9). (ii): $F' \amalg G'$ exists by (i), refines $F \amalg G$ and
+restricts to $F'$, $G'$ (a strate of $G'$ refining $F$ would refine both $F$ and $G$); $H' =
+H' \vert F \amalg H' \vert G$ for every $H' \ll F \amalg G$; hence the bijection
+(`raffEquiv`). The generalisation to a disjoint sum of a family is not formalised.
 
 **6.16 — Corollaire 4 (pp. 71–72).** A set $S$ of lieux is the set of strates of a (discrete)
 figure refining $F$ iff $S \subset \mathrm{omb}\,F$ and, for every strate $X$ of $F$, $S \cap
@@ -372,8 +391,14 @@ Lemme of p. 82.
 
 **6.39 — Corollaire 2 (p. 86), « Recollement des subdivisions ».** For $G \le F$ and $G'
 \preccurlyeq G$, some subdivision of $F$ induces $G'$.
-**Lean:** none. Status: *gap*. The page states it as the axiom At 14 (the C 8 of the first
-mouture); no proof.
+**Lean:** `Atelier.cor2_86` in `Grothendieck/Order/Folder156_6Finish.lean`. Status: *proved*,
+read as the gluing of subdivisions. Both transcriptions read only the title « Recollement des
+subdivisions » before At 14. Read as that title says, the corollary is: for $F = \mathrm{Sup}\,
+F_i$, a compatible system of subdivisions $F'_i \preccurlyeq F_i$ glues to a unique refinement
+$F' \preccurlyeq F$; proved from 6.30 and 6.38, under At 9–At 11 and At 13. The extension
+statement that follows ($G \le F$, $G' \preccurlyeq G$ ⇒ a subdivision of $F$ induces $G'$)
+is the axiom At 14, posited by the page and not derived; the reading calls it « recollement des
+subdivisions » too.
 
 *Unlabelled, p. 44 (not in the count).* The Remarque: an ordered set with At 1–At 3 and $\ll :=
 \le$ satisfies At 1–At 7. **Lean:** `Atelier.ofLe` in `Grothendieck/Order/Folder156_6Answers.lean`. With it, 6.5 and 6.9 hold
@@ -396,7 +421,7 @@ model, not a geometric one.
 | 6.24 | 24 | Corollaire 2 | At 1, At 2 | `Atelier.cor2_24` | proved | No common strate; both closed in `Multomb (F ∨ G)`. |
 | 6.3 | 24–27 | Proposition | At 4, At 5, At 7 | `Atelier.ll_iff_multombLl` | proved | Encoded as on p. 25 (`MultombLl`). Converse uses At 4 only, not the growth of `f` (p. 27). |
 | 6.25 | 26 | Corollaire | At 5, At 7 | `Atelier.cor_26` | proved | From At 7, which the page posits for it (p. 27). |
-| 6.26 | 27 | Corollaire 2 de la prop. | — | — | suspect | The margin doubts it. Not formalised. |
+| 6.26 | 27 | Corollaire 2 de la prop. | At 1–At 7 | `Atelier.cor2_27`, `Atelier.cor2_27_multomb`, `Ex3.cor2_27_petite_false` | proved | `Omb F ⊂ Omb G` alone suffices. The margin's doubt (Book V: « en passant aux petites multifigures ») is borne out: false with `omb` (`Ex3`). |
 | 6.27 | 31 | Corollaire | At\*2 | `Ensembliste.subFig_of_subset` | proved | As on the page. |
 | 6.4 | 32–33 | Théorème-scholie | At 1–At 7; At\*1–At\*5 | `Ensembliste.theoremeScholie_false`, `Ensembliste.not_prinMem_H₀`, `Ensembliste.theoremeScholie_corrige`, `Ensembliste.atStar3_raffE_H₀` | corrected | The list of p. 33 lacks the clause « `Φ_A ∈ 𝔉_𝓜` » of At\*2 (p. 31): two-point witness, as in Book V. With the clause and `RaffE` (p. 25): both constructions, At 1–At 7, both round trips. Naturality not formalised. |
 | 6.5 | 41 | Proposition | At 2 | `Atelier.speciousEquiv` | proved | An `Equiv`; only At 2 is used. `specious_iff` is the trivial case of p. 40. |
@@ -412,8 +437,8 @@ model, not a geometric one.
 | 6.14 | 66 | Corollaire 2 | At 2, At 4, At 5 | `Atelier.restr_isLUB`, `Atelier.restr_isGLB_of_nonempty` | proved | Infima of non-empty families. By `φ⁻¹` as on the page (`ll_iff_least_le`). |
 | 6.15 | 66 | Corollaire 3 | At 2, At 4, At 5 | `Atelier.cor3_66` | proved | (i)–(iii). |
 | 6.29 | 68 | Cor. (At 11') | At 11 | `Atelier.cor_68` | proved | His gluing argument. |
-| 6.30 | 69 | Corollaire 2 | At 11 | — | ready | Gluing over a cover by sub-figures; the page indicates the proof. |
-| 6.31 | 70 | Cor. 3 | At 11 | `Atelier.disj_of_ll` | partial | (i) proved; (ii), the bijection of the `Raff`, not formalised. |
+| 6.30 | 69 | Corollaire 2 | At 11 | `Atelier.cor2_69` | proved | His route: restrict to strates, glue by At 11; any family. « Système compatible » read as in Cor. 3 of p. 66. |
+| 6.31 | 70 | Cor. 3 | At 11 | `Atelier.disj_of_ll`, `Atelier.cor3_70_sup`, `Atelier.cor3_70_restr`, `Atelier.raffEquiv` | proved | (i) and (ii); the family version is not formalised. |
 | 6.16 | 71–72 | Corollaire 4 | At 11 | `Atelier.cor4_72` | proved | Stated without proof; ours by At 11. |
 | 6.17 | 72 | Corollaire 5 | At 2, At 3, At 5, At 8–At 10 | `Atelier.cor5_72` | proved | The page's first route (At 9, At 10). At 10 is the reading's restitution of the oblique note of p. 64. |
 | 6.18 | 73 | Proposition (?) | At 4, then At 12 | `Atelier.prop73_of_compat`, `Atelier.prop73` | proved | Both senses; the converse under At 12 (passage to figures by At 3, ours). |
@@ -427,7 +452,7 @@ model, not a geometric one.
 | 6.36 | 85 | Proposition | — | `Atelier.Subdiv`, `Atelier.subdiv_refl`, `Atelier.subdiv_trans`, `Atelier.subdiv_antisymm` | proved | `≼` as condition (i) of 6.21. |
 | 6.37 | 85 | Proposition | At 9–At 11, At 13 | `Atelier.subdiv_restr` | proved | His proof (Lemme of p. 82). |
 | 6.38 | 85–86 | Corollaire | At 9–At 11, At 13 | `Atelier.subdiv_iff_restr` | proved | His proof. |
-| 6.39 | 86 | Corollaire 2 | — | — | gap | Posited as the axiom At 14; no proof. |
+| 6.39 | 86 | Corollaire 2 | At 9–At 11, At 13 | `Atelier.cor2_86` | proved | Read as its title, the gluing of subdivisions (6.30 + 6.38). The extension At 14 that follows is posited, not derived. |
 
 Rows 6.22–6.39 were added after the review of 20 December (labelled statements the first
 inventory left out); they are numbered after the existing rows and placed at their page.
