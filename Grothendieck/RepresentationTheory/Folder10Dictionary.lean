@@ -41,12 +41,16 @@ for `Δ`:
   `unitAct_eq_one_iff`: it acts trivially on the unit object iff `e g = 1`;
 * `counit_eq_one_of_isUnit`: if `Δ s = s ⊗ s`, `e` is a counit and `s` is invertible, then
   `e s = 1` — by the page's argument, `e(s)² = e(s)` with `e(s)` a unit (p. 168);
-* `diagonal_unique`: the action on `U ⊗ U` determines the diagonal (p. 165);
+* `diagonal_unique`: the action on `U ⊗ U` determines the diagonal (p. 164);
 * `restrict_tens_iff`: restriction along an algebra map `φ : U' → U` is compatible with the
   tensor products iff `(φ ⊗ φ) ∘ Δ' = Δ ∘ φ` (p. 166);
 * `contract_intertwines_iff`: for an anti-automorphism `S` (his `∨`), the evaluation
   `V' ⊗ V → k` is `U`-linear for all `V` iff `μ ∘ (S ⊗ 1) ∘ Δ = η ∘ e`, the antipode axiom
-  (p. 166, where the page writes `= 1`).
+  (p. 166, written `= 1`, with `1` the unit `η ∘ e` of the convolution algebra, as p. 168 uses
+  it to get `š s = 1`);
+* `antipode_unique_of_total` (p. 168, boxed « Conclusion »): if the invertible group-like
+  elements span `U` (« `G` total dans `U` », finite level), there is at most one linear `S` with
+  `μ ∘ (S ⊗ 1) ∘ Δ = η ∘ e`, and it sends `s ∈ G` to `s⁻¹`.
 
 Each « only if » is obtained, as is usual, from the regular module `U` and the vector `1 ⊗ 1`.
 
@@ -57,11 +61,14 @@ abelian category with exact faithful fibre functor with modules over `U = End(F)
 p. 156; for `C = Mod(R)` Mathlib has `ModuleCat.ringEquivEndForget₂`, `End(forget) ≃ R`), the
 uniqueness of a constraint among *all* isomorphisms compatible with `F` (here the constraint is
 the canonical one), the correspondence between all functors over `Mod(k)` and algebra maps
-`U' → U` (p. 159), the compatibility of `∨` with `Δ` (p. 165) and the right-hand evaluation.
+`U' → U` (p. 159), the compatibility of `∨` with `Δ` (p. 165) and the right-hand evaluation; in
+the « Conclusion » of p. 168, that the unique `∨` is a coalgebra automorphism and satisfies
+`ε ∘ ∨ = ε` (for a Hopf algebra the anti-multiplicativity and `ε ∘ S = ε` are Mathlib's
+`HopfAlgebra.antipode_mul_antidistrib`, `HopfAlgebra.counit_antipode`).
 
 ## References
 
-* A. Grothendieck, cote 10, pp. 120, 122, 166, 168; modernised reading
+* A. Grothendieck, cote 10, pp. 120, 122, 164, 166, 168; modernised reading
   `transcripts/10/10.modern.tex`
 * N. Saavedra Rivano, *Catégories tannakiennes*, LNM 265, 1972, II.
 -/
@@ -140,9 +147,9 @@ lemma tens_tens_tmul' (Δ : U →ₐ[k] U ⊗[k] U) (ρ : U →ₐ[k] Module.End
         (Δ.toLinearMap.lTensor U (Δ u)) := by
   rw [tens_tmul, orb_tens, LinearMap.map_lTensor]
 
-/-- Page 165: the `U`-module structures on the `V ⊗ W` determine the diagonal (« un
+/-- Page 164: the `U`-module structures on the `V ⊗ W` determine the diagonal (« un
 `U → U ⊗̂ U` unique »): two diagonals giving the same action on `U ⊗ U` agree. -/
-@[montpellier "10, 165"]
+@[montpellier "10, 164"]
 theorem diagonal_unique (Δ Δ' : U →ₐ[k] U ⊗[k] U)
     (h : tens Δ reg reg = tens Δ' (reg (k := k) (U := U)) reg) : Δ = Δ' := by
   ext u
@@ -374,8 +381,9 @@ lemma contract_map_orb (S : H →ₐ[K] Hᵐᵒᵖ) (ρ : H →ₐ[K] Module.End
 
 /-- Page 166 (« compatibilité combinée de `ε`, `∨`, `Δ` »): the evaluation `E' ⊗ E → K` is
 `H`-linear for every module `E` (with `K` the unit object of augmentation `e`) iff
-`μ ∘ (∨ ⊗ 1) ∘ Δ = η ∘ e` — the antipode axiom. The page writes `P(∨ ⊗ 1)Δ = 1`; the right
-side must be the composite `η ∘ e` of the counit and the unit, not `1`. -/
+`μ ∘ (∨ ⊗ 1) ∘ Δ = η ∘ e` — the antipode axiom. The page writes `P(∨ ⊗ 1)Δ = 1`: read `1` as
+`η ∘ e`, the unit of the convolution algebra, which is how p. 168 uses it (`š s = 1` for
+`s ∈ G`). -/
 @[montpellier "10, 166"]
 theorem contract_intertwines_iff (Δ : H →ₐ[K] H ⊗[K] H) (e : H →ₐ[K] K) (S : H →ₐ[K] Hᵐᵒᵖ) :
     (∀ (E : Type u) [AddCommGroup E] [Module K E] (ρ : H →ₐ[K] Module.End K E),
@@ -405,5 +413,30 @@ theorem contract_intertwines_iff (Δ : H →ₐ[K] H ⊗[K] H) (e : H →ₐ[K] 
     simp [unitAct, Algebra.ofId_apply, Algebra.algebraMap_eq_smul_one, contractLeft]
 
 end Dual
+
+/-- Page 168, the boxed « Conclusion », at the level of an algebra `U`: if the invertible `s`
+with `Δ s = s ⊗ s` span `U` (« `G` total dans `U` »; here the span is all of `U`, not dense), a
+linear `S` with `μ ∘ (S ⊗ 1) ∘ Δ = η ∘ e` is unique: on `G` the equation gives `S s · s = e s = 1`
+(`counit_eq_one_of_isUnit`), so `S s = s⁻¹`. -/
+@[montpellier "10, 168"]
+theorem antipode_unique_of_total {K : Type*} [Field K] {H : Type*} [Ring H] [Algebra K H]
+    (Δ : H →ₐ[K] H ⊗[K] H) (e : H →ₐ[K] K)
+    (he : (TensorProduct.lid K H).toLinearMap ∘ₗ e.toLinearMap.rTensor H ∘ₗ Δ.toLinearMap =
+      LinearMap.id)
+    (hG : Submodule.span K {s : H | IsUnit s ∧ Δ s = s ⊗ₜ[K] s} = ⊤) (S S' : H →ₗ[K] H)
+    (hS : LinearMap.mul' K H ∘ₗ S.rTensor H ∘ₗ Δ.toLinearMap =
+      Algebra.linearMap K H ∘ₗ e.toLinearMap)
+    (hS' : LinearMap.mul' K H ∘ₗ S'.rTensor H ∘ₗ Δ.toLinearMap =
+      Algebra.linearMap K H ∘ₗ e.toLinearMap) : S = S' := by
+  refine LinearMap.ext_on hG fun s ⟨hu, hs⟩ => ?_
+  have he1 := counit_eq_one_of_isUnit Δ e he hs hu
+  have h1 := LinearMap.congr_fun hS s
+  have h2 := LinearMap.congr_fun hS' s
+  simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, hs, LinearMap.rTensor_tmul,
+    LinearMap.mul'_apply, Algebra.linearMap_apply, he1, map_one] at h1 h2
+  obtain ⟨u, rfl⟩ := hu
+  calc S u = S u * u * u⁻¹ := by rw [mul_assoc, Units.mul_inv, mul_one]
+    _ = S' u * u * u⁻¹ := by rw [h1, h2]
+    _ = S' u := by rw [mul_assoc, Units.mul_inv, mul_one]
 
 end Grothendieck.Folder10.Dictionary

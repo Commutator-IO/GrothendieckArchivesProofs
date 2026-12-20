@@ -24,13 +24,17 @@ smallest case, with induction modelled in the standard way: `Ind_H^G M` is the s
 
 * `res_ind_sgn_ne` (p. 143 (5), p. 147 (29)): for `H = ⟨(0 1)⟩ ⊂ 𝔖₃` and `M = sgn`,
   `Res_H Ind_H^{𝔖₃} sgn` has a non-zero `H`-fixed vector, so it is not `sgn³ = M^{[G:H]}`; the
-  same module is `A(u_{2,1})(sgn * 1)`, so `(29)` fails too (it would be `3 sgn`).
+  same module is `A(u_{2,1})(sgn * 1)`, so `(29)` fails too (it would be `3 sgn`), and so does
+  its module form `A^{u_{p,q}}(M * M') = (M ⊠ M')^{(p+q)!/p!q!}`, a margin of p. 143 read only by
+  the second transcription.
 * `ind_res_one_ne` (p. 146 (26)): for `{e} ⊂ 𝔖₂`, `I(u) A(u)(1)` is the regular representation,
   on which the generator acts non-trivially, not `2 · 1`.
 * `res_ind_diag_ne` (p. 149 (iii)): for `p = 2`, `α = β = 1`, the restriction of
   `Ind_{𝔖₂ × 𝔖₂}^{𝔖₄} 1` to the diagonal `𝔖₂` is not trivial, so it is not `6 · αβ`.
 * `sigma_two_nonpos`, `lemme_151_false` (p. 151, Lemme): for real numbers with `σ¹ = 0`,
   `σ² ≤ 0`; hence no family of linear forms has `σ¹ = 0` and `σ²` a non-zero square.
+  `lemme_151_false_of_three_le`: for `n ≥ 3`, `σ¹ = σ² = 0` forces every form to vanish, so
+  `σⁿ = 0` is never `Cⁿ` with `C ≠ 0`: the Lemme fails for every `n ≥ 2`.
 * `no_trivial_summand` (p. 181): in characteristic `2`, for `V = k[ℤ/2]`, `End V ≃ V ⊗ V*` has no
   direct summand isomorphic to the trivial representation: `i * ǐ` need not contain `e`.
 * `poly_char_eq_one` (p. 184): a non-zero polynomial `P` over an infinite field with
@@ -105,8 +109,10 @@ lemma wSgn_fixed (y : Perm (Fin 3)) : wSgn (y * s3) = wSgn y := by
 /-- Page 143, (5) (and p. 147, (29) with `p = 2`, `q = 1`, `α = sgn`, `β = 1`): the claim
 `A^u I^u(M) ≃ M^{[G' : G]}` fails for `G = ⟨(0 1)⟩ ⊂ 𝔖₃`, `M = sgn`: there is no isomorphism of
 `G`-modules from `Res Ind sgn` onto `sgn³` (on which `(0 1)` acts by `-1`), since the former has a
-non-zero fixed vector. By Mackey, `Res Ind sgn = 1 + 2 sgn`. -/
-@[montpellier "10, 143"]
+non-zero fixed vector. By Mackey, `Res Ind sgn = 1 + 2 sgn`. The same module is
+`A^{u_{2,1}}(sgn * 1)`, so (29) of p. 147 fails, and with it the module form of (29) written in a
+margin of p. 143 (second transcription only). -/
+@[montpellier "10, 143, 147"]
 theorem res_ind_sgn_ne :
     ¬ ∃ e : indSgn ≃ₗ[ℚ] (Fin 3 → ℚ), ∀ f, e (indSgnAct f) = - e f := by
   rintro ⟨e, he⟩
@@ -226,6 +232,36 @@ theorem lemme_151_false {E : Type*} [AddCommGroup E] [Module ℝ E] (C : E →�
   have := sigma_two_nonpos (fun i => α i x) hs
   rw [h2 x] at this
   exact hx (pow_eq_zero_iff (n := 2) two_ne_zero |>.mp (le_antisymm this (sq_nonneg _)))
+
+/-- Page 151, Lemme, for `n ≥ 3`: if `σ¹ = σ² = 0` (part of `σ¹ = ⋯ = σⁿ⁻¹ = 0`) then every
+`αⁱ` vanishes (`∑ (αⁱ)² = (σ¹)² - 2σ² = 0`), so `σⁿ = 0`, never `Cⁿ` with `C ≠ 0`. With
+`lemme_151_false` (`n = 2`) the Lemme fails for every `n ≥ 2` with genuine forms. -/
+@[montpellier "10, 151"]
+theorem lemme_151_false_of_three_le {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (C : E →ₗ[ℝ] ℝ) (hC : C ≠ 0) {n : ℕ} (hn : 3 ≤ n) {N : ℕ} (α : Fin N → E →ₗ[ℝ] ℝ)
+    (h1 : ∑ i, α i = 0) (h2 : ∀ x, sigma2 (fun i => α i x) = 0) :
+    ¬ ∀ x, (Finset.univ.val.map fun i => α i x).esymm n = C x ^ n := by
+  intro hn'
+  obtain ⟨x, hx⟩ : ∃ x, C x ≠ 0 := by
+    by_contra! hc
+    exact hC (LinearMap.ext hc)
+  have hs : ∑ i, α i x = 0 := by
+    have := LinearMap.congr_fun h1 x
+    simpa [LinearMap.sum_apply] using this
+  have hsq := sq_sum_eq (fun i => α i x)
+  rw [hs, h2 x] at hsq
+  have hz : ∀ i, α i x = 0 := fun i => by
+    have hle : α i x ^ 2 ≤ ∑ j, α j x ^ 2 :=
+      Finset.single_le_sum (f := fun j => α j x ^ 2) (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+    exact pow_eq_zero_iff (n := 2) two_ne_zero |>.mp (by nlinarith [sq_nonneg (α i x)])
+  have hmap : (Finset.univ.val.map fun i => α i x) =
+      (Finset.univ.val.map fun i => α i x).map ((0 : ℝ) • ·) := by
+    rw [Multiset.map_map]
+    exact Multiset.map_congr rfl fun i _ => by simp [hz i]
+  have h0 : (Finset.univ.val.map fun i => α i x).esymm n = 0 := by
+    rw [hmap, ← Multiset.pow_smul_esymm, zero_pow (by omega), zero_smul]
+  rw [hn' x] at h0
+  exact hx (pow_eq_zero_iff (by omega) |>.mp h0)
 
 end Lemme151
 

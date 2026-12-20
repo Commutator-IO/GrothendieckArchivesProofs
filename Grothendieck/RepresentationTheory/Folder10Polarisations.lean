@@ -34,6 +34,9 @@ the statements below hold for it a fortiori whenever they are about all `u`.
   has the same involution as `φ`, so the form is finer than the involution.
 * `trace_sum_form` and `isWeil_sum_iff` (p. 3, §3): `φ ⊕ ψ` is a Weil form iff `φ` and `ψ` are and
   `Tr(c† c) > 0` for every non-zero `c : M → N` and every non-zero `c : N → M`.
+* `cross_cross`, `crossPos_comm`, `isWeil_sum_iff_same_parity` (p. 3, §3): when `φ` and `ψ` are
+  both `ε`-symmetric, as on the page, `(c†)† = c`, so the two halves are equivalent and `φ ⊕ ψ`
+  is a Weil form iff `φ`, `ψ` are and `Tr(c† c) > 0` for `c : M → N` only, as the page states.
 * `not_compatible_neg` (p. 4, §4): `x²` and `-x²` on `ℝ` are Weil forms and not compatible — the
   ingredient of the non-transitivity of compatibility, together with two objects without maps
   between them (not modelled).
@@ -54,7 +57,9 @@ the matrix case (pp. 24–30).
 ## References
 
 * A. Grothendieck, cote 10, pp. 3–5, 22–25; modernised reading `transcripts/10/10.modern.tex`
-* P. Deligne, J. Milne, *Tannakian categories*, LNM 900, 1982, §5.
+* P. Deligne, J. Milne, *Tannakian categories*, LNM 900, 1982, §4 (polarisations, Weil forms),
+  §5 (the graded setting); section titles checked on the table of contents of the 2022 revision
+  only.
 -/
 
 @[expose] public section
@@ -217,6 +222,45 @@ theorem isWeil_sum_iff {F : Matrix n n ℝ} {G : Matrix m m ℝ} (hF : IsUnit F.
         · linarith [hFG c hc]
       · linarith [hGF b hb]
     · linarith [hWF a ha]
+
+/-- With `Fᵀ = ε F`, `Gᵀ = ε G` (the same `ε = ±1`), the cross adjoint is involutive:
+`(c†)† = c` for `c : N → M`. -/
+theorem cross_cross {F : Matrix n n ℝ} {G : Matrix m m ℝ} (hF : IsUnit F.det)
+    (hG : IsUnit G.det) {ε : ℝ} (hε : ε * ε = 1) (hsF : Fᵀ = ε • F) (hsG : Gᵀ = ε • G)
+    (b : Matrix n m ℝ) : cross F G (cross G F b) = b := by
+  have hGi : G⁻¹ * G = 1 := nonsing_inv_mul G hG
+  have hinvT : (G⁻¹)ᵀ = ε • G⁻¹ := by
+    rw [transpose_nonsing_inv, hsG]
+    apply inv_eq_left_inv
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, hε, one_smul, hGi]
+  simp only [cross, transpose_mul, transpose_transpose, hsF, hinvT, Matrix.mul_smul,
+    Matrix.smul_mul, smul_smul, hε, one_smul, Matrix.mul_assoc]
+  rw [hGi, Matrix.mul_one, ← Matrix.mul_assoc, nonsing_inv_mul F hF, Matrix.one_mul]
+
+/-- Page 3, §3, under the page's hypothesis that `φ` and `ψ` are both `ε`-symmetric: the two
+halves of compatibility are equivalent, `Tr(c† c) > 0` for all non-zero `c : M → N` iff for all
+non-zero `c : N → M` (with `c ↦ c†` and `Tr(c c†) = Tr(c† c)`). -/
+theorem crossPos_comm {F : Matrix n n ℝ} {G : Matrix m m ℝ} (hF : IsUnit F.det)
+    (hG : IsUnit G.det) {ε : ℝ} (hε : ε * ε = 1) (hsF : Fᵀ = ε • F) (hsG : Gᵀ = ε • G) :
+    CrossPos F G → CrossPos G F := by
+  intro h b hb
+  have hc : cross G F b ≠ 0 := by
+    intro h0
+    apply hb
+    rw [← cross_cross hF hG hε hsF hsG b, h0]
+    simp [cross]
+  have := h _ hc
+  rwa [cross_cross hF hG hε hsF hsG, trace_mul_comm] at this
+
+/-- Page 3, §3, as on the page: for `φ`, `ψ` both `ε`-symmetric, `φ ⊕ ψ` is a Weil form iff `φ`
+and `ψ` are Weil forms and `Tr(u* u) > 0` for every non-zero `u : M → N`. -/
+@[montpellier "10, 3"]
+theorem isWeil_sum_iff_same_parity {F : Matrix n n ℝ} {G : Matrix m m ℝ} (hF : IsUnit F.det)
+    (hG : IsUnit G.det) {ε : ℝ} (hε : ε * ε = 1) (hsF : Fᵀ = ε • F) (hsG : Gᵀ = ε • G) :
+    IsWeil (sumForm F G) ↔ IsWeil F ∧ IsWeil G ∧ CrossPos F G := by
+  rw [isWeil_sum_iff hF hG]
+  exact ⟨fun ⟨h1, h2, h3, _⟩ => ⟨h1, h2, h3⟩,
+    fun ⟨h1, h2, h3⟩ => ⟨h1, h2, h3, crossPos_comm hF hG hε hsF hsG h3⟩⟩
 
 /-- Page 4, §4: on `M = N = ℝ`, `φ = x²` and `χ = -x²` are Weil forms and are not compatible
 (`Tr(c† c) = -c² < 0`). With an object `N` that has no maps to or from `M`, any Weil form on `N`
