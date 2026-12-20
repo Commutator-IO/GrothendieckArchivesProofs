@@ -90,6 +90,7 @@ public import Grothendieck.AlgebraicGeometry.Folder91WeilRestrictionEtale
 public import Grothendieck.AlgebraicGeometry.Folder93
 public import Grothendieck.AlgebraicGeometry.Folder93Connections
 public import Grothendieck.AlgebraicGeometry.Folder93Exponents
+public import Grothendieck.AlgebraicGeometry.Folder93GrothendieckKatz
 public import Grothendieck.AlgebraicGeometry.Folder93Hochschild
 public import Grothendieck.AlgebraicGeometry.Folder93Jacobson
 public import Grothendieck.AlgebraicGeometry.Folder93Scan196

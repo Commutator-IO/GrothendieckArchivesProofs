@@ -89,6 +89,7 @@ public import Buffalo.CategoryTheory.ProblemThree
 public import Buffalo.CategoryTheory.ProblemThreeUnconditional
 public import Buffalo.CategoryTheory.PushforwardRightAdjoint
 public import Buffalo.CategoryTheory.ShortRefutations
+public import Buffalo.CategoryTheory.ColimitAccessible
 public import Buffalo.CategoryTheory.RelativeLimits
 public import Buffalo.AlgebraicGeometry.QcohDescent
 public import Buffalo.AlgebraicGeometry.QcohDescentData

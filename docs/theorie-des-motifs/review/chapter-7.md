@@ -162,3 +162,50 @@ it.
 *Evidence:* `rationalite_car_zero`, `inverse_algebrique_car_zero`.
 *Action:* change the status to *partial* (or keep *proved* with « in the linear-algebra form; the
 comparison with rational cohomology is assumed » in the table's notes column).
+
+## Answers
+
+Answered on 20 December 2026 in the pull request `answer-motifs-7`. The Lean files changed are
+`Folder16.lean` (docstrings and two attributes), `Folder16Graduation.lean` and
+`Folder16Formulaire.lean` (one new theorem each); each compiles with no error and no warning
+under the library's options with `warningAsError`.
+
+- **M1 (16.16, to correct): fixed.** 16.16, its table row and Divergence 17 now say that the first
+  sentence of the Cor. repeats the false clause (v) of p. 9, refuted by `seule_famille_fausse`
+  with $\mathcal{E} = \Phi_0$, $n = 1$, $u = \mathrm{id}$, and cite `unicite_lefschetz` for what
+  holds (uniqueness among the gradings admitting such a $u$). The status stays *corrected*: both
+  clauses are refuted in Lean and a corrected form is proved. The docstring of
+  `seule_famille_fausse` and the module docstring of `Folder16Graduation.lean` name p. 16 too;
+  the errata row of 16.16 is updated.
+- **M2 (p. 8): fixed.** New row « 16, 8 » in `review/transcriptions.md`: « (4.1) et (4.2) »
+  (ours) against « (1.1) et (1.3) » (Book II, « 1.3 » doubtful), undecided, with what each
+  reading implies.
+- **M3 (docstring, attributes): fixed in part.** The docstring of `lambda0_L0_un_ne_un` no longer
+  puts the sentence between guillemets; it is paraphrased as the edition's remark.
+  `reciproque_trois_un_fausse` and `projecteurs_mem_of_primitifs` now carry « 16, 12 » (the step
+  « (iv) implique (ii) » is on p. 12, not p. 9), and their docstrings say so; both are listed in
+  Divergence 7. The attribute « 16, 16 » of `lambda0_L0_un`, `lambda0_L0_un_ne_un` is unchanged
+  (outside this answer), as Divergence 7 says.
+- **M4 ($\Phi_0$, 16.14): not done here.** Outside the items of this answer; left for a later pass.
+- **M5 (16.43): fixed.** 16.43 now cites Kleiman 1968 (*Dix exposés*) and Kleiman 1994 (*Motives*,
+  Proc. Sympos. Pure Math. 55) as the checkable references and says that the implication is
+  usually attributed to Lieberman (Amer. J. Math. 90, 1968), a paper not checked here.
+- **M6 (16.39): fixed.** 16.39, its table row, Divergence 11, the errata row and the « 16, 39 »
+  row of `review/transcriptions.md` now say which reading makes the identity true ($\Lambda_Y$
+  inserted, $i + j < n - 1$, Book II's range) and that it fails for $i + j = n - 1$ or with
+  $L_Y$. The status stays *reading to check* until the facsimile is read.
+- **M7 (p. 45 margin): fixed.** New row 16.52 (numbered last so that the numbers already cited
+  stay valid), proved in Lean as `formule_marge_page_45` (`@[montpellier "16, 45"]`) from (4),
+  the margin of (5), $\varphi^*L_X = L_Y\varphi^*$ and $\varphi^*p^X_n = 0$; status *partial*,
+  the last two being hypotheses (16.33 is not formalised), as for 16.37 and 16.40.
+- **M8 (16.44): fixed.** Status *partial*: the comparison with rational cohomology is the
+  hypothesis `h𝒜`.
+- **16.18 row of `review/transcriptions.md`: fixed.** It now says that every arrow of both
+  readings holds and 16.18 is *proved*.
+- **16.51 (range): fixed.** The register records the page's $1 \le i \le n$ against Lean's
+  $i < n$, and the new `corollaire_page_50_le` proves the version with $i \le n$ (the case
+  $i = n$ is $\zeta^0$ on $H^n$, inverted by $1$). It gets no page attribute, since the page's
+  index is read from the middle. A row for the range is added to `review/transcriptions.md`.
+- **Totals.** Folder 16: 52 statements (proved 22, corrected 3, refuted 2, partial 13, not
+  formalised 10, conjecture 1, reading to check 1); register: 733. `scripts/check_register.py`
+  passes for both registers.

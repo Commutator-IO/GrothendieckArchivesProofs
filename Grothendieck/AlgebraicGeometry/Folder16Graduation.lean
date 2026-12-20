@@ -27,7 +27,8 @@ one-sided inverses `wᵢ` of `(6.3)` (`Lefschetz`).
   for which `L` is Lefschetz (`unicite_lefschetz`), which is what the annihilator argument of § 3
   gives once `(3.1)`, `(3.2)` hold for both families (`unicite_projecteurs`). The same example
   answers « Non » to the question of page 16 (`question_non`) and shows the Cor. of page 16
-  false as written (`cor_page_16_tel_quel`).
+  false as written: its first sentence repeats the uniqueness of (v) (`seule_famille_fausse`,
+  `u = id`), and its criterion fails (`cor_page_16_tel_quel`).
 * **True, his proof has a gap** (pages 50–54, Lemme): `lefschetz_of_transposition`,
   `lemme_page_50`. The proof here goes through no. 5 (homogeneous components and the
   transposition give one-sided inverses on both sides); the transposition stability of `A` is
@@ -53,7 +54,8 @@ one-sided inverses `wᵢ` of `(6.3)` (`Lefschetz`).
   `Lefschetz.alpha_beta_eq_one`; `six_relations`, `six_base`, `six_lefschetz`,
   `six_pas_lefschetz` (and `six_non_gorenstein`, the edition's remark).
 * Page 26: `exists_isotrope`, `cas_particulier`.
-* Pages 50–54: `lefschetz_of_transposition`, `lemme_page_50`, `corollaire_page_50`.
+* Pages 50–54: `lefschetz_of_transposition`, `lemme_page_50`, `corollaire_page_50`,
+  `corollaire_page_50_le` (the same with the range `i ≤ n`).
 
 ## Not formalised
 
@@ -870,7 +872,9 @@ d'éléments de `ℰ` satisfaisant (1.1.) et (1.3) a) et b), ou (1.4) ». In the
 `n = 1` (`PhiUn`), `L` satisfies the Lefschetz condition `(6.3)` for the grading `π`; the family
 `π'₀ = π₀ + π₁`, `π'₁ = 0`, `π'₂ = π₂` also satisfies `(1.1)` and `(3.0)` and has exactly the same
 homogeneous elements in every degree (so `(1.3)` and `(1.4)` hold for it), and `π' ≠ π`. What
-holds is `unicite_lefschetz`: `π'` fails `(3.1)₀`, and `L` is not Lefschetz for `π'`. -/
+holds is `unicite_lefschetz`: `π'` fails `(3.1)₀`, and `L` is not Lefschetz for `π'`. The same
+witness, with `ℰ = Φ₀` and `u = id`, refutes the first sentence of the Cor. of page 16 (the `πᵢ`
+determined by the graded ring structure through `(1.1)` and `(1.3)`). -/
 @[montpellier "16, 9"]
 theorem seule_famille_fausse :
     Lefschetz πUn 1 LUn wUn ∧ Graduation πUn' 1 ∧
@@ -1140,6 +1144,28 @@ theorem corollaire_page_50 (A : Subring E) (G : Graduation π n) (τ : E →+* E
       (fun i hi => (hu i hi).1) fun i hi => (hu i hi).2
     exact ((lefschetz_iff_pseudoInverse A G hζA hζ D).1
       ⟨w, fun i hi => ⟨hwA i hi, H.hw i hi, H.gauche i hi, H.droite i hi⟩⟩)
+
+/-- **Page 50, Corollaire, with the range `i ≤ n`.** The page lets `i` run over `1 ≤ i ≤ n`;
+`corollaire_page_50` takes `i < n` (degrees `0, …, n - 1`, with `ζ^{n-i}`). Adding `i = n` changes
+nothing: `ζ⁰ = 1` on `Hⁿ` is inverted by `1 ∈ A`. -/
+theorem corollaire_page_50_le (A : Subring E) (G : Graduation π n) (τ : E →+* Eᵐᵒᵖ)
+    (hτπ : ∀ a, τ (π a) = MulOpposite.op (π (2 * n - a))) {ζ : E}
+    (hτζ : τ ζ = MulOpposite.op ζ)
+    (hpr : ∀ x ∈ A, ∀ ν, composante π n ν x ∈ A) (hζA : ζ ∈ A) (hζ : Homogene π 2 ζ)
+    {p : ℕ → ℕ → E} (D : DecompositionPrimitive π n ζ p) :
+    (∃ Λ ∈ A, Homogene π (-2) Λ ∧ ζ * Λ = 1 - ∑ j ∈ Finset.range (n + 1), p j 0 ∧
+        Λ * ζ = 1 - ∑ j ∈ Finset.range (n + 1), p j (n - j)) ↔
+      ∃ u : ℕ → E, ∀ i ≤ n, u i ∈ A ∧ u i * ζ ^ (n - i) * π i = π i := by
+  rw [corollaire_page_50 A G τ hτπ hτζ hpr hζA hζ D]
+  constructor
+  · rintro ⟨u, hu⟩
+    refine ⟨fun i => if i < n then u i else 1, fun i hi => ?_⟩
+    by_cases h : i < n
+    · simpa only [h, ↓reduceIte] using hu i h
+    · obtain rfl : i = n := by omega
+      simp [A.one_mem]
+  · rintro ⟨u, hu⟩
+    exact ⟨u, fun i hi => hu i hi.le⟩
 
 end Lemme
 
