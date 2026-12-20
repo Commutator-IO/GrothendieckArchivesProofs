@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Check the register of *Vers une géométrie des formes* (docs/geometrie-des-formes).
+"""Check the registers of docs/geometrie-des-formes and docs/theorie-des-motifs.
+
+For each register:
 
 (a) Every Lean name cited in backticks on a `**Lean:**` line of a chapter document, or in the
-    Lean column of a chapter's status table, is declared in one of the files
-    `Grothendieck/Order/Folder156_*.lean`. A cited name `A.b` matches a declaration whose fully
-    qualified name is `A.b` or ends with `.A.b` (namespaces and dotted names are tracked).
-(b) The totals by status, recomputed from the nine status tables, are those of the README.
+    Lean column of a chapter's status table, is declared in one of the register's Lean files
+    (`Grothendieck/Order/Folder156_*.lean` for *Vers une géométrie des formes*, the files
+    `Grothendieck/*/Folder10*.lean` to `Folder18*.lean` for *Théorie des motifs*). A cited name
+    `A.b` matches a declaration whose fully qualified name is `A.b` or ends with `.A.b`
+    (namespaces and dotted names are tracked).
+(b) The totals by status, recomputed from the chapters' status tables, are those of the README.
+    For *Théorie des motifs* the README table is filled only when all eight chapters exist: a row
+    that is written is checked, a chapter without a row is reported as pending, and the Total row
+    is required once every chapter is there.
 
 Run from the repository root: `python3 scripts/check_register.py`. Exit code 1 on failure.
 """
@@ -15,11 +22,36 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DOCS = ROOT / "docs" / "geometrie-des-formes"
-LEAN = sorted((ROOT / "Grothendieck" / "Order").glob("Folder156_*.lean"))
 
-STATUSES = ["proved", "corrected", "refuted", "partial", "not formalised", "ready", "gap",
-            "suspect"]
+STATUSES_156 = ["proved", "corrected", "refuted", "partial", "not formalised", "ready", "gap",
+                "suspect"]
+STATUSES_MOTIFS = ["proved", "corrected", "refuted", "partial", "not formalised", "conjecture",
+                   "reading to check", "ready", "gap", "suspect"]
+
+MOTIF_FOLDERS = {1: "10", 2: "11", 3: "12", 4: "13", 5: "14", 6: "15", 7: "16", 8: "18"}
+MOTIF_LEAN = re.compile(r"Folder(1[0-8])(?![0-9_])")
+
+REGISTERS = [
+    {
+        "name": "geometrie-des-formes",
+        "docs": ROOT / "docs" / "geometrie-des-formes",
+        "lean": sorted((ROOT / "Grothendieck" / "Order").glob("Folder156_*.lean")),
+        "statuses": STATUSES_156,
+        "folder": lambda num: f"156-{num}",
+        "chapters": 9,
+        "partial_totals": False,
+    },
+    {
+        "name": "theorie-des-motifs",
+        "docs": ROOT / "docs" / "theorie-des-motifs",
+        "lean": sorted(p for p in (ROOT / "Grothendieck").glob("*/Folder1*.lean")
+                       if MOTIF_LEAN.match(p.name)),
+        "statuses": STATUSES_MOTIFS,
+        "folder": lambda num: MOTIF_FOLDERS[num],
+        "chapters": len(MOTIF_FOLDERS),
+        "partial_totals": True,
+    },
+]
 
 DECL = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|nonrec|partial|unsafe)\s+)*"
@@ -27,10 +59,10 @@ DECL = re.compile(
 FIELD = re.compile(r"^\s+([A-Za-z_][\w'₀-₉]*)\s*:")
 
 
-def lean_names():
+def lean_names(files):
     """Fully qualified names declared in the Lean files (structure fields included)."""
     names = set()
-    for path in LEAN:
+    for path in files:
         stack = []  # entries: ("ns", [parts]) or ("sec", None)
         in_comment = 0
         struct = None
@@ -88,17 +120,17 @@ def is_lean_name(tok):
         and not tok.endswith(".lean")
 
 
-def status_of(cell):
+def status_of(cell, statuses):
     c = cell.strip().strip("*").lower()
-    for st in STATUSES:
+    for st in statuses:
         if c.startswith(st):
             return st
     return None
 
 
-def chapter_tables():
+def chapter_tables(docs):
     """Yield (file, rows) for the status table of each chapter document."""
-    for path in sorted(DOCS.glob("chapter-*.md")):
+    for path in sorted(docs.glob("chapter-*.md")):
         rows = []
         lines = path.read_text(encoding="utf-8").splitlines()
         header = None
@@ -117,18 +149,20 @@ def chapter_tables():
         yield path, rows
 
 
-def main():
-    names = lean_names()
+def check(reg):
+    """Check one register; return the list of errors."""
+    statuses = reg["statuses"]
+    names = lean_names(reg["lean"])
     errors = []
     cited = 0
 
     totals = {}
-    for path, rows in chapter_tables():
+    for path, rows in chapter_tables(reg["docs"]):
         if not rows:
             errors.append(f"{path.name}: no status table found")
-        counts = dict.fromkeys(STATUSES, 0)
+        counts = dict.fromkeys(statuses, 0)
         for r in rows:
-            st = status_of(r.get("Status", ""))
+            st = status_of(r.get("Status", ""), statuses)
             if st is None:
                 errors.append(f"{path.name}: row {r.get('No.')}: unknown status {r.get('Status')!r}")
             else:
@@ -138,8 +172,8 @@ def main():
                     cited += 1
                     if not resolves(tok, names):
                         errors.append(f"{path.name}: row {r.get('No.')}: `{tok}` not declared")
-        m = re.match(r"chapter-(\d)-", path.name)
-        totals[f"156-{m.group(1)}"] = (counts, len(rows))
+        m = re.match(r"chapter-(\d+)-", path.name)
+        totals[reg["folder"](int(m.group(1)))] = (counts, len(rows))
         for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if "**Lean:**" in line:
                 for tok in backticked(line.split("**Lean:**", 1)[1]):
@@ -149,7 +183,7 @@ def main():
                             errors.append(f"{path.name}:{i}: `{tok}` not declared")
 
     # (b) the README totals
-    readme = (DOCS / "README.md").read_text(encoding="utf-8").splitlines()
+    readme = (reg["docs"] / "README.md").read_text(encoding="utf-8").splitlines()
     head = None
     seen = {}
     for line in readme:
@@ -164,33 +198,56 @@ def main():
                 continue
             cells = [c.strip().strip("*") for c in line.strip().strip("|").split("|")]
             seen[cells[0]] = {h: (0 if c in ("·", "") else int(c)) for h, c in zip(head[1:], cells[1:])}
-    grand = dict.fromkeys(STATUSES, 0)
+    complete = len(totals) == reg["chapters"]
+    grand = dict.fromkeys(statuses, 0)
     grand_n = 0
+    pending = []
     for folder, (counts, n) in sorted(totals.items()):
-        for st in STATUSES:
+        for st in statuses:
             grand[st] += counts[st]
         grand_n += n
         row = seen.get(folder)
         if row is None:
-            errors.append(f"README: no totals row for {folder}")
+            if reg["partial_totals"] and not complete:
+                pending.append(folder)
+            else:
+                errors.append(f"README: no totals row for {folder}")
             continue
-        for st in STATUSES:
+        for st in statuses:
             if row.get(st, 0) != counts[st]:
                 errors.append(f"README {folder}: {st} {row.get(st, 0)}, tables give {counts[st]}")
         if row.get("total") != n:
             errors.append(f"README {folder}: total {row.get('total')}, tables give {n}")
     row = seen.get("Total")
     if row is None:
-        errors.append("README: no Total row")
+        if not (reg["partial_totals"] and not complete):
+            errors.append("README: no Total row")
     else:
-        for st in STATUSES:
+        if not complete:
+            errors.append(f"README: Total row written with {len(totals)} of {reg['chapters']} chapters")
+        for st in statuses:
             if row.get(st, 0) != grand[st]:
                 errors.append(f"README Total: {st} {row.get(st, 0)}, tables give {grand[st]}")
         if row.get("total") != grand_n:
             errors.append(f"README Total: total {row.get('total')}, tables give {grand_n}")
 
-    print(f"{len(LEAN)} Lean files, {len(names)} declarations; {cited} citations checked; "
-          f"{grand_n} statements: " + ", ".join(f"{st} {grand[st]}" for st in STATUSES))
+    print(f"[{reg['name']}] {len(reg['lean'])} Lean files, {len(names)} declarations; "
+          f"{cited} citations checked; {grand_n} statements: "
+          + ", ".join(f"{st} {grand[st]}" for st in statuses))
+    if reg["partial_totals"]:
+        for folder, (counts, n) in sorted(totals.items()):
+            print(f"  {folder}: " + ", ".join(f"{st} {counts[st]}" for st in statuses if counts[st])
+                  + f"; total {n}")
+        if pending:
+            print("  totals pending in the README (chapters present: "
+                  f"{len(totals)} of {reg['chapters']}): " + ", ".join(pending))
+    return errors
+
+
+def main():
+    errors = []
+    for reg in REGISTERS:
+        errors += [f"[{reg['name']}] {e}" for e in check(reg)]
     if errors:
         print("\n".join(errors))
         return 1
