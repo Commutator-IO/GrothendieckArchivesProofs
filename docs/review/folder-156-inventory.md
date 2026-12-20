@@ -32,9 +32,9 @@ sources, not a check by us: a « ready » statement can still turn out false.
 | 156-5 | · | · | · | 1 | 11 | · | 1 | 13 |
 | 156-6 | 1 | · | · | · | 17 | 3 | · | 21 |
 | 156-7 | 1 | · | 1 | · | 24 | 6 | · | 32 |
-| 156-8 | 5 | 1 | · | 1 | 21 | 1 | 1 | 30 |
+| 156-8 | 9 | 2 | · | 1 | 19 | 1 | 1 | 33 |
 | 156-9 | 1 | · | 1 | · | 28 | · | · | 30 |
-| **Total** | **10** | **1** | **2** | **5** | **125** | **20** | **2** | **165** |
+| **Total** | **14** | **2** | **2** | **5** | **123** | **20** | **2** | **168** |
 
 ## 156-1
 
@@ -192,7 +192,7 @@ Lean: `Grothendieck/Order/Folder156_7.lean`, `Grothendieck/Order/Folder156_7Fice
 
 ## 156-8
 
-Lean: `Grothendieck/Order/Folder156_8.lean`.
+Lean: `Grothendieck/Order/Folder156_8.lean`; pages 30 and 89–101 also `Grothendieck/Order/Folder156_8Magasin.lean`.
 
 | No. | Page | Label | Content | Axioms | Lean | Status | Note |
 |---|---|---|---|---|---|---|---|
@@ -216,9 +216,12 @@ Lean: `Grothendieck/Order/Folder156_8.lean`.
 | 8.18 | 77 | Corollaire | In the quasi-set case, `Σ_𝓜 ≃ 𝔓(𝓛)` | Mag L | — | ready |  |
 | 8.19 | 85 | Proposition | For a fully faithful support function, `∣supp° Φ∣° = ∣Φ∣°` | Mag 1–4 | — | ready |  |
 | 8.20 | 86 | Corollaires | `Φ ↦ supp° Φ` commutes with suprema, infima and difference | as above | — | ready |  |
-| 8.21 | 96 | Proposition | A finite set of cells is pairwise compatible iff its vertices form a flag and its elements are interstitial | magasin of `L` | — | ready | Induction on the cardinal. Uses `Cell`, `dis`. |
-| 8.22 | 97–98 | Lemme et théorème | Finite figures of the magasin of `L` are flags of flags | magasin of `L` | — | ready |  |
-| 8.23 | 99 | Lemme 1 | Under H, `supp X = supp° X̃ = Omb X` | magasin of `L`, H | `supp_pt` | partial | Points only. Missing: the intervals `S_{a,b}` and the two explicit formulas. Fails without H: `can_supp_segment`. |
+| 8.20a | 92 | Lemme | Mag L 2 holds iff (i) `L` is divisible and (ii) `x ∥ ]a,b[ ⇒ x ≤ a or x ≥ b`; « ou encore » (iii) on the `L_{≤c}` | magasin of `L` | `magL2_iff`, `magL1_iff`, `iv_of_condII`; `anti_magL2_not_condIII`, `condIII'_of_condII`, `threeLines_condIII'_not_magL2` | corrected | Row added: the lemma was missing from the inventory. The (i)+(ii) form holds. (iii) as written fails on a two-element antichain; corrected to « `a` has a strict majorant » it follows from (i)+(ii) but does not imply (ii) (infinite model on three copies of ℚ). The reading's form without (i) is false: `fin2_condII_not_magL2`. Book V reads « b) résulte de a) », proved as `iv_of_condII`. |
+| 8.20b | 93 | Lemme | The magasin of `L` is faithful iff `L` is totally ordered | magasin of `L` | `isFidele_iff` | proved | Row added. The page's four cases. |
+| 8.20c | 93 | Corollaire | The magasin is « parfait » (Book V: « ponctuel ») iff `L` is totally ordered and divisible | magasin of `L` | `magL2_lieux_iff` | proved | Row added. The word is doubtful; formalised as quasi-ensembliste: Mag L 2 with pairwise disjoint lieux. |
+| 8.21 | 96 | Proposition | A finite set of cells is pairwise compatible iff its vertices form a flag and its elements are interstitial | magasin of `L` | `compat_pairwise_iff` | proved | Direct proof, for any part `F` (the page: finite non-empty, by induction). Uses `compat_iff`, the NB of p. 91. Maximality of `F_T` not formalised. |
+| 8.22 | 97–98 | Lemme et théorème | Finite figures of the magasin of `L` are flags of flags | magasin of `L` | `canonFig_dis_iff`, `canonFig_pairwise_dis_iff` | partial | Lemma (p. 97) and corollary (p. 98) proved, for finite flags. Missing: the theorem, `𝒯 ↦ F_𝒯` bijective onto the finite figures (only indicated on the page). |
+| 8.23 | 99 | Lemme 1 | Under H, `supp X = supp° X̃ = Omb X` | magasin of `L`, H | `supp_tilde`, `supp_pt`; `supp_iv`, `ombInt_iv`, `supp_iv_left`, `supp_iv_right` | proved | With Cor. 1–4 of p. 100, the page's proof. `Omb X ⊂ supp X` without H: `ombSet_subset_supp_tilde`. Fails without H: `can_supp_segment`. |
 | 8.24 | 107–108 | Lemme | When the union of two connected préfigures is a préfigure | magasin of `L` | — | ready |  |
 | 8.25 | 108–110 | Théorème | Connected préfigures are `F_D ∖ α`; closed and open ones; components | magasin of `L`, H | — | ready |  |
 | 8.26 | 114 | Lemme | Composition of intervals: `supp° {S_{a,b}, P_b, S_{b,c}} = supp° S_{a,c}` | magasin of `L` | — | ready | « Trivial (sans Hyp) ». |
