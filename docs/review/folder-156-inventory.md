@@ -28,13 +28,13 @@ sources, not a check by us: a « ready » statement can still turn out false.
 | 156-1 | 2 | · | · | 1 | · | 3 | · | 6 |
 | 156-2 | · | · | · | · | 3 | 1 | · | 4 |
 | 156-3 | 2 | 3 | · | · | 4 | · | · | 9 |
-| 156-4 | · | · | · | · | 14 | 6 | · | 20 |
-| 156-5 | · | · | · | 1 | 11 | · | 1 | 13 |
-| 156-6 | 1 | · | · | · | 17 | 3 | · | 21 |
+| 156-4 | 5 | 1 | 1 | 2 | 8 | 3 | · | 20 |
+| 156-5 | · | · | 1 | 1 | 11 | · | · | 13 |
+| 156-6 | 13 | · | · | 1 | 5 | 2 | · | 21 |
 | 156-7 | 11 | · | 1 | 2 | 13 | 5 | · | 32 |
 | 156-8 | 9 | 2 | · | 1 | 19 | 1 | 1 | 33 |
 | 156-9 | 7 | 2 | 1 | · | 20 | · | · | 30 |
-| **Total** | **32** | **7** | **2** | **5** | **101** | **19** | **2** | **168** |
+| **Total** | **49** | **8** | **4** | **8** | **83** | **15** | **1** | **168** |
 
 ## 156-1
 
@@ -78,7 +78,7 @@ Lean: `Grothendieck/Order/Folder156_3.lean`.
 
 ## 156-4
 
-Lean: `Grothendieck/Order/Folder156_4.lean`.
+Lean: `Grothendieck/Order/Folder156_4.lean`, `Folder156_4Axioms.lean` (axioms C of the fourth start, `Depart4`, and of the fifth start, `Depart5`).
 
 | No. | Page | Label | Content | Axioms | Lean | Status | Note |
 |---|---|---|---|---|---|---|---|
@@ -86,26 +86,26 @@ Lean: `Grothendieck/Order/Folder156_4.lean`.
 | 4.2 | 38 | Proposition | `F` is a sub-figure of `G` iff `F` refines `G` and is compatible with it | Fig 2, Cont | — | ready | Short proof on the page. |
 | 4.3 | 41 | Proposition | Three forms of « `F′` is a subdivision of `F` » | Cont 6, Cont 7 | — | ready | Cont 7 was added to close the proof. |
 | 4.4 | 44 | Corollaire | Every open shadow of `F′` lies in the open shadow of a unique element of `F` | Cont 8 | — | ready | The author then objects with pseudo-discs: check the axioms are consistent with that case. |
-| 4.5 | 48 | Corollaire 3 | `G ≤ F` iff `G` is compatible with `F` and refines it | C 4 (corrected) | — | ready |  |
-| 4.6 | 50 | Proposition | `G′ = {X ∈ F′ : X ≪ G}` is the largest sub-figure of `F′` refining `G` | C 4, C 6 | — | ready |  |
-| 4.7 | 51 | Corollaire | `G′` is the infimum of `F′` and `G` for `≪` | C 4, C 6 | — | gap | The step from `Φ ⊂ Ḡ′` to `Φ ≪ G′` is not written on the page. |
-| 4.8 | 56 | Proposition | Sub-figures of `F` are the lower sets of `F̄`; non-empty families have infima | C 1–C 3 | — | ready |  |
-| 4.9 | 56–57 | Proposition | For `F`, `G` disjoint, `𝔉_{≤F} × 𝔉_{≤G} ≃ 𝔉_{≤F∪G}` | C 1–C 3 | — | ready |  |
+| 4.5 | 48 | Corollaire 3 | `G ≤ F` iff `G` is compatible with `F` and refines it | C 4 (corrected) | `Depart4.cor3_p48` | proved | Fourth start (`Depart4.Contree`). `⇒` uses `Σ` reflexive, needed by the page's Cor. 2 but not stated. |
+| 4.6 | 50 | Proposition | `G′ = {X ∈ F′ : X ≪ G}` is the largest sub-figure of `F′` refining `G` | C 1, C 3, C 6 | `Depart4.prop_p50` | proved | The page's argument through `F′ ∩ Ḡ′`. |
+| 4.7 | 51 | Corollaire | `G′` is the infimum of `F′` and `G` for `≪` | C 4, C 6 | — | gap | The step from `Φ ⊂ Ḡ′` to `Φ ≪ G′` is not written on the page. Not attempted in Lean (fourth start). |
+| 4.8 | 56 | Proposition | Sub-figures of `F` are the lower sets of `F̄`; non-empty families have infima | C 1–C 3 | `Depart5.not_prop_p56_a`, `prop_p56_a_of_supPrime`, `prop_p56_b`, `strates_injective` | corrected | a) fails under C 1–C 4: diamond `M₃` (`DiamondM3`), where Corollaire 1 of p. 54 fails too (`not_cor1_p54`); a) holds if the multistrates are sup-prime (the reading's added hypothesis). b) proved from C 1. |
+| 4.9 | 56–57 | Proposition | For `F`, `G` disjoint, `𝔉_{≤F} × 𝔉_{≤G} ≃ 𝔉_{≤F∪G}` | C 1–C 3 | `Depart5.not_prop_p56_57` | refuted | In `M₃` the atoms `a`, `b` are disjoint and the sub-figure `c` of `a ∨ b` is no `F′ ∪ G′`. Under sup-primeness the page's argument should apply; not formalised. |
 | 4.10 | 59–61 | Proposition | `(𝔉, ≤)` under C 1–C 3 is the same as `(𝓜, ≤, R)`, `R` reflexive, symmetric, hereditary | C 1–C 3, finite type | — | ready | Base of steps 4 and 8. |
 | 4.11 | 62–63 | Proposition | Connected components of a figure and of the poset `F̄` | C 1–C 3 | — | ready |  |
-| 4.12 | 73 | Lemme | If `F ≼ K ≤ F` then `K = F` | C 5 | — | gap | Does not follow from C 1–C 4 and C 6–C 7 (p. 74): record the counterexample too. |
-| 4.13 | 76 | Proposition | The refinement of `F′` induced by `G ≪ F` | C 6 | — | gap | The infimum property is Lemme 2 below, abandoned. |
-| 4.14 | 77 | Lemme 1 | First half of the infimum property | C 6 (b) | — | ready | Uses transitivity of induction (p. 49) without saying so. |
-| 4.15 | 78 | Lemme 2 | Second half of the infimum property | C 6 | — | gap | Abandoned on the page, which sends back to p. 51. |
-| 4.16 | 78–79 | Proposition | A strate `X ≪ F` refines a smallest strate of `F` | C 6 (c), finite dimension | — | ready | Finite combinatorial dimension is needed for b). |
-| 4.17 | 80 | Corollaire | `F ≪ G` induces an increasing map `F̄ → Ḡ` | as above | — | ready |  |
-| 4.18 | 80–82 | Corollaire | If `G ≤ F`, every strate of `F` refining `G` is a strate of `G` | C 7, C 8 (a) | — | ready | C 8 is « provisoire ». |
-| 4.19 | 82–83 | Corollaire | `≪` is antisymmetric | C 7₀, C 8 | — | gap | `F = H` is drawn from C 8 (a), which covers multistrates only. |
+| 4.12 | 73 | Lemme | If `F ≼ K ≤ F` then `K = F` | C 5 | `Depart5.lemma_p73`, `not_cor_p74`, `eq_axioms` | proved | Follows from the uniqueness in C 6 (a) alone, not from C 5. The Corollaire of p. 74 through which the page argues is not a consequence of C 1–C 8 (`not_cor_p74`: the page's model, closed parts of `0 < 1`, `≼` = equality), as the page says. |
+| 4.13 | 76 | Proposition | The refinement of `F′` induced by `G ≪ F` | C 6 | `Depart5.prop_p76` | partial | Existence, maximality and strata proved (C 1, C 2, C 6 (a)(b)). The infimum property is Lemme 2 (4.15), open. |
+| 4.14 | 77 | Lemme 1 | First half of the infimum property | C 6 (b) | `Depart5.lemma1_p77` | proved | Transitivity of the induction proved by the uniqueness in C 6 (a). |
+| 4.15 | 78 | Lemme 2 | Second half of the infimum property | C 6 | — | gap | Abandoned on the page. No counterexample among set models (closed compatible parts of a poset, ≤ 6 figures) satisfying C 1–C 8; counterexamples exist once C 5 is dropped. |
+| 4.16 | 78–79 | Proposition | A strate `X ≪ F` refines a smallest strate of `F` | C 6 (c), finite dimension | `Depart5.prop_p78_a` | partial | a) proved under sup-primeness, by C 2 and C 6 (c). b) uses the unproved commutation of induction with infima; no counterexample in the finite search. |
+| 4.17 | 80 | Corollaire | `F ≪ G` induces an increasing map `F̄ → Ḡ` | as above | — | ready | Depends on 4.16 b). |
+| 4.18 | 80–82 | Corollaire | If `G ≤ F`, every strate of `F` refining `G` is a strate of `G` | C 7, C 8 (a) | — | ready | C 8 (0) follows from C 6 (a) (`Depart5.c8₀_of_c6a`); the proof also needs the inverse images of 4.15. No counterexample in the finite search. |
+| 4.19 | 82–83 | Corollaire | `≪` is antisymmetric | C 7₀, C 8 | `Depart5.raff_antisymm`, `raff_trans`, `remarque_p84_i` | proved | The page's proof, with `F ≤ H ≼ F ⇒ F = H` drawn from C 6 (a) (`eq_of_le_sd`) instead of C 8 (a). `≪` is an order under C 6 (a) and C 7₀ (Remarque (i), p. 84). |
 | 4.20 | 88 | Proposition | The multishadow of a figure is an admissible family | fifth start | — | gap | The folder stops on the statement. 156-6 p. 45 turns it into axiom At 8. |
 
 ## 156-5
 
-Lean: `Grothendieck/Order/Folder156_5.lean`.
+Lean: `Grothendieck/Order/Folder156_5.lean`, `Folder156_5Sets.lean` (page 31).
 
 | No. | Page | Label | Content | Axioms | Lean | Status | Note |
 |---|---|---|---|---|---|---|---|
@@ -119,34 +119,34 @@ Lean: `Grothendieck/Order/Folder156_5.lean`.
 | 5.8 | 28 | Proposition | `F.G`, and any family, has an infimum for `≪` | admissible | — | ready |  |
 | 5.9 | 29 | Proposition | `F ↦ F.G` respects `≪`, `≼` and `≤` | admissible | — | ready |  |
 | 5.10 | 29 | Corollaire | Axiom C 6 holds for set figures | admissible | — | ready | Not detailed on the page. |
-| 5.11 | 31 | Corollaire | Four characterisations a)–d) of the extended subdivision `F′` | admissible | — | suspect | The reading: a) is true; b) ⇔ c); d) is equivalent to neither (two-point examples). c) and d) together characterise `F′`. Target: both the refutation and the corrected statement. |
+| 5.11 | 31 | Corollaire | Four characterisations a)–d) of the extended subdivision `F′` | admissible | `Sets.not_corP31`, `example1_p31`, `example2_p31`, `condD_iff` | refuted | a) is struck on the page; b) ⇔ c) ⇔ d) ⇔ `F″ = F′` as stated is false on two points: `{{p},{p,q}}` subdividing `{{p,q}}` satisfies d) not b); `{{p},{q}}` subdividing `{{p},{p,q}}` with `G = {{p}}` satisfies b), c) not d). `condD_iff`: d) means `F′ ⊂ F″`. The true parts (b ⇔ c, c ∧ d characterise `F′`, a) holds) are not formalised. |
 | 5.12 | 40 | Lemme | The coarsest topology finer than `τ` inducing `τ′₀` on a closed `T`, and its closed sets | topology | `glue_admits`, `le_glue` | partial | Proved for preorders (Alexandrov topologies). The page has any topological space, with (b) and (c). |
 | 5.13 | 46 | Corollaire | Contractibility of the fibres passes from `J` to `I` | finite posets | — | ready | Needs a notion of (weakly) contractible poset; a fibre outside `J` has a greatest element. |
 
 ## 156-6
 
-Lean: `Grothendieck/Order/Folder156_6.lean`.
+Lean: `Grothendieck/Order/Folder156_6.lean`, `Grothendieck/Order/Folder156_6Atelier.lean` (the structure `Atelier`, At 1–At 7 as fields, At 8–At 13 as `Atelier.At8` … `Atelier.At13`).
 
 | No. | Page | Label | Content | Axioms | Lean | Status | Note |
 |---|---|---|---|---|---|---|---|
-| 6.1 | 23 | Proposition | `F ≤ G` iff `Multomb F` is a sub-figure of `Multomb G` | At 1–At 5 | — | ready |  |
-| 6.2 | 23 | Corollaire | `Multomb` commutes with `∨` and `∧` of compatible figures | At 1–At 5 | — | ready | The converse on compatibility is false. |
-| 6.3 | 24–27 | Proposition | `G ≪ F` iff `Multomb G ≪ Multomb F` | At 4, At 5 | — | ready |  |
+| 6.1 | 23 | Proposition | `F ≤ G` iff `Multomb F` is a sub-figure of `Multomb G` | At 1, At 2, At 6 | `Atelier.prop23` | proved | The step « sub-figure » uses At 6 (the page: « connu et trivial »). |
+| 6.2 | 23 | Corollaire | `Multomb` commutes with `∨` and `∧` of compatible figures | At 1, At 2 | `Atelier.multomb_sup`, `Atelier.multomb_inf` | proved | `F ≬ G` is the existence of `F ∨ G`. The NB (converse false) is not formalised. |
+| 6.3 | 24–27 | Proposition | `G ≪ F` iff `Multomb G ≪ Multomb F` | At 4, At 5, At 7 | `Atelier.ll_iff_multombLl` | proved | `Multomb G ≪ Multomb F` as on p. 25: `Omb G ⊂ Omb F` and an increasing `f` making (1.42) commute (`MultombLl`). Converse uses At 4 only, not the growth of `f` (p. 27). |
 | 6.4 | 32–33 | Théorème-scholie | Ateliers (At 1–At 7) are the same as pairs `(𝓜, 𝔉)` with At\*1–At\*4 | At 1–At 7 | — | gap | Not proved; the category is not specified, and nothing ensures At 6 and At 7. |
-| 6.5 | 41 | Proposition | Specious closed parts of `𝔉` correspond to closed parts of `𝓜` | At 1, At 2 | — | ready | Birkhoff representation. `specious_iff` is the trivial case of p. 40. |
-| 6.6 | 45–46 | Corollaire | Four forms of `X ≤ Y` by small shadows; bijection of sub-figures | At 1–At 8 | — | ready | At 8 is strong: `at8_iff_discrete` (a trivial atelier satisfies it only if discrete). |
+| 6.5 | 41 | Proposition | Specious closed parts of `𝔉` correspond to closed parts of `𝓜` | At 2 | `Atelier.speciousEquiv` | proved | An `Equiv`; only At 2 is used. `specious_iff` is the trivial case of p. 40. |
+| 6.6 | 45–46 | Corollaire | Four forms of `X ≤ Y` by small shadows; bijection of sub-figures | At 1, At 2, At 5, At 8 | `Atelier.le_iff_omb`, `Atelier.multomb_injOn`, `Atelier.exists_multomb_eq` | proved | Four forms a)–d) and the bijection (1.53). Not formalised: « `F` élémentaire iff `multomb F` l'est ». `at8_iff_discrete`: At 8 is strong. |
 | 6.7 | 49 | Lemme | `φ ↦ φ⁻¹` from increasing maps to maps of closed parts: injective, with its image | posets | `pull_injective`, `exists_pull`, `pull_iSup₂`, `pull_iInf₂` | proved | False for preorders: `not_pull_injective_preorder`. |
 | 6.8 | 58 | Corollaire | Finitely specious set-theoretic ateliers correspond to pairs `(𝓛, 𝓜)` | Atens♯1, Atens♯2 | — | ready |  |
-| 6.9 | 59 | Proposition | `F ∥ G` iff all their strates are pairwise disjoint | At 1–At 3 | — | ready | Stability (1.58) does not follow from Atens♯ (counterexample p. 60): formalise it too. |
+| 6.9 | 59 | Proposition | `F ∥ G` iff all their strates are pairwise disjoint | At 2, At 3 | `Atelier.disj_iff_strates` | proved | The counterexample of p. 60 to (1.58) (Atens♯) is not formalised. |
 | 6.10 | 62 | Corollaire | Two figures are disjoint iff their lieux are; stability (1.58) | At 9, Atens 2 | — | ready |  |
-| 6.11 | 64 | Proposition | `Inf≪(F′, G)` exists and is `{X ∈ F′ : X ≪ G}` | At 4, At 7 | — | ready |  |
-| 6.12 | 65 | Lemme | A strate of `F′` with an interior refinement in `G` refines `G` | At 4, At 7 | — | ready |  |
-| 6.13 | 66 | Corollaire 1 | If `F′ ≤ F` then `F′∣G = F′ ∧ G` | At 4, At 7 | — | ready |  |
-| 6.14 | 66 | Corollaire 2 | `G ↦ F′∣G` commutes with suprema and infima | At 4, At 7 | — | ready | It is `φ⁻¹`: reuse `pull`. |
-| 6.15 | 66 | Corollaire 3 | A refinement of `sup F_i` is known by its restrictions | At 4, At 7 | — | ready |  |
+| 6.11 | 64 | Proposition | `Inf≪(F′, G)` exists and is `{X ∈ F′ : X ≪ G}` | At 1, At 2, At 4, At 5, At 7 | `Atelier.prop64`, `Atelier.IsRestr.ll` | proved | `F′∣G` is the predicate `IsRestr` (formula (1.60)). |
+| 6.12 | 65 | Lemme | A strate of `F′` with an interior refinement in `G` refines `G` | At 4, At 5, At 7 | `Atelier.lemma65` | proved |  |
+| 6.13 | 66 | Corollaire 1 | If `F′ ≤ F` then `F′∣G = F′ ∧ G` | At 2, At 4, At 6 | `Atelier.restr_isGLB` | proved |  |
+| 6.14 | 66 | Corollaire 2 | `G ↦ F′∣G` commutes with suprema and infima | At 2, At 4, At 5 | `Atelier.restr_isLUB`, `Atelier.restr_isGLB_of_nonempty` | proved | Infima of non-empty families. By `φ⁻¹` as on the page (`ll_iff_least_le`), stated on deployments rather than through `pull`. |
+| 6.15 | 66 | Corollaire 3 | A refinement of `sup F_i` is known by its restrictions | At 2, At 4, At 5 | `Atelier.cor3_66` | proved | (i)–(iii). |
 | 6.16 | 71–72 | Corollaire 4 | Which sets of lieux are discrete figures refining `F` | At 11 | — | gap | Stated without proof. |
-| 6.17 | 72 | Corollaire 5 | A proper sub-figure `G < F` misses a lieu of `F` | At 8–At 10 | — | ready |  |
-| 6.18 | 73 | Proposition (?) | `F′ ≬ G′` iff `F′∣K ≬ G′∣K` | At 4, then At 12 | — | gap | Marked « ? »; the converse became an axiom. |
+| 6.17 | 72 | Corollaire 5 | A proper sub-figure `G < F` misses a lieu of `F` | At 2, At 3, At 5, At 8–At 10 | `Atelier.cor5_72` | proved | The page's first route (At 9, At 10). At 10 is the reading's restitution of the oblique note of p. 64. |
+| 6.18 | 73 | Proposition (?) | `F′ ≬ G′` iff `F′∣K ≬ G′∣K` | At 4, then At 12 | `Atelier.prop73_of_compat` | partial | Direct sense (`F′ ≬ G′ ⇒ F′∣K ≬ G′∣K`, and `F′ ∨ G′ ≪ F ∨ G`) proved. The converse is not proved on the page; it became At 12. |
 | 6.19 | 81 | Proposition | A figure disjoint from `F′` and not from `F` can be taken refining `F` | At 8–At 10, At 13 | — | ready |  |
 | 6.20 | 82 | Lemme | `H ∥ F′` iff `H ∥ F′_G`, for `H ≪ G ≤ F` | At 4, At 9, At 10 | — | ready |  |
 | 6.21 | 83–84 | Corollaire | Three forms of « `F′` is a subdivision of `F` » | At 4, At 13 | — | ready |  |
