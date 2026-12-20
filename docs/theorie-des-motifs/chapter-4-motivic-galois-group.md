@@ -5,7 +5,8 @@ runs *Descriptions transcendantes de motifs en car. 0 … doubles réseaux etc.*
 pleinement fidèles sur catégories des motifs, liés à théorie de Hodge* and *Remarques sur la
 caractérisation des classes de coh. D.R. essentiellement algébriques*; folder 13 (51 pages).
 Lean: `Grothendieck/AlgebraicGeometry/Folder13.lean` (pp. 33, 47), restated in
-`Solution/Folder13.lean`; `Folder13Hodge.lean` (pp. 3–5); `Folder13Connections.lean` (pp. 22–24).
+`Solution/Folder13.lean`; `Folder13Hodge.lean` (pp. 3–5); `Folder13Connections.lean` (pp. 22–24);
+`Folder13DoubleLattices.lean` (pp. 33–34, 48).
 Issue #235, steps 0, 1 and 5.
 [Back to the register](README.md).
 
@@ -30,7 +31,8 @@ algebraic de Rham classes.
 
 The whole folder presupposes a neutral Tannakian category of motives, which the standard
 conjectures would give. Most statements are therefore *conjecture* here, with the conjecture
-named; the formal parts (characters of tori, bilinear forms, group actions) are *ready*.
+named. The formal parts (characters of tori, bilinear forms, connections, group actions) are
+proved in step 5 on groups of points or in matrix models; § 5, item 5, says what was found.
 
 Mathlib has group actions and their fixed points, sets with pointwise actions, algebraic numbers
 and `Transcendental`, Lie algebras and derivations, bilinear forms, `ℂ` and complex conjugation.
@@ -139,9 +141,12 @@ principal covering of group `G(ℚ)` and `g : P → 𝒥` a `Γ`-morphism.
 **13.9 — Rigidified subordinations and moduli (pp. 10–11).** `Γ_0`-rigidified subordinations; the
 moduli space `𝒥/Γ_0`, analytic when `Γ_0` acts properly, a « variété de modules » of level
 `Γ_0`.
-**Lean:** none. Status: *gap*. Analytic for `Γ_0` arithmetic and torsion-free; algebraic only in
-the Hermitian case (Baily–Borel), not in general (Griffiths–Robles–Toledo, « Quotients of
-non-classical flag domains are not algebraic », 2014).
+**Lean:** none. Status: *not formalised* (period domains and complex analytic spaces are not in
+Mathlib). What the page asserts holds: the quotient of a complex manifold by a group acting
+properly discontinuously is a normal complex analytic space (H. Cartan, 1957), a manifold for
+`Γ_0` torsion-free. « Variété de modules » in the algebraic sense holds only in the Hermitian case
+(Baily–Borel, 1966), not in general (Griffiths–Robles–Toledo, « Quotients of non-classical flag
+domains are not algebraic », 2014).
 
 **13.10 — The letter: Tate forbids non-constant algebraic families (p. 13).** By Tate's conjecture,
 a polarised analytic family of Hodge structures over a smooth connected simply connected `X` over
@@ -152,8 +157,15 @@ the fixed part (Deligne, Théorie de Hodge II, § 4.1) makes the family constant
 
 **13.11 — A question to test it (p. 14).** Is there a smooth projective surface with `H^{1,1}`
 spanned by algebraic cycles and `h^{0,2} ≥ 2`?
-**Lean:** none. Status: *gap* (question). Surfaces with maximal Picard number answer it; to be
-checked in Beauville, « Some surfaces with maximal Picard number », 2014.
+**Lean:** none. Status: *not formalised* (no Hodge theory of surfaces in Mathlib). The answer is
+yes. Take `Y = C × C` with `C` of genus `g ≥ 2` whose Jacobian is isogenous to `E^g`, `E` with
+complex multiplication. For example, `y² = x⁶ + 1` has the two quotients `y² = u³ + 1` (by
+`x ↦ -x` and by `x ↦ 1/x`), both with `j = 0`. Then `ρ(Y) = 2 + rk End(J(C)) = 2 + 2g² = h^{1,1}(Y)`
+and `h^{0,2}(Y) = g² ≥ 4`. The formula `NS(C × C) ≅ ℤ² ⊕ End(J(C))` is classical (Birkenhake–Lange,
+*Complex abelian varieties*, § 11.5); Beauville, « Some surfaces with maximal Picard number »
+(2014), discusses such examples. His preceding question (can a single Hodge structure with even
+partial degrees, `G_ℝ` compact and `G` not commutative, be algebraic?) is not counted and not
+answered here.
 
 **13.12 — The postscript: `𝒥` and its families (pp. 15–16).** `𝒥 = G(ℝ)^∘/(G(ℝ)^∘ ∩ C_ℝ(ℝ))` has a
 `G(ℝ)`-invariant complex structure; each `(V, V_0)` gives a polarisable analytic family of Hodge
@@ -164,12 +176,23 @@ projective homogeneous fibres under `K_ℂ`, hence simply connected.
 **13.13 — Modular varieties `𝒥/Γ` (pp. 16–18).** The modular varieties are the `𝒥/Γ`, `Γ`
 commensurable with `G(ℤ)`, possibly under extra arithmetic or geometric conditions; for
 `G = SO(φ)` they generalise Siegel's half-space and should be universal.
-**Lean:** none. Status: *gap* (programme). See 13.9 on algebraicity.
+**Lean:** none. Status: *conjecture* (his programme). Settled since: for `𝒥` not Hermitian
+symmetric the `𝒥/Γ` are not algebraic (Griffiths–Robles–Toledo, 2014). The class that works is
+that of Shimura varieties (Deligne, « Travaux de Shimura », Sém. Bourbaki 389, 1971; « Variétés de
+Shimura », 1979). Their condition that `𝔤` carry only the types `(-1,1)`, `(0,0)`, `(1,-1)` is the
+« geometric » condition on `G_ℝ` he foresees. See also 13.9.
 
 **13.14 — An apparent contradiction (p. 18).** For `G(ℝ)` compact, `𝒥` is a projective homogeneous
 space (Borel); with the GAGA yoga the family would be a motive over a simply connected `X`,
 contradicting Tate. « So I really do not know what to believe! »
-**Lean:** none. Status: *gap*. The page does not decide; neither does the reading.
+**Lean:** none. Status: *not formalised* (period domains). The page does not decide. Resolved
+since by Griffiths transversality (1968), which the 1965 letter does not have. A family of Hodge
+structures of geometric origin has a horizontal period map, with tangent in `𝔤^{-1,1}`. For
+`G(ℝ)` compact, `ad C` is trivial on `𝔤`, so `𝔤` has only the types `(p, -p)` with `p` even and
+`𝔤^{-1,1} = 0`. Every horizontal map to `𝒥` is then constant, and the tautological family on `𝒥`
+is not a variation of Hodge structure, hence not a motive over `X`. So there is no contradiction
+with Tate's conjecture. The premise of 13.10 (« polarized complex analytic family ») should
+include transversality.
 
 **13.15 — A necessary condition (p. 19).** Granting Tate and Hodge, for `𝒥/Γ` and `V/Γ` to be
 algebraic, the smallest algebraic subgroup containing `g i_0(𝕌_ℝ) g^{-1}` and `Γ_0` must be `G`.
@@ -226,7 +249,12 @@ conjectures). For motives of abelian varieties, unconditionally with absolute Ho
 its Hodge structure, `T_DR` with its filtration; conditions: 1) Hodge structures; 2) intrinsic;
 3) restriction of scalars. « On ne sait pas expliciter 2) et 3) directement en termes des
 données a) … ! »
-**Lean:** none. Status: *gap*.
+**Lean:** none. Status: *conjecture* (as 13.19: the data exist only given a neutral Tannakian
+category of motives over `k`). The reconstruction is then Tannakian duality (Saavedra Rivano,
+1972; Deligne–Milne, 1982), not in Mathlib. Condition 2) (« intrinsèque ») is not defined on the
+page. His N.B., that 2) and 3) cannot be made explicit in terms of a)–g), is a remark of
+ignorance, not a claim to check. Today 3) is the question of descending Hodge cycles to `k`,
+answered for abelian varieties by absolute Hodge cycles (Deligne, LNM 900, 1982).
 
 **13.21 — The image of the motivic `π_1` (p. 29).** The image of the connected component in `G`
 should lie in (be) the `ℚ`-subgroup generated by `i_1`, `i_2` (the Mumford–Tate group).
@@ -234,7 +262,12 @@ should lie in (be) the `ℚ`-subgroup generated by `i_1`, `i_2` (the Mumford–T
 transcription « doit être alors ».
 
 **13.22 — The element `ψ` (p. 29).** Condition 1) alone defines `ψ ∈ Q(ℂ)` with `ψ̄ = ψ^{-1}`.
-**Lean:** none. Status: *gap*.
+**Lean:** none. Status: *reading to check*. The defining condition differs between the
+transcriptions. Ours has `ψ̄ = ψ^{-1}`. Book II (scan 030) has the bigrading transported by `φ`
+satisfying `\overline{T^{pq}} = T^{qp}`, which is Hodge symmetry and the usual way of splitting the
+Hodge filtration by its conjugate. Under Book II's reading the statement is the existence of that
+splitting for a Hodge structure, classical (Deligne, Hodge II, § 1.2). Ours would be a condition on
+`ψ` itself whose meaning depends on how complex conjugation acts on `Q(ℂ)`.
 
 **13.23 — The factor `2iπ` (p. 29).** On `P ×^G 𝔾_m`, `φ̇ = (2iπ)^{-1} α_ℂ` (« à voir »), an
 arithmetic restriction on the data.
@@ -258,8 +291,17 @@ closure of `g`; `x ∈ V ∩ T'(V)` iff `R ⊂ G_{x,K}` (faithfully flat descent
 subgroup generated by the image of `R` in `G`, `V ∩ T'(V) = V^H`; the functor to double lattices
 is fully faithful iff `V^H = V^G` for all `V`; the same for any `P` through the bitorsor map
 `P × P → G_K`.
-**Lean:** none. Status: *not formalised* (affine group schemes, scheme-theoretic images, descent).
-The page writes `T'(W)` where `T'(V)` is meant (both transcriptions).
+**Lean:** `Grothendieck.Folder13.inter_eq_invariants`, `mem_smul_fixedPts_iff`, `closure_pairs`,
+`transporter_mul`, `inter_eq_iff` (with `fixedPts`, `transporter`, `groupH`, `invariantsIn`).
+Status: *partial*. Proved with Galois descent on points in place of faithfully flat descent. A
+group `A` (for `Aut(L/K)`) acts on `𝒢 = G(L)` by automorphisms and compatibly on `V ⊗ L`, and
+`V ⊗ K` is the set of `A`-fixed points. Then `x ∈ V` lies in `g(V ⊗ K)` iff every `g σ(g)⁻¹`
+fixes `x`, and `V ∩ T'(V) = V^H` with `H` generated by these. `H` is also generated by all
+`t s⁻¹` with `s`, `t` conjugates of `g` (the page's form), and does not change when `g` becomes
+`g a` with `a ∈ G(K)`. For each `V`, `V ∩ T'(V) = V^G` iff `V^H = V^G`. Not formalised: `H` as a
+closed algebraic subgroup of `G` over `k` (the conjugates of `g` stand for the points of its locus
+`T_K`), the faithfully flat descent, and the case of a non-trivial `P`. The page writes `T'(W)`
+where `T'(V)` is meant (both transcriptions).
 
 **13.27 — The adelic recapitulation (pp. 36–37).** Data A)–G) for a category of motives over
 `K ⊂ ℂ` (`π_1 → G(𝔸)`, the torsors, the connection) and properties 1)–9): 1) `i_2^ℂ` and `i_1^ℂ`
@@ -291,7 +333,12 @@ Mumford–Tate group).
 with integrable connection, `T_DR` with a `⊗`-filtration; data A)–E); N.B.: A), B), C) and
 `f(ξ_0)` should determine D) and E); « Formule analytique de prolongement de `f` ? Relations entre
 D) et E) ?? [Jugendtraum ?] ».
-**Lean:** none. Status: *gap* (questions).
+**Lean:** none. Status: *conjecture* (questions, on a conjectural category of motives over the base).
+That D) is determined by its value at one point when B) carries the Hodge filtration is analytic
+continuation of the period map (Griffiths). The relations between the transcendental data D) and
+the adelic data E) are of the kind of the Mumford–Tate conjecture and of Kronecker's
+« Jugendtraum » (Hilbert's twelfth problem). Both are open in general and settled for CM motives
+(Shimura–Taniyama; Deligne, LNM 900).
 
 **13.33 — Full faithfulness via Hodge (p. 45, 1)).** For `S` regular over `ℚ` with `ξ` over the
 generic point: a) `M ↦ (T_DR(M_y)` filtered, `T_B(M_ξ)`, `φ_M)` is fully faithful (« moyennant
@@ -326,7 +373,15 @@ lines and of `V^G` is the edition's model, written on neither page.
 
 **13.39 — The reduction inside `G` (p. 48).** `x ∈ V̄ ∩ g(V̄)` iff `R̄ ⊂ G_x`, `R̄` the closure of
 `(s, t) ↦ s^{-1} t`; the group `H` of pp. 33–34.
-**Lean:** none. Status: *not formalised* (as 13.26).
+**Lean:** `Grothendieck.Folder13.fixed_inter_eq_invariants`. Status: *partial*, as 13.26, with
+`K = ℚ̄`, `L = ℂ`. The page writes `(s, t) ↦ s^{-1} t` for `R̄`, two lines after
+`t s^{-1} ∈ G_x(ℂ)` (both transcriptions). The form `t s^{-1}` of p. 33 is the one for which the
+criterion holds, and for which the margin's « `R̄`, `H̄` ne dépendent pas du choix de `g` mod
+`G(ℚ̄)` » holds (`transporter_mul`). The Lean uses it. Book II also reads, unstruck, « Il suffit
+que l'on ait `H = G`, mais cette condition n'est pas nécessaire à priori, car un `k`-gpe de Borel de
+`G` a cette propriété ». Ours has it inside the struck block. The remark is true: for `G` connected
+and `B` a Borel subgroup, `V^B = V^G`, because `g ↦ g v` factors through the projective `G/B`
+into the affine `V` (outside the count, recorded in `review/transcriptions.md`).
 
 **13.40 — Not fully faithful off `ℚ̄` (p. 48, 5)).** For `k` of finite type over `ℚ`, `(4.1)` is not
 fully faithful in general (« idiot ! »); a « disproportion » result might hold for `M` fixed.
@@ -353,7 +408,10 @@ a faithful representation `V'` with `V'^T ≠ V'^{G'}`, `T` the image of
 of pp. 33–34.
 
 **13.45 — The converse of b) (p. 51, 3°).** Taking all embeddings `K → ℂ`, with a) if needed.
-**Lean:** none. Status: *gap* (question, the last line of the folder).
+**Lean:** none. Status: *conjecture* (question, the last line of the folder; open). A positive
+answer would characterise the de Rham classes of algebraic origin by reality conditions at all
+complex places, a strong form of the Hodge conjecture combined with the period conjecture of
+13.36. It is not settled even for abelian varieties.
 
 ## 4. Status table
 
@@ -367,46 +425,46 @@ of pp. 33–34.
 | 13.6 | 5 | Théorème | `G` reductive | — | not formalised | Cartan involution; (iii) equivalent under reductivity. |
 | 13.7 | 6–7 | `G`-subordination, `𝒥` | | — | not formalised | Griffiths–Schmid. |
 | 13.8 | 8–10 | classification | | — | not formalised | |
-| 13.9 | 10–11 | `𝒥/Γ_0` | | — | gap | Not algebraic in general (GRT 2014). |
+| 13.9 | 10–11 | `𝒥/Γ_0` | | — | not formalised | Analytic (Cartan); not algebraic in general (GRT 2014). |
 | 13.10 | 13 | letter | Tate | — | conjecture | Fixed part theorem for geometric families. |
-| 13.11 | 14 | question | | — | gap | Maximal Picard number. |
+| 13.11 | 14 | question | | — | not formalised | Yes: `C × C`, `J(C) ~ E^g`, `E` CM. |
 | 13.12 | 15–16 | P.S., `𝒥` | | — | not formalised | Griffiths–Schmid. |
-| 13.13 | 16–18 | `𝒥/Γ` | | — | gap | Programme. |
-| 13.14 | 18 | Borel argument | GAGA yoga, Tate | — | gap | Undecided on the page. |
+| 13.13 | 16–18 | `𝒥/Γ` | | — | conjecture | Programme; Shimura varieties; GRT 2014. |
+| 13.14 | 18 | Borel argument | GAGA yoga, Tate | — | not formalised | Resolved by Griffiths transversality. |
 | 13.15 | 19 | necessary condition | Tate, Hodge | — | conjecture | |
 | 13.16 | 19 | question | | — | not formalised | Borel density. |
 | 13.17 | 22–23 | connections | | `Grothendieck.Folder13.curvature_eq`, `Grothendieck.Folder13.integrable_iff` | partial | Matrices; Tannakian step not formalised. |
 | 13.18 | 24 | `𝔫` | | `Grothendieck.Folder13.not_lie_subalgebra`, `Grothendieck.Folder13.lieSpan_le_commutant` | corrected | `𝔫` not a Lie subalgebra (`GL₂`, `ℚ(t)`); Lie span suffices. |
 | 13.19 | 26–27 | torsor of periods | standard conj. | — | conjecture | (12): `G'` for `G''`. |
-| 13.20 | 27–28 | a)–g), 1)–3) | | — | gap | « On ne sait pas expliciter ». |
+| 13.20 | 27–28 | a)–g), 1)–3) | standard conj. | — | conjecture | « On ne sait pas expliciter ». |
 | 13.21 | 29 | image of `π` | Hodge | — | conjecture | « dans » / « alors ». |
-| 13.22 | 29 | `ψ` | | — | gap | |
+| 13.22 | 29 | `ψ` | | — | reading to check | `ψ̄ = ψ^{-1}` / Hodge symmetry (Book II). |
 | 13.23 | 29 | `2iπ` | | — | not formalised | Period of `ℚ(1)`. |
 | 13.24 | 30–31 | converse | Hodge | — | conjecture | Not sufficient. |
 | 13.25 | 33 | doubles réseaux | | `Grothendieck.Folder13.mem_inter_smul_iff` | partial | Sets with an action. |
-| 13.26 | 33–34 | `V^H = V^G` | | — | not formalised | Group schemes, descent; `T'(W)`. |
+| 13.26 | 33–34 | `V^H = V^G` | | `Grothendieck.Folder13.inter_eq_invariants`, `Grothendieck.Folder13.inter_eq_iff`, `Grothendieck.Folder13.closure_pairs` | partial | Galois descent on points; `T'(W)`. |
 | 13.27 | 36–37 | A)–G), 1)–9) | Tate, Hodge | — | conjecture | 1): conjugate (second transcription). |
 | 13.28 | 38 | 12) | | — | not formalised | Period map. |
 | 13.29 | 38 | 13), 13) | Hodge | — | conjecture | Two items numbered 13). |
 | 13.30 | 39 | 10) | Hodge | — | conjecture | MT group = motivic group. |
 | 13.31 | 39 | 16) | Hodge, 9) | — | conjecture | |
-| 13.32 | 40–43 | A)–E), N.B. | | — | gap | « Jugendtraum ? ». |
+| 13.32 | 40–43 | A)–E), N.B. | motives over S | — | conjecture | Questions; « Jugendtraum ? ». |
 | 13.33 | 45 | 1) a), b) | Hodge | — | conjecture | |
 | 13.34 | 46 | 2) | Tate; Hodge | — | conjecture | Faltings for abelian varieties. |
 | 13.35 | 46 | 3) | Hodge | — | conjecture | |
 | 13.36 | 47 | 4) double réseau | | — | conjecture | Period conjecture; open. |
 | 13.37 | 47 | `V^G ⊂ V ∩ g(V̄)` | | `Grothendieck.Folder13.invariants_subset_inter_smul` | proved | |
 | 13.38 | 47 | rank one | `π` transcendental | `Grothendieck.Folder13.tate`, `isAlgebraic_I`, `isAlgebraic_of_zpow` | partial | Lindemann as hypothesis; model not on the page. |
-| 13.39 | 48 | `R̄ ⊂ G_x` | | — | not formalised | As 13.26. |
+| 13.39 | 48 | `R̄ ⊂ G_x` | | `Grothendieck.Folder13.fixed_inter_eq_invariants` | partial | As 13.26; `s^{-1}t` read `t s^{-1}`. |
 | 13.40 | 48 | 5) | | — | not formalised | « idiot ! ». |
 | 13.41 | 49 | 6) | Tate or Hodge | — | conjecture | Double-level conjecture. |
 | 13.42 | 50 | a), b) | | — | not formalised | Classical. |
 | 13.43 | 50 | 1° | | — | reading to check | Illegible. |
 | 13.44 | 50 | 2° | | — | reading to check | Partly illegible. |
-| 13.45 | 51 | 3° | | — | gap | Last line. |
+| 13.45 | 51 | 3° | | — | conjecture | Question, open. |
 
-Totals: proved 3, corrected 1, partial 4, not formalised 13, ready 0, gap 8, conjecture 14, reading
-to check 2; 45 statements.
+Totals: proved 3, corrected 1, partial 6, not formalised 14, conjecture 18, reading to check 3; no
+ready, gap or suspect left; 45 statements.
 
 ## 5. Divergences and doubts
 
@@ -424,18 +482,24 @@ to check 2; 45 statements.
    Faltings for abelian varieties (13.34); the fixed part theorem for 13.10 in the geometric case.
 3. **Slips of the page** (both transcriptions agree): p. 4 `ℚ(1)` for the object of bidegree
    `(1,1)`; p. 5 « impliquent (iii) » where, under reductivity, (iii) is equivalent; p. 27 (12)
-   `G'` for `G''`; p. 34 `T'(W)` for `T'(V)`; p. 38 two items numbered 13).
+   `G'` for `G''`; p. 34 `T'(W)` for `T'(V)`; p. 38 two items numbered 13); p. 48
+   `(s, t) ↦ s^{-1} t` for `t s^{-1}` (13.39).
 4. **Transcriptions differ** on p. 36, property 1) (ours `i_2^ℂ = i_1^ℂ`, the second
-   `\overline{i_1^ℂ}`), and on p. 29 (« dans » / « alors » the subgroup); see
-   `review/transcriptions.md`.
-5. **Step 5 of #235.** Done on pp. 3–5 (`Folder13Hodge.lean`): 13.3 and 13.4 *proved*, 13.5
-   *partial* (on points); pp. 22–24 (`Folder13Connections.lean`): 13.17 *partial*, 13.18
-   *corrected* (`𝔫` is not a Lie subalgebra in general; the Lie algebra it generates suffices, as
-   his own N.B. says). Still within reach at the start of step 5: the
-   double-lattice criterion 13.26 in the setting of an abstract group acting on a vector space
-   with two rational structures, if `H` is replaced by the abstract subgroup generated by the
-   transporter (the scheme-theoretic closure is out of reach); 13.38 without `hπ` once Lindemann's
-   theorem is in Mathlib.
-6. **Compared with the second transcription**: read on pp. 1, 5, 34, 47, searched for the key
-   formulas on pp. 19, 29, 36, 38 (scan = page + 1, checked on pp. 1, 5, 34, 47). The other pages
-   are left to the reviewer.
+   `\overline{i_1^ℂ}`), on p. 29 (« dans » / « alors » the subgroup; the condition defining `ψ`,
+   13.22), on p. 4 (« symétrique » struck or inserted in (**), 13.4), on p. 24 (the N.B., 13.18)
+   and on p. 48 (the Borel remark, struck in ours); see `review/transcriptions.md`.
+5. **Step 5 of #235** (20 December). Every row has a final status.
+   - Pp. 3–5 (`Folder13Hodge.lean`, #290): 13.3 and 13.4 *proved*, 13.5 *partial*, all on points.
+     The bracket of p. 5 needs the symmetry of `φ(x, Cy)` (struck in ours, inserted in Book II).
+   - Pp. 22–24 (`Folder13Connections.lean`, #292): 13.17 *partial*. 13.18 *corrected*: the claim
+     that `𝔫` is a Lie subalgebra is false (`GL₂` over `ℚ(t)`), and the Lie algebra it generates
+     suffices, as his own N.B. says.
+   - Pp. 33–34 and 48 (`Folder13DoubleLattices.lean`): 13.26 and 13.39 *partial*, by Galois
+     descent on points, with `H` the abstract subgroup generated by the `g σ(g)⁻¹`.
+   - Reclassified with their reasons: 13.9, 13.11, 13.14 *not formalised*, with the answers known
+     today. 13.13, 13.20, 13.32, 13.45 *conjecture*. 13.22 *reading to check*.
+   - Still open in Lean: 13.38 without `hπ` (Lindemann is not in Mathlib at the pinned revision),
+     and everything that needs affine group schemes, Tannakian duality or period domains.
+6. **Compared with the second transcription**: read on pp. 1, 3–5, 14, 18, 22–24, 29, 33–34,
+   47–48, searched for the key formulas on pp. 19, 36, 38 (scan = page + 1, checked by the
+   « archive sheet number » of each scan read). The other pages are left to the reviewer.

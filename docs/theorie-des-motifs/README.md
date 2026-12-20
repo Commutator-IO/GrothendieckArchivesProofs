@@ -36,7 +36,7 @@ The chapter numbers are ours; he did not number these folders.
 | 1. Tensor categories and Tannaka duality | 10 | [chapter-1-tensor-categories.md](chapter-1-tensor-categories.md) | `Grothendieck/RepresentationTheory/Folder10.lean` |
 | 2. Correspondences and Poincaré algebras | 11 | [chapter-2-correspondences.md](chapter-2-correspondences.md) | `Grothendieck/AlgebraicGeometry/Folder11.lean`, `Grothendieck/AlgebraicGeometry/Folder11GradedPoincare.lean`, `Grothendieck/AlgebraicGeometry/Folder11Correspondences.lean`, `Grothendieck/AlgebraicGeometry/Folder11Bivariant.lean` |
 | 3. The category of motives, weights and levels | 12 | [chapter-3-category-of-motives.md](chapter-3-category-of-motives.md) | `Grothendieck/AlgebraicGeometry/Folder12ImmersionLevel.lean` |
-| 4. Motivic Galois group, Hodge group, periods | 13 | [chapter-4-motivic-galois-group.md](chapter-4-motivic-galois-group.md) | `Grothendieck/AlgebraicGeometry/Folder13.lean`, `Grothendieck/AlgebraicGeometry/Folder13Hodge.lean`, `Grothendieck/AlgebraicGeometry/Folder13Connections.lean` |
+| 4. Motivic Galois group, Hodge group, periods | 13 | [chapter-4-motivic-galois-group.md](chapter-4-motivic-galois-group.md) | `Grothendieck/AlgebraicGeometry/Folder13.lean`, `Grothendieck/AlgebraicGeometry/Folder13Hodge.lean`, `Grothendieck/AlgebraicGeometry/Folder13Connections.lean`, `Grothendieck/AlgebraicGeometry/Folder13DoubleLattices.lean` |
 | 5. Algebraic cycles and Albanese equivalence | 14 | [chapter-5-algebraic-cycles.md](chapter-5-algebraic-cycles.md) | `Grothendieck/AlgebraicGeometry/Folder14AlbaneseProduct.lean` |
 | 6. Arithmetic theory | 15 | [chapter-6-arithmetic-theory.md](chapter-6-arithmetic-theory.md) | none |
 | 7. Hard Lefschetz and the standard conjectures | 16 | [chapter-7-hard-lefschetz.md](chapter-7-hard-lefschetz.md) | `Grothendieck/AlgebraicGeometry/Folder16.lean`, `Grothendieck/AlgebraicGeometry/Folder16Primitive.lean`, `Grothendieck/AlgebraicGeometry/Folder16Problem5.lean`, `Grothendieck/AlgebraicGeometry/Folder16Graduation.lean`, `Grothendieck/AlgebraicGeometry/Folder16Formulaire.lean` |
@@ -117,12 +117,12 @@ checks each row and the Total against the chapters.
 | 10 | 9 | 1 | 9 | 35 | 99 | 24 | 13 | · | · | · | 190 |
 | 11 | 13 | 2 | · | 15 | 2 | · | · | 1 | · | · | 33 |
 | 12 | · | · | 1 | 2 | 24 | 48 | 1 | 19 | 8 | 16 | 119 |
-| 13 | 3 | 1 | · | 4 | 13 | 14 | 2 | · | 8 | · | 45 |
+| 13 | 3 | 1 | · | 6 | 14 | 18 | 3 | · | · | · | 45 |
 | 14 | · | · | · | 2 | 40 | 17 | 5 | 6 | 12 | 4 | 86 |
 | 15 | · | · | · | · | 85 | 24 | 1 | 37 | 10 | 9 | 166 |
 | 16 | 22 | 3 | 2 | 13 | 10 | 1 | 1 | · | · | · | 52 |
 | 18 | 1 | · | · | 1 | · | 10 | 4 | 23 | 1 | 4 | 44 |
-| **Total** | **48** | **7** | **12** | **72** | **273** | **138** | **27** | **86** | **39** | **33** | **735** |
+| **Total** | **48** | **7** | **12** | **74** | **274** | **142** | **28** | **86** | **31** | **33** | **735** |
 
 ## Conjectures, errata and review
 
