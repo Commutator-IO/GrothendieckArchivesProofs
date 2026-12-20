@@ -152,6 +152,7 @@ public import Grothendieck.Geometry.Folder69FiveBases
 public import Grothendieck.Geometry.Folder69Petersen
 public import Grothendieck.Geometry.Folder69SkewPairs
 public import Grothendieck.Geometry.Folder70
+public import Grothendieck.Geometry.Folder70Group
 public import Grothendieck.Geometry.Folder72
 public import Grothendieck.Geometry.Folder73
 public import Grothendieck.Geometry.Folder85
