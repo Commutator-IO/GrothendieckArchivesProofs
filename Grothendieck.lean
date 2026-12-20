@@ -221,6 +221,7 @@ public import Grothendieck.Order.Folder156_9Completions
 public import Grothendieck.Order.Folder156_9Answers
 public import Grothendieck.Order.Folder156_Versions
 public import Grothendieck.Order.Folder156_234
+public import Grothendieck.Order.Folder156_6Page62
 public import Grothendieck.Order.Folder161_2Join
 public import Grothendieck.RepresentationTheory.Folder10
 public import Grothendieck.RepresentationTheory.Folder123Kostant
