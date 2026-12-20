@@ -4,7 +4,7 @@ Our transcription (`transcripts/156-N/batch-*.fr.tex` in the edition) and the se
 transcription (Book V, page by page, `raw/clean_book/V/pages/fr/156-N/156-N_scanPPP.tex`, scan
 number = our page + 1) are two machine readings of the same pages, neither checked throughout by a
 person. Listed here are the disagreements recorded so far, in the Lean docstrings and the pull
-requests #207–#239, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
+requests #207–#243, on a symbol, a hypothesis or a word that bears on a statement. Pages are the
 archive's. Where nothing is listed for a range of pages that was formalised, the two agree on the
 statements used. The usual differences of spelling (Book V writes « Mog » for « Mag » and `≷` for
 `≶`) are not listed.
@@ -45,7 +45,9 @@ statements used. The usual differences of spelling (Book V writes « Mog » for 
 | 156-5, 40 (Lemme, (b)) | « fermée pour $\mathcal{T}'$ » | « pour $\tau$ » | (b) as the page's proof uses it (`lemma_p40_b`). |
 | 156-5, 46 (Corollaire) | « surjectif » | « submersif » | No effect on the encoding of `cor_p46`. |
 | 156-6, 23 | « Corollaire ! » | « Corollaire 1 » | Label only. |
+| 156-6, 31 (At\*4) | $\Phi_A \cup \Psi_B$ | $\Phi_A \cup \Phi_B$ | Ours: Book V's is a slip (`Ensembliste.AtStar4`). |
 | 156-6, 33 (margin NB on At\*4) | « il suffit » | « il ne suffit pas » | No effect on the refutation: both read At\*2 without the membership clause on p. 33 and with it on p. 31 (`Ensembliste.theoremeScholie_false`). |
+| 156-6, 33 (long margin NB at the foot) | partly read | « merge At\*2 and At\*3 », Cor. $\Phi_A = \Psi_A$ | Book V's reading is proved: At\*3 for the refinement of p. 25 gives the equality part of At\*2 (`Ensembliste.atStar2_of_atStar3`). |
 | 156-6, 41 | « spécieuses » | « spacieuses » | Ours, the word used elsewhere in the folder. |
 | 156-6, 45 | $\partial X$ | $\delta X$ | Notation for the boundary only. |
 | 156-6, 57 (axioms) | Atens♯1, Atens♯2 | « Atens t.f. 1, 2 » | Names only (`Ensembliste.IsAtensPair`). |
