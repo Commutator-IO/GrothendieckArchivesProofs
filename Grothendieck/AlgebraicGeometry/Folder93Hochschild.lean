@@ -87,7 +87,7 @@ def coef : ℕ → ℕ → A
   | n + 1, k + 1 => f * D (coef n (k + 1)) + f * coef n k
 
 theorem coef_eq_zero_of_lt : ∀ {n k : ℕ}, n < k → coef f D n k = 0
-  | 0, k, h => by simp [coef, Nat.pos_iff_ne_zero.1 h]
+  | 0, k, h => by simp [coef, Nat.pos_iff_ne_zero.mp h]
   | n + 1, k + 1, h => by
     simp [coef, coef_eq_zero_of_lt (n := n) (k := k + 1) (by omega),
       coef_eq_zero_of_lt (n := n) (k := k) (by omega)]
