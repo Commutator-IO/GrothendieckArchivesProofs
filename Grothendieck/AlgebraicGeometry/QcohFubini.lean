@@ -45,9 +45,9 @@ column; removing one such point per column gives a member `A` on which `g_A = 0 
 * The paper's Theorem `filter-char`: (F2) is equivalent to the family `{Spec ℤ_A → Spec ℤ}_{A ∈ F}`
   being a universal effective epimorphism (in `Aff` in ZF, in `Sch` in ZF + BPI), through the
   module equalizer and the argument of Stacks 0EUE–0EUG.
-* The descent datum `N_A = ℤ_A ⊕ ⊕_{p ∉ A} ℤ/p` and the equivalence between its effectivity and
-  the triviality of `g` (the note, Proposition 5.3). With both, `¬ QcohDescentEffective` would
-  follow.
+* The descent datum `N_A = ℤ_A ⊕ ⊕_{p ∉ A} ℤ/p` and the direction « effective ⇒ trivial » of the
+  note's Proposition 5.3 are in `QcohFubiniDescent.lean`. With the theorem above,
+  `¬ QcohDescentEffective` would follow.
 * The paper's second theorem (Cohen model): along ultrafilters effectivity is independent of
   ZFC.
 
