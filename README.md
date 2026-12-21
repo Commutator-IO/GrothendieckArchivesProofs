@@ -17,7 +17,7 @@ Lean 4 proofs of statements from two of Alexandre Grothendieck's archives, built
 
 The Montpellier statements and their proofs, written out in French, are in the preprint
 M. Hua, *Grothendieck Montpellier. Énoncés des lectures modernisées démontrés*, Hexagon
-[2611.00125v3](https://hexagonmath.org/pdf/2611.00125v3).
+[2611.00125v4](https://hexagonmath.org/pdf/2611.00125v4).
 
 The registers of the long texts, *Vers une géométrie des formes* (folders 156-1 to 156-9, #203,
 #234) and *Théorie des motifs* (folders 10 to 18, #235), say for each labelled statement which
