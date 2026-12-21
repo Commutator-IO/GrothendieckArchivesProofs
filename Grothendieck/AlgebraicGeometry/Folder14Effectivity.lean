@@ -49,11 +49,16 @@ of objects is stable under `σ` (characters of `G` are Weyl-invariant; `𝓜^+` 
 * `cone_add_mem`, `cone_nsmul_mem`, `cone_comp_mem`, `cone_subset_halfSpace`,
   `eff_cone_eff` (p. 8): the cocharacters effective on a class form a cone, stable under the
   automorphisms that preserve the class, in the half-space `ε ≥ 0` when `Λ(-1)` is effective;
-  the structures defined by families of `i` are exactly the closed classes of this Galois
-  connection (our reading of his « condition de saturation que nous ne préciserons pas »).
-* `exists_twist_mem_eff`, `pos_of_exists_twist_mem_eff` (p. 8, margin « ε est intérieur au
-  cône polaire »): for a finite family of cocharacters the twist axiom holds iff `ε` is
-  strictly positive on every non-zero member.
+  `eff_cone_eff` holds for every family (the formal half of a Galois connection), so the
+  structures defined by families of `i` are exactly the closed classes of this connection (our
+  reading of his « condition de saturation que nous ne préciserons pas »).
+* `cone_eff_ne_even` (p. 8): his « (condition automatiquement satisfaite ?) » has answer no for
+  cones: the even multiples of a cocharacter form a cone that is not the cone of the class it
+  defines (the saturated cones are the lattice points of closed convex cones; not formalised).
+* `exists_twist_mem_eff`, `pos_of_exists_twist_mem_eff` (p. 8, « strictement »): for a finite
+  family of cocharacters the twist axiom holds iff `ε` is strictly positive on every non-zero
+  member. The margin « ε est intérieur au cône polaire » restates « strictement » in convex
+  geometry (for a closed cone); polar cones are not formalised here.
 * `finiteType_fixedPoints` (Noether), `finiteType_K` (p. 14): `K(T) = ℤ(M)^π` is a finitely
   generated ring, for a finite group `π` acting on a finitely generated `M`.
 
@@ -201,8 +206,8 @@ def eff (C : Set (M →+ ℤ)) : Set (Multiset M) :=
 def cone (S : Set (Multiset M)) : Set (M →+ ℤ) :=
   {i | IsEffective S i}
 
-/-- (p. 8, margin « ε est intérieur au cône polaire ») For a finite family of cocharacters on
-which `ε` is strictly positive, every object has a twist in `eff C`. -/
+/-- (p. 8, « strictement ») For a finite family of cocharacters on which `ε` is strictly
+positive, every object has a twist in `eff C`. -/
 @[montpellier "14, 8"]
 theorem exists_twist_mem_eff {C : Set (M →+ ℤ)} (hC : C.Finite) {ε : M}
     (hε : ∀ i ∈ C, 0 < i ε) (E : Multiset M) : ∃ n : ℕ, tensor E {n • ε} ∈ eff C := by
@@ -286,12 +291,34 @@ theorem subset_eff_cone (S : Set (Multiset M)) : S ⊆ eff (cone S) :=
   fun _ hE _ hi => hi hE
 
 /-- (p. 8) Saturation: the class defined by a family of cocharacters is recovered from its
-cone. The structures of the form `⋂ Pl(i)` correspond to the cones `cone S` that are closed in
-this sense. -/
+cone; this holds for every family `C`. The structures of the form `⋂ Pl(i)` correspond to
+the cones `cone S` that are closed in this sense. -/
 theorem eff_cone_eff (C : Set (M →+ ℤ)) : eff (cone (eff C)) = eff C := by
   apply le_antisymm
   · exact fun E hE i hi => hE i (subset_cone_eff C hi)
   · exact subset_eff_cone _
+
+/-- (p. 8) « condition automatiquement satisfaite ? »: no. On `M = ℤ`, the even non-negative
+multiples of the identity form a cone (it contains `0` and is stable under sums and multiples by
+`n ≥ 0`), but the cone of the class it defines also contains the identity. -/
+@[montpellier "14, 8"]
+theorem cone_eff_ne_even :
+    cone (eff {i : ℤ →+ ℤ | ∃ n : ℕ, i = (2 * n) • AddMonoidHom.id ℤ}) ≠
+      {i : ℤ →+ ℤ | ∃ n : ℕ, i = (2 * n) • AddMonoidHom.id ℤ} := by
+  intro h
+  have hid : AddMonoidHom.id ℤ ∈
+      cone (eff {i : ℤ →+ ℤ | ∃ n : ℕ, i = (2 * n) • AddMonoidHom.id ℤ}) := by
+    intro E hE χ hχ
+    have h2 := hE (2 • AddMonoidHom.id ℤ) ⟨1, by norm_num⟩ χ hχ
+    simp only [AddMonoidHom.nsmul_apply, AddMonoidHom.id_apply, nsmul_eq_mul] at h2
+    simp only [AddMonoidHom.id_apply]
+    omega
+  rw [h] at hid
+  obtain ⟨n, hn⟩ := hid
+  have h1 := congrArg (fun f : ℤ →+ ℤ => f 1) hn
+  simp only [AddMonoidHom.id_apply, AddMonoidHom.nsmul_apply, nsmul_eq_mul] at h1
+  push_cast at h1
+  omega
 
 /-- Noether's theorem: the invariants of a finite group of automorphisms of a finitely
 generated algebra over a noetherian ring form a finitely generated algebra. -/
