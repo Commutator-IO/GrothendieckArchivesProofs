@@ -45,6 +45,10 @@ public import Grothendieck.AlgebraicGeometry.Folder146
 public import Grothendieck.AlgebraicGeometry.Folder146Regular
 public import Grothendieck.AlgebraicGeometry.Folder147
 public import Grothendieck.AlgebraicGeometry.Folder14AlbaneseProduct
+public import Grothendieck.AlgebraicGeometry.Folder14Cones
+public import Grothendieck.AlgebraicGeometry.Folder14Cycles
+public import Grothendieck.AlgebraicGeometry.Folder14Effectivity
+public import Grothendieck.AlgebraicGeometry.Folder14Exterior
 public import Grothendieck.AlgebraicGeometry.Folder16
 public import Grothendieck.AlgebraicGeometry.Folder16Formulaire
 public import Grothendieck.AlgebraicGeometry.Folder16Graduation
