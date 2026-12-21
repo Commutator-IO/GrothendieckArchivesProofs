@@ -31,13 +31,16 @@ core needs no number field: a finite computation, a lattice, a group action, Hen
 * `isSquare_iff_toZMod` (p. 23): for `ℓ ≠ 2`, an `ℓ`-adic unit is a square iff its residue is.
 * `quotTorsionFree_iff_primitive`, `not_primitive_iff`, `torsion_of_square` (Propositions 1 and 2
   of p. 116, (i) ⟺ (ii) on the character lattice: `X/ℤε` torsion-free iff `ε` primitive; with
-  `⟨ε, j⟩ = 2`, `ε` not primitive iff `ε = 2χ`, and then the torsion of `X/ℤε` is `{0, χ̄}`).
+  `⟨ε, j⟩ = 2`, `ε` not primitive iff `ε = 2χ`, and then the torsion of `X/ℤε` is `{0, χ̄}`);
+  `primitive_of_eq_two_smul` (p. 116, even degrees: `j = 2j'` gives (ii)).
 * `cocycle_coboundary_U1`, `bijective_of_equivariant` (p. 118: `H¹(ℝ, U(1)) = ℝ*/ℝ_{>0}`, and a
   map of torsors compatible with the action is bijective).
 * `cm_condition_symmetric` (p. 147), `index_stabilizer_le_choose` (p. 148: index
   `≤ C(2d, d)`), `psi_ratCast` (p. 150: `Ψ_Σ(x) = x^{d'}` for `x ∈ ℚ`).
 * `dvd_one_sub_pow_iff` (p. 172: `ℓ ∣ 1 - q^n` iff `w_ℓ(q) ∣ n`).
 * `nonempty_limit` (p. 220: a sequential limit of non-empty sets along surjections is non-empty).
+* `card_affine_points_zmod_two`, `card_affine_points_zmod_three`: not from the page, a check of
+  the register's note on p. 55 (trace-`0` supersingular curves over `𝔽₂` and `𝔽₃`).
 
 ## Not formalised
 
@@ -181,6 +184,17 @@ theorem not_primitive_iff (j : (Fin n → ℤ) →+ ℤ) {ε : Fin n → ℤ} (h
     rw [Int.isUnit_iff] at this
     omega
 
+/-- **Page 116**, the last step: « si `j(μ₂) = 0` alors `j = 2j'` et `εj' = id`, donc on a
+(ii) ». On characters: if the cocharacter `j` (with `⟨ε, j⟩ = 2`) is `2j'`, then `⟨ε, j'⟩ = 1`
+and `ε` is primitive. -/
+@[montpellier "15, 116"]
+theorem primitive_of_eq_two_smul (j j' : (Fin n → ℤ) →+ ℤ) (hjj : j = (2 : ℤ) • j')
+    {ε : Fin n → ℤ} (hj : j ε = 2) : Primitive ε := fun c y hy ↦ by
+  have h1 : j' ε = 1 := by
+    rw [hjj, AddMonoidHom.smul_apply, smul_eq_mul] at hj
+    omega
+  exact isUnit_iff_exists_inv.mpr ⟨j' y, by rw [← smul_eq_mul, ← map_zsmul, ← hy, h1]⟩
+
 /-- **Proposition 2 of p. 116**, (i) ⟸ (ii) on characters: if `⟨ε, j⟩ = 2` and `ε = 2χ`, the
 torsion of `X/ℤε` is exactly `{0, χ̄}`, of order 2 (`U ≃ U° × μ₂`; the splitting by
 `⟨·, j⟩ mod 2` is `splitting_bijective` of `Folder15WeilNumbers`). -/
@@ -311,6 +325,25 @@ theorem nonempty_limit {X : ℕ → Type*} (f : ∀ n, X (n + 1) → X n)
     ∃ s : ∀ n, X n, s 0 = x₀ ∧ ∀ n, f n (s (n + 1)) = s n := by
   let s : ∀ n, X n := fun n ↦ Nat.rec x₀ (fun m xm ↦ (hf m xm).choose) n
   exact ⟨s, rfl, fun n ↦ (hf n (s n)).choose_spec⟩
+
+/-! ### Page 55: two supersingular curves of trace `0` in characteristic 2 and 3
+
+Not statements of the page: a check of the register's note on 15.51. A supersingular elliptic
+curve over `𝔽_p` with trace `0` has Frobenius `F` with `F² + p = 0`. Over `𝔽₂`, `y² + y = x³` has
+`2 + 1 = 3` points, over `𝔽₃`, `y² = x³ - x` has `3 + 1 = 4` points (the `+ 1` is the point at
+infinity), so both have trace `q + 1 - N = 0`; trace `0` thus occurs for `p = 2, 3`, where (unlike
+`p ≥ 5`) it is not forced by supersingularity. Smoothness (discriminants `-27` and `64`, units mod
+2 and mod 3) is by hand. -/
+
+/-- `y² + y = x³` has two affine points over `𝔽₂`. -/
+theorem card_affine_points_zmod_two :
+    (Finset.univ.filter fun P : ZMod 2 × ZMod 2 ↦ P.2 ^ 2 + P.2 = P.1 ^ 3).card = 2 := by
+  decide +kernel
+
+/-- `y² = x³ - x` has three affine points over `𝔽₃`. -/
+theorem card_affine_points_zmod_three :
+    (Finset.univ.filter fun P : ZMod 3 × ZMod 3 ↦ P.2 ^ 2 = P.1 ^ 3 - P.1).card = 3 := by
+  decide +kernel
 
 /-! ### Page 23: squares of `ℓ`-adic units -/
 
