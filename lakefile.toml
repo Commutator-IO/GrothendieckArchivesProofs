@@ -38,20 +38,22 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below (6c9a0a0), and only the
 # modules this repository imports are compiled, with lean-pool's own options. Its requirement on
 # Tau Ceti is replaced by the direct one below; only the Tau Ceti modules used are built.
-# Pinned to the fork mycaule/lean-pool, branch main-1433-moise (620c2d8): lean-pool main of
-# 20 December 2026 (8f7e088), which contains LeanPool/lean-pool#1433 (NumberTheoryToolkit:
-# Chebotarev's theorem on the minors of the prime Fourier matrix, OppositeBorels,
-# WeightedCyclicShift, ToriInApposition, imported by the folder 123 files and the
-# hexagon:2612.01515 checks), #1466 (OrthogonalitySpaces, imported by the folder 156-9 files) and
+# Follows upstream LeanPool/lean-pool main, pinned at d64fecc (21 December 2026), which contains
+# #1433 (NumberTheoryToolkit: Chebotarev's theorem on the minors of the prime Fourier matrix,
+# OppositeBorels, WeightedCyclicShift, ToriInApposition, imported by the folder 123 files and the
+# hexagon:2612.01515 checks), #1466 (OrthogonalitySpaces, imported by the folder 156-9 files),
 # #1457 (CommutativeAlgebraToolkit: JacobsonFormula, PCurvature, CartierDescent, imported by the
-# folder 93 files), merged with the former pin ca952df (branch moise-numeric-projections:
-# LeanPool/lean-pool#1389, which the ClassificationOfSurfaces/Moise files that
-# lean-low-dimensional-topology imports need against Mathlib 6c9a0a0). Back to LeanPool/lean-pool
-# once #1389 is merged.
+# folder 93 files), #1430 (the named subtype projections that the ClassificationOfSurfaces/Moise
+# files imported by lean-low-dimensional-topology need against Mathlib 6c9a0a0, formerly #1389 on
+# the fork mycaule/lean-pool), #1431 (SupPrimeDistrib, SubobjectMapFullyFaithful and
+# LocalSplitExact, imported by the hexagon:2612.02941, 2612.04464 and 2612.04459 checks;
+# GramCorrection is not imported, its definitions being unexposed while the 2612.02987 checks
+# compute with them) and #1429 (ToposTheoreticBridges: sheaf topoi are regular, the largest
+# subtopos in which a structure is a model). No fork is needed any more.
 [[require]]
 name = "lean-pool"
-git = "https://github.com/mycaule/lean-pool"
-rev = "620c2d812bb5d435015abe4436322498bbe24537"
+git = "https://github.com/LeanPool/lean-pool"
+rev = "d64fecc34180d7ff014e5d31feef253313b0f698"
 
 # Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
 # on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is

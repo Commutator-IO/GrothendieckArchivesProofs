@@ -55,6 +55,13 @@ at a node) is not.
 * `edition_example_sq` (finding `44-th5-intermediate-jacobian-pairing-false`): in
   `ℤ[a, b]/(a³, b³)`, `(a² − ab + b²)² = 3a²b²`, and `three_nodes`: `0 = 3 − (1 + 1 + 1)`.
 
+The linear algebra of this file was moved to lean-pool, over any commutative ring
+(`LeanPool.LinearAlgebraCombinatoricsAndAnalysis.GramCorrection`, LeanPool/lean-pool#1431,
+adapted from this file: `LinearMap.bilinGram`, `LinearMap.gramCorrection`). It is not imported
+here: lean-pool's definitions are not exposed to other modules and have no unfolding lemmas, while
+the quadric pencil check (`Alderliefste2612_02987Quadric`) computes `gram`, `col` and `corr` on
+explicit vectors.
+
 ## Discrepancies
 
 None found in the parts formalised.
