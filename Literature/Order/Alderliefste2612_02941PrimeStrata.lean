@@ -5,7 +5,7 @@ Authors: GrothendieckArchivesProofs contributors
 -/
 module
 
-public import Mathlib.Order.Irreducible
+public import LeanPool.LinearAlgebraCombinatoricsAndAnalysis.SupPrimeDistrib
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Tactic.DeriveFintype
@@ -48,6 +48,14 @@ family is bounded.
   (Counterexample A.3, and the footnote of the edition at 156-4 p. 54): the diamond satisfies
   C 1 and C 2, its irreducibles are `a, b, c`, and `\overline{a ⊔ b} ≠ ā ∪ b̄`.
 
+The lattice part was moved to lean-pool, for well-founded lattices with a bottom element
+(`LeanPool.LinearAlgebraCombinatoricsAndAnalysis.SupPrimeDistrib`, LeanPool/lean-pool#1431,
+adapted from this file), and is imported from there: `strata` is lean-pool's `supIrredBelow`
+(`strata_eq_supIrredBelow`; it stays a definition here, whose body the diamond below and the event
+structures file unfold), and the theorems are restatements of lean-pool's
+(`le_iff_supIrredBelow_subset`, `supIrredBelow_sup_iff`, `forall_supPrime_iff_inf_sup_le`), with
+their page attributes. The diamond `M₃` stays here.
+
 ## Discrepancies
 
 None found.
@@ -77,25 +85,13 @@ variable {α : Type*} [Lattice α] [OrderBot α] [Finite α]
 def strata (a : α) : Set α := {x | SupIrred x ∧ x ≤ a}
 
 omit [OrderBot α] [Finite α] in
-theorem mem_strata {a x : α} : x ∈ strata a ↔ SupIrred x ∧ x ≤ a := Iff.rfl
+/-- `strata` is lean-pool's `supIrredBelow`. -/
+theorem strata_eq_supIrredBelow (a : α) : strata a = supIrredBelow a :=
+  Set.ext fun _ => mem_supIrredBelow.symm
 
 /-- C 2 in a finite lattice: `a ≤ b` iff every stratum of `a` is a stratum of `b`. -/
 theorem le_iff_strata_subset {a b : α} : a ≤ b ↔ strata a ⊆ strata b := by
-  refine ⟨fun h x hx => ⟨hx.1, hx.2.trans h⟩, fun h => ?_⟩
-  obtain ⟨s, rfl, hs⟩ := exists_supIrred_decomposition a
-  exact Finset.sup_le fun x hx => (h ⟨hs hx, Finset.le_sup (f := id) hx⟩).2
-
-omit [OrderBot α] [Finite α] in
-theorem strata_inf (a b : α) : strata (a ⊓ b) = strata a ∩ strata b := by
-  ext x
-  simp only [mem_strata, Set.mem_inter_iff, le_inf_iff]
-  tauto
-
-omit [OrderBot α] [Finite α] in
-theorem strata_sup_supset (a b : α) : strata a ∪ strata b ⊆ strata (a ⊔ b) := by
-  rintro x (⟨hx, h⟩ | ⟨hx, h⟩)
-  · exact ⟨hx, h.trans le_sup_left⟩
-  · exact ⟨hx, h.trans le_sup_right⟩
+  simpa only [strata_eq_supIrredBelow] using le_iff_supIrredBelow_subset
 
 omit [OrderBot α] [Finite α] in
 /-- **Theorem A.2, (1) ⇔ (2)**, finite case: `F ↦ F̄` turns joins into unions iff every
@@ -103,35 +99,13 @@ irreducible is sup-prime. -/
 @[montpellier "156-4, 54"]
 theorem strata_sup_iff :
     (∀ a b : α, strata (a ⊔ b) = strata a ∪ strata b) ↔ ∀ x : α, SupIrred x → SupPrime x := by
-  constructor
-  · intro h x hx
-    refine ⟨hx.1, fun {b c} hle => ?_⟩
-    have : x ∈ strata (b ⊔ c) := ⟨hx, hle⟩
-    rw [h] at this
-    rcases this with h' | h'
-    · exact Or.inl h'.2
-    · exact Or.inr h'.2
-  · intro h a b
-    refine (Set.Subset.antisymm ?_ (strata_sup_supset a b))
-    rintro x ⟨hx, hle⟩
-    rcases ((h x hx).le_sup).1 hle with h' | h'
-    · exact Or.inl ⟨hx, h'⟩
-    · exact Or.inr ⟨hx, h'⟩
+  simpa only [strata_eq_supIrredBelow] using supIrredBelow_sup_iff
 
 /-- **Theorem A.2, last assertion**, for a finite lattice: every irreducible is sup-prime iff the
 lattice is distributive. -/
 theorem supPrime_iff_distrib :
-    (∀ x : α, SupIrred x → SupPrime x) ↔ ∀ x y z : α, x ⊓ (y ⊔ z) ≤ x ⊓ y ⊔ x ⊓ z := by
-  constructor
-  · intro h x y z
-    have hs := strata_sup_iff.2 h
-    rw [le_iff_strata_subset, hs, strata_inf, strata_inf, strata_inf, hs]
-    rintro w ⟨hwx, hwy | hwz⟩
-    · exact Or.inl ⟨hwx, hwy⟩
-    · exact Or.inr ⟨hwx, hwz⟩
-  · intro h x hx
-    let _ : DistribLattice α := DistribLattice.ofInfSupLe h
-    exact supPrime_iff_supIrred.2 hx
+    (∀ x : α, SupIrred x → SupPrime x) ↔ ∀ x y z : α, x ⊓ (y ⊔ z) ≤ x ⊓ y ⊔ x ⊓ z :=
+  forall_supPrime_iff_inf_sup_le
 
 end General
 
