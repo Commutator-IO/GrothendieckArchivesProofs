@@ -46,7 +46,11 @@ modelled by the numbers it produces.
   equivalent to it (`ρ = 1`), although the vanishing it states, being weaker, still follows.
 * `L_single_X`, `page_ninety_not_injective` (p. 90, 12.75): `L(V, f) = 1/det(1 − tf)` kills the
   class of `(k, 0)`, a basis element of `R(ℕ, k)`; « lorsque `k` est corps, l'hom. précédent est
-  injectif » is false, and so is the injectivity of `Λ = L'/L` (`not_injective_comp`).
+  injectif » is false, and so is the injectivity of `Λ = L'/L` (`not_injective_comp`). The letter
+  in `k[·]` and `R(·, k)` is overwritten on pp. 89–90, `ℕ` and `ℤ` superposed (the second
+  transcription records both orders); `ℕ` is taken (« munis d'un endomorphisme », `k[t]`, all
+  monic irreducible `P`, and a plain `R(ℕ, k)` on p. 91). With `ℤ` (`f` invertible) `L` is
+  injective.
 
 ## Not formalised
 
@@ -198,7 +202,12 @@ namespace SimpleClasses
 
 variable (C : SimpleClasses)
 
-/-- The primitive classes of weight `i` (p. 39): of weight `i` and not of the form `ξ x`. -/
+/-- The primitive classes of weight `i` (p. 39): of weight `i` and not of the form `ξ x`.
+
+The page defines `σ_i(X) = Σ⁺_i(X) − ⋃_{α ≥ 0} ξ^α Σ⁺_{i−2α}(X)` (both transcriptions; the second
+reads `α ≥ 0` written over a struck `0 < j < i`). With `α = 0` the union contains `Σ⁺_i` and
+`σ_i` would be empty: the intended range is `α ≥ 1`, which is what « not of the form `ξ x` » takes
+here (register row 12.38). -/
 def prim (i : ℕ) : Set C.S := {s | C.wt s = i ∧ s ∉ Set.range C.tw}
 
 /-- `D_i(Σ⁺) = ∐_{j ≥ 0} ξʲ Σ⁺_{(i)}` (p. 38): the classes of level `≤ i`, twists of classes of
@@ -210,7 +219,10 @@ lemma wt_iterate (a : ℕ) (s : C.S) : C.wt (C.tw^[a] s) = C.wt s + 2 * a := by
   | zero => simp
   | succ a ih => rw [iterate_succ_apply, ih, C.wt_tw]; ring
 
-/-- Page 38, refuted: `ξ = cl ℚ(-1)` has weight, hence degree, `2`, not `1`. -/
+/-- Page 38, refuted: `ξ = cl ℚ(-1)` has weight, hence degree, `2`, not `1`.
+
+The weight `2` of `ℚ(-1)` is the field `wt_tw`, which encodes p. 31: this exhibits the
+inconsistency between pp. 31 and 38, not a refutation from p. 38 alone. -/
 @[montpellier "12, 38"]
 theorem xi_weight : C.wt (C.tw C.unit) = 2 ∧ C.wt (C.tw C.unit) ≠ 1 := by
   rw [C.wt_tw, C.wt_unit]; simp
@@ -345,8 +357,9 @@ def window (i ρ : ℤ) : Prop :=
   (ρ + i - 1 ≤ 0 ∧ 0 ≤ ρ + 2 * i - 2) ∨ (ρ + i ≤ 0 ∧ 0 ≤ ρ + 2 * i)
 
 /-- The union of the two windows is `−2i ≤ ρ ≤ 1 − i`, for every `i ≥ 1` (the page's line for
-`i ≥ 2` holds for `i = 1` too). -/
-@[montpellier "12, 72"]
+`i ≥ 2` holds for `i = 1` too). For `i = 1` this is the corrected form, not the page's « i.e. »
+(`page_seventytwo_ne`), so, like the other corrected forms of this file, it carries no page
+attribute. -/
 theorem window_iff {i : ℤ} (hi : 1 ≤ i) (ρ : ℤ) : window i ρ ↔ -2 * i ≤ ρ ∧ ρ ≤ 1 - i := by
   unfold window; omega
 
