@@ -334,7 +334,12 @@ theorem sign_eq_pow (ε : ℕ → ℤˣ) (h0 : ε 0 = 1) (h : ∀ i j, ε (i + j
 
 /-- Page 158: a finite-dimensional `ℚ`-algebra with a map `u ↦ u'` such that `Tr(u'u) > 0` for
 `u ≠ 0` (trace of left multiplication) is semisimple: « algèbres de Riemann, et par suite
-semi-simples ». -/
+semi-simples ».
+
+The trace here is that of left multiplication on `A` and `σ` is any map, not assumed an
+involution; the page's positivity (p. 160 (iii)) is a trace on `hⁱ`, a faithful representation.
+The same proof works there (a nilpotent `x'x` has trace `0` in any representation), but that
+version is not the one stated. -/
 @[montpellier "12, 158"]
 theorem isSemisimpleRing_of_trace_pos {A : Type*} [Ring A] [Algebra ℚ A] [FiniteDimensional ℚ A]
     (σ : A → A) (hpos : ∀ u : A, u ≠ 0 → 0 < LinearMap.trace ℚ A (LinearMap.mulLeft ℚ (σ u * u))) :
@@ -364,7 +369,8 @@ theorem isSemisimpleRing_of_trace_pos {A : Type*} [Ring A] [Algebra ℚ A] [Fini
 open Matrix in
 /-- Page 162: over `ℝ`, with the transpose as the involution of `End(hⁱ(X)) ⊗ ℝ`, if
 `Tr(u u' A) ≥ 0` for every `u` and `A` is self-adjoint, then `A` is in the positive cone:
-`vᵀ A v ≥ 0` for every `v`. -/
+`vᵀ A v ≥ 0` for every `v`. The hypothesis `Aᵀ = A` (the page's self-adjoint `A`) is not used
+by the proof: `Tr(v vᵀ A) = vᵀ A v` for any `A`. -/
 @[montpellier "12, 162"]
 theorem nonneg_quadratic_of_trace {n : Type*} [Fintype n] (A : Matrix n n ℝ)
     (hA : Aᵀ = A) (h : ∀ u : Matrix n n ℝ, 0 ≤ (u * uᵀ * A).trace) (v : n → ℝ) :
