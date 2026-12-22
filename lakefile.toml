@@ -55,25 +55,16 @@ name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
 rev = "d64fecc34180d7ff014e5d31feef253313b0f698"
 
-# Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
-# on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is
-# lean-pool's former pin 0642eae plus one-line linter fixes (numeric projections, zero_lt_iff,
-# unused simp arguments) for the Legendre line and MatrixFinTwo, and, in its lakefile, the
-# numeric-projection and unused-simp-argument style linters turned off, for the other Tau Ceti
-# modules lean-pool's toolkits import.
-# Its root requirement takes precedence over the one lean-pool brings. Back to TauCetiProject
-# at the move to Lean v4.37.
+# Tau Ceti, required directly at lean-pool's own pin (TauCetiProject/TauCeti aa3cfad, the pin
+# lean-pool d64fecc and lean-low-dimensional-topology 32410dd also use), so that the three agree.
+# The Legendre line (folder 64, Folder64LegendreQuotient) imports
+# TauCeti.AlgebraicGeometry.ModularCurve.LegendreLine. Formerly the fork mycaule/TauCeti (the older
+# pin 0642eae plus linter fixes for Mathlib 6c9a0a0), which is no longer needed if this builds.
 [[require]]
 name = "TauCeti"
-git = "https://github.com/mycaule/TauCeti"
-rev = "41f6f4a270db0509abd63be59525801d32a7b203"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "aa3cfad1274c06cff25f2b58848498b3c3f68d0f"
 
-# Low-dimensional topology and geometry (Beardon's Geometry of Discrete Groups, Imayoshi-Taniguchi),
-# https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), on Lean v4.36.0 with
-# Mathlib v4.36.0 (fc4f59e), built here against the Mathlib below. Since 32410dd it requires Stacks,
-# lean-pool and Tau Ceti instead of copying them; the requirements above take precedence. Only the
-# modules this repository imports are compiled: the hyperbolic triangle groups for folder 88, which
-# use lean-pool's ClassificationOfSurfaces/Moise files (issue #146).
 [[require]]
 name = "low_dimensional_topology"
 git = "https://github.com/shuxuezhuyi/lean-low-dimensional-topology"
