@@ -190,6 +190,7 @@ public import Grothendieck.Geometry.Folder85Order
 public import Grothendieck.Geometry.Folder86
 public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.GroupTheory.Folder133Groups
+public import Grothendieck.GroupTheory.Folder71Hurwitz
 public import Grothendieck.GroupTheory.Folder83Braids
 public import Grothendieck.GroupTheory.Folder83SL2
 public import Grothendieck.LinearAlgebra.Folder1
@@ -316,5 +317,7 @@ public import Grothendieck.Topology.Folder121
 public import Grothendieck.Topology.Folder150
 public import Grothendieck.Topology.Folder151
 public import Grothendieck.Topology.Folder42
+public import Grothendieck.Topology.Folder71
+public import Grothendieck.Topology.Folder71Polygons
 
 @[expose] public section
