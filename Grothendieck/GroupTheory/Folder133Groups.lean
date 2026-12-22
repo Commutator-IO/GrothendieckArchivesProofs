@@ -25,8 +25,12 @@ pp. 46 and 51–52.
   `1 → Π₁ → Cent G → G/D G → Π₀ → 1` and `1 → Π₁ → D G → G/Cent G → Π₀ → 1` are exact, and the
   elements of `D G` fixed by conjugation are `Π₁` (« `D₁^{D₀} = Π₁` »).
   `solution_labels_refuted`: with the page's labels, `L₀ = G/Z(G)` beside `L₁ = Z(G)`, no
-  homomorphism `L₁ → L₀` has kernel `Π₁` for `G = ℤ/2`; the bracket of p. 35 swaps `L₀` and `D₀`
-  (the arcs of p. 36 and « `D₁^{D₀} = Π₁` » pair them the other way).
+  homomorphism `L₁ → L₀` has kernel `Π₁` for `G = ℤ/2`, so the bracket and the arrows of p. 35
+  cannot both stand. We change the labels: « `D₁^{D₀} = Π₁` » needs `D₀ = G/Z(G)` acting on
+  `D(G)`, and the arcs of p. 36 (`L₁` to `G` marked `D₀`, `D₁` to `G` marked `L₀`) agree if read
+  with the convention of p. 45 (an arc from a subgroup to `G` marked by the quotient). Against
+  it, one phrase of p. 36, « comme `D₀ ≃ G/(G, G)` » in our reading, cut at the edge of the sheet
+  and undecided in the second transcription.
 * `commutator_prod_inf_left` (p. 35, the « Dém. » of the Corollary of (II)): if `G ≃ T × G/T` with
   `T` commutative, then `D G ∩ T = {e}`.
 * `central_ext_of_sup_eq_top` (p. 41): if `Z` is central, `L` normal and `G = Z·L`, then
@@ -63,8 +67,8 @@ variable {G : Type*} [Group G]
 
 /-- **Page 35, « Solution », corrected.** `1 → Π₁ → Cent G → G/D G → Π₀ → 1` is exact:
 the kernel of `Cent G → G/D G` is `Π₁ = Cent G ∩ D G`, and its image is `(Cent G · D G)/D G`,
-whose cokernel is `Π₀ = G/(Cent G · D G)`. -/
-@[montpellier "133, 35"]
+whose cokernel is `Π₀ = G/(Cent G · D G)`. A correction of the page's labels, so no page
+attribute. -/
 theorem solution_seq_centre :
     (∀ c ∈ center G, (mk' (commutator G) c = 1 ↔ c ∈ center G ⊓ commutator G)) ∧
       (center G).map (mk' (commutator G)) = (center G ⊔ commutator G).map (mk' (commutator G)) := by
