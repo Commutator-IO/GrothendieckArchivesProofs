@@ -51,11 +51,14 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # LocalSplitExact, imported by the hexagon:2612.02941, 2612.04464 and 2612.04459 checks;
 # GramCorrection is not imported, its definitions being unexposed while the 2612.02987 checks
 # compute with them) and #1429 (ToposTheoreticBridges: sheaf topoi are regular, the largest
-# subtopos in which a structure is a model). No fork is needed any more.
+# subtopos in which a structure is a model).
+# Temporarily, until the lean-pool PR from mycaule:elementary-expansion-named-projections merges,
+# the fork mycaule/lean-pool at 0bb22b9 plus the named subtype projections (`.val`/`.property`)
+# that GrothendieckElementaryExpansion needs against Mathlib 6c9a0a0's numeric-projection linter.
 [[require]]
 name = "lean-pool"
-git = "https://github.com/LeanPool/lean-pool"
-rev = "0bb22b9cdfa7ad511dd30d1141a1417b033e74a0"
+git = "https://github.com/mycaule/lean-pool"
+rev = "bac4e8c5b8a521dd2213ed1f3915a46955ae703b"
 
 # Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
 # on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is
