@@ -156,8 +156,8 @@ theorem p20_prod_deriv (x₁ x₂ x₃ : K) :
       ((x₁ - x₂) * (x₁ - x₃)) * ((x₂ - x₁) * (x₂ - x₃)) * ((x₃ - x₁) * (x₃ - x₂)) := rfl
 
 /-- **Page 20**: for `x³ + bx + c` with roots `xᵢ` (`a = 0`), `∏ f'(xᵢ) = ∏(3xᵢ² + b) =
-4b³ + 27c²`. -/
-@[montpellier "62, 20"]
+4b³ + 27c²`. The corrected value of the box (the page has « `b³ − 27c²` ? »). Since
+`∏ f'(xᵢ) = −disc`, the discriminant is `Δ = −(4b³ + 27c²)`, the value `jc` uses. -/
 theorem p20_prod (b c x₁ x₂ x₃ : K) (h₁ : x₁ + x₂ + x₃ = 0)
     (h₂ : x₁ * x₂ + x₂ * x₃ + x₃ * x₁ = b) (h₃ : x₁ * x₂ * x₃ = -c) :
     (3 * x₁ ^ 2 + b) * (3 * x₂ ^ 2 + b) * (3 * x₃ ^ 2 + b) = 4 * b ^ 3 + 27 * c ^ 2 := by
@@ -183,8 +183,8 @@ it is not the invariant `jc` (here `b = c = 1`). -/
 theorem p18_page_j_false : jc (1 : ℚ) 1 ≠ -27 * 1 ^ 2 / (1 ^ 3 - 27 * 1 ^ 2) := by
   norm_num [jc]
 
-/-- **Page 18**: corrected, `b³/c² = 27(1 − j)/(4j)` (the box has `27(j − 1)/j`). -/
-@[montpellier "62, 18"]
+/-- **Page 18**: corrected, `b³/c² = 27(1 − j)/(4j)` (the box has `27(j − 1)/j`). The corrected
+form, not the page's statement. -/
 theorem p18_corrected {b c : K} (hd : 4 * b ^ 3 + 27 * c ^ 2 ≠ 0)
     (h4 : (4 : K) ≠ 0) (h27 : (27 : K) ≠ 0) :
     b ^ 3 / c ^ 2 = 27 * (1 - jc b c) / (4 * jc b c) := by

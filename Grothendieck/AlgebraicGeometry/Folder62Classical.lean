@@ -387,7 +387,9 @@ noncomputable def eI : square.lattice ≃ square.lattice where
     ext; simp only; linear_combination (I ^ 2 - 1) * (l : ℂ) * I_sq
 
 /-- **Page 92**: for the square lattice (`τ = i`), `G₆ = 0`, so `g₃ = 0`: `J(i) = g₂³/Δ` is 1
-(and not 0 as the page says) as soon as `g₂ ≠ 0`, which holds because `Δ ≠ 0` (not formalised). -/
+(and not 0 as the page says) as soon as `g₂ ≠ 0`, which holds because `Δ ≠ 0` (not formalised).
+So the half `J(i) = 0` of the page is not refuted in Lean: only `J(½ + i√3/2) = 1` is
+(`p92_J_hexagonal`). -/
 @[montpellier "62, 92"]
 theorem p92_g₃_square : square.g₃ = 0 := by
   have hI6 : I ^ 6 = -1 := by
