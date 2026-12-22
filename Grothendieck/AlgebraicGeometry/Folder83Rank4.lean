@@ -47,8 +47,12 @@ traces, `c, c', c''` the determinants, `t = Tr yz`, `t' = Tr zx`, `t'' = Tr xy`,
 * `rho_example` (page 115), `Q_idempotents`, `Q_of_nilpotent`, `realise_*` (pages 123–125);
 * `tau_add`, `tau_sub`, `tau_mul`, `tau_mul_page_false`, `delta_sq_gram` (pages 183–188);
 * `sigma_edge` (page 204), `trace_pow_succ_succ` (page 196);
-* `delta_*`, `fricke_delta`, `page77_relation_false`, `no_commutator_polynomial`,
-  `no_delta_inv_polynomial` (page 77);
+* `delta_*`, `fricke_delta`, `fricke_corrected`, `delta_relation_defect`,
+  `page77_relation_of_commute`, `page77_relation_noncomm`, `page77_relation_false`,
+  `no_commutator_polynomial`, `no_delta_inv_polynomial` (page 77: the relation that the margin
+  restricts to commuting `x, y` holds for them; it fails in general and holds for some pairs that
+  do not commute);
+* `lambda_retraction`, `lambda_section_of_retraction`, `lambda_pairing` (pages 171–175);
 * `cube_det`, `cube_block_det` (page 218: the determinant is `512`, not `728`).
 
 ## Not formalised here
@@ -679,7 +683,6 @@ theorem delta_sq (x : Matrix (Fin 2) (Fin 2) F) (hx : x.det ≠ 0) :
 the exact relation is `δ(xy) + δ(xy⁻¹) = δxδy + 2(δx + δy) + 2(κ − 2)`; multiplied by
 `det x det y` it is the polynomial identity below. The page's relation (without `2(κ − 2)`),
 marked « si `x, y` commutent seulement ??? — À vérifier ! », holds exactly when `κ = 2`. -/
-@[montpellier "83, 77"]
 theorem fricke_corrected {k : Type*} [CommRing k] (x y : Matrix (Fin 2) (Fin 2) k) :
     let x' := x.trace • (1 : Matrix (Fin 2) (Fin 2) k) - x
     let y' := y.trace • (1 : Matrix (Fin 2) (Fin 2) k) - y
@@ -688,9 +691,56 @@ theorem fricke_corrected {k : Type*} [CommRing k] (x y : Matrix (Fin 2) (Fin 2) 
         2 * (x * y * x' * y').trace + 4 * x.det * y.det := by
   simp [trace_fin_two, det_fin_two, Matrix.mul_apply, Fin.sum_univ_two]; ring
 
-/-- Page 77: the relation `δ(xy) + δ(xy⁻¹) = δ(x)δ(y) + 2(δ(x) + δ(y))` fails for
-`x = [[1, 1], [0, 1]]`, `y = [[1, 0], [1, 1]]` (`y⁻¹ = [[1, 0], [−1, 1]]`): the left side is
-`5 + (−3) = 2`, the right side `0`. -/
+/-- Page 77, corrected, in terms of `δ`: for `x`, `y` invertible,
+`δ(xy) + δ(xy⁻¹) = δxδy + 2(δx + δy) + 2(κ − 2)` with `κ = Tr(xyx⁻¹y⁻¹)`. -/
+theorem delta_relation_defect (x y : Matrix (Fin 2) (Fin 2) F) (hx : x.det ≠ 0)
+    (hy : y.det ≠ 0) :
+    delta (x * y) + delta (x * y⁻¹) =
+      delta x * delta y + 2 * (delta x + delta y) + 2 * ((x * y * x⁻¹ * y⁻¹).trace - 2) := by
+  have hx' := hx
+  have hy' := hy
+  rw [det_fin_two] at hx' hy'
+  have hx'' : x 0 0 * x 1 1 - x 1 0 * x 0 1 ≠ 0 := by rwa [mul_comm (x 1 0)]
+  have hy'' : y 0 0 * y 1 1 - y 1 0 * y 0 1 ≠ 0 := by rwa [mul_comm (y 1 0)]
+  simp only [delta, inv_def, Ring.inverse_eq_inv', adjugate_fin_two, det_mul, det_smul,
+    det_fin_two, trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply,
+    Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.empty_val', Matrix.cons_val_fin_one, smul_eq_mul, Fintype.card_fin]
+  field_simp
+  ring
+
+/-- Page 77: `δ(xy) + δ(xy⁻¹) = δ(x)δ(y) + 2(δ(x) + δ(y))` holds when `x`, `y` commute, the case
+to which the margin (« si `x, y` commutent seulement ??? — À vérifier ! ») restricts it. -/
+@[montpellier "83, 77"]
+theorem page77_relation_of_commute (x y : Matrix (Fin 2) (Fin 2) F) (hx : x.det ≠ 0)
+    (hy : y.det ≠ 0) (hxy : Commute x y) :
+    delta (x * y) + delta (x * y⁻¹) = delta x * delta y + 2 * (delta x + delta y) := by
+  have h1 : x * y * x⁻¹ * y⁻¹ = 1 := by
+    rw [hxy.eq, Matrix.mul_assoc y, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hx),
+      Matrix.mul_one, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hy)]
+  rw [delta_relation_defect x y hx hy, h1, trace_one, Fintype.card_fin]
+  norm_num
+
+/-- Page 77: the « seulement » of the margin is too strong: `x = [[1, 1], [0, 1]]` and
+`y = diag(2, 1)` do not commute, and the relation holds for them (`κ = 2`). -/
+@[montpellier "83, 77"]
+theorem page77_relation_noncomm :
+    let x : Matrix (Fin 2) (Fin 2) ℚ := !![1, 1; 0, 1]
+    let y : Matrix (Fin 2) (Fin 2) ℚ := !![2, 0; 0, 1]
+    let yi : Matrix (Fin 2) (Fin 2) ℚ := !![1 / 2, 0; 0, 1]
+    y * yi = 1 ∧ ¬ Commute x y ∧
+      delta (x * y) + delta (x * yi) = delta x * delta y + 2 * (delta x + delta y) := by
+  refine ⟨?_, ?_, ?_⟩
+  · ext i j; fin_cases i <;> fin_cases j <;> norm_num
+  · intro h
+    have := congrFun (congrFun h.eq 0) 1
+    norm_num [Matrix.mul_apply, Fin.sum_univ_two] at this
+  · norm_num [delta, trace_fin_two, det_fin_two]
+
+/-- Page 77: the relation `δ(xy) + δ(xy⁻¹) = δ(x)δ(y) + 2(δ(x) + δ(y))`, taken for all `x, y`,
+fails for `x = [[1, 1], [0, 1]]`, `y = [[1, 0], [1, 1]]` (`y⁻¹ = [[1, 0], [−1, 1]]`): the left
+side is `5 + (−3) = 2`, the right side `0`. The page doubts this general form (its margin
+restricts the relation to commuting `x, y`); the example confirms the doubt. -/
 @[montpellier "83, 77"]
 theorem page77_relation_false :
     let x : Matrix (Fin 2) (Fin 2) ℚ := !![1, 1; 0, 1]
@@ -1069,7 +1119,8 @@ theorem quadratic_product (b₁ b₂ c₁ c₂ α : k) :
   constructor <;> ring
 
 /-- Pages 171–174: a `λ`-section `π` (`επ = λ`) gives the `λ`-retraction
-`u(x) = λx − πε(x)` into `E° = ker ε`, equal to `λ` on `E°`. -/
+`u(x) = λx − πε(x)` into `E° = ker ε`, equal to `λ` on `E°`. The converse is
+`lambda_section_of_retraction`. -/
 @[montpellier "83, 171–174"]
 theorem lambda_retraction {F' : Type*} [AddCommGroup F'] [Module k F'] (ε : E →ₗ[k] F')
     (π : F' →ₗ[k] E) (l : k) (h : ∀ y, ε (π y) = l • y) (x α : E) (hα : ε α = 0) :
@@ -1078,14 +1129,42 @@ theorem lambda_retraction {F' : Type*} [AddCommGroup F'] [Module k F'] (ε : E �
   · rw [map_sub, map_smul, h, sub_self]
   · rw [hα, map_zero, sub_zero]
 
-/-- Page 175, for two factors: a `λ`-pairing `(f, f°)` satisfies `f(α₁, α₂) = λf°(α₁, α₂)` on
-`E₁° × E₂°`. -/
+/-- Page 174, the converse of `lambda_retraction` (« On récupère `π` par `u` »): if `ε` is onto,
+a `λ`-retraction `u` (`εu = 0`, `u = λ` on `E° = ker ε`) is `x ↦ λx − πε(x)` for a `λ`-section
+`π`, which is unique. -/
+@[montpellier "83, 174"]
+theorem lambda_section_of_retraction {F' : Type*} [AddCommGroup F'] [Module k F']
+    (ε : E →ₗ[k] F') (hε : Function.Surjective ε) (u : E →ₗ[k] E) (l : k)
+    (hu : ∀ x, ε (u x) = 0) (hl : ∀ α, ε α = 0 → u α = l • α) :
+    ∃! π : F' →ₗ[k] E, (∀ y, ε (π y) = l • y) ∧ ∀ x, u x = l • x - π (ε x) := by
+  have hg : LinearMap.ker ε ≤ LinearMap.ker (l • LinearMap.id - u) := fun α hα => by
+    rw [LinearMap.mem_ker] at hα ⊢
+    simp [hl α hα]
+  let π : F' →ₗ[k] E := (LinearMap.ker ε).liftQ _ hg ∘ₗ
+    (ε.quotKerEquivOfSurjective hε).symm.toLinearMap
+  have hπ : ∀ x, π (ε x) = l • x - u x := fun x => by
+    have : (ε.quotKerEquivOfSurjective hε).symm (ε x) = Submodule.Quotient.mk x := by
+      rw [LinearEquiv.symm_apply_eq]; rfl
+    simp [π, this]
+  refine ⟨π, ⟨fun y => ?_, fun x => by rw [hπ]; abel⟩, ?_⟩
+  · obtain ⟨x, rfl⟩ := hε y
+    rw [hπ, map_sub, map_smul, hu, sub_zero]
+  · rintro π' ⟨-, h'⟩
+    ext y
+    obtain ⟨x, rfl⟩ := hε y
+    rw [hπ, h' x]; abel
+
+/-- Page 175, for two factors: a `λ`-pairing `(f, f°)`, i.e.
+`f(x₁ + α₁, x₂) = f(x₁, x₂) + f°(α₁, u₂(x₂))` for `α₁ ∈ E₁° = ker ε₁`, satisfies
+`f(α₁, α₂) = λf°(α₁, α₂)` on `E₁° × E₂°` (`u₂ = λ` on `E₂°`). The form `f°` is given on
+`E₁ × E₂` and used only on `E₁° × E₂`. -/
 @[montpellier "83, 175"]
-theorem lambda_pairing {E' B : Type*} [AddCommGroup E'] [Module k E'] [AddCommGroup B]
-    [Module k B] (f f0 : E →ₗ[k] E' →ₗ[k] B) (u₂ : E' → E') (l : k)
-    (h1 : ∀ x₁ x₂ α₁, f (x₁ + α₁) x₂ = f x₁ x₂ + f0 α₁ (u₂ x₂))
-    (α₁ : E) (α₂ : E') (hu : u₂ α₂ = l • α₂) : f α₁ α₂ = l • f0 α₁ α₂ := by
-  have := h1 0 α₂ α₁
+theorem lambda_pairing {E' B F₁ : Type*} [AddCommGroup E'] [Module k E'] [AddCommGroup B]
+    [Module k B] [AddCommGroup F₁] [Module k F₁] (ε₁ : E →ₗ[k] F₁)
+    (f f0 : E →ₗ[k] E' →ₗ[k] B) (u₂ : E' → E') (l : k)
+    (h1 : ∀ x₁ x₂ α₁, ε₁ α₁ = 0 → f (x₁ + α₁) x₂ = f x₁ x₂ + f0 α₁ (u₂ x₂))
+    (α₁ : E) (hα₁ : ε₁ α₁ = 0) (α₂ : E') (hu : u₂ α₂ = l • α₂) : f α₁ α₂ = l • f0 α₁ α₂ := by
+  have := h1 0 α₂ α₁ hα₁
   rw [zero_add, map_zero, LinearMap.zero_apply, zero_add, hu, map_smul] at this
   exact this
 
