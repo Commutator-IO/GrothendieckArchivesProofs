@@ -22,6 +22,7 @@ public import OpenProblems.PCurvature
 public import OpenProblems.EtaleTopos
 public import OpenProblems.Buffalo
 public import OpenProblems.BuffaloQcoh
+public import OpenProblems.HomotopyHypothesis
 -- The open findings of the edition (`src/content/findings.ts`) that fall in an area of the Stacks
 -- library, one file per folder (cote): stated as propositions where the libraries can express them,
 -- with the reasons in the module docstring where they cannot.

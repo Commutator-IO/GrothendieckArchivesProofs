@@ -44,7 +44,9 @@ first-order part of problem p:noncoh (the rings with prime nilradical, and the r
 dimension `≤ 0`, are not the models of a first-order theory), and
 `Literature/CategoryTheory/Alderliefste2612_04461NilpotenceIndex.lean` proves the ring computation behind its non-coherence
 (the rings `Rₙ = (ℤ/2ⁿ)[X, Y]/(X² + 1, Y² + 1)` of hexagon:2612.04461, AI-produced, checked by
-no person).
+no person). `OpenProblems/HomotopyHypothesis.lean` also proves something: Henry's
+elementary-expansion statement for coherators, by lean-pool's `elementary_expansion` (from
+`openai/math`); the homotopy hypothesis itself stays an open `def … : Prop`.
 
 ## Versions
 
@@ -53,7 +55,7 @@ Everything the build depends on is pinned in two files:
 - `lean-toolchain`: Lean `v4.36.0` (elan installs it on the first `lake` command);
 - `lake-manifest.json`: the exact commits of every dependency — Mathlib `6c9a0a0`, the
   [Stacks project](https://github.com/AxiomMath/Stacks) `ea58435` (the Mathlib and Lean of
-  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `84d51a2` (built against that
+  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `0bb22b9` (built against that
   Mathlib, not its own `fc4f59e`), [Mordell](https://github.com/AxiomMath/Mordell) `d459852` and
   [MMP](https://github.com/AxiomMath/MMP) `c703fbf`, and their own dependencies. `lakefile.toml`
   names the five direct ones.
