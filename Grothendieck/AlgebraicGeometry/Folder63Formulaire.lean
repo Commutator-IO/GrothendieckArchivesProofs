@@ -30,6 +30,8 @@ This file treats the pencil notes and pp. 95–99, with Mathlib's Weierstrass cu
 * p. 29 (pencil, « faux si S non connexe », against Deligne's 6.9 (I)): over `ℚ × ℚ` the curve
   `y² = x³ + x + 1` has `c₄`, `c₆` invertible and an automorphism that is neither `1` nor the
   symmetry (`margin29_extra_automorphism`).
+* p. 79 (pencil): the `d` of the class-number-one list are prime except `d = 1`
+  (`p79_d_prime`).
 * p. 95: the divisors of `j` and `j − 12³` (`j_mul_Δ`, `j_sub_mul_Δ`); the multiplicities 4, 2
   of `V(c₄)` and 6, 3 of `V(c₆)` over 2 and 3 come from `c₄ = a₁⁴`, `c₆ = a₁⁶` in
   characteristic 2 and `c₄ = b₂²`, `c₆ = −b₂³` in characteristic 3 (`p95_multiplicities`);
@@ -172,6 +174,18 @@ theorem margin29_extra_automorphism :
     simp only [WeierstrassCurve.c₆, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
       WeierstrassCurve.b₆, W29]
     norm_num [Prod.ext_iff]
+
+/-! ### Page 79: the list of class-number-one discriminants -/
+
+/-- **Page 79, pencil** « NB les `d` sont premiers ! », on `d = 1, 2, 3, 7, 11, 19, 43, 67, 163`:
+true for every `d` but the first. -/
+@[montpellier "63, 79"]
+theorem p79_d_prime :
+    (∀ d ∈ [2, 3, 7, 11, 19, 43, 67, 163], Nat.Prime d) ∧ ¬ Nat.Prime 1 := by
+  refine ⟨?_, Nat.not_prime_one⟩
+  intro d hd
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
+  rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
 
 /-! ### Page 95: multiplicities over 2 and 3 -/
 

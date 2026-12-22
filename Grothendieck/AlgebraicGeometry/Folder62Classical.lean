@@ -36,7 +36,9 @@ under the page's names, and the algebraic identities between the classical formu
   (`p66_product`, `p72_e`).
 * p. 69: (11) and (12) give (13) (`p69_thirteen`); the substitution for `cn` needs
   `ρ = ik/√(1 − k²)`, not the page's `ρ = k/√(1 − k²)` (`p69_rho_page_false`, `p69_rho_corrected`).
-* p. 85: `Θ(v + 1|t) = −Θ(v|t)`, `Θ(v + 2|t) = Θ(v|t)`,
+* p. 61: `℘'` vanishes at the half-periods and `℘(ω/2)` is a root of `4Z³ − g₂Z − g₃`
+  (`p61_derivWeierstrassP_half`, `p61_e_root`).
+* p. 85: `Θ` is odd in `v` (`p85_theta_odd`); `Θ(v + 1|t) = −Θ(v|t)`, `Θ(v + 2|t) = Θ(v|t)`,
   `Θ(v + t|t) = Θ(v|t) e^{−2iπv − iπt − iπ}` (`p85_theta_add_one`, `p85_theta_add_two`,
   `p85_theta_add_t`), `Θ(v|t + 4) = −Θ(v|t)`, `Θ(v|t + 8) = Θ(v|t)` (`p85_theta_t_add_four`,
   `p85_theta_t_add_eight`), term by term.
@@ -114,6 +116,26 @@ theorem p61_differential_equation (L : PeriodPair) (z : ℂ) (hz : z ∉ L.latti
     ℘'[L] z ^ 2 = 4 * ℘[L] z ^ 3 - 20 * (3 * L.G 4) * ℘[L] z - 28 * (5 * L.G 6) := by
   rw [L.derivWeierstrassP_sq z hz, PeriodPair.g₂, PeriodPair.g₃]
   ring
+
+/-- **Page 61** (« `℘'ω₁ = ℘'ω₂ = ℘'ω₃ = 0` », and p. 78): `℘'` vanishes at the half-periods,
+since it is odd and periodic. -/
+@[montpellier "62, 61"]
+theorem p61_derivWeierstrassP_half (L : PeriodPair) {w : ℂ} (hw : w ∈ L.lattice) :
+    ℘'[L] (w / 2) = 0 := by
+  have h : ℘'[L] (w / 2) = -℘'[L] (w / 2) := by
+    calc ℘'[L] (w / 2) = ℘'[L] (-(w / 2) + (⟨w, hw⟩ : L.lattice)) := by congr 1; push_cast; ring
+      _ = ℘'[L] (-(w / 2)) := L.derivWeierstrassP_add_coe _ _
+      _ = -℘'[L] (w / 2) := L.derivWeierstrassP_neg _
+  exact CharZero.eq_neg_self_iff.1 h
+
+/-- **Page 61**: `e = ℘(ω/2)` is a root of `4Z³ − g₂Z − g₃` at each half-period not in the
+lattice (`ω₁/2`, `ω₂/2`, `(ω₁ + ω₂)/2`). -/
+@[montpellier "62, 61"]
+theorem p61_e_root (L : PeriodPair) {w : ℂ} (hw : w ∈ L.lattice) (hw2 : w / 2 ∉ L.lattice) :
+    4 * ℘[L] (w / 2) ^ 3 - L.g₂ * ℘[L] (w / 2) - L.g₃ = 0 := by
+  have := L.derivWeierstrassP_sq (w / 2) hw2
+  rw [p61_derivWeierstrassP_half L hw] at this
+  linear_combination -this
 
 /-- **Page 80, (7)**: from `℘ = z⁻² + c₁z² + c₂z⁴ + c₃z⁶ + c₄z⁸ + ⋯` and `℘'' = 6℘² − g₂/2`
 (`g₂ = 20c₁`), the coefficients of `z⁴` and `z⁶` give `30c₃ = 6(2c₃ + c₁²)` and
@@ -279,6 +301,28 @@ theorem p85_theta_add_t (v t : ℂ) :
   have hs : ∑' n : ℤ, θterm v t (n + 1) = ∑' n : ℤ, θterm v t n :=
     (Equiv.addRight (1 : ℤ)).tsum_eq (θterm v t)
   simp only [Θ, h, tsum_mul_left, hs]
+  ring
+
+theorem neg_one_zpow_one_sub (n : ℤ) : (-1 : ℂ) ^ (1 - n) = -(-1 : ℂ) ^ n := by
+  have h1 : ((-1 : ℂ) ^ n) * (-1 : ℂ) ^ n = 1 := by
+    rw [← zpow_add₀ (by norm_num), ← two_mul, zpow_mul]; norm_num
+  rw [zpow_sub₀ (by norm_num), zpow_one, div_eq_mul_inv, inv_eq_of_mul_eq_one_right h1]
+  ring
+
+/-- **Page 85**: « `Θ(v|t)` est fonction impaire de `v` ». -/
+@[montpellier "62, 85"]
+theorem p85_theta_odd (v t : ℂ) : Θ (-v) t = -Θ v t := by
+  have h : ∀ n : ℤ, θterm (-v) t n = -θterm v t (1 - n) := by
+    intro n
+    simp only [θterm]
+    rw [neg_one_zpow_one_sub]
+    push_cast
+    rw [show ((n : ℂ) - 1 / 2) ^ 2 * I * π * t + (2 * n - 1) * I * π * -v =
+      (1 - (n : ℂ) - 1 / 2) ^ 2 * I * π * t + (2 * (1 - (n : ℂ)) - 1) * I * π * v by ring]
+    ring
+  have hs : ∑' n : ℤ, θterm v t (1 - n) = ∑' n : ℤ, θterm v t n :=
+    (Equiv.subLeft (1 : ℤ)).tsum_eq (θterm v t)
+  simp only [Θ, h, tsum_neg, hs]
   ring
 
 /-- **Page 85, (5)**: `Θ(v|t + 4) = −Θ(v|t)`. -/
