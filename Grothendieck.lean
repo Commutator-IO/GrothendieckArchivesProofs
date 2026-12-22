@@ -138,6 +138,8 @@ public import Grothendieck.CategoryTheory.IhesSGA6_2_3Euler
 public import Grothendieck.CategoryTheory.IhesSGA6_2_3Verdier
 public import Grothendieck.CategoryTheory.IhesSGA6_2_4
 public import Grothendieck.CategoryTheory.IhesSGA6_2_5
+public import Grothendieck.Combinatorics.Folder133FiniteSets
+public import Grothendieck.Combinatorics.Folder133Go
 public import Grothendieck.Combinatorics.Folder138
 public import Grothendieck.Combinatorics.Folder148
 public import Grothendieck.Combinatorics.Folder148Chart
@@ -181,8 +183,10 @@ public import Grothendieck.Geometry.Folder85Factorisation
 public import Grothendieck.Geometry.Folder85Order
 public import Grothendieck.Geometry.Folder86
 public import Grothendieck.GroupTheory.Folder133
+public import Grothendieck.GroupTheory.Folder133Groups
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
+public import Grothendieck.LinearAlgebra.Folder133Witt
 public import Grothendieck.LinearAlgebra.Folder75
 public import Grothendieck.NumberTheory.Folder145
 public import Grothendieck.NumberTheory.Folder15Arithmetic
