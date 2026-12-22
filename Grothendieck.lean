@@ -56,6 +56,7 @@ public import Grothendieck.AlgebraicGeometry.Folder16Formulaire
 public import Grothendieck.AlgebraicGeometry.Folder16Graduation
 public import Grothendieck.AlgebraicGeometry.Folder16Primitive
 public import Grothendieck.AlgebraicGeometry.Folder16Problem5
+public import Grothendieck.AlgebraicGeometry.Folder16Proposition49
 public import Grothendieck.AlgebraicGeometry.Folder18
 public import Grothendieck.AlgebraicGeometry.Folder18Coboundary
 public import Grothendieck.AlgebraicGeometry.Folder18Lattices
@@ -193,6 +194,8 @@ public import Grothendieck.NumberTheory.Folder15WeilNumbers
 public import Grothendieck.NumberTheory.Folder6
 public import Grothendieck.NumberTheory.Folder6WeilPolynomial
 public import Grothendieck.NumberTheory.Folder78
+public import Grothendieck.NumberTheory.Folder78Cyclotomic
+public import Grothendieck.NumberTheory.Folder78Polygons
 public import Grothendieck.Order.Folder156_1
 public import Grothendieck.Order.Folder156_1Orientation
 public import Grothendieck.Order.Folder156_1Completions
