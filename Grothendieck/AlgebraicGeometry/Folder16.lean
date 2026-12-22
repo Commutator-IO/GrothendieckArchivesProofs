@@ -245,9 +245,10 @@ theorem lambda0_L0_un : Λ₀ R n (L₀ R n 1) = (n : ExteriorAlgebra R (M₀ R 
   simp_rw [key]
   simp
 
-/-- **N° 7 (page 13), the edition's remark (on no page).** Since `Λ₀ L₀ (1) = n` while
-`(6.15)` asks for `1`, the contraction can be the operator `Λ` of the page only for `n = 1`: in
-characteristic zero, `Λ₀` satisfies `Λ₀ L₀ (1) = 1` only if `n = 1`. -/
+/-- **N° 7 (page 13).** The page says « `Λ₀` est l'opérateur associé défini par (6.15) ». Since
+`Λ₀ L₀ (1) = n` while `(6.15)` asks for `1`, the contraction can be that operator only for
+`n = 1`: over any ring of characteristic zero (`ℚ` included), `Λ₀ L₀ (1) = 1` only if
+`n = 1`. -/
 @[montpellier "16, 16"]
 theorem lambda0_L0_un_ne_un [CharZero R] (hn : n ≠ 1) :
     Λ₀ R n (L₀ R n 1) ≠ 1 := by

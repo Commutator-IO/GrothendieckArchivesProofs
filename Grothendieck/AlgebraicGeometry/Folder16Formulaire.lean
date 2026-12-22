@@ -305,8 +305,9 @@ theorem C_X_implique_C_Y (D : DecompositionPrimitive π n L p) (G : Graduation �
   rw [formule_encadree D G hΛ r₁ r₂ h37 hE hΛE]
   exact hcomp _ hs _ (hXX _ hΛX _ hΛX) _ hl
 
-/-- **Page 41.** `(Λ_Xφ_*)L_Y + L_X(Λ_Xφ_*) = (φ_*Λ_Yφ^* + id_X)φ_*`, from `(4)`, the margin of
-`(5)`, `L_Xφ_* = φ_*L_Y` and `p^X_nφ_* = 0` (page 35). The page uses it to see that `Λ_Xφ_*`
+/-- **Page 41.** `(Λ_Xφ_*)L_Y + L_X(Λ_Xφ_*) = (φ_*Λ_Yφ^* + id_X)φ_*`, from `(4)` and the margin
+of `(5)`, with three hypotheses: formula `(5)` of page 32, `φ_*Λ_Yφ^* = 1 - ∑ p^X_i` (`h5`),
+`L_Xφ_* = φ_*L_Y` and `p^X_nφ_* = 0` (page 35). The page uses it to see that `Λ_Xφ_*`
 is primitive for `L_{X×Y}`; that step and the equivalence `C(X) ⟺ C(Y) ∧ A⁰(X × Y)` are not
 formalised. -/
 @[montpellier "16, 41"]
@@ -323,8 +324,8 @@ theorem formule_page_41 (r₁ : L * Λ = 1 - ∑ j ∈ Finset.range (n + 1), p j
   rfl
 
 /-- **Page 45, margin N.B.** `(φ^*Λ_X)L_X + L_Y(φ^*Λ_X) = φ^*(φ_*Λ_Yφ^* + id_X)`: the transpose
-of `formule_page_41`, from `(4)`, the margin of `(5)`, `φ^*L_X = L_Yφ^*` and `φ^*p^X_n = 0`
-(`Pⁿ(X) = Ker φ^*`, page 33), the last two taken as hypotheses. -/
+of `formule_page_41`, from `(4)` and the margin of `(5)`, with formula `(5)` of page 32
+(`h5`), `φ^*L_X = L_Yφ^*` and `φ^*p^X_n = 0` (`Pⁿ(X) = Ker φ^*`, page 33) as hypotheses. -/
 @[montpellier "16, 45"]
 theorem formule_marge_page_45 (r₁ : L * Λ = 1 - ∑ j ∈ Finset.range (n + 1), p j 0)
     (r₂ : Λ * L = 1 - ∑ j ∈ Finset.range (n + 1), p j (n - j))
