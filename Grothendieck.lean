@@ -99,6 +99,7 @@ public import Grothendieck.AlgebraicGeometry.Folder64Legendre
 public import Grothendieck.AlgebraicGeometry.Folder64LegendreQuotient
 public import Grothendieck.AlgebraicGeometry.Folder82
 public import Grothendieck.AlgebraicGeometry.Folder83
+public import Grothendieck.AlgebraicGeometry.Folder83Rank4
 public import Grothendieck.AlgebraicGeometry.Folder90
 public import Grothendieck.AlgebraicGeometry.Folder90Comodules
 public import Grothendieck.AlgebraicGeometry.Folder91HomUnramified
@@ -167,6 +168,7 @@ public import Grothendieck.Combinatorics.Folder80Page24
 public import Grothendieck.Combinatorics.Folder80Signs
 public import Grothendieck.Combinatorics.Folder81
 public import Grothendieck.Combinatorics.Folder81Trees
+public import Grothendieck.Combinatorics.Folder83Icosahedron
 public import Grothendieck.Combinatorics.Folder88
 public import Grothendieck.Combinatorics.Folder88Hyperbolic
 public import Grothendieck.Combinatorics.Folder89
@@ -188,6 +190,8 @@ public import Grothendieck.Geometry.Folder85Order
 public import Grothendieck.Geometry.Folder86
 public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.GroupTheory.Folder133Groups
+public import Grothendieck.GroupTheory.Folder83Braids
+public import Grothendieck.GroupTheory.Folder83SL2
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder133Witt
