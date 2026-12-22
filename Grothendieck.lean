@@ -199,6 +199,7 @@ public import Grothendieck.NumberTheory.Folder6
 public import Grothendieck.NumberTheory.Folder6WeilPolynomial
 public import Grothendieck.NumberTheory.Folder78
 public import Grothendieck.NumberTheory.Folder78Cyclotomic
+public import Grothendieck.NumberTheory.Folder78Faithful
 public import Grothendieck.NumberTheory.Folder78Polygons
 public import Grothendieck.Order.Folder156_1
 public import Grothendieck.Order.Folder156_1Orientation
