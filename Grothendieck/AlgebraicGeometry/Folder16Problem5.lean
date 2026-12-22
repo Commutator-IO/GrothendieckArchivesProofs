@@ -47,7 +47,8 @@ edition's problems article, open.
 * `algebraicClasses`, `lefschetzOp` (cup product with `ξ = γ(h)`, `h ∈ CH¹(X)`), and
   `sectionPushforward` (the Gysin map `H^{2r}(Y) → H^{2r+2}(X)` of the Poincaré-duality
   pushforward, for `dim X = dim Y + 1`).
-* The page's conditions: `AZero`, `APrime`, `APrimeZero`, `ADoublePrime`, `ADoublePrimeZero`.
+* The page's conditions: `AZero`, `APrime`, `APrimeZero`, `ADoublePrime`, `ADoublePrimeZero`;
+  the edition's correction `ADoublePrimeZeroCorrected`.
 
 ## Main results
 
@@ -71,6 +72,11 @@ edition's problems article, open.
   `L² = L φ_* φ^* = φ_* L_Y φ^*`.
 * `aZero_of`: the two together, `A′⁰(X) + A″(X) + A⁰(Y) ⇒ A⁰(X)` (with the splitting for `n`
   odd).
+* `ADoublePrimeZeroCorrected` (`A″⁰` at `2i = n`, `n` even), `aZero_even_of_corrected`: the even
+  step with only that case of `A″`; `aZeroSection_of_aZero_even`: conversely `A⁰(X) ⇒ A⁰(Y)` in
+  these degrees when `φ_*` is injective there, so that given `A′⁰(X)` and the corrected `A″⁰(X)`,
+  `A⁰(X) ⇔ A⁰(Y)`: the term `A⁰(Y)` is necessary, not only sufficient. The model of the
+  Proposition on `X × X` and the answer in it are in `Folder16Proposition49.lean`.
 
 ## Implementation notes
 
@@ -366,6 +372,14 @@ def ADoublePrimeZero {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
     ∀ z ∈ algebraicClasses T X (r + 1),
       ∃ y ∈ algebraicClasses T Y r, sectionPushforward T φ hdim r y = z
 
+/-- `A″⁰(X)` at the edition's corrected index for `n` even: for `dim X = 2r + 2`, every algebraic
+class of `H^{2r+4}(X)` is `φ_*` of an algebraic class of `H^{2r+2}(Y)` (`2i = n`, the case
+`r + 1` of `A″(X)`, inside its range). Not the page's index (`ADoublePrimeZero`). -/
+def ADoublePrimeZeroCorrected {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
+    (hdim : T.dimension X = T.dimension Y + 1) : Prop :=
+  ∀ r : ℤ, (T.dimension X : ℤ) = 2 * r + 2 → ∀ z ∈ algebraicClasses T X (r + 1 + 1),
+    ∃ y ∈ algebraicClasses T Y (r + 1), sectionPushforward T φ hdim (r + 1) y = z
+
 variable {T}
 
 @[montpellier "16, 49"]
@@ -487,6 +501,50 @@ theorem aZero_of {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
   ⟨fun r hn => odd_step (hfac r) (hA' r (Or.inl hn))
       (aDoublePrimeZero_odd_of_aDoublePrime hA'' r hn) (hsplit r hn),
     fun r hn => aZero_even_of φ hdim h hY hfac hproj hWL hA' hA'' hAY r hn⟩
+
+/-- `A″(X) ⇒` the corrected `A″⁰(X)`. -/
+theorem aDoublePrimeZeroCorrected_of_aDoublePrime {X Y : (SmoothProjective k).FullSubcategory}
+    {φ : Y ⟶ X} {hdim : T.dimension X = T.dimension Y + 1} (hA'' : ADoublePrime T φ hdim) :
+    ADoublePrimeZeroCorrected T φ hdim :=
+  fun r _ => hA'' (r + 1) (by omega)
+
+/-- `aZero_even_of` with only what it uses of `A″(X)`: `A′⁰(X)`, the corrected `A″⁰(X)` and
+`A⁰(Y)` give `A⁰(X)` for `dim X = 2r + 2`, under weak Lefschetz in degree `2r`, `L = φ_*φ^*` and
+the projection formula. -/
+@[montpellier "16, 49"]
+theorem aZero_even_of_corrected {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
+    (hdim : T.dimension X = T.dimension Y + 1) (h : Ch.group X 1) (hY : Ch.group Y 1)
+    (hfac : ∀ r x,
+      lefschetzOp T X h r x = sectionPushforward T φ hdim r (T.pullback φ (2 * r) x))
+    (hproj : ∀ r w, lefschetzOp T X h (r + 1) (sectionPushforward T φ hdim r w) =
+      sectionPushforward T φ hdim (r + 1) (lefschetzOp T Y hY r w))
+    (hWL : ∀ r : ℤ, (T.dimension X : ℤ) = 2 * r + 2 →
+      Function.Surjective (T.pullback φ (2 * r)))
+    (hA' : APrimeZero T φ) (hA'' : ADoublePrimeZeroCorrected T φ hdim) (hAY : AZero T Y hY)
+    (r : ℤ) (hn : (T.dimension X : ℤ) = 2 * r + 2) :
+    ∀ z ∈ algebraicClasses T X (r + 1 + 1), ∃ x ∈ algebraicClasses T X r,
+      lefschetzOp T X h (r + 1) (lefschetzOp T X h r x) = z :=
+  even_step (hfac r) (hproj r) (hWL r hn) (hA' r (Or.inr hn)) (hA'' r hn)
+    (hAY.1 r (by omega))
+
+/-- The term `A⁰(Y)` is necessary: for `dim X = 2r + 2`, `A⁰(X)` gives `A⁰(Y)` in the critical
+degree of `Y`, under `L = φ_*φ^*`, the projection formula and the injectivity of
+`φ_* : H^{2r+2}(Y) → H^{2r+4}(X)` (weak Lefschetz). With `aZero_even_of_corrected`: given `A′⁰(X)`
+and the corrected `A″⁰(X)`, `A⁰(X) ⇔ A⁰(Y)` in these degrees. -/
+theorem aZeroSection_of_aZero_even {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
+    (hdim : T.dimension X = T.dimension Y + 1) (h : Ch.group X 1) (hY : Ch.group Y 1) (r : ℤ)
+    (hn : (T.dimension X : ℤ) = 2 * r + 2)
+    (hfac : ∀ x,
+      lefschetzOp T X h r x = sectionPushforward T φ hdim r (T.pullback φ (2 * r) x))
+    (hproj : ∀ w, lefschetzOp T X h (r + 1) (sectionPushforward T φ hdim r w) =
+      sectionPushforward T φ hdim (r + 1) (lefschetzOp T Y hY r w))
+    (hinj : Function.Injective (sectionPushforward T φ hdim (r + 1))) (hA : AZero T X h) :
+    ∀ y ∈ algebraicClasses T Y (r + 1), ∃ w ∈ algebraicClasses T Y r,
+      lefschetzOp T Y hY r w = y := by
+  intro y hy
+  obtain ⟨x, hx, he⟩ := hA.2 r hn _ (sectionPushforward_mem T φ hdim (r + 1) hy)
+  refine ⟨T.pullback φ (2 * r) x, pullback_mem T φ r hx, hinj ?_⟩
+  rw [← he, ← hproj, ← hfac]
 
 end Weil
 
