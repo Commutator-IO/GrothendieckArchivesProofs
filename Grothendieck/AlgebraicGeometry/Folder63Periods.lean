@@ -38,7 +38,8 @@ cohomology of a torus, so the passage from forms to periods is not formalised.
 * pp. 74–76: with `ω̄ = αω + βη`, `ρ = −(1/2i)∫ω∧ω̄`, `σ = −(1/2i)∫η∧η̄`, `c = ∫ω∧η`:
   `4ρσ = |c|²(αᾱ − 1)` (`p74_four_rho_sigma`). The page's `4ρσ = 1 − αᾱ` and its consequence
   `0 ≤ αᾱ ≤ 1` (p. 76) fail in this setting for `ω = (1, i)`, `η = (1, 1 + i)`, `c = 1`,
-  `α = 1 + 2i` (`p74_page_false`, `p76_bound_false`). For the curve itself (`η = x dx/2y`) the
+  `α = 1 + 2i`, `β = −2i`, `ρ = 1` (`p74_page_false`; `p76_page_false`, with every condition of
+  pp. 72–74; `p76_bound_false`, the bare inequality). For the curve itself (`η = x dx/2y`) the
   page's identity fails too (at `τ = i`, `α = 0` and `σ < 0`), which is not formalised: it needs
   the quasi-periods.
 * p. 76: replacing `ω` by `ζω`, `ζ¹² = 1`, multiplies `α` by `ζ̄/ζ`, a sixth root of unity
@@ -282,8 +283,8 @@ theorem p74_beta (ω₁ τ : ℂ) :
 noncomputable def rho (ω : ℂ × ℂ) : ℂ := -(1 / (2 * I)) * wedge ω (cj ω)
 
 /-- **Pages 74–76**: with `ω̄ = αω + βη` (page 72) and `c = ∫ ω ∧ η`,
-`4ρσ = |c|²(αᾱ − 1)`, where `σ = −(1/2i) ∫ η ∧ η̄`. The page has `4ρσ = 1 − αᾱ`. -/
-@[montpellier "63, 74"]
+`4ρσ = |c|²(αᾱ − 1)`, where `σ = −(1/2i) ∫ η ∧ η̄`. The page has `4ρσ = 1 − αᾱ`: one global
+sign, for every normalisation of the pairing. The corrected form, not the page's statement. -/
 theorem p74_four_rho_sigma {ω η : ℂ × ℂ} {α β : ℂ} (hβ : β ≠ 0)
     (h₁ : conj ω.1 = α * ω.1 + β * η.1) (h₂ : conj ω.2 = α * ω.2 + β * η.2) :
     4 * rho ω * rho η = conj (wedge ω η) * wedge ω η * (conj α * α - 1) := by
@@ -334,10 +335,36 @@ theorem p74_page_false :
   rw [hc]
   norm_num
 
-/-- **Page 76**: « Ainsi `0 ≤ αᾱ ≤ 1` » fails in the same example: `αᾱ = 5`. -/
+/-- **Page 76**: « Ainsi `0 ≤ αᾱ ≤ 1` » fails in the same example: `αᾱ = 5`. The bare
+inequality; `p76_page_false` states it inside the setting of page 72. -/
 @[montpellier "63, 76"]
 theorem p76_bound_false : ¬ (normSq (1 + 2 * I) ≤ 1) := by
   norm_num [normSq_apply]
+
+/-- **Page 76**: « Ainsi `0 ≤ αᾱ ≤ 1` » fails inside the setting of page 72, under every condition
+the pages impose: `ω̄ = αω + βη` on both periods, `β` purely imaginary (page 72), `ρ > 0`
+(page 74) and `∫ ω ∧ η = 1`; there `4ρσ = c̄c(αᾱ − 1) = 4` (`p74_four_rho_sigma`) and
+`αᾱ = 5`. -/
+@[montpellier "63, 76"]
+theorem p76_page_false :
+    let ω : ℂ × ℂ := (1, I)
+    let η : ℂ × ℂ := (1, 1 + I)
+    let α : ℂ := 1 + 2 * I
+    let β : ℂ := -2 * I
+    conj ω.1 = α * ω.1 + β * η.1 ∧ conj ω.2 = α * ω.2 + β * η.2 ∧ β + conj β = 0 ∧
+      rho ω = 1 ∧ wedge ω η = 1 ∧ 4 * rho ω * rho η = 4 ∧ ¬ (normSq α ≤ 1) := by
+  intro ω η α β
+  obtain ⟨e₁, e₂, hw, -⟩ := p74_page_false
+  have key := p74_four_rho_sigma (ω := ω) (η := η) (α := α) (β := β)
+    (by norm_num [β, Complex.ext_iff]) e₁ e₂
+  have hc : conj α * α = 5 := by norm_num [α, Complex.ext_iff]
+  have hr : rho ω = 1 := by
+    simp only [rho, wedge, cj, ω, map_one, conj_I]
+    field_simp
+    ring
+  refine ⟨e₁, e₂, by norm_num [β, Complex.ext_iff], hr, hw, ?_, p76_bound_false⟩
+  rw [key, hw, hc]
+  norm_num
 
 /-- **Page 76**: replacing `ω` by `lω` and `η` by `l⁻¹η` (which keeps `∫ ω ∧ η`) replaces `α` by
 `(l̄/l)α` and `β` by `l̄lβ`. -/
