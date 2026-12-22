@@ -32,7 +32,8 @@ and on all based homotopy quotients) are those of lean-pool's
 
 ## Main definitions
 
-* `ElementaryExpansion`: Henry's statement. For a coherator `C`, a cellular model `X` and a
+* `ElementaryExpansionFor C hC`, `ElementaryExpansion`: Henry's statement, for one coherator and
+  for all of them. For a coherator `C`, a cellular model `X` and a
   pushout square `a : D_n → X`, `J_n`, `i : X → Y`, `b : D_{n+1} → Y` (adding to `X` a new
   `n`-cell parallel to the `n`-cell `a` and an `(n+1)`-cell from `a` to it), `i` is a weak
   equivalence. Status: **proved** (`elementaryExpansion`), by lean-pool's
@@ -48,9 +49,11 @@ and on all based homotopy quotients) are those of lean-pool's
   equivalences. Status: open. An OpenAI preprint of 24 September 2026, not peer-reviewed,
   announces a proof for the coherators of the Ara–Henry convention; only the elementary-expansion
   step is formalised.
-* `HenryReduction`: `ElementaryExpansion → HomotopyHypothesis`, Henry's Cor. 5.3.13 in the form
-  stated here. Status: open in Lean; by `henryReduction_iff` it is now equivalent to
-  `HomotopyHypothesis` itself.
+* `HenryReduction`: for every coherator `C`, `ElementaryExpansionFor C hC` implies
+  `HomotopyHypothesisFor C hC R` for every `R`, Henry's Cor. 5.3.13 coherator by coherator, stated
+  as a `Prop`; none of Henry's argument is in it. Status: open in Lean. Since the elementary
+  expansions hold for every coherator, it implies `HomotopyHypothesis`
+  (`homotopyHypothesis_of_henryReduction`).
 
 ## What is proved, exactly
 
@@ -99,8 +102,8 @@ namespace OpenProblems.InfinityGroupoids
 
 /-! ## Henry's elementary expansions -/
 
-/-- **Henry's elementary-expansion statement** (Henry 2016, Conj. 5.3.3), for the coherators of
-lean-pool's convention: in a pushout square of models of a coherator `C`
+/-- **Henry's elementary-expansion statement for a coherator `C`** (Henry 2016, Conj. 5.3.3): in a
+pushout square of models of `C`
 ```
 D_n ──a──> X
  │J_n      │i
@@ -109,12 +112,19 @@ D_{n+1} ─b─> Y
 ```
 with `X` cellular, `i` is a weak equivalence.
 
-Status: proved, `elementaryExpansion`. -/
-def ElementaryExpansion : Prop :=
-  ∀ (C : GlobularTheory.{v}) (hC : C.IsCoherator) (X : C.Model), X.IsCellular →
+Status: proved for every coherator of lean-pool's convention, `elementaryExpansion`. -/
+def ElementaryExpansionFor (C : GlobularTheory.{v}) (hC : C.IsCoherator) : Prop :=
+  ∀ (X : C.Model), X.IsCellular →
     ∀ (n : ℕ) (a : GlobularTheory.Model.disk C n ⟶ X) (Y : C.Model) (i : X ⟶ Y)
       (b : GlobularTheory.Model.disk C (n + 1) ⟶ Y),
       IsPushout a (GlobularTheory.Model.J C n) i b → GlobularTheory.Model.WeakEquivalence hC i
+
+/-- **Henry's elementary-expansion statement** (Henry 2016, Conj. 5.3.3), for every coherator of
+lean-pool's convention.
+
+Status: proved, `elementaryExpansion`. -/
+def ElementaryExpansion : Prop :=
+  ∀ (C : GlobularTheory.{v}) (hC : C.IsCoherator), ElementaryExpansionFor C hC
 
 /-- Henry's statement holds: lean-pool's `OAI.Grothendieck.elementary_expansion` (lean-pool PR
 1492, from `openai/math`). -/
@@ -251,16 +261,20 @@ def HomotopyHypothesis : Prop :=
   ∀ (C : GlobularTheory.{0}) (hC : C.IsCoherator) (R : DiskRealization C),
     HomotopyHypothesisFor C hC R
 
-/-- **Henry's reduction** (Henry 2016, Cor. 5.3.13), in the form stated here: the
-elementary-expansion statement implies the homotopy hypothesis.
+/-- **Henry's reduction** (Henry 2016, Cor. 5.3.13), coherator by coherator: for every
+coherator `C` of lean-pool's convention, if the elementary expansions of `C` are weak equivalences,
+then the homotopy hypothesis holds for `C` and every disk realisation `R`.
+
+This states Henry's deduction as a `Prop`; it contains none of his argument.
 
 Status: open in Lean. -/
 def HenryReduction : Prop :=
-  ElementaryExpansion.{0} → HomotopyHypothesis
+  ∀ (C : GlobularTheory.{0}) (hC : C.IsCoherator), ElementaryExpansionFor C hC →
+    ∀ R : DiskRealization C, HomotopyHypothesisFor C hC R
 
-/-- Since `ElementaryExpansion` is proved, Henry's reduction is equivalent to the homotopy
-hypothesis itself: what remains open is the deduction. -/
-theorem henryReduction_iff : HenryReduction ↔ HomotopyHypothesis :=
-  ⟨fun h => h elementaryExpansion, fun h _ => h⟩
+/-- Since `ElementaryExpansionFor C hC` holds for every coherator (`elementaryExpansion`), Henry's
+reduction implies the homotopy hypothesis. -/
+theorem homotopyHypothesis_of_henryReduction (h : HenryReduction) : HomotopyHypothesis :=
+  fun C hC R => h C hC (elementaryExpansion C hC) R
 
 end OpenProblems.InfinityGroupoids
