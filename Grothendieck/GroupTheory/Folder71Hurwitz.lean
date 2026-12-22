@@ -13,9 +13,13 @@ import Grothendieck.Attr
 
 Page 10 of folder 71 (« Théorème de Jordan ») is a folded leaf with no visible link to the rest
 of the folder, written upside down. It defines `t` by `t(λ₀) = λ₀`,
-`t(λ₁) = λ₁λ₂λ₁⁻¹ = λ₀⁻¹λ₂λ₀`, `t(λ₂) = λ₁`, writes « `t³ = int(λ₀)` » at the head, and then
-computes, under the heading `t³`, `t³(λ₁) = int(λ₁λ₂) λ₁ = int(λ₀⁻¹) λ₁` and
-`t³(λ₂) = t(λ₁) = … = int(λ₁λ₂) λ₂`.
+`t(λ₁) = λ₁λ₂λ₁⁻¹ = λ₀⁻¹λ₂λ₀`, `t(λ₂) = λ₁`, writes « `t² = int(λ₀)` » at the head, and then
+computes `t²(λ₁) = int(λ₁λ₂) λ₁ = int(λ₀⁻¹) λ₁` and `t²(λ₂) = t(λ₁) = … = int(λ₁λ₂) λ₂`.
+The exponent is 2 throughout (facsimile and second transcription: the same glyph as the index of
+`λ₂`, and the clear `t²` of the two pencil lines above); an earlier reading had `t³`.
+With his own convention `int(g) x = g x g⁻¹` (the line `int(λ₁λ₂) λ₁ = λ₁λ₂λ₁λ₂⁻¹λ₁⁻¹`) the
+computation gives `int(λ₀⁻¹)` where the heading writes `int(λ₀)`; the heading is an aim and the
+group is not on the page, so it is not called false.
 
 The group is not named on the page. The two expressions it gives for `t(λ₁)` agree when
 `λ₀λ₁λ₂ = 1`, the relation « `int(λ₁λ₂) = int(λ₀⁻¹)` » suggests it, and the model here is the
@@ -26,11 +30,9 @@ the relation and the model are the reading's inference, not the page's).
 
 * `t_l0`, `t_l1`, `t_l2`, `l1_conj_eq`: the definition of `t` on the page, and the agreement of
   its two expressions for `t(λ₁)`.
-* `t_t`: the page's computation, `t ∘ t = int(λ₁λ₂) = int(λ₀⁻¹)`. Its line « `t³(λ₂) = t(λ₁)` »
-  shows that `t ∘ t` is what is computed under the heading `t³`.
-* `t_cube_not_inner`: in this model `t³(λ₂)` is not conjugate to `λ₂`, so `t³` is not inner,
-  and in particular is not `int(λ₀)`. Since the group is not on the page, the heading is not
-  called false; what the page proves is the statement on `t ∘ t`.
+* `t_t`: the page's computation, `t² = int(λ₁λ₂) = int(λ₀⁻¹)`.
+* `t_cube_not_inner`: not a statement of the page (it answered the earlier reading `t³`): in
+  this model `t³(λ₂)` is not conjugate to `λ₂`, so `t³` is not inner. Kept as a remark.
 
 This is the action of a generator of the braid group on two strands on the free group (the
 Hurwitz action), whose square, the full twist, acts by conjugation; the names are the reading's.
@@ -82,7 +84,7 @@ theorem l1_conj_eq : l1 * l2 * l1⁻¹ = l0⁻¹ * l2 * l0 := by
   simp only [l0, inv_inv]
   group
 
-/-- Page 10, the computation headed `t³`: `t ∘ t = int(λ₁λ₂) = int(λ₀⁻¹)`. -/
+/-- Page 10, the computation headed `t²`: `t² = int(λ₁λ₂) = int(λ₀⁻¹)`. -/
 @[montpellier "71, 10"]
 theorem t_t (g : FreeGroup (Fin 2)) :
     t (t g) = (l1 * l2) * g * (l1 * l2)⁻¹ ∧ t (t g) = l0⁻¹ * g * l0 := by
@@ -109,10 +111,9 @@ def ab : FreeGroup (Fin 2) →* Multiplicative (Fin 2 → ℤ) :=
 theorem ab_conj (g x : FreeGroup (Fin 2)) : ab (g * x * g⁻¹) = ab x := by
   rw [map_mul, map_mul, map_inv, mul_comm (ab g), mul_assoc, mul_inv_cancel, mul_one]
 
-/-- Page 10, the heading « `t³ = int(λ₀)` », in the free model: `t³(λ₂)` is not conjugate to
-`λ₂` (its image in `ℤ²` is that of `λ₁`), so `t³` is not inner, and is not `int(λ₀)`. The group
-is not on the page, so the heading is not called false on the page. -/
-@[montpellier "71, 10"]
+/-- Not a statement of page 10, whose exponent is 2 (an earlier reading had `t³`): in the free
+model `t³(λ₂)` is not conjugate to `λ₂` (its image in `ℤ²` is that of `λ₁`), so `t³` is not
+inner. Kept as a remark on the braid action; the page's statement is `t_t`. -/
 theorem t_cube_not_inner : ¬ ∃ g, t (t (t l2)) = g * l2 * g⁻¹ := by
   rintro ⟨g, hg⟩
   rw [t_l2, (t_t l1).1] at hg

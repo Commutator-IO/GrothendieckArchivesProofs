@@ -46,6 +46,8 @@ Notation as on the pages: for an open `U`, `U̇ = closure U \ U`; for a closed `
   `B ⊆ Ū` the relation `Ū ∩ W̄ = B` fails (`three_false`).
 * Page 11, 4). With the definition `IsPseudoPartition` (ours: the page uses the word without
   defining it), a) ⟺ b) for three open sets (`four_iff`).
+* Page 11, « Il revient au même de se donner »: the two data are not equivalent under the
+  correspondence of 3) without the same missing hypothesis (`eleven_same_data_false`).
 * Page 7, 5). For a closed `K` and pairwise disjoint relatively open `U_i` with
   `K̇ ⊆ ⋃ U_i`, `B_i = K̇ ∩ U_i`: with `X_i = X \ U'_i` and `U'_i = ⋃_{j ≠ i} U_j` (the
   facsimile and the second transcription read `X \ U'_i`; our transcription drops the prime),
@@ -615,6 +617,29 @@ theorem three_pseudoPartition (hK : IsClosed K) (hUK : ∃ O, IsOpen O ∧ UK = 
      grind)
 
 end ThreeContinued
+
+/-- Page 11, « Il revient au même de se donner » `U, U', W` satisfying a), b), or `K` closed
+with `U_K, U'_K` relatively open satisfying `Ū_K = K \ U'_K`, `Ū'_K = K \ U_K`, `C ∩ K̇ = ∅`.
+Read with the correspondence of 3) (`U = Int U_K`, `U' = Int U'_K`, `W = ∁ K`), the second datum
+does not always give the first: `K = {0}` in `ℝ`, `U_K = K`, `U'_K = ∅` satisfy the system, and
+`Ẇ = {0}` is not in the closure of `U ∪ U' = ∅`, so a) fails. It is the gap of 3)
+(`three_false`), not a second one; with `B ⊆ Ū`, `B' ⊆ Ū'` the six sets form a
+pseudo-partition (`three_pseudoPartition`). -/
+@[montpellier "71, 11"]
+theorem eleven_same_data_false :
+    ∃ K UK UK' : Set ℝ, IsClosed K ∧ (∃ O, IsOpen O ∧ UK = K ∩ O) ∧
+      (∃ O, IsOpen O ∧ UK' = K ∩ O) ∧ closure UK = K \ UK' ∧ closure UK' = K \ UK ∧
+      Disjoint (closure UK ∩ closure UK') (K \ interior K) ∧
+      ¬ closure Kᶜ \ Kᶜ ⊆ closure (interior UK ∪ interior UK') := by
+  refine ⟨{0}, {0}, ∅, isClosed_singleton, ⟨univ, isOpen_univ, by simp⟩,
+    ⟨∅, isOpen_empty, by simp⟩, by simp, by simp, by simp, ?_⟩
+  intro h
+  have h0 : (0 : ℝ) ∈ closure ({0} : Set ℝ)ᶜ \ ({0} : Set ℝ)ᶜ := by
+    rw [closure_compl_singleton]
+    exact ⟨mem_univ _, by simp⟩
+  have h1 := h h0
+  rw [interior_singleton, interior_empty, union_empty, closure_empty] at h1
+  exact h1
 
 /-! ### Page 7, 5) and page 5: cutting along interior walls -/
 
