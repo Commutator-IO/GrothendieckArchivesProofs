@@ -36,8 +36,12 @@ Page numbers are those of the archive (our transcription), not scan numbers.
 * p. 33, Prop. 6 a): `prop6a_fails` (for `S = ℤ`, `r = 1` gives a polygon, `S` is infinite);
   corrected by `transitive_int_iff` (`r = ±1`) and `transitive_zmod_iff` (`(r, n) = 1`);
   Prop. 6 b): `prop6b`.
-* p. 43, his « vérifier ! »: `page43_check` (the stabiliser of the vertex set is larger than
-  `Aut(E, S, ω)` for the parabola `5`-gon over `𝔽₅`: `s_m ↦ s_{2m}` is affine).
+* p. 43, his « vérifier ! »: the page excepts `α = ±2`, where it finds `Aff(S, Z)`.
+  `page43_check` is evidence for `α = 2` (for the parabola `5`-gon over `𝔽₅`, `s_m ↦ s_{2m}`,
+  in `Aff(S, Z)` and not in `D₅`, is affine); `page43_strip` answers `α = −2`: for the hexagon
+  over `𝔽₃` the stabiliser is larger than `Aff(S, Z)` (a shear along the two lines).
+* p. 85, « on vérifie aisément »: `imp_side_incidence` (a vertex of the improper polygon on the
+  line of a side is one of its two ends: the realisation is faithful).
 * p. 66: `page66_fails` (`1` and the `φ_{a,i}`, `i ≥ 1`, do not span the invariants: `xy` is
   invariant and not in their span).
 * p. 82, (iii): `four_vertices` (`s_{n+3} − s_n = (1 + α)(s_{n+2} − s_{n+1})`, every `n ∈ ℤ`,
@@ -64,7 +68,7 @@ register as *partial* or *not formalised*, with what is missing.
 
 ## References
 
-* A. Grothendieck, folder 78 (Montpellier), pp. 7, 9, 27, 33, 82–87, 94–100.
+* A. Grothendieck, folder 78 (Montpellier), pp. 7, 9, 27, 33, 43, 82–87, 94–100.
 -/
 
 @[expose] public section
@@ -398,6 +402,29 @@ theorem prop82 {K : Type*} [Field K] (α β : K) (h22 : α * β = 0 ∧ β * (β
       refine hv ⟨fun h => hβ ?_, ha, by linear_combination hb⟩
       linear_combination hb - h
 
+/-- **Page 85, « on vérifie aisément ».** The improper realisation is faithful: its vertices are
+`(m, −m)` and `(m + 1, −m)`, its sides lie on the lines `y = −m` (through `s_{2m}`, `s_{2m+1}`)
+and `x = m + 1` (through `s_{2m+1}`, `s_{2m+2}`), and a vertex on one of these lines is one of the
+two ends of that side. Over any commutative ring, so in characteristic `p` for the `2p`-gon and
+in characteristic `0` for the `∞`-gon. -/
+@[montpellier "78, 85"]
+theorem imp_side_incidence (m n : ℤ) :
+    let w := fun n : ℤ => ((ui : Equiv.Perm (k × k)) ^ n) (0, 0)
+    ((w n).2 = -(m : k) → w n = w (2 * m) ∨ w n = w (2 * m + 1)) ∧
+      ((w n).1 = (m : k) + 1 → w n = w (2 * m + 1) ∨ w n = w (2 * (m + 1))) := by
+  intro w
+  simp only [w]
+  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' n
+  · rw [(imp_vertex j).1, (imp_vertex m).1, (imp_vertex m).2, (imp_vertex (m + 1)).1]
+    refine ⟨fun h => Or.inl ?_, fun h => Or.inr ?_⟩
+    · rw [neg_inj.1 h]
+    · have hj : (j : k) = ((m + 1 : ℤ) : k) := by push_cast; exact h
+      rw [hj]
+  · rw [(imp_vertex j).2, (imp_vertex m).1, (imp_vertex m).2, (imp_vertex (m + 1)).1]
+    refine ⟨fun h => Or.inr ?_, fun h => Or.inl ?_⟩
+    · rw [neg_inj.1 h]
+    · rw [add_right_cancel h]
+
 end Universal
 
 /-! ## Pages 86–87: fixed points and the centre -/
@@ -625,10 +652,12 @@ end Conic
 
 section Page43
 
-/-- **Page 43, his check answered.** The page finds that the stabiliser in `Aff(E)` of the set
-`S` of vertices is `Aut(E, S, ω)`, and writes « vérifier ! » in the margin. It fails for the
-parabola `5`-gon (`α = 2` over `𝔽₅`): the linear map `g (x, y) = (3x + y, x + 3y)` sends `s_m`
-to `s_{2m}`, so it preserves `S`, but it is neither a rotation `u^j` nor a reflection `σ₁ u^j`. -/
+/-- **Page 43, the case `α = 2`.** The page finds that the stabiliser in `Aff(E)` of the set `S`
+of vertices is `Aut(E, S, ω)` except for `α = 2` or `α = −2`, where it is `Aff(S, Z)`, and writes
+« vérifier ! » in the margin. For the parabola `5`-gon (`α = 2` over `𝔽₅`) the linear map
+`g (x, y) = (3x + y, x + 3y)` sends `s_m` to `s_{2m}`, so it preserves `S`; it is in `Aff(S, Z)`
+(`m ↦ 2m`) but is neither a rotation `u^j` nor a reflection `σ₁ u^j`: evidence for the
+exception. -/
 @[montpellier "78, 43"]
 theorem page43_check :
     (∀ m : ℤ, ((3 * (s (2 : ZMod 5) m).1 + (s 2 m).2, (s (2 : ZMod 5) m).1 + 3 * (s 2 m).2) :
@@ -675,6 +704,40 @@ theorem page43_check :
       have h1 := hne (1, 0)
       rw [hu, mul_one] at h1
       revert h1; decide
+
+/-- **Page 43, the case `α = −2`, his « vérifier ! » answered.** For `α = −2` the page says
+the stabiliser of `S`, as a group of permutations of `S`, is `Aff(S, Z)`. Over `𝔽₃` (the hexagon
+in characteristic `3`, `s_{2m} = (−m, m)`, `s_{2m+1} = (1 + m, −m)`: the six points of the lines
+`x + y = 0` and `x + y = 1`) the shear `g (x, y) = (2x + y, −x)`, which fixes the first line
+pointwise and translates the second along itself, sends `s_n` to `s_n` for `n` even and to
+`s_{n+2}` for `n` odd: it preserves `S`. It is `s_n ↦ s_{an+c}` for no integers `a`, `c`, so it
+is not in `Aff(S, Z)`: the stabiliser is larger. -/
+@[montpellier "78, 43"]
+theorem page43_strip :
+    (∀ n : ℤ, ∃ m : ℤ, ((2 * (s (-2 : ZMod 3) n).1 + (s (-2 : ZMod 3) n).2,
+        -(s (-2 : ZMod 3) n).1) : ZMod 3 × ZMod 3) = s (-2) m) ∧
+      ¬ ∃ a c : ℤ, ∀ n : ℤ, ((2 * (s (-2 : ZMod 3) n).1 + (s (-2 : ZMod 3) n).2,
+        -(s (-2 : ZMod 3) n).1) : ZMod 3 × ZMod 3) = s (-2) (a * n + c) := by
+  have hg : ∀ m : ℤ,
+      ((2 * (s (-2 : ZMod 3) (2 * m)).1 + (s (-2 : ZMod 3) (2 * m)).2,
+        -(s (-2 : ZMod 3) (2 * m)).1) : ZMod 3 × ZMod 3) = s (-2) (2 * m) ∧
+      ((2 * (s (-2 : ZMod 3) (2 * m + 1)).1 + (s (-2 : ZMod 3) (2 * m + 1)).2,
+        -(s (-2 : ZMod 3) (2 * m + 1)).1) : ZMod 3 × ZMod 3) = s (-2) (2 * (m + 1) + 1) := by
+    intro m
+    rw [(strip_vertex m).1, (strip_vertex m).2, (strip_vertex (m + 1)).2]
+    constructor <;> refine Prod.ext ?_ ?_ <;> dsimp only <;> push_cast <;> ring
+  refine ⟨fun n => ?_, fun ⟨a, c, h⟩ => ?_⟩
+  · obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' n
+    · exact ⟨_, (hg m).1⟩
+    · exact ⟨_, (hg m).2⟩
+  have e0 := h (2 * 0)
+  have e1 := h (2 * 1)
+  have e2 := h (2 * 0 + 1)
+  rw [(hg 0).1, strip_vertex_eq_iff (k := ZMod 3) 3] at e0
+  rw [(hg 1).1, strip_vertex_eq_iff (k := ZMod 3) 3] at e1
+  rw [(hg 0).2, strip_vertex_eq_iff (k := ZMod 3) 3] at e2
+  push_cast at e0 e1 e2
+  omega
 
 end Page43
 
