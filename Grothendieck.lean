@@ -19,6 +19,7 @@ public import Grothendieck.AlgebraicGeometry.Folder11
 public import Grothendieck.AlgebraicGeometry.Folder11Bivariant
 public import Grothendieck.AlgebraicGeometry.Folder11Correspondences
 public import Grothendieck.AlgebraicGeometry.Folder11GradedPoincare
+public import Grothendieck.AlgebraicGeometry.Folder11Poincare
 public import Grothendieck.AlgebraicGeometry.Folder11Signed
 public import Grothendieck.AlgebraicGeometry.Folder125
 public import Grothendieck.AlgebraicGeometry.Folder126Descent
