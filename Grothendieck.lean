@@ -61,6 +61,7 @@ public import Grothendieck.AlgebraicGeometry.Folder16HodgeAlgebras
 public import Grothendieck.AlgebraicGeometry.Folder16HodgeExample
 public import Grothendieck.AlgebraicGeometry.Folder16HyperplaneSection
 public import Grothendieck.AlgebraicGeometry.Folder16Lefschetz
+public import Grothendieck.AlgebraicGeometry.Folder16Phi
 public import Grothendieck.AlgebraicGeometry.Folder16Primitive
 public import Grothendieck.AlgebraicGeometry.Folder16Problem5
 public import Grothendieck.AlgebraicGeometry.Folder16Proposition49
