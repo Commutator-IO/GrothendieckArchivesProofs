@@ -60,8 +60,19 @@ definitions as in `Folder84.lean`.
 * Page 104, Proposition 1), in coordinates (`Aᵢ` free on `(1, Uᵢ)`, a nonzero ring): the trace
   `relTrace : A₁ ⊗ A₂ → A`, given on the basis, with `i(Tr ξ) = ξ + ξ̄`, `ξ̄ = (σ₁ ⊗ σ₂)(ξ)`
   (`relTrace_spec`), unique when `i` is injective (`relTrace_unique`), and the margin
-  `Tr(i(η)) = 2η` (`relTrace_prodMap`). His construction from the extension, the `A`-linearity
-  and the norm `N_{A₁⊗A₂/A}` of 2) are not formalised.
+  `Tr(i(η)) = 2η` (`relTrace_prodMap`); the trace is `A`-linear, `Tr(i(η)ξ) = ηTr(ξ)`
+  (`relTrace_prodMap_mul`), and `Tr(ξ̄) = Tr(ξ)` (`relTrace_barT`, margin). His construction
+  from the extension is not formalised.
+* Pages 104–106, Proposition 2), in coordinates: the norm `relNorm = N_{A₁⊗A₂/A}`, a quadratic
+  map `A₁ ⊗ A₂ → A` with a) `N(x₁ ⊗ x₂) = N_{A₁}(x₁)N_{A₂}(x₂)` (`relNorm_tmul`) and
+  b) `φ_N(ξ, η) = Tr(ξη̄)` (`polar_relNorm`), the only one (`relNorm_unique`); then
+  `i(N(ξ)) = ξξ̄` (`prodMap_relNorm`), `N(σ₁ξ) = N(σ₂ξ) = N(ξ)‾` (`relNorm_sig1`,
+  `relNorm_sig2`), `N(ξ̄) = N(ξ)` (`relNorm_barT`), the margin `N(i(η)) = η²`
+  (`relNorm_prodMap`), and the two transitivity formulas `N_{A/𝒪} ∘ N_{A₁⊗A₂/A} = N_{A₁⊗A₂/𝒪}`
+  (`norm_relNorm`) and `Tr_{A/𝒪} ∘ Tr_{A₁⊗A₂/A} = Tr_{A₁⊗A₂/𝒪}` (`trace_relTrace`). The page
+  defines `N` by a) and b); here it is written in coordinates and a), b) are proved. Over a
+  ring where `A → A₁ ⊗ A₂` is not injective (p. 171), the page's « défini universellement »
+  is the uniqueness statement.
 * Pages 107 and 109: `conj_mul_iff`, condition (2) of a quasi-quadratic algebra.
 * Pages 113–114: `norms_page114`, `n₁(N₁(x)) = x₀x₁x₂x₃` and `N₁N₂N₃ = x²·x₀x₁x₂x₃`.
 * Page 119: the Lemma with b) as written (`k → Γ(X_J, 𝒪) ≃ k^J` injective, always true) is
@@ -744,6 +755,472 @@ theorem relTrace_prodMap [Nontrivial R] (b₁ c₁ b₂ c₂ : R)
   ring
 
 end ProductCoords
+
+/-! ### The norm `N_{A₁⊗A₂/A}` of page 105, in coordinates -/
+
+section RelNorm
+
+variable {R : Type*} [CommRing R]
+
+open TensorProduct
+
+/-- `A = R[𝒰]/(𝒰² + b𝒰 + c)`, `b = b₁b₂`, `c = c₁b₂² + c₂b₁² − 4c₁c₂` (page 103). -/
+abbrev QProd (b₁ c₁ b₂ c₂ : R) := QAlg (b₁ * b₂) (c₁ * b₂ ^ 2 + c₂ * b₁ ^ 2 - 4 * c₁ * c₂)
+
+/-- `A₁ ⊗ A₂`. -/
+abbrev QTens (b₁ c₁ b₂ c₂ : R) := QAlg b₁ c₁ ⊗[R] QAlg b₂ c₂
+
+/-- `p + qU₁ + rU₂ + sU₁U₂` in `A₁ ⊗ A₂`. -/
+noncomputable def mk4 (b₁ c₁ b₂ c₂ p q r s : R) : QTens b₁ c₁ b₂ c₂ :=
+  p • ((1 : QAlg b₁ c₁) ⊗ₜ[R] (1 : QAlg b₂ c₂)) + q • (U b₁ c₁ ⊗ₜ[R] (1 : QAlg b₂ c₂))
+    + r • ((1 : QAlg b₁ c₁) ⊗ₜ[R] U b₂ c₂) + s • (U b₁ c₁ ⊗ₜ[R] U b₂ c₂)
+
+/-- `U₁ = U₁ ⊗ 1`. -/
+noncomputable def u1 (b₁ c₁ b₂ c₂ : R) : QTens b₁ c₁ b₂ c₂ := U b₁ c₁ ⊗ₜ[R] (1 : QAlg b₂ c₂)
+
+/-- `U₂ = 1 ⊗ U₂`. -/
+noncomputable def u2 (b₁ c₁ b₂ c₂ : R) : QTens b₁ c₁ b₂ c₂ := (1 : QAlg b₁ c₁) ⊗ₜ[R] U b₂ c₂
+
+lemma u1_sq (b₁ c₁ b₂ c₂ : R) :
+    u1 b₁ c₁ b₂ c₂ ^ 2 + algebraMap R (QTens b₁ c₁ b₂ c₂) b₁ * u1 b₁ c₁ b₂ c₂
+      + algebraMap R (QTens b₁ c₁ b₂ c₂) c₁ = 0 := by
+  have h := congrArg (Algebra.TensorProduct.includeLeft (R := R) (S := R)
+    (A := QAlg b₁ c₁) (B := QAlg b₂ c₂)) (root_sq b₁ c₁)
+  simp only [map_add, map_mul, map_pow, AlgHom.commutes, map_zero] at h
+  rwa [u1, ← Algebra.TensorProduct.includeLeft_apply (S := R)]
+
+lemma u2_sq (b₁ c₁ b₂ c₂ : R) :
+    u2 b₁ c₁ b₂ c₂ ^ 2 + algebraMap R (QTens b₁ c₁ b₂ c₂) b₂ * u2 b₁ c₁ b₂ c₂
+      + algebraMap R (QTens b₁ c₁ b₂ c₂) c₂ = 0 := by
+  have h := congrArg (Algebra.TensorProduct.includeRight (R := R)
+    (A := QAlg b₁ c₁) (B := QAlg b₂ c₂)) (root_sq b₂ c₂)
+  simp only [map_add, map_mul, map_pow, AlgHom.commutes, map_zero] at h
+  rwa [u2, ← Algebra.TensorProduct.includeRight_apply]
+
+lemma mk4_eq (b₁ c₁ b₂ c₂ p q r s : R) :
+    mk4 b₁ c₁ b₂ c₂ p q r s = algebraMap R _ p + algebraMap R _ q * u1 b₁ c₁ b₂ c₂
+      + algebraMap R _ r * u2 b₁ c₁ b₂ c₂
+      + algebraMap R _ s * (u1 b₁ c₁ b₂ c₂ * u2 b₁ c₁ b₂ c₂) := by
+  rw [mk4, u1, u2, Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul,
+    ← Algebra.TensorProduct.one_def]
+  simp only [Algebra.smul_def, mul_one]
+
+lemma mk4_add (b₁ c₁ b₂ c₂ p q r s p' q' r' s' : R) :
+    mk4 b₁ c₁ b₂ c₂ p q r s + mk4 b₁ c₁ b₂ c₂ p' q' r' s'
+      = mk4 b₁ c₁ b₂ c₂ (p + p') (q + q') (r + r') (s + s') := by
+  simp only [mk4]
+  module
+
+/-- The product in `A₁ ⊗ A₂`, in coordinates. -/
+lemma mk4_mul (b₁ c₁ b₂ c₂ p q r s P Q R' S : R) :
+    mk4 b₁ c₁ b₂ c₂ p q r s * mk4 b₁ c₁ b₂ c₂ P Q R' S = mk4 b₁ c₁ b₂ c₂
+      (P * p - Q * c₁ * q - R' * c₂ * r + S * c₁ * c₂ * s)
+      (P * q - Q * b₁ * q + Q * p - R' * c₂ * s + S * b₁ * c₂ * s - S * c₂ * r)
+      (P * r - Q * c₁ * s - R' * b₂ * r + R' * p + S * b₂ * c₁ * s - S * c₁ * q)
+      (P * s - Q * b₁ * s + Q * r - R' * b₂ * s + R' * q + S * b₁ * b₂ * s - S * b₁ * q
+        - S * b₂ * r + S * p) := by
+  have h₁ := u1_sq b₁ c₁ b₂ c₂
+  have h₂ := u2_sq b₁ c₁ b₂ c₂
+  rw [mk4_eq, mk4_eq, mk4_eq]
+  set x := u1 b₁ c₁ b₂ c₂
+  set y := u2 b₁ c₁ b₂ c₂
+  simp only [map_add, map_sub, map_mul]
+  set f := algebraMap R (QTens b₁ c₁ b₂ c₂)
+  linear_combination (f q + f s * y) * (f Q + f S * y) * h₁
+    + (f r * f R' - f s * f S * f c₁
+      + (f r * f S + f s * f R' - f s * f S * f b₁) * x) * h₂
+
+lemma barT_u1 (b₁ c₁ b₂ c₂ : R) :
+    barT b₁ c₁ b₂ c₂ (u1 b₁ c₁ b₂ c₂) = algebraMap R _ (0 - b₁) - u1 b₁ c₁ b₂ c₂ := by
+  rw [u1, barT, Algebra.TensorProduct.map_tmul, conj_U, map_one, sub_tmul,
+    ← Algebra.TensorProduct.algebraMap_apply (S := R)]
+
+lemma barT_u2 (b₁ c₁ b₂ c₂ : R) :
+    barT b₁ c₁ b₂ c₂ (u2 b₁ c₁ b₂ c₂) = algebraMap R _ (0 - b₂) - u2 b₁ c₁ b₂ c₂ := by
+  rw [u2, barT, Algebra.TensorProduct.map_tmul, conj_U, map_one, tmul_sub,
+    ← Algebra.TensorProduct.algebraMap_apply']
+
+/-- The conjugation `ξ ↦ ξ̄` in coordinates. -/
+lemma barT_mk4 (b₁ c₁ b₂ c₂ p q r s : R) :
+    barT b₁ c₁ b₂ c₂ (mk4 b₁ c₁ b₂ c₂ p q r s) = mk4 b₁ c₁ b₂ c₂
+      (p - b₁ * q - b₂ * r + b₁ * b₂ * s) (b₂ * s - q) (b₁ * s - r) s := by
+  rw [mk4_eq, mk4_eq]
+  simp only [map_add, map_mul, AlgHom.commutes, barT_u1, barT_u2, map_sub, map_zero]
+  ring
+
+/-- `σ₁ = σ_{A₁} ⊗ id_{A₂}` (page 105). -/
+noncomputable def sig1 (b₁ c₁ b₂ c₂ : R) : QTens b₁ c₁ b₂ c₂ →ₐ[R] QTens b₁ c₁ b₂ c₂ :=
+  Algebra.TensorProduct.map (conj b₁ c₁) (AlgHom.id R _)
+
+/-- `σ₂ = id_{A₁} ⊗ σ_{A₂}` (page 105). -/
+noncomputable def sig2 (b₁ c₁ b₂ c₂ : R) : QTens b₁ c₁ b₂ c₂ →ₐ[R] QTens b₁ c₁ b₂ c₂ :=
+  Algebra.TensorProduct.map (AlgHom.id R _) (conj b₂ c₂)
+
+lemma sig1_mk4 (b₁ c₁ b₂ c₂ p q r s : R) :
+    sig1 b₁ c₁ b₂ c₂ (mk4 b₁ c₁ b₂ c₂ p q r s)
+      = mk4 b₁ c₁ b₂ c₂ (p - b₁ * q) (-q) (r - b₁ * s) (-s) := by
+  have e1 : sig1 b₁ c₁ b₂ c₂ (u1 b₁ c₁ b₂ c₂) = algebraMap R _ (0 - b₁) - u1 b₁ c₁ b₂ c₂ := by
+    rw [u1, sig1, Algebra.TensorProduct.map_tmul, conj_U, AlgHom.id_apply, sub_tmul,
+      ← Algebra.TensorProduct.algebraMap_apply (S := R)]
+  have e2 : sig1 b₁ c₁ b₂ c₂ (u2 b₁ c₁ b₂ c₂) = u2 b₁ c₁ b₂ c₂ := by
+    rw [u2, sig1, Algebra.TensorProduct.map_tmul, map_one, AlgHom.id_apply]
+  rw [mk4_eq, mk4_eq]
+  simp only [map_add, map_mul, AlgHom.commutes, e1, e2, map_sub, map_zero, map_neg]
+  ring
+
+lemma sig2_mk4 (b₁ c₁ b₂ c₂ p q r s : R) :
+    sig2 b₁ c₁ b₂ c₂ (mk4 b₁ c₁ b₂ c₂ p q r s)
+      = mk4 b₁ c₁ b₂ c₂ (p - b₂ * r) (q - b₂ * s) (-r) (-s) := by
+  have e1 : sig2 b₁ c₁ b₂ c₂ (u1 b₁ c₁ b₂ c₂) = u1 b₁ c₁ b₂ c₂ := by
+    rw [u1, sig2, Algebra.TensorProduct.map_tmul, map_one, AlgHom.id_apply]
+  have e2 : sig2 b₁ c₁ b₂ c₂ (u2 b₁ c₁ b₂ c₂) = algebraMap R _ (0 - b₂) - u2 b₁ c₁ b₂ c₂ := by
+    rw [u2, sig2, Algebra.TensorProduct.map_tmul, conj_U, AlgHom.id_apply, tmul_sub,
+      ← Algebra.TensorProduct.algebraMap_apply']
+  rw [mk4_eq, mk4_eq]
+  simp only [map_add, map_mul, AlgHom.commutes, e1, e2, map_sub, map_zero, map_neg]
+  ring
+
+/-- The image of `λ + μ𝒰` under `i : A → A₁ ⊗ A₂` (page 103). -/
+lemma prodMap_mk4 (b₁ c₁ b₂ c₂ l m : R) :
+    prodMap b₁ c₁ b₂ c₂ (algebraMap R _ l + algebraMap R _ m * U _ _)
+      = mk4 b₁ c₁ b₂ c₂ l (m * b₂) (m * b₁) (2 * m) := by
+  rw [prodMap_coords, mk4]
+
+/-- The product in `A = R[𝒰]/(𝒰² + b𝒰 + c)`, in coordinates. -/
+lemma qalg_mul (b c l m l' m' : R) :
+    (algebraMap R (QAlg b c) l + algebraMap R _ m * U b c)
+        * (algebraMap R _ l' + algebraMap R _ m' * U b c)
+      = algebraMap R _ (l * l' - c * m * m') + algebraMap R _ (l * m' + m * l' - b * m * m')
+        * U b c := by
+  have h := root_sq b c
+  simp only [map_add, map_sub, map_mul]
+  linear_combination algebraMap R (QAlg b c) m * algebraMap R _ m' * h
+
+lemma qalg_conj (b c l m : R) :
+    conj b c (algebraMap R (QAlg b c) l + algebraMap R _ m * U b c)
+      = algebraMap R _ (l - b * m) + algebraMap R _ (-m) * U b c := by
+  rw [map_add, map_mul, AlgHom.commutes, AlgHom.commutes, conj_U]
+  simp only [map_sub, map_mul, map_neg, map_zero]
+  ring
+
+lemma qalg_ext {b c l m l' m' : R} (hl : l = l') (hm : m = m') :
+    algebraMap R (QAlg b c) l + algebraMap R _ m * U b c
+      = algebraMap R _ l' + algebraMap R _ m' * U b c := by
+  rw [hl, hm]
+
+lemma mk4_ext {b₁ c₁ b₂ c₂ p q r s p' q' r' s' : R} (hp : p = p') (hq : q = q') (hr : r = r')
+    (hs : s = s') : mk4 b₁ c₁ b₂ c₂ p q r s = mk4 b₁ c₁ b₂ c₂ p' q' r' s' := by
+  rw [hp, hq, hr, hs]
+
+variable [Nontrivial R]
+
+/-- The basis `(1 ⊗ 1, 1 ⊗ U₂, U₁ ⊗ 1, U₁ ⊗ U₂)` of `A₁ ⊗ A₂`, indexed by `Fin 2 × Fin 2`. -/
+noncomputable def tBasis (b₁ c₁ b₂ c₂ : R) : Module.Basis (Fin 2 × Fin 2) R (QTens b₁ c₁ b₂ c₂) :=
+  (qBasis b₁ c₁).tensorProduct (qBasis b₂ c₂)
+
+lemma mk4_basis (b₁ c₁ b₂ c₂ p q r s : R) :
+    mk4 b₁ c₁ b₂ c₂ p q r s = p • tBasis b₁ c₁ b₂ c₂ (0, 0) + q • tBasis b₁ c₁ b₂ c₂ (1, 0)
+      + r • tBasis b₁ c₁ b₂ c₂ (0, 1) + s • tBasis b₁ c₁ b₂ c₂ (1, 1) := by
+  simp only [tBasis, Module.Basis.tensorProduct_apply, qBasis_zero, qBasis_one, mk4]
+
+lemma exists_mk4 (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
+    ∃ p q r s : R, ξ = mk4 b₁ c₁ b₂ c₂ p q r s := by
+  set e := tBasis b₁ c₁ b₂ c₂
+  refine ⟨e.repr ξ (0, 0), e.repr ξ (1, 0), e.repr ξ (0, 1), e.repr ξ (1, 1), ?_⟩
+  conv_lhs => rw [← e.sum_repr ξ]
+  rw [Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two, mk4_basis]
+  abel
+
+lemma repr_mk4 (b₁ c₁ b₂ c₂ p q r s : R) (k : Fin 2 × Fin 2) :
+    (tBasis b₁ c₁ b₂ c₂).repr (mk4 b₁ c₁ b₂ c₂ p q r s) k = ![![p, r], ![q, s]] k.1 k.2 := by
+  rw [mk4_basis]
+  rcases k with ⟨i, j⟩
+  fin_cases i <;> fin_cases j <;> simp
+
+/-- `Tr_{A₁⊗A₂/A}` in coordinates. -/
+lemma relTrace_mk4 (b₁ c₁ b₂ c₂ p q r s : R) :
+    relTrace b₁ c₁ b₂ c₂ (mk4 b₁ c₁ b₂ c₂ p q r s)
+      = algebraMap R _ (2 * p - b₁ * q - b₂ * r + b₁ * b₂ * s) + algebraMap R _ s * U _ _ := by
+  rw [mk4_basis, map_add, map_add, map_add, map_smul, map_smul, map_smul, map_smul, relTrace]
+  simp only [tBasis, Module.Basis.constr_basis]
+  change p • (2 : QProd b₁ c₁ b₂ c₂) + q • (-algebraMap R _ b₁) + r • (-algebraMap R _ b₂)
+      + s • (U _ _ + algebraMap R _ (b₁ * b₂)) = _
+  simp only [Algebra.smul_def, map_mul, map_sub, map_add, map_ofNat]
+  ring
+
+/-- The bilinear map `B` with `N(ξ) = B(ξ, ξ)`: on coordinates `(p, q, r, s)` and
+`(p', q', r', s')`, the value `ℓ + m𝒰` below. -/
+noncomputable def relNormBilin (b₁ c₁ b₂ c₂ : R) :
+    LinearMap.BilinMap R (QTens b₁ c₁ b₂ c₂) (QProd b₁ c₁ b₂ c₂) :=
+  LinearMap.mk₂ R (fun ξ η =>
+    let x := (tBasis b₁ c₁ b₂ c₂).repr ξ
+    let y := (tBasis b₁ c₁ b₂ c₂).repr η
+    algebraMap R _ (x (0, 0) * y (0, 0) - b₁ * x (0, 0) * y (1, 0) + c₁ * x (1, 0) * y (1, 0)
+      + c₂ * x (0, 1) * y (0, 1) - b₁ * c₂ * x (0, 1) * y (1, 1)
+      + c₁ * c₂ * x (1, 1) * y (1, 1) - b₂ * x (0, 0) * y (0, 1)
+      + b₁ * b₂ * x (0, 0) * y (1, 1) - b₂ * c₁ * x (1, 0) * y (1, 1))
+    + algebraMap R _ (x (0, 0) * y (1, 1) - x (1, 0) * y (0, 1)) * U _ _)
+    (fun _ _ _ => by
+      simp only [map_add, Finsupp.coe_add, Pi.add_apply, map_sub, map_mul]
+      ring)
+    (fun _ _ _ => by
+      simp only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+      rw [Algebra.smul_def]
+      simp only [map_add, map_sub, map_mul]
+      ring)
+    (fun _ _ _ => by
+      simp only [map_add, Finsupp.coe_add, Pi.add_apply, map_sub, map_mul]
+      ring)
+    (fun _ _ _ => by
+      simp only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+      rw [Algebra.smul_def]
+      simp only [map_add, map_sub, map_mul]
+      ring)
+
+/-- **Page 104, 2)**: the norm `N = N_{A₁⊗A₂/A}`, a quadratic map `A₁ ⊗ A₂ → A`. The page
+defines it by a) and b) (`relNorm_tmul`, `polar_relNorm`, `relNorm_unique`); here it is given
+in coordinates. -/
+noncomputable def relNorm (b₁ c₁ b₂ c₂ : R) :
+    QuadraticMap R (QTens b₁ c₁ b₂ c₂) (QProd b₁ c₁ b₂ c₂) :=
+  (relNormBilin b₁ c₁ b₂ c₂).toQuadraticMap
+
+/-- `N_{A₁⊗A₂/A}` in coordinates. -/
+lemma relNorm_mk4 (b₁ c₁ b₂ c₂ p q r s : R) :
+    relNorm b₁ c₁ b₂ c₂ (mk4 b₁ c₁ b₂ c₂ p q r s)
+      = algebraMap R _ (p ^ 2 - b₁ * p * q + c₁ * q ^ 2 + c₂ * (r ^ 2 - b₁ * r * s + c₁ * s ^ 2)
+          - b₂ * (p * r - b₁ * p * s + c₁ * q * s))
+        + algebraMap R _ (p * s - q * r) * U _ _ := by
+  rw [relNorm, LinearMap.BilinMap.toQuadraticMap_apply, relNormBilin, LinearMap.mk₂_apply]
+  simp only [repr_mk4, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  exact qalg_ext (by ring) rfl
+
+lemma qrepr (b c l m : R) (i : Fin 2) :
+    (qBasis b c).repr (algebraMap R (QAlg b c) l + algebraMap R _ m * U b c) i = ![l, m] i := by
+  rw [show algebraMap R (QAlg b c) l + algebraMap R _ m * U b c
+      = l • qBasis b c 0 + m • qBasis b c 1 by
+    rw [qBasis_zero, qBasis_one, Algebra.smul_def, Algebra.smul_def, mul_one]]
+  fin_cases i <;> simp
+
+omit [Nontrivial R] in
+lemma qalg_mul_U (b c l m : R) :
+    (algebraMap R (QAlg b c) l + algebraMap R _ m * U b c) * U b c
+      = algebraMap R _ (-(c * m)) + algebraMap R _ (l - b * m) * U b c := by
+  have h := root_sq b c
+  simp only [map_neg, map_mul, map_sub]
+  linear_combination algebraMap R (QAlg b c) m * h
+
+/-- `N_{A/𝒪}(λ + μU) = λ² − bλμ + cμ²`. -/
+lemma algebraNorm_coords (b c l m : R) :
+    Algebra.norm R (algebraMap R (QAlg b c) l + algebraMap R _ m * U b c)
+      = l ^ 2 - b * l * m + c * m ^ 2 := by
+  rw [Algebra.norm_eq_matrix_det (qBasis b c), Matrix.det_fin_two]
+  simp only [Algebra.leftMulMatrix_eq_repr_mul, qBasis_zero, qBasis_one, mul_one, qalg_mul_U,
+    qrepr, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  ring
+
+/-- `Tr_{A/𝒪}(λ + μU) = 2λ − bμ`. -/
+lemma algebraTrace_coords (b c l m : R) :
+    Algebra.trace R (QAlg b c) (algebraMap R (QAlg b c) l + algebraMap R _ m * U b c)
+      = 2 * l - b * m := by
+  rw [Algebra.trace_eq_matrix_trace (qBasis b c), Matrix.trace_fin_two]
+  simp only [Algebra.leftMulMatrix_eq_repr_mul, qBasis_zero, qBasis_one, mul_one, qalg_mul_U,
+    qrepr, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  ring
+
+omit [Nontrivial R] in
+lemma tmul_coords (b₁ c₁ b₂ c₂ l₁ m₁ l₂ m₂ : R) :
+    (algebraMap R (QAlg b₁ c₁) l₁ + algebraMap R _ m₁ * U b₁ c₁)
+        ⊗ₜ[R] (algebraMap R (QAlg b₂ c₂) l₂ + algebraMap R _ m₂ * U b₂ c₂)
+      = mk4 b₁ c₁ b₂ c₂ (l₁ * l₂) (m₁ * l₂) (l₁ * m₂) (m₁ * m₂) := by
+  rw [← Algebra.smul_def, ← Algebra.smul_def, Algebra.algebraMap_eq_smul_one,
+    Algebra.algebraMap_eq_smul_one]
+  simp only [add_tmul, tmul_add, ← smul_tmul', tmul_smul, mk4]
+  module
+
+/-- **Page 104, 2) a)** (continued on page 105): `N(x₁ ⊗ x₂) = N_{A₁}(x₁) N_{A₂}(x₂)`. -/
+@[montpellier "84, 104, 105"]
+theorem relNorm_tmul (b₁ c₁ b₂ c₂ : R) (x₁ : QAlg b₁ c₁) (x₂ : QAlg b₂ c₂) :
+    relNorm b₁ c₁ b₂ c₂ (x₁ ⊗ₜ[R] x₂)
+      = algebraMap R _ (Algebra.norm R x₁ * Algebra.norm R x₂) := by
+  obtain ⟨l₁, m₁, rfl⟩ := exists_coords _ _ x₁
+  obtain ⟨l₂, m₂, rfl⟩ := exists_coords _ _ x₂
+  rw [tmul_coords, relNorm_mk4, algebraNorm_coords, algebraNorm_coords,
+    show l₁ * l₂ * (m₁ * m₂) - m₁ * l₂ * (l₁ * m₂) = 0 by ring, map_zero, zero_mul, add_zero]
+  exact congrArg _ (by ring)
+
+/-- **Page 105, 2) b)**: `φ_N(ξ, η) = Tr_{A₁⊗A₂/A}(ξ η̄)`, i.e.
+`N(ξ + η) = N(ξ) + N(η) + Tr(ξ η̄)`. -/
+@[montpellier "84, 105"]
+theorem polar_relNorm (b₁ c₁ b₂ c₂ : R) (ξ η : QTens b₁ c₁ b₂ c₂) :
+    QuadraticMap.polar (relNorm b₁ c₁ b₂ c₂) ξ η
+      = relTrace b₁ c₁ b₂ c₂ (ξ * barT b₁ c₁ b₂ c₂ η) := by
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  obtain ⟨p', q', r', s', rfl⟩ := exists_mk4 _ _ _ _ η
+  rw [QuadraticMap.polar, mk4_add, relNorm_mk4, relNorm_mk4, relNorm_mk4, barT_mk4, mk4_mul,
+    relTrace_mk4]
+  simp only [map_add, map_sub, map_mul, map_pow, map_ofNat]
+  ring
+
+lemma add_of_polar (b₁ c₁ b₂ c₂ : R) (Q : QuadraticMap R (QTens b₁ c₁ b₂ c₂) (QProd b₁ c₁ b₂ c₂))
+    (hQ : ∀ ξ η, QuadraticMap.polar Q ξ η = relTrace b₁ c₁ b₂ c₂ (ξ * barT b₁ c₁ b₂ c₂ η))
+    (ξ η : QTens b₁ c₁ b₂ c₂) :
+    Q (ξ + η) = Q ξ + Q η + relTrace b₁ c₁ b₂ c₂ (ξ * barT b₁ c₁ b₂ c₂ η) := by
+  rw [← hQ, QuadraticMap.polar]
+  ring
+
+/-- **Pages 104–105, 2)**, uniqueness: a quadratic map `A₁ ⊗ A₂ → A` with a) and b) is
+`N_{A₁⊗A₂/A}` (« une application quadratique unique »). -/
+@[montpellier "84, 104, 105"]
+theorem relNorm_unique (b₁ c₁ b₂ c₂ : R)
+    (N : QuadraticMap R (QTens b₁ c₁ b₂ c₂) (QProd b₁ c₁ b₂ c₂))
+    (ha : ∀ (x₁ : QAlg b₁ c₁) (x₂ : QAlg b₂ c₂),
+      N (x₁ ⊗ₜ[R] x₂) = algebraMap R _ (Algebra.norm R x₁ * Algebra.norm R x₂))
+    (hb : ∀ ξ η, QuadraticMap.polar N ξ η = relTrace b₁ c₁ b₂ c₂ (ξ * barT b₁ c₁ b₂ c₂ η)) :
+    N = relNorm b₁ c₁ b₂ c₂ := by
+  refine QuadraticMap.ext fun ξ => ?_
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  simp only [mk4, add_of_polar _ _ _ _ N hb, add_of_polar _ _ _ _ _ (polar_relNorm _ _ _ _),
+    QuadraticMap.map_smul, ha, relNorm_tmul]
+
+/-- **Page 105**: `i(N(ξ)) = ξ ξ̄`. -/
+@[montpellier "84, 105"]
+theorem prodMap_relNorm (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
+    prodMap b₁ c₁ b₂ c₂ (relNorm b₁ c₁ b₂ c₂ ξ) = ξ * barT b₁ c₁ b₂ c₂ ξ := by
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  rw [relNorm_mk4, prodMap_mk4, barT_mk4, mk4_mul]
+  exact mk4_ext (by ring) (by ring) (by ring) (by ring)
+
+/-- **Page 105**: `N((σ_{A₁} ⊗ id_{A₂})(ξ)) = N(ξ)‾`. -/
+@[montpellier "84, 105"]
+theorem relNorm_sig1 (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
+    relNorm b₁ c₁ b₂ c₂ (sig1 b₁ c₁ b₂ c₂ ξ) = conj _ _ (relNorm b₁ c₁ b₂ c₂ ξ) := by
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  rw [sig1_mk4, relNorm_mk4, relNorm_mk4, qalg_conj]
+  exact qalg_ext (by ring) (by ring)
+
+/-- **Page 105**: `N((id_{A₁} ⊗ σ_{A₂})(ξ)) = N(ξ)‾`. -/
+@[montpellier "84, 105"]
+theorem relNorm_sig2 (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
+    relNorm b₁ c₁ b₂ c₂ (sig2 b₁ c₁ b₂ c₂ ξ) = conj _ _ (relNorm b₁ c₁ b₂ c₂ ξ) := by
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  rw [sig2_mk4, relNorm_mk4, relNorm_mk4, qalg_conj]
+  exact qalg_ext (by ring) (by ring)
+
+/-- **Page 105**: `N(ξ̄) = N(ξ)`. -/
+@[montpellier "84, 105"]
+theorem relNorm_barT (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
+    relNorm b₁ c₁ b₂ c₂ (barT b₁ c₁ b₂ c₂ ξ) = relNorm b₁ c₁ b₂ c₂ ξ := by
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  rw [barT_mk4, relNorm_mk4, relNorm_mk4]
+  exact qalg_ext (by ring) (by ring)
+
+/-- **The margin of page 105**: `N_{A₁⊗A₂/A}(i(η)) = η²`. -/
+@[montpellier "84, 105"]
+theorem relNorm_prodMap (b₁ c₁ b₂ c₂ : R) (η : QProd b₁ c₁ b₂ c₂) :
+    relNorm b₁ c₁ b₂ c₂ (prodMap b₁ c₁ b₂ c₂ η) = η ^ 2 := by
+  obtain ⟨l, m, rfl⟩ := exists_coords _ _ η
+  rw [prodMap_mk4, relNorm_mk4,
+    pow_two (algebraMap R (QProd b₁ c₁ b₂ c₂) l + algebraMap R _ m * U _ _), qalg_mul]
+  exact qalg_ext (by ring) (by ring)
+
+/-- **Page 104**: the trace `A₁ ⊗ A₂ → A` is a homomorphism of `A`-modules,
+`Tr(i(η) ξ) = η Tr(ξ)`. -/
+@[montpellier "84, 104"]
+theorem relTrace_prodMap_mul (b₁ c₁ b₂ c₂ : R) (η : QProd b₁ c₁ b₂ c₂)
+    (ξ : QTens b₁ c₁ b₂ c₂) :
+    relTrace b₁ c₁ b₂ c₂ (prodMap b₁ c₁ b₂ c₂ η * ξ) = η * relTrace b₁ c₁ b₂ c₂ ξ := by
+  obtain ⟨l, m, rfl⟩ := exists_coords _ _ η
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  rw [prodMap_mk4, mk4_mul, relTrace_mk4, relTrace_mk4, qalg_mul]
+  exact qalg_ext (by ring) (by ring)
+
+/-- **The margin of page 104**: `Tr(ξ̄) = Tr(ξ)`. -/
+@[montpellier "84, 104"]
+theorem relTrace_barT (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
+    relTrace b₁ c₁ b₂ c₂ (barT b₁ c₁ b₂ c₂ ξ) = relTrace b₁ c₁ b₂ c₂ ξ := by
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  rw [barT_mk4, relTrace_mk4, relTrace_mk4]
+  exact qalg_ext (by ring) rfl
+
+/-- `Tr((σ_{A₁} ⊗ id)(ξ)) = Tr(ξ)‾`, the analogue for the trace of the second line of page 105
+(the margin of page 104 is partly illegible there). -/
+theorem relTrace_sig1 (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
+    relTrace b₁ c₁ b₂ c₂ (sig1 b₁ c₁ b₂ c₂ ξ) = conj _ _ (relTrace b₁ c₁ b₂ c₂ ξ) := by
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  rw [sig1_mk4, relTrace_mk4, relTrace_mk4, qalg_conj]
+  exact qalg_ext (by ring) (by ring)
+
+lemma tBasis_00 (b₁ c₁ b₂ c₂ : R) : tBasis b₁ c₁ b₂ c₂ (0, 0) = mk4 b₁ c₁ b₂ c₂ 1 0 0 0 := by
+  rw [mk4_basis, one_smul, zero_smul, zero_smul, zero_smul, add_zero, add_zero, add_zero]
+
+lemma tBasis_10 (b₁ c₁ b₂ c₂ : R) : tBasis b₁ c₁ b₂ c₂ (1, 0) = mk4 b₁ c₁ b₂ c₂ 0 1 0 0 := by
+  rw [mk4_basis, one_smul, zero_smul, zero_smul, zero_smul, add_zero, add_zero, zero_add]
+
+lemma tBasis_01 (b₁ c₁ b₂ c₂ : R) : tBasis b₁ c₁ b₂ c₂ (0, 1) = mk4 b₁ c₁ b₂ c₂ 0 0 1 0 := by
+  rw [mk4_basis, one_smul, zero_smul, zero_smul, zero_smul, add_zero, zero_add, zero_add]
+
+lemma tBasis_11 (b₁ c₁ b₂ c₂ : R) : tBasis b₁ c₁ b₂ c₂ (1, 1) = mk4 b₁ c₁ b₂ c₂ 0 0 0 1 := by
+  rw [mk4_basis, one_smul, zero_smul, zero_smul, zero_smul, zero_add, zero_add, zero_add]
+
+/-- **Page 105**, « la formule plus bénigne »:
+`Tr_{A/𝒪}(Tr_{A₁⊗A₂/A}(ξ)) = Tr_{A₁⊗A₂/𝒪}(ξ)`. -/
+@[montpellier "84, 105"]
+theorem trace_relTrace (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
+    Algebra.trace R (QProd b₁ c₁ b₂ c₂) (relTrace b₁ c₁ b₂ c₂ ξ)
+      = Algebra.trace R (QTens b₁ c₁ b₂ c₂) ξ := by
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  rw [relTrace_mk4, algebraTrace_coords, Algebra.trace_eq_matrix_trace (tBasis b₁ c₁ b₂ c₂),
+    Matrix.trace, Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
+  simp only [Matrix.diag, Algebra.leftMulMatrix_eq_repr_mul, tBasis_00, tBasis_10, tBasis_01,
+    tBasis_11, mk4_mul, repr_mk4, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  ring
+
+
+omit [Nontrivial R] in
+/-- The determinant of a `4 × 4` matrix. -/
+lemma det_fin_four' (A : Matrix (Fin 4) (Fin 4) R) :
+    A.det =
+      A 0 0 * A 1 1 * A 2 2 * A 3 3 - A 0 0 * A 1 1 * A 2 3 * A 3 2
+      - A 0 0 * A 1 2 * A 2 1 * A 3 3 + A 0 0 * A 1 2 * A 2 3 * A 3 1
+      + A 0 0 * A 1 3 * A 2 1 * A 3 2 - A 0 0 * A 1 3 * A 2 2 * A 3 1
+      - A 0 1 * A 1 0 * A 2 2 * A 3 3 + A 0 1 * A 1 0 * A 2 3 * A 3 2
+      + A 0 1 * A 1 2 * A 2 0 * A 3 3 - A 0 1 * A 1 2 * A 2 3 * A 3 0
+      - A 0 1 * A 1 3 * A 2 0 * A 3 2 + A 0 1 * A 1 3 * A 2 2 * A 3 0
+      + A 0 2 * A 1 0 * A 2 1 * A 3 3 - A 0 2 * A 1 0 * A 2 3 * A 3 1
+      - A 0 2 * A 1 1 * A 2 0 * A 3 3 + A 0 2 * A 1 1 * A 2 3 * A 3 0
+      + A 0 2 * A 1 3 * A 2 0 * A 3 1 - A 0 2 * A 1 3 * A 2 1 * A 3 0
+      - A 0 3 * A 1 0 * A 2 1 * A 3 2 + A 0 3 * A 1 0 * A 2 2 * A 3 1
+      + A 0 3 * A 1 1 * A 2 0 * A 3 2 - A 0 3 * A 1 1 * A 2 2 * A 3 0
+      - A 0 3 * A 1 2 * A 2 0 * A 3 1 + A 0 3 * A 1 2 * A 2 1 * A 3 0 := by
+  rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
+  simp only [Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.zero_mod, pow_zero, one_mul,
+    Fin.succAbove_zero, Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succ_zero_eq_one,
+    Fin.succ_one_eq_two, Fin.reduceSucc, Nat.one_mod, pow_one, neg_mul, Fin.succAbove,
+    Fin.castSucc_zero, zero_lt_one, ↓reduceIte, Fin.castSucc_one, lt_self_iff_false,
+    Fin.reduceCastSucc, Fin.lt_one_iff, Fin.reduceEq, Fin.reduceLT, Nat.mod_succ]
+  ring
+
+/-- The order `(1, U₁, U₂, U₁U₂)` of the basis `tBasis`. -/
+noncomputable def tOrder : Fin 4 ≃ Fin 2 × Fin 2 :=
+  Equiv.ofBijective ![(0, 0), (1, 0), (0, 1), (1, 1)] (by decide)
+
+/-- **Page 105**: `N_{A/𝒪}(N_{A₁⊗A₂/A}(ξ)) = N_{A₁⊗A₂/𝒪}(ξ)`. His proof (pp. 105–106) goes
+through `N_{A₁⊗A₂/𝒪}(ξ) = ξ₀ξ₁ξ₂ξ₃`; here it is a determinant. -/
+@[montpellier "84, 105"]
+theorem norm_relNorm (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
+    Algebra.norm R (relNorm b₁ c₁ b₂ c₂ ξ) = Algebra.norm R ξ := by
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  rw [relNorm_mk4, algebraNorm_coords, Algebra.norm_eq_matrix_det (tBasis b₁ c₁ b₂ c₂),
+    ← Matrix.det_submatrix_equiv_self tOrder, det_fin_four']
+  simp only [tOrder, Fin.isValue, Equiv.coe_ofBijective, Matrix.submatrix_apply,
+    Matrix.cons_val_zero, Algebra.leftMulMatrix_eq_repr_mul, tBasis_00, mk4_mul, one_mul,
+    zero_mul, sub_zero, add_zero, repr_mk4, Matrix.cons_val', Matrix.cons_val_fin_one,
+    Matrix.cons_val_one, tBasis_10, zero_sub, Matrix.cons_val, tBasis_01, sub_self, tBasis_11,
+    zero_add, mul_neg, neg_mul, neg_neg, sub_neg_eq_add]
+  ring
+
+end RelNorm
 
 end Grothendieck.Folder84Conjugation
 
