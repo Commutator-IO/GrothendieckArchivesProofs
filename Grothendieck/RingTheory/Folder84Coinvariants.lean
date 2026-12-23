@@ -8,6 +8,44 @@ module
 public import Grothendieck.RingTheory.Folder84Morphism
 import Grothendieck.Attr
 
+/-!
+# Folder 84, pages 80 to 86: `E₁ ⊗ E₂ / σ₁ ⊗ σ₂` and `E₁ * E₂`, for `L₁`, `L₂` of any rank
+
+Folder 84 of the Montpellier archive (« [Formes quadratiques] »; transcription
+`transcripts/84/batch-05.fr.tex`). `Folder84.lean` has these pages for `L₁ = L₂ = 𝒪`, in
+coordinates. Here `Lᵢ` are modules of any rank over a commutative ring `R` (affine base) and
+`0 → Lᵢ → Eᵢ → 𝒪 → 0` extensions with a `2`-trivialisation, no splitting chosen: `ChiSplit 2 L E R`
+of `Folder84Morphism.lean`, whose `Vee X₁ X₂` is the product `E₁ * E₂` of page 68 and
+`starV X₁ X₂` the map `x₁ ⊗ x₂ ↦ x₁ * x₂`. `σ = id − απ` is `x ↦ ψ(x)T − x` (`sigma_eq`).
+
+The condition of the pages, « `T₁,₀` ou `T₂,₀` engendre » at each point of `X₀ = V(2)`, is stated
+at the closed points, on `bᵢ = πᵢ(xᵢ)` with `ψᵢ(xᵢ) = 1` (`Tᵢ = 2xᵢ − bᵢ` is `−bᵢ` over `X₀`):
+`bᵢ` generates the fibre `Lᵢ/𝔪Lᵢ` (`GenFibre`). By Nakayama it then holds near the point, so at
+every point.
+
+## Main results
+
+* `range_pi`, `cokerEquiv` (page 82): `Im πᵢ = 𝒪bᵢ + 2Lᵢ`; the cokernel of
+  `(E₁ ⊗ L₂) ⊕ (L₁ ⊗ E₂) → L₁ ⊗ L₂` is `Coker π₁ ⊗ Coker π₂`.
+* `starV_surjective_iff_piS`, `starV_surjective_iff` (pages 82, 83): a), `E₁ ⊗ E₂ → E₁ * E₂`
+  surjective, iff (a′), for `Lᵢ` of finite type (the page: of finite presentation).
+* `coinvToStar_bijective_iff`: the **Proposition of page 85**, for `Lᵢ` projective of finite type
+  and of rank `≥ 1` at each point. The page has no condition on the rank and his proof supposes
+  `L₁` invertible; for `L₁ = 0` the statement fails, `prop85_rank_zero`. The page counts ranks;
+  here the kernel is killed by explicit elements near each point, with the elements of page 84
+  (`core`), so characteristic `2` need not be treated apart.
+* `genFibre_iff_sup` (page 85, the parenthesis): for `L₁`, `L₂` invertible the condition is
+  `2𝒪 + b₁L₁^∨ + b₂L₂^∨ = 𝒪`.
+* The **Corollary of page 86**: `coinvToStar_bijective_iff_hom` (« pour tout Module `M` »),
+  `dualIso_of_bijective` and `dualIso_iff_algebra` (`𝒜 ≃ (𝒜₁ ⊗ 𝒜₂)^σ`), `dualIso_baseChange_iff`
+  (« et inversement si … reste vrai après changement de base »).
+
+Not formalised: a base that is not affine.
+
+Proving these statements says only that they hold as stated; whether they stand in the
+literature is another question.
+-/
+
 @[expose] public section
 
 open TensorProduct
@@ -57,7 +95,8 @@ lemma genFibre_of_smul {b : L} {m : Ideal R} [m.IsMaximal] {s : R} (hs : s ∉ m
   obtain ⟨t, u, hu, e⟩ := Ideal.IsMaximal.exists_inv (I := m) ‹_› hs
   obtain ⟨c, hc⟩ := h l
   refine Submodule.mem_sup.2 ⟨(t * c) • b,
-    Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self b), u • l, Submodule.smul_mem_smul hu trivial, ?_⟩
+    Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self b), u • l,
+    Submodule.smul_mem_smul hu trivial, ?_⟩
   rw [mul_smul, ← hc, ← mul_smul, ← add_smul, e, one_smul]
 
 /-- Nakayama: a generator of the fibre generates near the point. -/
@@ -781,7 +820,7 @@ noncomputable def baseChange (X : ChiSplit (2 : R) L E R) :
   ψ_ϖ := fun a => by
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, AlgebraTensorModule.rid_symm_apply,
       LinearMap.baseChange_tmul, X.ψ_ϖ]
-    simp [mul_comm, two_mul, add_smul]
+    rw [AlgebraTensorModule.rid_tmul, smul_assoc, one_smul, two_smul, two_smul]
 
 variable {S} in
 lemma LocBasis.baseChange {b : L} {p : Ideal S} (h : LocBasis b (p.comap (algebraMap R S))) :
@@ -829,7 +868,7 @@ theorem dualIso_baseChange_iff [Module.Finite R L₁] [Module.Finite R L₂]
       LinearMap.dualMap_injective_iff.1 (h (R ⧸ m)).1
     have h20 : (2 : R ⧸ m) = 0 := (Ideal.Quotient.eq_zero_iff_mem (I := m)).2 h2
     have h' := (starV_surjective_iff _ _ (hinj (R ⧸ m)).1 (hinj (R ⧸ m)).2
-      (hone (R ⧸ m)).1 (hone (R ⧸ m)).2).1 hs ⊥ Ideal.isMaximal_bot (by rw [h20]; exact zero_mem _)
+      (hone (R ⧸ m)).1 (hone (R ⧸ m)).2).1 hs ⊥ Ideal.bot_isMaximal (by rw [h20]; exact zero_mem _)
     exact h'.imp (genFibre_of_quot _ m) (genFibre_of_quot _ m)
   · intro h S _ _
     have hb : ∀ p : Ideal S, p.IsMaximal → 2 ∈ p →
@@ -838,7 +877,7 @@ theorem dualIso_baseChange_iff [Module.Finite R L₁] [Module.Finite R L₂]
       have hpr := hp.isPrime
       obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal (p.comap (algebraMap R S))
         (Ideal.IsPrime.ne_top inferInstance)
-      have h2' : (2 : R) ∈ m := hle (by simpa [Ideal.mem_comap] using h2)
+      have h2' : (2 : R) ∈ m := hle (by rw [Ideal.mem_comap, map_ofNat]; exact h2)
       exact (h m hm h2').imp
         (fun g => ((g.locBasis (hn₁ m hm)).mono hle).baseChange)
         (fun g => ((g.locBasis (hn₂ m hm)).mono hle).baseChange)
