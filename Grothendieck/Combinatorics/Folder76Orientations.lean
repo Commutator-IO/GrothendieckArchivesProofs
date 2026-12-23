@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Ring.Int.Parity
 public import Mathlib.Data.Set.Card
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.Logic.Relation
+import Grothendieck.Attr
 
 /-!
 # Folder 76, page 54: the combinatorial orientations of a set of flags
@@ -43,8 +44,8 @@ labellings are exactly the orientations.
 
 The flags of a convex polyhedron, and the two facts the count needs for them, connectedness of
 the flag graph and existence of one orientation (the geometric orientation, which every `σᵢ`
-reverses). The statement is therefore not attached to page 54: it is the page's count for any
-flag structure with those two properties.
+reverses). `ncard_setOf_isOrientation` carries the tag of page 54 as the page's count under those
+two hypotheses, which the page does not state; the other results are not attached to the page.
 
 ## References
 
@@ -123,6 +124,7 @@ theorem IsOrientation.not {σ : ι → X → X} {f : X → Bool} (hf : IsOrienta
 
 /-- Folder 76, page 54, under the reading's hypotheses: a nonempty connected flag graph with one
 orientation has exactly two. -/
+@[montpellier "76, 54"]
 theorem ncard_setOf_isOrientation [Nonempty X] {σ : ι → X → X}
     (hconn : ∀ x y, Relation.ReflTransGen (Step σ) x y) {f₀ : X → Bool}
     (h₀ : IsOrientation σ f₀) : {f | IsOrientation σ f}.ncard = 2 := by
