@@ -36,11 +36,15 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # GramCorrection is not imported, its definitions being unexposed while the 2612.02987 checks
 # compute with them) and #1429 (ToposTheoreticBridges: sheaf topoi are regular, the largest
 # subtopos in which a structure is a model).
-# No fork is needed.
+# TEMPORARY: pinned to the fork mycaule/lean-pool, branch kalaid5-mathlib-compat (b8bd041), which is
+# upstream main cf3dae2 plus the Mathlib-compatibility fixes of KalaiD5's Geometry/Face,
+# Geometry/FaceProd and Examples/Cube (non-deprecated emptiness lemma, named subtype projections),
+# needed by Grothendieck/Combinatorics/Folder76CubeFaces.lean (folder 76, pp. 52-53). Back to
+# upstream LeanPool/lean-pool once the lean-pool PR from that branch is merged.
 [[require]]
 name = "lean-pool"
-git = "https://github.com/LeanPool/lean-pool"
-rev = "e283bc591a75f4ec5554f3d3b7bc68db7e7ac1b0"
+git = "https://github.com/mycaule/lean-pool"
+rev = "b8bd041393b23891dbfee8f2d2d8ac25a0b76ba8"
 
 # Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
 # on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is
