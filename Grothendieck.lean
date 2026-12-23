@@ -361,6 +361,7 @@ public import Grothendieck.RingTheory.Folder84
 public import Grothendieck.RingTheory.Folder84Coinvariants
 public import Grothendieck.RingTheory.Folder84Conjugation
 public import Grothendieck.RingTheory.Folder84Coordinates
+public import Grothendieck.RingTheory.Folder84Lemma2
 public import Grothendieck.RingTheory.Folder84Morphism
 public import Grothendieck.RingTheory.Folder84QuadCovers
 public import Grothendieck.RingTheory.Folder94
