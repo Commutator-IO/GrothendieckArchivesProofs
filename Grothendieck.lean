@@ -158,6 +158,9 @@ public import Grothendieck.Combinatorics.Folder154
 public import Grothendieck.Combinatorics.Folder154Sweep
 public import Grothendieck.Combinatorics.Folder154Zonogon
 public import Grothendieck.Combinatorics.Folder74
+public import Grothendieck.Combinatorics.Folder74Lines
+public import Grothendieck.Combinatorics.Folder74Loops
+public import Grothendieck.Combinatorics.Folder74Symmetries
 public import Grothendieck.Combinatorics.Folder76
 public import Grothendieck.Combinatorics.Folder76Orientations
 public import Grothendieck.Combinatorics.Folder79
