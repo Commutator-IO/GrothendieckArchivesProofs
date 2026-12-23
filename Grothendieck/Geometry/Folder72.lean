@@ -678,7 +678,7 @@ coordinates above (any `μᵢ`, characteristic 2 allowed), with `Z'ᵢ = H₀ �
 * `invariant_iff` (the theorem of page 79): a subspace is stable under all `τᵢ` iff
   it is `0`, `E`, `K c̃`, `Vh`, or `Z'ᵢ` or `Z*ᵢ` for some `i < n` with `βᵢ = 0`.
 * `Zs_le_Zp_iff`: `Z*ᵢ ⊂ Z'ᵢ` iff `βᵢ = 0` (with the « ∈ » of the margin of
-  page 79, not the « ∉ » of page 81).
+  page 79, not the « ∉ » of page 81); `page81_fails`: the « ∉ » form, refuted.
 * `invariant_iff_of_ne_zero`: if all `βᵢ ≠ 0`, only the four.
 -/
 
@@ -762,6 +762,19 @@ theorem Zs_le_Zp_iff {i : ℕ} (hi : i < n) : Zs n i ≤ Zp n μ β i ↔ β i =
     rcases (show k + 2 ≤ i + 1 ∨ k = i by omega) with h | rfl
     · rw [hx (k + 2) h]; ring
     · rw [hβ]; ring
+
+/-- **Page 81**, as written: `Z*ᵢ ⊂ Z'ᵢ` « équivaut aussi à `h_{i+1} ∉ Hᵢ` », with
+`h_{i+1} = e_{i+2}` and `Hᵢ = Ker a'ᵢ`. False: for `n = 1`, `μ = β = 0` over `ℚ`, the
+inclusion holds (`Zs_le_Zp_iff`) and `h₁ ∈ H₀`, since `⟨a₁, a'₀⟩ = β₀ = 0`
+(`F_e_succ_succ`). The margin of page 79 has the right `∈`. -/
+@[montpellier "72, 81"]
+theorem page81_fails :
+    ¬ ∀ (n : ℕ) (μ β : ℕ → ℚ) (i : ℕ), i < n →
+      (Zs n i ≤ Zp n μ β i ↔ e n (i + 2) ∉ LinearMap.ker (F n μ β i)) := by
+  intro h
+  have h1 := h 1 0 0 0 Nat.one_pos
+  rw [Zs_le_Zp_iff Nat.one_pos, LinearMap.mem_ker, F_e_succ_succ] at h1
+  simp at h1
 
 variable {K : Type u} [Field K] {μ' β' : ℕ → K}
 
