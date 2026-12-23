@@ -27,7 +27,8 @@ use).
 ## Main results
 
 * (p. 92, NB) axioms 1 and 2 together are axiom (C) (`axiomC_iff`).
-* (p. 104) `card V = 3(1 + 2c)` when every `E_a` has `c` elements (`Config.card_V`).
+* (p. 120, and the struck p. 104) `card V = 3(1 + 2c)` when every `E_a` has `c` elements
+  (`Config.card_V`).
 * (p. 106, Proposition a)) `σ_{t₀}` is a graph automorphism and `t₀` is its set of fixed points
   (`Config.page106a`, `Config.symIso`), for every graph satisfying axioms 1 and 2.
 * (p. 106, Proposition b)) the page says the image of `t ↦ σ_t` is the set of involutive
@@ -42,7 +43,9 @@ use).
   and `c = 4` (`page107_c2`, `page107_c4`: an explicit word of at most three symmetries for each
   ordered edge), and not for `c = 1` (`page107_c1`), the exception the margin makes. The words
   are words in the page's `σ_t`, computed by `symB`, which agrees with `Config.sym`
-  (`sym_eq_symB15`, `sym_eq_symB27`) and is therefore an automorphism.
+  (`sym_eq_symB9`, `sym_eq_symB15`, `sym_eq_symB27`) and is therefore an automorphism. The
+  three graphs satisfy axioms 1 and 2 (`rook_axioms`, `duad_axioms`, `c27_axioms`); for the pavé,
+  `rookConfig` is a `Config`, so `page106b_fails_c1` is not about an empty class.
 * (pp. 51–52) the model of the cubic graph on the pairs of a nine-set fibred in three, is
   isomorphic to the graph of the 27 lines (`page52`); (p. 59) the graph of duads has six discrete
   `5`-sets, two through each vertex (`page59`).
@@ -258,8 +261,9 @@ theorem ne_sym_of (u : V → V) {x : V} (hx : u x ≠ x) (hna : ¬ C.G.Adj x (u 
   rintro rfl
   exact hna (C.adj_sym fun h => hx ((C.sym_eq_self_iff x).2 h))
 
-/-- **Page 104.** If every `E_α` has `c` elements, the graph has `3(1 + 2c)` vertices. -/
-@[montpellier "74, 104"]
+/-- **Page 120** (the table; also the struck p. 104). If every `E_α` has `c` elements, the graph
+has `3(1 + 2c)` vertices. -/
+@[montpellier "74, 120"]
 theorem card_V [Finite V] (c : ℕ) (hc : ∀ α, Nat.card (C.E α) = c) :
     Nat.card V = 3 * (1 + 2 * c) := by
   rw [← Nat.card_congr (Equiv.ofBijective _ ⟨C.toV_injective, C.toV_surjective⟩),
@@ -317,6 +321,40 @@ def rook : SimpleGraph (Fin 9) := graphB radj (by decide) (by decide)
 
 instance : DecidableRel rook.Adj := fun u v => inferInstanceAs (Decidable (radj u v = true))
 
+theorem rook_ax1 : ∀ x y : Fin 9, radj x y = true → ∃ z, (radj x z = true ∧ radj y z = true) ∧
+    ∀ w, radj x w = true ∧ radj y w = true → w = z := by
+  decide +kernel
+
+theorem rook_ax2 : ∀ a b c : Fin 9, radj a b = true → radj b c = true → radj a c = true →
+    ∀ s, s ≠ a → s ≠ b → s ≠ c → radj s a = true ∨ radj s b = true ∨ radj s c = true := by
+  decide +kernel
+
+/-- The pavé satisfies axioms 1 and 2 of p. 92 (`c = 1`). -/
+theorem rook_axioms : Axiom1 rook ∧ Axiom2 rook :=
+  ⟨fun x y h => let ⟨z, hz, hu⟩ := rook_ax1 x y h; ⟨z, hz, fun w hw => hu w hw⟩,
+    fun a b c hab hbc hac s h1 h2 h3 => rook_ax2 a b c hab hbc hac s h1 h2 h3⟩
+
+/-- The pavé with its first row `{0, 1, 2}` as the triangle `t₀`: a `Config` whose graph is
+`rook`, so the statements quantified over every `Config` on the pavé are not empty. -/
+def rookConfig : Config (Fin 9) where
+  G := rook
+  t := ![0, 1, 2]
+  ht := by decide
+  ax1 := rook_axioms.1
+  ax2 := rook_axioms.2
+
+theorem rook_spec : ∀ a b c : Fin 9, radj a b = true → radj b c = true → radj a c = true →
+    ∀ x, x ≠ a → x ≠ b → x ≠ c → okB radj a b c x = true := by
+  decide +kernel
+
+/-- For the pavé, the computed `symB` is the page's `σ_t`. -/
+theorem sym_eq_symB9 (D : Config (Fin 9)) (hD : D.G = rook) :
+    D.sym = symB radj (D.t 0) (D.t 1) (D.t 2) := by
+  have ht : ∀ i j, i ≠ j → radj (D.t i) (D.t j) = true := fun i j h => by
+    have := D.ht i j h; rw [hD] at this; exact this
+  exact D.sym_eq_symB radj (fun u v => by rw [hD]; rfl) fun x h0 h1 h2 =>
+    rook_spec _ _ _ (ht 0 1 (by decide)) (ht 1 2 (by decide)) (ht 0 2 (by decide)) x h0 h1 h2
+
 /-- The transpose of the pavé. -/
 def rt (x : Fin 9) : Fin 9 := ⟨3 * (x.val % 3) + x.val / 3, by omega⟩
 
@@ -345,7 +383,8 @@ theorem rook_row : ∀ a b c : Fin 9, radj a b = true → radj b c = true → ra
   decide +kernel
 
 /-- **Page 107, the margin's exception `c = 1`.** No word in the `σ_t` of the pavé sends the
-edge `(0, 1)` (in a row) to the edge `(0, 3)` (in a column). -/
+edge `(0, 1)` (in a row) to the edge `(0, 3)` (in a column). The letters are `symB radj`, which
+is the page's `σ_t` (`sym_eq_symB9`). -/
 @[montpellier "74, 107"]
 theorem page107_c1 : ¬ ∃ w : List (Fin 9 × Fin 9 × Fin 9),
     (∀ t ∈ w, radj t.1 t.2.1 = true ∧ radj t.2.1 t.2.2 = true ∧ radj t.1 t.2.2 = true) ∧

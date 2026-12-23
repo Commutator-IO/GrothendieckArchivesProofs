@@ -27,7 +27,8 @@ The algebraic pages of folder 74 (« Complexes cubiques »), in their order.
   page proves.
 * (p. 10) the identities `σ₂σ₁ = id`, … do not follow from the conditions a)–c) of the page
   alone: the relation `x + z = y` on `ℤ/3` satisfies a)–c) with `σ₁ = id`, `σ₂ = -id`
-  (`page10_needs_page8`). On the page they come from the hypothesis `u₁u₂u₃ = id` admitted on
+  (`page10_needs_page8`; with `Γ` itself and the maps `σᵢ` defined by c),
+  `page10_needs_page8_sigma`). On the page they come from the hypothesis `u₁u₂u₃ = id` admitted on
   p. 8.
 * (p. 12) with `Γ = {(x, y, z) | z = σ(x.y)}` and `σ² = id`, the conditions b), c) make `e` a
   two-sided unit and `σ x` a two-sided inverse of `x` (`page12`).
@@ -107,6 +108,28 @@ theorem page10_needs_page8 :
       (∀ x y : ZMod 3, ∃! z, x + y = z) ∧ (0 : ZMod 3) + 0 = 0 ∧ (∀ x : ZMod 3, 0 + x = x) ∧
       (∀ x : ZMod 3, -x + x = 0) ∧ ∃ x : ZMod 3, -x ≠ x := by
   unfold ExistsUnique; decide
+
+/-- **Page 10, with `σ₁, σ₂, σ₃` defined by c).** There are a ternary relation `Γ` on `ℤ/3` and a
+point `e` satisfying a) (any two coordinates determine the third) and b) (`(e, e, e) ∈ Γ`), with
+maps `σ₁, σ₂, σ₃` as c) defines them (`(e, x, σ₁ x)`, `(σ₂ x, e, x)`, `(x, σ₃ x, e) ∈ Γ`), such
+that every `σ₁, σ₂` defined by c) have `σ₂ ∘ σ₁ ≠ id`: the identities written on the page do not
+follow from a)–c). Here `Γ = {(x, y, z) | x + z = y}` and `e = 0`, so `σ₁ = id`, `σ₂ = -id`. -/
+@[montpellier "74, 10"]
+theorem page10_needs_page8_sigma : ∃ (Γ : ZMod 3 → ZMod 3 → ZMod 3 → Prop) (e : ZMod 3),
+    (∀ x y, (∃! z, Γ x y z) ∧ (∃! z, Γ z x y) ∧ ∃! z, Γ x z y) ∧ Γ e e e ∧
+      (∃ σ₁ σ₂ σ₃ : ZMod 3 → ZMod 3,
+        (∀ x, Γ e x (σ₁ x)) ∧ (∀ x, Γ (σ₂ x) e x) ∧ ∀ x, Γ x (σ₃ x) e) ∧
+      ∀ σ₁ σ₂ : ZMod 3 → ZMod 3, (∀ x, Γ e x (σ₁ x)) → (∀ x, Γ (σ₂ x) e x) → σ₂ ∘ σ₁ ≠ id := by
+  refine ⟨fun x y z => x + z = y, 0, ?_, rfl, ⟨id, Neg.neg, id, ?_⟩, ?_⟩
+  · unfold ExistsUnique; decide
+  · decide
+  · intro σ₁ σ₂ h₁ h₂ h
+    have a : σ₁ 1 = 1 := by simpa using h₁ 1
+    have b : σ₂ 1 + 1 = 0 := h₂ 1
+    have c : σ₂ (σ₁ 1) = 1 := congrFun h 1
+    rw [a] at c
+    rw [c] at b
+    exact absurd b (by decide)
 
 /-! ## Page 12: the loop -/
 
