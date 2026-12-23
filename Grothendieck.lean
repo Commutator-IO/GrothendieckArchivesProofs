@@ -300,6 +300,7 @@ public import Grothendieck.RepresentationTheory.Folder10Points
 public import Grothendieck.RepresentationTheory.Folder10Polarisations
 public import Grothendieck.RepresentationTheory.Folder10Reconstruction
 public import Grothendieck.RepresentationTheory.Folder10RepresentationRings
+public import Grothendieck.RepresentationTheory.Folder10StableFunctor
 public import Grothendieck.RepresentationTheory.Folder10Symmetries
 public import Grothendieck.RepresentationTheory.Folder10TensorCategories
 public import Grothendieck.RepresentationTheory.Folder10TensorLaws
