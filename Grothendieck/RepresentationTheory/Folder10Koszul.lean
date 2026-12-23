@@ -275,6 +275,7 @@ lemma act_pair_tmul {X Y : FinComod k A} {a b : A →ₗ[k] k} {x : X.V} {y : Y.
 
 /-- Page 122 with the margin of p. 125: `Θ` twists the flip into the Koszul flip,
 `x ⊗ y ↦ (−1)^{ij} y ⊗ x` for `x`, `y` homogeneous of parities `i`, `j`. -/
+@[montpellier "10, 125"]
 theorem twist_theta_tmul {pp pm : A →ₗ[k] k} {X Y : FinComod k A} {x : X.V} {y : Y.V} {i j : ℕ}
     (hx : IsHomog pp pm X x i) (hy : IsHomog pp pm Y y j) :
     twist (theta pp pm) X Y (x ⊗ₜ y) = ((-1 : k) ^ (i * j)) • (y ⊗ₜ x) := by
@@ -300,9 +301,10 @@ theorem twist_theta_tmul {pp pm : A →ₗ[k] k} {X Y : FinComod k A} {x : X.V} 
   · have : Odd (i * j) := Nat.odd_mul.mpr ⟨Nat.not_even_iff_odd.mp hi, Nat.not_even_iff_odd.mp hj⟩
     simp [hi, hj, this.neg_one_pow]
 
-/-- Pages 122 and 125: the Koszul symmetry `τ ∘ Θ` is a morphism of `𝒞` for all `X`, `Y` iff
+/-- The margin of p. 125 with condition (1), answering the question of p. 122: the Koszul
+symmetry `τ ∘ Θ` is a morphism of `𝒞` for all `X`, `Y` iff
 `Θ Δ(u) = Δ(u)' Θ` for every `u ∈ U` (#353, B5). -/
-@[montpellier "10, 122, 125"]
+@[montpellier "10, 125"]
 theorem koszul_hom_iff (L : TensorLaw k A) (pp pm : A →ₗ[k] k) :
     (∀ X Y : FinComod k A, ∀ t, (L.obj Y X).ρ (twist (theta pp pm) X Y t) =
       (twist (theta pp pm) X Y).rTensor A ((L.obj X Y).ρ t)) ↔
