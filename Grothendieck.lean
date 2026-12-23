@@ -54,6 +54,7 @@ public import Grothendieck.AlgebraicGeometry.Folder14Exterior
 public import Grothendieck.AlgebraicGeometry.Folder16
 public import Grothendieck.AlgebraicGeometry.Folder16Formulaire
 public import Grothendieck.AlgebraicGeometry.Folder16Graduation
+public import Grothendieck.AlgebraicGeometry.Folder16Lefschetz
 public import Grothendieck.AlgebraicGeometry.Folder16Primitive
 public import Grothendieck.AlgebraicGeometry.Folder16Problem5
 public import Grothendieck.AlgebraicGeometry.Folder16Proposition49
