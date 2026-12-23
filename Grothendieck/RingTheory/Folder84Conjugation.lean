@@ -20,6 +20,10 @@ definitions as in `Folder84.lean`.
 
 ## Main results
 
+* Pages 17, 18, 22, in coordinates (`E = 𝒪²`, `u = [[a, b], [c, d]]`): `Qu_eq_det`
+  (`Q_u(x) = x ∧ u(x)`), `Qu_eq_zero_iff` (`Q_u = 0` iff `u` scalar), `Qu_eq_iff` (the `u_a`),
+  `disc_u_eq_neg` (the box `δ(u) = −δ(Q_u)`), `uQ_spec` (`Tr u_Q = β`, `N u_Q = αγ`).
+
 * Pages 34, 35, 38: **the uniqueness of the conjugation.**
   `exists_root_iff` (p. 34): `U ↦ ū + α` (`ū = −b − U`) defines an algebra endomorphism iff
   `2α = 0` and `α(α − b) = 0`; `inducesNegId_iff`: every algebra endomorphism inducing `−id` on
@@ -33,7 +37,8 @@ definitions as in `Folder84.lean`.
   Corrected forms: `eq_conj_of_two_regular` (`2` a non-zero-divisor: unique, pp. 5 and 34) and
   `eq_conj_of_local` (local ring, `b` a unit, which is étaleness at the closed point when it has
   residue characteristic `2`: an endomorphism inducing `−id` and different from the identity is
-  the conjugation, the proof of pp. 34 and 38). `nb38` is the NB of p. 38 (`A = 𝒪[u]/(u²)`).
+  the conjugation, the proof of pp. 34 and 38). `nb38` is the NB of p. 38 (`A = 𝒪[u]/(u²)`);
+  `conj_mul_conj` the box of p. 39 in his reduction to `E = A`.
 * Page 41: `norm_one_mul_inv` (on elements of norm `1`, `u ↦ u ū⁻¹` is `u ↦ u²`).
 * Page 54, margin: `oub_margin_int` (`(𝒪, 16)` and `(𝒪, 4)` are not isomorphic over `ℤ`);
   `oub_iso_of_two_unit`: they are when `2` is invertible (the « même si 2 inv. » of the page is a
@@ -149,6 +154,20 @@ noncomputable def conj (b c : R) : QAlg b c →ₐ[R] QAlg b c :=
 
 lemma conj_U (b c : R) : conj b c (U b c) = algebraMap R (QAlg b c) (0 - b) - U b c :=
   AdjoinRoot.liftAlgHom_root _ _ _ _
+
+lemma conj_conj (b c : R) (y : QAlg b c) : conj b c (conj b c y) = y := by
+  have h : (conj b c).comp (conj b c) = AlgHom.id R _ := by
+    apply AdjoinRoot.algHom_ext
+    rw [AlgHom.comp_apply, conj_U, map_sub, AlgHom.commutes, conj_U, AlgHom.id_apply]
+    ring
+  exact AlgHom.congr_fun h y
+
+/-- **The box of page 39**, after his reduction to `E = A`, `D = 𝒪·1`: `σ μ_u σ⁻¹ = μ_ū`,
+that is `\overline{u x̄} = ū x`. -/
+@[montpellier "84, 39"]
+theorem conj_mul_conj (b c : R) (u x : QAlg b c) :
+    conj b c (u * conj b c x) = conj b c u * x := by
+  rw [map_mul, conj_conj]
 
 /-- An endomorphism *induces `−id` on `A/𝒪·1`*: `θ(U) = −U + a` for some `a ∈ 𝒪`. -/
 def InducesNegId {b c : R} (φ : QAlg b c →ₐ[R] QAlg b c) : Prop :=
@@ -281,6 +300,79 @@ theorem nb38 (l α : R) :
     simp only [map_zero, zero_mul, add_zero]
 
 end Conjugation
+
+section Rank2
+
+variable {R : Type*} [CommRing R]
+
+/-- The form `Q_u(λ, μ) = cλ² + (d − a)λμ − bμ²` of the NB of page 17, for
+`u = [[a, b], [c, d]]` acting on `E = 𝒪²`. -/
+def Qu (a b c d l m : R) : R := c * l ^ 2 + (d - a) * l * m - b * m ^ 2
+
+/-- **Page 17.** `Q_u(x) = x ∧ u(x)`, the determinant of `(x, u x)`: the sign of his coordinates
+(the box writes `u(x) ∧ x`, « il faut vérifier le signe »). -/
+@[montpellier "84, 17"]
+theorem Qu_eq_det (a b c d l m : R) :
+    Qu a b c d l m = Matrix.det !![l, a * l + b * m; m, c * l + d * m] := by
+  rw [Matrix.det_fin_two_of]
+  unfold Qu
+  ring
+
+/-- **Page 17.** `Q_u = 0` iff `u` is a scalar. -/
+@[montpellier "84, 17"]
+theorem Qu_eq_zero_iff (a b c d : R) :
+    (∀ l m, Qu a b c d l m = 0) ↔ b = 0 ∧ c = 0 ∧ d = a := by
+  constructor
+  · intro h
+    have h1 := h 1 0
+    have h2 := h 0 1
+    have h3 := h 1 1
+    unfold Qu at h1 h2 h3
+    exact ⟨by linear_combination -h2, by linear_combination h1,
+      by linear_combination h3 - h1 - h2⟩
+  · rintro ⟨rfl, rfl, rfl⟩ l m
+    unfold Qu
+    ring
+
+/-- **Page 17.** The `u` with `Q_u = Q`, `Q = αλ² + βλμ + γμ²`, are the
+`u_a = [[a, −γ], [α, a + β]]`. -/
+@[montpellier "84, 17"]
+theorem Qu_eq_iff (a b c d α β γ : R) :
+    (∀ l m, Qu a b c d l m = α * l ^ 2 + β * l * m + γ * m ^ 2) ↔
+      b = -γ ∧ c = α ∧ d = a + β := by
+  constructor
+  · intro h
+    have h1 := h 1 0
+    have h2 := h 0 1
+    have h3 := h 1 1
+    unfold Qu at h1 h2 h3
+    exact ⟨by linear_combination -h2, by linear_combination h1,
+      by linear_combination h3 - h1 - h2⟩
+  · rintro ⟨rfl, rfl, rfl⟩ l m
+    unfold Qu
+    ring
+
+/-- **The box of page 18**: `δ(u) = (Tr u)² − 4N(u) = −δ(Q_u)`, where `δ(Q)` is the determinant
+of the polar form, `[[2α, β], [β, 2γ]]` for `Q = αλ² + βλμ + γμ²` (« attention au signe »). -/
+@[montpellier "84, 18"]
+theorem disc_u_eq_neg (a b c d : R) :
+    Matrix.trace !![a, b; c, d] ^ 2 - 4 * Matrix.det !![a, b; c, d]
+      = -Matrix.det !![2 * c, d - a; d - a, 2 * -b] := by
+  rw [Matrix.trace_fin_two_of, Matrix.det_fin_two_of, Matrix.det_fin_two_of]
+  ring
+
+/-- **Page 22 (2.6).** `u_Q = [[0, −γ], [α, β]]` has trace `β` and determinant `αγ`, and
+`Q_{u_Q} = Q`. -/
+@[montpellier "84, 22"]
+theorem uQ_spec (α β γ : R) :
+    Matrix.trace !![0, -γ; α, β] = β ∧ Matrix.det !![0, -γ; α, β] = α * γ ∧
+      ∀ l m, Qu 0 (-γ) α β l m = α * l ^ 2 + β * l * m + γ * m ^ 2 := by
+  refine ⟨by rw [Matrix.trace_fin_two_of]; ring, by rw [Matrix.det_fin_two_of]; ring,
+    fun l m => ?_⟩
+  unfold Qu
+  ring
+
+end Rank2
 
 section Loose
 
