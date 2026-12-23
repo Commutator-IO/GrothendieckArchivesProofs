@@ -24,7 +24,8 @@ The statements of these pages, and answers to their questions, that can be settl
 * `exists_stable_tensor_equiv`, `stable_swap_subsingleton` (same question): in characteristic 2,
   `V ↦ Ker(g - 1) / Im(g - 1)` on the representations of `ℤ/2` commutes with ⊗ and kills the
   regular representation, so exactness and faithfulness are not automatic. The ⊗-functor is given
-  by its formula on vectors, not packaged as a `Functor.Braided`.
+  here by its formula on vectors; it is packaged as a braided functor, `stableBraided`, in
+  `Folder10StableFunctor.lean`.
 * `exists_coboundary_of_symm`, `not_coboundary_of_not_symm` (p. 130): cocycles and symmetry.
 * `exists_cocycle_iff`, `exists_parity_cocycle` (p. 131): a symmetry `σ` of the category of graded
   spaces has a fibre functor iff `σ(x, x) = 1`, and always has one graded mod 2.
