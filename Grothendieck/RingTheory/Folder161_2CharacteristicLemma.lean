@@ -51,7 +51,7 @@ of fields. No novelty is claimed.
 
 namespace Grothendieck.Folder161_2
 
-variable {A : Type*} [CommRing A]
+variable {A : Type*} [CommRing A] [Algebra ℤ A]
 
 /-- If every generator of `A` (as a ring) is sent by `f : A →+* ℚ` to a rational whose
 denominator is prime to `p`, then `A` maps to `ZMod p`. -/
@@ -65,7 +65,7 @@ theorem nonempty_ringHom_zmod_of_adjoin_eq_top (f : A →+* ℚ) {t : Set A}
     induction ha using Algebra.adjoin_induction with
     | mem x hx => exact Padic.norm_rat_le_one (hp x hx)
     | algebraMap z =>
-      rw [algebraMap_int_eq, eq_intCast, map_intCast]
+      rw [eq_intCast (algebraMap ℤ A), map_intCast]
       exact Padic.norm_int_le_one z
     | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
     | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
