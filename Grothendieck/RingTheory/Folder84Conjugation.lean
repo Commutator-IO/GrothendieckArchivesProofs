@@ -61,7 +61,8 @@ definitions as in `Folder84.lean`.
   `relTrace : A₁ ⊗ A₂ → A`, given on the basis, with `i(Tr ξ) = ξ + ξ̄`, `ξ̄ = (σ₁ ⊗ σ₂)(ξ)`
   (`relTrace_spec`), unique when `i` is injective (`relTrace_unique`), and the margin
   `Tr(i(η)) = 2η` (`relTrace_prodMap`); the trace is `A`-linear, `Tr(i(η)ξ) = ηTr(ξ)`
-  (`relTrace_prodMap_mul`), and `Tr(ξ̄) = Tr(ξ)` (`relTrace_barT`, margin). His construction
+  (`relTrace_prodMap_mul`); the NB of the margin, `Tr(ξ̄) = Tr(ξ)` (`relTrace_barT`) and
+  `Tr((σ₁ ⊗ id)ξ) = Tr((id ⊗ σ₂)ξ) = Tr(ξ)‾` (`relTrace_sig1`, `relTrace_sig2`). His construction
   from the extension is not formalised.
 * Pages 104–106, Proposition 2), in coordinates: the norm `relNorm = N_{A₁⊗A₂/A}`, a quadratic
   map `A₁ ⊗ A₂ → A` with a) `N(x₁ ⊗ x₂) = N_{A₁}(x₁)N_{A₂}(x₂)` (`relNorm_tmul`) and
@@ -1142,12 +1143,22 @@ theorem relTrace_barT (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂)
   rw [barT_mk4, relTrace_mk4, relTrace_mk4]
   exact qalg_ext (by ring) rfl
 
-/-- `Tr((σ_{A₁} ⊗ id)(ξ)) = Tr(ξ)‾`, the analogue for the trace of the second line of page 105
-(the margin of page 104 is partly illegible there). -/
+/-- **The NB in the margin of page 104**: `Tr((σ_{A₁} ⊗ id_{A₂})(ξ)) = Tr(ξ)‾` (read on the
+facsimile; the NB is partly struck and our transcription has `Tr(ξ̄)` on the right). -/
+@[montpellier "84, 104"]
 theorem relTrace_sig1 (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
     relTrace b₁ c₁ b₂ c₂ (sig1 b₁ c₁ b₂ c₂ ξ) = conj _ _ (relTrace b₁ c₁ b₂ c₂ ξ) := by
   obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
   rw [sig1_mk4, relTrace_mk4, relTrace_mk4, qalg_conj]
+  exact qalg_ext (by ring) (by ring)
+
+/-- **The NB in the margin of page 104**, its first formula (partly illegible):
+`Tr((id_{A₁} ⊗ σ_{A₂})(ξ)) = Tr(ξ)‾`. -/
+@[montpellier "84, 104"]
+theorem relTrace_sig2 (b₁ c₁ b₂ c₂ : R) (ξ : QTens b₁ c₁ b₂ c₂) :
+    relTrace b₁ c₁ b₂ c₂ (sig2 b₁ c₁ b₂ c₂ ξ) = conj _ _ (relTrace b₁ c₁ b₂ c₂ ξ) := by
+  obtain ⟨p, q, r, s, rfl⟩ := exists_mk4 _ _ _ _ ξ
+  rw [sig2_mk4, relTrace_mk4, relTrace_mk4, qalg_conj]
   exact qalg_ext (by ring) (by ring)
 
 lemma tBasis_00 (b₁ c₁ b₂ c₂ : R) : tBasis b₁ c₁ b₂ c₂ (0, 0) = mk4 b₁ c₁ b₂ c₂ 1 0 0 0 := by
