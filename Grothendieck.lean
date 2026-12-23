@@ -127,6 +127,7 @@ public import Grothendieck.CategoryTheory.Folder137
 public import Grothendieck.CategoryTheory.Folder158
 public import Grothendieck.CategoryTheory.Folder161_1
 public import Grothendieck.CategoryTheory.Folder161_2
+public import Grothendieck.CategoryTheory.Folder161_2Characteristic
 public import Grothendieck.CategoryTheory.Folder161_2Classifying
 public import Grothendieck.CategoryTheory.Folder161_2Subtopoi
 public import Grothendieck.CategoryTheory.Folder161_3
