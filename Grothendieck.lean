@@ -158,8 +158,12 @@ public import Grothendieck.Combinatorics.Folder154
 public import Grothendieck.Combinatorics.Folder154Sweep
 public import Grothendieck.Combinatorics.Folder154Zonogon
 public import Grothendieck.Combinatorics.Folder74
+public import Grothendieck.Combinatorics.Folder74Lines
+public import Grothendieck.Combinatorics.Folder74Loops
+public import Grothendieck.Combinatorics.Folder74Symmetries
 public import Grothendieck.Combinatorics.Folder76
 public import Grothendieck.Combinatorics.Folder76CubeFaces
+public import Grothendieck.Combinatorics.Folder76Hyperoctahedral
 public import Grothendieck.Combinatorics.Folder76Orientations
 public import Grothendieck.Combinatorics.Folder79
 public import Grothendieck.Combinatorics.Folder80
@@ -188,6 +192,7 @@ public import Grothendieck.Geometry.Folder69SkewPairs
 public import Grothendieck.Geometry.Folder70
 public import Grothendieck.Geometry.Folder70Group
 public import Grothendieck.Geometry.Folder72
+public import Grothendieck.Geometry.Folder72Continuants
 public import Grothendieck.Geometry.Folder73
 public import Grothendieck.Geometry.Folder85
 public import Grothendieck.Geometry.Folder85Factorisation
@@ -196,6 +201,7 @@ public import Grothendieck.Geometry.Folder86
 public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.GroupTheory.Folder133Groups
 public import Grothendieck.GroupTheory.Folder71Hurwitz
+public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids
 public import Grothendieck.GroupTheory.Folder83SL2
 public import Grothendieck.LinearAlgebra.Folder1

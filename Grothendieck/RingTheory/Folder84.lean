@@ -51,7 +51,9 @@ by `2`:
   `E₁ ⊗ E₂ → E₁ * E₂` the map `(x₁ + u₁) ⊗ (x₂ + u₂) ↦ x₁*x₂ + u₁b₂ + u₂b₁ + 2u₁u₂`
   of page 63; the induced map on the coinvariants is bijective iff
   `Ideal.span {2, b₁, b₂} = ⊤`. Both directions hold over `R` itself, with no
-  base change;
+  base change; `starMap_surjective_iff`: the same condition is already that of
+  surjectivity (condition a) of page 82). All of this is for `L₁ = L₂ = R`, i.e. rank 1;
+  the page allows `Lᵢ` of any finite rank;
 * the corollary of page 86 in coordinates: `invariants_of_span_eq_top` (the
   map `A → A₁ ⊗ A₂`, `1 ↦ 1`, `𝒰 ↦ 2U₁U₂ + b₁U₂ + b₂U₁`, is injective with
   image the invariants of `σ₁ ⊗ σ₂`), and `invariants_universally_iff`, the
@@ -64,7 +66,8 @@ by `2`:
   `R[U]/(U² + bU + c) ≅ R[V]/(V² + b'V + c')` iff `V = εU + t`),
   `qalg_iso_iff_disc` (if `2` is a non-zero-divisor, iff `δ' = ε²δ` and
   `b' ≡ εb mod 2`), `translates_iff` and `translates_unique` (`L` with its basis
-  fixed), `lift_indep` and `exists_of_congr` (every `δ ≡ τ² mod 4` occurs, any
+  fixed), `sections_iff` and `sections_injective` (page 49: sections of `X'/X` and
+  `z = 2x − T`), `lift_indep` and `exists_of_congr` (every `δ ≡ τ² mod 4` occurs, any
   `R`), `int_disc_iff` and `int_qalg_iso_iff` (over `ℤ`), and
   `two_regular_needed` (over `𝔽₂`, `𝔽₂ × 𝔽₂` and `𝔽₄` share `δ` and `T₀`);
 * `χ`-split extensions in coordinates (finding
@@ -121,8 +124,8 @@ theorem root_of_roots {b₁ c₁ b₂ c₂ U₁ U₂ : A}
       + (c₁ * b₂ ^ 2 + c₂ * b₁ ^ 2 - 4 * c₁ * c₂) = 0 := by
   rw [identity_page64, h₁, h₂]; ring
 
-/-- Corollary of page 89: `δ = δ₁δ₂`, where `δ = b² − 4c`. -/
-@[montpellier "84, 89"]
+/-- Corollary of page 90: `δ = δ₁δ₂`, where `δ = b² − 4c`. -/
+@[montpellier "84, 90"]
 theorem disc_mul (b₁ c₁ b₂ c₂ : A) :
     (b₁ * b₂) ^ 2 - 4 * (c₁ * b₂ ^ 2 + c₂ * b₁ ^ 2 - 4 * c₁ * c₂)
       = (b₁ ^ 2 - 4 * c₁) * (b₂ ^ 2 - 4 * c₂) := by
@@ -313,6 +316,27 @@ theorem coinvariants_bijective_iff (b₁ b₂ : R) :
       ext i; fin_cases i
       · simp; linear_combination y 0 * hg
       · simp
+
+/-- **Page 82, condition a), in coordinates** (`L₁ = L₂ = R`): `E₁ ⊗ E₂ → E₁ * E₂` is
+surjective iff `2R + b₁R + b₂R = R`, the condition (a′) of pages 82 and 83. -/
+@[montpellier "84, 82, 83"]
+theorem starMap_surjective_iff (b₁ b₂ : R) :
+    Function.Surjective (starMap b₁ b₂) ↔ Ideal.span {2, b₁, b₂} = ⊤ := by
+  rw [span_eq_top_iff]
+  constructor
+  · intro hs
+    obtain ⟨v, hv⟩ := hs ![1, 0]
+    have e := congrFun hv 0
+    simp only [starMap, LinearMap.coe_mk, AddHom.coe_mk, Matrix.cons_val_zero] at e
+    exact ⟨v (0, 0), v (1, 0), v (0, 1), by linear_combination e⟩
+  · rintro ⟨g₀, g₁, g₂, hg⟩ y
+    refine ⟨fun p => if p = (1, 1) then y 1 else
+      (if p = (0, 0) then g₀ else if p = (1, 0) then g₁ else g₂) * y 0, ?_⟩
+    funext i
+    fin_cases i
+    · simp [starMap]
+      linear_combination y 0 * hg
+    · simp [starMap]
 
 /-- The map `i : A → A₁ ⊗ A₂` in coordinates: `A` in the basis `(1, 𝒰)`,
 `A₁ ⊗ A₂` in the basis `(1, U₁, U₂, U₁U₂)`, indexed by `Fin 2 × Fin 2`
@@ -737,8 +761,33 @@ theorem exists_of_congr (δ τ : R) (h : ∃ k, τ ^ 2 - δ = 4 * k) :
   obtain ⟨k, hk⟩ := h
   exact ⟨k, by unfold disc; linear_combination hk⟩
 
-/-- Page 53, over `ℤ`: the discriminants are the integers `≡ 0, 1 (mod 4)`. -/
-@[montpellier "84, 53"]
+/-- **Page 49, the sections of `X'/X`, free case** (`L = R`; « `2` regular » in place of
+« `X − X₀` schematically dense », which is the same condition). A section is a root `r` of
+`U² + bU + c` in `R`, and `z = 2x − T` is `2r + b` (`eCoord_eq`). Then `z` comes from a
+section iff `z² = δ` and `z ≡ b` mod `2` (`z₀ = T₀`); `sections_injective`: `r` is known
+from `z`. -/
+@[montpellier "84, 49"]
+theorem sections_iff (h2 : ∀ x : R, 2 * x = 0 → x = 0) (b c z : R) :
+    (∃ r : R, r ^ 2 + b * r + c = 0 ∧ z = 2 * r + b) ↔
+      z ^ 2 = disc b c ∧ ∃ s, z = b + 2 * s := by
+  constructor
+  · rintro ⟨r, hr, rfl⟩
+    exact ⟨by unfold disc; linear_combination 4 * hr, r, by ring⟩
+  · rintro ⟨hz, s, rfl⟩
+    refine ⟨s, cancel_four h2 ?_, by ring⟩
+    unfold disc at hz
+    linear_combination hz
+
+/-- **Page 49**, « `Γ(X'/X) ↪ Γ(𝔛'/X)` », free case: if `2` is regular, a section `r` is
+determined by `z = 2r + b`. -/
+@[montpellier "84, 49"]
+theorem sections_injective (h2 : ∀ x : R, 2 * x = 0 → x = 0) {b r r' : R}
+    (h : 2 * r + b = 2 * r' + b) : r = r' := by
+  rw [← sub_eq_zero]; apply h2; linear_combination h
+
+/-- Over `ℤ`: the discriminants are the integers `≡ 0, 1 (mod 4)`. An illustration of the
+theorem of page 48 over `ℤ`; no page states it, so it carries no page attribute (it was tagged
+« 84, 53 » before, but page 53 says nothing about `ℤ`). -/
 theorem int_disc_iff (δ : ℤ) : (∃ b c : ℤ, disc b c = δ) ↔ δ % 4 = 0 ∨ δ % 4 = 1 := by
   constructor
   · rintro ⟨b, c, rfl⟩
@@ -751,9 +800,9 @@ theorem int_disc_iff (δ : ℤ) : (∃ b c : ℤ, disc b c = δ) ↔ δ % 4 = 0 
     · exact ⟨0, -(δ / 4), by unfold disc; omega⟩
     · exact ⟨1, (1 - δ) / 4, by unfold disc; omega⟩
 
-/-- Page 53, over `ℤ`: `T₀` is determined by `δ`, and two quadratic rings
-`ℤ[U]/(U² + bU + c)` are isomorphic iff they have the same discriminant. -/
-@[montpellier "84, 53"]
+/-- Over `ℤ`: `T₀` is determined by `δ`, and two quadratic rings
+`ℤ[U]/(U² + bU + c)` are isomorphic iff they have the same discriminant. An illustration of the
+theorem of page 48 over `ℤ`, not stated on a page (formerly tagged « 84, 53 »). -/
 theorem int_qalg_iso_iff (b c b' c' : ℤ) :
     Nonempty (QAlg b c ≃ₐ[ℤ] QAlg b' c') ↔ disc b c = disc b' c' := by
   have h2 : ∀ x : ℤ, 2 * x = 0 → x = 0 := fun x hx => by omega
@@ -1005,17 +1054,20 @@ theorem span_eq_top_iff_isUnit (b : R) :
 /-! ### Pushout and pullback products (pages 125, 127, 167 and 169) -/
 
 /-- **Pages 125 and 127.** In coordinates the pullback product carries the
-scindage `−b`, `b = b₁ ⊗ b₂`. If `γχ = 2`, the transvection `T_{γb}` carries the
-pushout scindage `b` to the pullback scindage `−b`. -/
+scindage `−b`, `b = b₁ ⊗ b₂`. If `γχ = 2`, the transvection `transv (γ • b)` (the page's
+`T_{−γb}`, « `v = −γb` » on page 127) carries the pushout scindage `b` to the pullback
+scindage `−b`. -/
 @[montpellier "84, 125, 127"]
 theorem push_pull {γ : R} (hγ : γ * χ = 2) (b : M →ₗ[R] L) :
     piOf χ (-b) ∘ₗ transv (γ • b) = piOf χ b := by
   rw [piOf_comp_transv, smul_smul, mul_comm, hγ, two_smul]
   congr 1; abel
 
-/-- **Page 125, « commute ! ».** The comparison `T_{γb}` is compatible with the
-changes of scindage: for `b ↦ b + χu` on the pushout side and `−b ↦ −b − χu` on
-the pullback side, `T_{γb} ∘ T_u = T_{−u} ∘ T_{γ(b + χu)}`. -/
+/-- **Page 125, « commute ! ».** The comparison `transv (γ • b)` (the page's `T_{−γb}`) is
+compatible with the changes of scindage `b ↦ b + χu` (pushout side) and `−b ↦ −b − χu`
+(pullback side): `transv (γb) ∘ transv u = transv (−u) ∘ transv (γ(b + χu))`. Transvections
+commute (`transv_comp`), and both paths are `transv (γb + u)`, as are both sides of the
+page's square `T_{−γb'} ∘ T_u = T_{−u} ∘ T_{−γb}` read in this convention. -/
 @[montpellier "84, 125"]
 theorem push_pull_square {γ : R} (hγ : γ * χ = 2) (b u : M →ₗ[R] L) :
     transv (γ • b) ∘ₗ transv u = transv (-u) ∘ₗ transv (γ • (b + χ • u)) := by
@@ -1073,8 +1125,9 @@ an affine base `Spec R` the reading's quadratic cover is, by page 45, a triple
 Symmetry of `L ⊗ L` (`Module.Invertible.tmul_comm`) is used for `b·u = u·b`;
 `2` regular on `L ⊗ L` follows from projectivity
 (`two_smul_injective_of_projective`). Not formalised: that `(L, P₁, Q)` is the
-same as a quadratic algebra (page 45), non-affine bases, base change, and the
-reconstruction of `E`, `A`, trace, norm and product of pages 49 to 52. -/
+same as a quadratic algebra (page 45), and non-affine bases. Base change and the
+reconstruction of `E`, `A`, trace, norm and product of pages 49 to 52 are in the section
+« Base change and the reconstruction of pages 49 to 52 » below. -/
 section Triplets
 
 variable {R : Type*} [CommRing R]
@@ -1341,9 +1394,14 @@ any commutative ring, without dividing by `χ` or `2`:
   `L` is an invertible module and `b` generates `L` modulo `χ`; `generates_iff_span` is the
   form « `T₀` generates `L₀` on `V(χ)` », used in `ChiExt.invertible_iff_span`.
 
-The intrinsic product by amalgamated sum for a non-split extension (pages 68 to 70), the
-universal property of bi-affine maps (pages 75 and 76) and the passage from an affine base
-to a scheme are not formalised.
+The intrinsic product by amalgamated sum for a non-split extension (pages 68 to 70) and the
+universal property of bi-affine maps (pages 75 and 76) are in the section « The intrinsic
+product of `χ`-trivialised extensions » below (`isPushout`, `biaffine_universal`). The passage
+from an affine base to a scheme is not formalised.
+
+Convention: `transv w` is a morphism from the scindage `b' + χw` to the scindage `b'`
+(`piOf_comp_transv`), so it is the page's `T_{−w}` (on pages 125 and 127, `T_v` carries `b`
+to `b + χv`). The page's `T_{−γb}` is `transv (γ • b)`.
 -/
 
 open CategoryTheory MonoidalCategory TensorProduct
@@ -2133,7 +2191,9 @@ Finding `84-two-regular-triplet-classification`, continued.
   `2(yy') = (ββ' + γγ'δ, βγ' + γβ')`, `4N = β² − γ²δ` (`recon_mul`, `recon_norm`); on
   `E = Ǎ`, `eCoord : x ↦ (λ, ζ)` with image `{ζ ≡ λT₀}` (`eCoord_range`, `eCoord_injective`),
   the coupling `2⟨y, x⟩ = λβ + γζ` (`coupling`), `4Q = ζ² − λ²δ` (`four_qE`) and
-  `φ_N(β, γ) = (β, −γδ)`, `Q(φ_N(y)) = −N(y)δ` (`phiN_coords`, the box of page 46);
+  `φ_N(β, γ) = (β, −γδ)`, `Q(φ_N(y)) = −N(y)δ` (`phiN_coords`, the box of page 46), and the
+  Gram matrix of `φ_N` in the basis `(1, U)`, of determinant `−δ` (`phiN_gram`, b) ⟺ c) of
+  page 46);
 * `L` invertible: each division of pages 49 to 52 is legitimate (`div_norm`,
   `div_prod_fst`, `div_prod_snd`, `div_qform`) and the product stays in `Γ A` (`div_prod_mem`).
 
@@ -2437,6 +2497,40 @@ theorem phiN_coords (y : QAlg b c) :
   constructor
   · ext <;> simp; ring
   · ring
+
+/-- `φ_N` on the basis `(1, U)`, in coordinates. -/
+lemma phiN_apply (a e : R) :
+    phiN (algebraMap R (QAlg b c) a + algebraMap R _ e * AdjoinRoot.root _) 1 = 2 * a - e * b ∧
+      phiN (algebraMap R (QAlg b c) a + algebraMap R _ e * AdjoinRoot.root _)
+        (AdjoinRoot.root _) = 2 * e * c - a * b := by
+  constructor
+  · have := trace_qalg (b := b) (c := c) 1 0
+    simp only [map_one, map_zero, zero_mul, add_zero] at this
+    simp only [phiN, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.comp_apply,
+      LinearMap.mulLeft_apply, mul_one, trace_qalg, smul_eq_mul, this]
+    ring
+  · have := trace_qalg (b := b) (c := c) 0 1
+    simp only [map_one, map_zero, one_mul, zero_add] at this
+    simp only [phiN, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.comp_apply,
+      LinearMap.mulLeft_apply, mul_root, trace_qalg, smul_eq_mul, this]
+    ring
+
+/-- **Page 46, b) ⟺ c), the determinant.** The Gram matrix of the polar form `φ_N` in the
+basis `(1, U)` is `!![2, −b; −b, 2c]`, of determinant `4c − b² = −δ`. So `φ_N : A → Ǎ` is
+bijective iff `δ` is a unit; that last step (a `2 × 2` matrix is invertible iff its determinant
+is a unit) is not restated here. -/
+@[montpellier "84, 46"]
+theorem phiN_gram :
+    phiN (1 : QAlg b c) 1 = 2 ∧ phiN (1 : QAlg b c) (AdjoinRoot.root _) = -b ∧
+      phiN (AdjoinRoot.root (qpoly b c)) 1 = -b ∧
+      phiN (AdjoinRoot.root (qpoly b c)) (AdjoinRoot.root _) = 2 * c ∧
+      Matrix.det !![(2 : R), -b; -b, 2 * c] = -disc b c := by
+  have h1 := phiN_apply (b := b) (c := c) 1 0
+  have hU := phiN_apply (b := b) (c := c) 0 1
+  simp only [map_one, map_zero, zero_mul, add_zero, one_mul, zero_add] at h1 hU
+  refine ⟨by rw [h1.1]; ring, by rw [h1.2]; ring, by rw [hU.1]; ring, by rw [hU.2]; ring, ?_⟩
+  rw [Matrix.det_fin_two_of, disc]
+  ring
 
 end Reconstruction
 

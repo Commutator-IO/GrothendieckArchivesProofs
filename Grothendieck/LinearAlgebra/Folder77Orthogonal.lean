@@ -29,6 +29,10 @@ carry out in coordinates.
   `dim O_D(q)⁺`, `dim O_D(q)`, `dim Δ_H(q)`, `dim Δ_{d}(q)` and `n(n - 1)/2`
   (`sum_lt_mul`, `dim_formulas`). Only the arithmetic is checked: that these are the
   dimensions is the page's geometry, not formalised.
+* Page 149, Corollary 2, as written (« loc. (ét) »), fails in odd rank and characteristic `2`:
+  over `𝔽₂(t)`, `xy + z²` and `xy + tz²` have no isometry over any separable extension
+  (`page149_fails`, through `sq_of_isometry` and `not_sq_of_isSeparable`). Page 127 e) has
+  « fppf » in general, « étale » when `2` is invertible or the rank even.
 
 ## Implementation notes
 
@@ -146,5 +150,122 @@ theorem dim_examples (d ρ n : ℚ) :
     d ^ 2 + d * ρ - d - d * (d - 1) / 2 = d * (d + 1) / 2 + d * (ρ - 1) ∧
       n * (n + 1) / 2 - n = n * (n - 1) / 2 := by
   constructor <;> ring
+
+/-! ## Page 149, Corollary 2: « localement (ét) » in odd rank and characteristic `2`
+
+Corollary 2 of page 149 concludes from Corollary 1 that two regular forms of the same rank, with
+flags `D`, `D'` of the same type, are isomorphic « loc. (ét) » by an isometry taking `D` to `D'`.
+In odd rank and residue characteristic `2` this fails: over `K = 𝔽₂(t)`, `xy + z²` and `xy + tz²`
+are regular of rank `3` (half-discriminants `1` and `t`) and `e₁` spans an isotropic line in
+both, yet over no separable extension of `K` is there any isometry between them. The radical of
+the polar form is the `z`-axis in both; an isometry maps it to itself, so `t` becomes a square,
+which a separable extension of `𝔽₂(t)` does not allow. Page 127 e) has « fppf » for this case.
+-/
+
+section OddRankCharTwo
+
+open Polynomial
+
+/-- In characteristic `2`, an element of a separable extension whose square lies in the base
+field already lies there: if `t` is not a square in `K`, it is not one in `L`. -/
+theorem not_sq_of_isSeparable {K L : Type*} [Field K] [Field L] [Algebra K L] [CharP K 2]
+    [Algebra.IsSeparable K L] {t : K} (ht : ∀ k : K, k ^ 2 ≠ t) (s : L) :
+    s ^ 2 ≠ algebraMap K L t := by
+  intro hs
+  have hint : IsIntegral K s := Algebra.IsIntegral.isIntegral s
+  have hsep : (minpoly K s).Separable := Algebra.IsSeparable.isSeparable K s
+  have hmon : (X ^ 2 - C t : K[X]).Monic := monic_X_pow_sub_C _ two_ne_zero
+  have hdvd : minpoly K s ∣ X ^ 2 - C t :=
+    minpoly.dvd K s (by rw [map_sub, map_pow, aeval_X, aeval_C, hs, sub_self])
+  have hdeg : (minpoly K s).natDegree ≤ 2 := by
+    simpa only [natDegree_X_pow_sub_C] using natDegree_le_of_dvd hdvd hmon.ne_zero
+  have hpos := minpoly.natDegree_pos hint
+  interval_cases h : (minpoly K s).natDegree
+  · obtain ⟨k, rfl⟩ := minpoly.natDegree_eq_one_iff.mp h
+    exact ht k ((algebraMap K L).injective (by rw [map_pow, hs]))
+  · have heq : X ^ 2 - C t = minpoly K s :=
+      eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) hmon hdvd
+        (by rw [natDegree_X_pow_sub_C, h])
+    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
+    have hder : derivative (X ^ 2 - C t : K[X]) = 0 := by
+      rw [derivative_sub, derivative_C, sub_zero, derivative_X_pow]
+      simp only [Nat.cast_ofNat, h2, map_zero, zero_mul]
+    rw [← heq, Polynomial.Separable, hder, isCoprime_zero_right] at hsep
+    have := natDegree_eq_zero_of_isUnit hsep
+    rw [natDegree_X_pow_sub_C] at this
+    exact two_ne_zero this
+
+/-- In characteristic `2`, an isometry from `xy + z²` to `xy + cz²` on `L³` makes `c` a square:
+it maps the radical of the polar form, the `z`-axis, to itself. -/
+theorem sq_of_isometry {L : Type*} [Field L] [CharP L 2] (c : L)
+    (u : (Fin 3 → L) ≃ₗ[L] (Fin 3 → L))
+    (hu : ∀ x, u x 0 * u x 1 + c * u x 2 ^ 2 = x 0 * x 1 + x 2 ^ 2) :
+    ∃ s : L, s ^ 2 = c := by
+  have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
+  set v := u (Pi.single 2 1) with hv
+  -- the polar form of `xy + z²` vanishes against `e₃`
+  have hpol : ∀ y : Fin 3 → L,
+      (v + u y) 0 * (v + u y) 1 + c * (v + u y) 2 ^ 2 - (v 0 * v 1 + c * v 2 ^ 2)
+        - (u y 0 * u y 1 + c * u y 2 ^ 2) = 0 := by
+    intro y
+    have e1 := hu (Pi.single 2 1 + y)
+    have e2 := hu (Pi.single 2 1)
+    rw [map_add, ← hv] at e1
+    rw [← hv] at e2
+    rw [e1, e2, hu y]
+    simp only [Pi.add_apply, Pi.single_apply, Fin.reduceEq, ↓reduceIte]
+    linear_combination (y 2) * h2
+  have hv1 : v 1 = 0 := by
+    have := hpol (u.symm (Pi.single 0 1))
+    simp only [LinearEquiv.apply_symm_apply, Pi.add_apply, Pi.single_apply, Fin.reduceEq,
+      ↓reduceIte] at this
+    linear_combination this
+  have hv0 : v 0 = 0 := by
+    have := hpol (u.symm (Pi.single 1 1))
+    simp only [LinearEquiv.apply_symm_apply, Pi.add_apply, Pi.single_apply, Fin.reduceEq,
+      ↓reduceIte] at this
+    linear_combination this
+  have hc : c * v 2 ^ 2 = 1 := by
+    have := hu (Pi.single 2 1)
+    rw [← hv, hv0, hv1] at this
+    simp only [Pi.single_apply, Fin.reduceEq, ↓reduceIte] at this
+    linear_combination this
+  have hne : v 2 ≠ 0 := by
+    rintro h0
+    rw [h0] at hc
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
+      zero_ne_one] at hc
+  have hinv : v 2 * (v 2)⁻¹ = 1 := mul_inv_cancel₀ hne
+  exact ⟨(v 2)⁻¹, by linear_combination (-(v 2)⁻¹ ^ 2) * hc + c * (v 2 * (v 2)⁻¹ + 1) * hinv⟩
+
+/-- `t` is not a square in `𝔽₂(t)`: its degree is odd. -/
+theorem ratFunc_X_not_sq (k : RatFunc (ZMod 2)) : k ^ 2 ≠ RatFunc.X := by
+  intro h
+  have hk : k ≠ 0 := by
+    rintro rfl
+    exact RatFunc.X_ne_zero (by rw [← h, zero_pow two_ne_zero])
+  have := congrArg RatFunc.intDegree h
+  rw [sq, RatFunc.intDegree_mul hk hk, RatFunc.intDegree_X] at this
+  omega
+
+instance : CharP (RatFunc (ZMod 2)) 2 :=
+  charP_of_injective_algebraMap (algebraMap (ZMod 2) (RatFunc (ZMod 2))).injective 2
+
+/-- **Page 149, Corollary 2, as written, in odd rank and characteristic `2`.** Over
+`K = 𝔽₂(t)`, the regular forms `xy + z²` and `xy + tz²` of rank `3` (with the isotropic line
+spanned by `e₁` in both) admit no isometry over any separable extension `L` of `K`, so none
+« loc. (ét) », let alone one taking one flag to the other. -/
+@[montpellier "77, 149"]
+theorem page149_fails (L : Type*) [Field L] [Algebra (RatFunc (ZMod 2)) L]
+    [Algebra.IsSeparable (RatFunc (ZMod 2)) L] :
+    ¬ ∃ u : (Fin 3 → L) ≃ₗ[L] (Fin 3 → L), ∀ x,
+      u x 0 * u x 1 + algebraMap (RatFunc (ZMod 2)) L RatFunc.X * u x 2 ^ 2 =
+        x 0 * x 1 + x 2 ^ 2 := by
+  rintro ⟨u, hu⟩
+  have : CharP L 2 := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod 2)) L).injective 2
+  obtain ⟨s, hs⟩ := sq_of_isometry _ u hu
+  exact not_sq_of_isSeparable ratFunc_X_not_sq s hs
+
+end OddRankCharTwo
 
 end Grothendieck.Folder77Orthogonal
