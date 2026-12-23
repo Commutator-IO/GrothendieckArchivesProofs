@@ -59,8 +59,8 @@ one-sided inverses `wᵢ` of `(6.3)` (`Lefschetz`).
 
 ## Not formalised
 
-The module conditions `(4.1)`–`(4.3)` of § 4; the ring `Φ₀` itself as a free module (a
-homomorphism from it is given by the images of its basis, `HomPhi0`); the Question of page 13;
+The module conditions `(4.1)`–`(4.3)` of § 4 (the ring `Φ₀` itself, as a free module with
+its universal property, is in `Folder16Phi.lean`); the Question of page 13;
 the interrupted sketch of page 28.
 
 ## References
