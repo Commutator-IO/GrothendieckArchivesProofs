@@ -24,12 +24,14 @@ the Koszul rule changes nothing.
   assumption. `two_eq_zero_of_comm_eq_neg` is the linear-algebra core: on `V ⊗ V`, `V ≠ 0`, the
   flip is `-1` only if `2 = 0`. It extends `two_eq_zero_of_koszul_line` (lines only).
 
-## Not formalised
+## See also
 
-The category of graded spaces with the Koszul symmetry itself, as a symmetric monoidal category:
-Mathlib's `GradedObject` braiding has no sign. The theorem is therefore stated for any braided
-category with such an object, and the statement that the forgetful functor respects the symmetry
-in characteristic `2` (where the Koszul sign is `1`) is not formalised.
+The category of graded spaces with the Koszul symmetry itself is built in
+`Folder10KoszulCategory.lean` (`Koszul`, Mathlib's `GradedObject` braiding twisted by the sign),
+where the theorem is applied to its odd line (`koszul_no_fibre_functor`), and where in
+characteristic `2` the Koszul symmetry is shown to be the plain one (`koszul_hom_eq_of_two`). The
+forgetful functor `Gradf(k) → Vect(k)` as a monoidal functor is not formalised there: Mathlib has
+no monoidal structure on the total-space functor of graded objects.
 
 ## References
 
