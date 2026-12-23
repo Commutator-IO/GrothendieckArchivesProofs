@@ -164,6 +164,7 @@ public import Grothendieck.Combinatorics.Folder74Symmetries
 public import Grothendieck.Combinatorics.Folder76
 public import Grothendieck.Combinatorics.Folder76Orientations
 public import Grothendieck.Combinatorics.Folder79
+public import Grothendieck.Combinatorics.Folder79Matrices
 public import Grothendieck.Combinatorics.Folder80
 public import Grothendieck.Combinatorics.Folder80Count
 public import Grothendieck.Combinatorics.Folder80Maps1
