@@ -176,6 +176,7 @@ public import Grothendieck.Combinatorics.Folder74Counts
 public import Grothendieck.Combinatorics.Folder74Hexagons
 public import Grothendieck.Combinatorics.Folder74Lines
 public import Grothendieck.Combinatorics.Folder74Loops
+public import Grothendieck.Combinatorics.Folder74Orders
 public import Grothendieck.Combinatorics.Folder74Symmetries
 public import Grothendieck.Combinatorics.Folder74Transitive
 public import Grothendieck.Combinatorics.Folder76
