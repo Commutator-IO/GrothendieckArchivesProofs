@@ -158,6 +158,7 @@ public import Grothendieck.Combinatorics.Folder154Sweep
 public import Grothendieck.Combinatorics.Folder154Zonogon
 public import Grothendieck.Combinatorics.Folder74
 public import Grothendieck.Combinatorics.Folder76
+public import Grothendieck.Combinatorics.Folder76Orientations
 public import Grothendieck.Combinatorics.Folder79
 public import Grothendieck.Combinatorics.Folder80
 public import Grothendieck.Combinatorics.Folder80Count
@@ -173,6 +174,7 @@ public import Grothendieck.Combinatorics.Folder83Icosahedron
 public import Grothendieck.Combinatorics.Folder88
 public import Grothendieck.Combinatorics.Folder88Hyperbolic
 public import Grothendieck.Combinatorics.Folder89
+public import Grothendieck.Combinatorics.Folder89Polygons
 public import Grothendieck.Geometry.Folder161_6
 public import Grothendieck.Geometry.Folder161_6Group
 public import Grothendieck.Geometry.Folder161_6Gamma
