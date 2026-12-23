@@ -15,7 +15,7 @@ import Grothendieck.Attr
 # Folder 156-4, pages 45–88: the axioms C of the fourth and fifth starts
 
 Folder 156-4 is the first mouture of the *Analysis situs* of *Vers une géométrie des formes*
-(12–14 June 1986). Its last two starts each number their axioms « C » (for *contrée*), and the
+(10–14 June 1986). Its last two starts each number their axioms « C » (for *contrée*), and the
 two lists are different (the modernised reading `transcripts/156-4/156-4.modern.tex`, §§ X–XVII,
 always cites an axiom with its page for that reason). They are kept apart here, in two
 namespaces, each with its structure whose fields are named after his numbering:
