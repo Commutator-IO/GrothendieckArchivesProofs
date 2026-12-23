@@ -169,6 +169,7 @@ public import Grothendieck.Combinatorics.Folder76CubeFaces
 public import Grothendieck.Combinatorics.Folder76Hyperoctahedral
 public import Grothendieck.Combinatorics.Folder76Orientations
 public import Grothendieck.Combinatorics.Folder79
+public import Grothendieck.Combinatorics.Folder79Matrices
 public import Grothendieck.Combinatorics.Folder80
 public import Grothendieck.Combinatorics.Folder80Count
 public import Grothendieck.Combinatorics.Folder80Maps1
