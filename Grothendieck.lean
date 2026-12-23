@@ -197,6 +197,8 @@ public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder133Witt
 public import Grothendieck.LinearAlgebra.Folder75
+public import Grothendieck.LinearAlgebra.Folder77Conics
+public import Grothendieck.LinearAlgebra.Folder77Orthogonal
 public import Grothendieck.NumberTheory.Folder145
 public import Grothendieck.NumberTheory.Folder15Arithmetic
 public import Grothendieck.NumberTheory.Folder15WeilNumbers
@@ -306,6 +308,7 @@ public import Grothendieck.RingTheory.Folder46
 public import Grothendieck.RingTheory.Folder5
 public import Grothendieck.RingTheory.Folder67
 public import Grothendieck.RingTheory.Folder77
+public import Grothendieck.RingTheory.Folder77Extensions
 public import Grothendieck.RingTheory.Folder84
 public import Grothendieck.RingTheory.Folder94
 public import Grothendieck.RingTheory.Folder94GenericFlatness
