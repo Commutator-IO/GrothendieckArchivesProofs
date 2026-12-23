@@ -307,6 +307,7 @@ public import Grothendieck.RingTheory.Folder5
 public import Grothendieck.RingTheory.Folder67
 public import Grothendieck.RingTheory.Folder77
 public import Grothendieck.RingTheory.Folder84
+public import Grothendieck.RingTheory.Folder84Conjugation
 public import Grothendieck.RingTheory.Folder94
 public import Grothendieck.RingTheory.Folder94GenericFlatness
 public import Grothendieck.RingTheory.Folder94Koszul
