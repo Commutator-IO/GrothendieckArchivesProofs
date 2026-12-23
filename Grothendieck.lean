@@ -172,6 +172,7 @@ public import Grothendieck.Combinatorics.Folder154Sweep
 public import Grothendieck.Combinatorics.Folder154Zonogon
 public import Grothendieck.Combinatorics.Folder68Games
 public import Grothendieck.Combinatorics.Folder74
+public import Grothendieck.Combinatorics.Folder74Counts
 public import Grothendieck.Combinatorics.Folder74Lines
 public import Grothendieck.Combinatorics.Folder74Loops
 public import Grothendieck.Combinatorics.Folder74Symmetries
