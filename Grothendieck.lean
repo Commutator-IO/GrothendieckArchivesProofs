@@ -288,6 +288,7 @@ public import Grothendieck.RepresentationTheory.Folder10Axioms
 public import Grothendieck.RepresentationTheory.Folder10Dictionary
 public import Grothendieck.RepresentationTheory.Folder10FibreFunctors
 public import Grothendieck.RepresentationTheory.Folder10Filtrations
+public import Grothendieck.RepresentationTheory.Folder10Functors
 public import Grothendieck.RepresentationTheory.Folder10GroupLike
 public import Grothendieck.RepresentationTheory.Folder10KoszulFibre
 public import Grothendieck.RepresentationTheory.Folder10Polarisations
