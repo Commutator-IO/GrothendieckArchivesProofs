@@ -20,7 +20,8 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below (6c9a0a0), and only the
 # modules this repository imports are compiled, with lean-pool's own options. Its requirement on
 # Tau Ceti is replaced by the direct one below; only the Tau Ceti modules used are built.
-# Follows upstream LeanPool/lean-pool main, pinned at e283bc5 (23 December 2026), the merge of
+# Follows upstream LeanPool/lean-pool main, pinned at 107e1d5 (23 December 2026), the merge of
+# #1499 (KalaiD5 against Mathlib 6c9a0a0, imported by Combinatorics/Folder76CubeFaces.lean), after
 # #1498 (named subtype projections in GrothendieckElementaryExpansion, which Mathlib 6c9a0a0's
 # numeric-projection linter needs), after #1492 (GrothendieckElementaryExpansion: Henry's
 # elementary-expansion statement for coherators, from openai/math, imported by
@@ -36,15 +37,11 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # GramCorrection is not imported, its definitions being unexposed while the 2612.02987 checks
 # compute with them) and #1429 (ToposTheoreticBridges: sheaf topoi are regular, the largest
 # subtopos in which a structure is a model).
-# TEMPORARY: pinned to the fork mycaule/lean-pool, branch kalaid5-mathlib-compat (b8bd041), which is
-# upstream main cf3dae2 plus the Mathlib-compatibility fixes of KalaiD5's Geometry/Face,
-# Geometry/FaceProd and Examples/Cube (non-deprecated emptiness lemma, named subtype projections),
-# needed by Grothendieck/Combinatorics/Folder76CubeFaces.lean (folder 76, pp. 52-53). Back to
-# upstream LeanPool/lean-pool once the lean-pool PR from that branch is merged.
+# No fork is needed.
 [[require]]
 name = "lean-pool"
-git = "https://github.com/mycaule/lean-pool"
-rev = "b8bd041393b23891dbfee8f2d2d8ac25a0b76ba8"
+git = "https://github.com/LeanPool/lean-pool"
+rev = "107e1d58ff1c5c5275a41816e2765f057641bc4d"
 
 # Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
 # on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is
