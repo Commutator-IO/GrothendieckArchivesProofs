@@ -160,6 +160,7 @@ public import Grothendieck.Combinatorics.Folder152Genus
 public import Grothendieck.Combinatorics.Folder154
 public import Grothendieck.Combinatorics.Folder154Sweep
 public import Grothendieck.Combinatorics.Folder154Zonogon
+public import Grothendieck.Combinatorics.Folder68Games
 public import Grothendieck.Combinatorics.Folder74
 public import Grothendieck.Combinatorics.Folder74Lines
 public import Grothendieck.Combinatorics.Folder74Loops
@@ -327,6 +328,7 @@ public import Grothendieck.RingTheory.Folder43LocalCohomology
 public import Grothendieck.RingTheory.Folder46
 public import Grothendieck.RingTheory.Folder5
 public import Grothendieck.RingTheory.Folder67
+public import Grothendieck.RingTheory.Folder68Exponentials
 public import Grothendieck.RingTheory.Folder77
 public import Grothendieck.RingTheory.Folder77Extensions
 public import Grothendieck.RingTheory.Folder84
