@@ -21,8 +21,10 @@ proved; a `def … : Prop` asserts nothing.
   p. 53, the four conditions equivalent.
 * `RelativeConnectedComponents` (same row): the finite étale `S`-scheme `π₀(T/S)` of pp. 55–58,
   in the reading's form.
-* `CentraliserRepresentable` (`91-centraliser-condition-R`): the corollary of p. 9 for
-  centralisers.
+* `CentraliserRepresentablePage9` (`91-centraliser-condition-R`): the corollary of p. 9 for
+  centralisers, with `G` locally noetherian as on the page.
+* `CentraliserRepresentable` (same row): the same with `S` locally noetherian instead, a
+  stronger statement than the page's.
 
 ## Implementation notes
 
@@ -180,10 +182,32 @@ open question.
 
 Choices: a subscheme is an immersion `Z → G`, and representability says that the points of
 `Cent_G(u)` are the points of `G` factoring through it; « plat » for `H` is in the page's own
-interline on p. 9; « `T` local » is read as `T = Spec A` for a local ring `A`. -/
+interline on p. 9; « `T` local » is read as `T = Spec A` for a local ring `A`.
+
+Not the page's hypothesis: the page asks `G` locally noetherian, this form asks `S` locally
+noetherian and nothing of `G`. The unit section of `G` is an immersion, so `G` locally noetherian
+makes `S` locally noetherian and not conversely: this form claims more than the page. The page's
+form is `CentraliserRepresentablePage9`. -/
 @[montpellier "91, 4–9"]
 def CentraliserRepresentable : Prop :=
   ∀ (S : Scheme.{u}) [IsLocallyNoetherian S] (H G : Grp (Over S)) (u : H ⟶ G),
+    Flat H.X.hom → LocallyOfFiniteType H.X.hom → QuasiCompact H.X.hom → SatisfiesConditionR H →
+    ∃ (Z : Scheme.{u}) (i : Z ⟶ G.X.left), IsImmersion i ∧
+      (IsSeparated G.X.hom → IsClosedImmersion i) ∧
+      ∀ (T : Over S) (g : T ⟶ G.X), g ∈ centraliserPoints u T ↔ ∃ z : T.left ⟶ Z, z ≫ i = g.left
+
+/-- `91-centraliser-condition-R` (folder 91, p. 9), the corollary for centralisers with the page's
+hypotheses: `u : H → G` a homomorphism of group schemes over `S`, `G` locally noetherian (« avec
+`G` loc. noeth. », in both transcriptions and on the facsimile), `H` flat of finite type over `S`
+satisfying condition (R). Then `Cent_G(u)` is representable by a subscheme of `G`, closed if `G`
+is separated over `S`.
+
+Status: candidate, as `CentraliserRepresentable`, which asks `S` locally noetherian instead; that
+form implies this one, since `G` locally noetherian makes `S` locally noetherian (the unit section
+is an immersion). Choices as for `CentraliserRepresentable`. -/
+@[montpellier "91, 9"]
+def CentraliserRepresentablePage9 : Prop :=
+  ∀ (S : Scheme.{u}) (H G : Grp (Over S)) [IsLocallyNoetherian G.X.left] (u : H ⟶ G),
     Flat H.X.hom → LocallyOfFiniteType H.X.hom → QuasiCompact H.X.hom → SatisfiesConditionR H →
     ∃ (Z : Scheme.{u}) (i : Z ⟶ G.X.left), IsImmersion i ∧
       (IsSeparated G.X.hom → IsClosedImmersion i) ∧
