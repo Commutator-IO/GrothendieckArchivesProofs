@@ -52,8 +52,11 @@ that the reading holds together, not that it is what the page says (issue
   `t₀ ⊔ ∐ Ẽ_α` from its data (`Config.scholieIso`), and these data satisfy (*)
   (injectivity of the pair projections), `β_Γ̃` (exactly one point of each orbit
   of `σ_α` is linked to a given point of `Ẽ_β`) and (Ka) (`scholie_forward`).
-  Conversely, for data satisfying `β_Γ̃` and (Ka), the graph built from them
-  satisfies axioms 1 and 2 (`Scholie.scholie_converse`) and its upper triangles
+  The sentence of page 97 with the page's own conditions: for data satisfying
+  (**) and (Ka), the graph built from them satisfies axiom 1 and axiom 2 for `t₀`
+  (`Scholie.page97`). Conversely, for data satisfying `β_Γ̃` (which is (**) together with
+  the existence half of Prop. 5) and (Ka), it satisfies axioms 1 and 2 for every triangle
+  (`Scholie.scholie_converse`) and its upper triangles
   are the elements of `T` (`Scholie.upper_triangle`); under (*) and `β_Γ̃`, axiom
   1 holds if and only if (Ka) does (`Scholie.axiom1_iff_ka`).
 * (pp. 101–103, problems I and II) a Latin square `Γ → E_α` with three double
@@ -922,6 +925,117 @@ theorem axiom1_iff_ka (hS : D.Star) (hB : D.Beta) : Axiom1 D.graph ↔ D.Ka :=
 @[montpellier "74, 96–100"]
 theorem scholie_converse (hB : D.Beta) (hK : D.Ka) : Axiom1 D.graph ∧ Axiom2 D.graph :=
   ⟨D.axiom1 hB hK, D.axiom2 hB hK⟩
+
+/-! ### Page 97 with the page's own conditions -/
+
+/-- Condition (**) of page 96: if `(s, t)` is in the image of `Γ̃` (`s ∈ Ẽ_α`, `t ∈ Ẽ_β`,
+`α ≠ β`), then `(σ_α s, t)` is not. -/
+@[montpellier "74, 96"]
+def StarStar : Prop := ∀ p q : Pt X, p.1 ≠ q.1 → D.Lk p q → ¬ D.Lk (D.sg p) q
+
+/-- `β_Γ̃` contains (**): it adds that one of `s, σ_α s` is linked to `t` (Prop. 5). -/
+theorem Beta.starStar {D : Scholie X} (hB : D.Beta) : D.StarStar :=
+  fun p q h h1 h2 => (hB p q h).1 h2 h1
+
+/-- Under (**), no point is adjacent to both points of an orbit of `σ`. -/
+theorem not_adj_orbit_of (hS : D.StarStar) (p r : Pt X)
+    (h1 : D.graph.Adj (.inr p) (.inr r)) (h2 : D.graph.Adj (.inr (D.sg p)) (.inr r)) :
+    False := by
+  simp only [adj_inr_inr, D.sg_sg] at h1 h2
+  rcases h1 with rfl | h1 <;> rcases h2 with h2 | h2
+  · exact D.sg_ne p h2
+  · exact D.Lk_irrefl _ h2
+  · subst h2; exact D.Lk_irrefl _ h1
+  · exact hS p r h1.1 h1 h2
+
+/-- Under (**) and (Ka), the apex of a transverse edge is the third vertex of its triple. -/
+theorem apex_transverse_of (hS : D.StarStar) (hK : D.Ka) {τ : ∀ α, X α}
+    (hτ : τ ∈ D.T) {α β : Fin 3} (hab : α ≠ β) {r : Pt X}
+    (h1 : D.graph.Adj (.inr (vx τ α)) (.inr r)) (h2 : D.graph.Adj (.inr (vx τ β)) (.inr r)) :
+    r = vx τ (third α β) := by
+  obtain ⟨n1, n2, h3⟩ := third_spec α β hab
+  have hl : D.Lk (vx τ α) (vx τ β) := D.Lk_vx hτ hab
+  simp only [adj_inr_inr] at h1 h2
+  rcases h1 with rfl | h1
+  · rcases h2 with h2 | h2
+    · exact absurd (congrArg Sigma.fst h2) hab
+    · exact (hS _ _ hab hl (D.Lk_symm h2)).elim
+  rcases h2 with rfl | h2
+  · exact (hS _ _ (Ne.symm hab) (D.Lk_symm hl) (D.Lk_symm h1)).elim
+  obtain ⟨e1, ρ₁, hρ₁, a1, b1⟩ := h1
+  obtain ⟨e2, ρ₂, hρ₂, a2, b2⟩ := h2
+  obtain ⟨γ, w⟩ := r
+  have e1' : α ≠ γ := e1
+  have e2' : β ≠ γ := e2
+  have a1' : ρ₁ α = τ α := a1
+  have b1' : ρ₁ γ = w := b1
+  have a2' : ρ₂ β = τ β := a2
+  have b2' : ρ₂ γ = w := b2
+  have hγ : γ = third α β := by
+    rcases h3 γ with h | h | h
+    · exact absurd h.symm e1'
+    · exact absurd h.symm e2'
+    · exact h
+  subst hγ
+  have e := hK α β (third α β) hab (Ne.symm n1) (Ne.symm n2) τ hτ ρ₁ hρ₁ ρ₂ hρ₂ a1'.symm
+    a2'.symm (b1'.trans b2'.symm)
+  rw [← e] at b1'
+  exact (congrArg (Sigma.mk (third α β)) b1').symm
+
+/-- Under (**) and (Ka), the graph satisfies axiom 1. -/
+theorem axiom1_of_starStar (hS : D.StarStar) (hK : D.Ka) : Axiom1 D.graph := by
+  have symm1 : ∀ x y, (∃! z, D.graph.Adj x z ∧ D.graph.Adj y z) →
+      ∃! z, D.graph.Adj y z ∧ D.graph.Adj x z :=
+    fun x y h => by simpa only [and_comm] using h
+  intro x y hxy
+  rcases x with α | p <;> rcases y with β | q
+  · obtain ⟨n1, n2, h3⟩ := third_spec α β hxy
+    refine ⟨.inl (third α β), ⟨Ne.symm n1, Ne.symm n2⟩, ?_⟩
+    rintro (δ | r) ⟨h1, h2⟩
+    · simp only [adj_inl_inl] at h1 h2
+      rcases h3 δ with rfl | rfl | rfl
+      · exact absurd rfl h1
+      · exact absurd rfl h2
+      · rfl
+    · simp only [adj_inl_inr] at h1 h2
+      exact absurd (h1.symm.trans h2) hxy
+  · exact D.ax1_inl_inr α q hxy
+  · exact symm1 _ _ (D.ax1_inl_inr β p hxy)
+  · simp only [adj_inr_inr] at hxy
+    rcases hxy with rfl | hl
+    · refine ⟨.inl p.1, ⟨rfl, rfl⟩, ?_⟩
+      rintro (δ | r) ⟨h1, h2⟩
+      · simp only [adj_inr_inl] at h1; rw [h1]
+      · exact (D.not_adj_orbit_of hS p r h1 h2).elim
+    · obtain ⟨α, s⟩ := p
+      obtain ⟨β, u⟩ := q
+      obtain ⟨hne, τ, hτ, e1, e2⟩ := hl
+      have hne' : α ≠ β := hne
+      have e1' : τ α = s := e1
+      have e2' : τ β = u := e2
+      subst e1' e2'
+      obtain ⟨n1, n2, -⟩ := third_spec α β hne'
+      refine ⟨.inr (vx τ (third α β)),
+        ⟨Or.inr (D.Lk_vx hτ (Ne.symm n1)), Or.inr (D.Lk_vx hτ (Ne.symm n2))⟩, ?_⟩
+      rintro (δ | r) ⟨h1, h2⟩
+      · exact absurd ((show α = δ from h1).trans (show β = δ from h2).symm) hne'
+      · rw [D.apex_transverse_of hS hK hτ hne' h1 h2]
+
+/-- **Page 97.** Data a), b), c) satisfying the bracketed conditions of page 96, (*), (**) and
+the margin's (Ka) (which gives (*), `Ka.star`), give a graph satisfying axiom 1, and axiom 2
+for the triangle `t₀` alone: every vertex off `t₀` is linked to a vertex of `t₀`. Without (Ka)
+it fails (`ka_needed`). -/
+@[montpellier "74, 97"]
+theorem page97 (hS : D.StarStar) (hK : D.Ka) :
+    Axiom1 D.graph ∧ ∀ v : Fin 3 ⊕ Pt X, v ≠ .inl 0 → v ≠ .inl 1 → v ≠ .inl 2 →
+      D.graph.Adj v (.inl 0) ∨ D.graph.Adj v (.inl 1) ∨ D.graph.Adj v (.inl 2) := by
+  refine ⟨D.axiom1_of_starStar hS hK, ?_⟩
+  rintro (δ | ⟨δ, w⟩) h0 h1 h2
+  · fin_cases δ
+    exacts [(h0 rfl).elim, (h1 rfl).elim, (h2 rfl).elim]
+  · fin_cases δ
+    exacts [Or.inl ((D.adj_inr_inl _ _).2 rfl), Or.inr (Or.inl ((D.adj_inr_inl _ _).2 rfl)),
+      Or.inr (Or.inr ((D.adj_inr_inl _ _).2 rfl))]
 
 end Scholie
 
