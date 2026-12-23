@@ -9,7 +9,7 @@ public import Grothendieck.AlgebraicGeometry.Folder11Signed
 import Grothendieck.Attr
 
 /-!
-# Folder 11 (pages 26 to 43): Poincaré algebras with signs
+# Folder 11 (pages 26 to 47): Poincaré algebras with signs, powers
 
 The category `𝒫` of Poincaré algebras (page 26): finite dimensional graded anticommutative
 algebras `A` with a linear form `κ_A` zero outside the degree `d(A)` and `(x, y) ↦ κ_A(x y)`
@@ -39,6 +39,10 @@ algebras `GAlg` on the `IsPoincare` objects: into a Poincaré algebra a morphism
   binary products (`A ⊗ B`) and satisfies the exchange conditions `Exch` of `Folder11Signed`:
   the canonical isomorphisms respect the gauges (`GAlg.P0.gauge_of_canonical`), and base change
   along the projections holds.
+* `NEFin`, `powCategory`, `comp_page45`, `pow_act_unit`, `pow_act_comp`, `powActFunctor`
+  (pages 43 to 47): for a bivariant theory on the powers `X^I`, `I` finite non-empty (the
+  category `NEFinᵒᵖ`, products `X^{I ⊔ I'}`, no final object) satisfying `Exch`, the
+  `A(I ⊔ I')` form a category with units `Δ_I = δ_*(1)`, acting functorially: `corrCategory`.
 
 The page works in `𝒱°`, the Poincaré algebras with the homomorphisms of graded algebras, and
 says that `k` is initial and `A ⊗ B` a coproduct there; `𝒫` is its opposite, where `f_*` comes
@@ -47,7 +51,7 @@ more. `k` is an algebra in its own universe, so `unitIsTerminal` is stated in `G
 
 ## References
 
-* A. Grothendieck, cote 11, pp. 26-43
+* A. Grothendieck, cote 11, pp. 26-47
 -/
 
 @[expose] public section
@@ -708,3 +712,82 @@ end P0
 end P0
 
 end Grothendieck.Folder11.Signed.GAlg
+
+/-! ## Powers without a final object (pages 43 to 47) -/
+
+namespace Grothendieck.Folder11.Signed
+
+open CategoryTheory
+open _root_.Folder11.Correspondences (Bivariant)
+open BinaryProducts
+
+/-- A finite non-empty set, the exponent `I` of a power `X^I` (page 37: « ens. finis non
+vides »). -/
+structure NEFin where
+  /-- The set. -/
+  carrier : Type
+  [fintype : Fintype carrier]
+  [nonempty : Nonempty carrier]
+
+namespace NEFin
+
+/-- The category of finite non-empty sets and all maps. -/
+instance : Category NEFin where
+  Hom X Y := X.carrier → Y.carrier
+  id _ := id
+  comp f g := g ∘ f
+
+/-- `I ⊔ I'`, the exponent of `X^I × X^{I'} = X^{I ⊔ I'}`. -/
+def sum (X Y : NEFin) : NEFin where
+  carrier := X.carrier ⊕ Y.carrier
+  fintype := @instFintypeSum _ _ X.fintype Y.fintype
+  nonempty := ⟨Sum.inl (@Classical.ofNonempty _ X.nonempty)⟩
+
+/-- **Page 37**: the powers `X^I` form the category `NEFinᵒᵖ`, which has binary products
+`X^I × X^{I'} = X^{I ⊔ I'}`, and no final object is needed. -/
+instance : BinaryProducts NEFinᵒᵖ where
+  prod X Y := Opposite.op (sum X.unop Y.unop)
+  fst X Y := Quiver.Hom.op (X := X.unop) (Y := sum X.unop Y.unop) Sum.inl
+  snd X Y := Quiver.Hom.op (X := Y.unop) (Y := sum X.unop Y.unop) Sum.inr
+  lift {T X Y} f g :=
+    Quiver.Hom.op (X := sum X.unop Y.unop) (Y := T.unop) (Sum.elim f.unop g.unop)
+  lift_fst _ _ := rfl
+  lift_snd _ _ := rfl
+  hom_ext _ _ h₁ h₂ := Quiver.Hom.unop_inj (funext fun
+    | .inl a => congrFun (congrArg Quiver.Hom.unop h₁) a
+    | .inr b => congrFun (congrArg Quiver.Hom.unop h₂) b)
+
+end NEFin
+
+variable (A : Bivariant NEFinᵒᵖ)
+
+/-- **Pages 43 to 47** (item C5 of #353): for a simplicial bivariant algebra `I ↦ A(I)` (a
+bivariant theory on the powers `X^I`) satisfying the exchange conditions, the `A(I ⊔ I')` are
+the morphisms of a category, composition `v ∘ u` and units `Δ_I = δ_*(1)` (page 47); this is
+`corrCategory` for `𝒱 = NEFinᵒᵖ`, which has no final object. -/
+@[montpellier "11, 45-47"]
+abbrev powCategory (hA : Exch A) : Category (Corr A hA) := corrCategory hA
+
+/-- **Page 45**: `v ∘ u = p_{31*}(p_{21}^*(u) p_{32}^*(v))`, in the page's order, for
+commutative `A(I)`; `comp` puts the factors the other way, as page 2 does. -/
+@[montpellier "11, 45"]
+theorem comp_page45 (hc : ∀ (X : NEFinᵒᵖ) (a b : A.obj X), a * b = b * a) {X Y Z : NEFinᵒᵖ}
+    (u : A.obj (X ⊗ Y)) (v : A.obj (Y ⊗ Z)) :
+    comp A u v = A.push (fst X Y ▷ Z) (A.pull (fst (X ⊗ Y) Z) u * A.pull (snd X Y ▷ Z) v) := by
+  rw [comp, hc]
+
+/-- **Page 47**: `Δ_I = δ_*(1)` acts as the identity, `Δ̃_I(x) = x`. -/
+@[montpellier "11, 47"]
+theorem pow_act_unit {X : NEFinᵒᵖ} (x : A.obj X) : act A (Δ A X) x = x := act_unit x
+
+/-- **Page 45**: `(v ∘ u)~ = ṽ ∘ ũ`. -/
+@[montpellier "11, 45"]
+theorem pow_act_comp (hA : Exch A) {X Y Z : NEFinᵒᵖ} (u : A.obj (X ⊗ Y)) (v : A.obj (Y ⊗ Z))
+    (x : A.obj X) :
+    act A (comp A u v) x = act A v (act A u x) := act_comp hA u v x
+
+/-- **Pages 43 to 47**: the `A(I)` with the maps `ũ` form a functor on this category. -/
+@[montpellier "11, 43-47"]
+def powActFunctor (hA : Exch A) : Corr A hA ⥤ AddCommGrpCat := actFunctor hA
+
+end Grothendieck.Folder11.Signed
