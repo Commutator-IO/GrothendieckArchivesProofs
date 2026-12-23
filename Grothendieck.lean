@@ -294,6 +294,7 @@ public import Grothendieck.RepresentationTheory.Folder10Functors
 public import Grothendieck.RepresentationTheory.Folder10GroupLike
 public import Grothendieck.RepresentationTheory.Folder10KoszulFibre
 public import Grothendieck.RepresentationTheory.Folder10Polarisations
+public import Grothendieck.RepresentationTheory.Folder10Points
 public import Grothendieck.RepresentationTheory.Folder10Reconstruction
 public import Grothendieck.RepresentationTheory.Folder10RepresentationRings
 public import Grothendieck.RepresentationTheory.Folder10TensorCategories
