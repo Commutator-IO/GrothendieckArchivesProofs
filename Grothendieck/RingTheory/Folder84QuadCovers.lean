@@ -9,6 +9,37 @@ public import Grothendieck.RingTheory.Folder84
 public import Grothendieck.RingTheory.Folder84Coinvariants
 import Grothendieck.Attr
 
+/-!
+# Folder 84, pages 43 to 48: quadratic algebras and triples `(L, P₁, Q)`, `(L, δ, T₀)`
+
+Folder 84 of the Montpellier archive (« [Formes quadratiques] »; transcription
+`transcripts/84/batch-03.fr.tex`). `Folder84.lean` proves the theorem of page 48 for quadratic
+covers *given* as `(L, b, c)`: `L` invertible, `P₁ = L`, `Q(u) = u² + bu + c`. This file proves
+the N.B. of page 45, that the quadratic covers are these, and restates the theorem for algebras.
+
+The base is affine: `R` a commutative ring. A « revêtement quadratique » is a commutative
+`R`-algebra `A`, projective of finite type and of rank `2` at each point. The torsor `P₁` is
+trivial over an affine base, so it is taken to be `L`, and a map of torsors is `u ↦ t + φ(u)`.
+
+## Main results
+
+* `QuadAlg b c` (page 45): the algebra of the « schéma des zéros de `Q` », `𝒪 ⊕ L^∨` with
+  `xy = −x(b)y − c(x, y)`, `r + x` being the function `u ↦ r + x(u)` on `P₁`. It is a quadratic
+  algebra (`quadAlg_rank`).
+* `exists_quadAlg` (pages 43, 45): every quadratic algebra is one of these. `𝒪·1` is a direct
+  factor (`exists_form_one`), and `L^∨ ≃ A/𝒪` is invertible (`ker_invertible`).
+* `isCoverHom_iff_mul`, `existsUnique_coverHom` (page 45, « Équiv. de cat. »): `(φ, t)` carries
+  `Q` to `Q′` iff the pull-back of functions `A′ → A` is multiplicative, and each isomorphism of
+  algebras is the pull-back along exactly one `(φ, t)`.
+* `theorem48`: the **Théorème of page 48** for quadratic algebras, `2` a non-zero-divisor.
+
+Compatibility with base change is in `Folder84.lean` (`discL_baseChange` and the following).
+Not formalised: a base that is not affine, that is the gluing of both sides.
+
+Proving these statements says only that they hold as stated; whether they stand in the
+literature is another question.
+-/
+
 @[expose] public section
 
 open TensorProduct
@@ -336,7 +367,8 @@ theorem exists_quadAlg (h2 : Module.rankAtStalk (R := R) A = 2) :
     rfl
   let Φ : QuadAlg β c ≃ₗ[R] A :=
     ((LinearEquiv.refl R R).prodCongr (Module.evalEquiv R D).symm).trans (splitA hp)
-  have hΦ : ∀ (r : R) (x : D), Φ (r, Module.Dual.eval R D x) = r • (1 : A) + (x : A) :=
+  have hΦ : ∀ (r : R) (x : D), Φ (QuadAlg.mk β c r (Module.Dual.eval R D x)) =
+      r • (1 : A) + (x : A) :=
     fun r x => by
       change r • (1 : A) + ((Module.evalEquiv R D).symm (Module.evalEquiv R D x) : A) = _
       rw [LinearEquiv.symm_apply_apply]
@@ -348,15 +380,18 @@ theorem exists_quadAlg (h2 : Module.rankAtStalk (R := R) A = 2) :
   · rintro ⟨r, φ⟩ ⟨s, ψ⟩
     obtain ⟨x, rfl⟩ := (Module.evalEquiv R D).surjective φ
     obtain ⟨y, rfl⟩ := (Module.evalEquiv R D).surjective ψ
-    have h1 : ((r, Module.evalEquiv R D x) : QuadAlg β c) * (s, Module.evalEquiv R D y) =
-        (r * s + p ((x : A) * (y : A)),
-          Module.Dual.eval R D (r • y + s • x - β x • y)) := by
+    have h1 : QuadAlg.mk β c r (Module.Dual.eval R D x) *
+          QuadAlg.mk β c s (Module.Dual.eval R D y) =
+        QuadAlg.mk β c (r * s + p ((x : A) * (y : A)))
+          (Module.Dual.eval R D (r • y + s • x - β x • y)) := by
       refine Prod.ext ?_ ?_
       · change r * s - pairL (Module.Dual.eval R D x) (Module.Dual.eval R D y) c = _
         rw [hc, sub_neg_eq_add]
+        rfl
       · change r • Module.Dual.eval R D y + s • Module.Dual.eval R D x -
           β x • Module.Dual.eval R D y = _
         rw [map_sub, map_add, map_smul, map_smul, map_smul]
+        rfl
     have h3 : (x : A) * (y : A) = p ((x : A) * (y : A)) • (1 : A) - β x • (y : A) := by
       have h := congrArg (Subtype.val) (hβ x y)
       rw [coe_proj, Submodule.coe_neg, Submodule.coe_smul, sub_eq_iff_eq_add] at h
@@ -366,9 +401,11 @@ theorem exists_quadAlg (h2 : Module.rankAtStalk (R := R) A = 2) :
         (r * s) • (1 : A) + r • (y : A) + s • (x : A) + (x : A) * (y : A) := by
       simp only [Algebra.smul_def, map_mul]
       ring
-    rw [h1, hΦ]
-    change _ = Φ (r, Module.Dual.eval R D x) * Φ (s, Module.Dual.eval R D y)
-    rw [hΦ, hΦ, h4]
+    change Φ (QuadAlg.mk β c r (Module.Dual.eval R D x) *
+      QuadAlg.mk β c s (Module.Dual.eval R D y)) =
+      Φ (QuadAlg.mk β c r (Module.Dual.eval R D x)) *
+        Φ (QuadAlg.mk β c s (Module.Dual.eval R D y))
+    rw [h1, hΦ, hΦ, hΦ, h4]
     conv_rhs => rw [h3]
     rw [Submodule.coe_sub, Submodule.coe_add, Submodule.coe_smul, Submodule.coe_smul,
       Submodule.coe_smul]
@@ -418,6 +455,7 @@ def pull (b : L) (c : L ⊗[R] L) (b' : L') (c' : L' ⊗[R] L') (φ : L ≃ₗ[R
         rw [sub_add_cancel])
     (LinearMap.ext fun u => congrArg p.2 (φ.symm_apply_apply u))
 
+omit [Module.Invertible R L] [Module.Invertible R L'] in
 lemma pairL_map (φ : L ≃ₗ[R] L') (x y : Module.Dual R L') (c : L ⊗[R] L) :
     pairL x y (map φ.toLinearMap φ.toLinearMap c) =
       pairL (x ∘ₗ φ.toLinearMap) (y ∘ₗ φ.toLinearMap) c := by
@@ -438,7 +476,6 @@ theorem isCoverHom_iff_mul (b : L) (c : L ⊗[R] L) (b' : L') (c' : L' ⊗[R] L'
     · change r * s - pairL x y c' + (r • y + s • x - x b' • y) t = (r + x t) * (s + y t) -
         pairL (x ∘ₗ φ.toLinearMap) (y ∘ₗ φ.toLinearMap) c
       rw [← pairL_map]
-      change _ = _ - pairL x y (map (φ : L →ₗ[R] L') (φ : L →ₗ[R] L') c)
       rw [hc, map_add, map_add, pairL_tmul, pairL_tmul]
       simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
       ring
@@ -471,10 +508,10 @@ theorem isCoverHom_iff_mul (b : L) (c : L ⊗[R] L) (b' : L') (c' : L' ⊗[R] L'
       simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, φ.apply_symm_apply,
         LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, zero_mul,
         zero_add, LinearMap.zero_apply] at h3 h4 ⊢
-      linear_combination -h3 + h4
+      linear_combination h3 + h4
     constructor
     · rw [← sub_eq_zero]
-      refine eq_zero_of_dual fun x => ?_
+      refine eq_zero_of_dual (R := R) (M := L') fun x => ?_
       have h3 : x (φ b) - (x b' + 2 * x t) = 0 :=
         eq_of_smul_eq_smul (α := Module.Dual R L') fun y => by rw [h2 x y, zero_smul]
       rw [map_sub, map_add, map_smul, smul_eq_mul, h3]
@@ -541,14 +578,14 @@ theorem existsUnique_coverHom (b : L) (c : L ⊗[R] L) (b' : L') (c' : L' ⊗[R]
     have h := he.symm.trans he'
     refine Prod.ext (LinearEquiv.ext fun u => ?_) ?_
     · rw [← sub_eq_zero]
-      refine eq_zero_of_dual fun x => ?_
+      refine eq_zero_of_dual (R := R) (M := L') fun x => ?_
       have h' : x (φ u) = x (φ' u) :=
         LinearMap.congr_fun (congrArg Prod.snd (LinearEquiv.congr_fun h (i' x))) u
       change x (φ' u - φ u) = 0
       rw [map_sub, h', sub_self]
     · change t' = t
       rw [← sub_eq_zero]
-      refine eq_zero_of_dual fun x => ?_
+      refine eq_zero_of_dual (R := R) (M := L') fun x => ?_
       have h' : (0 : R) + x t = 0 + x t' := congrArg Prod.fst (LinearEquiv.congr_fun h (i' x))
       rw [zero_add, zero_add] at h'
       rw [map_sub, h', sub_self]
