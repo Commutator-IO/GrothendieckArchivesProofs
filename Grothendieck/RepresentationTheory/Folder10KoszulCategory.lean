@@ -30,14 +30,13 @@ an object of self-symmetry `-1`; here the category itself is built.
   (page 123); the identity of graded objects is then a braided functor from `Koszul k` to graded
   spaces with the plain symmetry (`koszulToPlainBraided`).
 
-## Not formalised
+## Not formalised here
 
-The forgetful functor `Gradf(k) → Vect(k)`, `X ↦ ⊕ X_n`, as a monoidal functor: Mathlib has no
-monoidal structure on the total-space functor of `GradedObject ℤ (ModuleCat k)`. In characteristic
-`2` its compatibility with the symmetry is therefore proved only up to that step, through
-`koszulToPlainBraided`. The page's « même en se bornant aux vectoriels de dimension finie » asks
-for the stronger claim on finite-dimensional graded spaces only; that full monoidal subcategory is
-not built (it contains `oddLine`, so `two_eq_zero_of_braided` would apply to it as it stands).
+The forgetful functor `Gradf(k) → Vect(k)`, `X ↦ ⊕ X_n`, as a braided functor in characteristic
+`2`, and the full subcategory of finite-dimensional graded spaces: `Folder10KoszulForget.lean`
+(`koszul_fibre_functor_of_two`, `finKoszul_fibre_functor_of_two`). On that subcategory
+`koszul_no_fibre_functor` is not restated; its proof applies as it stands, since `oddLine` is
+finite-dimensional.
 
 ## References
 

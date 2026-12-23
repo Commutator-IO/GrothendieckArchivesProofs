@@ -32,8 +32,8 @@ the regular representation (`stable_swap_subsingleton`). Here it is packaged as 
 
 Rigidity: `Action (ModuleCat k) G` contains infinite-dimensional representations and is not rigid.
 The regular representation is finite-dimensional, so the counterexample lives in `FDRep k (ℤ/2)`,
-but Mathlib has no braided structure on `(forget₂ _ _).mapAction G : FDRep k G ⥤ Rep k G`, and
-the restriction is not packaged. Non-exactness is not proved directly.
+and the restriction to `FDRep k (ℤ/2)` is packaged in `Folder10StableFDRep.lean`
+(`fdStableFunctor_not_faithful`). Non-exactness is not proved directly.
 
 ## References
 
