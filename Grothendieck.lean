@@ -279,6 +279,7 @@ public import Grothendieck.RepresentationTheory.Folder10Dictionary
 public import Grothendieck.RepresentationTheory.Folder10FibreFunctors
 public import Grothendieck.RepresentationTheory.Folder10Filtrations
 public import Grothendieck.RepresentationTheory.Folder10Polarisations
+public import Grothendieck.RepresentationTheory.Folder10Reconstruction
 public import Grothendieck.RepresentationTheory.Folder10RepresentationRings
 public import Grothendieck.RepresentationTheory.Folder10TensorCategories
 public import Grothendieck.RepresentationTheory.Folder123Kostant
