@@ -42,9 +42,10 @@ permutation of `𝔹` commuting with `σ`. A vertex of the cube is a section `x 
 
 The cube itself as a convex polytope and its faces (see `Folder76CubeFaces.lean`, GAP PR #343,
 for faces as partial sections): the flags here are taken on the maquette, through that
-correspondence. The Lemma of page 51 for an arbitrary convex polytope, the conjugacy classes of
-pages 57–60, the orientation character of `Aut(C)`, and the corollaries of page 61 (for `n = 3`,
-`Aut⁺(C)` is the group of permutations of the four diagonals): `page60` gives only the kernel.
+correspondence. The Lemma of page 51 for an arbitrary convex polytope. The orientation character
+of `Aut(C)`, the action on the diagonals, the Corollary of page 61 (for `n = 3`, `Aut⁺(C)` is the
+group of permutations of the four diagonals) and the ten conjugacy classes of `Aut(C₃)` are in
+`Folder76CubeAutomorphisms.lean`.
 
 ## References
 

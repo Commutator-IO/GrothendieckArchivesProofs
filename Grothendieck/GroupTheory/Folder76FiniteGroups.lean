@@ -33,7 +33,9 @@ the points of linear groups over `𝔽_q` through the Bruhat cells of `G/B`:
 * `page45_poincare`: the page's `P_{G/B} = (1 - T²)^r / ∏ (1 - T^{2d_λ})` is inverted. For
   `GL₂` (`r = 2`, `d_λ = 1, 2`) at `T = √q` it gives `1/(q + 1)`, not the `q + 1` points of
   `ℙ¹(𝔽_q)`; the quotient the other way, `∏ (1 - T^{2d_λ}) / (1 - T²)^r`, which the page's own
-  `P_{BG} · P_{G/B} = P_{BT}` gives, is right.
+  `P_{BG} · P_{G/B} = P_{BT}` gives, is right. `page45_poincare_GP_two`: the same for the page's
+  own example `GP(2)` (`d_λ = 2, 3`), against `card (G/B)(𝔽_q) = (q + 1)(q² + q + 1)` obtained
+  from the page's formula and `page45_card_GL_three`.
 
 ## Not formalised
 
@@ -140,6 +142,43 @@ theorem page45_poincare :
       field_simp
       ring]
     rw [Ne, div_eq_iff (by linarith)]
+    nlinarith
+  · field_simp
+    ring
+
+/-- **Page 45: the Poincaré series for the page's own example `GP(2)`.** With `N = 3`, `r = 2`,
+`d_λ = 2, 3`, the page's `card G(𝔽_q) = q^N (q - 1)^r card (G/B)(𝔽_q)` gives
+`card (G/B)(𝔽_q) = card GP(2, 𝔽_q) / (q³ (q - 1)²)`, with
+`card GP(2, 𝔽_q) = card GL(3, 𝔽_q) / (q - 1)`. At `T = √q` the page's
+`(1 - T²)^r / ∏ (1 - T^{2d_λ})` is `(1 - q)² / ((1 - q²)(1 - q³))`, which is not that number;
+the inverse quotient `∏ (1 - q^{d_λ}) / (1 - q)^r = (q + 1)(q² + q + 1)` is. -/
+@[montpellier "76, 45"]
+theorem page45_poincare_GP_two :
+    ((1 - (q : ℚ)) ^ 2 / ((1 - q ^ 2) * (1 - q ^ 3)) ≠
+        Nat.card (GL (Fin 3) F) / (((q : ℚ) - 1) * (q ^ 3 * (q - 1) ^ 2))) ∧
+      ((1 - (q : ℚ) ^ 2) * (1 - q ^ 3) / (1 - q) ^ 2 =
+        Nat.card (GL (Fin 3) F) / (((q : ℚ) - 1) * (q ^ 3 * (q - 1) ^ 2))) := by
+  have hq : (1 : ℚ) < q := by exact_mod_cast Fintype.one_lt_card (α := F)
+  have h1 : (1 - (q : ℚ)) ≠ 0 := by linarith
+  have h2 : (1 - (q : ℚ) ^ 2) ≠ 0 := by nlinarith
+  have h3 : (1 - (q : ℚ) ^ 3) ≠ 0 := by
+    have : (1 : ℚ) < q ^ 3 := one_lt_pow₀ hq (by norm_num)
+    linarith
+  have h4 : ((q : ℚ) - 1) ≠ 0 := by linarith
+  have h5 : (q : ℚ) ≠ 0 := by linarith
+  have hflags : (Nat.card (GL (Fin 3) F) : ℚ) / (((q : ℚ) - 1) * (q ^ 3 * (q - 1) ^ 2)) =
+      (q + 1) * (q ^ 2 + q + 1) := by
+    rw [page45_card_GL_three]
+    push_cast [Nat.cast_sub (one_le_card F)]
+    field_simp
+  rw [hflags]
+  constructor
+  · rw [show (1 - (q : ℚ)) ^ 2 / ((1 - q ^ 2) * (1 - q ^ 3)) =
+        1 / ((q + 1) * (q ^ 2 + q + 1)) by
+      field_simp
+      ring]
+    have hX : (1 : ℚ) < (q + 1) * (q ^ 2 + q + 1) := by nlinarith
+    rw [Ne, div_eq_iff (by positivity)]
     nlinarith
   · field_simp
     ring
