@@ -58,6 +58,7 @@ public import Grothendieck.AlgebraicGeometry.Folder16ConditionA
 public import Grothendieck.AlgebraicGeometry.Folder16Formulaire
 public import Grothendieck.AlgebraicGeometry.Folder16Graduation
 public import Grothendieck.AlgebraicGeometry.Folder16HodgeAlgebras
+public import Grothendieck.AlgebraicGeometry.Folder16HodgeExample
 public import Grothendieck.AlgebraicGeometry.Folder16HyperplaneSection
 public import Grothendieck.AlgebraicGeometry.Folder16Lefschetz
 public import Grothendieck.AlgebraicGeometry.Folder16Primitive
