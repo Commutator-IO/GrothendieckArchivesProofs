@@ -292,6 +292,7 @@ public import Grothendieck.RingTheory.Folder153
 public import Grothendieck.RingTheory.Folder153Injective
 public import Grothendieck.RingTheory.Folder155
 public import Grothendieck.RingTheory.Folder160
+public import Grothendieck.RingTheory.Folder161_2CharacteristicLemma
 public import Grothendieck.RingTheory.Folder161_2Pseudofield
 public import Grothendieck.RingTheory.Folder21
 public import Grothendieck.RingTheory.Folder22
