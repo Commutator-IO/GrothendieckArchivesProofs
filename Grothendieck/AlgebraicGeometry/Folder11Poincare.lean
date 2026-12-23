@@ -34,6 +34,11 @@ algebras `GAlg` on the `IsPoincare` objects: into a Poincaré algebra a morphism
   `GAlg.corr_tm`: `ũ(x) = (-1)^{|b||x|} κ_A(a x) b` for `u = a ⊗ b`, `d(A)` even;
   `GAlg.κ_corr_transpose`: `κ_A(ᵗũ(y) x) = (-1)^{j(i+1)} κ_B(y ũ(x))` for `u ∈ A^i ⊗ B^j`,
   `d(A)`, `d(B)` even (`𝒫₀`). These signs are not on the pages and carry no tag.
+* `GAlg.P0`, `GAlg.P0.theory`, `GAlg.P0.theory_exch` (pages 28 and 30): on `𝒫₀`, the Poincaré
+  algebras of even degree, `A ↦ A`, `f ↦ (f_*, f^*)` is a bivariant theory on a category with
+  binary products (`A ⊗ B`) and satisfies the exchange conditions `Exch` of `Folder11Signed`:
+  the canonical isomorphisms respect the gauges (`GAlg.P0.gauge_of_canonical`), and base change
+  along the projections holds.
 
 The page works in `𝒱°`, the Poincaré algebras with the homomorphisms of graded algebras, and
 says that `k` is initial and `A ⊗ B` a coproduct there; `𝒫` is its opposite, where `f_*` comes
@@ -50,6 +55,8 @@ more. `k` is an algebra in its own universe, so `unitIsTerminal` is stated in `G
 namespace Grothendieck.Folder11.Signed.GAlg
 
 open CategoryTheory Limits
+open _root_.Folder11.Correspondences (Bivariant)
+open BinaryProducts
 open BivAlg (Hom)
 open scoped TensorProduct DirectSum
 open GradedTensorProduct (tmul)
@@ -513,5 +520,191 @@ theorem corr_bijective (hA : A.IsPoincare) : Function.Bijective (corr A B) := by
   exact F.bijective.comp (Function.Involutive.bijective (bisign_bisign s))
 
 end CorrField
+
+/-! ## The bivariant theory on `𝒫₀` (pages 28 and 30) -/
+
+section P0
+
+variable {k : Type u} [Field k]
+
+theorem tensorLift_fst {A B : GAlg.{u, v} k} (hA : A.IsPoincare) (hB : B.IsPoincare)
+    {T : GAlg.{u, v} k} (f : T ⟶ A) (g : T ⟶ B) : tensorLift hA hB f g ≫ fstHom A B = f :=
+  hom_ext_pull hA.bijective.1 (AlgHom.ext fun a => by
+    change pull (tensorLift hA hB f g) (tm a 1) = _
+    rw [tensorLift_pull, map_one, mul_one])
+
+theorem tensorLift_snd {A B : GAlg.{u, v} k} (hA : A.IsPoincare) (hB : B.IsPoincare)
+    {T : GAlg.{u, v} k} (f : T ⟶ A) (g : T ⟶ B) : tensorLift hA hB f g ≫ sndHom A B = g :=
+  hom_ext_pull hB.bijective.1 (AlgHom.ext fun b => by
+    change pull (tensorLift hA hB f g) (tm 1 b) = _
+    rw [tensorLift_pull, map_one, one_mul])
+
+/-- A morphism into a Poincaré algebra is good, `f_*(1) = 1`, as soon as `κ_A f^* = κ_B`. -/
+theorem push_one_of_gauge {A B : GAlg.{u, v} k} (hB : B.IsPoincare) (f : A ⟶ B)
+    (hf : ∀ y, A.κ (pull f y) = B.κ y) : push f 1 = 1 :=
+  eq_of_κ hB.bijective.1 fun y => by rw [κ_push, mul_one, mul_one, hf]
+
+/-- The symmetry `A ⊗ B → B ⊗ A` respects the gauges when `d(A)` is even. -/
+theorem κ_pull_swap {A B : GAlg.{u, v} k} (hA : A.IsPoincare) (hB : B.IsPoincare)
+    (hev : Even A.d) (y : B.tensor A) :
+    (A.tensor B).κ (pull (tensorLift hB hA (sndHom A B) (fstHom A B)) y) = (B.tensor A).κ y := by
+  refine tensor_induction (p := fun y =>
+      (A.tensor B).κ (pull (tensorLift hB hA (sndHom A B) (fstHom A B)) y) = (B.tensor A).κ y)
+    (by simp only [map_zero]) (fun y y' h h' => by rw [map_add, map_add, map_add, h, h'])
+    (fun j i b hb a ha => ?_) y
+  change (A.tensor B).κ (tm (1 : A) b * tm a (1 : B)) = _
+  rw [tm_mul hb ha, map_sign_smul, κ_tm, κ_tm, one_mul, mul_one]
+  by_cases hi : i = A.d
+  · subst hi
+    rw [Int.negOnePow_even _ (hev.mul_left _), one_smul]
+    exact mul_comm _ _
+  · rw [A.κ_zero hi ha, zero_mul, smul_zero, mul_zero]
+
+/-- The associativity `(A ⊗ B) ⊗ C → A ⊗ (B ⊗ C)` respects the gauges. -/
+theorem κ_pull_assoc {A B C : GAlg.{u, v} k} (hA : A.IsPoincare) (hB : B.IsPoincare)
+    (hC : C.IsPoincare) (y : A.tensor (B.tensor C)) :
+    ((A.tensor B).tensor C).κ (pull (tensorLift hA (tensor_isPoincare hB hC)
+      (fstHom (A.tensor B) C ≫ fstHom A B)
+      (tensorLift hB hC (fstHom (A.tensor B) C ≫ sndHom A B) (sndHom (A.tensor B) C))) y) =
+      (A.tensor (B.tensor C)).κ y := by
+  refine tensor_induction (p := fun y => ((A.tensor B).tensor C).κ (pull (tensorLift hA
+      (tensor_isPoincare hB hC) (fstHom (A.tensor B) C ≫ fstHom A B)
+      (tensorLift hB hC (fstHom (A.tensor B) C ≫ sndHom A B) (sndHom (A.tensor B) C))) y) =
+      (A.tensor (B.tensor C)).κ y)
+    (by simp only [map_zero]) (fun y y' h h' => by rw [map_add, map_add, map_add, h, h'])
+    (fun i j a _ w _ => ?_) y
+  refine tensor_induction (p := fun w => ((A.tensor B).tensor C).κ (pull (tensorLift hA
+      (tensor_isPoincare hB hC) (fstHom (A.tensor B) C ≫ fstHom A B)
+      (tensorLift hB hC (fstHom (A.tensor B) C ≫ sndHom A B) (sndHom (A.tensor B) C)))
+      (tm a w)) = (A.tensor (B.tensor C)).κ (tm a w))
+    (by simp only [tm_zero_right, map_zero])
+    (fun w w' h h' => by rw [tm_add_right, map_add, map_add, map_add, h, h'])
+    (fun j' l b hb c _ => ?_) w
+  change ((A.tensor B).tensor C).κ
+      (tm (tm a (1 : B)) (1 : C) * (tm (tm (1 : A) b) (1 : C) * tm 1 c)) = _
+  rw [tm_one_mul, tm_mul_one_left _ (tm_mem SetLike.GradedOne.one_mem hb), tm_one_mul, κ_tm,
+    κ_tm, κ_tm, κ_tm, mul_assoc]
+
+/-- `e × P` respects the gauges if `e` does. -/
+theorem κ_pull_wr {X Y P : GAlg.{u, v} k} (hY : Y.IsPoincare) (hP : P.IsPoincare) (e : X ⟶ Y)
+    (he : ∀ y, X.κ (pull e y) = Y.κ y) (y : Y.tensor P) :
+    (X.tensor P).κ (pull (tensorLift hY hP (fstHom X P ≫ e) (sndHom X P)) y) =
+      (Y.tensor P).κ y := by
+  refine tensor_induction (p := fun y =>
+      (X.tensor P).κ (pull (tensorLift hY hP (fstHom X P ≫ e) (sndHom X P)) y) =
+        (Y.tensor P).κ y)
+    (by simp only [map_zero]) (fun y y' h h' => by rw [map_add, map_add, map_add, h, h'])
+    (fun i j a _ b _ => ?_) y
+  change (X.tensor P).κ (tm (pull e a) (1 : P) * tm 1 b) = _
+  rw [tm_one_mul, κ_tm, κ_tm, he]
+
+variable (k) in
+/-- An object of `𝒫₀` (page 30: « on se borne aux `f` de degré pair »): a Poincaré algebra of
+even degree `d(A)`; the morphisms are those of gauged algebras, so all of even degree. -/
+structure P0 where
+  /-- The algebra. -/
+  alg : GAlg.{u, v} k
+  poincare : alg.IsPoincare
+  even : Even alg.d
+
+namespace P0
+
+/-- A morphism of `𝒫₀`: a morphism of gauged algebras. -/
+@[ext]
+structure Hom (X Y : P0.{u, v} k) where
+  /-- The underlying morphism. -/
+  hom : X.alg ⟶ Y.alg
+
+instance : Category.{v} (P0.{u, v} k) where
+  Hom := Hom
+  id X := ⟨𝟙 X.alg⟩
+  comp f g := ⟨f.hom ≫ g.hom⟩
+  id_comp f := Hom.ext (Category.id_comp f.hom)
+  comp_id f := Hom.ext (Category.comp_id f.hom)
+  assoc f g h := Hom.ext (Category.assoc f.hom g.hom h.hom)
+
+/-- A morphism of `𝒫₀` as a morphism of gauged algebras. -/
+abbrev toG {X Y : P0.{u, v} k} (f : X ⟶ Y) : X.alg ⟶ Y.alg := Hom.hom f
+
+/-- The product `A ⊗ B` in `𝒫₀`. -/
+noncomputable def tensor (X Y : P0.{u, v} k) : P0.{u, v} k :=
+  ⟨X.alg.tensor Y.alg, tensor_isPoincare X.poincare Y.poincare, X.even.add Y.even⟩
+
+/-- **Page 28**: `𝒫₀` has binary products, `A ⊗ B`. -/
+noncomputable instance : BinaryProducts (P0.{u, v} k) where
+  prod := tensor
+  fst X Y := ⟨fstHom X.alg Y.alg⟩
+  snd X Y := ⟨sndHom X.alg Y.alg⟩
+  lift {_ X Y} f g := ⟨tensorLift X.poincare Y.poincare (toG f) (toG g)⟩
+  lift_fst {_ X Y} f g := Hom.ext (tensorLift_fst X.poincare Y.poincare (toG f) (toG g))
+  lift_snd {_ X Y} f g := Hom.ext (tensorLift_snd X.poincare Y.poincare (toG f) (toG g))
+  hom_ext {_ X Y} f g h₁ h₂ :=
+    Hom.ext (BinaryFan.IsLimit.hom_ext (tensorIsLimit X.poincare Y.poincare) (f := toG f)
+      (g := toG g) (congrArg Hom.hom h₁) (congrArg Hom.hom h₂))
+
+variable (k) in
+/-- **Page 28** (« on trouve un foncteur contravariant `𝒱 →` algèbres bivariantes graduées »),
+restricted to `𝒫₀` as on page 30: `A ↦ A`, `f ↦ (f_*, f^*)` is a bivariant theory; the second
+projection formula holds without sign because `f_*` has even degree. -/
+@[montpellier "11, 28, 30"]
+noncomputable def theory : Bivariant (P0.{u, v} k) where
+  obj X := X.alg
+  pull f := (pull (toG f)).toRingHom
+  push f := (push (toG f)).toAddMonoidHom
+  pull_id _ _ := rfl
+  pull_comp _ _ _ := rfl
+  push_id _ _ := rfl
+  push_comp _ _ _ := rfl
+  proj_left f y x := Hom.proj (under (toG f)) y x
+  proj_right {X Y} f y x := (two_projection_formulas_even X.alg.gr Y.alg.gr X.alg.comm Y.alg.comm
+    (pull (toG f)).toRingHom (push (toG f)).toAddMonoidHom (Hom.pull_mem (under (toG f)))
+    (Hom.push_mem (under (toG f))) (Y.even.sub X.even)).1
+      (fun x y => Hom.proj (under (toG f)) y x) x y
+
+/-- The canonical isomorphisms of `𝒫₀` (symmetries, associativities, and what they generate)
+respect the gauges. -/
+theorem gauge_of_canonical {X Y : P0.{u, v} k} {e : X ≅ Y} (he : Canonical e) (y : Y.alg) :
+    X.alg.κ (pull (toG e.hom) y) = Y.alg.κ y := by
+  induction he with
+  | refl X => rfl
+  | @symm X Y e _ ih =>
+    change Y.alg.κ (pull (toG e.inv) y) = _
+    rw [← ih (pull (toG e.inv) y)]
+    congr 1
+    change pull (toG (e.hom ≫ e.inv)) y = y
+    rw [e.hom_inv_id]
+    rfl
+  | trans _ _ ih ih' =>
+    rw [← ih', ← ih]
+    rfl
+  | swap X Y => exact κ_pull_swap X.poincare Y.poincare X.even y
+  | assoc X Y Z => exact κ_pull_assoc X.poincare Y.poincare Z.poincare y
+  | @wr X Y e P _ ih => exact κ_pull_wr Y.poincare P.poincare (toG e.hom) ih y
+
+/-- **Page 30** (item C3 of #353): the theory `A ↦ A` on `𝒫₀` satisfies the exchange
+conditions `Exch`: `(E0)` `e_* = (e⁻¹)^*` for the canonical isomorphisms (for the symmetry, the
+page's check that `s` commutes with `(f × g)_*`), and `(E1)` base change along the projections
+`X × S → X`, the page's « formules de permutation » `p^*(f_*(x)) = f'_*(q^*(x))`. -/
+@[montpellier "11, 30"]
+theorem theory_exch : Exch (theory k) where
+  iso {X Y} e he x := by
+    change push (toG e.hom) x = pull (toG e.inv) x
+    have h1 := push_one_of_gauge Y.poincare (toG e.hom) (gauge_of_canonical he)
+    have h2 : pull (toG e.hom) (pull (toG e.inv) x) = x := by
+      change pull (toG (e.hom ≫ e.inv)) x = x
+      rw [e.hom_inv_id]
+      rfl
+    conv_lhs => rw [← h2]
+    rw [push_pull, h1, mul_one]
+  base {X Y} f P x := by
+    change tm (push (toG f) x) (1 : P.alg) = push (tensorLift Y.poincare P.poincare
+      (fstHom X.alg P.alg ≫ toG f) (sndHom X.alg P.alg)) (tm x 1)
+    rw [← Category.comp_id (sndHom X.alg P.alg)]
+    exact (push_prodMap_tm_even Y.poincare P.poincare (toG f) (𝟙 P.alg) (Y.even.sub X.even) x
+      1).symm
+
+end P0
+
+end P0
 
 end Grothendieck.Folder11.Signed.GAlg
