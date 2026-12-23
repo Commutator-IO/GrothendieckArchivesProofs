@@ -20,7 +20,8 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below (6c9a0a0), and only the
 # modules this repository imports are compiled, with lean-pool's own options. Its requirement on
 # Tau Ceti is replaced by the direct one below; only the Tau Ceti modules used are built.
-# Follows upstream LeanPool/lean-pool main, pinned at e283bc5 (23 December 2026), the merge of
+# Follows upstream LeanPool/lean-pool main, pinned at 107e1d5 (23 December 2026), the merge of
+# #1499 (KalaiD5 against Mathlib 6c9a0a0, imported by Combinatorics/Folder76CubeFaces.lean), after
 # #1498 (named subtype projections in GrothendieckElementaryExpansion, which Mathlib 6c9a0a0's
 # numeric-projection linter needs), after #1492 (GrothendieckElementaryExpansion: Henry's
 # elementary-expansion statement for coherators, from openai/math, imported by
@@ -40,7 +41,7 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 [[require]]
 name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
-rev = "e283bc591a75f4ec5554f3d3b7bc68db7e7ac1b0"
+rev = "107e1d58ff1c5c5275a41816e2765f057641bc4d"
 
 # Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
 # on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is

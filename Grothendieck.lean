@@ -19,6 +19,7 @@ public import Grothendieck.AlgebraicGeometry.Folder11
 public import Grothendieck.AlgebraicGeometry.Folder11Bivariant
 public import Grothendieck.AlgebraicGeometry.Folder11Correspondences
 public import Grothendieck.AlgebraicGeometry.Folder11GradedPoincare
+public import Grothendieck.AlgebraicGeometry.Folder11Poincare
 public import Grothendieck.AlgebraicGeometry.Folder11Signed
 public import Grothendieck.AlgebraicGeometry.Folder125
 public import Grothendieck.AlgebraicGeometry.Folder126Descent
@@ -160,14 +161,17 @@ public import Grothendieck.Combinatorics.Folder152Genus
 public import Grothendieck.Combinatorics.Folder154
 public import Grothendieck.Combinatorics.Folder154Sweep
 public import Grothendieck.Combinatorics.Folder154Zonogon
+public import Grothendieck.Combinatorics.Folder68Games
 public import Grothendieck.Combinatorics.Folder74
 public import Grothendieck.Combinatorics.Folder74Lines
 public import Grothendieck.Combinatorics.Folder74Loops
 public import Grothendieck.Combinatorics.Folder74Symmetries
 public import Grothendieck.Combinatorics.Folder76
+public import Grothendieck.Combinatorics.Folder76CubeFaces
 public import Grothendieck.Combinatorics.Folder76Hyperoctahedral
 public import Grothendieck.Combinatorics.Folder76Orientations
 public import Grothendieck.Combinatorics.Folder79
+public import Grothendieck.Combinatorics.Folder79Matrices
 public import Grothendieck.Combinatorics.Folder80
 public import Grothendieck.Combinatorics.Folder80Count
 public import Grothendieck.Combinatorics.Folder80Maps1
@@ -280,6 +284,7 @@ public import Grothendieck.RepresentationTheory.Folder10Dictionary
 public import Grothendieck.RepresentationTheory.Folder10FibreFunctors
 public import Grothendieck.RepresentationTheory.Folder10Filtrations
 public import Grothendieck.RepresentationTheory.Folder10Polarisations
+public import Grothendieck.RepresentationTheory.Folder10Reconstruction
 public import Grothendieck.RepresentationTheory.Folder10RepresentationRings
 public import Grothendieck.RepresentationTheory.Folder10TensorCategories
 public import Grothendieck.RepresentationTheory.Folder123Kostant
@@ -324,10 +329,12 @@ public import Grothendieck.RingTheory.Folder43LocalCohomology
 public import Grothendieck.RingTheory.Folder46
 public import Grothendieck.RingTheory.Folder5
 public import Grothendieck.RingTheory.Folder67
+public import Grothendieck.RingTheory.Folder68Exponentials
 public import Grothendieck.RingTheory.Folder77
 public import Grothendieck.RingTheory.Folder77Extensions
 public import Grothendieck.RingTheory.Folder84
 public import Grothendieck.RingTheory.Folder84Conjugation
+public import Grothendieck.RingTheory.Folder84Coordinates
 public import Grothendieck.RingTheory.Folder94
 public import Grothendieck.RingTheory.Folder94GenericFlatness
 public import Grothendieck.RingTheory.Folder94Koszul
