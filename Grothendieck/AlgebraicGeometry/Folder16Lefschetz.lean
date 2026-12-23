@@ -426,7 +426,7 @@ theorem pr_coe (x : DirectSum ℤ fun ν => degre π ν) (ν : ℤ) :
     refine O.ext_right fun a => ?_
     rw [O.pr_mul_proj]; simp
   | of μ x =>
-    rw [DirectSum.coeAddMonoidHom_of, O.pr_of_mem x.2, DirectSum.coe_of_apply]
+    rw [DirectSum.coeAddMonoidHom_of, O.pr_of_mem x.property, DirectSum.coe_of_apply]
     split_ifs with h h' h' <;> first | rfl | exact absurd h.symm h' | exact absurd h'.symm h
   | add x y hx hy => rw [map_add, O.pr_add, hx, hy, DirectSum.add_apply]; rfl
 
@@ -1060,8 +1060,9 @@ theorem condition62_top (G : Graduation π n) {i : ℕ} (h : Condition61 π n L 
     fun x hx => h.mapsTo hx
   let f := (L ^ (n - i)).restrict maps
   have hf : Function.Bijective f := by
-    refine ⟨fun x y hxy => Subtype.ext (h.injOn x.2 y.2 (congrArg Subtype.val hxy)), fun y => ?_⟩
-    obtain ⟨x, hx, hxy⟩ := h.surjOn y.2
+    refine ⟨fun x y hxy => Subtype.ext (h.injOn x.property y.property
+      (congrArg Subtype.val hxy)), fun y => ?_⟩
+    obtain ⟨x, hx, hxy⟩ := h.surjOn y.property
     exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
   let e := LinearEquiv.ofBijective f hf
   let w : Module.End R M :=
@@ -1070,7 +1071,7 @@ theorem condition62_top (G : Graduation π n) {i : ℕ} (h : Condition61 π n L 
   refine ⟨w, Subring.mem_top _, fun a b hab => LinearMap.ext fun m => ?_, fun y hy => ?_⟩
   · simp only [mul_apply_eq_comp, LinearMap.zero_apply]
     by_cases ha : a = 2 * n - i
-    · have h1 := (G.mem_range_iff i _).1 (e.symm ((π (2 * n - i)).rangeRestrict (π a m))).2
+    · have h1 := (G.mem_range_iff i _).1 (e.symm ((π (2 * n - i)).rangeRestrict (π a m))).property
       rw [hwval, ← h1, ← mul_apply_eq_comp, G.orth b i (by omega), LinearMap.zero_apply]
     · have h1 : (π (2 * n - i)).rangeRestrict (π a m) = 0 := by
         refine Subtype.ext ?_
@@ -1176,32 +1177,34 @@ theorem decomposition_primitive (G : Graduation π n) (hL : Homogene π 2 L)
     (∀ j ≤ n, ∀ β ≤ n - j, Set.InjOn (L ^ β) (primitif π n L j)) ∧
     ∀ a : ℤ,
       iSupIndep (fun x : {x : ℕ × ℕ // x.1 ≤ n ∧ x.2 ≤ n - x.1 ∧ (x.1 : ℤ) + 2 * x.2 = a} =>
-        (primitif π n L x.1.1).map (L ^ x.1.2)) ∧
+        (primitif π n L x.val.1).map (L ^ x.val.2)) ∧
       ⨆ x : {x : ℕ × ℕ // x.1 ≤ n ∧ x.2 ≤ n - x.1 ∧ (x.1 : ℤ) + 2 * x.2 = a},
-        (primitif π n L x.1.1).map (L ^ x.1.2) = LinearMap.range (π a) := by
+        (primitif π n L x.val.1).map (L ^ x.val.2) = LinearMap.range (π a) := by
   obtain ⟨Λ, p, S⟩ := h.exists_systeme G hL
   refine ⟨fun j hj β hβ => S.pow_injOn hj hβ, fun a => ?_⟩
   have hr : (fun x : {x : ℕ × ℕ // x.1 ≤ n ∧ x.2 ≤ n - x.1 ∧ (x.1 : ℤ) + 2 * x.2 = a} =>
-      (primitif π n L x.1.1).map (L ^ x.1.2)) = fun x => LinearMap.range (p x.1.1 x.1.2) :=
-    funext fun x => (S.range_p x.2.1 x.2.2.1).symm
+      (primitif π n L x.val.1).map (L ^ x.val.2)) = fun x => LinearMap.range (p x.val.1 x.val.2) :=
+    funext fun x => (S.range_p x.property.1 x.property.2.1).symm
   rw [hr]
   constructor
   · intro x
     rw [Submodule.disjoint_def]
     intro m hm hm'
-    have hle : (⨆ (y) (_ : y ≠ x), LinearMap.range (p y.1.1 y.1.2)) ≤
-        LinearMap.ker (p x.1.1 x.1.2) := by
+    have hle : (⨆ (y) (_ : y ≠ x), LinearMap.range (p y.val.1 y.val.2)) ≤
+        LinearMap.ker (p x.val.1 x.val.2) := by
       refine iSup_le fun y => iSup_le fun hy => ?_
       rintro _ ⟨z, rfl⟩
-      rw [LinearMap.mem_ker, ← mul_apply_eq_comp, S.dec.orth _ x.2.1 _ x.2.2.1 _ y.2.1 _ y.2.2.1
+      rw [LinearMap.mem_ker, ← mul_apply_eq_comp,
+        S.dec.orth _ x.property.1 _ x.property.2.1 _ y.property.1 _ y.property.2.1
         (fun e => hy (Subtype.ext e.symm)), LinearMap.zero_apply]
     obtain ⟨z, rfl⟩ := hm
     have := LinearMap.mem_ker.1 (hle hm')
-    rwa [← mul_apply_eq_comp, S.dec.idem _ x.2.1 _ x.2.2.1] at this
+    rwa [← mul_apply_eq_comp, S.dec.idem _ x.property.1 _ x.property.2.1] at this
   · refine le_antisymm (iSup_le fun x => ?_) ?_
     · rintro _ ⟨z, rfl⟩
-      refine ⟨p x.1.1 x.1.2 z, ?_⟩
-      rw [← mul_apply_eq_comp, S.dec.left _ x.2.1 _ x.2.2.1, ite_eq_left x.2.2.2.symm]
+      refine ⟨p x.val.1 x.val.2 z, ?_⟩
+      rw [← mul_apply_eq_comp, S.dec.left _ x.property.1 _ x.property.2.1,
+        ite_eq_left x.property.2.2.symm]
     · rintro _ ⟨z, rfl⟩
       rw [S.dec.proj_eq_sum a, LinearMap.sum_apply]
       refine sum_mem fun j hj => ?_
@@ -1210,7 +1213,7 @@ theorem decomposition_primitive (G : Graduation π n) (hL : Homogene π 2 L)
       simp only [mem_range] at hj hβ
       split_ifs with h
       · exact Submodule.mem_iSup_of_mem (p := fun x : {x : ℕ × ℕ // x.1 ≤ n ∧ x.2 ≤ n - x.1 ∧
-          (x.1 : ℤ) + 2 * x.2 = a} => LinearMap.range (p x.1.1 x.1.2))
+          (x.1 : ℤ) + 2 * x.2 = a} => LinearMap.range (p x.val.1 x.val.2))
           ⟨(j, β), by omega, by omega, h.symm⟩ ⟨z, rfl⟩
       · exact Submodule.zero_mem _
 

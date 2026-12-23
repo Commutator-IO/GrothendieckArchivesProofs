@@ -19,6 +19,7 @@ public import Grothendieck.AlgebraicGeometry.Folder11
 public import Grothendieck.AlgebraicGeometry.Folder11Bivariant
 public import Grothendieck.AlgebraicGeometry.Folder11Correspondences
 public import Grothendieck.AlgebraicGeometry.Folder11GradedPoincare
+public import Grothendieck.AlgebraicGeometry.Folder11Signed
 public import Grothendieck.AlgebraicGeometry.Folder125
 public import Grothendieck.AlgebraicGeometry.Folder126Descent
 public import Grothendieck.AlgebraicGeometry.Folder126EtaleSplitting
@@ -124,7 +125,6 @@ public import Grothendieck.CategoryTheory.Folder113Linear
 public import Grothendieck.CategoryTheory.Folder114
 public import Grothendieck.CategoryTheory.Folder115
 public import Grothendieck.CategoryTheory.Folder118
-public import Grothendieck.AlgebraicGeometry.Folder11Signed
 public import Grothendieck.CategoryTheory.Folder137
 public import Grothendieck.CategoryTheory.Folder158
 public import Grothendieck.CategoryTheory.Folder161_1

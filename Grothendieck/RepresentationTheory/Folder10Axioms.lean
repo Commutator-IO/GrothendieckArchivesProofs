@@ -608,9 +608,9 @@ def endFamilies (F : C ⥤ ModuleCat.{w} k) : Subalgebra k (∀ X, Module.End k 
 def endEquivFamilies (F : C ⥤ ModuleCat.{w} k) : End F ≃+* endFamilies F where
   toFun η := ⟨fun X => (η.asHom.app X).hom, fun X Y f => by
     exact (congrArg ModuleCat.Hom.hom (η.asHom.naturality f)).symm⟩
-  invFun a := .of (NatTrans.mk (fun X => ModuleCat.ofHom (a.1 X)) fun X Y f => by
+  invFun a := .of (NatTrans.mk (fun X => ModuleCat.ofHom (a.val X)) fun X Y f => by
     ext1
-    simpa using (a.2 f).symm)
+    simpa using (a.property f).symm)
   left_inv η := rfl
   right_inv a := rfl
   map_mul' η θ := rfl

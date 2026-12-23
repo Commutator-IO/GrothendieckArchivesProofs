@@ -77,10 +77,11 @@ lemma two_nsmul_diag (σ : Γ →+ Γ →+ A) (h : ∀ x y, σ x y + σ y x = 0)
     2 • diag σ h x = 0 := by rw [two_nsmul]; exact h x x
 
 /-- Product of cyclic groups: an alternating biadditive map is `α(x, y) - α(y, x)`. -/
-theorem exists_sub_swap_pi {ι : Type*} [Fintype ι] [LinearOrder ι] (m : ι → ℕ)
+theorem exists_sub_swap_pi {ι : Type*} [Finite ι] [LinearOrder ι] (m : ι → ℕ)
     (σ : (∀ i, ZMod (m i)) →+ (∀ i, ZMod (m i)) →+ A) (h : ∀ x, σ x x = 0) :
     ∃ α : (∀ i, ZMod (m i)) →+ (∀ i, ZMod (m i)) →+ A, ∀ x y, σ x y = α x y - α y x := by
   classical
+  cases nonempty_fintype ι
   let p (i : ι) : (∀ i, ZMod (m i)) →+ (∀ i, ZMod (m i)) :=
     (AddMonoidHom.single (fun i => ZMod (m i)) i).comp (Pi.evalAddMonoidHom _ i)
   have hp (x) : ∑ i, p i x = x := Finset.univ_sum_single x
@@ -345,7 +346,7 @@ lemma exists_splitting (h2 : (2 : k) = 0) (g : Module.End k V) (hg : g * g = 1) 
     rw [hq, h0, hd, hv]; simp
   let i : Stable g →ₗ[k] V := (LinearMap.ker d).subtype ∘ₗ j
   let p : V →ₗ[k] Stable g := N.mkQ ∘ₗ q
-  have hgi (x) : g (i x) = i x := sub_eq_zero.mp (j x).2
+  have hgi (x) : g (i x) = i x := sub_eq_zero.mp (j x).property
   have hpc (v) (hv : g v = v) : p v = cls g v hv :=
     congrArg N.mkQ (Subtype.ext (hqk v hv))
   have hpi (x) : p (i x) = x := by
@@ -1008,9 +1009,10 @@ theorem numerical_characters_not_enough :
 `b v ∈ ℚ/ℤ`, finitely many nonzero, equal to `1/4` at `v₀` and killed by `2` elsewhere, does not
 have sum zero, so it is not the family of invariants of a class over `ℚ`. -/
 @[montpellier "10, 65"]
-theorem sum_ne_zero_of_quarter {V : Type*} [DecidableEq V] (s : Finset V) (v₀ : V) (hv : v₀ ∈ s)
+theorem sum_ne_zero_of_quarter {V : Type*} (s : Finset V) (v₀ : V) (hv : v₀ ∈ s)
     (b : V → AddCircle (1 : ℚ)) (h0 : b v₀ = ((1 / 4 : ℚ) : AddCircle (1 : ℚ)))
     (hb : ∀ v ∈ s, v ≠ v₀ → 2 • b v = 0) : ∑ v ∈ s, b v ≠ 0 := by
+  classical
   intro h
   have h2 : 2 • b v₀ = 0 := by
     have := congrArg (2 • ·) h
