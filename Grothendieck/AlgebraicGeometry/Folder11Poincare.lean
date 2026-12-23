@@ -9,7 +9,7 @@ public import Grothendieck.AlgebraicGeometry.Folder11Signed
 import Grothendieck.Attr
 
 /-!
-# Folder 11 (pages 26 to 30): Poincaré algebras with signs
+# Folder 11 (pages 26 to 43): Poincaré algebras with signs
 
 The category `𝒫` of Poincaré algebras (page 26): finite dimensional graded anticommutative
 algebras `A` with a linear form `κ_A` zero outside the degree `d(A)` and `(x, y) ↦ κ_A(x y)`
@@ -28,6 +28,12 @@ algebras `GAlg` on the `IsPoincare` objects: into a Poincaré algebra a morphism
 * `GAlg.push_prodMap_tm` (page 28, sign added): `(f × g)_*(a ⊗ b) =
   (-1)^{|f|(d(B) + |b|)} f_*(a) ⊗ g_*(b)`, `|f| = d(A') - d(A)`; `GAlg.push_prodMap_tm_even`: no
   sign when `|f|` is even.
+* `GAlg.tensor_prod_bijective` (page 37): the same, as the page says it, `f ↦ (p_A f, p_B f)`.
+* `GAlg.corr` (page 43): the map `ũ : A → B` of a correspondence `u ∈ A ⊗ B`;
+  `GAlg.corr_bijective`: `u ↦ ũ` is a bijection `A ⊗ B → Hom_k(A, B)` for `A` Poincaré;
+  `GAlg.corr_tm`: `ũ(x) = (-1)^{|b||x|} κ_A(a x) b` for `u = a ⊗ b`, `d(A)` even;
+  `GAlg.κ_corr_transpose`: `κ_A(ᵗũ(y) x) = (-1)^{j(i+1)} κ_B(y ũ(x))` for `u ∈ A^i ⊗ B^j`,
+  `d(A)`, `d(B)` even (`𝒫₀`). These signs are not on the pages and carry no tag.
 
 The page works in `𝒱°`, the Poincaré algebras with the homomorphisms of graded algebras, and
 says that `k` is initial and `A ⊗ B` a coproduct there; `𝒫` is its opposite, where `f_*` comes
@@ -36,7 +42,7 @@ more. `k` is an algebra in its own universe, so `unitIsTerminal` is stated in `G
 
 ## References
 
-* A. Grothendieck, cote 11, pp. 26-30
+* A. Grothendieck, cote 11, pp. 26-43
 -/
 
 @[expose] public section
@@ -167,6 +173,18 @@ noncomputable def tensorIsLimit (hA : A.IsPoincare) (hB : B.IsPoincare) :
       tensor_algHom_ext (fun a => by
         rw [tensorLift_pull, map_one, mul_one, ← h₁]; rfl) (fun b => by
         rw [tensorLift_pull, map_one, one_mul, ← h₂]; rfl))
+
+/-- **Page 37** (item C2 of #353): « c'est un produit (dans `C`) quand `A`, `B` sont toutes deux
+des alg. de Poincaré »: in the category of gauged bivariant algebras, graded anticommutative and
+with the signs, `f ↦ (p_A f, p_B f)` is a bijection from the morphisms `T → A ⊗ B` onto the pairs
+of morphisms `T → A`, `T → B`, for every `T`. -/
+@[montpellier "11, 37"]
+theorem tensor_prod_bijective (hA : A.IsPoincare) (hB : B.IsPoincare) (T : GAlg.{u, v} k) :
+    Function.Bijective fun f : T ⟶ A.tensor B => (f ≫ fstHom A B, f ≫ sndHom A B) := by
+  refine ⟨fun f g h => BinaryFan.IsLimit.hom_ext (tensorIsLimit hA hB)
+    (congrArg Prod.fst h) (congrArg Prod.snd h), fun p => ?_⟩
+  obtain ⟨l, h₁, h₂⟩ := BinaryFan.IsLimit.lift' (tensorIsLimit hA hB) p.1 p.2
+  exact ⟨l, Prod.ext h₁ h₂⟩
 
 /-! ## The sign of `(f × g)_*` (page 28) -/
 
@@ -337,5 +355,163 @@ noncomputable instance (T : GAlg.{u, u} k) : Unique (T ⟶ unit k) where
 noncomputable def unitIsTerminal : IsTerminal (unit k) := IsTerminal.ofUnique _
 
 end Field
+
+/-! ## Correspondences (page 43) -/
+
+section CorrRing
+
+variable {k : Type u} [CommRing k] {A B : GAlg.{u, v} k}
+
+variable (A B) in
+/-- The operator `a ⊗ b ↦ (-1)^{s(|a|, |b|)} a ⊗ b` on `A ⊗ B`. -/
+noncomputable def bisign (s : ℤ → ℤ → ℤ) : A.tensor B →ₗ[k] A.tensor B :=
+  TensorProduct.lift ((DirectSum.toModule k ℤ (B →ₗ[k] A.tensor B) fun i =>
+      ((tmulₗ A.gr B.gr).compl₂ (signOp B.gr (s i))) ∘ₗ (A.gr i).subtype) ∘ₗ
+    (DirectSum.decomposeLinearEquiv A.gr).toLinearMap) ∘ₗ
+  (GradedTensorProduct.of k A.gr B.gr).symm.toLinearMap
+
+theorem bisign_tm (s : ℤ → ℤ → ℤ) {i j : ℤ} {a : A} {b : B} (ha : a ∈ A.gr i)
+    (hb : b ∈ B.gr j) : bisign A B s (tm a b) = (s i j).negOnePow • tm a b := by
+  have h1 : DirectSum.decomposeLinearEquiv A.gr a = DirectSum.lof k ℤ (fun i => A.gr i) i ⟨a, ha⟩ :=
+    DirectSum.decompose_of_mem A.gr ha
+  change TensorProduct.lift _ (a ⊗ₜ b) = _
+  rw [TensorProduct.lift.tmul, LinearMap.comp_apply, LinearEquiv.coe_coe, h1,
+    DirectSum.toModule_lof]
+  change tm a (signOp B.gr _ b) = _
+  rw [signOp_apply _ hb]
+  exact tmul_sign_right _ _ _
+
+theorem bisign_bisign (s : ℤ → ℤ → ℤ) (x : A.tensor B) : bisign A B s (bisign A B s x) = x := by
+  refine tensor_induction (p := fun x => bisign A B s (bisign A B s x) = x)
+    (by simp only [map_zero]) (fun x y h h' => by rw [map_add, map_add, h, h'])
+    (fun i j a ha b hb => ?_) x
+  rw [bisign_tm s ha hb, map_sign_smul, bisign_tm s ha hb, sign_smul_smul,
+    Int.negOnePow_even _ ⟨_, rfl⟩, one_smul]
+
+variable (A B) in
+/-- **Page 43**: the map `x ↦ C(x) = α'_*(C α^*(x))`, `A → B`, of a correspondence `C ∈ A ⊗ B`
+(the page's `A(I ⊔ I')`), with `α^*(x) = x ⊗ 1` and `α'_*` the direct image by the second
+projection. The page leaves the choice between `C y` and `y C` open; this is its `C y`. -/
+@[montpellier "11, 43"]
+noncomputable def corr : A.tensor B →ₗ[k] A →ₗ[k] B :=
+  ((LinearMap.mul k (A.tensor B)).compl₂ (pull (fstHom A B)).toLinearMap).compr₂
+    (push (sndHom A B))
+
+theorem corr_apply (u : A.tensor B) (x : A) :
+    corr A B u x = push (sndHom A B) (u * pull (fstHom A B) x) := rfl
+
+/-- `C(x)` on homogeneous elements, in any degrees. -/
+theorem corr_tm_gen (a : A) {j l : ℤ} {b : B} {x : A} (hb : b ∈ B.gr j) (hx : x ∈ A.gr l) :
+    corr A B (tm a b) x = (A.d * (B.d + j) + j * l).negOnePow • A.κ (a * x) • b := by
+  rw [corr_apply, fstHom_pull, tm_mul hb hx, mul_one, map_sign_smul, sndHom_push _ hb,
+    sign_smul_smul, add_comm]
+
+/-- **Correspondences on `𝒫₀`** (item C4 of #353): for `d(A)` even,
+`ũ(x) = (-1)^{|b||x|} κ_A(a x) b` for `u = a ⊗ b`. -/
+theorem corr_tm (hA : Even A.d) (a : A) {j l : ℤ} {b : B} {x : A} (hb : b ∈ B.gr j)
+    (hx : x ∈ A.gr l) : corr A B (tm a b) x = (j * l).negOnePow • A.κ (a * x) • b :=
+  (corr_tm_gen a hb hx).trans
+    (sign_smul_congr (by rw [add_sub_cancel_right]; exact hA.mul_right _) _)
+
+variable (A B) in
+/-- The symmetry `A ⊗ B → B ⊗ A`, `a ⊗ b ↦ (-1)^{|a||b|} b ⊗ a` (page 30); on correspondences it
+is the transposition. -/
+noncomputable def transpose : A.tensor B →ₐ[k] B.tensor A :=
+  (GradedTensorProduct.comm A.gr B.gr).toAlgHom
+
+theorem transpose_tm {i j : ℤ} {a : A} {b : B} (ha : a ∈ A.gr i) (hb : b ∈ B.gr j) :
+    transpose A B (tm a b) = (j * i).negOnePow • tm b a :=
+  GradedTensorProduct.comm_coe_tmul_coe A.gr B.gr (i := i) (j := j) ⟨a, ha⟩ ⟨b, hb⟩
+
+/-- The transposition on `𝒫₀`, for a pure tensor `u = a ⊗ b`, `a`, `b` homogeneous. -/
+theorem κ_corr_transpose_tm (hA : Even A.d) (hB : Even B.d) {i j : ℤ} {a : A} {b : B}
+    (ha : a ∈ A.gr i) (hb : b ∈ B.gr j) (x : A) (y : B) :
+    A.κ (corr B A (transpose A B (tm a b)) y * x) =
+      (j * (i + 1)).negOnePow • B.κ (y * corr A B (tm a b) x) := by
+  induction x using DirectSum.Decomposition.inductionOn A.gr with
+  | zero => simp only [map_zero, mul_zero, smul_zero]
+  | @homogeneous l x =>
+    induction y using DirectSum.Decomposition.inductionOn B.gr with
+    | zero => simp only [map_zero, zero_mul, smul_zero]
+    | @homogeneous m y =>
+      rw [transpose_tm ha hb, corr_apply, sign_smul_mul, map_sign_smul, ← corr_apply,
+        corr_tm_gen b ha y.property, sign_smul_mul, sign_smul_mul, smul_mul_assoc,
+        map_sign_smul, map_sign_smul, map_smul, smul_eq_mul, sign_smul_smul,
+        corr_tm_gen a hb x.property, mul_sign_smul, mul_smul_comm, map_sign_smul, map_smul,
+        smul_eq_mul, B.κ_mul_comm hb y.property, mul_sign_smul, sign_smul_smul, sign_smul_smul,
+        mul_comm (A.κ _)]
+      by_cases h1 : i + l = A.d
+      · by_cases h2 : j + m = B.d
+        · obtain rfl : l = A.d - i := by omega
+          obtain rfl : m = B.d - j := by omega
+          obtain ⟨r, hr⟩ := hA
+          obtain ⟨t, ht⟩ := hB
+          obtain ⟨w, hw⟩ := Int.even_mul_pred_self j
+          exact sign_smul_congr ⟨2 * t * i - 2 * r * j - t * j + w, by
+            rw [hr, ht]; linear_combination hw⟩ _
+        · rw [B.κ_mul_zero hb y.property h2, zero_mul, smul_zero, smul_zero]
+      · rw [A.κ_mul_zero ha x.property h1, mul_zero, smul_zero, smul_zero]
+    | add y y' h h' =>
+      simp only [map_add, add_mul, smul_add, h, h']
+  | add x x' h h' => simp only [map_add, mul_add, smul_add, h, h']
+
+/-- **Correspondences on `𝒫₀`** (item C4 of #353): for `d(A)`, `d(B)` even and
+`u ∈ A^i ⊗ B^j`, `κ_A(ᵗũ(y) x) = (-1)^{j(i+1)} κ_B(y ũ(x))`, where `ᵗũ` is the map of the
+transpose `ᵗu ∈ B ⊗ A`. -/
+theorem κ_corr_transpose (hA : Even A.d) (hB : Even B.d) {i j : ℤ} {u : A.tensor B}
+    (hu : u ∈ Submodule.span k {z | ∃ a b, a ∈ A.gr i ∧ b ∈ B.gr j ∧ z = tm a b}) (x : A)
+    (y : B) : A.κ (corr B A (transpose A B u) y * x) =
+      (j * (i + 1)).negOnePow • B.κ (y * corr A B u x) := by
+  induction hu using Submodule.span_induction with
+  | mem z hz =>
+    obtain ⟨a, b, ha, hb, rfl⟩ := hz
+    exact κ_corr_transpose_tm hA hB ha hb x y
+  | zero => simp only [map_zero, LinearMap.zero_apply, zero_mul, mul_zero, smul_zero]
+  | add z z' _ _ h h' =>
+    simp only [map_add, LinearMap.add_apply, add_mul, mul_add, smul_add, h, h']
+  | smul c z _ h =>
+    rw [map_smul, map_smul, LinearMap.smul_apply, smul_mul_assoc, map_smul, h, map_smul,
+      LinearMap.smul_apply, mul_smul_comm, map_smul, smul_comm]
+
+end CorrRing
+
+section CorrField
+
+variable {k : Type u} [Field k] {A B : GAlg.{u, v} k}
+
+/-- **Correspondences on `𝒫₀`** (item C4 of #353): for `A` a Poincaré algebra, `u ↦ ũ` is a
+bijection `A ⊗ B → Hom_k(A, B)`. Neither `d(A)` nor `d(B)` need be even here. -/
+theorem corr_bijective (hA : A.IsPoincare) : Function.Bijective (corr A B) := by
+  have := hA.finite
+  let s : ℤ → ℤ → ℤ := fun i j => A.d * (B.d + j) + j * (A.d - i)
+  have : A.φ.IsPerfPair := LinearMap.IsPerfPair.of_bijective A.φ hA.bijective
+  let F : A.tensor B ≃ₗ[k] (A →ₗ[k] B) := (GradedTensorProduct.of k A.gr B.gr).symm ≪≫ₗ
+    TensorProduct.congr (LinearEquiv.ofBijective A.φ.flip
+      (LinearMap.IsPerfPair.bijective_right A.φ)) (LinearEquiv.refl k B) ≪≫ₗ
+    dualTensorHomEquiv k A B
+  have hF : ∀ z, corr A B (bisign A B s z) = F z := by
+    intro z
+    refine tensor_induction (p := fun z => corr A B (bisign A B s z) = F z)
+      (by simp only [map_zero]) (fun x y h h' => by rw [map_add, map_add, h, h', map_add])
+      (fun i j a ha b hb => ?_) z
+    refine LinearMap.ext fun x => ?_
+    induction x using DirectSum.Decomposition.inductionOn A.gr with
+    | zero => simp only [map_zero]
+    | @homogeneous l x =>
+      change _ = dualTensorHomEquiv k A B (A.φ.flip a ⊗ₜ b) x
+      rw [dualTensorHomEquiv_tmul, LinearMap.flip_apply, φ_apply, corr_apply, bisign_tm s ha hb,
+        sign_smul_mul, map_sign_smul, ← corr_apply, corr_tm_gen a hb x.property, sign_smul_smul]
+      by_cases hl : i + l = A.d
+      · obtain rfl : l = A.d - i := by omega
+        rw [Int.negOnePow_even _ ⟨A.d * (B.d + j) + j * (A.d - i), by ring⟩, one_smul]
+      · rw [A.κ_mul_zero ha x.property hl, zero_smul, smul_zero]
+    | add x y h h' => rw [map_add, map_add, h, h']
+  have h : ⇑(corr A B) = F ∘ bisign A B s := funext fun z => by
+    change _ = F (bisign A B s z)
+    rw [← hF, bisign_bisign]
+  rw [h]
+  exact F.bijective.comp (Function.Involutive.bijective (bisign_bisign s))
+
+end CorrField
 
 end Grothendieck.Folder11.Signed.GAlg
