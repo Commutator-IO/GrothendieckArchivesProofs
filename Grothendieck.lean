@@ -19,6 +19,7 @@ public import Grothendieck.AlgebraicGeometry.Folder11
 public import Grothendieck.AlgebraicGeometry.Folder11Bivariant
 public import Grothendieck.AlgebraicGeometry.Folder11Correspondences
 public import Grothendieck.AlgebraicGeometry.Folder11GradedPoincare
+public import Grothendieck.AlgebraicGeometry.Folder11Signed
 public import Grothendieck.AlgebraicGeometry.Folder125
 public import Grothendieck.AlgebraicGeometry.Folder126Descent
 public import Grothendieck.AlgebraicGeometry.Folder126EtaleSplitting
@@ -54,6 +55,7 @@ public import Grothendieck.AlgebraicGeometry.Folder14Exterior
 public import Grothendieck.AlgebraicGeometry.Folder16
 public import Grothendieck.AlgebraicGeometry.Folder16Formulaire
 public import Grothendieck.AlgebraicGeometry.Folder16Graduation
+public import Grothendieck.AlgebraicGeometry.Folder16Lefschetz
 public import Grothendieck.AlgebraicGeometry.Folder16Primitive
 public import Grothendieck.AlgebraicGeometry.Folder16Problem5
 public import Grothendieck.AlgebraicGeometry.Folder16Proposition49
@@ -272,7 +274,9 @@ public import Grothendieck.Order.Folder156_234
 public import Grothendieck.Order.Folder156_6Page62
 public import Grothendieck.Order.Folder161_2Join
 public import Grothendieck.RepresentationTheory.Folder10
+public import Grothendieck.RepresentationTheory.Folder10Axioms
 public import Grothendieck.RepresentationTheory.Folder10Dictionary
+public import Grothendieck.RepresentationTheory.Folder10FibreFunctors
 public import Grothendieck.RepresentationTheory.Folder10Filtrations
 public import Grothendieck.RepresentationTheory.Folder10Polarisations
 public import Grothendieck.RepresentationTheory.Folder10RepresentationRings
