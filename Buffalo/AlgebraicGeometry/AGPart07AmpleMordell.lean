@@ -5,9 +5,9 @@ Authors: Michel Hua
 -/
 module
 
-public import Mordell.AbelianVariety.Ample.Sum
 public import Mordell.AlgebraicGeometry.VeryAmple.Twist
 public import StacksFrontier.AlgebraicGeometry.AmpleBridge.Basic
+public import StacksFrontier.AlgebraicGeometry.TensorPowerProduct.Basic
 import Grothendieck.Attr
 
 /-!
@@ -34,7 +34,7 @@ The ample predicates are those of AxiomMath/Stacks (Apache-2.0): `Stacks.Ample.I
 `AlgebraicGeometry.Scheme.Modules.IsAmple` (Stacks 01PS, EGA II 4.5.3), which agree by
 `Stacks.AmpleBridge.isAmple_iff_isAmple`. Very ampleness over a field is `Faltings.IsVeryAmple`
 (an embedding `φ : X ⟶ ℙⁿ_k` with `L ≅ φ^* 𝒪(1)`), from the files of AxiomMath/Mordell copied
-under `Mordell/` (see `NOTICE`).
+under `Vendored/Mordell/` (see `NOTICE`).
 
 ## Not formalised
 
