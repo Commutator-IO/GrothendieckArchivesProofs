@@ -38,7 +38,7 @@ The number `ν(s)` of geometric points of `T_s` is the number of points of
 ## Not formalised
 
 * The transporters `Transp_G(H, K)` and normalisers `Norm_G(H)` of the same corollary: « under
-  the same hypotheses on `K` » rests on a partly uncertain reading (« de t.f. sur S » for `K`),
+  the same hypotheses on `K` » rests on a partly uncertain reading (« de t.f. sur K » for `K`),
   so the hypotheses are not fixed; they are matched in print anyway (Romagny 2022, Cor. A.8).
 * The theorem of p. 4 (the locus where a monomorphism of finite type into a flat `X` becomes an
   isomorphism is representable iff it commutes with adic limits): the row's claim is the

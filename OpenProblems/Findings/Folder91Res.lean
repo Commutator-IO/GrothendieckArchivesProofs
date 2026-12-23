@@ -42,8 +42,8 @@ fibres are taken over the algebraic closures of the residue fields, as in `Folde
 is neither stronger nor weaker than the page.
 
 **Not stated.** The conclusions (ii) and (iii) (openness and quasi-projectivity on
-quasi-compact parts) and Corollaries 2–9: their hypotheses carry the uncertain readings noted
-in the finding (« lisse », « ouverte »).
+quasi-compact parts) and Corollaries 2–9: « ouverte » in (ii) is an uncertain reading
+(« lisse » in Corollary 6, page 27, is now read without doubt).
 
 ## References
 
