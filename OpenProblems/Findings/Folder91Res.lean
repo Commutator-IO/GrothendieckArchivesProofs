@@ -36,6 +36,11 @@ fibres are taken over the algebraic closures of the residue fields, as in `Folde
 
 ## Not formalised
 
+**Two forms of (i).** `ResRepresentableBySchemePage25` has the page's hypotheses;
+`ResRepresentableByScheme`, the earlier form kept under its name, asks `x` itself to lie over some
+`Zᵢ` in (c), drops « plats et de présentation finie » for the `Zᵢ` and adds `P` separated, so it
+is neither stronger nor weaker than the page.
+
 **Not stated.** The conclusions (ii) and (iii) (openness and quasi-projectivity on
 quasi-compact parts) and Corollaries 2–9: their hypotheses carry the uncertain readings noted
 in the finding (« lisse », « ouverte »).
@@ -73,7 +78,8 @@ def IsAssociatedPoint (Y : Scheme.{u}) (x : Y) : Prop :=
 noncomputable abbrev restrictTo {X Z : Scheme.{u}} (i : Z ⟶ X) (P : Over X) : Over Z :=
   (Over.pullback i).obj P
 
-/-- **Folder 91, page 25, conclusion (i).** Let `f : X → S` be proper, flat and of finite
+/-- **Folder 91, page 25, conclusion (i), the earlier form** (the page's form is
+`ResRepresentableBySchemePage25`). Let `f : X → S` be proper, flat and of finite
 presentation and `P → X` separated and locally of finite presentation. Let `Zᵢ → X` (`i ∈ ι`,
 finite) be closed immersions such that (a) each `Res_{Zᵢ/S}(P ×_X Zᵢ)` is representable,
 (b) `X` is normally flat along each `Zᵢ`, and (c) every associated point of every geometric fibre
@@ -89,6 +95,35 @@ def ResRepresentableByScheme : Prop :=
     (∀ (s : S) (x : ↥(pullback f (algClosurePoint S s))),
       IsAssociatedPoint (pullback f (algClosurePoint S s)) x →
         ∃ k, ∃ z : Z k, i k z = pullback.fst f (algClosurePoint S s) x) →
+    (weilRestriction f P).IsRepresentable
+
+/-- **Folder 91, page 25, conclusion (i), with the page's hypotheses.** Let `f : X → S` be
+proper, flat and of finite presentation and `P → X` locally of finite presentation. Let
+`Zᵢ → X` (`i ∈ ι`, finite) be closed subschemes, flat and of finite presentation over `S`, such
+that (a) each `Res_{Zᵢ/S}(P ×_X Zᵢ)` is representable, (b) `X` is normally flat along each `Zᵢ`,
+and (c) for every `s ∈ S` and every associated point `x` of the geometric fibre `X_{s̄}`, the
+closure of `x` meets some `Z_{i,s̄}`. Then `Res_{X/S}(P)` is representable.
+
+Against `ResRepresentableByScheme`, three hypotheses follow the page: in (c) a specialisation `y`
+of `x`, not `x` itself, lies over a point of some `Zᵢ` (the page's `Z_{i s̄} ∩ x̄ ≠ ∅`; the image
+of `Z_{i,s̄}` in `X_{s̄}` is the inverse image of `Zᵢ`); each `Zᵢ` is flat and of finite
+presentation over `S` (read as locally of finite presentation, quasi-compactness and
+quasi-separation being automatic for a closed subscheme of the proper `X`); `P` is not assumed
+separated, as the page assumes nothing of the kind (« séparé » is in its conclusion (i)). The
+conclusion keeps only « représentable », as `ResRepresentableByScheme` does. -/
+@[montpellier "91, 25"]
+def ResRepresentableBySchemePage25 : Prop :=
+  ∀ (S X : Scheme.{u}) (f : X ⟶ S) [IsProper f] [Flat f] [LocallyOfFinitePresentation f]
+    (P : Over X) [LocallyOfFinitePresentation P.hom]
+    (ι : Type u) [Finite ι] (Z : ι → Scheme.{u}) (i : ∀ k, Z k ⟶ X)
+    [∀ k, IsClosedImmersion (i k)] [∀ k, Flat (i k ≫ f)]
+    [∀ k, LocallyOfFinitePresentation (i k ≫ f)],
+    (∀ k, (weilRestriction (i k ≫ f) (restrictTo (i k) P)).IsRepresentable) →
+    (∀ k, IsNormallyFlatAlong (i k)) →
+    (∀ (s : S) (x : ↥(pullback f (algClosurePoint S s))),
+      IsAssociatedPoint (pullback f (algClosurePoint S s)) x →
+        ∃ (y : ↥(pullback f (algClosurePoint S s))) (k : ι) (z : Z k),
+          x ⤳ y ∧ i k z = pullback.fst f (algClosurePoint S s) y) →
     (weilRestriction f P).IsRepresentable
 
 end OpenProblems.Findings.Folder91Res
