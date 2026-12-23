@@ -154,6 +154,74 @@ theorem beta_mul_beta (hA : ∀ x u, β (α x * u) = x * β u)
 
 end Monoid
 
+/-! ### Page 1: the concrete monoids, with `L = 𝒪` -/
+
+section ConcreteMonoid
+
+variable (R : Type*) [CommRing R]
+
+/-- `T₀² ≡ δ (4)` (page 47) with `L = 𝒪`: a lift `τ` of `T₀ ∈ 𝒪/2` has `τ² − δ ∈ 4𝒪`. -/
+def TripCond (δ : R) (T₀ : R ⧸ Ideal.span {(2 : R)}) : Prop :=
+  ∃ τ : R, Ideal.Quotient.mk _ τ = T₀ ∧ ∃ k, τ ^ 2 - δ = 4 * k
+
+/-- `R₀` of page 1 with `L = 𝒪`: the triples `(𝒪, δ, T₀)`, `T₀² ≡ δ (4)`, under
+`(δ, T₀)(δ′, T₀′) = (δδ′, T₀T₀′)` (the product of triples of page 2, last line). -/
+def R0 : Submonoid (R × (R ⧸ Ideal.span {(2 : R)})) where
+  carrier := {x | TripCond R x.1 x.2}
+  one_mem' := ⟨1, map_one _, 0, by
+    change (1 : R) ^ 2 - 1 = 4 * 0
+    ring⟩
+  mul_mem' := by
+    rintro ⟨δ, T⟩ ⟨δ', T'⟩ ⟨τ, hτ, k, hk⟩ ⟨τ', hτ', k', hk'⟩
+    change τ ^ 2 - δ = 4 * k at hk
+    change τ' ^ 2 - δ' = 4 * k' at hk'
+    refine ⟨τ * τ', by rw [map_mul, hτ, hτ']; rfl, k * δ' + k' * δ + 4 * k * k', ?_⟩
+    change (τ * τ') ^ 2 - δ * δ' = _
+    linear_combination τ' ^ 2 * hk + δ * hk' + 4 * k * hk'
+
+/-- `α : R₀ → R₁`, `(𝒪, δ, T₀) ↦ (𝒪, δ)`; `R₁` is `𝒪` under multiplication (the pairs
+`(𝒪, δ)`). -/
+def alpha1 : R0 R →* R := (MonoidHom.fst R _).comp (R0 R).subtype
+
+/-- `β : R₁ → R₀`, `(𝒪, δ) ↦ (𝒪, 4δ, 0)`. -/
+def beta1 (δ : R) : R0 R := ⟨(4 * δ, 0), 0, map_zero _, -δ, by
+  change (0 : R) ^ 2 - 4 * δ = 4 * -δ
+  ring⟩
+
+/-- **Page 1, « Vér. »**: (A) `β(α(x)u) = xβ(u)` holds for the concrete `R₀`, `R₁` (both sides
+are `(𝒪, 4δδ′, 0)`, his check). -/
+@[montpellier "84, 1"]
+theorem concrete_A (x : R0 R) (u : R) : beta1 R (alpha1 R x * u) = x * beta1 R u := by
+  obtain ⟨⟨δ, T⟩, -⟩ := x
+  refine Subtype.ext (Prod.ext ?_ ?_)
+  · change 4 * (δ * u) = δ * (4 * u)
+    ring
+  · change (0 : R ⧸ Ideal.span {(2 : R)}) = T * 0
+    rw [mul_zero]
+
+/-- **Page 1, « Vér. »**: (B) `αβ(x) = xη`, `η = αβ(1) = 4` (« `αβ(x) = (L, 4δ) =
+(L, δ)(𝒪, 4·1)` »). -/
+@[montpellier "84, 1"]
+theorem concrete_B (δ : R) : alpha1 R (beta1 R δ) = δ * alpha1 R (beta1 R 1) := by
+  change 4 * δ = δ * (4 * 1)
+  ring
+
+/-- **Page 1**: the concrete `R_* = R₀ ⊔ R₁` with `∧` is a commutative monoid, graded by
+`ℤ/2`; `ζ = β(1) = (𝒪, 4, 0)`. -/
+@[reducible] def concreteMonoid : CommMonoid (R0 R ⊕ R) :=
+  wedgeCommMonoid (alpha1 R) (beta1 R) (concrete_A R) (concrete_B R)
+
+/-- **Page 1**: `ζ = β(1) = (𝒪, 4·1, 0)`, and `βα(x) = xζ`, `β(x)β(y) = ζβ(xy)`. -/
+@[montpellier "84, 1"]
+theorem concrete_zeta (x : R0 R) (y z : R) :
+    ((beta1 R 1 : R0 R) : R × (R ⧸ Ideal.span {(2 : R)})) = (4, 0) ∧
+      beta1 R (alpha1 R x) = x * beta1 R 1 ∧
+      beta1 R y * beta1 R z = beta1 R 1 * beta1 R (y * z) :=
+  ⟨Prod.ext (mul_one 4) rfl, beta_alpha _ _ (concrete_A R) x,
+    beta_mul_beta _ _ (concrete_A R) (concrete_B R) y z⟩
+
+end ConcreteMonoid
+
 /-! ### Page 3: `B₀ ⊗ B′₀ → A` -/
 
 section Triquadratic

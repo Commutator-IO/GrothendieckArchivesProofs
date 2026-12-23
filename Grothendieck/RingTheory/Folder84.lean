@@ -535,6 +535,34 @@ theorem invariants_not_iff :
       AddMonoidAlgebra.coeff_one_zero] at this
     omega
 
+/-- **The NB of page 84** (`L₁ = L₂ = 𝒪`, in coordinates): in characteristic 2 with
+`T₁ = T₂ = 0` (`b₁ = b₂ = 0`), `σ₁ ⊗ σ₂ = id`, so `Im(id − σ₁ ⊗ σ₂) = 0`, while the kernel of
+`E₁ ⊗ E₂ → E₁ * E₂` is `E₁ *₀ E₂`, the vectors with no `x₁ ⊗ x₂` component, of rank 3. -/
+@[montpellier "84, 84"]
+theorem nb84 (h2 : (2 : R) = 0) :
+    sigmaTensor (0 : R) 0 = LinearMap.id ∧
+      LinearMap.range (sigmaTensor (0 : R) 0 - LinearMap.id) = ⊥ ∧
+      ∀ v, v ∈ LinearMap.ker (starMap (0 : R) 0) ↔ v (1, 1) = 0 := by
+  have hs : sigmaTensor (0 : R) 0 = LinearMap.id := by
+    refine LinearMap.ext fun v => funext fun ⟨i, j⟩ => ?_
+    have hm : ∀ x : R, -x = x := fun x => by linear_combination -x * h2
+    obtain ⟨h0, h1, h2', h3⟩ := sigmaTensor_apply (0 : R) 0 v
+    fin_cases i <;> fin_cases j
+    · simpa using h0
+    · simpa [hm] using h1
+    · simpa [hm] using h2'
+    · simpa using h3
+  refine ⟨hs, by rw [hs, sub_self, LinearMap.range_zero], fun v => ?_⟩
+  rw [LinearMap.mem_ker]
+  constructor
+  · intro h
+    simpa [starMap] using congrFun h 1
+  · intro h
+    funext i
+    fin_cases i
+    · simp [starMap, h2]
+    · simp [starMap, h]
+
 end Coordinates
 
 /-! ## The theorem of page 48 in the free case: quadratic algebras and `(δ, T₀)` -/
