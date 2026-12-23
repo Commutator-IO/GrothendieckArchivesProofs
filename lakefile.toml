@@ -1,28 +1,10 @@
 name = "GrothendieckArchivesProofs"
 version = "0.1.0"
-defaultTargets = ["GrothendieckArchivesProofs", "EnumerativeCombinatorics", "StableAdams"]
+defaultTargets = ["GrothendieckArchivesProofs", "EnumerativeCombinatorics", "StableAdams", "Mordell"]
 
 # A `sorry` is a warning, and a proof with a warning in it proves nothing: the build fails on either.
 [leanOptions]
 warningAsError = true
-
-# AxiomMath/Mordell (Apache-2.0): abelian varieties and ample sheaves over a field, imported by
-# Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean and the root. Pinned to the head of the
-# bump-v4.36.0 branch of their PR 4 (Lean v4.36.0, Mathlib 6c9a0a0, Stacks ea58435); to be moved to
-# their main once that PR is merged. Built with Mordell's own options.
-[[require]]
-name = "Mordell"
-git = "https://github.com/AxiomMath/Mordell"
-rev = "d4598524f64807adfb258cf1b739e7178c7f9b1d"
-
-# AxiomMath/MMP (Apache-2.0): nef invertible sheaves, Cartier and ℚ-Cartier divisors, numerical
-# equivalence, imported by the root. Pinned to the head of the bump-v4.36.0 branch of their PR 4
-# (Lean v4.36.0, Mathlib 6c9a0a0, Stacks ea58435); to be moved to their main once that PR is
-# merged. Built with MMP's own options.
-[[require]]
-name = "MMP"
-git = "https://github.com/AxiomMath/MMP"
-rev = "c703fbfeaa09eb649303a5b1005c659212feda1a"
 
 # The Stacks Project in Lean (AxiomMath, Apache-2.0); the proofs import from StacksCore and
 # StacksFrontier.
@@ -84,7 +66,7 @@ name = "low_dimensional_topology"
 git = "https://github.com/shuxuezhuyi/lean-low-dimensional-topology"
 rev = "32410dd4a6d25ba4f63e21e4a71680a7dfb45d85"
 
-# Same Mathlib as the Stacks project, Mordell and MMP (and `lean-toolchain`, Lean v4.36.0): the last
+# Same Mathlib as the Stacks project (and `lean-toolchain`, Lean v4.36.0): the last
 # Mathlib commit on v4.36.0. Declared last, so that this pin is the workspace's.
 [[require]]
 name = "mathlib"
@@ -164,6 +146,27 @@ globs = ["StableAdams.+"]
 [lean_lib.leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
+
+# Code vendored from AxiomMath/Mordell (Faltings' theorem after Bombieri; Apache 2.0), commit
+# d459852 (d4598524f64807adfb258cf1b739e7178c7f9b1d, head of the bump-v4.36.0 branch of its PR 4,
+# on Lean v4.36.0 with Mathlib 6c9a0a0 and Stacks ea58435, like this repository): the 11 files of
+# the import closure of `Mordell.AlgebraicGeometry.VeryAmple.Twist` (very ample sheaves over a
+# field, the Segre embedding), used by Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean. They
+# import Mathlib and StacksFrontier only. Module names are kept (`Mordell.*`), sources under
+# `Vendored/`, copied verbatim and built with Mordell's own options, under which they give
+# warnings (header linter, deprecations), so warnings are not errors here; the axiom check still
+# rejects a `sorry`.
+[[lean_lib]]
+name = "Mordell"
+srcDir = "Vendored"
+globs = ["Mordell.+"]
+[lean_lib.leanOptions]
+warningAsError = false
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.mathlibStandardSet = true
 
 # Issue #31, question 3. The trusted statements, in the single file Challenge.lean that imports
 # Mathlib alone (Palomar's rule for a Challenge), left unproved: a `sorry` is expected here, so warnings are not errors in
