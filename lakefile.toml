@@ -38,9 +38,11 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below (6c9a0a0), and only the
 # modules this repository imports are compiled, with lean-pool's own options. Its requirement on
 # Tau Ceti is replaced by the direct one below; only the Tau Ceti modules used are built.
-# Follows upstream LeanPool/lean-pool main, pinned at 0bb22b9 (22 December 2026), the merge of
-# #1492 (GrothendieckElementaryExpansion: Henry's elementary-expansion statement for coherators,
-# from openai/math, imported by OpenProblems/HomotopyHypothesis.lean), which also contains
+# Follows upstream LeanPool/lean-pool main, pinned at e283bc5 (23 December 2026), the merge of
+# #1498 (named subtype projections in GrothendieckElementaryExpansion, which Mathlib 6c9a0a0's
+# numeric-projection linter needs), after #1492 (GrothendieckElementaryExpansion: Henry's
+# elementary-expansion statement for coherators, from openai/math, imported by
+# OpenProblems/HomotopyHypothesis.lean); it also contains
 # #1433 (NumberTheoryToolkit: Chebotarev's theorem on the minors of the prime Fourier matrix,
 # OppositeBorels, WeightedCyclicShift, ToriInApposition, imported by the folder 123 files and the
 # hexagon:2612.01515 checks), #1466 (OrthogonalitySpaces, imported by the folder 156-9 files),
@@ -52,13 +54,11 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # GramCorrection is not imported, its definitions being unexposed while the 2612.02987 checks
 # compute with them) and #1429 (ToposTheoreticBridges: sheaf topoi are regular, the largest
 # subtopos in which a structure is a model).
-# Temporarily, until the lean-pool PR from mycaule:elementary-expansion-named-projections merges,
-# the fork mycaule/lean-pool at 0bb22b9 plus the named subtype projections (`.val`/`.property`)
-# that GrothendieckElementaryExpansion needs against Mathlib 6c9a0a0's numeric-projection linter.
+# No fork is needed.
 [[require]]
 name = "lean-pool"
-git = "https://github.com/mycaule/lean-pool"
-rev = "bac4e8c5b8a521dd2213ed1f3915a46955ae703b"
+git = "https://github.com/LeanPool/lean-pool"
+rev = "e283bc591a75f4ec5554f3d3b7bc68db7e7ac1b0"
 
 # Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
 # on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is
