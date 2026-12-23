@@ -12,7 +12,40 @@ public import Mathlib.Data.Set.Card
 import Grothendieck.Attr
 
 /-!
-# Folder 74
+# Folder 74: transitivity of the group of the symmetries `σ_t` (pages 106–114)
+
+Let a graph satisfy axioms 1 and 2 of p. 92. `sg` is the symmetry `σ_t` of a triangle, as an
+automorphism, and `inner` the group `G°` they generate (p. 106).
+
+## Main results
+
+* (p. 106) `int(g) σ_t = σ_{g(t)}` (`page106_int`), so `G°` is normal (`inner_normal`).
+* (p. 107, Theorem) with at least three triangles at every vertex (the page's `c ≠ 1`), `G°` is
+  transitive on the ordered edges, the vertices and the triangles (`page107`); the symmetries form
+  one conjugacy class (`page107_cor`). The proof is his: Lemma 1 (`page107_lemma1a`,
+  `page107_lemma1b`) and Lemma 2 of pp. 107–109, a product of two commuting symmetries
+  (`page107_lemma2`). The graph may be infinite. The duad graph and the graph of the 27 lines
+  satisfy the hypothesis (`duad_three`, `c27_three`).
+* (pp. 111, 113, Lemma 1) for `c ≥ 3` (`Config.page111_lemma1`), with its failure for `c = 1, 2`
+  that the margin records (`page111_c1_c2`), and the Corollary of pp. 113–114, transitivity on `Ẽ_a`
+  by products of four symmetries (`Config.page113_cor`).
+* (p. 110, Corollary) the group `𝓗°` of the even products of vertical symmetries is transitive on
+  the upper triangles: false for `c = 2` (`page110_fails_c2`), true for `c ≥ 3`
+  (`Config.page110`).
+
+## Implementation notes
+
+`c` is the cardinal of the sets `E_α`; « `c ≥ 3` » is written as an embedding of `Fin 3` in each
+`E_α`, « `c ≥ 2` » as `3 ≤ encard` of the set of the triangles at each vertex.
+
+## Not formalised
+
+Lemma 2 of p. 113 on `π = σ_{v₁} σ_{v₂}` (its indices are overwritten and its conclusion rewritten),
+and that `G_b` is an `𝔽₂`-vector space.
+
+## References
+
+* A. Grothendieck, folder 74, pp. 106–114; modernised reading `transcripts/74/74.modern.tex`
 -/
 
 @[expose] public section
@@ -646,8 +679,8 @@ theorem hzero_fix {α β γ : Fin 3} (hab : α ≠ β) (hac : α ≠ γ) (hbc : 
   exact ⟨k * g, mul_mem hk hg, by change k (g z.val) = _; rw [g1, k1],
     by change k (g s.val) = _; rw [g2, k2]⟩
 
-/-- **Page 110, Corollary**, for `c ≥ 3`. If the sets `E_α` have at least three elements, `𝓗°` is
-transitive on the set `Γ̃` of the upper triangles. On the page the standing hypothesis is
+/-- **Page 110, Corollary, corrected**: `c ≥ 3`. If the sets `E_α` have at least three elements,
+`𝓗°` is transitive on the set `Γ̃` of the upper triangles. On the page the standing hypothesis is
 `c ≠ 1` only; for `c = 2` the statement fails (`page110_fails_c2`), and he adds « `c ≠ 1, 2` »
 to the lemmas that follow (pp. 111, 113). -/
 theorem page110 (h3 : ∀ δ, Nonempty (Fin 3 ↪ C.E δ)) (x y : C.UT) :
@@ -686,5 +719,188 @@ theorem page110 (h3 : ∀ δ, Nonempty (Fin 3 ↪ C.E δ)) (x y : C.UT) :
   exacts [e0, e1, e2]
 
 end Config
+
+/-! ## The hypotheses on the graphs of the folder; `c = 1` and `c = 2` -/
+
+/-- Three neighbours of `a`, pairwise distinct and not linked, give three triangles at `a`. -/
+theorem three_le_of {V : Type*} {G : SimpleGraph V} (h1 : Axiom1 G) {a x y z : V}
+    (hx : G.Adj a x) (hy : G.Adj a y) (hz : G.Adj a z) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (nxy : ¬ G.Adj x y) (nxz : ¬ G.Adj x z) (nyz : ¬ G.Adj y z) :
+    3 ≤ (trianglesAt G a).encard := by
+  obtain ⟨x', hx1, hx2⟩ := (h1 a x hx).exists
+  obtain ⟨y', hy1, hy2⟩ := (h1 a y hy).exists
+  obtain ⟨z', hz1, hz2⟩ := (h1 a z hz).exists
+  have ne : ∀ {r r' s s' : V}, G.Adj a s → G.Adj r r' → r ≠ s → ¬ G.Adj r s →
+      ({a, r, r'} : Set V) ≠ {a, s, s'} := by
+    intro r r' s s' hs hr hrs nrs e
+    have : s ∈ ({a, r, r'} : Set V) := e ▸ by simp
+    rcases this with h | h | h
+    exacts [hs.ne h.symm, hrs h.symm, nrs (h ▸ hr)]
+  rw [← Set.encard_eq_three.2 ⟨{a, x, x'}, {a, y, y'}, {a, z, z'}, ne hy hx2 hxy nxy,
+    ne hz hx2 hxz nxz, ne hz hy2 hyz nyz, rfl⟩]
+  refine Set.encard_le_encard ?_
+  rintro T (rfl | rfl | rfl)
+  exacts [⟨_, _, hx, hx2, hx1, rfl⟩, ⟨_, _, hy, hy2, hy1, rfl⟩, ⟨_, _, hz, hz2, hz1, rfl⟩]
+
+theorem duad_three_aux : ∀ a : Fin 15, ∃ x y z, (dadj a x = true ∧ dadj a y = true ∧
+    dadj a z = true) ∧ (x ≠ y ∧ x ≠ z ∧ y ≠ z) ∧ dadj x y = false ∧ dadj x z = false ∧
+      dadj y z = false := by
+  decide +kernel
+
+/-- The duad graph (`c = 2`) has at least three triangles at every vertex: `page107` applies. -/
+theorem duad_three (a : Fin 15) : 3 ≤ (trianglesAt duad a).encard := by
+  obtain ⟨x, y, z, ⟨h1, h2, h3⟩, ⟨n1, n2, n3⟩, m1, m2, m3⟩ := duad_three_aux a
+  exact three_le_of duad_axioms.1 h1 h2 h3 n1 n2 n3 (Bool.ne_true_of_eq_false m1)
+    (Bool.ne_true_of_eq_false m2) (Bool.ne_true_of_eq_false m3)
+
+theorem c27_three_aux : ∀ a : Fin 27, ∃ x y z, (Folder69Skew.mt a x = true ∧
+    Folder69Skew.mt a y = true ∧ Folder69Skew.mt a z = true) ∧ (x ≠ y ∧ x ≠ z ∧ y ≠ z) ∧
+      Folder69Skew.mt x y = false ∧ Folder69Skew.mt x z = false ∧
+        Folder69Skew.mt y z = false := by
+  decide +kernel
+
+/-- The graph of the twenty-seven lines (`c = 4`) has at least three triangles at every vertex:
+`page107` applies. -/
+theorem c27_three (a : Fin 27) : 3 ≤ (trianglesAt Folder69.C a).encard := by
+  obtain ⟨x, y, z, ⟨h1, h2, h3⟩, ⟨n1, n2, n3⟩, m1, m2, m3⟩ := c27_three_aux a
+  have f : ∀ {u v}, Folder69Skew.mt u v = false → ¬ Folder69.C.Adj u v := fun h h' =>
+    Bool.ne_true_of_eq_false h ((Folder69Skew.adj_iff _ _).1 h')
+  exact three_le_of c27_axioms.1 ((Folder69Skew.adj_iff _ _).2 h1)
+    ((Folder69Skew.adj_iff _ _).2 h2) ((Folder69Skew.adj_iff _ _).2 h3) n1 n2 n3 (f m1) (f m2)
+    (f m3)
+
+/-- The duad graph with the triangle `t₀ = {01, 23, 45}`. -/
+def duadConfig : Config (Fin 15) where
+  G := duad
+  t := ![0, 9, 14]
+  ht := by decide +kernel
+  ax1 := duad_axioms.1
+  ax2 := duad_axioms.2
+
+/-- Four of the eight upper triangles of the duad graph over `{01, 23, 45}`: `{24, 05, 13}` and
+its images by the vertical symmetries. -/
+def upA : Finset (Finset (Fin 15)) := {{10, 4, 6}, {12, 8, 1}, {13, 3, 5}, {11, 7, 2}}
+
+theorem up_stab : ∀ i : Fin 3, ∀ v w : Fin 15, dadj (duadConfig.t i) v = true → dadj v w = true →
+    dadj (duadConfig.t i) w = true → v ≠ 0 → v ≠ 9 → v ≠ 14 →
+      upA.image (fun S => S.image (symB dadj (duadConfig.t i) v w)) ⊆ upA := by
+  decide +kernel
+
+theorem up_vsym {γ : Fin 3} (w : duadConfig.Et γ) :
+    ∀ S ∈ upA, S.image (duadConfig.vsym w) ∈ upA := by
+  have hs := sym_eq_symB15 (cfg duadConfig.ax1 duadConfig.ax2 w.property.2.symm
+    (duadConfig.adj_sig w) (duadConfig.apex_spec w).1) rfl
+  have h := up_stab γ w.val (duadConfig.sig w).val w.property.2.symm (duadConfig.adj_sig w)
+    (duadConfig.apex_spec w).1 (fun e => w.property.1 ⟨0, e.symm⟩)
+    (fun e => w.property.1 ⟨1, e.symm⟩) (fun e => w.property.1 ⟨2, e.symm⟩)
+  have e : ⇑(duadConfig.vsym w) = symB dadj (duadConfig.t γ) w.val (duadConfig.sig w).val := hs
+  rw [e]
+  exact fun S hS => h (Finset.mem_image_of_mem _ hS)
+
+theorem evenVert_up {g : duadConfig.G ≃g duadConfig.G} (hg : g ∈ duadConfig.evenVert) :
+    ∀ S : Finset (Fin 15), S.image g ∈ upA ↔ S ∈ upA := by
+  have inv : ∀ {γ : Fin 3} (w : duadConfig.Et γ) (S : Finset (Fin 15)),
+      (S.image (duadConfig.vsym w)).image (duadConfig.vsym w) = S := fun w S => by
+    rw [Finset.image_image]
+    refine (Finset.image_congr fun x _ => ?_).trans Finset.image_id
+    exact (cfg duadConfig.ax1 duadConfig.ax2 w.property.2.symm (duadConfig.adj_sig w)
+      (duadConfig.apex_spec w).1).sym_sym x
+  have one : ∀ {γ : Fin 3} (w : duadConfig.Et γ) (S : Finset (Fin 15)),
+      S.image (duadConfig.vsym w) ∈ upA ↔ S ∈ upA := fun w S =>
+    ⟨fun h => by have := up_vsym w _ h; rwa [inv] at this, up_vsym w S⟩
+  have mulim : ∀ (g k : duadConfig.G ≃g duadConfig.G) (S : Finset (Fin 15)),
+      S.image ⇑(g * k) = (S.image k).image g := fun g k S => by
+    rw [Finset.image_image]
+    rfl
+  have oneim : ∀ S : Finset (Fin 15), S.image ⇑(1 : duadConfig.G ≃g duadConfig.G) = S :=
+    fun S => Finset.image_id
+  induction hg using Subgroup.closure_induction with
+  | mem x hx =>
+    obtain ⟨δ, ε, v, w, rfl⟩ := hx
+    intro S
+    rw [mulim, one, one]
+  | one =>
+    intro S
+    rw [oneim]
+  | mul x y _ _ hx hy =>
+    intro S
+    rw [mulim, hx, hy]
+  | inv x _ hx =>
+    intro S
+    rw [← hx (S.image ⇑(x⁻¹)), ← mulim, mul_inv_cancel, oneim]
+
+theorem up_xy : (∀ i : Fin 3, (![10, 4, 6] : Fin 3 → Fin 15) i ∉ ({0, 9, 14} : Finset (Fin 15)) ∧
+    dadj ((![10, 4, 6] : Fin 3 → Fin 15) i) (duadConfig.t i) = true ∧
+    (![13, 7, 1] : Fin 3 → Fin 15) i ∉ ({0, 9, 14} : Finset (Fin 15)) ∧
+    dadj ((![13, 7, 1] : Fin 3 → Fin 15) i) (duadConfig.t i) = true) ∧
+    ∀ i j : Fin 3, i ≠ j → dadj ((![10, 4, 6] : Fin 3 → Fin 15) i) ((![10, 4, 6] :
+      Fin 3 → Fin 15) j) = true ∧ dadj ((![13, 7, 1] : Fin 3 → Fin 15) i) ((![13, 7, 1] :
+        Fin 3 → Fin 15) j) = true := by
+  decide +kernel
+
+/-- **Page 110, Corollary, for `c = 2`.** On the duad graph with `t₀ = {01, 23, 45}` the group
+`𝓗°` (even products of vertical symmetries, fixing `t₀` pointwise) is not transitive on the
+upper triangles: four of the eight are stable under every vertical symmetry (`up_stab`), and no
+element sends `{24, 05, 13}` to `{35, 14, 02}`. The statement of p. 110, under the standing
+hypothesis `c ≠ 1` of pp. 107–108, is not struck (its second half is); `page110` proves it for
+`c ≥ 3`. -/
+@[montpellier "74, 110"]
+theorem page110_fails_c2 : ∃ x y : duadConfig.UT, ¬ ∃ g ∈ duadConfig.hzero,
+    ∀ δ, g (x.val δ) = y.val δ := by
+  have off : ∀ x : Fin 15, x ∉ ({0, 9, 14} : Finset (Fin 15)) → x ∉ Set.range duadConfig.t := by
+    rintro x hx ⟨i, rfl⟩
+    fin_cases i
+    exacts [hx (by decide), hx (by decide), hx (by decide)]
+  refine ⟨⟨![10, 4, 6], fun i => ⟨off _ (up_xy.1 i).1, (up_xy.1 i).2.1⟩,
+    fun i j h => (up_xy.2 i j h).1⟩, ⟨![13, 7, 1], fun i => ⟨off _ (up_xy.1 i).2.2.1,
+      (up_xy.1 i).2.2.2⟩, fun i j h => (up_xy.2 i j h).2⟩, ?_⟩
+  rintro ⟨g, hg, h⟩
+  have h0 : g 10 = 13 := h 0
+  have h1 : g 4 = 7 := h 1
+  have h2 : g 6 = 1 := h 2
+  have e := (evenVert_up hg.2 {10, 4, 6}).2 (by decide)
+  rw [Finset.image_insert, Finset.image_insert, Finset.image_singleton, h0, h1, h2] at e
+  exact absurd e (by decide)
+
+/-- **Page 111, margin** (« c'est faux si `c = 1, 2` »). Lemma 1 fails for the pavé (`c = 1`) with
+`t₀` a row and for the duad graph (`c = 2`) with `t₀ = {01, 23, 45}`: the first with `s = 3`,
+`t = 6`, the second with `s = 24`, `t = 25`. -/
+@[montpellier "74, 111"]
+theorem page111_c1_c2 :
+    (∃ s t : rookConfig.Et 0, ¬ ∃ (s₁ : rookConfig.Et 0) (u v : rookConfig.Et 1),
+      rook.Adj u.val s.val ∧ rook.Adj u.val s₁.val ∧ rook.Adj v.val s₁.val ∧
+        rook.Adj v.val t.val) ∧
+    ∃ s t : duadConfig.Et 0, ¬ ∃ (s₁ : duadConfig.Et 0) (u v : duadConfig.Et 1),
+      duad.Adj u.val s.val ∧ duad.Adj u.val s₁.val ∧ duad.Adj v.val s₁.val ∧
+        duad.Adj v.val t.val := by
+  have a9 : ∀ s₁ u v : Fin 9, s₁ ∉ ({0, 1, 2} : Finset (Fin 9)) → radj s₁ 0 = true →
+      radj u 1 = true → radj v 1 = true → u ∉ ({0, 1, 2} : Finset (Fin 9)) →
+      v ∉ ({0, 1, 2} : Finset (Fin 9)) →
+      ¬ (radj u 3 = true ∧ radj u s₁ = true ∧ radj v s₁ = true ∧ radj v 6 = true) := by
+    decide +kernel
+  have a15 : ∀ s₁ u v : Fin 15, s₁ ∉ ({0, 9, 14} : Finset (Fin 15)) → dadj s₁ 0 = true →
+      dadj u 9 = true → dadj v 9 = true → u ∉ ({0, 9, 14} : Finset (Fin 15)) →
+      v ∉ ({0, 9, 14} : Finset (Fin 15)) →
+      ¬ (dadj u 10 = true ∧ dadj u s₁ = true ∧ dadj v s₁ = true ∧ dadj v 11 = true) := by
+    decide +kernel
+  have o9 : ∀ x : Fin 9, x ∉ Set.range rookConfig.t ↔ x ∉ ({0, 1, 2} : Finset (Fin 9)) := by
+    intro x
+    rw [Set.mem_range, Fin.exists_fin_succ, Fin.exists_fin_two]
+    simp [rookConfig, eq_comm]
+  have o15 : ∀ x : Fin 15, x ∉ Set.range duadConfig.t ↔ x ∉ ({0, 9, 14} : Finset (Fin 15)) := by
+    intro x
+    rw [Set.mem_range, Fin.exists_fin_succ, Fin.exists_fin_two]
+    simp [duadConfig, eq_comm]
+  have r3 : radj 3 0 = true := by decide
+  have r6 : radj 6 0 = true := by decide
+  have d10 : dadj 10 0 = true := by decide +kernel
+  have d11 : dadj 11 0 = true := by decide +kernel
+  refine ⟨⟨⟨3, (o9 3).2 (by decide), r3⟩, ⟨6, (o9 6).2 (by decide), r6⟩, ?_⟩,
+    ⟨⟨10, (o15 10).2 (by decide), d10⟩,
+      ⟨11, (o15 11).2 (by decide), d11⟩, ?_⟩⟩
+  · rintro ⟨⟨s₁, h1, h2⟩, ⟨u, u1, u2⟩, ⟨v, v1, v2⟩, h⟩
+    exact a9 s₁ u v ((o9 _).1 h1) h2 u2 v2 ((o9 _).1 u1) ((o9 _).1 v1) h
+  · rintro ⟨⟨s₁, h1, h2⟩, ⟨u, u1, u2⟩, ⟨v, v1, v2⟩, h⟩
+    exact a15 s₁ u v ((o15 _).1 h1) h2 u2 v2 ((o15 _).1 u1) ((o15 _).1 v1) h
 
 end Grothendieck.Folder74
