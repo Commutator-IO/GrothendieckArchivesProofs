@@ -51,9 +51,10 @@ the same in one sentence); `G j` is the set of positions with a winning strategy
   is not enough (`page12_no_infinite_not_enough`).
 * (pp. 31–33) alternating two-player games: the criterion for an extension `α̂` of `α`
   (`page31`, `page31_unique`), the recursion of winning and losing positions (`page32`), the
-  proposition of p. 33 (`page33`). The corollary of p. 33 fails as written: the pair `(G, P)`
-  itself need not satisfy condition 1) at a terminal position (`page33_cor_fails`); with 1)
-  asked only at non-terminal positions it holds (`page33_cor`).
+  proposition of p. 33 (`page33`), with its closing parenthesis (`page33_union`). The
+  corollary of p. 33 fails as written: the pair `(G, P)` itself need not satisfy condition 1)
+  at a terminal position (`page33_cor_fails`); with 1) asked only at non-terminal positions it
+  holds (`page33_cor`).
 * (p. 47) the permutation `ρ` of a circular game is unique (`page47`).
 
 ## Implementation notes
@@ -142,7 +143,8 @@ variable (Γ : Game C J)
 /-- `C(j)`: the non-terminal positions where `j` has the initiative. -/
 def own (j : J) : Set C := {x | (Γ.R x).Nonempty ∧ Γ.α x = j}
 
-/-- `C̄(j)`: the non-terminal positions where another player has the initiative. -/
+/-- `C̄(j)`: the non-terminal positions where another player has the initiative. This is the
+`C̄(j) = (C ∖ C₀) ∖ C(j)` of p. 23; that of p. 2, `C ∖ C(j)`, contains `C₀`. -/
 def opp (j : J) : Set C := {x | (Γ.R x).Nonempty ∧ Γ.α x ≠ j}
 
 /-- **Pages 2, 23–24.** A strategy for `j`: at each position of `C(j)`, a nonempty set of
@@ -503,7 +505,11 @@ theorem page25 (j : J) :
   ⟨fun _ hx => mem_G_own hx, fun _ hx => mem_G_opp hx, fun _ hx => mem_G_terminal hx⟩
 
 /-- **Page 3, Theorem 1.** 1°) `(C(j) ∖ C₀) ∩ G(j) = {x ∈ C(j) | R(x) ∩ G(j) ≠ ∅}`;
-2°) `(C̄(j) ∖ C̄₀(j)) ∩ G(j) = {x ∈ C̄(j) ∖ C̄₀(j) | R(x) ⊆ G(j)}`. The margin restricts it to
+2°) `(C̄(j) ∖ C̄₀(j)) ∩ G(j) = {x ∈ C̄(j) | R(x) ⊆ G(j)}`. On p. 2, `C̄(j) = C ∖ C(j)` contains
+`C₀`, and the clause on `R(x) = ∅` of the right side of 2° is struck: as written, the right
+side contains every terminal position, which the left side excludes. The `∖ C̄₀(j)` of the left
+side shows that the non-terminal positions are meant; both sides are read on them here
+(`opp j`, the `C̄(j)` of p. 23), a slip not counted false. The margin restricts the theorem to
 the case without infinite parties, under which the proof of 2°, `⇐`, of p. 5 holds; it is true
 without it, by the proof of pp. 25–28 (`page25`). -/
 @[montpellier "68, 3"]
@@ -1039,6 +1045,33 @@ theorem page33 {j j' : J} (hjj : j ≠ j') (hJ : ∀ k, k = j ∨ k = j') {β : 
       by_contra h'
       exact h (by rw [← hc]; exact h')
     exact win_not_lose hJ h0 (hG this) hx
+
+/-- **Page 33, Proposition, the closing parenthesis.** Under the hypotheses of its second part
+(`G̃`, `P̃` complementary, `G₀(j) ∩ G₀(j') = ∅`), « et par suite » `G ∪ P = C`, so
+`G₀(j) ∪ G₀(j') = C₀`. Condition 1) is asked of non-terminal positions only, as in `page33`. -/
+@[montpellier "68, 33"]
+theorem page33_union {j j' : J} (hjj : j ≠ j') (hJ : ∀ k, k = j ∨ k = j') {β : C → J}
+    (hβ : Γ.IsAlternation β) (hno : Γ.NoInfinite) {G' P' : Set C}
+    (h1 : ∀ x ∈ G', (Γ.R x).Nonempty → ∃ y ∈ Γ.R x, y ∈ P') (h2 : ∀ x ∈ P', Γ.R x ⊆ G')
+    (h3 : ∀ x ∈ G', Γ.R x = ∅ → x ∈ Γ.G₀ (β x))
+    (h4 : ∀ x ∈ P', Γ.R x = ∅ → ∀ k ≠ β x, x ∈ Γ.G₀ k) (hc : G'ᶜ = P')
+    (h0 : Γ.G₀ j ∩ Γ.G₀ j' = ∅) :
+    Γ.winSet β ∪ Γ.loseSet β = univ ∧ Γ.G₀ j ∪ Γ.G₀ j' = {x | Γ.R x = ∅} := by
+  obtain ⟨hG, hP⟩ := (page33 hjj hJ hβ hno h1 h2 h3 h4).2 hc h0
+  have hU : Γ.winSet β ∪ Γ.loseSet β = univ := by
+    rw [← hG, ← hP, ← hc, union_compl_self]
+  refine ⟨hU, subset_antisymm (union_subset (Γ.G₀_sub j) (Γ.G₀_sub j')) fun x hx => ?_⟩
+  have hxU : x ∈ Γ.winSet β ∪ Γ.loseSet β := hU ▸ mem_univ x
+  rcases hxU with hw | ⟨k, -, hk⟩
+  · have hw' : x ∈ Γ.G (β x) := hw
+    have h := (mem_G_terminal hx).1 hw'
+    rcases hJ (β x) with he | he
+    · exact Or.inl (he ▸ h)
+    · exact Or.inr (he ▸ h)
+  · have h := (mem_G_terminal hx).1 hk
+    rcases hJ k with rfl | rfl
+    · exact Or.inl h
+    · exact Or.inr h
 
 /-- **Page 33, Corollary, corrected.** In an alternating two-player game without infinite
 parties where `C₀` is the disjoint union of `G₀(j)` and `G₀(j')`, `(G, P)` is the only pair of
