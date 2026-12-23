@@ -53,7 +53,15 @@ definitions as in `Folder84.lean`.
   `prodMap_not_injective`, the exception of the margin of p. 171 (« injectif sauf si car. 2 et
   $b_1 = b_2 = 0$ »): over `𝔽₂` with `b₁ = b₂ = 0` the map kills `𝒰`. A faithfully flat map is
   injective, so this is also where « $X_1 \times X_2 \to X_1 \wedge X_2$ est fid. plat, sauf … »
-  of p. 91 needs its exception.
+  of p. 91 needs its exception. The margin itself: `prodMap_injective_iff_field` (over a field,
+  injective unless `2 = 0` and `b₁ = b₂ = 0`), from `prodMap_injective_iff` (over any ring,
+  injective iff no `μ ≠ 0` is killed by `2`, `b₁`, `b₂`; the image of `λ + μ𝒰` has coordinates
+  `(λ, μb₂, μb₁, 2μ)`, `prodMap_coords`).
+* Page 104, Proposition 1), in coordinates (`Aᵢ` free on `(1, Uᵢ)`, a nonzero ring): the trace
+  `relTrace : A₁ ⊗ A₂ → A`, given on the basis, with `i(Tr ξ) = ξ + ξ̄`, `ξ̄ = (σ₁ ⊗ σ₂)(ξ)`
+  (`relTrace_spec`), unique when `i` is injective (`relTrace_unique`), and the margin
+  `Tr(i(η)) = 2η` (`relTrace_prodMap`). His construction from the extension, the `A`-linearity
+  and the norm `N_{A₁⊗A₂/A}` of 2) are not formalised.
 * Pages 107 and 109: `conj_mul_iff`, condition (2) of a quasi-quadratic algebra.
 * Pages 113–114: `norms_page114`, `n₁(N₁(x)) = x₀x₁x₂x₃` and `N₁N₂N₃ = x²·x₀x₁x₂x₃`.
 * Page 119: the Lemma with b) as written (`k → Γ(X_J, 𝒪) ≃ k^J` injective, always true) is
@@ -540,4 +548,202 @@ theorem prodMap_not_injective : ¬ Function.Injective (prodMap (0 : ZMod 2) 0 0 
 
 end Product
 
+/-! ### Coordinates in `A₁ ⊗ A₂`: the injectivity of page 171, the trace of page 104 -/
+
+section ProductCoords
+
+variable {R : Type*} [CommRing R]
+
+open TensorProduct
+
+/-- The basis `(1, U)` of `R[U]/(U² + bU + c)`, over a nonzero ring. -/
+noncomputable def qBasis [Nontrivial R] (b c : R) : Module.Basis (Fin 2) R (QAlg b c) :=
+  (AdjoinRoot.powerBasis' (qpoly_monic b c)).basis.reindex (finCongr (qpoly_natDegree b c))
+
+lemma qBasis_apply [Nontrivial R] (b c : R) (i : Fin 2) : qBasis b c i = U b c ^ (i : ℕ) := by
+  rw [qBasis, Module.Basis.reindex_apply, PowerBasis.coe_basis, AdjoinRoot.powerBasis'_gen]
+  rfl
+
+lemma qBasis_zero [Nontrivial R] (b c : R) : qBasis b c 0 = 1 := by
+  rw [qBasis_apply, Fin.val_zero, pow_zero]
+
+lemma qBasis_one [Nontrivial R] (b c : R) : qBasis b c 1 = U b c := by
+  rw [qBasis_apply, Fin.val_one, pow_one]
+
+lemma qBasis_repr_one [Nontrivial R] (b c : R) : (qBasis b c).repr 1 = Finsupp.single 0 1 := by
+  rw [← qBasis_zero b c, Module.Basis.repr_self]
+
+lemma qBasis_repr_U [Nontrivial R] (b c : R) :
+    (qBasis b c).repr (U b c) = Finsupp.single 1 1 := by
+  rw [← qBasis_one b c, Module.Basis.repr_self]
+
+/-- Every element of `R[U]/(U² + bU + c)` is `λ + μU`. -/
+lemma exists_coords (b c : R) (x : QAlg b c) :
+    ∃ l m : R, x = algebraMap R (QAlg b c) l + algebraMap R (QAlg b c) m * U b c := by
+  rcases subsingleton_or_nontrivial R with hR | hR
+  · have := Module.subsingleton R (QAlg b c)
+    exact ⟨0, 0, Subsingleton.elim _ _⟩
+  refine ⟨(qBasis b c).repr x 0, (qBasis b c).repr x 1, ?_⟩
+  conv_lhs => rw [← (qBasis b c).sum_repr x]
+  rw [Fin.sum_univ_two, qBasis_zero, qBasis_one, Algebra.smul_def, Algebra.smul_def, mul_one]
+
+/-- `i(𝒰) = 2 U₁ ⊗ U₂ + b₁ (1 ⊗ U₂) + b₂ (U₁ ⊗ 1)`. -/
+lemma iU_eq (b₁ c₁ b₂ c₂ : R) :
+    iU b₁ c₁ b₂ c₂ = (2 : R) • (U b₁ c₁ ⊗ₜ[R] U b₂ c₂)
+      + b₁ • ((1 : QAlg b₁ c₁) ⊗ₜ[R] U b₂ c₂) + b₂ • (U b₁ c₁ ⊗ₜ[R] (1 : QAlg b₂ c₂)) := by
+  rw [iU, Algebra.TensorProduct.includeLeft_apply, Algebra.TensorProduct.includeRight_apply,
+    mul_assoc, Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul,
+    Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, smul_mul_assoc,
+    smul_mul_assoc, one_mul, one_mul, two_mul, two_smul]
+
+/-- The image of `λ + μ𝒰` in `A₁ ⊗ A₂` has coordinates `(λ, μb₂, μb₁, 2μ)` on
+`(1 ⊗ 1, U₁ ⊗ 1, 1 ⊗ U₂, U₁ ⊗ U₂)` (page 171). -/
+lemma prodMap_coords (b₁ c₁ b₂ c₂ l m : R) :
+    prodMap b₁ c₁ b₂ c₂ (algebraMap R _ l + algebraMap R _ m * U _ _) =
+      l • ((1 : QAlg b₁ c₁) ⊗ₜ[R] (1 : QAlg b₂ c₂)) + (m * b₂) • (U b₁ c₁ ⊗ₜ[R] 1)
+        + (m * b₁) • ((1 : QAlg b₁ c₁) ⊗ₜ[R] U b₂ c₂) + (2 * m) • (U b₁ c₁ ⊗ₜ[R] U b₂ c₂) := by
+  rw [map_add, map_mul, AlgHom.commutes, AlgHom.commutes, prodMap_U,
+    Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
+    iU_eq, Algebra.TensorProduct.one_def]
+  module
+
+/-- **The margin of page 171** over any ring: `A → A₁ ⊗ A₂` is injective iff no `μ ≠ 0` is
+killed by `2`, `b₁` and `b₂`. -/
+@[montpellier "84, 171"]
+theorem prodMap_injective_iff (b₁ c₁ b₂ c₂ : R) :
+    Function.Injective (prodMap b₁ c₁ b₂ c₂) ↔
+      ∀ μ : R, 2 * μ = 0 → b₁ * μ = 0 → b₂ * μ = 0 → μ = 0 := by
+  rcases subsingleton_or_nontrivial R with hR | hR
+  · have := Module.subsingleton R (QAlg (b₁ * b₂) (c₁ * b₂ ^ 2 + c₂ * b₁ ^ 2 - 4 * c₁ * c₂))
+    exact ⟨fun _ _ _ _ _ => Subsingleton.elim _ _, fun _ => Function.injective_of_subsingleton _⟩
+  have key : ∀ l m : R, prodMap b₁ c₁ b₂ c₂ (algebraMap R _ l + algebraMap R _ m * U _ _) = 0 →
+      l = 0 ∧ m * b₂ = 0 ∧ m * b₁ = 0 ∧ 2 * m = 0 := by
+    intro l m h
+    rw [prodMap_coords] at h
+    have c := fun k => congrArg (fun z => ((qBasis b₁ c₁).tensorProduct (qBasis b₂ c₂)).repr z k) h
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · simpa [qBasis_repr_one, qBasis_repr_U, Finsupp.single_apply] using c (0, 0)
+    · simpa [qBasis_repr_one, qBasis_repr_U, Finsupp.single_apply] using c (1, 0)
+    · simpa [qBasis_repr_one, qBasis_repr_U, Finsupp.single_apply] using c (0, 1)
+    · simpa [qBasis_repr_one, qBasis_repr_U, Finsupp.single_apply] using c (1, 1)
+  constructor
+  · intro hinj μ h2 h1 hb2
+    have h0 : prodMap b₁ c₁ b₂ c₂ (algebraMap R _ 0 + algebraMap R _ μ * U _ _) =
+        prodMap b₁ c₁ b₂ c₂ 0 := by
+      rw [prodMap_coords, map_zero, mul_comm μ b₂, mul_comm μ b₁, hb2, h1, h2, zero_smul,
+        zero_smul, zero_smul, zero_smul, add_zero, add_zero, add_zero]
+    exact (coords_zero (hinj h0)).2
+  · intro h
+    refine (injective_iff_map_eq_zero _).2 fun x hx => ?_
+    obtain ⟨l, m, rfl⟩ := exists_coords _ _ x
+    obtain ⟨hl, hm2, hm1, h2⟩ := key l m hx
+    have hm : m = 0 := h m h2 (by rw [mul_comm]; exact hm1) (by rw [mul_comm]; exact hm2)
+    rw [hl, hm, map_zero, zero_mul, add_zero]
+
+/-- **The margin of page 171** (« injectif sauf si car. 2 et $b_1 = b_2 = 0$ »), over a field:
+`A → A₁ ⊗ A₂` is injective unless the characteristic is `2` and `b₁ = b₂ = 0`. -/
+@[montpellier "84, 171"]
+theorem prodMap_injective_iff_field {K : Type*} [Field K] (b₁ c₁ b₂ c₂ : K) :
+    Function.Injective (prodMap b₁ c₁ b₂ c₂) ↔ ¬ ((2 : K) = 0 ∧ b₁ = 0 ∧ b₂ = 0) := by
+  rw [prodMap_injective_iff]
+  constructor
+  · rintro h ⟨h2, h1, hb⟩
+    exact one_ne_zero (h 1 (by rw [h2, zero_mul]) (by rw [h1, zero_mul]) (by rw [hb, zero_mul]))
+  · intro h μ e2 e1 eb
+    by_contra hμ
+    exact h ⟨(mul_eq_zero.1 e2).resolve_right hμ, (mul_eq_zero.1 e1).resolve_right hμ,
+      (mul_eq_zero.1 eb).resolve_right hμ⟩
+
+/-- The relative trace `Tr_{A₁⊗A₂/A}` of page 104, in coordinates: `1 ⊗ 1 ↦ 2`,
+`1 ⊗ U₂ ↦ −b₂`, `U₁ ⊗ 1 ↦ −b₁`, `U₁ ⊗ U₂ ↦ 𝒰 + b₁b₂`. The page defines it from the
+construction of `A` as an extension; here it is given on the basis and characterised by
+`relTrace_spec`. -/
+noncomputable def relTrace [Nontrivial R] (b₁ c₁ b₂ c₂ : R) :
+    QAlg b₁ c₁ ⊗[R] QAlg b₂ c₂ →ₗ[R]
+      QAlg (b₁ * b₂) (c₁ * b₂ ^ 2 + c₂ * b₁ ^ 2 - 4 * c₁ * c₂) :=
+  ((qBasis b₁ c₁).tensorProduct (qBasis b₂ c₂)).constr R fun k =>
+    ![![2, -algebraMap R _ b₂], ![-algebraMap R _ b₁, U _ _ + algebraMap R _ (b₁ * b₂)]] k.1 k.2
+
+/-- The conjugation `ξ ↦ ξ̄ = (σ₁ ⊗ σ₂)(ξ)` of `A₁ ⊗ A₂`. -/
+noncomputable def barT (b₁ c₁ b₂ c₂ : R) :
+    QAlg b₁ c₁ ⊗[R] QAlg b₂ c₂ →ₐ[R] QAlg b₁ c₁ ⊗[R] QAlg b₂ c₂ :=
+  Algebra.TensorProduct.map (conj b₁ c₁) (conj b₂ c₂)
+
+/-- **Page 104, Proposition 1)**, in coordinates: `i(Tr_{A₁⊗A₂/A} ξ) = ξ + ξ̄`,
+`ξ̄ = (σ₁ ⊗ σ₂)(ξ)`. -/
+@[montpellier "84, 104"]
+theorem relTrace_spec [Nontrivial R] (b₁ c₁ b₂ c₂ : R) (ξ : QAlg b₁ c₁ ⊗[R] QAlg b₂ c₂) :
+    prodMap b₁ c₁ b₂ c₂ (relTrace b₁ c₁ b₂ c₂ ξ) = ξ + barT b₁ c₁ b₂ c₂ ξ := by
+  have h00 : prodMap b₁ c₁ b₂ c₂ 2 = qBasis b₁ c₁ 0 ⊗ₜ[R] qBasis b₂ c₂ 0
+      + conj b₁ c₁ (qBasis b₁ c₁ 0) ⊗ₜ[R] conj b₂ c₂ (qBasis b₂ c₂ 0) := by
+    rw [qBasis_zero, qBasis_zero, map_ofNat, map_one, map_one, ← Algebra.TensorProduct.one_def,
+      one_add_one_eq_two]
+  have h01 : prodMap b₁ c₁ b₂ c₂ (-algebraMap R _ b₂) = qBasis b₁ c₁ 0 ⊗ₜ[R] qBasis b₂ c₂ 1
+      + conj b₁ c₁ (qBasis b₁ c₁ 0) ⊗ₜ[R] conj b₂ c₂ (qBasis b₂ c₂ 1) := by
+    rw [qBasis_zero, qBasis_one, map_neg, AlgHom.commutes, map_one, conj_U, tmul_sub,
+      Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, tmul_smul,
+      ← Algebra.TensorProduct.one_def, zero_sub, neg_smul]
+    abel
+  have h10 : prodMap b₁ c₁ b₂ c₂ (-algebraMap R _ b₁) = qBasis b₁ c₁ 1 ⊗ₜ[R] qBasis b₂ c₂ 0
+      + conj b₁ c₁ (qBasis b₁ c₁ 1) ⊗ₜ[R] conj b₂ c₂ (qBasis b₂ c₂ 0) := by
+    rw [qBasis_zero, qBasis_one, map_neg, AlgHom.commutes, map_one, conj_U, sub_tmul,
+      Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, ← smul_tmul',
+      ← Algebra.TensorProduct.one_def, zero_sub, neg_smul]
+    abel
+  have h11 : prodMap b₁ c₁ b₂ c₂ (U _ _ + algebraMap R _ (b₁ * b₂))
+      = qBasis b₁ c₁ 1 ⊗ₜ[R] qBasis b₂ c₂ 1
+      + conj b₁ c₁ (qBasis b₁ c₁ 1) ⊗ₜ[R] conj b₂ c₂ (qBasis b₂ c₂ 1) := by
+    rw [qBasis_one, qBasis_one, map_add, prodMap_U, AlgHom.commutes, iU_eq, conj_U, conj_U,
+      sub_tmul, tmul_sub, tmul_sub]
+    simp only [Algebra.algebraMap_eq_smul_one, ← smul_tmul', tmul_smul,
+      Algebra.TensorProduct.one_def]
+    module
+  suffices h : (prodMap b₁ c₁ b₂ c₂).toLinearMap ∘ₗ relTrace b₁ c₁ b₂ c₂ =
+      LinearMap.id + (barT b₁ c₁ b₂ c₂).toLinearMap from
+    congrArg (fun f => f ξ) h
+  refine ((qBasis b₁ c₁).tensorProduct (qBasis b₂ c₂)).ext fun k => ?_
+  rw [LinearMap.comp_apply, AlgHom.toLinearMap_apply, relTrace, Module.Basis.constr_basis,
+    LinearMap.add_apply, LinearMap.id_apply, AlgHom.toLinearMap_apply]
+  rcases k with ⟨i, j⟩
+  rw [Module.Basis.tensorProduct_apply, barT, Algebra.TensorProduct.map_tmul]
+  fin_cases i <;> fin_cases j
+  exacts [h00, h01, h10, h11]
+
+/-- **Page 104, Proposition 1)**: when `A → A₁ ⊗ A₂` is injective (page 171), the relation
+`i(T ξ) = ξ + ξ̄` determines the trace. -/
+@[montpellier "84, 104"]
+theorem relTrace_unique [Nontrivial R] (b₁ c₁ b₂ c₂ : R)
+    (hinj : Function.Injective (prodMap b₁ c₁ b₂ c₂))
+    (T : QAlg b₁ c₁ ⊗[R] QAlg b₂ c₂ →ₗ[R]
+      QAlg (b₁ * b₂) (c₁ * b₂ ^ 2 + c₂ * b₁ ^ 2 - 4 * c₁ * c₂))
+    (hT : ∀ ξ, prodMap b₁ c₁ b₂ c₂ (T ξ) = ξ + barT b₁ c₁ b₂ c₂ ξ) :
+    T = relTrace b₁ c₁ b₂ c₂ :=
+  LinearMap.ext fun ξ => hinj (by rw [hT, relTrace_spec])
+
+/-- **The margin of page 104**: `Tr_{A₁⊗A₂/A}(i(η)) = 2η`. -/
+@[montpellier "84, 104"]
+theorem relTrace_prodMap [Nontrivial R] (b₁ c₁ b₂ c₂ : R)
+    (η : QAlg (b₁ * b₂) (c₁ * b₂ ^ 2 + c₂ * b₁ ^ 2 - 4 * c₁ * c₂)) :
+    relTrace b₁ c₁ b₂ c₂ (prodMap b₁ c₁ b₂ c₂ η) = 2 * η := by
+  obtain ⟨l, m, rfl⟩ := exists_coords _ _ η
+  have e : prodMap b₁ c₁ b₂ c₂ (algebraMap R _ l + algebraMap R _ m * U _ _) =
+      l • (qBasis b₁ c₁).tensorProduct (qBasis b₂ c₂) (0, 0)
+        + (m * b₂) • (qBasis b₁ c₁).tensorProduct (qBasis b₂ c₂) (1, 0)
+        + (m * b₁) • (qBasis b₁ c₁).tensorProduct (qBasis b₂ c₂) (0, 1)
+        + (2 * m) • (qBasis b₁ c₁).tensorProduct (qBasis b₂ c₂) (1, 1) := by
+    rw [prodMap_coords, Module.Basis.tensorProduct_apply, Module.Basis.tensorProduct_apply,
+      Module.Basis.tensorProduct_apply, Module.Basis.tensorProduct_apply, qBasis_zero,
+      qBasis_zero, qBasis_one, qBasis_one]
+  rw [e, map_add, map_add, map_add, map_smul, map_smul, map_smul, map_smul, relTrace,
+    Module.Basis.constr_basis, Module.Basis.constr_basis, Module.Basis.constr_basis,
+    Module.Basis.constr_basis]
+  change l • (2 : QAlg (b₁ * b₂) (c₁ * b₂ ^ 2 + c₂ * b₁ ^ 2 - 4 * c₁ * c₂))
+      + (m * b₂) • (-algebraMap R _ b₁) + (m * b₁) • (-algebraMap R _ b₂)
+      + (2 * m) • (U _ _ + algebraMap R _ (b₁ * b₂)) = _
+  simp only [Algebra.smul_def, map_mul, map_ofNat]
+  ring
+
+end ProductCoords
+
 end Grothendieck.Folder84Conjugation
+
