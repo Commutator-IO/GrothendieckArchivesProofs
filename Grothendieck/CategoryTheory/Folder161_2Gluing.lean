@@ -74,6 +74,11 @@ topos and sources the Grothendieck topoi `ε = Sh(D, K)`.
 * `not_classifies_carPos_carZero`: **statement 2 of the issue**, no subtopos of `R̂` classifies
   the rings that are locally of characteristic `p > 0` or of characteristic `0`, against the
   page's « Donc OK » (with `not_gluingCondition` of `Folder161_2Characteristic.lean`).
+* `gluingCondition_of_isEmbedding`, `not_isEmbedding_carPos_carZero`: **statement 3 of the issue
+  (p. 49), the edition's Corollary**: a geometric embedding (`IsEmbedding`, direct image fully
+  faithful) that is locally in `V` or `W` and through which the inclusions of `V` and `W` factor
+  (`InclusionFactorsThrough`) forces the gluing condition; so for `R̂` no such morphism is an
+  embedding, and the glued topos `R̂_car` of p. 49, which is such a morphism, is not a subtopos.
 
 ## Subterminal objects of the source
 
@@ -98,8 +103,11 @@ topos and sources the Grothendieck topoi `ε = Sh(D, K)`.
 The base is a presheaf topos `Ĉ` (as in `Folder161_2Subtopoi.lean`), and the sources are the
 Grothendieck topoi `Sh(D, K)` with `D` small in the universe of `C`; Grothendieck's « topos » is
 not restricted further on the page. The equivalence of the subtopoi of `Ĉ` with the topologies
-is lean-pool's `subtoposOrderIso`. Statement 3 of the issue (the glued topos `R̂_car` does not
-embed in `R̂`) is not treated here.
+is lean-pool's `subtoposOrderIso`. For statement 3, the category `R_car` (the amalgamated sum of
+the `R_p` under `∅`, with `R_ℚ` the presentations over `ℚ`, which are not objects of `R`) and the
+glued morphism `R̂_car → R̂` are not constructed: `not_isEmbedding_carPos_carZero` is stated for
+any geometric morphism with the properties that the page and the edition give it (its opens `V`,
+`W` cover it, lie over `X_car>0` and `X_car 0`, and the two inclusions factor through it).
 
 ## References
 
@@ -875,5 +883,141 @@ theorem not_classifies_carPos_carZero (JZ : GrothendieckTopology AffinePresentat
     ¬Classifies JZ carPosTopology carZeroTopology := fun h =>
   let ⟨U', U'', hU⟩ := gluingCondition_of_classifies h
   not_gluingCondition U' U'' hU
+
+section Embedding
+
+variable {C : Type u} [SmallCategory C] {D : Type u} [SmallCategory D] {K : GrothendieckTopology D}
+
+/-- A morphism of sheaves carries the support of its source into that of its target. -/
+theorem mem_support_of_hom {A B : Sheaf K (Type u)} (φ : A ⟶ B) {d : D}
+    (hd : d ∈ (support A).carrier) : d ∈ (support B).carrier :=
+  let ⟨x⟩ := hd
+  ⟨φ.hom.app _ x⟩
+
+/-- **Restriction to an open is conservative on the objects living over it**: a morphism of
+`Sh(D, K)` whose target has support in `e`, inverted on the open `e`, is an isomorphism. -/
+theorem isIso_of_isIso_resheafify_map_of_support {e : PresheafSubterminal D}
+    {A B : Sheaf K (Type u)} (φ : A ⟶ B) (hB : ∀ d, d ∈ (support B).carrier → d ∈ e.carrier)
+    (h : IsIso ((resheafify K (K ⊔ openTopology e)).map φ)) : IsIso φ := by
+  rw [isIso_resheafify_map_iff_W, GrothendieckTopology.W_iff_isLocallyBijective] at h
+  obtain ⟨_, _⟩ := h
+  rw [← K.W_sheafToPresheaf_map_iff_isIso, GrothendieckTopology.W_iff_isLocallyBijective]
+  refine ⟨⟨fun {X} x y hxy => ?_⟩, ⟨fun {X} s => ?_⟩⟩
+  · have hX : X.unop ∈ e.carrier := hB _ (mem_support_of_hom φ ⟨x⟩)
+    have := Presheaf.equalizerSieve_mem (K ⊔ openTopology e) _ x y hxy
+    simpa using mem_sup_openTopology.1 this (𝟙 _) hX
+  · have hX : X ∈ e.carrier := hB _ ⟨s⟩
+    have := Presheaf.imageSieve_mem (K ⊔ openTopology e) ((sheafToPresheaf K _).map φ)
+      (U := Opposite.op X) s
+    simpa using mem_sup_openTopology.1 this (𝟙 _) hX
+
+/-- **A geometric embedding** (Johnstone, *Elephant*, A4.2.8): its direct image `f_*` is fully
+faithful. -/
+def IsEmbedding {E : Type*} [Category E]
+    (F : Sheaf (⊥ : GrothendieckTopology C) (Type u) ⥤ E) [F.IsLeftAdjoint] : Prop :=
+  F.rightAdjoint.Full ∧ F.rightAdjoint.Faithful
+
+/-- **The inclusion of the subtopos of `J` factors through `f`**: `Ĉ ⥤ Sh(C, J)` is `f^*`
+followed by the inverse image of a geometric morphism. -/
+def InclusionFactorsThrough {E : Type*} [Category E]
+    (F : Sheaf (⊥ : GrothendieckTopology C) (Type u) ⥤ E) (J : GrothendieckTopology C) : Prop :=
+  ∃ H : E ⥤ Sheaf J (Type u), H.IsLeftAdjoint ∧ Nonempty (PreservesFiniteLimits H) ∧
+    Nonempty (resheafify ⊥ J ≅ F ⋙ H)
+
+/-- If the inclusion of `J` factors through `f`, what `f^*` inverts is inverted by
+sheafification for `J`. -/
+theorem InclusionFactorsThrough.W {E : Type*} [Category E]
+    {F : Sheaf (⊥ : GrothendieckTopology C) (Type u) ⥤ E} {J : GrothendieckTopology C}
+    (hJ : InclusionFactorsThrough F J) {P Q : Cᵒᵖ ⥤ Type u} (φ : P ⟶ Q)
+    (hφ : IsIso (F.map ((presheafToSheaf ⊥ (Type u)).map φ))) : J.W φ := by
+  obtain ⟨H, -, -, ⟨e⟩⟩ := hJ
+  have : IsIso ((F ⋙ H).map ((presheafToSheaf ⊥ (Type u)).map φ)) := by
+    rw [Functor.comp_map]
+    infer_instance
+  rw [← NatIso.isIso_map_iff e, isIso_resheafify_map_iff_W,
+    W_sheafToPresheaf_map_presheafToSheaf_map_iff bot_le] at this
+  exact this
+
+/-- The map `yoneda Y ⟶ U` for `Y ∈ U`. -/
+def PresheafSubterminal.fromYoneda (U : PresheafSubterminal C) {Y : C} (hY : Y ∈ U.carrier) :
+    yoneda.obj Y ⟶ U.toPresheaf where
+  app _ := ↾fun g => ⟨PUnit.unit, U.mem_of_hom g hY⟩
+
+/-- **The gluing condition from a geometric embedding (Corollary after p. 48, made precise)**:
+if a geometric embedding `f : Sh(D, K) → Ĉ` is locally in `V` or `W`, and the inclusions of `V`
+and of `W` factor through `f`, then the gluing condition holds. The subterminals `U'`, `U''` are
+the direct images of the two opens of the source. -/
+@[montpellier "161-2, 49"]
+theorem gluingCondition_of_isEmbedding
+    (F : Sheaf (⊥ : GrothendieckTopology C) (Type u) ⥤ Sheaf K (Type u)) [F.IsLeftAdjoint]
+    [PreservesFiniteLimits F] (hemb : IsEmbedding F) {JV JW : GrothendieckTopology C}
+    (hF : LocallyIn F JV JW) (hV : InclusionFactorsThrough F JV)
+    (hW : InclusionFactorsThrough F JW) :
+    ∃ U' U'' : PresheafSubterminal C, GluingCondition JV JW U' U'' := by
+  have := hemb.1
+  have := hemb.2
+  obtain ⟨T', T'', hT', hT'', he, hV', hW'⟩ := (locallyIn_iff_locallyInSubterminal F JV JW).1 hF
+  let a := presheafToSheaf (⊥ : GrothendieckTopology C) (Type u)
+  let adj := Adjunction.ofIsLeftAdjoint F
+  -- the direct image of a subterminal object is subterminal, and `f^* f_* T ≅ T`
+  have key : ∀ T : Sheaf K (Type u), IsSubterminal T →
+      ∃ U : PresheafSubterminal C, Nonempty (F.obj (a.obj U.toPresheaf) ≅ T) := by
+    intro T hT
+    have hG : IsSubterminal (F.rightAdjoint.obj T) := fun Z f g =>
+      (adj.homEquiv _ _).symm.injective (hT _ _)
+    exact ⟨support (F.rightAdjoint.obj T),
+      ⟨F.mapIso (a.mapIso (isoSupport hG).symm ≪≫ (sheafificationIso _).symm) ≪≫
+        asIso (adj.counit.app T)⟩⟩
+  obtain ⟨U', ⟨e'⟩⟩ := key T' hT'
+  obtain ⟨U'', ⟨e''⟩⟩ := key T'' hT''
+  -- (ii): `JV ≤ JW ⊔ o(U')`, and symmetrically
+  have side : ∀ {J₁ J₂ : GrothendieckTopology C} {U : PresheafSubterminal C}
+      {T : Sheaf K (Type u)}, (F.obj (a.obj U.toPresheaf) ≅ T) →
+      FactorsThrough (F ⋙ resheafify K (K ⊔ openTopology (support T))) J₁ →
+      InclusionFactorsThrough F J₂ → J₁ ≤ J₂ ⊔ openTopology U := by
+    intro J₁ J₂ U T eT h₁ h₂ X S hS
+    have := isLeftAdjoint_resheafify (le_sup_left : K ≤ K ⊔ openTopology (support T))
+    rw [factorsThrough_iff] at h₁
+    rw [mem_sup_openTopology]
+    intro Y f hY
+    rw [← W_functorInclusion_iff]
+    refine h₂.W _ (isIso_of_isIso_resheafify_map_of_support (e := support T) _ (fun d hd => ?_)
+      (h₁ _ _ (J₁.pullback_stable f hS)))
+    exact mem_support_of_hom (F.map (a.map (U.fromYoneda hY)) ≫ eT.hom) hd
+  -- (iii): `f^*(U' ∪ U'') = 1`
+  have hU : IsIso (F.map (a.map (U' ⊔ U'').ι)) := by
+    have := (U' ⊔ U'').mono_ι
+    have hm : Mono ((sheafToPresheaf K (Type u)).map (F.map (a.map (U' ⊔ U'').ι))) :=
+      inferInstance
+    rw [← K.W_sheafToPresheaf_map_iff_isIso, GrothendieckTopology.W_iff_isLocallyBijective]
+    refine ⟨Presheaf.isLocallyInjective_of_injective _ _ fun X =>
+      (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 hm X), ⟨fun {d} s => ?_⟩⟩
+    refine K.superset_covering ?_ (he d (sieve_mem_openTopology _ d))
+    rintro d' g (hx | hx)
+    · obtain ⟨x⟩ := hx
+      exact ⟨(F.map (a.map (U'.inclLeft U''))).hom.app _ (e'.inv.hom.app _ x),
+          @Subsingleton.elim _ (subsingleton_obj_terminal F d') _ _⟩
+    · obtain ⟨x⟩ := hx
+      exact ⟨(F.map (a.map (U'.inclRight U''))).hom.app _ (e''.inv.hom.app _ x),
+          @Subsingleton.elim _ (subsingleton_obj_terminal F d') _ _⟩
+  exact ⟨U', U'', side e' hV' hW, side e'' hW' hV,
+    le_inf ((openTopology_le_iff_W _ _).2 (hV.W _ hU))
+      ((openTopology_le_iff_W _ _).2 (hW.W _ hU))⟩
+
+/-- **Statement 3 of the issue (p. 49), in the form of the edition's Corollary**: no geometric
+morphism from a Grothendieck topos to `R̂` that is locally in `V = X_car>0` or `W = X_car 0`, and
+through which the inclusions of `V` and `W` factor, is an embedding. The glued topos `R̂_car` of
+p. 49 with its morphism to `R̂` is such a morphism (its opens `V` and `W` cover it); so it is not
+an embedding, and `R̂_car` is not a subtopos of `R̂`. -/
+@[montpellier "161-2, 49"]
+theorem not_isEmbedding_carPos_carZero {D : Type} [SmallCategory D] {K : GrothendieckTopology D}
+    (F : Sheaf (⊥ : GrothendieckTopology AffinePresentation) Type ⥤ Sheaf K Type)
+    [F.IsLeftAdjoint] [PreservesFiniteLimits F] (hF : LocallyIn F carPosTopology carZeroTopology)
+    (hV : InclusionFactorsThrough F carPosTopology)
+    (hW : InclusionFactorsThrough F carZeroTopology) : ¬IsEmbedding F := fun hemb =>
+  let ⟨U', U'', h⟩ := gluingCondition_of_isEmbedding F hemb hF hV hW
+  not_gluingCondition U' U'' h
+
+end Embedding
 
 end Grothendieck.Folder161_2
