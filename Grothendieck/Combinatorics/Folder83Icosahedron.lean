@@ -47,11 +47,20 @@ vertices of a triangle fixes everything (each edge lies in two triangles), so an
 determined by the image of one ordered triangle of `𝓘`, and there are `240` ordered triangles in
 `𝓘` and `𝓘'`. The action of `GL₂(𝔽₅)/±1` is faithful and of order `240`, hence onto.
 
+The orientation of `𝓘` is `BiIco.eps`, `(a ∧ b)(b ∧ c)(c ∧ a) = ±1` on a face `(a, b, c)`,
+a coherent orientation of the surface (`BiIco.eps_orientation`); `ρ(g)` multiplies it by
+`det g`. Hence `BiIco.aut_oriented` (pages 55, 58: `Aut(I⃗) = Aut⁺(I) ≃ SL₂(𝔽₅)/±1`, the kernel
+of `Aut(I, I') → 𝔽₅^*`), `BiIco.aut_decomposition` (page 55: `Aut(I) ≃ Aut⁺(I) × ±1`, `±1` the
+antipody), `BiIco.aut_mod_oriented` (pages 56–57: `Aut(I, I')/Aut^{0+}(I, I') ≃ 𝔽₅^* ≃ ℤ/4ℤ`,
+the square of the generator being the antipody), `BiIco.aut_mod_antipody` (page 57:
+`Aut(I, I')` modulo the antipody is an extension of `ℤ/2ℤ` by `Aut⁺(I)`).
+
 ## Not formalised
 
 That the graphs of pages 52–73 are *the* icosahedron (only their local structure is checked);
-the orientations, hence `Aut⁺(I)`, the identification `Aut(I⃗) = SL₂(𝔽₅)/±1` of page 58, the
-decomposition `Aut(I) ≃ Aut⁺(I) × ±1` of page 55 and the two extensions of page 57.
+the oriented bi-icosahedron of pages 52–54 as a structure (its identification with `Aut(I, I')`
+modulo the antipody is the page's, p. 57), and the claim of page 57 that there is no arrow
+between the two extensions (« je pense »).
 
 ## References
 
@@ -999,6 +1008,378 @@ theorem aut_bi_icosahedron :
         ((g : Matrix (Fin 2) (Fin 2) (ZMod 5)).det = 1 ∨
           (g : Matrix (Fin 2) (Fin 2) (ZMod 5)).det = -1) :=
   ⟨⟨glEquiv⟩, ker_rho, range_rho, rho_pres_iff⟩
+
+/-! ### Orientations (pages 52–58) -/
+
+/-- The orientation of a triangle `(a, b, c)` of `𝓘`: `(a ∧ b)(b ∧ c)(c ∧ a) = ±1`. It does not
+depend on the representatives `±x` of the classes (each one occurs twice). -/
+def eps (a b c : Fin 12) : ZMod 5 :=
+  wedge (rep a) (rep b) * wedge (rep b) (rep c) * wedge (rep c) (rep a)
+
+/-- `(a, b, c)` is a triangle (a face) of `𝓘`. -/
+def Tri (a b c : Fin 12) : Prop := IR a b ∧ IR b c ∧ IR c a
+
+instance (a b c : Fin 12) : Decidable (Tri a b c) := by unfold Tri; infer_instance
+
+/-- `eps` is an orientation of the surface `𝓘`: on each face it is `±1`, invariant under cyclic
+permutations and changes sign under a transposition, and two faces `(a, b, c)`, `(b, a, d)`
+along an edge `{a, b}` induce opposite orientations on it (coherence). -/
+theorem eps_orientation :
+    (∀ a b c, Tri a b c → (eps a b c = 1 ∨ eps a b c = -1) ∧ eps b c a = eps a b c ∧
+      eps b a c = -eps a b c) ∧
+    (∀ a b c d, Tri a b c → Tri b a d → c ≠ d → eps b a d = eps a b c) := by
+  decide +kernel
+
+theorem tri_012 : Tri 0 1 2 ∧ eps 0 1 2 = 1 := by decide +kernel
+
+theorem rep_rho (g : GL (Fin 2) (ZMod 5)) (i : Fin 12) :
+    rep (rho g i) = act g (rep i) ∨ rep (rho g i) = -act g (rep i) :=
+  rep_cls _ (act_ne_zero g (rep_ne_zero i))
+
+theorem eps_rho (g : GL (Fin 2) (ZMod 5)) (a b c : Fin 12) :
+    eps (rho g a) (rho g b) (rho g c) =
+      (g : Matrix (Fin 2) (Fin 2) (ZMod 5)).det ^ 3 * eps a b c := by
+  unfold eps
+  rcases rep_rho g a with ha | ha <;> rcases rep_rho g b with hb | hb <;>
+    rcases rep_rho g c with hc | hc <;> rw [ha, hb, hc] <;>
+    simp only [wedge_neg_left, wedge_neg_right, wedge_act] <;> ring
+
+/-- `σ` preserves the orientation `eps` of `𝓘`. -/
+def PresEps (σ : Equiv.Perm (Fin 12)) : Prop :=
+  ∀ a b c, Tri a b c → eps (σ a) (σ b) (σ c) = eps a b c
+
+theorem tri_of_pres {σ : Equiv.Perm (Fin 12)} (h : Pres σ IR IR) {a b c : Fin 12}
+    (ht : Tri a b c) : Tri (σ a) (σ b) (σ c) :=
+  ⟨(h a b).2 ht.1, (h b c).2 ht.2.1, (h c a).2 ht.2.2⟩
+
+/-- `Aut⁺(I)`: the automorphisms of the bi-icosahedron that preserve `𝓘` (hence `𝓘'`) and its
+orientation; that is `Aut(I⃗)`, the group of the oriented icosahedron, and `Aut^{0+}(I, I')` of
+page 56. -/
+def autPlus : Subgroup (Equiv.Perm (Fin 12)) where
+  carrier := {σ | Pres σ IR IR ∧ Pres σ IR' IR' ∧ PresEps σ}
+  one_mem' := ⟨fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ _ _ _ => rfl⟩
+  mul_mem' := by
+    rintro σ τ ⟨h1, h2, h3⟩ ⟨k1, k2, k3⟩
+    exact ⟨pres_mul h1 k1, pres_mul h2 k2, fun a b c ht =>
+      (h3 _ _ _ (tri_of_pres k1 ht)).trans (k3 a b c ht)⟩
+  inv_mem' := by
+    rintro σ ⟨h1, h2, h3⟩
+    refine ⟨pres_inv h1, pres_inv h2, fun a b c ht => ?_⟩
+    have := h3 _ _ _ (tri_of_pres (pres_inv h1) ht)
+    simp only [Equiv.Perm.inv_def, Equiv.apply_symm_apply] at this ⊢
+    exact this.symm
+
+/-- `Aut(I)`: the automorphisms that preserve `𝓘` and `𝓘'`. -/
+def autI : Subgroup (Equiv.Perm (Fin 12)) where
+  carrier := {σ | Pres σ IR IR ∧ Pres σ IR' IR'}
+  one_mem' := ⟨fun _ _ => Iff.rfl, fun _ _ => Iff.rfl⟩
+  mul_mem' := by
+    rintro σ τ ⟨h1, h2⟩ ⟨k1, k2⟩
+    exact ⟨pres_mul h1 k1, pres_mul h2 k2⟩
+  inv_mem' := by
+    rintro σ ⟨h1, h2⟩
+    exact ⟨pres_inv h1, pres_inv h2⟩
+
+theorem autPlus_le_autI : autPlus ≤ autI := fun _ h => ⟨h.1, h.2.1⟩
+
+theorem autI_le_biAut : autI ≤ biAut := fun _ h => Or.inl h
+
+theorem autPlus_le_biAut : autPlus ≤ biAut := autPlus_le_autI.trans autI_le_biAut
+
+theorem det_cube {δ : ZMod 5} (h : δ = 1 ∨ δ = -1) : δ ^ 3 = δ := by
+  rcases h with rfl | rfl <;> decide
+
+/-- `ρ(g)` preserves `𝓘` and its orientation iff `det g = 1`. -/
+theorem rho_mem_autPlus_iff (g : GL (Fin 2) (ZMod 5)) :
+    rho g ∈ autPlus ↔ (g : Matrix (Fin 2) (Fin 2) (ZMod 5)).det = 1 := by
+  constructor
+  · rintro ⟨h1, -, h3⟩
+    have hδ := (rho_pres_iff g).1 h1
+    have := h3 0 1 2 tri_012.1
+    rw [eps_rho, det_cube hδ, tri_012.2, mul_one] at this
+    exact this
+  · intro h
+    have hδ : (g : Matrix (Fin 2) (Fin 2) (ZMod 5)).det = 1 ∨
+        (g : Matrix (Fin 2) (Fin 2) (ZMod 5)).det = -1 := Or.inl h
+    refine ⟨((rho_pres g).1 hδ).1, ((rho_pres g).1 hδ).2, fun a b c _ => ?_⟩
+    rw [eps_rho, h, one_pow, one_mul]
+
+/-- `SL₂(𝔽₅) → 𝔖(S)`. -/
+def rhoSL : Matrix.SpecialLinearGroup (Fin 2) (ZMod 5) →* Equiv.Perm (Fin 12) :=
+  rho.comp Matrix.SpecialLinearGroup.toGL
+
+theorem range_rhoSL : rhoSL.range = autPlus := by
+  ext σ
+  constructor
+  · rintro ⟨s, rfl⟩
+    exact (rho_mem_autPlus_iff _).2 s.property
+  · intro hσ
+    obtain ⟨g, hg⟩ : σ ∈ rho.range := range_rho ▸ autPlus_le_biAut hσ
+    have hdet := (rho_mem_autPlus_iff g).1 (hg ▸ hσ)
+    refine ⟨⟨g, hdet⟩, ?_⟩
+    rw [← hg]
+    exact congrArg rho (Units.ext rfl)
+
+theorem mem_ker_rhoSL (s : Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) :
+    s ∈ rhoSL.ker ↔
+      Matrix.SpecialLinearGroup.toGL s = 1 ∨ Matrix.SpecialLinearGroup.toGL s = -1 := by
+  rw [MonoidHom.mem_ker]
+  exact mem_ker_rho _
+
+/-- `Aut⁺(I) = Aut(I⃗) ≃ SL₂(𝔽₅)/±1` (pages 55–58). -/
+noncomputable def slEquiv :
+    Matrix.SpecialLinearGroup (Fin 2) (ZMod 5) ⧸ rhoSL.ker ≃* autPlus :=
+  (QuotientGroup.quotientKerEquivRange rhoSL).trans (MulEquiv.subgroupCongr range_rhoSL)
+
+/-! ### `Aut(I, I')/Aut^{0+}(I, I') ≃ 𝔽₅^* ≃ ℤ/4ℤ` (page 56) -/
+
+theorem glEquiv_mk (g : GL (Fin 2) (ZMod 5)) :
+    (glEquiv (QuotientGroup.mk g)).val = rho g := rfl
+
+/-- `Aut(I, I') → 𝔽₅^*`, the determinant through `Aut(I, I') ≃ GL₂(𝔽₅)/±1`. -/
+noncomputable def detAut : biAut →* (ZMod 5)ˣ :=
+  detBar.comp glEquiv.symm.toMonoidHom
+
+theorem detAut_rho (g : GL (Fin 2) (ZMod 5)) (h : rho g ∈ biAut) :
+    detAut ⟨rho g, h⟩ = Matrix.GeneralLinearGroup.det g := by
+  have : glEquiv.symm ⟨rho g, h⟩ = QuotientGroup.mk g := by
+    rw [MulEquiv.symm_apply_eq]
+    exact Subtype.ext (glEquiv_mk g).symm
+  change detBar (glEquiv.symm ⟨rho g, h⟩) = _
+  rw [this]
+  exact QuotientGroup.lift_mk _ _ g
+
+theorem ker_detAut : detAut.ker = autPlus.subgroupOf biAut := by
+  ext σ
+  obtain ⟨g, hg⟩ : σ.val ∈ rho.range := by
+    rw [range_rho]
+    exact σ.property
+  have hg' : rho g ∈ biAut := by
+    rw [hg]
+    exact σ.property
+  have hσ : σ = ⟨rho g, hg'⟩ := Subtype.ext hg.symm
+  rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, hσ, detAut_rho, rho_mem_autPlus_iff,
+    Units.ext_iff, Matrix.GeneralLinearGroup.val_det_apply, Units.val_one]
+
+theorem detAut_surjective : Function.Surjective detAut :=
+  detBar_surjective.comp glEquiv.symm.surjective
+
+instance : (autPlus.subgroupOf biAut).Normal := by
+  rw [← ker_detAut]
+  infer_instance
+
+/-- Page 56: `Aut(I, I')/Aut^{0+}(I, I') ≃ 𝔽₅^*`. -/
+noncomputable def quotAutPlusEquiv : biAut ⧸ autPlus.subgroupOf biAut ≃* (ZMod 5)ˣ :=
+  (QuotientGroup.quotientMulEquivOfEq ker_detAut.symm).trans
+    (QuotientGroup.quotientKerEquivOfSurjective detAut detAut_surjective)
+
+theorem card_units_five : Nat.card (ZMod 5)ˣ = 4 := by
+  rw [Nat.card_eq_fintype_card, ZMod.card_units]
+
+theorem card_autPlus : Nat.card autPlus = 60 := by
+  have h := Subgroup.card_mul_index detAut.ker
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 detAut_surjective, Subgroup.card_top,
+    card_units_five, card_biAut, ker_detAut,
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe autPlus_le_biAut).toEquiv] at h
+  omega
+
+theorem card_autI : Nat.card autI = 120 := by
+  have heq : autI.subgroupOf biAut = swapHom.ker := by
+    ext σ
+    rw [Subgroup.mem_subgroupOf, MonoidHom.mem_ker, swapHom_eq_one]
+    constructor
+    · exact fun h => h.1
+    · intro h
+      rcases pres_or_swap σ.property with h' | ⟨h', -⟩
+      · exact h'
+      · exact absurd h h'
+  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe autI_le_biAut).toEquiv, heq,
+    card_ker_swapHom]
+
+/-! ### The antipody and `Aut(I) ≃ Aut⁺(I) × ±1` (page 55) -/
+
+/-- The scalar `2`, of determinant `4 = −1`. -/
+def g2s : GL (Fin 2) (ZMod 5) :=
+  ⟨!![2, 0; 0, 2], !![3, 0; 0, 3], by decide, by decide⟩
+
+/-- The antipody `a`: `±x ↦ ±2x` (the homothety `2`). -/
+def antipody : Equiv.Perm (Fin 12) := rho g2s
+
+theorem antipody_apply : ∀ i, antipody i = cls (2 • rep i) := by decide +kernel
+
+theorem g2s_det : (g2s : Matrix (Fin 2) (Fin 2) (ZMod 5)).det = -1 := by
+  change (!![2, 0; 0, 2] : Matrix (Fin 2) (Fin 2) (ZMod 5)).det = -1
+  rw [Matrix.det_fin_two_of]
+  decide
+
+theorem antipody_mem_autI : antipody ∈ autI :=
+  (rho_pres g2s).1 (Or.inr g2s_det)
+
+theorem antipody_not_mem_autPlus : antipody ∉ autPlus := fun h => by
+  have := (rho_mem_autPlus_iff g2s).1 h
+  rw [g2s_det] at this
+  exact absurd this (by decide)
+
+theorem antipody_sq : antipody * antipody = 1 := by
+  rw [antipody, ← map_mul, mem_ker_rho]
+  right
+  exact Units.ext (by decide)
+
+theorem antipody_ne_one : antipody ≠ 1 := fun h =>
+  antipody_not_mem_autPlus (h ▸ autPlus.one_mem)
+
+theorem antipody_commute {σ : Equiv.Perm (Fin 12)} (hσ : σ ∈ biAut) : Commute antipody σ := by
+  obtain ⟨g, rfl⟩ : σ ∈ rho.range := range_rho ▸ hσ
+  rw [antipody, Commute, SemiconjBy, ← map_mul, ← map_mul]
+  congr 1
+  exact Units.ext (by
+    rw [Units.val_mul, Units.val_mul]
+    change !![2, 0; 0, 2] * (g : Matrix (Fin 2) (Fin 2) (ZMod 5)) =
+      (g : Matrix (Fin 2) (Fin 2) (ZMod 5)) * !![2, 0; 0, 2]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm])
+
+theorem card_zpowers_antipody : Nat.card (Subgroup.zpowers antipody) = 2 := by
+  rw [Nat.card_zpowers]
+  exact orderOf_eq_prime (by rw [sq]; exact antipody_sq) antipody_ne_one
+
+theorem mem_zpowers_antipody {b : Equiv.Perm (Fin 12)} (hb : b ∈ Subgroup.zpowers antipody) :
+    b = 1 ∨ b = antipody := by
+  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
+  have ho : orderOf antipody = 2 := orderOf_eq_prime (by rw [sq]; exact antipody_sq)
+    antipody_ne_one
+  rw [← zpow_mod_orderOf, ho]
+  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [Nat.cast_ofNat, h]
+  · exact Or.inl (zpow_zero _)
+  · exact Or.inr (zpow_one _)
+
+/-- `Aut⁺(I) × {1, a} → Aut(I)`, `(σ, b) ↦ σb` (`a` is central). -/
+def prodHom : autPlus × Subgroup.zpowers antipody →* autI :=
+  MonoidHom.noncommCoprod (Subgroup.inclusion autPlus_le_autI)
+    (Subgroup.inclusion ((Subgroup.zpowers_le).2 antipody_mem_autI)) fun m n => by
+      obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 n.property
+      refine Subtype.ext ?_
+      change m.val * n.val = n.val * m.val
+      rw [← hk]
+      exact ((antipody_commute (autPlus_le_biAut m.property)).zpow_left k).symm.eq
+
+theorem prodHom_injective : Function.Injective prodHom := by
+  rw [injective_iff_map_eq_one]
+  rintro ⟨σ, b⟩ h
+  have h' : σ.val * b.val = 1 := congrArg Subtype.val h
+  rcases mem_zpowers_antipody b.property with hb | hb
+  · rw [hb, mul_one] at h'
+    exact Prod.ext (Subtype.ext h') (Subtype.ext hb)
+  · rw [hb] at h'
+    have hσ : σ.val = antipody := by
+      rw [← mul_one σ.val, ← antipody_sq, ← mul_assoc, h', one_mul]
+    exact absurd (hσ ▸ σ.property) antipody_not_mem_autPlus
+
+/-- Page 55: `Aut(I) ≃ Aut⁺(I) × ±1`, `±1` the group `{1, a}` of the antipody. -/
+noncomputable def autIEquiv : autPlus × Subgroup.zpowers antipody ≃* autI :=
+  MulEquiv.ofBijective prodHom (prodHom_injective.bijective_of_nat_card_le (by
+    rw [Nat.card_prod, card_autPlus, card_zpowers_antipody, card_autI]))
+
+/-! ### Aut(I, I') modulo the antipody (page 57) -/
+
+instance : ((Subgroup.zpowers antipody).subgroupOf biAut).Normal := by
+  refine ⟨fun n hn g => ?_⟩
+  rw [Subgroup.mem_subgroupOf] at hn ⊢
+  have hc : Commute n.val g.val := by
+    rcases mem_zpowers_antipody hn with h | h <;> rw [h]
+    · exact Commute.one_left _
+    · exact antipody_commute g.property
+  have : (g * n * g⁻¹).val = n.val := by
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, ← hc.eq, mul_inv_cancel_right]
+  rw [this]
+  exact hn
+
+/-- `Aut⁺(I) → Aut(I, I')/{1, a}`. -/
+def plusToQuot : autPlus →* biAut ⧸ (Subgroup.zpowers antipody).subgroupOf biAut :=
+  (QuotientGroup.mk' _).comp (Subgroup.inclusion autPlus_le_biAut)
+
+theorem plusToQuot_injective : Function.Injective plusToQuot := by
+  rw [injective_iff_map_eq_one]
+  intro σ h
+  rw [plusToQuot, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
+    Subgroup.mem_subgroupOf] at h
+  rcases mem_zpowers_antipody h with h' | h'
+  · exact Subtype.ext h'
+  · exact absurd (h' ▸ σ.property) antipody_not_mem_autPlus
+
+theorem card_quot_antipody :
+    Nat.card (biAut ⧸ (Subgroup.zpowers antipody).subgroupOf biAut) = 120 := by
+  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
+    ((Subgroup.zpowers antipody).subgroupOf biAut)
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe
+    ((Subgroup.zpowers_le).2 (autI_le_biAut antipody_mem_autI))).toEquiv,
+    card_zpowers_antipody, card_biAut] at h
+  omega
+
+/-! ### The statements of pages 55–58 on orientations -/
+
+/-- Pages 55 and 58: `Aut(I⃗) = Aut⁺(I) ≃ SL₂(𝔽₅)/±1`. The orientation of `𝓘` is `eps`
+(`eps_orientation`); `ρ(g)` preserves `𝓘` with its orientation iff `det g = 1`, and the kernel of
+`SL₂(𝔽₅) → Aut⁺(I)` is `±1`. `Aut⁺(I)` is the kernel of `Aut(I, I') ≃ GL₂(𝔽₅)/±1 → 𝔽₅^*`, as
+on page 58. -/
+@[montpellier "83, 55, 58"]
+theorem aut_oriented :
+    Nonempty (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5) ⧸ rhoSL.ker ≃* autPlus) ∧
+      (∀ s, s ∈ rhoSL.ker ↔
+        Matrix.SpecialLinearGroup.toGL s = 1 ∨ Matrix.SpecialLinearGroup.toGL s = -1) ∧
+      (∀ g : GL (Fin 2) (ZMod 5),
+        rho g ∈ autPlus ↔ (g : Matrix (Fin 2) (Fin 2) (ZMod 5)).det = 1) ∧
+      detAut.ker = autPlus.subgroupOf biAut ∧ Nat.card autPlus = 60 :=
+  ⟨⟨slEquiv⟩, mem_ker_rhoSL, rho_mem_autPlus_iff, ker_detAut, card_autPlus⟩
+
+/-- Page 55: `Aut(I) ≃ Aut⁺(I) × ±1`, where `±1` is `{1, a}`, `a` the antipody (the homothety
+`2`), which preserves `𝓘` and `𝓘'`, reverses the orientation, has order `2` and is central in
+`Aut(I, I')`. -/
+@[montpellier "83, 55"]
+theorem aut_decomposition :
+    Nonempty (autPlus × Subgroup.zpowers antipody ≃* autI) ∧ Nat.card autI = 120 ∧
+      antipody ∈ autI ∧ antipody ∉ autPlus ∧ orderOf antipody = 2 ∧
+      ∀ σ ∈ biAut, Commute antipody σ :=
+  ⟨⟨autIEquiv⟩, card_autI, antipody_mem_autI, antipody_not_mem_autPlus,
+    orderOf_eq_prime (by rw [sq]; exact antipody_sq) antipody_ne_one,
+    fun _ => antipody_commute⟩
+
+/-- Pages 56–57: `Aut(I, I')/Aut^{0+}(I, I') ≃ ℤ/4ℤ` (« sauf erreur »), the second extension of
+page 57. The class of an automorphism exchanging `𝓘` and `𝓘'` (`ρ(diag(2, 1))`, of determinant
+`2`) generates `𝔽₅^* ≃ ℤ/4ℤ`, and its square is the class of the antipody (`I ↦ −I`). -/
+@[montpellier "83, 56–57"]
+theorem aut_mod_oriented :
+    Nonempty (biAut ⧸ autPlus.subgroupOf biAut ≃* (ZMod 5)ˣ) ∧ IsCyclic (ZMod 5)ˣ ∧
+      Nat.card (ZMod 5)ˣ = 4 ∧
+      ((detAut ⟨rho g2, rho_mem g2⟩ : (ZMod 5)ˣ) : ZMod 5) = 2 ∧
+      detAut ⟨rho g2, rho_mem g2⟩ ^ 2 = detAut ⟨antipody, rho_mem g2s⟩ ∧
+      detAut ⟨rho g2, rho_mem g2⟩ ^ 2 ≠ 1 ∧ detAut ⟨rho g2, rho_mem g2⟩ ^ 4 = 1 := by
+  have h2 : ((detAut ⟨rho g2, rho_mem g2⟩ : (ZMod 5)ˣ) : ZMod 5) = 2 := by
+    rw [detAut_rho, Matrix.GeneralLinearGroup.val_det_apply, g2_det]
+  have ha : ((detAut ⟨antipody, rho_mem g2s⟩ : (ZMod 5)ˣ) : ZMod 5) = -1 := by
+    change ((detAut ⟨rho g2s, rho_mem g2s⟩ : (ZMod 5)ˣ) : ZMod 5) = -1
+    rw [detAut_rho, Matrix.GeneralLinearGroup.val_det_apply, g2s_det]
+  refine ⟨⟨quotAutPlusEquiv⟩, inferInstance, card_units_five, h2, ?_, ?_, ?_⟩
+  · rw [Units.ext_iff, Units.val_pow_eq_pow_val, h2, ha]
+    decide
+  · rw [Ne, Units.ext_iff, Units.val_pow_eq_pow_val, h2, Units.val_one]
+    decide
+  · rw [Units.ext_iff, Units.val_pow_eq_pow_val, h2, Units.val_one]
+    decide
+
+/-- Page 57: `Aut(I, I')` modulo the antipody, which the page identifies with `Aut(I⃗, I⃗°)`, is
+an extension of `ℤ/2ℤ` by `Aut(I⃗) = Aut⁺(I)`: `Aut⁺(I)` embeds in the quotient, of order `120`,
+as a subgroup of index `2`. -/
+@[montpellier "83, 57"]
+theorem aut_mod_antipody :
+    Function.Injective plusToQuot ∧
+      Nat.card (biAut ⧸ (Subgroup.zpowers antipody).subgroupOf biAut) = 120 ∧
+      plusToQuot.range.index = 2 := by
+  refine ⟨plusToQuot_injective, card_quot_antipody, ?_⟩
+  have h := Subgroup.card_mul_index plusToQuot.range
+  rw [← Nat.card_congr (MonoidHom.ofInjective plusToQuot_injective).toEquiv, card_autPlus,
+    card_quot_antipody] at h
+  omega
 
 end BiIco
 
