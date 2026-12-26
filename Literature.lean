@@ -59,6 +59,7 @@ public import Literature.Order.Alderliefste2612_02941MagPrime
 public import Literature.Order.Alderliefste2612_02941PrimeStrata
 public import Literature.Order.GrothendieckMontpellierArchive2612Chapter66
 public import Literature.Order.GrothendieckMontpellierArchive2612Issue1Formes
+public import Literature.PursuingStacks.Coherators
 public import Literature.PursuingStacks.Localizers
 public import Literature.PursuingStacks.TestCategories
 public import Literature.RepresentationTheory.Alderliefste2612_01512MultiplierSections
