@@ -5,7 +5,9 @@ Authors: Michel Hua
 -/
 module
 
+public import Mathlib.Algebra.Module.LocalizedModule.Basic
 public import Mathlib.LinearAlgebra.Isomorphisms
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
 public import Mathlib.RingTheory.Ideal.Operations
 public import Mathlib.Tactic.LinearCombination
 import Grothendieck.Attr
@@ -33,6 +35,12 @@ core.
   surjective and `ι : J → J_η` injective (`J` torsion-free over a domain, the reading's
   addition), a compatible pair `(a : Hom(M_v, J), b : Hom(M_u, J_η))` comes from a unique
   `c : Hom(M_u, J)`.
+* `injective_of_associatedPrimes`, `page18_cartesian` (the cartesian square of page 18 without
+  the added hypothesis): page 17 takes `S` local noetherian « irrédondant » of dimension 1, with
+  generic point `η`; read as « no embedded associated point », i.e. every associated prime of
+  `A = 𝒪(S)` is the prime `𝔭` of `η`, this makes `J → J_η = J_𝔭` injective for every ideal `J`
+  of `A`, so that (2) is cartesian exactly as the page says. Without that reading the square
+  can fail to be cartesian (`M_u = 0` and `J → J_η` not injective).
 * `obstruction_vanishes_of_admitted` (condition 7°, pages 19–20): the two steps the page
   « admet » are taken as the hypotheses `hadmis₁` (`η''` is the image of `ξ''`) and `hadmis₂`
   (`η' = ξ'''`). Under them the obstruction `ξ''` to extending `u₀` vanishes.
@@ -45,7 +53,9 @@ import closure of some 18,000 modules, so it is not imported; we work on the aff
 
 ## Not formalised
 
-The two steps of condition 7° that the page « admet » (`hadmis₁`, `hadmis₂`) are not proved,
+The word « irrédondant » of page 17 is still doubtful in the edition; `page18_cartesian` takes
+it in the sense « no embedded associated point ». The two steps of condition 7° that the page
+« admet » (`hadmis₁`, `hadmis₂`) are not proved,
 as on the page. The functor `Mor_S(X, Y)` itself, as an algebraic space, is not used.
 
 ## References
@@ -113,6 +123,58 @@ theorem exists_unique_lift_of_surjective {A Mu Mv J Jη : Type*} [CommRing A]
   · ext y
     obtain ⟨x, rfl⟩ := hf y
     rw [← LinearMap.comp_apply c' f, ← LinearMap.comp_apply c f, h1, hc]
+
+/-- If every associated prime of the noetherian ring `A` is `𝔭` (`Spec A` « irrédondant »,
+irreducible with generic point `𝔭`), then `J → J_𝔭` is injective for every ideal `J`: elements
+outside `𝔭` are not zero divisors. -/
+theorem injective_of_associatedPrimes {A : Type*} [CommRing A] [IsNoetherianRing A]
+    (𝔭 : Ideal A) [𝔭.IsPrime] (h : associatedPrimes A A ⊆ {𝔭}) (J : Ideal A) :
+    Function.Injective (LocalizedModule.mkLinearMap 𝔭.primeCompl J) := by
+  rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+  intro x hx
+  obtain ⟨c, hc⟩ := (IsLocalizedModule.eq_zero_iff 𝔭.primeCompl
+    (LocalizedModule.mkLinearMap 𝔭.primeCompl J)).1 hx
+  by_contra hx0
+  have hx0' : (x : A) ≠ 0 := fun h0 => hx0 (Subtype.ext h0)
+  have hcx : (c : A) • (x : A) = 0 := congrArg Subtype.val hc
+  have hmem : (c : A) ∈ ⋃ p ∈ associatedPrimes A A, (p : Set A) := by
+    rw [biUnion_associatedPrimes_eq_zero_divisors]
+    exact ⟨x, hx0', hcx⟩
+  obtain ⟨p, hp, hcp⟩ := Set.mem_iUnion₂.1 hmem
+  rw [h hp] at hcp
+  exact c.property hcp
+
+/-- **Page 18**, « (2) est cartésien », without the added hypothesis: `A` local noetherian
+with all associated primes equal to `𝔭` (the generic point `η`, `S` « irrédondant »), `J` an
+ideal of `A`, `J_η = J_𝔭`, and `M_v → M_u` surjective. A compatible pair
+`(a : Hom(M_v, J), b : Hom(M_u, J_η))` comes from a unique `c : Hom(M_u, J)`. -/
+@[montpellier "91, 18"]
+theorem page18_cartesian {A Mu Mv : Type*} [CommRing A] [IsNoetherianRing A]
+    [AddCommGroup Mu] [AddCommGroup Mv] [Module A Mu] [Module A Mv] (𝔭 : Ideal A) [𝔭.IsPrime]
+    (h : associatedPrimes A A ⊆ {𝔭}) (J : Ideal A) (f : Mv →ₗ[A] Mu)
+    (hf : Function.Surjective f) (a : Mv →ₗ[A] J)
+    (b : Mu →ₗ[A] LocalizedModule 𝔭.primeCompl J)
+    (hab : (LocalizedModule.mkLinearMap 𝔭.primeCompl J).comp a = b.comp f) :
+    ∃! c : Mu →ₗ[A] J,
+      c.comp f = a ∧ (LocalizedModule.mkLinearMap 𝔭.primeCompl J).comp c = b :=
+  exists_unique_lift_of_surjective f hf _ (injective_of_associatedPrimes 𝔭 h J) a b hab
+
+/-- Why `page18_cartesian` needs `J → J_η` injective: for `ι : J → J_η` not injective, with
+`M_v = A → M_u = 0` (surjective), some `a : Hom(A, J)` is compatible with `b = 0` and does not
+factor through `M_u`. -/
+theorem exists_not_lift_of_not_injective {A J Jη : Type*} [CommRing A] [AddCommGroup J]
+    [AddCommGroup Jη] [Module A J] [Module A Jη] (ι : J →ₗ[A] Jη)
+    (hι : ¬ Function.Injective ι) :
+    ∃ a : A →ₗ[A] J, ι.comp a = (0 : PUnit →ₗ[A] Jη).comp (0 : A →ₗ[A] PUnit) ∧
+      ¬ ∃ c : PUnit →ₗ[A] J, c.comp (0 : A →ₗ[A] PUnit) = a := by
+  rw [injective_iff_map_eq_zero] at hι
+  push Not at hι
+  obtain ⟨x, hx, hx0⟩ := hι
+  refine ⟨LinearMap.toSpanSingleton A J x, ?_, fun ⟨c, hc⟩ => hx0 ?_⟩
+  · ext
+    simp [hx]
+  · have := congrArg (fun g => g 1) hc
+    simpa using this.symm
 
 /-- Condition 7° of the representability criterion (pages 19–20), with the two « admis » steps
 as hypotheses. `δ : Hom(N, J)/Im → Ext¹(M_{u₀}, J)` carries `ξ'''` to `ξ''`, `ρ` carries `ξ''`
