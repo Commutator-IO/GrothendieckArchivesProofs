@@ -23,7 +23,9 @@ cohomology of a torus, so the passage from forms to periods is not formalised.
 
 * p. 65: the normalisation `x = ω⁻²x₂`, `y = ω⁻³y₃`, `γ₄ = ω⁻⁴g₄`, `γ₆ = ω⁻⁶g₆` keeps
   the equation (`p65_normalisation`); `dy = (3x² + γ₄)ω` once `dx = 2yω` (`p65_dy`, for any
-  derivation, up to the factor `2y`).
+  derivation, up to the factor `2y`; `p65_dy_div` once `2y` is a non-zero-divisor). The page's
+  `x` and `y` are `℘` and `℘'/2` (`p65_x_y`), and `y² = x³ + γ₄x + γ₆` with `γ₄ = −g₂/4`,
+  `γ₆ = −g₃/4` (`p65_curve`); the uniformisation `X^an ≃ ℂ/E` is not in Mathlib.
 * p. 66: `η + αω = βω̄` forces `α = −(ω̄₁η₂ − ω̄₂η₁)/(ω̄₁ω₂ − ω̄₂ω₁)` (`p66_alpha`), the
   denominator is `2i|ω₁|² Im τ` (`p66_denominator`), and `αω²` does not depend on `ω`
   (`p66_alpha_scale`).
@@ -82,6 +84,36 @@ theorem p65_dy {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A] [AddCommG
     Nat.cast_ofNat] at h'
   rw [h', smul_smul, ← add_smul]
   congr 1
+  ring
+
+/-- **Page 65** (the boxed `dy = (3x² + γ₄)ω`): the division by `2y` of `p65_dy`, wherever `2y`
+is a non-zero-divisor on `M` (for the differentials of the function field over a field of
+characteristic `≠ 2`, as soon as `y ≠ 0`). -/
+@[montpellier "63, 65"]
+theorem p65_dy_div {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A] [AddCommGroup M]
+    [Module A M] [Module R M] [IsScalarTower R A M] (d : Derivation R A M) (x y : A) (γ₄ γ₆ : R)
+    (ω : M) (h : y ^ 2 = x ^ 3 + algebraMap R A γ₄ * x + algebraMap R A γ₆)
+    (hx : d x = (2 * y) • ω) (hy : IsSMulRegular M (2 * y)) :
+    d y = (3 * x ^ 2 + algebraMap R A γ₄) • ω :=
+  hy (p65_dy d x y γ₄ γ₆ ω h hx)
+
+/-- **Page 65**: `x = 1/z² + Σ' [1/(z − a)² − 1/a²]` is Mathlib's `℘` (its term `a = 0` is
+`1/z²`), and `y = −Σ_a 1/(z − a)³` (the page's `−1/z³` is the term `a = 0`) is `℘'/2`. -/
+@[montpellier "63, 65"]
+theorem p65_x_y (L : PeriodPair) (z : ℂ) :
+    HasSum (fun a : L.lattice => 1 / (z - a) ^ 2 - 1 / (a : ℂ) ^ 2) (L.weierstrassP z) ∧
+      HasSum (fun a : L.lattice => -(1 / (z - a) ^ 3)) (L.derivWeierstrassP z / 2) := by
+  refine ⟨L.hasSum_weierstrassP z, ?_⟩
+  convert (L.hasSum_derivWeierstrassP z).div_const 2 using 2 with a
+  ring
+
+/-- **Page 65**: with `x = ℘(z)`, `y = ℘'(z)/2` the curve is `y² = x³ + γ₄x + γ₆`, with
+`γ₄ = −g₂/4`, `γ₆ = −g₃/4` (left blank on the page). -/
+@[montpellier "63, 65"]
+theorem p65_curve (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
+    (L.derivWeierstrassP z / 2) ^ 2 =
+      L.weierstrassP z ^ 3 + (-L.g₂ / 4) * L.weierstrassP z + (-L.g₃ / 4) := by
+  rw [div_pow, L.derivWeierstrassP_sq z hz]
   ring
 
 /-! ### Page 66 -/
