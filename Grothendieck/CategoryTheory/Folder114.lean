@@ -79,6 +79,15 @@ category is already a counterexample to (ii) ⇒ (iii).) The reading's argument
 goes through once `W ⊆ W₀` is assumed (`proposition4_ii_iii`), which is the
 hypothesis to add.
 
+**The leaf assumes it.** The typed leaf states its Proposition 4 for « a basic localizer
+satisfying Loc 4) ». In the published text (*Pursuing Stacks*, § 81) Loc 4) asks that every
+functor in `W` be bijective on `π₀`, i.e. `W ⊆ W₀` (`Loc4`, `loc4_iff_inclus_W₀`), and `W₀` is the
+coarsest localiser satisfying it (`W₀_plus_grossier_loc4`). So the hypothesis the reading drops is
+the page's own; with it, (i) ⇒ (ii) ⇒ (iii) holds (`proposition4_loc4`), and `W₋₁` and the trivial
+localiser are excluded (`Wmoins1_not_loc4`, `Wtrivial_not_loc4`). The counterexamples above refute
+the reading, not the page. The axioms Loc 1)–3) themselves are compared with LA–LC in
+`Literature/PursuingStacks/Localizers.lean`.
+
 ## Implementation notes
 
 The reading's definition is loose, so `LocalisateurFondamental` takes the
@@ -399,6 +408,46 @@ theorem Wmoins1_not_inclus_W₀ : ¬ Inclus Wmoins1.{u} W₀.{u} := fun h =>
 @[montpellier "114, 3"]
 theorem Wtrivial_not_inclus_W₀ : ¬ Inclus Wtrivial.{u} W₀.{u} := fun h =>
   star_deuxPoints_not_W₀ (h _ trivial)
+
+/-! ### Loc 4), the hypothesis of the typed leaf -/
+
+/-- Loc 4) of *Pursuing Stacks* (§ 81 of the published text), which the leaf's Proposition 4
+assumes of `W` (« a basic localizer satisfying Loc 4) »): every functor in `W` induces a
+bijection on connected components. -/
+@[montpellier "114, 3"]
+def Loc4 (W : ClasseDeFoncteurs.{u}) : Prop :=
+  ∀ ⦃A B : Type u⦄ [Category.{u} A] [Category.{u} B] (F : A ⥤ B), W F →
+    Bijective F.mapConnectedComponents
+
+/-- Loc 4) is the inclusion `W ⊆ W₀`. -/
+theorem loc4_iff_inclus_W₀ {W : ClasseDeFoncteurs.{u}} : Loc4 W ↔ Inclus W W₀ := Iff.rfl
+
+/-- « `W₀` is the coarsest basic localizer satisfying Loc 4) »: `W₀` is a fundamental localiser,
+satisfies Loc 4), and contains every class that does. -/
+@[montpellier "114, 3"]
+theorem W₀_plus_grossier_loc4 :
+    LocalisateurFondamental W₀.{u} ∧ Loc4 W₀.{u} ∧
+      ∀ W : ClasseDeFoncteurs.{u}, Loc4 W → Inclus W W₀ :=
+  ⟨W₀_localisateurFondamental, fun _ _ _ _ _ h => h, fun _ h => h⟩
+
+/-- **Proposition 4 with the leaf's hypothesis Loc 4)**: for a fundamental localiser `W`
+satisfying Loc 4), (i) ⇒ (ii) ⇒ (iii). The converse (iii) ⇒ (i) is not proved here (see the
+header). -/
+@[montpellier "114, 3"]
+theorem proposition4_loc4 {W : ClasseDeFoncteurs.{u}} (hW : LocalisateurFondamental W)
+    (h4 : Loc4 W) (A : Type u) [Category.{u} A] :
+    (TotalementAspherique Wmin A → TotalementAspherique W A) ∧
+      (TotalementAspherique W A → ConditionIII A) :=
+  ⟨proposition4_i_ii hW, proposition4_ii_iii (loc4_iff_inclus_W₀.1 h4) A⟩
+
+/-- Loc 4) excludes `W₋₁`, the counterexample of `contreExemple_proposition4`. -/
+@[montpellier "114, 3"]
+theorem Wmoins1_not_loc4 : ¬ Loc4 Wmoins1.{u} := fun h =>
+  Wmoins1_not_inclus_W₀ (loc4_iff_inclus_W₀.1 h)
+
+/-- Loc 4) excludes the trivial localiser. -/
+theorem Wtrivial_not_loc4 : ¬ Loc4 Wtrivial.{u} := fun h =>
+  Wtrivial_not_inclus_W₀ (loc4_iff_inclus_W₀.1 h)
 
 /-! ### A counterexample to (ii) ⇒ (iii) for `W = W₋₁` -/
 

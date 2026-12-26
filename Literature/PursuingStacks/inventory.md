@@ -176,8 +176,9 @@ the two-point discrete category to `e`, which is not bijective on `π₀`
 (`Folder114.Wmoins1_not_inclus_W₀`): so `W₋₁`, and the class of all functors, do not satisfy
 Loc 4). This settles, at the level of the text, the open point of the article (§ 3, for
 Proposition 114): the hypothesis `W ⊆ W₀` under which GAP proves (ii) ⇒ (iii)
-(`Folder114.proposition4_ii_iii`) is exactly the page's Loc 4). What step 3 still has to write in
-Lean is the definition of Loc 4) and the one-line restatement.
+(`Folder114.proposition4_ii_iii`) is exactly the page's Loc 4). Step 3 writes this in Lean: Loc 1)–4) in
+`Literature/PursuingStacks/Localizers.lean` (with `IsBasicLocalizer W ↔ Loc 1) ∧ Loc 2) ∧ Loc 3)`),
+and `Folder114.proposition4_loc4`.
 
 **The leaf of folder 114 and the published p. 350.** The typed leaf numbered 350 kept in folder 114
 (transcription `transcripts/114/batch-01.fr.tex`, p. 3) is not the text that the arXiv edition
