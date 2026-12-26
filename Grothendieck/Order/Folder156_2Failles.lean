@@ -1372,7 +1372,7 @@ theorem Cone.isClosedEmbedding_lift {g : S × I → T × I} (hg : ∀ x, (g x).2
     · simp only [hK0, and_false, ofPred_false, isClosed_empty]
 
 /-- The multiplication by `t > 0` on `[0,1]`. -/
-def mulI (t : I) (u : I) : I := ⟨t * u, mul_mem t.2 u.2⟩
+def mulI (t : I) (u : I) : I := ⟨t * u, mul_mem t.property u.property⟩
 
 theorem mulI_eq_zero {t : I} (ht : (0 : ℝ) < t) (u : I) : mulI t u = 0 ↔ u = 0 := by
   constructor
@@ -1401,7 +1401,7 @@ theorem Cone.scale_mem_level {t : I} (ht : (0 : ℝ) < t) (p : Cone S) :
   rcases Cone.cases p with rfl | ⟨s, u, rfl⟩
   · exact Or.inl rfl
   · refine Or.inr ⟨s, mulI t u, ?_, rfl⟩
-    exact mul_le_of_le_one_right t.2.1 u.2.2
+    exact mul_le_of_le_one_right t.property.1 u.property.2
 
 /-- The image under `scale t` of the complement of the base, `{(s, u) | u < t}`, is open. -/
 theorem Cone.isOpen_scale_compl_base {t : I} (ht : (0 : ℝ) < t) :
@@ -1416,7 +1416,7 @@ theorem Cone.isOpen_scale_compl_base {t : I} (ht : (0 : ℝ) < t) :
         rw [hpu, Icc.coe_zero]
         exact ht
       · have hu' : u' ≠ 1 := fun h => hp (Cone.pt_mem_base.2 h)
-        have hu'1 : (u' : ℝ) < 1 := lt_of_le_of_ne u'.2.2 fun h => hu' (Subtype.ext h)
+        have hu'1 : (u' : ℝ) < 1 := lt_of_le_of_ne u'.property.2 fun h => hu' (Subtype.ext h)
         change Cone.pt s' (mulI t u') = Cone.pt s u at hpu
         rcases Cone.pt_eq_pt.1 hpu with ⟨-, h⟩ | ⟨-, h⟩
         · rw [← h]
@@ -1425,7 +1425,7 @@ theorem Cone.isOpen_scale_compl_base {t : I} (ht : (0 : ℝ) < t) :
         · rw [h, Icc.coe_zero]
           exact ht
     · intro hu
-      have h0 : (0 : ℝ) ≤ u / t := div_nonneg u.2.1 ht.le
+      have h0 : (0 : ℝ) ≤ u / t := div_nonneg u.property.1 ht.le
       have h1 : (u : ℝ) / t < 1 := (div_lt_one ht).2 hu
       refine ⟨Cone.pt s ⟨u / t, h0, h1.le⟩, fun h => ?_, ?_⟩
       · exact h1.ne (congrArg Subtype.val (Cone.pt_mem_base.1 h))
@@ -1467,7 +1467,7 @@ theorem hasConeNbhd_univ_iff {c : Z} :
       ext z
       constructor
       · rintro ⟨p, hp, rfl⟩
-        refine ⟨(h.symm p).2, ?_⟩
+        refine ⟨(h.symm p).property, ?_⟩
         simpa using hp
       · rintro ⟨hz, hzb⟩
         exact ⟨h ⟨z, hz⟩, hzb, by simp⟩
@@ -1622,7 +1622,7 @@ theorem Contract.isOpenEmbedding_incl (h : X' ⊆ X) (hA : A ⊆ X') (hO : RelOp
     obtain ⟨O, hOo, hOX⟩ := hO
     have : {x : X | x.val ∈ X'} = Subtype.val ⁻¹' O := by
       ext x
-      exact (hOX x x.2).symm
+      exact (hOX x x.property).symm
     rw [this]
     exact hOo.preimage continuous_subtypeVal
   have hpre : Quot.mk _ ⁻¹' (Contract.incl (A := A) h '' W) =
@@ -2830,11 +2830,11 @@ theorem box_split_P : IsSplit boxX boxA boxB boxP boxUAP boxUBP := by
         rcases h with ⟨-, h1, -⟩ | ⟨h1 | h1, -⟩ | ⟨-, -, h1 | h1⟩
         · exact absurd (Or.inl (Prod.ext (le_antisymm h1 ha) hb)) hP
         · exact absurd (Or.inl (Prod.ext h1 hb)) hP
-        · show 1 < a
+        · change 1 < a
           linarith
-        · show 1 < a
+        · change 1 < a
           linarith
-        · show 1 < a
+        · change 1 < a
           linarith
       · exact Or.inr hb
   · rw [disjoint_left]

@@ -312,7 +312,7 @@ theorem toComp_surjective [ParacompactSpace X] [T2Space X] (hA : IsClosed A) :
     Function.Surjective (toComp (A := A)) := by
   classical
   intro K
-  choose W hW hxW g hg hK using fun x : A => exists_local_rep K x.2
+  choose W hW hxW g hg hK using fun x : A => exists_local_rep K x.property
   -- two local representatives agree near any point of `A` where both are defined
   have hagree : ∀ x x' : A, ∀ y (hy : y ∈ A), y ∈ W x → y ∈ W x' →
       ∀ᶠ z in 𝓝 y, z ∉ A → g x z = g x' z := by
