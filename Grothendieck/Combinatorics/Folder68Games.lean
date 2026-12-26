@@ -37,12 +37,21 @@ the same in one sentence); `G j` is the set of positions with a winning strategy
   non-terminal with the initiative to another player, `x ∈ G j ↔ R x ⊆ G j`; on `C₀`,
   `G j = G₀ j` (`page25`, `page3`, `page2_terminal`), in full generality, by the proof of
   pp. 25–28 (the strategy modified at one point, then the well-ordering argument).
+* (pp. 5, 7–8) the Corollary: without infinite parties, for `Γ ⊂ G(j)` stable (`IsStable`, the
+  definition ours), the strategy `R(z) ∩ G(j)` on `Γ`, `R(z)` elsewhere, is winning on `Γ`
+  (`page7`) and contains every strategy winning on `Γ` (`page8`), whence the largest one
+  (`page5_cor`); with infinite parties there may be none (`page5_cor_no_largest`).
 * (p. 24) the lemma on maximal parties (`page24_lemma`) and the proposition: no position is
   winning for all players of `J'` when the `G₀ j`, `j ∈ J'`, have empty intersection (`page24`).
 * (pp. 9–10, 28–29) a position is not winning for `j` iff it is admissible against `j`, and one
   explicit counter-strategy is admissible for all of them (`page29`, `page9`); for two players
   with disjoint `G₀`, `C = G j ⊔ G j' ⊔ N` (`page29_cor`); without infinite parties and with
   `C₀ = G₀ j ⊔ G₀ j'`, every position is winning for exactly one player (`page11`).
+* (p. 11) the coalition game `J(j')` for any number of players (`coalition`): its strategies
+  for the coalition are those of `J ∖ {j'}` (`Counter.toCoalition`, `Counter.ofCoalition`),
+  and without infinite parties acceptable means winning for the coalition
+  (`page11_acceptable_iff`, `page11_coalition`); the margin is needed
+  (`page11_coalition_margin`).
 * (p. 12) the recursive construction `G_i(j)`: increasing, inside `G j` (`page12`), and
   « ? Th 3 » `⋃ G_i(j) = G j` when `C = ⋃ C_i`, by his induction on `i`
   (`page12_th3`), in particular for `C` finite without infinite parties. Outside the margin:
@@ -68,9 +77,7 @@ points, as the reflexive-transitive closure of the move relation; infinite parti
 
 ## Not formalised
 
-The largest winning strategy of pp. 5, 7–8 (« stable » is of uncertain reading and undefined);
-the coalition game `J(j')` of p. 11 for more than two players (the two-player case is
-`page11`); the reconstruction of the `G(j)` from `G*`, `P*` (p. 30).
+The reconstruction of the `G(j)` from `G*`, `P*` (p. 30).
 
 ## References
 
@@ -520,6 +527,177 @@ theorem page3 (j : J) :
   · exact ⟨fun ⟨hx, h⟩ => ⟨hx, (mem_G_own hx).1 h⟩, fun ⟨hx, h⟩ => ⟨hx, (mem_G_own hx).2 h⟩⟩
   · exact ⟨fun ⟨hx, h⟩ => ⟨hx, (mem_G_opp hx).1 h⟩, fun ⟨hx, h⟩ => ⟨hx, (mem_G_opp hx).2 h⟩⟩
 
+/-! ## Pages 5, 7–8: the largest winning strategy -/
+
+variable (Γ) in
+/-- **Page 5, Corollary**, « `Γ ⊂ G(j)` stable ». The word is of uncertain reading and is not
+defined on the page; this definition is read in the struck conditions of p. 7 (positions
+reached from `Γ` inside `G(j)`): `A ⊆ G(j)`, `R(z) ∩ G(j) ⊆ A` for `z ∈ A ∩ C(j)`, and
+`R(z) ⊆ A` for `z ∈ A ∩ C̄(j)`. -/
+@[montpellier "68, 5"]
+def IsStable (j : J) (A : Set C) : Prop :=
+  A ⊆ Γ.G j ∧ (∀ z ∈ A, z ∈ Γ.own j → Γ.R z ∩ Γ.G j ⊆ A) ∧ ∀ z ∈ A, z ∈ Γ.opp j → Γ.R z ⊆ A
+
+/-- `G(j)` itself is stable (by Theorem 1). -/
+theorem isStable_G (j : J) : Γ.IsStable j (Γ.G j) :=
+  ⟨subset_rfl, fun _ _ _ => inter_subset_right, fun _ hz ho => (mem_G_opp ho).1 hz⟩
+
+open scoped Classical in
+variable (Γ) in
+/-- **Page 7.** The strategy `Σ(z) = R(z) ∩ G(j)` for `z ∈ Γ`, `Σ(z) = R(z)` otherwise (taken
+as `R(z)` also at the points of `A` outside `G(j)`, which a stable `A` does not have). -/
+@[montpellier "68, 7"]
+noncomputable def largest (j : J) (A : Set C) : Γ.Strategy j where
+  S z := if z ∈ A ∧ z ∈ Γ.G j then Γ.R z ∩ Γ.G j else Γ.R z
+  sub z := by
+    by_cases h : z ∈ A ∧ z ∈ Γ.G j
+    · rw [ite_eq_left h]; exact inter_subset_left
+    · rw [ite_eq_right h]
+  nonempty z hz := by
+    by_cases h : z ∈ A ∧ z ∈ Γ.G j
+    · rw [ite_eq_left h]; exact (mem_G_own hz).1 h.2
+    · rw [ite_eq_right h]; exact hz.1
+
+open scoped Classical in
+/-- **Page 7.** Without infinite parties, the strategy `Σ` of p. 7 is winning for every
+position of a stable `A`. The page proves only that terminated parties end in `G₀(j)`; the
+finiteness of parties, not written there, is the margin hypothesis of Theorem 1 (p. 3), and it
+is needed (`page5_cor_no_largest`). -/
+@[montpellier "68, 7"]
+theorem page7 (hno : Γ.NoInfinite) {j : J} {A : Set C} (hA : Γ.IsStable j A) :
+    ∀ x ∈ A, Γ.Wins (Γ.largest j A) x := by
+  intro x hx
+  refine ⟨fun ⟨f, _, hf⟩ => hno ⟨f, fun n => (hf n).1⟩, fun y hy hyt => ?_⟩
+  have key : ∀ z, ReflTransGen (Γ.Move (Γ.largest j A)) x z → z ∈ A := by
+    intro z hz
+    induction hz with
+    | refl => exact hx
+    | @tail b c _ hbc ih =>
+      have hb : (Γ.R b).Nonempty := ⟨c, hbc.1⟩
+      by_cases hα : Γ.α b = j
+      · have hc := hbc.2 hα
+        change c ∈ (if b ∈ A ∧ b ∈ Γ.G j then Γ.R b ∩ Γ.G j else Γ.R b) at hc
+        rw [ite_eq_left ⟨ih, hA.1 ih⟩] at hc
+        exact hA.2.1 b ih ⟨hb, hα⟩ hc
+      · exact hA.2.2 b ih ⟨hb, hα⟩ hbc.1
+  exact (mem_G_terminal hyt).1 (hA.1 (key y hy))
+
+open scoped Classical in
+/-- **Page 8.** Every strategy `Σ'` winning for all the positions of `A` is contained in the
+strategy `Σ` of p. 7, by the lemma after the proposition (`Wins.of_reach`). The page's
+`Γ ⊂ G(j)` is not used. -/
+@[montpellier "68, 8"]
+theorem page8 {j : J} {A : Set C} (σ' : Γ.Strategy j)
+    (h : ∀ x ∈ A, Γ.Wins σ' x) (z : C) : σ'.S z ⊆ (Γ.largest j A).S z := by
+  intro y hy
+  change y ∈ (if z ∈ A ∧ z ∈ Γ.G j then Γ.R z ∩ Γ.G j else Γ.R z)
+  by_cases hz : z ∈ A ∧ z ∈ Γ.G j
+  · rw [ite_eq_left hz]
+    exact ⟨σ'.sub z hy, σ', (h z hz.1).of_reach (ReflTransGen.single ⟨σ'.sub z hy, fun _ => hy⟩)⟩
+  · rw [ite_eq_right hz]; exact σ'.sub z hy
+
+/-- **Page 5, Corollary.** Without infinite parties, for `A ⊆ G(j)` stable: a) there is a
+strategy winning for every `x ∈ A`; b) among these there is a largest one (pp. 7–8). -/
+@[montpellier "68, 5"]
+theorem page5_cor (hno : Γ.NoInfinite) {j : J} {A : Set C} (hA : Γ.IsStable j A) :
+    ∃ σ : Γ.Strategy j, (∀ x ∈ A, Γ.Wins σ x) ∧
+      ∀ σ' : Γ.Strategy j, (∀ x ∈ A, Γ.Wins σ' x) → ∀ z, σ'.S z ⊆ σ.S z :=
+  ⟨Γ.largest j A, page7 hno hA, fun σ' h => page8 σ' h⟩
+
+/-- If a map `ℓ` decreases along the moves allowed by `σ` and every terminal position is in
+`G₀(j)`, then `σ` is winning everywhere. -/
+theorem wins_of_rank {j : J} (σ : Γ.Strategy j) (ℓ : C → ℕ)
+    (hℓ : ∀ y z, Γ.Move σ y z → ℓ z < ℓ y) (ht : ∀ y, Γ.R y = ∅ → y ∈ Γ.G₀ j) (x : C) :
+    Γ.Wins σ x := by
+  refine ⟨fun ⟨f, _, hf⟩ => ?_, fun y _ hy => ht y hy⟩
+  have : ∀ n, ℓ (f n) + n ≤ ℓ (f 0) := by
+    intro n
+    induction n with
+    | zero => omega
+    | succ n ih => have := hℓ _ _ (hf n); omega
+  have := this (ℓ (f 0) + 1)
+  omega
+
+/-- The successors of the counterexample of p. 5: `0 → {1, 2}`, `1 → {0, 2}`, `2` terminal. -/
+def R5 : Fin 3 → Set (Fin 3)
+  | 0 => {1, 2}
+  | 1 => {0, 2}
+  | 2 => ∅
+
+/-- The counterexample of p. 5: one player, who wins at the terminal position `2`. -/
+def ex5 : Game (Fin 3) Unit where
+  R := R5
+  α := fun _ => ()
+  G₀ := fun _ => {2}
+  G₀_sub := by rintro - x rfl; rfl
+
+/-- A strategy of `ex5`, given by its values at `0` and `1`. -/
+def ex5S (s0 s1 : Set (Fin 3)) (h0 : s0 ⊆ R5 0) (h1 : s1 ⊆ R5 1) (n0 : s0.Nonempty)
+    (n1 : s1.Nonempty) : ex5.Strategy () where
+  S := fun | 0 => s0 | 1 => s1 | 2 => ∅
+  sub := fun | 0 => h0 | 1 => h1 | 2 => empty_subset _
+  nonempty := fun
+    | 0, _ => n0
+    | 1, _ => n1
+    | 2, h => absurd h.1 (not_nonempty_empty)
+
+theorem ex5_terminal : ∀ y : Fin 3, ex5.R y = ∅ → y ∈ ex5.G₀ () := by
+  intro y hy
+  match y, hy with
+  | 0, hy =>
+    have h : (1 : Fin 3) ∈ ex5.R 0 := Or.inl rfl
+    rw [hy] at h; exact absurd h (notMem_empty _)
+  | 1, hy =>
+    have h : (0 : Fin 3) ∈ ex5.R 1 := Or.inl rfl
+    rw [hy] at h; exact absurd h (notMem_empty _)
+  | 2, _ => rfl
+
+/-- **Page 5, Corollary b), with infinite parties.** Without the margin hypothesis of
+Theorem 1, there may be no largest strategy among those winning on a stable set: here `G(j)`
+itself, with the strategies `(Σ(0), Σ(1)) = ({1, 2}, {2})` and `({2}, {0, 2})`, both winning
+everywhere; one containing both allows the loop `0, 1, 0, …`. Not counted false: the corollary
+follows Theorem 1, whose margin excludes infinite parties. -/
+@[montpellier "68, 5"]
+theorem page5_cor_no_largest :
+    ∃ Γ : Game (Fin 3) Unit, Γ.IsStable () (Γ.G ()) ∧ ¬ ∃ σ : Γ.Strategy (),
+      (∀ x ∈ Γ.G (), Γ.Wins σ x) ∧
+        ∀ σ' : Γ.Strategy (), (∀ x ∈ Γ.G (), Γ.Wins σ' x) → ∀ z, σ'.S z ⊆ σ.S z := by
+  refine ⟨ex5, isStable_G (), fun ⟨σ, hσ, hmax⟩ => ?_⟩
+  let σ₁ := ex5S {1, 2} {2} subset_rfl (by rintro x rfl; exact Or.inr rfl)
+    (insert_nonempty _ _) (singleton_nonempty _)
+  let σ₂ := ex5S {2} {0, 2} (by rintro x rfl; exact Or.inr rfl) subset_rfl
+    (singleton_nonempty _) (insert_nonempty _ _)
+  have w₁ : ∀ x, ex5.Wins σ₁ x := wins_of_rank σ₁ (fun | 0 => 2 | 1 => 1 | 2 => 0)
+    (fun y z h => by
+      match y, z, h with
+      | 0, 1, _ => decide
+      | 0, 2, _ => decide
+      | 1, 2, _ => decide
+      | 0, 0, h => exact absurd (show (0 : Fin 3) ∈ ({1, 2} : Set (Fin 3)) from h.1) (by simp)
+      | 1, 0, h => exact absurd (show (0 : Fin 3) ∈ ({2} : Set (Fin 3)) from h.2 rfl) (by simp)
+      | 1, 1, h => exact absurd (show (1 : Fin 3) ∈ ({0, 2} : Set (Fin 3)) from h.1) (by simp)
+      | 2, _, h => exact absurd h.1 (notMem_empty _)) ex5_terminal
+  have w₂ : ∀ x, ex5.Wins σ₂ x := wins_of_rank σ₂ (fun | 0 => 1 | 1 => 2 | 2 => 0)
+    (fun y z h => by
+      match y, z, h with
+      | 1, 0, _ => decide
+      | 1, 2, _ => decide
+      | 0, 2, _ => decide
+      | 1, 1, h => exact absurd (show (1 : Fin 3) ∈ ({0, 2} : Set (Fin 3)) from h.1) (by simp)
+      | 0, 1, h => exact absurd (show (1 : Fin 3) ∈ ({2} : Set (Fin 3)) from h.2 rfl) (by simp)
+      | 0, 0, h => exact absurd (show (0 : Fin 3) ∈ ({1, 2} : Set (Fin 3)) from h.1) (by simp)
+      | 2, _, h => exact absurd h.1 (notMem_empty _)) ex5_terminal
+  have h01 : (1 : Fin 3) ∈ σ.S 0 := hmax σ₁ (fun x _ => w₁ x) 0 (Or.inl rfl)
+  have h10 : (0 : Fin 3) ∈ σ.S 1 := hmax σ₂ (fun x _ => w₂ x) 1 (Or.inl rfl)
+  have h0 : (0 : Fin 3) ∈ ex5.G () := ⟨σ₁, w₁ 0⟩
+  refine (hσ 0 h0).1 ⟨fun n => if n % 2 = 0 then 0 else 1, rfl, fun n => ?_⟩
+  change ex5.Move σ (if n % 2 = 0 then 0 else 1) (if (n + 1) % 2 = 0 then 0 else 1)
+  rcases Nat.mod_two_eq_zero_or_one n with h | h
+  · rw [ite_eq_left h, ite_eq_right (show ¬ (n + 1) % 2 = 0 by omega)]
+    exact ⟨σ.sub 0 h01, fun _ => h01⟩
+  · rw [ite_eq_right (show ¬ n % 2 = 0 by omega), ite_eq_left (show (n + 1) % 2 = 0 by omega)]
+    exact ⟨σ.sub 1 h10, fun _ => h10⟩
+
 /-! ## Page 24: maximal parties -/
 
 /-- From `x`, a relation `M` giving each non-terminal position a successor yields an infinite
@@ -698,6 +876,113 @@ theorem page11 {j j' : J} (hjj : j ≠ j') (hJ : ∀ k, k = j ∨ k = j') (hno :
       rw [σ'.eq_own a ha]; exact h.1
   refine ⟨σ, fun ⟨f, _, hf⟩ => hno ⟨f, fun n => (hf n).1⟩, fun y hy hyt => ?_⟩
   exact (h0 y).2 ⟨hyt, hadm y (ReflTransGen.mono hconv _ _ hy) hyt⟩
+
+open scoped Classical in
+variable (Γ) in
+/-- **Page 11.** The auxiliary game `J(j')`: two players, `j'` (`true`) and the coalition
+`J' = J ∖ {j'}` (`false`), the same positions and moves, `C'(j') = C(j')`, `C'(j̄) = C(J')`,
+`G'₀(j') = G₀(j')` and `G'₀(j̄) = C₀ ∖ G₀(j')`. -/
+@[montpellier "68, 11"]
+noncomputable def coalition (j' : J) : Game C Bool where
+  R := Γ.R
+  α x := decide (Γ.α x = j')
+  G₀ b := if b then Γ.G₀ j' else {x | Γ.R x = ∅ ∧ x ∉ Γ.G₀ j'}
+  G₀_sub b := by
+    cases b
+    · exact fun x hx => hx.1
+    · exact Γ.G₀_sub j'
+
+/-- **Page 11.** A strategy of `J' = J ∖ {j'}` against `j'` is a strategy of the coalition in
+`J(j')`. -/
+@[montpellier "68, 11"]
+def Counter.toCoalition {j' : J} (σ : Γ.Counter j') : (Γ.coalition j').Strategy false where
+  S := σ.S
+  sub := σ.sub
+  nonempty x hx := σ.nonempty x ⟨hx.1, fun h => by
+    have := hx.2; simp only [coalition, decide_eq_false_iff_not] at this; exact this h⟩
+
+open scoped Classical in
+/-- **Page 11.** Conversely a strategy of the coalition in `J(j')` gives a strategy of `J'`
+against `j'`, extended by `R` on `C(j')`. -/
+@[montpellier "68, 11"]
+noncomputable def Counter.ofCoalition {j' : J} (τ : (Γ.coalition j').Strategy false) :
+    Γ.Counter j' where
+  S x := if Γ.α x = j' then Γ.R x else τ.S x
+  sub x := by
+    by_cases h : Γ.α x = j'
+    · rw [ite_eq_left h]
+    · rw [ite_eq_right h]; exact τ.sub x
+  eq_own x hx := ite_eq_left hx.2
+  nonempty x hx := by
+    rw [ite_eq_right hx.2]
+    exact τ.nonempty x ⟨hx.1, by simp only [coalition, decide_eq_false_iff_not]; exact hx.2⟩
+
+theorem move_toCoalition {j' : J} (σ : Γ.Counter j') (a b : C) :
+    (Γ.coalition j').Move σ.toCoalition a b ↔ b ∈ σ.S a := by
+  refine ⟨fun h => ?_, fun h => ⟨σ.sub a h, fun _ => h⟩⟩
+  by_cases hα : Γ.α a = j'
+  · rw [σ.eq_own a ⟨⟨b, h.1⟩, hα⟩]; exact h.1
+  · exact h.2 (by simp only [coalition, decide_eq_false_iff_not]; exact hα)
+
+/-- **Page 11.** Without infinite parties (the margin), a strategy `Σ'` of `J'` is acceptable
+for `x` against `j'` iff it is winning for `x` as a strategy of the coalition in `J(j')`. -/
+@[montpellier "68, 11"]
+theorem page11_acceptable_iff (hno : Γ.NoInfinite) {j' : J} (σ : Γ.Counter j') (x : C) :
+    Γ.Admissible σ x ↔ (Γ.coalition j').Wins σ.toCoalition x := by
+  have hr : ∀ y, ReflTransGen ((Γ.coalition j').Move σ.toCoalition) x y ↔
+      ReflTransGen (fun a b => b ∈ σ.S a) x y := fun y =>
+    ⟨ReflTransGen.mono (fun a b => (move_toCoalition σ a b).1) _ _,
+      ReflTransGen.mono (fun a b => (move_toCoalition σ a b).2) _ _⟩
+  refine ⟨fun h => ⟨fun ⟨f, _, hf⟩ => hno ⟨f, fun n => (hf n).1⟩, fun y hy hyt => ?_⟩,
+    fun h y hy hyt => ?_⟩
+  · exact ⟨hyt, h y ((hr y).1 hy) hyt⟩
+  · exact (h.2 y ((hr y).2 hy) hyt).2
+
+/-- **Page 11.** Without infinite parties (the margin), the positions acceptable against `j'`,
+that is (Theorem 2) not winning for `j'`, are the positions winning for the coalition in the
+game `J(j')`. For any number of players; the case `J = {j, j'}` is `page11`. -/
+@[montpellier "68, 11"]
+theorem page11_coalition (hno : Γ.NoInfinite) (j' : J) (x : C) :
+    x ∉ Γ.G j' ↔ x ∈ (Γ.coalition j').G false := by
+  classical
+  rw [page9]
+  refine ⟨fun ⟨σ, hσ⟩ => ⟨σ.toCoalition, (page11_acceptable_iff hno σ x).1 hσ⟩,
+    fun ⟨τ, hτ⟩ => ⟨Counter.ofCoalition τ, fun y hy hyt => ?_⟩⟩
+  have hm : ∀ a b, b ∈ (Counter.ofCoalition τ).S a → (Γ.coalition j').Move τ a b := by
+    intro a b h
+    by_cases hα : Γ.α a = j'
+    · have h' : b ∈ Γ.R a := by
+        have := h; change b ∈ (if Γ.α a = j' then Γ.R a else τ.S a) at this
+        rwa [ite_eq_left hα] at this
+      refine ⟨h', fun hf => ?_⟩
+      simp only [coalition, decide_eq_false_iff_not] at hf
+      exact absurd hα hf
+    · have h' : b ∈ τ.S a := by
+        have := h; change b ∈ (if Γ.α a = j' then Γ.R a else τ.S a) at this
+        rwa [ite_eq_right hα] at this
+      exact ⟨τ.sub a h', fun _ => h'⟩
+  exact (hτ.2 y (ReflTransGen.mono hm _ _ hy) hyt).2
+
+/-- The counterexample to `page11_coalition` without the margin: one position, its own
+successor, two players, no terminal position. -/
+def ex11 : Game Unit Bool where
+  R := fun _ => univ
+  α := fun _ => false
+  G₀ := fun _ => ∅
+  G₀_sub := fun _ => empty_subset _
+
+/-- **Page 11, margin.** The margin hypothesis « no infinite partie » is needed: in `ex11`, the
+position is not winning for `true`, but it is not winning for the coalition of `J(true)`
+either, since the partie never ends. -/
+@[montpellier "68, 11"]
+theorem page11_coalition_margin :
+    ∃ Γ : Game Unit Bool, () ∉ Γ.G true ∧ () ∉ (Γ.coalition true).G false := by
+  refine ⟨ex11, fun ⟨σ, hσ⟩ => hσ.1 ⟨fun _ => (), rfl, fun _ => ⟨mem_univ _, fun h => ?_⟩⟩,
+    fun ⟨τ, hτ⟩ => ?_⟩
+  · exact absurd h Bool.false_ne_true
+  · obtain ⟨y, hy⟩ := τ.nonempty () ⟨⟨(), mem_univ _⟩, by simp [coalition, ex11]⟩
+    exact hτ.1 ⟨fun _ => (), rfl, fun _ => ⟨mem_univ _, fun _ => by
+      rwa [show y = () from rfl] at hy⟩⟩
 
 /-! ## Page 12: the recursive construction of `G(j)` -/
 

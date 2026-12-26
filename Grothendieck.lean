@@ -171,6 +171,7 @@ public import Grothendieck.Combinatorics.Folder152Genus
 public import Grothendieck.Combinatorics.Folder154
 public import Grothendieck.Combinatorics.Folder154Sweep
 public import Grothendieck.Combinatorics.Folder154Zonogon
+public import Grothendieck.Combinatorics.Folder68Arrangements
 public import Grothendieck.Combinatorics.Folder68Games
 public import Grothendieck.Combinatorics.Folder74
 public import Grothendieck.Combinatorics.Folder74Categories
