@@ -147,7 +147,9 @@ minimal idempotent `p` of `End e` (Proposition 1's step 1), the local system
 
 ## Not formalised
 
-* The reading's §6 counterexample without finiteness (`Ep(E)`, `E` infinite).
+* The reading's §6 counterexample without finiteness (`Ep(E)`, `E` infinite): now
+  `ep_finiteness_needed` in `Grothendieck/CategoryTheory/Folder158Inventory.lean`, with the
+  inventory of the folder (`docs/review/folder-158-inventory.md`).
 * The equivalence of `SimplyConnected` with the triviality of the fundamental group.
 * The `H¹(−, ℚ)` variant of p. 39.
 
