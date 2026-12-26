@@ -26,6 +26,18 @@ under the page's names, and the algebraic identities between the classical formu
 * p. 59: « deux périodes distinctes » does not force a non-real ratio: `exp` has the periods
   `2πi`, `4πi` (`p59_exp_periods`), hence his own marginal correction.
 * p. 60, Théorème I: an elliptic function without poles is constant (`p60_theorem_I`, Liouville).
+* p. 60: a function with the periods `ω₁`, `ω₂` takes all its values on the half-open
+  parallelogram (`p60_values`); sums, products, quotients and derivatives of elliptic functions
+  with the same periods are elliptic with these periods (`p60_closed`).
+* p. 61 and p. 80, (6): `℘'' = 6℘² − g₂/2`, `℘''' = 12℘℘'` (`p61_second_derivative`,
+  `p61_third_derivative`); `℘^{(2n)}` is a polynomial of degree `n + 1` in `℘`, `℘^{(2n+1)}` is
+  `℘'` times a polynomial of degree `n` (`p61_higher_derivatives`).
+* p. 78, (2), (3): `℘ − z⁻²` has at `0` the power series `Σ (i + 1)G_{i+2} zⁱ`, so
+  `℘ = z⁻² + c₁z² + c₂z⁴ + ⋯` with `c_k = (2k + 1)Σ'w^{-2k-2}` (`p78_series`, `p78_coeff_even`,
+  `p78_coeff_odd`), and `g₂ = 20c₁`, `g₃ = 28c₂` (`p79_g`).
+* p. 91: `g₂`, `g₃` scale by `t⁻⁴`, `t⁻⁶` under `(ω₁, ω₂) ↦ (tω₁, tω₂)` and `J` is homogeneous of
+  degree 0 (`p91_homogeneous`); `J` is invariant under the modular group (`p91_modular`);
+  `J = 1/(1 − 27g₃²/g₂³)` (`p91_J_eq`).
 * pp. 61, 74–79: `℘` is even (`p61_even`); `℘'² = 4℘³ − g₂℘ − g₃` with `g₂ = 20c₁`,
   `g₃ = 28c₂`, `c₁ = 3Σ'w⁻⁴`, `c₂ = 5Σ'w⁻⁶` (`p61_differential_equation`).
 * p. 80, (7): `c₃ = c₁²/3`, `c₄ = 3c₁c₂/11` from the coefficient equations of `℘'' = 6℘² − g₂/2`
@@ -42,6 +54,13 @@ under the page's names, and the algebraic identities between the classical formu
   `Θ(v + t|t) = Θ(v|t) e^{−2iπv − iπt − iπ}` (`p85_theta_add_one`, `p85_theta_add_two`,
   `p85_theta_add_t`), `Θ(v|t + 4) = −Θ(v|t)`, `Θ(v|t + 8) = Θ(v|t)` (`p85_theta_t_add_four`,
   `p85_theta_t_add_eight`), term by term.
+* pp. 86–88: `Θ(v|t) = i e^{iπt/4 − iπv} θ(v + ½ − t/2 | t)` with Mathlib's `jacobiTheta₂`
+  (`Θ_eq_jacobiTheta₂`); the sine form (6) (`p86_sine_form`); (7),
+  `Σ e^{−an² + bn + c} = −e^{c + b/2 − a/4} Θ((b − a − iπ)/2iπ | ia/π)` (`p86_sum`); the boxed
+  transformation (10), `Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) i√(i/t)` (`p87_transformation`), and
+  (11) (`p87_derivative`). On p. 88 the reduction to `Re T ≥ 1` or `Re 1/T ≥ 1` fails for complex
+  `T` (`p88_reduction_false`; true for real `T`, `p88_reduction_real`), and the cosine form of
+  `Θ₂` lacks `(−1)ⁿ` (`p88_Θ₂_page_false`; corrected, `p88_Θ₂_cos`).
 * p. 90: `g₂ = −4(e₂e₃ + e₃e₁ + e₁e₂)`, `g₃ = 4e₁e₂e₃` (`p90_g`); the page's `g₂` without
   the sign is false (`p90_page_false`).
 * p. 92: for the hexagonal lattice `G₄ = 0`, so `J(½ + i√3/2) = 0`, not 1 as the page says
@@ -62,8 +81,8 @@ under the page's names, and the algebraic identities between the classical formu
 
 namespace Grothendieck.Folder62Classical
 
-open Complex PeriodPair
-open scoped Real
+open Complex PeriodPair Filter
+open scoped Real Topology
 
 /-! ### Pages 59–61 -/
 
@@ -103,6 +122,40 @@ theorem p60_theorem_I (L : PeriodPair) (f : ℂ → ℂ) (hf : Differentiable �
   exact hf.apply_eq_apply_of_bounded
     (IsZLattice.isCompact_range_of_periodic L.lattice f hf.continuous hper).isBounded z w
 
+/-- An elliptic function of periods `ω₁`, `ω₂`: meromorphic on `ℂ` and periodic with both. -/
+def IsEllipticFn (L : PeriodPair) (f : ℂ → ℂ) : Prop :=
+  Meromorphic f ∧ f.Periodic L.ω₁ ∧ f.Periodic L.ω₂
+
+/-- **Page 60** (« L'ens. des val. prises par `f(z)` dans un par. des périodes est égal à
+l'ensemble des valeurs prises dans tout le plan »): a function with the periods `ω₁`, `ω₂` takes
+on the half-open parallelogram `{aω₁ + bω₂ | 0 ≤ a, b < 1}` all its values. -/
+@[montpellier "62, 60"]
+theorem p60_values (L : PeriodPair) {α : Type*} (f : ℂ → α) (h₁ : f.Periodic L.ω₁)
+    (h₂ : f.Periodic L.ω₂) : f '' ZSpan.fundamentalDomain L.basis = Set.range f := by
+  refine Set.Subset.antisymm (Set.image_subset_range _ _) ?_
+  rintro _ ⟨z, rfl⟩
+  refine ⟨ZSpan.fract L.basis z, ZSpan.fract_mem_fundamentalDomain _ z, ?_⟩
+  have hm : (ZSpan.floor L.basis z : ℂ) ∈ L.lattice := by
+    rw [L.lattice_eq_span_range_basis]; exact (ZSpan.floor L.basis z).property
+  obtain ⟨m, n, hmn⟩ := PeriodPair.mem_lattice.1 hm
+  rw [ZSpan.fract_apply, ← hmn, sub_add_eq_sub_sub]
+  rw [(h₂.int_mul n).sub_eq, (h₁.int_mul m).sub_eq]
+
+theorem periodic_deriv {f : ℂ → ℂ} {c : ℂ} (h : f.Periodic c) : (deriv f).Periodic c :=
+  fun x => by rw [← deriv_comp_add_const, show (fun y => f (y + c)) = f from funext h]
+
+/-- **Page 60** (« Remarque que la somme, le produit, le quotient, la dérivée, de fonctions
+elliptiques de m. périodes sont de m. périodes »). -/
+@[montpellier "62, 60"]
+theorem p60_closed (L : PeriodPair) {f g : ℂ → ℂ} (hf : IsEllipticFn L f)
+    (hg : IsEllipticFn L g) :
+    IsEllipticFn L (f + g) ∧ IsEllipticFn L (f * g) ∧ IsEllipticFn L (f / g) ∧
+      IsEllipticFn L (deriv f) := by
+  obtain ⟨mf, f₁, f₂⟩ := hf
+  obtain ⟨mg, g₁, g₂⟩ := hg
+  exact ⟨⟨mf.add mg, f₁.add g₁, f₂.add g₂⟩, ⟨mf.mul mg, f₁.mul g₁, f₂.mul g₂⟩,
+    ⟨mf.div mg, f₁.div g₁, f₂.div g₂⟩, ⟨mf.deriv, periodic_deriv f₁, periodic_deriv f₂⟩⟩
+
 /-- **Page 61** (« Elle est paire »), and p. 75: `℘` is even (Mathlib). -/
 @[montpellier "62, 61"]
 theorem p61_even (L : PeriodPair) (z : ℂ) : ℘[L] (-z) = ℘[L] z :=
@@ -136,6 +189,257 @@ theorem p61_e_root (L : PeriodPair) {w : ℂ} (hw : w ∈ L.lattice) (hw2 : w / 
   have := L.derivWeierstrassP_sq (w / 2) hw2
   rw [p61_derivWeierstrassP_half L hw] at this
   linear_combination -this
+
+theorem isOpen_compl_lattice (L : PeriodPair) : IsOpen (L.lattice : Set ℂ)ᶜ :=
+  L.isClosed_lattice.isOpen_compl
+
+/-- The complement of the lattice is connected (the lattice is countable). -/
+theorem isPreconnected_compl_lattice (L : PeriodPair) : IsPreconnected (L.lattice : Set ℂ)ᶜ :=
+  (Set.Countable.isConnected_compl_of_one_lt_rank (by simp)
+    (countable_of_Lindelof_of_discrete (X := L.lattice))).isPreconnected
+
+/-- `℘'` does not vanish identically off the lattice: otherwise `℘` would be constant there,
+against its double pole at `0`. -/
+theorem not_eqOn_derivWeierstrassP_zero (L : PeriodPair) :
+    ¬ Set.EqOn ℘'[L] 0 (L.lattice : Set ℂ)ᶜ := by
+  intro h
+  obtain ⟨a, ha⟩ := (isOpen_compl_lattice L).exists_is_const_of_deriv_eq_zero
+    (isPreconnected_compl_lattice L) L.differentiableOn_weierstrassP
+    (fun z hz => by rw [L.deriv_weierstrassP]; exact h hz)
+  have h1 : ℘[L] =ᶠ[𝓝[≠] (0 : ℂ)] fun _ => a := by
+    filter_upwards [nhdsWithin_le_nhds (L.compl_lattice_sdiff_singleton_mem_nhds 0),
+      self_mem_nhdsWithin] with z hz hz0
+    exact ha z fun hzl => hz ⟨hzl, hz0⟩
+  have h2 := L.order_weierstrassP 0 (zero_mem _)
+  rw [meromorphicOrderAt_congr h1] at h2
+  classical
+  rw [meromorphicOrderAt_const] at h2
+  split_ifs at h2 <;> exact absurd h2 (by decide)
+
+theorem hasDerivAt_weierstrassP (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
+    HasDerivAt ℘[L] (℘'[L] z) z := by
+  have := ((L.analyticOnNhd_weierstrassP z hz).differentiableAt).hasDerivAt
+  rwa [L.deriv_weierstrassP] at this
+
+/-- **Page 61** (and p. 80, (6)): `℘'' = 6℘² − g₂/2` off the lattice. Differentiating the
+differential equation gives `2℘'(℘'' − 6℘² + g₂/2) = 0`; `℘'` is not identically zero, and the
+complement of the lattice is connected. -/
+@[montpellier "62, 61"]
+theorem p61_second_derivative (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
+    deriv ℘'[L] z = 6 * ℘[L] z ^ 2 - L.g₂ / 2 := by
+  have hU := isOpen_compl_lattice L
+  have hP : AnalyticOnNhd ℂ ℘[L] (L.lattice : Set ℂ)ᶜ := L.analyticOnNhd_weierstrassP
+  have hP' : AnalyticOnNhd ℂ ℘'[L] (L.lattice : Set ℂ)ᶜ := L.analyticOnNhd_derivWeierstrassP
+  set h : ℂ → ℂ := fun w => deriv ℘'[L] w - (6 * ℘[L] w ^ 2 - L.g₂ / 2) with hdef
+  have hh : AnalyticOnNhd ℂ h (L.lattice : Set ℂ)ᶜ := by
+    intro w hw
+    have := (hP' w hw).deriv
+    have := hP w hw
+    fun_prop
+  have key : ∀ w ∉ L.lattice, ℘'[L] w * h w = 0 := by
+    intro w hw
+    have hev : (fun x => ℘'[L] x ^ 2 - (4 * ℘[L] x ^ 3 - L.g₂ * ℘[L] x - L.g₃)) =ᶠ[𝓝 w]
+        fun _ => (0 : ℂ) := by
+      filter_upwards [hU.mem_nhds hw] with x hx
+      rw [L.derivWeierstrassP_sq x hx]; ring
+    have hd := hev.deriv_eq
+    have d1 := hasDerivAt_weierstrassP L hw
+    have d2 : HasDerivAt ℘'[L] (deriv ℘'[L] w) w := (hP' w hw).differentiableAt.hasDerivAt
+    have d3 : HasDerivAt (fun x => ℘'[L] x ^ 2 - (4 * ℘[L] x ^ 3 - L.g₂ * ℘[L] x - L.g₃))
+        (2 * ℘'[L] w * deriv ℘'[L] w - (12 * ℘[L] w ^ 2 * ℘'[L] w - L.g₂ * ℘'[L] w)) w := by
+      convert (d2.pow 2).sub ((((d1.pow 3).const_mul 4).sub (d1.const_mul L.g₂)).sub_const L.g₃)
+        using 1
+      norm_num
+      ring
+    rw [d3.deriv, deriv_const] at hd
+    simp only [hdef]
+    linear_combination hd / 2
+  rcases (hP' z hz).eventually_eq_zero_or_eventually_ne_zero with h0 | hne
+  · exact absurd (hP'.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+      (isPreconnected_compl_lattice L) hz h0) (not_eqOn_derivWeierstrassP_zero L)
+  · have hfreq : ∃ᶠ w in 𝓝[≠] z, h w = 0 := by
+      refine Eventually.frequently ?_
+      filter_upwards [hne, nhdsWithin_le_nhds (hU.mem_nhds hz)] with w hw hwU
+      exact (mul_eq_zero.1 (key w hwU)).resolve_left hw
+    have := hh.eqOn_zero_of_preconnected_of_frequently_eq_zero (isPreconnected_compl_lattice L)
+      hz hfreq hz
+    simp only [hdef, Pi.zero_apply] at this
+    exact sub_eq_zero.1 this
+
+/-- **Page 61** (and p. 80, (6)): `℘''' = 12℘℘'` off the lattice. -/
+@[montpellier "62, 61"]
+theorem p61_third_derivative (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
+    deriv (deriv ℘'[L]) z = 12 * ℘[L] z * ℘'[L] z := by
+  have hev : deriv ℘'[L] =ᶠ[𝓝 z] fun w => 6 * ℘[L] w ^ 2 - L.g₂ / 2 := by
+    filter_upwards [(isOpen_compl_lattice L).mem_nhds hz] with w hw using
+      p61_second_derivative L hw
+  rw [hev.deriv_eq]
+  have d : HasDerivAt (fun w => 6 * ℘[L] w ^ 2 - L.g₂ / 2) (12 * ℘[L] z * ℘'[L] z) z := by
+    convert (((hasDerivAt_weierstrassP L hz).pow 2).const_mul 6).sub_const (L.g₂ / 2) using 1
+    norm_num
+    ring
+  exact d.deriv
+
+open Polynomial in
+/-- The polynomials of page 61: `P₀ = X`,
+`P_{n+1} = (6X² − g₂/2) P_n' + (4X³ − g₂X − g₃) P_n''`, so that `℘^{(2n)} = P_n(℘)`. -/
+noncomputable def wpPoly (g₂ g₃ : ℂ) : ℕ → ℂ[X]
+  | 0 => X
+  | n + 1 => (C 6 * X ^ 2 - C (g₂ / 2)) * derivative (wpPoly g₂ g₃ n) +
+      (C 4 * X ^ 3 - C g₂ * X - C g₃) * derivative (derivative (wpPoly g₂ g₃ n))
+
+open Polynomial in
+/-- `P_n` has degree at most `n + 1`, and its coefficient of `X^{n+1}` is `(2n + 1)!`. -/
+theorem wpPoly_degree (g₂ g₃ : ℂ) (n : ℕ) :
+    (wpPoly g₂ g₃ n).natDegree ≤ n + 1 ∧
+      (wpPoly g₂ g₃ n).coeff (n + 1) = (Nat.factorial (2 * n + 1) : ℂ) := by
+  induction n with
+  | zero => simp [wpPoly]
+  | succ n ih =>
+    obtain ⟨hd, hc⟩ := ih
+    set P := wpPoly g₂ g₃ n with hP
+    have hz : ∀ m, n + 1 < m → P.coeff m = 0 := fun m hm =>
+      coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hd hm)
+    have hd1 : (derivative P).natDegree ≤ n := by
+      have := natDegree_derivative_le P; omega
+    constructor
+    · show (wpPoly g₂ g₃ (n + 1)).natDegree ≤ n + 1 + 1
+      simp only [wpPoly, ← hP]
+      refine natDegree_add_le_of_degree_le ?_ ?_
+      · refine (natDegree_mul_le).trans ?_
+        have : (C (6 : ℂ) * X ^ 2 - C (g₂ / 2)).natDegree ≤ 2 := by compute_degree
+        omega
+      · rcases n with _ | k
+        · have h0 : (derivative P).natDegree = 0 := by omega
+          rw [derivative_of_natDegree_zero h0, mul_zero, natDegree_zero]; omega
+        · refine (natDegree_mul_le).trans ?_
+          have : (C (4 : ℂ) * X ^ 3 - C g₂ * X - C g₃).natDegree ≤ 3 := by compute_degree
+          have := natDegree_derivative_le (derivative P)
+          omega
+    · show (wpPoly g₂ g₃ (n + 1)).coeff (n + 1 + 1) = _
+      simp only [wpPoly, ← hP]
+      have e1 : (C (6 : ℂ) * X ^ 2 - C (g₂ / 2)) * derivative P =
+          C 6 * (X ^ 2 * derivative P) - C (g₂ / 2) * derivative P := by ring
+      have e2 : (C (4 : ℂ) * X ^ 3 - C g₂ * X - C g₃) * derivative (derivative P) =
+          C 4 * (X ^ 3 * derivative (derivative P)) - C g₂ * (X ^ 1 * derivative (derivative P))
+            - C g₃ * derivative (derivative P) := by ring
+      rw [coeff_add, e1, e2]
+      simp only [coeff_sub, coeff_C_mul, coeff_X_pow_mul', coeff_derivative]
+      rw [hz (n + 1 + 1 + 1) (by omega), hz (n + 1 + 1 + 1 + 1) (by omega),
+        hz (n + 1 + 1 - 1 + 1 + 1) (by omega)]
+      rcases n with _ | k
+      · simp only [hc]; norm_num [Nat.factorial]
+      · simp only [show 2 ≤ k + 1 + 1 + 1 from by omega, show 3 ≤ k + 1 + 1 + 1 from by omega,
+          ite_true, show k + 1 + 1 + 1 - 2 = k + 1 from by omega,
+          show k + 1 + 1 + 1 - 3 + 1 + 1 = k + 1 + 1 from by omega, hc]
+        have hf : ((2 * (k + 1 + 1) + 1).factorial : ℂ) =
+            (2 * (k + 1) + 1 + 1 + 1) * ((2 * (k + 1) + 1 + 1) * (2 * (k + 1) + 1).factorial) := by
+          rw [show 2 * (k + 1 + 1) + 1 = (2 * (k + 1) + 1) + 1 + 1 from by ring,
+            Nat.factorial_succ, Nat.factorial_succ]
+          push_cast
+          ring
+        rw [hf]
+        push_cast
+        ring
+
+theorem iteratedDeriv_weierstrassP_eq (L : PeriodPair) (n : ℕ) :
+    (∀ z ∉ L.lattice, iteratedDeriv (2 * n) ℘[L] z = (wpPoly L.g₂ L.g₃ n).eval (℘[L] z)) ∧
+    (∀ z ∉ L.lattice, iteratedDeriv (2 * n + 1) ℘[L] z =
+      ℘'[L] z * (Polynomial.derivative (wpPoly L.g₂ L.g₃ n)).eval (℘[L] z)) := by
+  have hU := isOpen_compl_lattice L
+  induction n with
+  | zero =>
+    refine ⟨fun z _ => by simp [wpPoly], fun z _ => by simp [wpPoly]⟩
+  | succ n ih =>
+    obtain ⟨-, h1⟩ := ih
+    set Q := Polynomial.derivative (wpPoly L.g₂ L.g₃ n)
+    have hev : ∀ z ∉ L.lattice, iteratedDeriv (2 * n + 1) ℘[L] =ᶠ[𝓝 z]
+        fun w => ℘'[L] w * Q.eval (℘[L] w) := fun z hz => by
+      filter_upwards [hU.mem_nhds hz] with w hw using h1 w hw
+    have heven : ∀ z ∉ L.lattice,
+        iteratedDeriv (2 * (n + 1)) ℘[L] z = (wpPoly L.g₂ L.g₃ (n + 1)).eval (℘[L] z) := by
+      intro z hz
+      rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, iteratedDeriv_succ, (hev z hz).deriv_eq]
+      have d1 := hasDerivAt_weierstrassP L hz
+      have d2 : HasDerivAt ℘'[L] (deriv ℘'[L] z) z :=
+        (L.analyticOnNhd_derivWeierstrassP z hz).differentiableAt.hasDerivAt
+      have d : HasDerivAt (fun w => ℘'[L] w * Q.eval (℘[L] w))
+          (deriv ℘'[L] z * Q.eval (℘[L] z) +
+            ℘'[L] z * ((Polynomial.derivative Q).eval (℘[L] z) * ℘'[L] z)) z :=
+        d2.mul ((Q.hasDerivAt (℘[L] z)).comp z d1)
+      rw [d.deriv, p61_second_derivative L hz]
+      have hsq := L.derivWeierstrassP_sq z hz
+      simp only [wpPoly, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_sub,
+        Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
+      rw [show Polynomial.derivative (Polynomial.derivative (wpPoly L.g₂ L.g₃ n)) =
+        Polynomial.derivative Q from rfl]
+      linear_combination (Polynomial.eval (℘[L] z) (Polynomial.derivative Q)) * hsq
+    refine ⟨heven, fun z hz => ?_⟩
+    have hev2 : iteratedDeriv (2 * (n + 1)) ℘[L] =ᶠ[𝓝 z]
+        fun w => (wpPoly L.g₂ L.g₃ (n + 1)).eval (℘[L] w) := by
+      filter_upwards [hU.mem_nhds hz] with w hw using heven w hw
+    have d : HasDerivAt (fun w => (wpPoly L.g₂ L.g₃ (n + 1)).eval (℘[L] w))
+        ((Polynomial.derivative (wpPoly L.g₂ L.g₃ (n + 1))).eval (℘[L] z) * ℘'[L] z) z :=
+      (Polynomial.hasDerivAt _ _).comp z (hasDerivAt_weierstrassP L hz)
+    rw [iteratedDeriv_succ, hev2.deriv_eq, d.deriv]
+    ring
+
+/-- **Page 61** (« `℘^{(2n)}z` s'exprime en fonction de `℘z` par un polynôme de degré `n + 1` ;
+`℘^{(2n+1)}z` par le produit par `℘'z` d'un polynôme en `℘z` de degré `n` »). -/
+@[montpellier "62, 61"]
+theorem p61_higher_derivatives (L : PeriodPair) (n : ℕ) :
+    ∃ P : Polynomial ℂ, P.natDegree = n + 1 ∧ (Polynomial.derivative P).natDegree = n ∧
+      ∀ z ∉ L.lattice, iteratedDeriv (2 * n) ℘[L] z = P.eval (℘[L] z) ∧
+        iteratedDeriv (2 * n + 1) ℘[L] z = ℘'[L] z * (Polynomial.derivative P).eval (℘[L] z) := by
+  obtain ⟨hd, hc⟩ := wpPoly_degree L.g₂ L.g₃ n
+  have hdeg : (wpPoly L.g₂ L.g₃ n).natDegree = n + 1 :=
+    Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hd (by
+      rw [hc]; exact_mod_cast (Nat.factorial_pos _).ne')
+  refine ⟨wpPoly L.g₂ L.g₃ n, hdeg, by rw [Polynomial.natDegree_derivative, hdeg]; rfl,
+    fun z hz => ⟨(iteratedDeriv_weierstrassP_eq L n).1 z hz,
+      (iteratedDeriv_weierstrassP_eq L n).2 z hz⟩⟩
+
+/-- His `c_k = (2k + 1) Σ' w^{-2k-2}` (p. 78, (3)), in Mathlib's `G`. -/
+noncomputable def cCoeff (L : PeriodPair) (k : ℕ) : ℂ := (2 * k + 1) * L.G (2 * k + 2)
+
+theorem weierstrassP_sub_inv_sq (L : PeriodPair) (z : ℂ) :
+    ℘[L] z - 1 / z ^ 2 = L.weierstrassPExcept 0 z := by
+  have := L.weierstrassPExcept_add ⟨0, zero_mem _⟩ z
+  simp only [sub_zero, div_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+    sub_zero] at this
+  rw [← this]; ring
+
+/-- **Page 78, (2), (3)**: `℘z − 1/z²` is analytic at `0`, with the power series
+`Σ_{i ≥ 1} (i + 1) G_{i+2} zⁱ`: its coefficient of `z^{2k}` is `c_k` (`p78_coeff_even`), those of
+odd order vanish (`p78_coeff_odd`), and so does the constant term. -/
+@[montpellier "62, 78"]
+theorem p78_series (L : PeriodPair) :
+    HasFPowerSeriesAt (fun z => ℘[L] z - 1 / z ^ 2)
+      (FormalMultilinearSeries.ofScalars ℂ fun i : ℕ =>
+        if i = 0 then 0 else (i + 1) * L.G (i + 2)) 0 := by
+  have := L.hasFPowerSeriesAt_weierstrassPExcept 0
+  simp only [weierstrassPExcept_zero, sumInvPow_zero] at this
+  convert this using 1
+  ext z
+  exact weierstrassP_sub_inv_sq L z
+
+@[montpellier "62, 78"]
+theorem p78_coeff_even (L : PeriodPair) (k : ℕ) (hk : k ≠ 0) :
+    (fun i : ℕ => if i = 0 then (0 : ℂ) else (i + 1) * L.G (i + 2)) (2 * k) = cCoeff L k := by
+  simp only [cCoeff, hk, mul_eq_zero, OfNat.ofNat_ne_zero, false_or, ite_false]
+  push_cast; ring
+
+@[montpellier "62, 78"]
+theorem p78_coeff_odd (L : PeriodPair) (k : ℕ) :
+    (fun i : ℕ => if i = 0 then (0 : ℂ) else (i + 1) * L.G (i + 2)) (2 * k + 1) = 0 := by
+  simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ite_false]
+  rw [L.G_eq_zero_of_odd _ ⟨k + 1, by ring⟩, mul_zero]
+
+/-- **Page 79** (« `g₂ = 20c₁`, `g₃ = 28c₂` »), with `c₁`, `c₂` the coefficients of
+`p78_series`. -/
+@[montpellier "62, 79"]
+theorem p79_g (L : PeriodPair) : L.g₂ = 20 * cCoeff L 1 ∧ L.g₃ = 28 * cCoeff L 2 := by
+  constructor <;> simp only [PeriodPair.g₂, PeriodPair.g₃, cCoeff] <;> norm_num <;> ring
 
 /-- **Page 80, (7)**: from `℘ = z⁻² + c₁z² + c₂z⁴ + c₃z⁶ + c₄z⁸ + ⋯` and `℘'' = 6℘² − g₂/2`
 (`g₂ = 20c₁`), the coefficients of `z⁴` and `z⁶` give `30c₃ = 6(2c₃ + c₁²)` and
@@ -344,6 +648,289 @@ theorem p85_theta_t_add_four (v t : ℂ) : Θ v (t + 4) = -Θ v t := by
 theorem p85_theta_t_add_eight (v t : ℂ) : Θ v (t + 8) = Θ v t := by
   rw [show t + 8 = t + 4 + 4 by ring, p85_theta_t_add_four, p85_theta_t_add_four, neg_neg]
 
+/-! ### Pages 86–88: `Θ` as a Jacobi theta function, the transformation `t ↦ −1/t` -/
+
+theorem neg_one_zpow_eq_exp (n : ℤ) : (-1 : ℂ) ^ n = exp (π * I * n) := by
+  rw [mul_comm, exp_intCast_mul, exp_pi_mul_I]
+
+theorem θterm_eq (v t : ℂ) (n : ℤ) :
+    θterm v t n = exp (π * I * t / 4 - π * I * v) *
+      jacobiTheta₂_term n (v + 1 / 2 - t / 2) t := by
+  rw [θterm, jacobiTheta₂_term, neg_one_zpow_eq_exp, ← exp_add, ← exp_add]
+  congr 1
+  ring
+
+/-- `Θ(v|t) = i e^{iπt/4 − iπv} θ(v + ½ − t/2 | t)`, with Mathlib's
+`jacobiTheta₂ z τ = Σ e^{2πinz + πin²τ}`. -/
+theorem Θ_eq_jacobiTheta₂ (v t : ℂ) :
+    Θ v t = I * exp (π * I * t / 4 - π * I * v) * jacobiTheta₂ (v + 1 / 2 - t / 2) t := by
+  rw [Θ, jacobiTheta₂]
+  simp_rw [θterm_eq]
+  rw [tsum_mul_left]
+  have : -(1 / I) = I := by rw [one_div, inv_I, neg_neg]
+  rw [this]
+  ring
+
+theorem summable_θterm (v : ℂ) {t : ℂ} (ht : 0 < t.im) : Summable (θterm v t) := by
+  rw [show θterm v t = fun n => _ from funext (θterm_eq v t)]
+  exact ((summable_jacobiTheta₂_term_iff _ _).2 ht).mul_left _
+
+/-- **Page 86, (6)**: the sine form
+`Θ(v|t) = 2 Σ_{n ≥ 1} (−1)^{n−1} e^{(n−½)² iπt} sin (2n − 1)πv` (index shifted to `n ≥ 0`). -/
+@[montpellier "62, 86"]
+theorem p86_sine_form (v : ℂ) {t : ℂ} (ht : 0 < t.im) :
+    HasSum (fun n : ℕ => 2 * ((-1 : ℂ) ^ n * exp (((n : ℂ) + 1 / 2) ^ 2 * I * π * t) *
+      sin ((2 * n + 1) * π * v))) (Θ v t) := by
+  have hs := (summable_θterm v ht).hasSum
+  have hg : HasSum (fun n : ℤ => θterm v t (n + 1)) (∑' n : ℤ, θterm v t n) :=
+    (Equiv.addRight (1 : ℤ)).hasSum_iff.2 hs
+  have hp := (hg.nat_add_neg_add_one).mul_left (-(1 / I))
+  rw [← Θ] at hp
+  convert hp using 2 with n
+  have hI : -(1 / I) = I := by rw [one_div, inv_I, neg_neg]
+  have z1 : (-1 : ℂ) ^ ((n : ℤ) + 1) = -(-1 : ℂ) ^ n := by
+    rw [zpow_add₀ (by norm_num), zpow_natCast, zpow_one, mul_neg_one]
+  have z2 : (-1 : ℂ) ^ (-((n : ℤ) + 1) + 1) = (-1 : ℂ) ^ n := by
+    rw [show -((n : ℤ) + 1) + 1 = -(n : ℤ) by ring, zpow_neg, zpow_natCast, ← inv_pow, inv_neg,
+      inv_one]
+  simp only [θterm, z1, z2, hI, sin, Int.cast_add, Int.cast_neg, Int.cast_natCast,
+    Int.cast_one]
+  rw [show (((n : ℂ) + 1 - 1 / 2) ^ 2 * I * π * t + (2 * ((n : ℂ) + 1) - 1) * I * π * v) =
+      ((n : ℂ) + 1 / 2) ^ 2 * I * π * t + (2 * n + 1) * π * v * I by ring,
+    show ((-((n : ℂ) + 1) + 1 - 1 / 2) ^ 2 * I * π * t + (2 * (-((n : ℂ) + 1) + 1) - 1) * I * π * v)
+      = ((n : ℂ) + 1 / 2) ^ 2 * I * π * t + -((2 * n + 1) * π * v) * I by ring,
+    exp_add, exp_add]
+  ring_nf
+
+/-- **Page 86, (7)**: `Σ e^{−an² + bn + c} = −e^{c + b/2 − a/4} Θ((b − a − iπ)/2iπ | ia/π)`,
+term by term. -/
+@[montpellier "62, 86"]
+theorem p86_sum (a b c : ℂ) :
+    ∑' n : ℤ, exp (-a * n ^ 2 + b * n + c) =
+      -exp (c + b / 2 - a / 4) * Θ ((b - a - I * π) / (2 * I * π)) (I * a / π) := by
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
+  have hterm : ∀ n : ℤ, θterm ((b - a - I * π) / (2 * I * π)) (I * a / π) n =
+      (I * exp (a / 4 - b / 2 - c)) * exp (-a * n ^ 2 + b * n + c) := by
+    intro n
+    rw [θterm, neg_one_zpow_eq_exp, ← exp_add]
+    rw [show I * exp (a / 4 - b / 2 - c) = exp (π * I / 2 + (a / 4 - b / 2 - c)) by
+      rw [exp_add, show π * I / 2 = π / 2 * I by ring, exp_pi_div_two_mul_I], ← exp_add]
+    congr 1
+    field_simp
+    ring_nf
+    rw [I_sq]
+    ring
+  rw [Θ]
+  simp_rw [hterm]
+  rw [tsum_mul_left, ← mul_assoc, ← mul_assoc]
+  have : -exp (c + b / 2 - a / 4) * -(1 / I) * (I * exp (a / 4 - b / 2 - c)) = 1 := by
+    rw [show -exp (c + b / 2 - a / 4) * -(1 / I) * (I * exp (a / 4 - b / 2 - c)) =
+      exp (c + b / 2 - a / 4) * exp (a / 4 - b / 2 - c) * (I / I) by ring, div_self I_ne_zero,
+      ← exp_add]
+    simp only [mul_one]
+    rw [show c + b / 2 - a / 4 + (a / 4 - b / 2 - c) = 0 by ring, exp_zero]
+  rw [this, one_mul]
+
+theorem im_neg_inv_pos {t : ℂ} (ht : 0 < t.im) : 0 < (-1 / t).im := by
+  have hn : 0 < normSq t := normSq_pos.2 (fun h => by simp [h] at ht)
+  rw [neg_div, neg_im, one_div, inv_im, neg_div, neg_neg]
+  exact div_pos ht hn
+
+theorem cpow_half_inv {t : ℂ} (ht : 0 < t.im) :
+    1 / (-I * t) ^ (1 / 2 : ℂ) = (I / t) ^ (1 / 2 : ℂ) := by
+  have ht0 : t ≠ 0 := fun h => by simp [h] at ht
+  have harg : (-I * t).arg ≠ π := by
+    rw [Ne, arg_eq_pi_iff]
+    intro h
+    have : (-I * t).re = t.im := by simp
+    linarith [h.1]
+  rw [show I / t = (-I * t)⁻¹ by field_simp; exact I_sq, inv_cpow _ _ harg, one_div]
+
+/-- **Page 87, (10)** (boxed): `Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) i √(i/t)`, with the principal
+determination of `√(i/t)` (`Re (i/t) > 0`), as the page says; from Mathlib's functional
+equation of `θ`. -/
+@[montpellier "62, 87"]
+theorem p87_transformation (v : ℂ) {t : ℂ} (ht : 0 < t.im) :
+    Θ v t = exp (-(I * π * v ^ 2 / t)) * Θ (v / t) (-1 / t) * (I * (I / t) ^ (1 / 2 : ℂ)) := by
+  have ht0 : t ≠ 0 := fun h => by simp [h] at ht
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
+  have hz : jacobiTheta₂ ((v + 1 / 2 - t / 2) / t) (-1 / t) =
+      jacobiTheta₂ (v / t + 1 / 2 - (-1 / t) / 2) (-1 / t) := by
+    rw [← jacobiTheta₂_add_left]
+    congr 1
+    field_simp
+    ring
+  have he : exp (π * I * t / 4 - π * I * v) * exp (-π * I * (v + 1 / 2 - t / 2) ^ 2 / t) =
+      I * (exp (-(I * π * v ^ 2 / t)) * exp (π * I * (-1 / t) / 4 - π * I * (v / t))) := by
+    have e : exp (π * I * t / 4 - π * I * v) * exp (-π * I * (v + 1 / 2 - t / 2) ^ 2 / t) =
+        exp (π / 2 * I) *
+          (exp (-(I * π * v ^ 2 / t)) * exp (π * I * (-1 / t) / 4 - π * I * (v / t))) := by
+      rw [← exp_add, ← exp_add, ← exp_add]
+      congr 1
+      field_simp
+      ring
+    rwa [exp_pi_div_two_mul_I] at e
+  rw [Θ_eq_jacobiTheta₂, Θ_eq_jacobiTheta₂, jacobiTheta₂_functional_equation, hz,
+    ← cpow_half_inv ht]
+  linear_combination (I * (1 / (-I * t) ^ (1 / 2 : ℂ)) *
+    jacobiTheta₂ (v / t + 1 / 2 - (-1 / t) / 2) (-1 / t)) * he
+
+theorem differentiableAt_Θ (v : ℂ) {t : ℂ} (ht : 0 < t.im) :
+    DifferentiableAt ℂ (fun w => Θ w t) v := by
+  simp_rw [Θ_eq_jacobiTheta₂]
+  have h : DifferentiableAt ℂ (fun w => jacobiTheta₂ (w + 1 / 2 - t / 2) t) v :=
+    (differentiableAt_jacobiTheta₂_fst _ ht).comp v (by fun_prop)
+  fun_prop
+
+theorem Θ_zero (t : ℂ) : Θ 0 t = 0 := by
+  have h := p85_theta_odd 0 t
+  rw [neg_zero] at h
+  exact CharZero.eq_neg_self_iff.1 h
+
+/-- **Page 87, (11)**: `Θ'_v(0|t) = (i/t) √(i/t) Θ'_v(0 | −1/t)`, by differentiating (10) at
+`v = 0`. -/
+@[montpellier "62, 87"]
+theorem p87_derivative (t : ℂ) (ht : 0 < t.im) :
+    deriv (fun v => Θ v t) 0 =
+      I / t * (I / t) ^ (1 / 2 : ℂ) * deriv (fun v => Θ v (-1 / t)) 0 := by
+  have ht' := im_neg_inv_pos ht
+  have hf : (fun v => Θ v t) = fun v => exp (-(I * π * v ^ 2 / t)) * Θ (v / t) (-1 / t) *
+      (I * (I / t) ^ (1 / 2 : ℂ)) := funext fun v => p87_transformation v ht
+  have d1 : HasDerivAt (fun v => exp (-(I * π * v ^ 2 / t)))
+      (exp (-(I * π * 0 ^ 2 / t)) * -(I * π * (2 * 0) / t)) 0 := by
+    have := ((hasDerivAt_pow 2 (0 : ℂ)).const_mul (I * π)).div_const t |>.neg |>.cexp
+    convert this using 1
+    ring
+  have d2 : HasDerivAt (fun v => Θ (v / t) (-1 / t))
+      (deriv (fun w => Θ w (-1 / t)) (0 / t) * (1 / t)) 0 :=
+    (differentiableAt_Θ _ ht').hasDerivAt.comp 0 ((hasDerivAt_id 0).div_const t)
+  have d : HasDerivAt (fun v => exp (-(I * π * v ^ 2 / t)) * Θ (v / t) (-1 / t) *
+      (I * (I / t) ^ (1 / 2 : ℂ))) ((exp (-(I * π * 0 ^ 2 / t)) * -(I * π * (2 * 0) / t) *
+        Θ (0 / t) (-1 / t) + exp (-(I * π * 0 ^ 2 / t)) *
+          (deriv (fun w => Θ w (-1 / t)) (0 / t) * (1 / t))) * (I * (I / t) ^ (1 / 2 : ℂ))) 0 :=
+    (d1.mul d2).mul_const _
+  rw [hf, d.deriv]
+  simp only [zero_div, Θ_zero, mul_zero, zero_add, zero_pow two_ne_zero, neg_zero, exp_zero,
+    one_mul]
+  ring
+
+/-- **Page 88**: « si donc `Re T ≯ 1`, alors on a `Re 1/T > 1` [ou `Re T > 1`] », to make
+`|h| ≤ e^{−π}` with `h = e^{−πT}` or `e^{−π/T}`: false for complex `T`. For `T = ½ + 10i`
+(`Re T > 0`), neither `Re T` nor `Re 1/T` reaches 1, whichever strictness is read. -/
+@[montpellier "62, 88"]
+theorem p88_reduction_false :
+    let T : ℂ := 1 / 2 + 10 * I
+    0 < T.re ∧ ¬ 1 ≤ T.re ∧ ¬ 1 ≤ (1 / T).re := by
+  intro T
+  have hre : T.re = 1 / 2 := by simp [T]
+  have hinv : (1 / T).re = 2 / 401 := by
+    rw [one_div, inv_re, hre]
+    simp only [normSq_apply, T]
+    norm_num
+  refine ⟨by rw [hre]; norm_num, by rw [hre]; norm_num, by rw [hinv]; norm_num⟩
+
+/-- **Page 88**, corrected for real `T > 0`: `T ≥ 1` or `1/T ≥ 1`. -/
+theorem p88_reduction_real {T : ℝ} (hT : 0 < T) : 1 ≤ T ∨ 1 ≤ 1 / T := by
+  rcases le_total 1 T with h | h
+  · exact Or.inl h
+  · exact Or.inr (by rw [le_div_iff₀ hT]; linarith)
+
+/-- The page's `Θ₂(v|t) = Σ (−1)ⁿ e^{n² iπt + 2niπv}` (p. 88, (14)). -/
+noncomputable def Θ₂ (v t : ℂ) : ℂ :=
+  ∑' n : ℤ, (-1 : ℂ) ^ n * exp (n ^ 2 * I * π * t + 2 * n * I * π * v)
+
+theorem Θ₂_term_eq (v t : ℂ) (n : ℤ) :
+    (-1 : ℂ) ^ n * exp (n ^ 2 * I * π * t + 2 * n * I * π * v) =
+      jacobiTheta₂_term n (v + 1 / 2) t := by
+  rw [jacobiTheta₂_term, neg_one_zpow_eq_exp, ← exp_add]
+  congr 1
+  ring
+
+/-- **Page 88, (14)**, corrected: `Θ₂(v|t) = 1 + 2 Σ_{n ≥ 1} (−1)ⁿ e^{n² iπt} cos 2nπv` (the
+factor `(−1)ⁿ` of the exponential form kept; index shifted to `n ≥ 0`). -/
+theorem p88_Θ₂_cos (v : ℂ) {t : ℂ} (ht : 0 < t.im) :
+    HasSum (fun n : ℕ => 2 * ((-1 : ℂ) ^ (n + 1) * exp (((n : ℂ) + 1) ^ 2 * I * π * t) *
+      cos (2 * (n + 1) * π * v))) (Θ₂ v t - 1) := by
+  have hs : HasSum (fun n : ℤ => (-1 : ℂ) ^ n * exp (n ^ 2 * I * π * t + 2 * n * I * π * v))
+      (Θ₂ v t) := by
+    rw [Θ₂]
+    refine Summable.hasSum ?_
+    simp_rw [Θ₂_term_eq]
+    exact (summable_jacobiTheta₂_term_iff _ _).2 ht
+  have hp := hs.nat_add_neg
+  have h0 : (-1 : ℂ) ^ (0 : ℤ) * exp (((0 : ℤ) : ℂ) ^ 2 * I * π * t + 2 * ((0 : ℤ) : ℂ) * I * π * v)
+      = 1 := by simp
+  rw [h0] at hp
+  have hp' := (hasSum_nat_add_iff' 1).2 hp
+  simp only [Finset.range_one, Finset.sum_singleton, Nat.cast_zero, Int.cast_zero,
+    neg_zero, zpow_zero, one_mul, zero_pow two_ne_zero, mul_zero, zero_mul, add_zero,
+    exp_zero] at hp'
+  convert hp' using 1
+  · funext n
+    have z2 : (-1 : ℂ) ^ (-((n + 1 : ℕ) : ℤ)) = (-1 : ℂ) ^ (n + 1) := by
+      rw [zpow_neg, zpow_natCast, ← inv_pow, inv_neg, inv_one]
+    rw [z2, zpow_natCast, cos]
+    push_cast
+    rw [show (-((n : ℂ) + 1)) ^ 2 * I * π * t + 2 * -((n : ℂ) + 1) * I * π * v =
+        ((n : ℂ) + 1) ^ 2 * I * π * t + -(2 * (n + 1) * π * v * I) by ring,
+      show ((n : ℂ) + 1) ^ 2 * I * π * t + 2 * ((n : ℂ) + 1) * I * π * v =
+        ((n : ℂ) + 1) ^ 2 * I * π * t + 2 * (n + 1) * π * v * I by ring, exp_add, exp_add]
+    ring_nf
+  · ring
+
+/-- **Page 88, (14)**: as written, without `(−1)ⁿ`, the cosine form of `Θ₂` is false: at `v = 0`,
+`t = i`, `Σ (−1)ⁿ e^{−πn²} < 1 + 2 Σ_{n ≥ 1} e^{−πn²}` (the difference is
+`4 Σ_{n odd ≥ 1} e^{−πn²} > 0`). -/
+@[montpellier "62, 88"]
+theorem p88_Θ₂_page_false :
+    Θ₂ 0 I ≠ 1 + 2 * ∑' n : ℕ, exp (((n : ℂ) + 1) ^ 2 * I * π * I) *
+      cos (2 * ((n : ℂ) + 1) * π * 0) := by
+  intro h
+  set a : ℕ → ℝ := fun n => Real.exp (-π * ((n : ℝ) + 1) ^ 2) with ha_def
+  have hπ : (0 : ℝ) < π := Real.pi_pos
+  have ha : Summable a := by
+    refine (summable_geometric_of_lt_one (Real.exp_pos (-π)).le
+      (Real.exp_lt_one_iff.2 (by linarith))).of_nonneg_of_le (fun n => (Real.exp_pos _).le)
+      (fun n => ?_)
+    rw [← Real.exp_natCast_mul, ha_def]
+    simp only
+    rw [Real.exp_le_exp]
+    nlinarith [sq_nonneg (n : ℝ), (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hterm : ∀ n : ℕ, exp (((n : ℂ) + 1) ^ 2 * I * π * I) = (a n : ℂ) := by
+    intro n
+    rw [ha_def, ofReal_exp]
+    congr 1
+    push_cast
+    ring_nf
+    rw [I_sq]
+    ring
+  have hc := p88_Θ₂_cos 0 (show (0 : ℝ) < I.im by simp)
+  simp only [mul_zero, cos_zero, mul_one, hterm] at hc h
+  rw [← ofReal_tsum] at h
+  have hc' : HasSum (fun n : ℕ => 2 * ((-1 : ℂ) ^ (n + 1) * (a n : ℂ))) (2 * ((∑' n, a n : ℝ) : ℂ))
+    := by rw [h] at hc; convert hc using 1; ring
+  have hb : HasSum (fun n : ℕ => 2 * (a n : ℂ)) (2 * ((∑' n, a n : ℝ) : ℂ)) :=
+    (Complex.hasSum_ofReal.2 ha.hasSum).mul_left 2
+  have hd := hb.sub hc'
+  rw [sub_self] at hd
+  set b : ℕ → ℝ := fun n => 2 * a n * (1 - (-1) ^ (n + 1)) with hb_def
+  have hbd : HasSum b 0 := by
+    rw [← Complex.hasSum_ofReal]
+    convert hd using 1
+    · funext n
+      simp only [hb_def]
+      push_cast
+      ring
+  have hbn : ∀ n, 0 ≤ b n := fun n => by
+    simp only [hb_def]
+    have : (0 : ℝ) ≤ 1 - (-1) ^ (n + 1) := by
+      rcases neg_one_pow_eq_or ℝ (n + 1) with e | e <;> rw [e] <;> norm_num
+    exact mul_nonneg (mul_nonneg (by norm_num) (Real.exp_pos _).le) this
+  have h0 := congrFun ((hasSum_zero_iff_of_nonneg hbn).1 hbd) 0
+  simp only [hb_def, Pi.zero_apply, zero_add, pow_one] at h0
+  have : 0 < a 0 := Real.exp_pos _
+  linarith
+
 /-! ### Pages 90–92: `g₂`, `g₃` and `J` -/
 
 /-- **Page 90**: if `4z³ − g₂z − g₃ = 4(z − e₁)(z − e₂)(z − e₃)` then `Σ eᵢ = 0`,
@@ -452,6 +1039,80 @@ noncomputable def eρ : hex.lattice ≃ hex.lattice where
 
 /-- The modular function `J = g₂³/(g₂³ − 27g₃²)` of p. 91. -/
 noncomputable def J (L : PeriodPair) : ℂ := L.g₂ ^ 3 / (L.g₂ ^ 3 - 27 * L.g₃ ^ 2)
+
+/-- `G n` depends only on the lattice. -/
+theorem G_eq_of_lattice_eq {L L' : PeriodPair} (h : L.lattice = L'.lattice) (n : ℕ) :
+    L.G n = L'.G n :=
+  (LinearEquiv.ofEq _ _ h).toEquiv.tsum_eq (fun l : L'.lattice => ((l : ℂ) ^ n)⁻¹)
+
+theorem lattice_eq_of_unimodular {L L' : PeriodPair} {a b c d : ℤ}
+    (h₂ : L'.ω₂ = a * L.ω₂ + b * L.ω₁) (h₁ : L'.ω₁ = c * L.ω₂ + d * L.ω₁)
+    (hdet : a * d - b * c = 1) : L'.lattice = L.lattice := by
+  have hdet' : (a : ℂ) * d - b * c = 1 := by exact_mod_cast hdet
+  apply le_antisymm
+  · refine Submodule.span_le.2 (Set.insert_subset_iff.2 ⟨?_, Set.singleton_subset_iff.2 ?_⟩)
+    · exact PeriodPair.mem_lattice.2 ⟨d, c, by rw [h₁]; ring⟩
+    · exact PeriodPair.mem_lattice.2 ⟨b, a, by rw [h₂]; ring⟩
+  · refine Submodule.span_le.2 (Set.insert_subset_iff.2 ⟨?_, Set.singleton_subset_iff.2 ?_⟩)
+    · refine PeriodPair.mem_lattice.2 ⟨a, -c, ?_⟩
+      rw [h₁, h₂]; push_cast; linear_combination L.ω₁ * hdet'
+    · refine PeriodPair.mem_lattice.2 ⟨-b, d, ?_⟩
+      rw [h₁, h₂]; push_cast; linear_combination L.ω₂ * hdet'
+
+/-- **Page 91** (« `J(τ)` est invariant par le … groupe arithmétique ou modulaire »): the
+substitution `τ ↦ (aτ + b)/(cτ + d)`, `ad − bc = 1`, i.e. `ω₂' = aω₂ + bω₁`,
+`ω₁' = cω₂ + dω₁`, keeps the lattice, hence `g₂`, `g₃` and `J`. -/
+@[montpellier "62, 91"]
+theorem p91_modular {L L' : PeriodPair} {a b c d : ℤ}
+    (h₂ : L'.ω₂ = a * L.ω₂ + b * L.ω₁) (h₁ : L'.ω₁ = c * L.ω₂ + d * L.ω₁)
+    (hdet : a * d - b * c = 1) : L'.g₂ = L.g₂ ∧ L'.g₃ = L.g₃ ∧ J L' = J L := by
+  have h := lattice_eq_of_unimodular h₂ h₁ hdet
+  simp only [J, PeriodPair.g₂, PeriodPair.g₃, G_eq_of_lattice_eq h, and_self]
+
+/-- Multiplication by `t`, from the lattice of `L` to that of `L' = tL`. -/
+noncomputable def scaleEquiv {L L' : PeriodPair} {t : ℂ} (ht : t ≠ 0) (h₁ : L'.ω₁ = t * L.ω₁)
+    (h₂ : L'.ω₂ = t * L.ω₂) : L.lattice ≃ L'.lattice where
+  toFun l := ⟨t * l, by
+    obtain ⟨m, n, hmn⟩ := PeriodPair.mem_lattice.1 l.property
+    exact PeriodPair.mem_lattice.2 ⟨m, n, by rw [h₁, h₂, ← hmn]; ring⟩⟩
+  invFun l := ⟨t⁻¹ * l, by
+    obtain ⟨m, n, hmn⟩ := PeriodPair.mem_lattice.1 l.property
+    exact PeriodPair.mem_lattice.2 ⟨m, n, by rw [← hmn, h₁, h₂]; field_simp⟩⟩
+  left_inv l := by ext; simp [ht]
+  right_inv l := by ext; simp [ht]
+
+theorem G_scale {L L' : PeriodPair} {t : ℂ} (ht : t ≠ 0) (h₁ : L'.ω₁ = t * L.ω₁)
+    (h₂ : L'.ω₂ = t * L.ω₂) (n : ℕ) : L'.G n = (t ^ n)⁻¹ * L.G n := by
+  unfold PeriodPair.G
+  rw [← (scaleEquiv ht h₁ h₂).tsum_eq, ← tsum_mul_left]
+  congr 1 with l
+  simp [scaleEquiv, mul_pow, mul_comm]
+
+/-- **Page 91** (« homogènes … homogène de degré zéro, donc une fonction de `τ` »): under
+`(ω₁, ω₂) ↦ (tω₁, tω₂)`, `g₂` is multiplied by `t⁻⁴`, `g₃` by `t⁻⁶` (the page's « degré 2 et 3 »
+are the indices `k = 2, 3` of the weights `2k`), and `J` does not change. -/
+@[montpellier "62, 91"]
+theorem p91_homogeneous {L L' : PeriodPair} {t : ℂ} (ht : t ≠ 0) (h₁ : L'.ω₁ = t * L.ω₁)
+    (h₂ : L'.ω₂ = t * L.ω₂) :
+    L'.g₂ = t⁻¹ ^ 4 * L.g₂ ∧ L'.g₃ = t⁻¹ ^ 6 * L.g₃ ∧ J L' = J L := by
+  have e2 : L'.g₂ = t⁻¹ ^ 4 * L.g₂ := by
+    simp only [PeriodPair.g₂, G_scale ht h₁ h₂, inv_pow]; ring
+  have e3 : L'.g₃ = t⁻¹ ^ 6 * L.g₃ := by
+    simp only [PeriodPair.g₃, G_scale ht h₁ h₂, inv_pow]; ring
+  refine ⟨e2, e3, ?_⟩
+  have hu : t⁻¹ ^ 12 ≠ 0 := by positivity
+  rw [J, J, e2, e3, show (t⁻¹ ^ 4 * L.g₂) ^ 3 = t⁻¹ ^ 12 * L.g₂ ^ 3 by ring,
+    show t⁻¹ ^ 12 * L.g₂ ^ 3 - 27 * (t⁻¹ ^ 6 * L.g₃) ^ 2 =
+      t⁻¹ ^ 12 * (L.g₂ ^ 3 - 27 * L.g₃ ^ 2) by ring, mul_div_mul_left _ _ hu]
+
+/-- **Page 91**: `J = g₂³/Δ = 1/(1 − 27g₃²/g₂³)` when `g₂ ≠ 0`. -/
+@[montpellier "62, 91"]
+theorem p91_J_eq (L : PeriodPair) (h : L.g₂ ≠ 0) :
+    J L = 1 / (1 - 27 * (L.g₃ ^ 2 / L.g₂ ^ 3)) := by
+  have h3 : L.g₂ ^ 3 ≠ 0 := pow_ne_zero 3 h
+  rw [J, show 1 - 27 * (L.g₃ ^ 2 / L.g₂ ^ 3) = (L.g₂ ^ 3 - 27 * L.g₃ ^ 2) / L.g₂ ^ 3 by
+    field_simp, one_div_div]
+
 
 /-- **Page 92**: for the hexagonal lattice (`τ = ½ + i√3/2`), `G₄ = 0`, so `g₂ = 0` and
 `J(½ + i√3/2) = 0`, not 1 as the page says: the page pairs `J(i)` with 0 and `g₂ = 0`,

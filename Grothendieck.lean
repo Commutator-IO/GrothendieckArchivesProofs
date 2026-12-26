@@ -171,6 +171,7 @@ public import Grothendieck.Combinatorics.Folder152Genus
 public import Grothendieck.Combinatorics.Folder154
 public import Grothendieck.Combinatorics.Folder154Sweep
 public import Grothendieck.Combinatorics.Folder154Zonogon
+public import Grothendieck.Combinatorics.Folder68Arrangements
 public import Grothendieck.Combinatorics.Folder68Games
 public import Grothendieck.Combinatorics.Folder74
 public import Grothendieck.Combinatorics.Folder74Categories
@@ -242,6 +243,7 @@ public import Grothendieck.NumberTheory.Folder15WeilNumbers
 public import Grothendieck.NumberTheory.Folder6
 public import Grothendieck.NumberTheory.Folder6WeilPolynomial
 public import Grothendieck.NumberTheory.Folder78
+public import Grothendieck.NumberTheory.Folder78Contours
 public import Grothendieck.NumberTheory.Folder78Cyclotomic
 public import Grothendieck.NumberTheory.Folder78Faithful
 public import Grothendieck.NumberTheory.Folder78Flags
