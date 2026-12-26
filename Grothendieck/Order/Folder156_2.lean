@@ -65,17 +65,17 @@ reading names but does not specify), the image of each rive is clopen.
 
 ## Not formalised
 
-The bijectivity for `X` paracompact (Godement's theorem: R. Godement, *Topologie algébrique et
-théorie des faisceaux*, II, Théorème 3.3.1; G. Bredon, *Sheaf Theory*, 2nd ed., Theorem II.9.5;
-both for `A` closed in `X` paracompact; Tier 3 of issue #54),
-the identification `Comp(Ã) ≃ Γ(A, (j_* 𝔽₂)|_A)`, regularly immersed `A`, and the cut space
-`X̄` of pages 16–17.
+The identification `Comp(Ã) ≃ Γ(A, (j_* 𝔽₂)|_A)`, regularly immersed `A`, and the cut space
+`X̄` of pages 16–17. The bijectivity for `X` paracompact (Godement's theorem: R. Godement,
+*Topologie algébrique et théorie des faisceaux*, II, Théorème 3.3.1; G. Bredon, *Sheaf Theory*,
+2nd ed., Theorem II.9.5) is proved in `Folder156_2Godement.lean` (`toComp_bijective`), for `A`
+closed in `X` paracompact Hausdorff.
 
 ## References
 
 * A. Grothendieck, Folder 156-2, pp. 14–15 (reading `transcripts/156-2/156-2.modern.tex`)
 * R. Godement, *Topologie algébrique et théorie des faisceaux*, Hermann, 1958, II, Théorème
-  3.3.1 (for the bijectivity, not formalised)
+  3.3.1 (for the bijectivity, `Folder156_2Godement.lean`)
 * G. E. Bredon, *Sheaf Theory*, 2nd ed., Springer GTM 170, 1997, Theorem II.9.5
 -/
 
