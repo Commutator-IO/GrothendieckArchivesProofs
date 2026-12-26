@@ -74,7 +74,8 @@ of the issue the statement belongs to.
 
 No statement on test categories, asphericity or localisers: the chapter sets out the programme
 (∞-groupoids, `n`-stacks) and ends with the definition of coherators (§ 13), which belong to step 4
-and to the article's coherator section, not to this inventory.
+and to the article's coherator section, not to this inventory: see [`coherators.md`](coherators.md)
+for their comparison with Ara's definitions and lean-pool's `Model.lean`.
 
 ### Chapter II (§§ 14–44, test categories and test functors)
 
