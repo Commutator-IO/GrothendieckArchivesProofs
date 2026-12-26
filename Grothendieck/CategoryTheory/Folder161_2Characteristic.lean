@@ -30,7 +30,8 @@ criterion (`GluingCondition`, `Grothendieck/CategoryTheory/Folder161_2Subtopoi.l
 That no subtopos of `R̂` classifies the rings that are locally of characteristic `p > 0` or of
 characteristic `0` needs the other half of the criterion, on geometric morphisms (issue #336,
 step 4), and is **not** proved here. So the page's « OK » is not borne out for the condition; the
-statement about classifying topoi is left to step 4.
+statement about classifying topoi is proved in `Grothendieck/CategoryTheory/Folder161_2Gluing.lean`
+(`not_classifies_carPos_carZero`, from the criterion `classifies_iff`).
 
 ## The model
 
