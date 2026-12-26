@@ -58,10 +58,11 @@ under the page's names, and the algebraic identities between the classical formu
   (`Θ_eq_jacobiTheta₂`); the sine form (6) (`p86_sine_form`); (7),
   `Σ e^{−an² + bn + c} = −e^{c + b/2 − a/4} Θ((b − a − iπ)/2iπ | ia/π)` (`p86_sum`); the boxed
   transformation (10), `Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) i√(i/t)` (`p87_transformation`), and
-  (11) (`p87_derivative`). The ratio in (8) lacks the factor `t`: false at `t = i`
-  (`p86_eq8_false`, using `Θ(½|i) > 0`), corrected in `p86_eq8_corrected`. On p. 88 the
-  reduction to `Re T ≥ 1` or `Re 1/T ≥ 1` fails for complex `T` (`p88_reduction_false`; true
-  for real `T`, `p88_reduction_real`), and the cosine form of `Θ₂` lacks `(−1)ⁿ`
+  (11) (`p87_derivative`). As read (the sign before the ratio is read as a product), (8) lacks
+  the factor `t` and fails at `t = i` (`p86_eq8_fails`, using `Θ(½|i) > 0`); with `t` it holds
+  (`p86_eq8_corrected`). On p. 88 the reduction to `Re T ≥ 1` or `Re 1/T ≥ 1`, partly uncertain
+  and with an addition, fails for complex `T` (`p88_reduction_fails`; it holds for real `T`,
+  `p88_reduction_real`), and the cosine form of `Θ₂` lacks `(−1)ⁿ`
   (`p88_Θ₂_page_false`; corrected, `p88_Θ₂_cos`).
 * p. 90: `g₂ = −4(e₂e₃ + e₃e₁ + e₁e₂)`, `g₃ = 4e₁e₂e₃` (`p90_g`); the page's `g₂` without
   the sign is false (`p90_page_false`).
@@ -886,9 +887,10 @@ theorem Θ_half_I_ne_zero : Θ (1 / 2) I ≠ 0 := by
   rw [heq]
   exact_mod_cast hpos.ne'
 
-/-- **Page 86, (8)**: « `Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) × Θ'_v(0|t)/Θ'_v(0|−1/t)` » is false:
-at `t = i` the ratio is 1 (or 0), while (10) gives the factor `i`, and `Θ(½|i) ≠ 0`. The page's
-own (10) and (11) disagree with it by the factor `t`. -/
+/-- **Page 86, (8)**: « `Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) × Θ'_v(0|t)/Θ'_v(0|−1/t)` », with the
+sign before the ratio read as a product (it looks like a `+`), fails at `t = i`: the ratio is 1
+(or 0), while (10) gives the factor `i`, and `Θ(½|i) ≠ 0`. The page's own (10) and (11) differ
+from it by the factor `t`. The name is kept; `p86_eq8_fails` is the same statement. -/
 @[montpellier "62, 86"]
 theorem p86_eq8_false :
     ¬ ∀ v : ℂ, Θ v I = exp (-(I * π * v ^ 2 / I)) * Θ (v / I) (-1 / I) *
@@ -913,6 +915,14 @@ theorem p86_eq8_false :
         intro h0; have := congrArg Complex.re h0; simp at this)
     rw [h, hX]
 
+/-- **Page 86, (8)**, as read (product before the ratio): the formula fails at `t = i`; it lacks
+the factor `t` of (10), (11). Same statement as `p86_eq8_false`. -/
+@[montpellier "62, 86"]
+theorem p86_eq8_fails :
+    ¬ ∀ v : ℂ, Θ v I = exp (-(I * π * v ^ 2 / I)) * Θ (v / I) (-1 / I) *
+      (deriv (fun w => Θ w I) 0 / deriv (fun w => Θ w (-1 / I)) 0) :=
+  p86_eq8_false
+
 /-- **Page 86, (8)**, corrected: with the factor `t`,
 `Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) · t Θ'_v(0|t)/Θ'_v(0|−1/t)` (from (10) and (11)). -/
 theorem p86_eq8_corrected (v : ℂ) {t : ℂ} (ht : 0 < t.im)
@@ -925,9 +935,11 @@ theorem p86_eq8_corrected (v : ℂ) {t : ℂ} (ht : 0 < t.im)
   rw [eq_div_iff hD]
   field_simp
 
-/-- **Page 88**: « si donc `Re T ≯ 1`, alors on a `Re 1/T > 1` [ou `Re T > 1`] », to make
-`|h| ≤ e^{−π}` with `h = e^{−πT}` or `e^{−π/T}`: false for complex `T`. For `T = ½ + 10i`
-(`Re T > 0`), neither `Re T` nor `Re 1/T` reaches 1, whichever strictness is read. -/
+/-- **Page 88**: « si donc `Re T ≯ 1`, alors on a `Re 1/T > 1` [ou `Re T > 1`] » (« on a »
+uncertain, « ou `Re T > 1` » added), to make `|h| ≤ e^{−π}` with `h = e^{−πT}` or `e^{−π/T}`:
+the alternative as written fails for complex `T`. For `T = ½ + 10i` (`Re T > 0`), neither
+`Re T` nor `Re 1/T` reaches 1, whichever strictness is read. The name is kept;
+`p88_reduction_fails` is the same statement. -/
 @[montpellier "62, 88"]
 theorem p88_reduction_false :
     let T : ℂ := 1 / 2 + 10 * I
@@ -939,6 +951,14 @@ theorem p88_reduction_false :
     simp only [normSq_apply, T]
     norm_num
   refine ⟨by rw [hre]; norm_num, by rw [hre]; norm_num, by rw [hinv]; norm_num⟩
+
+/-- **Page 88**: the alternative « `Re T > 1` or `Re 1/T > 1` » as written fails for
+`T = ½ + 10i`. Same statement as `p88_reduction_false`. -/
+@[montpellier "62, 88"]
+theorem p88_reduction_fails :
+    let T : ℂ := 1 / 2 + 10 * I
+    0 < T.re ∧ ¬ 1 ≤ T.re ∧ ¬ 1 ≤ (1 / T).re :=
+  p88_reduction_false
 
 /-- **Page 88**, corrected for real `T > 0`: `T ≥ 1` or `1/T ≥ 1`. -/
 theorem p88_reduction_real {T : ℝ} (hT : 0 < T) : 1 ≤ T ∨ 1 ≤ 1 / T := by
