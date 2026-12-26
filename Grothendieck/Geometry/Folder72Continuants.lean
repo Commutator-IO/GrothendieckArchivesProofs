@@ -57,11 +57,12 @@ over any commutative ring, in the order of the pages. Page numbers are ours (the
 
 ## Not formalised
 
-The scheme-level statements (categories over a base, torsors, group schemes), the expansion of
-`Lₖ` over sets of non-consecutive indices (p. 48), the congruences of the halves `L'` (p. 50),
-the dual vertices `tᵢ` (pp. 62–70), the Stiefel-Whitney classes themselves (Mathlib has no
-Galois or étale cohomology of quadratic forms): `page109_counterexample` checks only the
-arithmetic of the counterexample, the step from the signature to `w₂` is by hand.
+The scheme-level statements (categories over a base, torsors, group schemes), the dual vertices
+`tᵢ` (pp. 62–70), the Stiefel-Whitney classes themselves (Mathlib has no Galois or étale
+cohomology of quadratic forms): `page109_counterexample` checks only the arithmetic of the
+counterexample, the step from the signature to `w₂` is by hand. The expansion of `Lₖ` over sets
+of non-consecutive indices (p. 48), the halves `L'` (pp. 48–51) and the values `ψ(c̃)`, `f(c̃)`
+(p. 52) are in `Grothendieck.Geometry.Folder72Expansion`.
 
 ## References
 
