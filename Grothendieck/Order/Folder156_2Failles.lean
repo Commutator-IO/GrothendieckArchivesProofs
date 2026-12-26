@@ -71,15 +71,16 @@ transcriptions read page 1 (ours with doubt); the modernised reading drops the w
   lieu of `F_{B,C}` iff `C` is a lieu of `F_{A,D}`, and the same with `A`, `B` exchanged — for the
   lieux of page 4. `lemme_p7_reg`: the same for the lieux of page 6, when `X/C` and `X/D` are
   Hausdorff (the regular immersion of `C` in `X_{A,D}` is the locality of page 2, NB (1)).
-* **2.4, page 9 — gap, partial.** `PropP9Page` is the conclusion for one faille, with the order
-  axioms (reflexivity, antisymmetry, transitivity) and a), b), b′), c); `PropP9` is the statement
-  with its hypothesis, `∀ X A B, Faille X A B → PropP9Page X A B`. Proved: `≤` is reflexive and
-  antisymmetric and a) holds (`prop_p9_refl_antisymm_a`); for the lieux of page 4 also
+* **2.4, page 9 — b), b′) false; c) open.** `PropP9Page` is the conclusion for one faille, with
+  the order axioms (reflexivity, antisymmetry, transitivity) and a), b), b′), c); `PropP9` is the
+  statement with its hypothesis, `∀ X A B, Faille X A B → PropP9Page X A B`. Proved: `≤` is
+  reflexive and antisymmetric and a) holds (`prop_p9_refl_antisymm_a`); for the lieux of page 4 also
   transitivity (`lieuLe_refl`, `lieuLe_antisymm`, `lieuLe_trans`, `prop_p9_a`), the explicit
   form `lieuLe_iff` (`C ≤ D` iff `C = A`, `D = B`, `C = D`, or `C ⊆ U_{A,D}` and
   `U_{A,C} ⊆ U_{A,D}`), and NB (1) of page 9, « disjoint iff `x < y` or `y < x` » (`nb1_p9`).
   For the lieux of page 6, transitivity when the `X/C` are Hausdorff (`lieuLeReg_trans`), so the
-  order axioms and a) of `PropP9Page` (`prop_p9_order_a`). Not proved: b), b′), c).
+  order axioms and a) of `PropP9Page` (`prop_p9_order_a`). **b) and b′) are false**
+  (`not_filtrantP9b_box`, `not_filtrantP9b'_box`, below); c) is open.
 
 Two unlabelled claims fail, in a « T » (`teeX`: `[0,5] × {0}` with a branch `{1} × [0,2]`, ends
 `(0,0)` and `(5,0)`), where `D = {(1,2), (3,0)}` and `E = {(4,0)}` are lieux and
@@ -95,6 +96,18 @@ Two unlabelled claims fail, in a « T » (`teeX`: `[0,5] × {0}` with a branch `
 These are failles in the sense of conditions a)–c), proved here; the ends and lieux of the « T »
 have neighbourhoods that are cones on finitely many points, so d) and the condition of page 6 hold
 as well (checked by hand, not formalised).
+
+Conditions b) and b′) of page 9 fail in a frame with a tail (`boxX`: `[0,1] × {0}` from
+`A = {(0,0)}`, the sides `{1, 3} × [-1,1]` and `[1,4] × {-1, 1}`, `B = {(4,1), (4,-1)}`). The lieu
+`x = {(1,0), (3,0)}` is disconnected: its point `(3,0)` reaches `A` only around the frame. The
+lieux `y = {(1,-1/2), (3,-1/2), (7/2,1)}` and `z = {(1,1/2), (3,1/2), (7/2,-1)}` lie above `x`,
+`y` keeping the upper way from `(3,0)` to `A` on the side of `A`, `z` the lower one; a lieu `w`
+with `x < w ≤ y, z` would have `U_{A,w} ⊆ U_{A,y} ∩ U_{A,z}`, where `(3,0)` is cut off from `A`
+(`box_no_common`). So b) fails (`not_filtrantP9b_box`), and b′) for the frame oriented from `B`
+(`not_filtrantP9b'_box`, changing the orientation reverses the order, `lieuLe_swap_iff`). For the
+lieux of page 6 the same holds once the finite sets `x`, `y`, `z` are regularly immersed (cones on
+finitely many points, checked by hand, not formalised): `not_propP9Page_box`,
+`not_propP9_of_regImm`.
 
 ## Proofs, and what was followed
 
@@ -114,11 +127,15 @@ as well (checked by hand, not formalised).
   `C ⊆ U_{A,D}` and `U_{A,C} ⊆ U_{A,D}`; both sides of the lemma become inclusions of sides,
   which exchange by complement (`swap_aux`). This is his argument, without contracting.
 * 2.4 has no proof on the page. The reading derives b), c) from the Example of page 6 (the
-  boundaries `S_{x,t}` of small conical neighbourhoods are lieux).
+  boundaries `S_{x,t}` of small conical neighbourhoods are lieux). For `x` an end this is the
+  Example; for an interior `x` the boundary must be taken on the side of `B` (the half faille
+  `F_{x,B}`, `lemme_p6`), and it is a lieu of `F` only if every piece of `x` reaches `A` from
+  its side; in the frame above, `(3,0)` does not, and b) fails.
 
 ## The gap of 2.4
 
-What b), b′), c) need and is not available: (1) lieux close to a given lieu, which the Example of
+b) and b′) are false (above). What c) would need, and b), b′) for the ends `x = A`, `x = B` (the
+Example of page 6), and is not available: (1) lieux close to a given lieu, which the Example of
 page 6 provides only if the `V_t` form a fundamental system of neighbourhoods of the vertex
 (page 2). With a compact base they do (`Cone.exists_level_subset`, tube lemma); without it they do
 not (`Cone.not_exists_level_subset_nat`: the cone on `ℕ`), so the word « compact » of page 1 is
@@ -129,8 +146,9 @@ immersion (page 2, NB (1)), which again rests on the `V_t`. (3) is formalised as
 with `X/A` Hausdorff, which the page does not state: `IsConeNbhd` asks the neighbourhood closed in
 `X/A`, and a conical neighbourhood in `X'/A`, compact, is closed in `X/A` once `X/A` is
 Hausdorff. Without separation the passage from `X'` to `X` can fail (an end of a segment doubled
-by a point, see `regImm_local`; not formalised). (2) is not formalised; no counterexample was
-found, and with a compact base the reading's sketch looks sound. Book V does not cite folder
+by a point, see `regImm_local`; not formalised). (2) is not formalised; for `x` an end no
+counterexample was found, and with a compact base the reading's sketch looks sound; for `x`
+interior and disconnected it fails (the frame). Book V does not cite folder
 156-2; no proof is taken from it.
 
 ## The two transcriptions
@@ -2025,9 +2043,10 @@ def PropP9Page (X A B : Set α) : Prop :=
 variable (α) in
 /-- **Proposition (page 9), as on the page, with its hypothesis**: for every faille `(X, {A, B})`
 oriented from `A` to `B`, its lieux (page 6) form an ordered set satisfying a), b), b′), c)
-(`PropP9Page`). Not proved: the order axioms and a) are `prop_p9_refl_antisymm_a` except
-transitivity, which is proved for the lieux of page 4 (`lieuLe_trans`) and, for those of page 6,
-when the `X/C` are Hausdorff (`prop_p9_order_a`); b), b′), c) are open. -/
+(`PropP9Page`). The order axioms and a) are `prop_p9_refl_antisymm_a` except transitivity, which
+is proved for the lieux of page 4 (`lieuLe_trans`) and, for those of page 6, when the `X/C` are
+Hausdorff (`prop_p9_order_a`). b) and b′) are false (`not_filtrantP9b_box`; for this statement,
+`not_propP9_of_regImm`, granted the regular immersion of finite sets in a graph); c) is open. -/
 @[montpellier "156-2, 9"]
 def PropP9 : Prop := ∀ X A B : Set α, Faille X A B → PropP9Page X A B
 
@@ -2590,5 +2609,690 @@ and `C ∉ 𝓕_E`. -/
 theorem ordreP8Page_false : ¬ OrdreP8Page teeX teeA teeB := fun h =>
   tee_C_not_mem_E (((h teeD teeE (Or.inr (Or.inr tee_D_lieu)) (Or.inr (Or.inr tee_E_lieu))).2
     tee_D_le_E) tee_C_mem_D)
+
+
+/-! ### Page 9, b) and b′): a counterexample -/
+
+section Box
+
+section General
+
+variable {α : Type u} [TopologicalSpace α] {X A B C D : Set α}
+
+theorem not_relOpen_of_mem_closure {x : α} (hx : x ∈ B) (hxX : x ∈ X)
+    (hcl : x ∈ closure (X \ B)) : ¬ RelOpen X B := by
+  rintro ⟨O, hO, h⟩
+  obtain ⟨y, hyO, hyX, hyB⟩ := mem_closure_iff.1 hcl O hO ((h x hxX).2 hx)
+  exact hyB ((h y hyX).1 hyO)
+
+theorem IsLieu.symm (h : IsLieu X A B C) : IsLieu X B A C := by
+  rcases h with h | h | h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inl h
+  · exact Or.inr (Or.inr h.symm)
+
+/-- **Changing the orientation reverses the order (page 9, NB (2)).** -/
+theorem lieuLe_swap_iff (hF : FailleABC X A B) (hC : IsLieu X A B C) (hD : IsLieu X A B D) :
+    LieuLe X B A C D ↔ LieuLe X A B D C := by
+  rw [lieuLe_iff hF.symm hC.symm hD.symm, lieuLe_iff hF hD hC]
+  constructor
+  · rintro (h | h | h | ⟨hC', hD', h1, h2⟩)
+    · exact Or.inr (Or.inl h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inr (Or.inl h.symm))
+    · exact Or.inr (Or.inr (Or.inr ⟨hD'.symm, hC'.symm, swap_aux hD'.symm hC'.symm h1 h2⟩))
+  · rintro (h | h | h | ⟨hD', hC', h1, h2⟩)
+    · exact Or.inr (Or.inl h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inr (Or.inl h.symm))
+    · exact Or.inr (Or.inr (Or.inr ⟨hC'.symm, hD'.symm, swap_aux hC'.symm hD'.symm h1 h2⟩))
+
+/-- **Page 9, b)**, for the lieux of page 4 and the order `LieuLe`: for a lieu `x ≠ β`, the lieux
+`> x` are filtering downwards. -/
+@[montpellier "156-2, 9"]
+def FiltrantP9b (X A B : Set α) : Prop :=
+  ∀ x, IsLieu X A B x → x ≠ B → ∀ y z, IsLieu X A B y → IsLieu X A B z →
+    LieuLe X A B x y → x ≠ y → LieuLe X A B x z → x ≠ z →
+    ∃ w, IsLieu X A B w ∧ LieuLe X A B x w ∧ x ≠ w ∧ LieuLe X A B w y ∧ LieuLe X A B w z
+
+/-- **Page 9, b′)**, for the lieux of page 4 and the order `LieuLe`: for a lieu `x ≠ α`, the
+lieux `< x` are filtering upwards. -/
+@[montpellier "156-2, 9"]
+def FiltrantP9b' (X A B : Set α) : Prop :=
+  ∀ x, IsLieu X A B x → x ≠ A → ∀ y z, IsLieu X A B y → IsLieu X A B z →
+    LieuLe X A B y x → y ≠ x → LieuLe X A B z x → z ≠ x →
+    ∃ w, IsLieu X A B w ∧ LieuLe X A B w x ∧ w ≠ x ∧ LieuLe X A B y w ∧ LieuLe X A B z w
+
+/-- b′) for the faille oriented from `B` to `A` is b) for the faille oriented from `A` to `B`
+(page 9, NB (2)). -/
+theorem FiltrantP9b'.swap (hF : FailleABC X A B) (h : FiltrantP9b' X B A) :
+    FiltrantP9b X A B := by
+  intro x hx hxB y z hy hz hxy hxy' hxz hxz'
+  obtain ⟨w, hw, h1, h2, h3, h4⟩ := h x hx.symm hxB y z hy.symm hz.symm
+    ((lieuLe_swap_iff hF hy hx).2 hxy) (Ne.symm hxy') ((lieuLe_swap_iff hF hz hx).2 hxz)
+    (Ne.symm hxz')
+  have hw' : IsLieu X A B w := hw.symm
+  exact ⟨w, hw', (lieuLe_swap_iff hF hw' hx).1 h1, Ne.symm h2, (lieuLe_swap_iff hF hy hw').1 h3,
+    (lieuLe_swap_iff hF hz hw').1 h4⟩
+
+end General
+
+/-- The space of the counterexample of page 9, a frame with a tail: the segment `[0,1] × {0}`
+(from `A`), the vertical sides `{1, 3} × [-1,1]` and the horizontal sides `[1,4] × {-1, 1}`. -/
+abbrev boxX : Set (ℝ × ℝ) :=
+  {p | (0 ≤ p.1 ∧ p.1 ≤ 1 ∧ p.2 = 0) ∨ ((p.1 = 1 ∨ p.1 = 3) ∧ -1 ≤ p.2 ∧ p.2 ≤ 1) ∨
+    (1 ≤ p.1 ∧ p.1 ≤ 4 ∧ (p.2 = -1 ∨ p.2 = 1))}
+
+/-- The origin `A = {(0,0)}`, the tip of the tail. -/
+abbrev boxA : Set (ℝ × ℝ) := {(0, 0)}
+
+/-- The end `B = {(4,1), (4,-1)}`, the right ends of the horizontal sides. -/
+abbrev boxB : Set (ℝ × ℝ) := {(4, 1), (4, -1)}
+
+/-- The lieu `x = {(1,0), (3,0)}`: the foot of the tail and the middle of the right side, which
+reaches `A` only through `B`'s side. -/
+abbrev boxP : Set (ℝ × ℝ) := {(1, 0), (3, 0)}
+
+/-- The lieu `y = {(1,-1/2), (3,-1/2), (7/2,1)}`: `x` joins `A` through the upper side. -/
+noncomputable abbrev boxY : Set (ℝ × ℝ) := {(1, -1 / 2), (3, -1 / 2), (7 / 2, 1)}
+
+/-- The lieu `z = {(1,1/2), (3,1/2), (7/2,-1)}`: `x` joins `A` through the lower side. -/
+noncomputable abbrev boxZ : Set (ℝ × ℝ) := {(1, 1 / 2), (3, 1 / 2), (7 / 2, -1)}
+
+/-- The side of `A` for `x`. -/
+abbrev boxUAP : Set (ℝ × ℝ) := (boxX \ boxP) ∩ {p | p.1 < 1}
+
+/-- The side of `B` for `x`. -/
+abbrev boxUBP : Set (ℝ × ℝ) := (boxX \ boxP) ∩ ({p | 1 < p.1} ∪ {p | p.2 ≠ 0})
+
+/-- The side of `A` for `y`. -/
+noncomputable abbrev boxUAY : Set (ℝ × ℝ) := (boxX \ boxY) ∩ {p | -1 / 2 < p.2 ∧ p.1 < 7 / 2}
+
+/-- The side of `B` for `y`. -/
+noncomputable abbrev boxUBY : Set (ℝ × ℝ) :=
+  (boxX \ boxY) ∩ ({p | p.2 < -1 / 2} ∪ {p | 7 / 2 < p.1})
+
+/-- The side of `A` for `z`. -/
+noncomputable abbrev boxUAZ : Set (ℝ × ℝ) := (boxX \ boxZ) ∩ {p | p.2 < 1 / 2 ∧ p.1 < 7 / 2}
+
+/-- The side of `B` for `z`. -/
+noncomputable abbrev boxUBZ : Set (ℝ × ℝ) := (boxX \ boxZ) ∩ ({p | 1 / 2 < p.2} ∪ {p | 7 / 2 < p.1})
+
+/-- A « U »: two vertical segments at `1` and `3` joined by a horizontal one. -/
+theorem box_U {K₁ K₂ J : Set ℝ} {c : ℝ} (h1 : IsPreconnected K₁) (h2 : IsPreconnected K₂)
+    (hJ : IsPreconnected J) (c1 : c ∈ K₁) (c2 : c ∈ K₂) (j1 : (1 : ℝ) ∈ J) (j3 : (3 : ℝ) ∈ J) :
+    IsPreconnected ({(1 : ℝ)} ×ˢ K₁ ∪ J ×ˢ {c} ∪ {(3 : ℝ)} ×ˢ K₂) :=
+  ((isPreconnected_singleton.prod h1).union (1, c) (mk_mem_prod rfl c1) (mk_mem_prod j1 rfl)
+    (hJ.prod isPreconnected_singleton)).union (3, c) (Or.inr (mk_mem_prod j3 rfl))
+    (mk_mem_prod rfl c2) (isPreconnected_singleton.prod h2)
+
+theorem box_faille : FailleABC boxX boxA boxB := by
+  have hA : ((0 : ℝ), (0 : ℝ)) ∈ boxX := Or.inl ⟨le_rfl, zero_le_one, rfl⟩
+  have hB1 : ((4 : ℝ), (1 : ℝ)) ∈ boxX := Or.inr (Or.inr ⟨by norm_num, le_rfl, Or.inr rfl⟩)
+  have hB2 : ((4 : ℝ), (-1 : ℝ)) ∈ boxX := Or.inr (Or.inr ⟨by norm_num, le_rfl, Or.inl rfl⟩)
+  refine ⟨singleton_subset_iff.2 hA, ?_, ⟨relClosed_of_isClosed isClosed_singleton,
+      relClosed_of_isClosed (toFinite _).isClosed, not_relOpen_singleton hA ?_,
+      not_relOpen_of_mem_closure (Or.inl rfl) hB1 ?_⟩, ?_, ⟨?_, ?_⟩⟩
+  · rintro p (rfl | rfl)
+    · exact hB1
+    · exact hB2
+  · rw [Metric.mem_closure_iff]
+    intro ε hε
+    have hm : 0 < min (ε / 2) 1 := lt_min (half_pos hε) one_pos
+    refine ⟨(min (ε / 2) 1, 0), ⟨Or.inl ⟨hm.le, min_le_right _ _, rfl⟩,
+      fun e => hm.ne' (tee_fst e)⟩, ?_⟩
+    rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_self, abs_zero, zero_sub, abs_neg,
+      abs_of_pos hm, max_eq_left hm.le]
+    linarith [min_le_left (ε / 2) 1]
+  · rw [Metric.mem_closure_iff]
+    intro ε hε
+    have hm : 0 < min (ε / 2) 1 := lt_min (half_pos hε) one_pos
+    refine ⟨(4 - min (ε / 2) 1, 1), ⟨Or.inr (Or.inr ⟨by linarith [min_le_right (ε / 2) 1],
+      by linarith, Or.inr rfl⟩), ?_⟩, ?_⟩
+    · rintro (e | e)
+      · linarith [tee_fst e]
+      · linarith [tee_snd e]
+    rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_self, abs_zero, sub_sub_cancel,
+      abs_of_pos hm, max_eq_left hm.le]
+    linarith [min_le_left (ε / 2) 1]
+  · rw [disjoint_singleton_left]
+    rintro (e | e) <;> norm_num [Prod.ext_iff] at e
+  · refine connMod_of_piece ⟨(4, 1), Or.inl rfl⟩ (Y₁ := Ioc 0 1 ×ˢ {0} ∪
+      ({1} ×ˢ Icc (-1) 1 ∪ Icc 1 4 ×ˢ {1} ∪ {3} ×ˢ Icc (-1) 1) ∪ Icc 1 4 ×ˢ {-1}) ?_ ?_
+      (((isPreconnected_Ioc.prod isPreconnected_singleton).union (1, 0)
+        (mk_mem_prod (show (1 : ℝ) ∈ Ioc 0 1 from ⟨zero_lt_one, le_rfl⟩) rfl)
+        (Or.inl (Or.inl ⟨rfl, by norm_num, by norm_num⟩))
+        (box_U isPreconnected_Icc isPreconnected_Icc isPreconnected_Icc ⟨by norm_num, le_rfl⟩
+          ⟨by norm_num, le_rfl⟩ ⟨le_rfl, by norm_num⟩ ⟨by norm_num, by norm_num⟩)).union
+        (1, -1) (Or.inr (Or.inl (Or.inl ⟨rfl, le_rfl, by norm_num⟩)))
+        ⟨⟨le_rfl, by norm_num⟩, rfl⟩ (isPreconnected_Icc.prod isPreconnected_singleton))
+      ⟨(4, 1), Or.inl (Or.inr (Or.inl (Or.inr ⟨⟨by norm_num, le_rfl⟩, rfl⟩))), Or.inl rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h0, h1, hb⟩ | ⟨ha | ha, hb1, hb2⟩ | ⟨ha1, ha2, hb | hb⟩, hA⟩
+      · exact Or.inl (Or.inl ⟨⟨lt_of_le_of_ne h0 fun e => hA (Prod.ext e.symm hb), h1⟩, hb⟩)
+      · exact Or.inl (Or.inr (Or.inl (Or.inl ⟨ha, hb1, hb2⟩)))
+      · exact Or.inl (Or.inr (Or.inr ⟨ha, hb1, hb2⟩))
+      · exact Or.inr ⟨⟨ha1, ha2⟩, hb⟩
+      · exact Or.inl (Or.inr (Or.inl (Or.inr ⟨⟨ha1, ha2⟩, hb⟩)))
+    · rintro ⟨a, b⟩ ((⟨⟨h0, h1⟩, hb⟩ | ((⟨ha, hb1, hb2⟩ | ⟨⟨ha1, ha2⟩, hb⟩) |
+        ⟨ha, hb1, hb2⟩)) | ⟨⟨ha1, ha2⟩, hb⟩)
+      · exact ⟨Or.inl ⟨h0.le, h1, hb⟩, fun e => h0.ne' (tee_fst e)⟩
+      · exact ⟨Or.inr (Or.inl ⟨Or.inl ha, hb1, hb2⟩), fun e => by
+          linarith [tee_fst e, show a = 1 from ha]⟩
+      · exact ⟨Or.inr (Or.inr ⟨ha1, ha2, Or.inr hb⟩), fun e => by
+          linarith [tee_snd e, show b = 1 from hb]⟩
+      · exact ⟨Or.inr (Or.inl ⟨Or.inr ha, hb1, hb2⟩), fun e => by
+          linarith [tee_fst e, show a = 3 from ha]⟩
+      · exact ⟨Or.inr (Or.inr ⟨ha1, ha2, Or.inl hb⟩), fun e => by
+          linarith [tee_snd e, show b = -1 from hb]⟩
+  · refine connMod_of_piece (singleton_nonempty _) (Y₁ := Icc 0 1 ×ˢ {0} ∪
+      ({1} ×ˢ Icc (-1) 1 ∪ Ico 1 4 ×ˢ {1} ∪ {3} ×ˢ Icc (-1) 1) ∪ Ico 1 4 ×ˢ {-1}) ?_ ?_
+      (((isPreconnected_Icc.prod isPreconnected_singleton).union (1, 0)
+        (mk_mem_prod (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩) rfl)
+        (Or.inl (Or.inl ⟨rfl, by norm_num, by norm_num⟩))
+        (box_U isPreconnected_Icc isPreconnected_Icc isPreconnected_Ico ⟨by norm_num, le_rfl⟩
+          ⟨by norm_num, le_rfl⟩ ⟨le_rfl, by norm_num⟩ ⟨by norm_num, by norm_num⟩)).union
+        (1, -1) (Or.inr (Or.inl (Or.inl ⟨rfl, le_rfl, by norm_num⟩)))
+        ⟨⟨le_rfl, by norm_num⟩, rfl⟩ (isPreconnected_Ico.prod isPreconnected_singleton))
+      ⟨(0, 0), Or.inl (Or.inl ⟨⟨le_rfl, zero_le_one⟩, rfl⟩), rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h0, h1, hb⟩ | ⟨ha | ha, hb1, hb2⟩ | ⟨ha1, ha2, hb | hb⟩, hB⟩
+      · exact Or.inl (Or.inl ⟨⟨h0, h1⟩, hb⟩)
+      · exact Or.inl (Or.inr (Or.inl (Or.inl ⟨ha, hb1, hb2⟩)))
+      · exact Or.inl (Or.inr (Or.inr ⟨ha, hb1, hb2⟩))
+      · exact Or.inr ⟨⟨ha1, lt_of_le_of_ne ha2 fun e => hB (Or.inr (Prod.ext e hb))⟩, hb⟩
+      · exact Or.inl (Or.inr (Or.inl (Or.inr
+          ⟨⟨ha1, lt_of_le_of_ne ha2 fun e => hB (Or.inl (Prod.ext e hb))⟩, hb⟩)))
+    · rintro ⟨a, b⟩ ((⟨⟨h0, h1⟩, hb⟩ | ((⟨ha, hb1, hb2⟩ | ⟨⟨ha1, ha2⟩, hb⟩) |
+        ⟨ha, hb1, hb2⟩)) | ⟨⟨ha1, ha2⟩, hb⟩)
+      · exact ⟨Or.inl ⟨h0, h1, hb⟩, by rintro (e | e) <;> linarith [tee_fst e]⟩
+      · exact ⟨Or.inr (Or.inl ⟨Or.inl ha, hb1, hb2⟩), by
+          rintro (e | e) <;> linarith [tee_fst e, show a = 1 from ha]⟩
+      · exact ⟨Or.inr (Or.inr ⟨ha1, ha2.le, Or.inr hb⟩), by rintro (e | e) <;> linarith [tee_fst e]⟩
+      · exact ⟨Or.inr (Or.inl ⟨Or.inr ha, hb1, hb2⟩), by
+          rintro (e | e) <;> linarith [tee_fst e, show a = 3 from ha]⟩
+      · exact ⟨Or.inr (Or.inr ⟨ha1, ha2.le, Or.inl hb⟩), by rintro (e | e) <;> linarith [tee_fst e]⟩
+
+theorem box_split_P : IsSplit boxX boxA boxB boxP boxUAP boxUBP := by
+  refine ⟨?_, ?_, ⟨{p | p.1 < 1}, isOpen_lt continuous_fst continuous_const,
+      fun p hp => ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩⟩,
+    ⟨{p | 1 < p.1} ∪ {p | p.2 ≠ 0},
+      (isOpen_lt continuous_const continuous_fst).union
+        (isOpen_ne_fun continuous_snd continuous_const),
+      fun p hp => ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩⟩, ?_, ?_, ?_, ?_⟩
+  · ext ⟨a, b⟩
+    constructor
+    · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> exact h
+    · rintro ⟨h, hP⟩
+      rcases lt_or_ge a 1 with ha | ha
+      · exact Or.inl ⟨⟨h, hP⟩, ha⟩
+      refine Or.inr ⟨⟨h, hP⟩, ?_⟩
+      by_cases hb : b = 0
+      · left
+        rcases h with ⟨-, h1, -⟩ | ⟨h1 | h1, -⟩ | ⟨-, -, h1 | h1⟩
+        · exact absurd (Or.inl (Prod.ext (le_antisymm h1 ha) hb)) hP
+        · exact absurd (Or.inl (Prod.ext h1 hb)) hP
+        · show 1 < a
+          linarith
+        · show 1 < a
+          linarith
+        · show 1 < a
+          linarith
+      · exact Or.inr hb
+  · rw [disjoint_left]
+    rintro ⟨a, b⟩ ⟨⟨h, -⟩, ha⟩ ⟨-, hb⟩
+    have ha' : a < 1 := ha
+    rcases hb with hb | hb
+    · exact absurd (show 1 < a from hb) (by linarith)
+    · rcases h with ⟨-, -, h0⟩ | ⟨h1 | h1, -⟩ | ⟨h1, -⟩
+      · exact hb h0
+      · linarith
+      · linarith
+      · linarith
+  · rintro p rfl
+    exact ⟨⟨Or.inl ⟨le_rfl, zero_le_one, rfl⟩, by rintro (e | e) <;> norm_num [Prod.ext_iff] at e⟩,
+      show (0 : ℝ) < 1 by norm_num⟩
+  · rintro p (rfl | rfl)
+    · exact ⟨⟨Or.inr (Or.inr ⟨by norm_num, le_rfl, Or.inr rfl⟩), by
+        rintro (e | e) <;> norm_num [Prod.ext_iff] at e⟩, Or.inl (show (1 : ℝ) < 4 by norm_num)⟩
+    · exact ⟨⟨Or.inr (Or.inr ⟨by norm_num, le_rfl, Or.inl rfl⟩), by
+        rintro (e | e) <;> norm_num [Prod.ext_iff] at e⟩, Or.inl (show (1 : ℝ) < 4 by norm_num)⟩
+  · refine connMod_of_piece (singleton_nonempty _) (Y₁ := Ico 0 1 ×ˢ {0}) ?_ ?_
+      (isPreconnected_Ico.prod isPreconnected_singleton)
+      ⟨(0, 0), ⟨⟨le_rfl, zero_lt_one⟩, rfl⟩, rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h, -⟩, ha⟩
+      have ha' : a < 1 := ha
+      rcases h with ⟨h0, -, hb⟩ | ⟨h1 | h1, -⟩ | ⟨h1, -⟩
+      · exact ⟨⟨h0, ha'⟩, hb⟩
+      · linarith
+      · linarith
+      · linarith
+    · rintro ⟨a, b⟩ ⟨⟨h0, h1⟩, hb⟩
+      exact ⟨⟨Or.inl ⟨h0, h1.le, hb⟩, by rintro (e | e) <;> linarith [tee_fst e]⟩, h1⟩
+  · refine connMod_of_pieces ⟨(4, 1), Or.inl rfl⟩
+      (Y₁ := {1} ×ˢ Ioc 0 1 ∪ Icc 1 4 ×ˢ {1} ∪ {3} ×ˢ Ioc 0 1)
+      (Y₂ := {1} ×ˢ Ico (-1) 0 ∪ Icc 1 4 ×ˢ {-1} ∪ {3} ×ˢ Ico (-1) 0) ?_ ?_ ?_
+      (box_U isPreconnected_Ioc isPreconnected_Ioc isPreconnected_Icc ⟨zero_lt_one, le_rfl⟩
+        ⟨zero_lt_one, le_rfl⟩ ⟨le_rfl, by norm_num⟩ ⟨by norm_num, by norm_num⟩)
+      (box_U isPreconnected_Ico isPreconnected_Ico isPreconnected_Icc ⟨le_rfl, by norm_num⟩
+        ⟨le_rfl, by norm_num⟩ ⟨le_rfl, by norm_num⟩ ⟨by norm_num, by norm_num⟩)
+      ⟨(4, 1), Or.inl (Or.inr ⟨⟨by norm_num, le_rfl⟩, rfl⟩), Or.inl rfl⟩
+      ⟨(4, -1), Or.inl (Or.inr ⟨⟨by norm_num, le_rfl⟩, rfl⟩), Or.inr rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h, hP⟩, hab⟩
+      change 1 < a ∨ b ≠ 0 at hab
+      rcases h with ⟨-, h1, hb⟩ | ⟨ha | ha, hb1, hb2⟩ | ⟨ha1, ha2, hb | hb⟩
+      · exfalso
+        rcases hab with h | h
+        · linarith
+        · exact h hb
+      · rcases lt_trichotomy b 0 with hb | hb | hb
+        · exact Or.inr (Or.inl (Or.inl ⟨ha, hb1, hb⟩))
+        · exact absurd (Or.inl (Prod.ext ha hb)) hP
+        · exact Or.inl (Or.inl (Or.inl ⟨ha, hb, hb2⟩))
+      · rcases lt_trichotomy b 0 with hb | hb | hb
+        · exact Or.inr (Or.inr ⟨ha, hb1, hb⟩)
+        · exact absurd (Or.inr (Prod.ext ha hb)) hP
+        · exact Or.inl (Or.inr ⟨ha, hb, hb2⟩)
+      · exact Or.inr (Or.inl (Or.inr ⟨⟨ha1, ha2⟩, hb⟩))
+      · exact Or.inl (Or.inl (Or.inr ⟨⟨ha1, ha2⟩, hb⟩))
+    · rintro ⟨a, b⟩ ((⟨ha, hb1, hb2⟩ | ⟨⟨ha1, ha2⟩, hb⟩) | ⟨ha, hb1, hb2⟩)
+      · exact ⟨⟨Or.inr (Or.inl ⟨Or.inl ha, by linarith, hb2⟩), by
+          rintro (e | e) <;> linarith [tee_snd e]⟩, Or.inr (show b ≠ 0 from hb1.ne')⟩
+      · exact ⟨⟨Or.inr (Or.inr ⟨ha1, ha2, Or.inr hb⟩), by
+          rintro (e | e) <;> linarith [tee_snd e, show b = 1 from hb]⟩,
+          Or.inr (show b ≠ 0 by rw [show b = 1 from hb]; norm_num)⟩
+      · exact ⟨⟨Or.inr (Or.inl ⟨Or.inr ha, by linarith, hb2⟩), by
+          rintro (e | e) <;> linarith [tee_snd e]⟩, Or.inr (show b ≠ 0 from hb1.ne')⟩
+    · rintro ⟨a, b⟩ ((⟨ha, hb1, hb2⟩ | ⟨⟨ha1, ha2⟩, hb⟩) | ⟨ha, hb1, hb2⟩)
+      · exact ⟨⟨Or.inr (Or.inl ⟨Or.inl ha, hb1, by linarith⟩), by
+          rintro (e | e) <;> linarith [tee_snd e]⟩, Or.inr (show b ≠ 0 from hb2.ne)⟩
+      · exact ⟨⟨Or.inr (Or.inr ⟨ha1, ha2, Or.inl hb⟩), by
+          rintro (e | e) <;> linarith [tee_snd e, show b = -1 from hb]⟩,
+          Or.inr (show b ≠ 0 by rw [show b = -1 from hb]; norm_num)⟩
+      · exact ⟨⟨Or.inr (Or.inl ⟨Or.inr ha, hb1, by linarith⟩), by
+          rintro (e | e) <;> linarith [tee_snd e]⟩, Or.inr (show b ≠ 0 from hb2.ne)⟩
+
+theorem box_P_lieu : IsLieuInt boxX boxA boxB boxP :=
+  ⟨by
+    rintro p (rfl | rfl)
+    · exact Or.inl ⟨zero_le_one, le_rfl, rfl⟩
+    · exact Or.inr (Or.inl ⟨Or.inr rfl, by norm_num, by norm_num⟩),
+    relClosed_of_isClosed (toFinite _).isClosed, _, _, box_split_P⟩
+
+theorem box_split_Y : IsSplit boxX boxA boxB boxY boxUAY boxUBY := by
+  refine ⟨?_, ?_, ⟨{p | -1 / 2 < p.2} ∩ {p | p.1 < 7 / 2},
+      (isOpen_lt continuous_const continuous_snd).inter (isOpen_lt continuous_fst continuous_const),
+      fun p hp => ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩⟩,
+    ⟨{p | p.2 < -1 / 2} ∪ {p | 7 / 2 < p.1},
+      (isOpen_lt continuous_snd continuous_const).union (isOpen_lt continuous_const continuous_fst),
+      fun p hp => ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩⟩, ?_, ?_, ?_, ?_⟩
+  · ext ⟨a, b⟩
+    constructor
+    · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> exact h
+    · rintro ⟨h, hY⟩
+      by_cases hw : -1 / 2 < b ∧ a < 7 / 2
+      · exact Or.inl ⟨⟨h, hY⟩, hw⟩
+      refine Or.inr ⟨⟨h, hY⟩, ?_⟩
+      change b < -1 / 2 ∨ 7 / 2 < a
+      rcases lt_trichotomy b (-1 / 2) with hb | hb | hb
+      · exact Or.inl hb
+      · exfalso
+        rcases h with ⟨-, -, h0⟩ | ⟨h1 | h1, -⟩ | ⟨-, -, h1 | h1⟩
+        · linarith
+        · exact hY (Or.inl (Prod.ext h1 hb))
+        · exact hY (Or.inr (Or.inl (Prod.ext h1 hb)))
+        · linarith
+        · linarith
+      · have ha : 7 / 2 ≤ a := by
+          by_contra ha
+          exact hw ⟨hb, by linarith⟩
+        rcases ha.lt_or_eq with ha | ha
+        · exact Or.inr ha
+        · exfalso
+          rcases h with ⟨-, h1, -⟩ | ⟨h1 | h1, -⟩ | ⟨-, -, h1 | h1⟩
+          · linarith
+          · linarith
+          · linarith
+          · linarith
+          · exact hY (Or.inr (Or.inr (Prod.ext ha.symm h1)))
+  · rw [disjoint_left]
+    rintro ⟨a, b⟩ ⟨-, h1, h2⟩ ⟨-, h | h⟩
+    · exact absurd (show b < -1 / 2 from h) (by linarith)
+    · exact absurd (show 7 / 2 < a from h) (by linarith)
+  · rintro p rfl
+    exact ⟨⟨Or.inl ⟨le_rfl, zero_le_one, rfl⟩, by
+      rintro (e | e | e) <;> norm_num [Prod.ext_iff] at e⟩, by norm_num, by norm_num⟩
+  · rintro p (rfl | rfl)
+    · exact ⟨⟨Or.inr (Or.inr ⟨by norm_num, le_rfl, Or.inr rfl⟩), by
+        rintro (e | e | e) <;> norm_num [Prod.ext_iff] at e⟩,
+        Or.inr (show (7 / 2 : ℝ) < 4 by norm_num)⟩
+    · exact ⟨⟨Or.inr (Or.inr ⟨by norm_num, le_rfl, Or.inl rfl⟩), by
+        rintro (e | e | e) <;> norm_num [Prod.ext_iff] at e⟩,
+        Or.inl (show (-1 : ℝ) < -1 / 2 by norm_num)⟩
+  · refine connMod_of_piece (singleton_nonempty _) (Y₁ := Icc 0 1 ×ˢ {0} ∪
+      ({1} ×ˢ Ioc (-1 / 2) 1 ∪ Ico 1 (7 / 2) ×ˢ {1} ∪ {3} ×ˢ Ioc (-1 / 2) 1)) ?_ ?_
+      ((isPreconnected_Icc.prod isPreconnected_singleton).union (1, 0)
+        (mk_mem_prod (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩) rfl)
+        (Or.inl (Or.inl ⟨rfl, by norm_num, by norm_num⟩))
+        (box_U isPreconnected_Ioc isPreconnected_Ioc isPreconnected_Ico ⟨by norm_num, le_rfl⟩
+          ⟨by norm_num, le_rfl⟩ ⟨le_rfl, by norm_num⟩ ⟨by norm_num, by norm_num⟩))
+      ⟨(0, 0), Or.inl ⟨⟨le_rfl, zero_le_one⟩, rfl⟩, rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h, -⟩, hb', ha'⟩
+      rcases h with ⟨h0, h1, hb⟩ | ⟨ha | ha, -, hb2⟩ | ⟨ha1, -, hb | hb⟩
+      · exact Or.inl ⟨⟨h0, h1⟩, hb⟩
+      · exact Or.inr (Or.inl (Or.inl ⟨ha, hb', hb2⟩))
+      · exact Or.inr (Or.inr ⟨ha, hb', hb2⟩)
+      · exact absurd hb' (by rw [hb]; norm_num)
+      · exact Or.inr (Or.inl (Or.inr ⟨⟨ha1, ha'⟩, hb⟩))
+    · rintro ⟨a, b⟩ (⟨⟨h0, h1⟩, hb⟩ | ((⟨ha, hb1, hb2⟩ | ⟨⟨ha1, ha2⟩, hb⟩) | ⟨ha, hb1, hb2⟩))
+      · have hb' : b = 0 := hb
+        exact ⟨⟨Or.inl ⟨h0, h1, hb⟩, by rintro (e | e | e) <;> linarith [tee_snd e]⟩,
+          by linarith, by linarith⟩
+      · have ha' : a = 1 := ha
+        exact ⟨⟨Or.inr (Or.inl ⟨Or.inl ha, by linarith, hb2⟩), by
+          rintro (e | e | e) <;> linarith [tee_fst e, tee_snd e]⟩, hb1, by linarith⟩
+      · have hb' : b = 1 := hb
+        exact ⟨⟨Or.inr (Or.inr ⟨ha1, by linarith, Or.inr hb⟩), by
+          rintro (e | e | e) <;> linarith [tee_fst e, tee_snd e]⟩, by linarith, ha2⟩
+      · have ha' : a = 3 := ha
+        exact ⟨⟨Or.inr (Or.inl ⟨Or.inr ha, by linarith, hb2⟩), by
+          rintro (e | e | e) <;> linarith [tee_fst e, tee_snd e]⟩, hb1, by linarith⟩
+  · refine connMod_of_pieces ⟨(4, 1), Or.inl rfl⟩ (Y₁ := Ioc (7 / 2) 4 ×ˢ {1})
+      (Y₂ := {1} ×ˢ Ico (-1) (-1 / 2) ∪ Icc 1 4 ×ˢ {-1} ∪ {3} ×ˢ Ico (-1) (-1 / 2)) ?_ ?_ ?_
+      (isPreconnected_Ioc.prod isPreconnected_singleton)
+      (box_U isPreconnected_Ico isPreconnected_Ico isPreconnected_Icc ⟨le_rfl, by norm_num⟩
+        ⟨le_rfl, by norm_num⟩ ⟨le_rfl, by norm_num⟩ ⟨by norm_num, by norm_num⟩)
+      ⟨(4, 1), ⟨⟨by norm_num, le_rfl⟩, rfl⟩, Or.inl rfl⟩
+      ⟨(4, -1), Or.inl (Or.inr ⟨⟨by norm_num, le_rfl⟩, rfl⟩), Or.inr rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h, hY⟩, hab⟩
+      change b < -1 / 2 ∨ 7 / 2 < a at hab
+      rcases h with ⟨-, h1, hb⟩ | ⟨ha | ha, hb1, hb2⟩ | ⟨ha1, ha2, hb | hb⟩
+      · exfalso
+        rcases hab with h | h <;> linarith
+      · have hb : b < -1 / 2 := hab.resolve_right (by linarith)
+        exact Or.inr (Or.inl (Or.inl ⟨ha, hb1, hb⟩))
+      · have hb : b < -1 / 2 := hab.resolve_right (by linarith)
+        exact Or.inr (Or.inr ⟨ha, hb1, hb⟩)
+      · exact Or.inr (Or.inl (Or.inr ⟨⟨ha1, ha2⟩, hb⟩))
+      · have ha : 7 / 2 < a := hab.resolve_left (by linarith)
+        exact Or.inl ⟨⟨ha, ha2⟩, hb⟩
+    · rintro ⟨a, b⟩ ⟨⟨h1, h2⟩, hb⟩
+      have hb' : b = 1 := hb
+      exact ⟨⟨Or.inr (Or.inr ⟨by linarith, h2, Or.inr hb⟩), by
+        rintro (e | e | e) <;> linarith [tee_fst e, tee_snd e]⟩, Or.inr h1⟩
+    · rintro ⟨a, b⟩ ((⟨ha, hb1, hb2⟩ | ⟨⟨ha1, ha2⟩, hb⟩) | ⟨ha, hb1, hb2⟩)
+      · exact ⟨⟨Or.inr (Or.inl ⟨Or.inl ha, hb1, by linarith⟩), by
+          rintro (e | e | e) <;> linarith [tee_snd e]⟩, Or.inl hb2⟩
+      · have hb' : b = -1 := hb
+        exact ⟨⟨Or.inr (Or.inr ⟨ha1, ha2, Or.inl hb⟩), by
+          rintro (e | e | e) <;> linarith [tee_snd e]⟩, Or.inl (show b < -1 / 2 by linarith)⟩
+      · exact ⟨⟨Or.inr (Or.inl ⟨Or.inr ha, hb1, by linarith⟩), by
+          rintro (e | e | e) <;> linarith [tee_snd e]⟩, Or.inl hb2⟩
+
+theorem box_Y_lieu : IsLieuInt boxX boxA boxB boxY :=
+  ⟨by
+    rintro p (rfl | rfl | rfl)
+    · exact Or.inr (Or.inl ⟨Or.inl rfl, by norm_num, by norm_num⟩)
+    · exact Or.inr (Or.inl ⟨Or.inr rfl, by norm_num, by norm_num⟩)
+    · exact Or.inr (Or.inr ⟨by norm_num, by norm_num, Or.inr rfl⟩),
+    relClosed_of_isClosed (toFinite _).isClosed, _, _, box_split_Y⟩
+
+theorem box_split_Z : IsSplit boxX boxA boxB boxZ boxUAZ boxUBZ := by
+  refine ⟨?_, ?_, ⟨{p | p.2 < 1 / 2} ∩ {p | p.1 < 7 / 2},
+      (isOpen_lt continuous_snd continuous_const).inter (isOpen_lt continuous_fst continuous_const),
+      fun p hp => ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩⟩,
+    ⟨{p | 1 / 2 < p.2} ∪ {p | 7 / 2 < p.1},
+      (isOpen_lt continuous_const continuous_snd).union (isOpen_lt continuous_const continuous_fst),
+      fun p hp => ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩⟩, ?_, ?_, ?_, ?_⟩
+  · ext ⟨a, b⟩
+    constructor
+    · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> exact h
+    · rintro ⟨h, hZ⟩
+      by_cases hw : b < 1 / 2 ∧ a < 7 / 2
+      · exact Or.inl ⟨⟨h, hZ⟩, hw⟩
+      refine Or.inr ⟨⟨h, hZ⟩, ?_⟩
+      change 1 / 2 < b ∨ 7 / 2 < a
+      rcases lt_trichotomy b (1 / 2) with hb | hb | hb
+      · have ha : 7 / 2 ≤ a := by
+          by_contra ha
+          exact hw ⟨hb, by linarith⟩
+        rcases ha.lt_or_eq with ha | ha
+        · exact Or.inr ha
+        · exfalso
+          rcases h with ⟨-, h1, -⟩ | ⟨h1 | h1, -⟩ | ⟨-, -, h1 | h1⟩
+          · linarith
+          · linarith
+          · linarith
+          · exact hZ (Or.inr (Or.inr (Prod.ext ha.symm h1)))
+          · linarith
+      · exfalso
+        rcases h with ⟨-, -, h0⟩ | ⟨h1 | h1, -⟩ | ⟨-, -, h1 | h1⟩
+        · linarith
+        · exact hZ (Or.inl (Prod.ext h1 hb))
+        · exact hZ (Or.inr (Or.inl (Prod.ext h1 hb)))
+        · linarith
+        · linarith
+      · exact Or.inl hb
+  · rw [disjoint_left]
+    rintro ⟨a, b⟩ ⟨-, h1, h2⟩ ⟨-, h | h⟩
+    · exact absurd (show 1 / 2 < b from h) (by linarith)
+    · exact absurd (show 7 / 2 < a from h) (by linarith)
+  · rintro p rfl
+    exact ⟨⟨Or.inl ⟨le_rfl, zero_le_one, rfl⟩, by
+      rintro (e | e | e) <;> norm_num [Prod.ext_iff] at e⟩, by norm_num, by norm_num⟩
+  · rintro p (rfl | rfl)
+    · exact ⟨⟨Or.inr (Or.inr ⟨by norm_num, le_rfl, Or.inr rfl⟩), by
+        rintro (e | e | e) <;> norm_num [Prod.ext_iff] at e⟩,
+        Or.inl (show (1 / 2 : ℝ) < 1 by norm_num)⟩
+    · exact ⟨⟨Or.inr (Or.inr ⟨by norm_num, le_rfl, Or.inl rfl⟩), by
+        rintro (e | e | e) <;> norm_num [Prod.ext_iff] at e⟩,
+        Or.inr (show (7 / 2 : ℝ) < 4 by norm_num)⟩
+  · refine connMod_of_piece (singleton_nonempty _) (Y₁ := Icc 0 1 ×ˢ {0} ∪
+      ({1} ×ˢ Ico (-1) (1 / 2) ∪ Ico 1 (7 / 2) ×ˢ {-1} ∪ {3} ×ˢ Ico (-1) (1 / 2))) ?_ ?_
+      ((isPreconnected_Icc.prod isPreconnected_singleton).union (1, 0)
+        (mk_mem_prod (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩) rfl)
+        (Or.inl (Or.inl ⟨rfl, by norm_num, by norm_num⟩))
+        (box_U isPreconnected_Ico isPreconnected_Ico isPreconnected_Ico ⟨le_rfl, by norm_num⟩
+          ⟨le_rfl, by norm_num⟩ ⟨le_rfl, by norm_num⟩ ⟨by norm_num, by norm_num⟩))
+      ⟨(0, 0), Or.inl ⟨⟨le_rfl, zero_le_one⟩, rfl⟩, rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h, -⟩, hb', ha'⟩
+      rcases h with ⟨h0, h1, hb⟩ | ⟨ha | ha, hb1, -⟩ | ⟨ha1, -, hb | hb⟩
+      · exact Or.inl ⟨⟨h0, h1⟩, hb⟩
+      · exact Or.inr (Or.inl (Or.inl ⟨ha, hb1, hb'⟩))
+      · exact Or.inr (Or.inr ⟨ha, hb1, hb'⟩)
+      · exact Or.inr (Or.inl (Or.inr ⟨⟨ha1, ha'⟩, hb⟩))
+      · exact absurd hb' (by rw [hb]; norm_num)
+    · rintro ⟨a, b⟩ (⟨⟨h0, h1⟩, hb⟩ | ((⟨ha, hb1, hb2⟩ | ⟨⟨ha1, ha2⟩, hb⟩) | ⟨ha, hb1, hb2⟩))
+      · have hb' : b = 0 := hb
+        exact ⟨⟨Or.inl ⟨h0, h1, hb⟩, by rintro (e | e | e) <;> linarith [tee_snd e]⟩,
+          by linarith, by linarith⟩
+      · have ha' : a = 1 := ha
+        exact ⟨⟨Or.inr (Or.inl ⟨Or.inl ha, hb1, by linarith⟩), by
+          rintro (e | e | e) <;> linarith [tee_fst e, tee_snd e]⟩, hb2, by linarith⟩
+      · have hb' : b = -1 := hb
+        exact ⟨⟨Or.inr (Or.inr ⟨ha1, by linarith, Or.inl hb⟩), by
+          rintro (e | e | e) <;> linarith [tee_fst e, tee_snd e]⟩, by linarith, ha2⟩
+      · have ha' : a = 3 := ha
+        exact ⟨⟨Or.inr (Or.inl ⟨Or.inr ha, hb1, by linarith⟩), by
+          rintro (e | e | e) <;> linarith [tee_fst e, tee_snd e]⟩, hb2, by linarith⟩
+  · refine connMod_of_pieces ⟨(4, 1), Or.inl rfl⟩ (Y₁ := Ioc (7 / 2) 4 ×ˢ {-1})
+      (Y₂ := {1} ×ˢ Ioc (1 / 2) 1 ∪ Icc 1 4 ×ˢ {1} ∪ {3} ×ˢ Ioc (1 / 2) 1) ?_ ?_ ?_
+      (isPreconnected_Ioc.prod isPreconnected_singleton)
+      (box_U isPreconnected_Ioc isPreconnected_Ioc isPreconnected_Icc ⟨by norm_num, le_rfl⟩
+        ⟨by norm_num, le_rfl⟩ ⟨le_rfl, by norm_num⟩ ⟨by norm_num, by norm_num⟩)
+      ⟨(4, -1), ⟨⟨by norm_num, le_rfl⟩, rfl⟩, Or.inr rfl⟩
+      ⟨(4, 1), Or.inl (Or.inr ⟨⟨by norm_num, le_rfl⟩, rfl⟩), Or.inl rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h, hZ⟩, hab⟩
+      change 1 / 2 < b ∨ 7 / 2 < a at hab
+      rcases h with ⟨-, h1, hb⟩ | ⟨ha | ha, hb1, hb2⟩ | ⟨ha1, ha2, hb | hb⟩
+      · exfalso
+        rcases hab with h | h <;> linarith
+      · have hb : 1 / 2 < b := hab.resolve_right (by linarith)
+        exact Or.inr (Or.inl (Or.inl ⟨ha, hb, hb2⟩))
+      · have hb : 1 / 2 < b := hab.resolve_right (by linarith)
+        exact Or.inr (Or.inr ⟨ha, hb, hb2⟩)
+      · have ha : 7 / 2 < a := hab.resolve_left (by linarith)
+        exact Or.inl ⟨⟨ha, ha2⟩, hb⟩
+      · exact Or.inr (Or.inl (Or.inr ⟨⟨ha1, ha2⟩, hb⟩))
+    · rintro ⟨a, b⟩ ⟨⟨h1, h2⟩, hb⟩
+      have hb' : b = -1 := hb
+      exact ⟨⟨Or.inr (Or.inr ⟨by linarith, h2, Or.inl hb⟩), by
+        rintro (e | e | e) <;> linarith [tee_fst e, tee_snd e]⟩, Or.inr h1⟩
+    · rintro ⟨a, b⟩ ((⟨ha, hb1, hb2⟩ | ⟨⟨ha1, ha2⟩, hb⟩) | ⟨ha, hb1, hb2⟩)
+      · exact ⟨⟨Or.inr (Or.inl ⟨Or.inl ha, by linarith, hb2⟩), by
+          rintro (e | e | e) <;> linarith [tee_snd e]⟩, Or.inl hb1⟩
+      · have hb' : b = 1 := hb
+        exact ⟨⟨Or.inr (Or.inr ⟨ha1, ha2, Or.inr hb⟩), by
+          rintro (e | e | e) <;> linarith [tee_snd e]⟩, Or.inl (show 1 / 2 < b by linarith)⟩
+      · exact ⟨⟨Or.inr (Or.inl ⟨Or.inr ha, by linarith, hb2⟩), by
+          rintro (e | e | e) <;> linarith [tee_snd e]⟩, Or.inl hb1⟩
+
+theorem box_Z_lieu : IsLieuInt boxX boxA boxB boxZ :=
+  ⟨by
+    rintro p (rfl | rfl | rfl)
+    · exact Or.inr (Or.inl ⟨Or.inl rfl, by norm_num, by norm_num⟩)
+    · exact Or.inr (Or.inl ⟨Or.inr rfl, by norm_num, by norm_num⟩)
+    · exact Or.inr (Or.inr ⟨by norm_num, by norm_num, Or.inl rfl⟩),
+    relClosed_of_isClosed (toFinite _).isClosed, _, _, box_split_Z⟩
+
+theorem box_P_le_Y : LieuLe boxX boxA boxB boxP boxY := by
+  rw [lieuLe_iff box_faille (Or.inr (Or.inr box_P_lieu)) (Or.inr (Or.inr box_Y_lieu)),
+    box_split_Y.side_eq_left, box_split_P.side_eq_left]
+  refine Or.inr (Or.inr (Or.inr ⟨box_P_lieu, box_Y_lieu, ?_, ?_⟩))
+  · rintro p (rfl | rfl)
+    · exact ⟨⟨Or.inl ⟨zero_le_one, le_rfl, rfl⟩, by
+        rintro (e | e | e) <;> norm_num [Prod.ext_iff] at e⟩, by norm_num, by norm_num⟩
+    · exact ⟨⟨Or.inr (Or.inl ⟨Or.inr rfl, by norm_num, by norm_num⟩), by
+        rintro (e | e | e) <;> norm_num [Prod.ext_iff] at e⟩, by norm_num, by norm_num⟩
+  · rintro ⟨a, b⟩ ⟨⟨h, -⟩, ha⟩
+    have ha' : a < 1 := ha
+    have hb : b = 0 := by
+      rcases h with ⟨-, -, hb⟩ | ⟨h1 | h1, -⟩ | ⟨h1, -⟩
+      · exact hb
+      all_goals exfalso; linarith
+    exact ⟨⟨h, by rintro (e | e | e) <;> linarith [tee_fst e]⟩,
+      show -1 / 2 < b by linarith, show a < 7 / 2 by linarith⟩
+
+theorem box_P_le_Z : LieuLe boxX boxA boxB boxP boxZ := by
+  rw [lieuLe_iff box_faille (Or.inr (Or.inr box_P_lieu)) (Or.inr (Or.inr box_Z_lieu)),
+    box_split_Z.side_eq_left, box_split_P.side_eq_left]
+  refine Or.inr (Or.inr (Or.inr ⟨box_P_lieu, box_Z_lieu, ?_, ?_⟩))
+  · rintro p (rfl | rfl)
+    · exact ⟨⟨Or.inl ⟨zero_le_one, le_rfl, rfl⟩, by
+        rintro (e | e | e) <;> norm_num [Prod.ext_iff] at e⟩, by norm_num, by norm_num⟩
+    · exact ⟨⟨Or.inr (Or.inl ⟨Or.inr rfl, by norm_num, by norm_num⟩), by
+        rintro (e | e | e) <;> norm_num [Prod.ext_iff] at e⟩, by norm_num, by norm_num⟩
+  · rintro ⟨a, b⟩ ⟨⟨h, -⟩, ha⟩
+    have ha' : a < 1 := ha
+    have hb : b = 0 := by
+      rcases h with ⟨-, -, hb⟩ | ⟨h1 | h1, -⟩ | ⟨h1, -⟩
+      · exact hb
+      all_goals exfalso; linarith
+    exact ⟨⟨h, by rintro (e | e | e) <;> linarith [tee_fst e]⟩,
+      show b < 1 / 2 by linarith, show a < 7 / 2 by linarith⟩
+
+theorem box_P_ne_Y : boxP ≠ boxY := fun e => by
+  have : ((1 : ℝ), (0 : ℝ)) ∈ boxY := e ▸ (Or.inl rfl : ((1 : ℝ), (0 : ℝ)) ∈ boxP)
+  rcases this with e | e | e <;> norm_num [Prod.ext_iff] at e
+
+theorem box_P_ne_Z : boxP ≠ boxZ := fun e => by
+  have : ((1 : ℝ), (0 : ℝ)) ∈ boxZ := e ▸ (Or.inl rfl : ((1 : ℝ), (0 : ℝ)) ∈ boxP)
+  rcases this with e | e | e <;> norm_num [Prod.ext_iff] at e
+
+/-- **No lieu lies strictly above `x` and below both `y` and `z`.** Such a `w` would have
+`(3,0)` (a point of `x`) on its side `U_{A,w}`, inside `U_{A,y} ∩ U_{A,z}`, where the right side
+`{3} × (-1/2, 1/2)` is cut off from `A`. -/
+theorem box_no_common {W : Set (ℝ × ℝ)} (hW : IsLieu boxX boxA boxB W)
+    (h1 : LieuLe boxX boxA boxB boxP W) (h1' : boxP ≠ W) (h2 : LieuLe boxX boxA boxB W boxY)
+    (h3 : LieuLe boxX boxA boxB W boxZ) : False := by
+  have hF := box_faille
+  have hP : IsLieu boxX boxA boxB boxP := Or.inr (Or.inr box_P_lieu)
+  rw [lieuLe_iff hF hP hW] at h1
+  rw [lieuLe_iff hF hW (Or.inr (Or.inr box_Y_lieu)), box_split_Y.side_eq_left] at h2
+  rw [lieuLe_iff hF hW (Or.inr (Or.inr box_Z_lieu)), box_split_Z.side_eq_left] at h3
+  rcases h1 with h1 | rfl | h1 | ⟨-, hW', hPW, -⟩
+  · exact box_P_lieu.ne_left hF h1
+  · rcases h2 with h2 | h2 | h2 | ⟨h2, -⟩
+    · exact hF.ne.symm h2
+    · exact box_Y_lieu.ne_right hF h2
+    · exact box_Y_lieu.ne_right hF h2.symm
+    · exact h2.ne_right hF rfl
+  · exact h1' h1
+  rcases h2 with h2 | h2 | rfl | ⟨-, -, hWY, hWY'⟩
+  · exact hW'.ne_left hF h2
+  · exact box_Y_lieu.ne_right hF h2
+  · rcases h3 with h3 | h3 | h3 | ⟨-, -, h3, -⟩
+    · exact hW'.ne_left hF h3
+    · exact box_Z_lieu.ne_right hF h3
+    · have : ((7 / 2 : ℝ), (1 : ℝ)) ∈ boxZ :=
+        h3 ▸ (Or.inr (Or.inr rfl) : ((7 / 2 : ℝ), (1 : ℝ)) ∈ boxY)
+      rcases this with e | e | e <;> norm_num [Prod.ext_iff] at e
+    · have := (h3 (Or.inr (Or.inr rfl))).2.1
+      norm_num at this
+  rcases h3 with h3 | h3 | rfl | ⟨-, -, -, hWZ'⟩
+  · exact hW'.ne_left hF h3
+  · exact box_Z_lieu.ne_right hF h3
+  · have := (hWY (Or.inr (Or.inr rfl))).2.1
+    norm_num at this
+  have h30 : ((3 : ℝ), (0 : ℝ)) ∈ side boxX W boxA := hPW (Or.inr rfl)
+  refine hW'.split.conn_left.eq_empty (Q := {p : ℝ × ℝ | 2 < p.1})
+    (relOpen_of_isOpen (isOpen_lt continuous_const continuous_fst))
+    ⟨{p : ℝ × ℝ | 2 ≤ p.1}, isClosed_le continuous_const continuous_fst,
+      fun p hp => ⟨fun h => show 2 < p.1 from lt_of_le_of_ne h fun e => ?_,
+        fun h => show 2 ≤ p.1 from le_of_lt h⟩⟩
+    (disjoint_left.2 fun p hp hpA => ?_) _ h30 (show (2 : ℝ) < 3 by norm_num)
+  · obtain ⟨⟨hX, -⟩, hb1, -⟩ := hWY' hp
+    obtain ⟨-, hb2, -⟩ := hWZ' hp
+    rcases hX with ⟨-, h1, -⟩ | ⟨h1 | h1, -⟩ | ⟨-, -, h1 | h1⟩ <;> linarith
+  · rw [show p = (0, 0) from hpA] at hp
+    norm_num at hp
+
+/-- **Page 9, b) is false** (lieux of page 4). In the frame with a tail (`boxX`, ends
+`A = {(0,0)}` and `B = {(4,1), (4,-1)}`), the lieux `y` and `z` lie above `x = {(1,0), (3,0)}`,
+but no lieu lies strictly above `x` and below both: in `U_{A,y}` the point `(3,0)` of `x` joins
+`A` through the upper side only, in `U_{A,z}` through the lower side only. -/
+@[montpellier "156-2, 9"]
+theorem not_filtrantP9b_box : FailleABC boxX boxA boxB ∧ ¬ FiltrantP9b boxX boxA boxB :=
+  ⟨box_faille, fun h => by
+    obtain ⟨w, hw, h1, h2, h3, h4⟩ := h boxP (Or.inr (Or.inr box_P_lieu))
+      (box_P_lieu.ne_right box_faille) boxY boxZ (Or.inr (Or.inr box_Y_lieu))
+      (Or.inr (Or.inr box_Z_lieu)) box_P_le_Y box_P_ne_Y box_P_le_Z box_P_ne_Z
+    exact box_no_common hw h1 h2 h3 h4⟩
+
+/-- **Page 9, b′) is false** (lieux of page 4): the same frame, oriented from `B` to `A`. -/
+@[montpellier "156-2, 9"]
+theorem not_filtrantP9b'_box : FailleABC boxX boxB boxA ∧ ¬ FiltrantP9b' boxX boxB boxA :=
+  ⟨box_faille.symm, fun h => not_filtrantP9b_box.2 (h.swap box_faille)⟩
+
+/-- **Page 9, b) fails for the lieux of page 6 too**, granted the regular immersion of the finite
+sets `x`, `y`, `z` in `X` and of `x` in `X_{A,y}` and `X_{A,z}`: their points have conical
+neighbourhoods, cones on finitely many points (checked by hand, not formalised). -/
+theorem not_propP9Page_box (hP : RegImm boxX boxP) (hY : RegImm boxX boxY)
+    (hZ : RegImm boxX boxZ) (hPY : RegImm (xSide boxX boxY boxA) boxP)
+    (hPZ : RegImm (xSide boxX boxZ boxA) boxP) : ¬ PropP9Page boxX boxA boxB := by
+  intro h
+  obtain ⟨-, -, hb, -⟩ := h
+  have hF := box_faille
+  have reg : ∀ {D}, IsLieuInt boxX boxA boxB D → LieuLe boxX boxA boxB boxP D →
+      RegImm (xSide boxX D boxA) boxP → LieuLeReg boxX boxA boxB boxP D := by
+    intro D hD hle hR
+    unfold LieuLe lieuxF at hle
+    unfold LieuLeReg lieuxFReg
+    rw [ite_eq_right (hD.ne_left hF), ite_eq_right (hD.ne_right hF)] at hle ⊢
+    exact ⟨hle, Or.inr (Or.inr hR)⟩
+  obtain ⟨w, hw, ⟨h1, h1'⟩, h2, h3⟩ := hb boxP ⟨Or.inr (Or.inr box_P_lieu), Or.inr (Or.inr hP)⟩
+    (box_P_lieu.ne_right hF) boxY ⟨Or.inr (Or.inr box_Y_lieu), Or.inr (Or.inr hY)⟩
+    boxZ ⟨Or.inr (Or.inr box_Z_lieu), Or.inr (Or.inr hZ)⟩
+    ⟨reg box_Y_lieu box_P_le_Y hPY, box_P_ne_Y⟩ ⟨reg box_Z_lieu box_P_le_Z hPZ, box_P_ne_Z⟩
+  exact box_no_common hw.1 (lieuLeReg_lieuLe h1) h1' (lieuLeReg_lieuLe h2) (lieuLeReg_lieuLe h3)
+
+/-- **The Proposition of page 9 is false**, granted the regular immersion of finite sets in the
+frame (`not_propP9Page_box`; with `A`, `B` regularly immersed the frame is a faille). -/
+@[montpellier "156-2, 9"]
+theorem not_propP9_of_regImm (hA : RegImm boxX boxA) (hB : RegImm boxX boxB)
+    (hP : RegImm boxX boxP) (hY : RegImm boxX boxY) (hZ : RegImm boxX boxZ)
+    (hPY : RegImm (xSide boxX boxY boxA) boxP) (hPZ : RegImm (xSide boxX boxZ boxA) boxP) :
+    ¬ PropP9 (ℝ × ℝ) := fun h =>
+  not_propP9Page_box hP hY hZ hPY hPZ (h boxX boxA boxB ⟨box_faille, hA, hB⟩)
+
+end Box
 
 end Grothendieck.Folder156_2
