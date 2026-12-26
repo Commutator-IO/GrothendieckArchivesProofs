@@ -30,6 +30,8 @@ Folder 83 of the Montpellier archive. Pages 2–15 (November 1982) find the icos
 * `degrees`, `pair_counts`, `triangle_counts`, `edge_in_two_triangles`, `link_is_pentagon`
   (page 15: `66 = 6 + 30 + 30`, `220 = 20 + 20 + 60 + 60 + 60`, and the local structure of the
   icosahedron and of the great icosahedron);
+* `trGraph_α_iso`, `trGraph_α'_iso` (page 15: both graphs, `Tr(uv) = α` and `Tr(uv) = α'`, are
+  isomorphic to the graph of the icosahedron `icosahedron`, by an explicit labelling);
 * `alpha_u` and `triangle_det` (page 15);
 * `bi_icosahedron` (pages 52–58, in `(𝔽₅² ∖ 0)/±1`), `gl_counts` (page 58);
 * `nilpotent_cone` (pages 59–62 and 73: the 24 non-zero nilpotents of `M₂(𝔽₅)` form two classes
@@ -38,8 +40,9 @@ Folder 83 of the Montpellier archive. Pages 2–15 (November 1982) find the icos
 
 ## Not formalised
 
-That the graphs are *the* icosahedron (only its local structure is checked), the automorphism
-groups of pages 55–59 beyond the orders of `GL₂(𝔽₅)` and `SL₂(𝔽₅)`, the orientations.
+That the graphs of pages 52–73 are *the* icosahedron (only their local structure is checked),
+the automorphism groups of pages 55–59 beyond the orders of `GL₂(𝔽₅)` and `SL₂(𝔽₅)`, the
+orientations.
 
 ## References
 
@@ -279,6 +282,59 @@ theorem alpha_u : ∀ u ∈ S, pw (sc α * u) 5 = 1 ∧ det (sc α * u) = 1 := b
 theorem triangle_det : ∀ u ∈ S, ∀ v ∈ S, ∀ w ∈ S,
     (tr (u * v) = α ∧ tr (v * w) = α ∧ tr (w * u) = α) → det (u + v + w) = 1 := by
   rw [S_eq]; decide +kernel
+
+/-! ## The two graphs of page 15 are icosahedra -/
+
+/-- The thirty edges of the icosahedron, vertices `Fin 12`: `0` a pole, `1`–`5` the upper
+pentagon, `6`–`10` the lower pentagon (vertex `k` above joined to `k + 5` and `k + 6`, cyclically),
+`11` the other pole. -/
+def icoEdges : List (Fin 12 × Fin 12) :=
+  [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 5), (1, 6), (1, 7), (2, 3), (2, 7), (2, 8),
+    (3, 4), (3, 8), (3, 9), (4, 5), (4, 9), (4, 10), (5, 6), (5, 10), (6, 7), (6, 10), (6, 11),
+    (7, 8), (7, 11), (8, 9), (8, 11), (9, 10), (9, 11), (10, 11)]
+
+/-- The icosahedron as a graph. -/
+def icosahedron : SimpleGraph (Fin 12) := SimpleGraph.fromRel fun i j => (i, j) ∈ icoEdges
+
+/-- The graph on `S` of the relation `Tr(uv) = β`. -/
+def trGraph (β : F4) : SimpleGraph S := SimpleGraph.fromRel fun u v => tr (u.1 * v.1) = β
+
+/-- An isomorphism `icosahedron ≃g trGraph β` from a labelling of the vertices by `S`. -/
+noncomputable def isoOfLabel (β : F4) (f : Fin 12 → M) (hS : ∀ i, f i ∈ S)
+    (hf : Function.Injective f)
+    (hadj : ∀ i j, (i ≠ j ∧ ((i, j) ∈ icoEdges ∨ (j, i) ∈ icoEdges)) ↔
+      (f i ≠ f j ∧ (tr (f i * f j) = β ∨ tr (f j * f i) = β))) :
+    icosahedron ≃g trGraph β where
+  toEquiv := Equiv.ofBijective (fun i => ⟨f i, hS i⟩) <| by
+    refine (Fintype.bijective_iff_injective_and_card _).2 ⟨fun i j h => hf ?_, ?_⟩
+    · exact congrArg Subtype.val h
+    · rw [Fintype.card_fin, Fintype.card_coe, S_eq]
+      decide +kernel
+  map_rel_iff' {i j} := by
+    simp only [icosahedron, trGraph, SimpleGraph.fromRel_adj, Equiv.ofBijective_apply, ne_eq,
+      Subtype.mk.injEq]
+    exact (hadj i j).symm
+
+/-- The labelling of the vertices of the icosahedron by the edges `Tr(uv) = α`. -/
+def labelα (i : Fin 12) : M := SL.getD (![0, 4, 6, 7, 5, 11, 10, 2, 8, 1, 9, 3] i) 1
+/-- The labelling of the vertices of the icosahedron by the coarêtes `Tr(uv) = α'`. -/
+def labelα' (i : Fin 12) : M := SL.getD (![0, 1, 2, 9, 8, 10, 6, 11, 7, 4, 5, 3] i) 1
+
+/-- Page 15: the graph `Tr(uv) = α` on the twelve elements of `S` is the icosahedron. -/
+@[montpellier "83, 15"]
+theorem trGraph_α_iso : Nonempty (icosahedron ≃g trGraph α) := by
+  refine ⟨isoOfLabel α labelα ?_ ?_ ?_⟩
+  · intro i; rw [S_eq]; revert i; decide +kernel
+  · decide +kernel
+  · decide +kernel
+
+/-- Page 15: the graph `Tr(uv) = α'` (the coarêtes) on `S` is a second icosahedron. -/
+@[montpellier "83, 15"]
+theorem trGraph_α'_iso : Nonempty (icosahedron ≃g trGraph α') := by
+  refine ⟨isoOfLabel α' labelα' ?_ ?_ ?_⟩
+  · intro i; rw [S_eq]; revert i; decide +kernel
+  · decide +kernel
+  · decide +kernel
 
 /-! ## `𝔽₅`: the bi-icosahedron and the nilpotent cone (pages 52–73) -/
 
