@@ -59,8 +59,10 @@ identification is not formalised here, only the topology.
 
 The gluing problem itself (that the solution, when it exists, is `V ∨ W`, and that it classifies
 the morphisms locally in `V` or `W`): it needs geometric morphisms into `Ĉ`, their factorisation
-through a subtopos and its locality on an open cover of the source (issue #336, step 4). The
-lattice of all topologies is not shown distributive; only the laws involving an open are proved.
+through a subtopos and its locality on an open cover of the source (issue #336, step 4). That
+is done in `Grothendieck/CategoryTheory/Folder161_2Gluing.lean` (`classifies_iff`,
+`exists_classifies_iff`). The lattice of all topologies is not shown distributive; only the laws
+involving an open are proved.
 
 ## References
 

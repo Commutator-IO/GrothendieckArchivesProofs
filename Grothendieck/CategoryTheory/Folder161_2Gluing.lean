@@ -10,6 +10,7 @@ public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Diaconescu
 public import Mathlib.CategoryTheory.Sites.LocallyBijective
 public import Mathlib.CategoryTheory.Sites.Canonical
 public import Mathlib.CategoryTheory.Sites.LocallySurjective
+public import Mathlib.CategoryTheory.Subterminal
 import Grothendieck.Attr
 
 /-!
@@ -74,15 +75,31 @@ topos and sources the Grothendieck topoi `ε = Sh(D, K)`.
   the rings that are locally of characteristic `p > 0` or of characteristic `0`, against the
   page's « Donc OK » (with `not_gluingCondition` of `Folder161_2Characteristic.lean`).
 
+## Subterminal objects of the source
+
+`LocallyIn` takes the opens of `Sh(D, K)` as subterminal presheaves `e` on `D`, with open subtopos
+`K ⊔ openTopology e`. This is justified in the section `Subterminals`:
+
+* `isSubterminal_iff`, `isoSupport`, `nonempty_iso_presheafToSheaf_support`: a subterminal
+  object `T` of `Sh(D, K)` (Mathlib's `IsSubterminal`) has at most one section over each object,
+  is as a presheaf its support `support T`, and is the sheafification of that subterminal
+  presheaf; conversely `isSubterminal_presheafToSheaf`;
+* `sup_openTopology_support_le_iff`: `K ⊔ openTopology (support T)` is the largest subtopos of
+  `Sh(D, K)` in which `T` becomes terminal, i.e. the open subtopos of `T`; and
+  `openTopology_le_iff_W`: `o(U)` is the largest subtopos in which `U` becomes `1`;
+* `sup_openTopology_support_presheafToSheaf`, `openTopology_support_sup_le_iff`: a subterminal
+  presheaf and its sheafification define the same open and the same covers;
+* `LocallyInSubterminal`, `locallyIn_iff_locallyInSubterminal`,
+  `classifies_iff_locallyInSubterminal`: « locally in `V` or `W` » with the opens given by
+  subterminal objects of `Sh(D, K)` is `LocallyIn`, and `Classifies` is unchanged.
+
 ## Scope
 
 The base is a presheaf topos `Ĉ` (as in `Folder161_2Subtopoi.lean`), and the sources are the
 Grothendieck topoi `Sh(D, K)` with `D` small in the universe of `C`; Grothendieck's « topos » is
 not restricted further on the page. The equivalence of the subtopoi of `Ĉ` with the topologies
-is lean-pool's `subtoposOrderIso`; that a subterminal object of `Sh(D, K)` is the sheafification
-of a subterminal presheaf, so that every open of `Sh(D, K)` is a `K ⊔ openTopology e`, is used
-in the definition of `LocallyIn` and not formalised. Statement 3 of the issue (the glued topos
-`R̂_car` does not embed in `R̂`) is not treated here.
+is lean-pool's `subtoposOrderIso`. Statement 3 of the issue (the glued topos `R̂_car` does not
+embed in `R̂`) is not treated here.
 
 ## References
 
@@ -675,6 +692,179 @@ theorem classifies_iff {JZ JV JW : GrothendieckTopology C} :
 
 end Converse
 
+
+section Subterminals
+
+/-- `U ⊆ 1` is a monomorphism. -/
+theorem PresheafSubterminal.mono_ι {C : Type u} [SmallCategory C] (U : PresheafSubterminal C) :
+    Mono U.ι :=
+  (NatTrans.mono_iff_mono_app _).2 fun _ => (mono_iff_injective _).2 fun _ _ _ =>
+    Subtype.ext (Subsingleton.elim _ _)
+
+instance PresheafSubterminal.subsingleton_obj {C : Type u} [SmallCategory C]
+    (U : PresheafSubterminal C) (X : Cᵒᵖ) : Subsingleton (U.toPresheaf.obj X) :=
+  inferInstanceAs (Subsingleton {_x : PUnit.{u + 1} // X.unop ∈ U.carrier})
+
+variable {D : Type u} [SmallCategory D] {K : GrothendieckTopology D}
+
+/-- **The open `o(U)` is the largest subtopos in which `U` becomes `1`**: for a topology `L`,
+`openTopology U ≤ L` iff sheafification for `L` inverts `U ⊆ 1`. -/
+theorem openTopology_le_iff_W (U : PresheafSubterminal D) (L : GrothendieckTopology D) :
+    openTopology U ≤ L ↔ L.W U.ι := by
+  refine ⟨fun h => W_of_le h U.W_openTopology_ι, fun h X S hS => ?_⟩
+  have := GrothendieckTopology.W.isLocallySurjective h
+  refine L.superset_covering ?_
+    (Presheaf.imageSieve_mem L U.ι (U := Opposite.op X) (PUnit.unit : PUnit.{u + 1}))
+  rintro Y f ⟨t, -⟩
+  exact hS f t.property
+
+/-- The support of a sheaf on `D`: the objects over which it has a section. For a subterminal
+sheaf it is the subterminal presheaf that the sheaf is (`isoSupport`). -/
+def support (T : Sheaf K (Type u)) : PresheafSubterminal D where
+  carrier := {d | Nonempty (T.obj.obj (Opposite.op d))}
+  mem_of_hom g := fun ⟨x⟩ => ⟨T.obj.map g.op x⟩
+
+theorem preimage_eq_support
+    {C : Type u} [SmallCategory C]
+    (F : Sheaf (⊥ : GrothendieckTopology C) (Type u) ⥤ Sheaf K (Type u))
+    (U : PresheafSubterminal C) :
+    preimage F U = support (F.obj ((presheafToSheaf ⊥ (Type u)).obj U.toPresheaf)) :=
+  rfl
+
+/-- A subterminal sheaf has at most one section over each object. -/
+theorem subsingleton_of_isSubterminal {T : Sheaf K (Type u)} (hT : IsSubterminal T) (d : D) :
+    Subsingleton (T.obj.obj (Opposite.op d)) := ⟨fun x y => by
+  let adj := sheafificationAdjunction K (Type u)
+  have := hT ((adj.homEquiv _ T).symm (yonedaEquiv.symm x))
+    ((adj.homEquiv _ T).symm (yonedaEquiv.symm y))
+  exact yonedaEquiv.symm.injective ((adj.homEquiv _ T).symm.injective this)⟩
+
+/-- **Subterminal sheaves are the sheaves with at most one section over each object.** -/
+theorem isSubterminal_iff {T : Sheaf K (Type u)} :
+    IsSubterminal T ↔ ∀ d : D, Subsingleton (T.obj.obj (Opposite.op d)) := by
+  refine ⟨fun hT => subsingleton_of_isSubterminal hT, fun h Z f g => ?_⟩
+  refine (sheafToPresheaf K (Type u)).map_injective ?_
+  ext d x
+  exact @Subsingleton.elim _ (h d.unop) _ _
+
+/-- **A subterminal sheaf is its support, as a presheaf.** -/
+noncomputable def isoSupport {T : Sheaf K (Type u)} (hT : IsSubterminal T) :
+    T.obj ≅ (support T).toPresheaf :=
+  NatIso.ofComponents (fun d => Equiv.toIso
+    (@equivOfSubsingletonOfSubsingleton _ _ (subsingleton_of_isSubterminal hT d.unop) _
+      (fun x => ⟨PUnit.unit, ⟨x⟩⟩) (fun x => x.property.some)))
+    (fun _ => by
+      ext x
+      exact Subsingleton.elim _ _)
+
+/-- **Every subterminal object of `Sh(D, K)` is the sheafification of a subterminal presheaf**,
+namely of its support. -/
+theorem nonempty_iso_presheafToSheaf_support {T : Sheaf K (Type u)} (hT : IsSubterminal T) :
+    Nonempty (T ≅ (presheafToSheaf K (Type u)).obj (support T).toPresheaf) :=
+  ⟨sheafificationIso T ≪≫ (presheafToSheaf K (Type u)).mapIso (isoSupport hT)⟩
+
+/-- Conversely, the sheafification of a subterminal presheaf is subterminal. -/
+theorem isSubterminal_presheafToSheaf (U : PresheafSubterminal D) :
+    IsSubterminal ((presheafToSheaf K (Type u)).obj U.toPresheaf) := by
+  have hT : IsTerminal ((presheafToSheaf K (Type u)).obj (terminalPresheaf D)) :=
+    IsTerminal.isTerminalObj _ _ isTerminal_terminalPresheaf.some
+  have := U.mono_ι
+  have hm : Mono ((presheafToSheaf K (Type u)).map U.ι) := inferInstance
+  have : Mono (hT.from ((presheafToSheaf K (Type u)).obj U.toPresheaf)) := by
+    rw [← hT.hom_ext ((presheafToSheaf K (Type u)).map U.ι) (hT.from _)]
+    exact hm
+  exact isSubterminal_of_mono_isTerminal_from hT
+
+/-- A presheaf subterminal is contained in the support of its sheafification. -/
+theorem mem_support_presheafToSheaf {U : PresheafSubterminal D} {d : D} (hd : d ∈ U.carrier) :
+    d ∈ (support ((presheafToSheaf K (Type u)).obj U.toPresheaf)).carrier :=
+  ⟨(toSheafify K U.toPresheaf).app _ ⟨PUnit.unit, hd⟩⟩
+
+/-- Over an object of the support of the sheafification of `U`, the sieve of `U` covers. -/
+theorem sieve_mem_of_mem_support {U : PresheafSubterminal D} {d : D}
+    (hd : d ∈ (support ((presheafToSheaf K (Type u)).obj U.toPresheaf)).carrier) :
+    U.sieve d ∈ K d := by
+  obtain ⟨x⟩ := hd
+  refine K.superset_covering ?_
+    (Presheaf.imageSieve_mem K (toSheafify K U.toPresheaf) (U := Opposite.op d) x)
+  rintro Y f ⟨t, -⟩
+  exact t.property
+
+/-- **A subterminal presheaf and its sheafification define the same open of `Sh(D, K)`.** -/
+theorem sup_openTopology_support_presheafToSheaf (U : PresheafSubterminal D) :
+    K ⊔ openTopology (support ((presheafToSheaf K (Type u)).obj U.toPresheaf)) =
+      K ⊔ openTopology U := by
+  ext X S
+  rw [mem_sup_openTopology, mem_sup_openTopology]
+  refine ⟨fun h Y f hY => h f (mem_support_presheafToSheaf hY), fun h Y f hY => ?_⟩
+  refine K.transitive (sieve_mem_of_mem_support hY) _ fun Z g hg => ?_
+  rw [← Sieve.pullback_comp]
+  exact h (g ≫ f) hg
+
+/-- Two subterminal presheaves cover `Sh(D, K)` iff their sheafifications do. -/
+theorem openTopology_support_sup_le_iff (U' U'' : PresheafSubterminal D) :
+    openTopology (support ((presheafToSheaf K (Type u)).obj U'.toPresheaf) ⊔
+        support ((presheafToSheaf K (Type u)).obj U''.toPresheaf)) ≤ K ↔
+      openTopology (U' ⊔ U'') ≤ K := by
+  have key : ∀ V' V'' : PresheafSubterminal D, openTopology (V' ⊔ V'') ≤ K ↔
+      (K ⊔ openTopology V') ⊓ (K ⊔ openTopology V'') = K := fun V' V'' => by
+    rw [← sup_inf_openTopology, ← openTopology_sup, sup_eq_left]
+  rw [key, key, sup_openTopology_support_presheafToSheaf,
+    sup_openTopology_support_presheafToSheaf]
+
+/-- **The open subtopos of a subterminal sheaf `T` is the largest subtopos in which `T` becomes
+terminal**: for `K ≤ L`, `K ⊔ openTopology (support T) ≤ L` iff sheafification for `L` inverts
+`T → 1`. -/
+theorem sup_openTopology_support_le_iff {L : GrothendieckTopology D} (hKL : K ≤ L)
+    {T : Sheaf K (Type u)} (hT : IsSubterminal T) :
+    K ⊔ openTopology (support T) ≤ L ↔
+      IsIso ((presheafToSheaf L (Type u)).map (toTerminalPresheaf T.obj)) := by
+  rw [sup_le_iff, and_iff_right hKL, openTopology_le_iff_W, ← L.W_iff]
+  have e : toTerminalPresheaf T.obj = (isoSupport hT).hom ≫ (support T).ι := by
+    ext
+    rfl
+  rw [e, W_comp_iff_of_W_left _ ((L.W_iff _).2 inferInstance)]
+
+variable {C : Type u} [SmallCategory C]
+
+/-- **`LocallyIn` with the opens of `Sh(D, K)` given by its subterminal objects**: there are
+subterminal sheaves `T'`, `T''` whose supports cover `Sh(D, K)`, such that `f` restricted to the
+open subtopos of `T'` factors through `V` and restricted to that of `T''` through `W`. -/
+@[montpellier "161-2, 47"]
+def LocallyInSubterminal
+    (F : Sheaf (⊥ : GrothendieckTopology C) (Type u) ⥤ Sheaf K (Type u))
+    (JV JW : GrothendieckTopology C) : Prop :=
+  ∃ T' T'' : Sheaf K (Type u), IsSubterminal T' ∧ IsSubterminal T'' ∧
+    openTopology (support T' ⊔ support T'') ≤ K ∧
+    FactorsThrough (F ⋙ resheafify K (K ⊔ openTopology (support T'))) JV ∧
+    FactorsThrough (F ⋙ resheafify K (K ⊔ openTopology (support T''))) JW
+
+/-- **The two forms of « locally in `V` or `W` » agree**: opens given by subterminal presheaves
+on `D` (`LocallyIn`) or by subterminal objects of `Sh(D, K)` (`LocallyInSubterminal`). -/
+theorem locallyIn_iff_locallyInSubterminal
+    (F : Sheaf (⊥ : GrothendieckTopology C) (Type u) ⥤ Sheaf K (Type u))
+    (JV JW : GrothendieckTopology C) :
+    LocallyIn F JV JW ↔ LocallyInSubterminal F JV JW := by
+  constructor
+  · rintro ⟨e', e'', he, hV, hW⟩
+    refine ⟨_, _, isSubterminal_presheafToSheaf e', isSubterminal_presheafToSheaf e'',
+      (openTopology_support_sup_le_iff e' e'').2 he, ?_, ?_⟩
+    · rw [sup_openTopology_support_presheafToSheaf]
+      exact hV
+    · rw [sup_openTopology_support_presheafToSheaf]
+      exact hW
+  · rintro ⟨T', T'', -, -, he, hV, hW⟩
+    exact ⟨_, _, he, hV, hW⟩
+
+/-- **`Classifies` with the opens of the source given by its subterminal objects.** -/
+theorem classifies_iff_locallyInSubterminal {JZ JV JW : GrothendieckTopology C} :
+    Classifies JZ JV JW ↔ ∀ (D : Type u) [SmallCategory D] (K : GrothendieckTopology D)
+      (F : Sheaf (⊥ : GrothendieckTopology C) (Type u) ⥤ Sheaf K (Type u)) [F.IsLeftAdjoint]
+      [PreservesFiniteLimits F], FactorsThrough F JZ ↔ LocallyInSubterminal F JV JW := by
+  unfold Classifies
+  simp only [locallyIn_iff_locallyInSubterminal]
+
+end Subterminals
 
 /-- **Statement 2 of the issue (pp. 47–48): no subtopos of `R̂` classifies the rings that are
 locally of characteristic `p > 0` or of characteristic `0`.** For every topology `JZ` on `R`
