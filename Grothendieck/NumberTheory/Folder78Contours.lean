@@ -9,7 +9,7 @@ public import Mathlib
 import Grothendieck.Attr
 
 /-!
-# Folder 78, pages 54–60: combinatorial polygons as homogeneous spaces of `D_∞`
+# Folder 78, pages 54–61: combinatorial polygons as homogeneous spaces of `D_∞`
 
 The « Cours Polygones réguliers II » of folder 78 (transcription `transcripts/78/batch-03.fr.tex`)
 starts again from the set `R` of flags (*repères*) of a contour, with the two fixed-point-free
@@ -38,16 +38,25 @@ archive (our transcription).
   to `Π_n` by a unique isomorphism sending the flag to the class of `1`.
 * `orientation_iff`, `orientation_ne` (p. 59, § 6 c)): a polygon has exactly two orientations,
   the two orbits of the rotations `⟨u⟩`.
+* `autEquiv`, `cor4` (p. 58, Corollaire 4): `Aut(Π_n) ≃* D_n` canonically (an automorphism is
+  the right multiplication by its value at the class of `1`; `D_∞/⟨uⁿ⟩ ≃* DihedralGroup n` by
+  `quotEquiv`), and `Aut(Π) ≃* D_n` for any `n`-gon `Π`.
+* Proposition (7.) (pp. 60–61), for `G = Aut(Π)` and `G⁺ = autPlus` the kernel of its action on
+  the orientations: `prop7_sign` (the elements of `G⁻` exchange the two orientations, and `G⁻`
+  is not empty), `prop7_a` (`G⁺` is cyclic of order `n`, the elements of `G⁻` have order `2` and
+  invert `G⁺`), `prop7_b_flags` and `prop7_b` (`R` is a `G`-torsor, `S = R/σ₁` and `A = R/σ₀`
+  are `G⁺`-torsors), `prop7_c` (the generators `u_ω`).
 
 ## Not formalised
 
 The equivalence of categories of p. 55 (« une tautologie ») between contours `(S, A, R)` and
-admissible `𝔊₁`-sets: the contours are taken here on the `𝔊₁`-set side. Corollaire 4 (p. 58,
-`Aut(Π_n) ≅ D_n`) and the Proposition (7.) of pp. 60–61.
+admissible `𝔊₁`-sets: the contours are taken here on the `𝔊₁`-set side. Likewise d) of the
+Proposition (7.) (p. 61), the equivalence between `n`-polygons and triples (cyclic group of
+order `n`, pair of inverse generators, torsor), and the exercise that follows it.
 
 ## References
 
-* A. Grothendieck, folder 78 (Montpellier), pp. 54–60.
+* A. Grothendieck, folder 78 (Montpellier), pp. 54–61.
 -/
 
 @[expose] public section
@@ -492,5 +501,399 @@ theorem orientation_ne [IsPretransitive G1 R] (hR : Admissible R) (x₀ : R) :
   have hx₀ : x₀ ∈ rotOrbit x₀ := ⟨0, by rw [ρ_zero, one_smul]⟩
   have h1 : x₀ ∈ refOrbit x₀ := h ▸ hx₀
   exact (mem_ref_iff hR x₀ x₀).1 h1 hx₀
+
+
+/-! ### Automorphisms (p. 58, Corollaire 4) -/
+
+namespace Iso
+
+variable {R'' : Type*} [MulAction G1 R'']
+
+/-- The identity isomorphism. -/
+def refl (R : Type*) [MulAction G1 R] : Iso R R := ⟨Equiv.refl R, fun _ _ => rfl⟩
+
+/-- The composite `f ∘ e`. -/
+def trans (e : Iso R R') (f : Iso R' R'') : Iso R R'' :=
+  ⟨e.toEquiv.trans f.toEquiv, fun g x => by
+    rw [Equiv.trans_apply, Equiv.trans_apply, e.map_smul, f.map_smul]⟩
+
+/-- The inverse isomorphism. -/
+def symm (e : Iso R R') : Iso R' R :=
+  ⟨e.toEquiv.symm, fun g x => by
+    rw [Equiv.symm_apply_eq, e.map_smul, Equiv.apply_symm_apply]⟩
+
+/-- `Aut(Π)`, with `(φ * ψ)(x) = φ(ψ(x))`. -/
+instance : Group (Iso R R) where
+  mul e f := f.trans e
+  one := refl R
+  inv e := e.symm
+  mul_assoc _ _ _ := Iso.ext (Equiv.ext fun _ => rfl)
+  one_mul _ := Iso.ext (Equiv.ext fun _ => rfl)
+  mul_one _ := Iso.ext (Equiv.ext fun _ => rfl)
+  inv_mul_cancel e := Iso.ext (Equiv.ext fun x => e.toEquiv.symm_apply_apply x)
+
+theorem mul_apply (e f : Iso R R) (x : R) : (e * f).toEquiv x = e.toEquiv (f.toEquiv x) := rfl
+
+theorem one_apply (x : R) : (1 : Iso R R).toEquiv x = x := rfl
+
+theorem inv_apply_self (e : Iso R R) (x : R) : e.toEquiv ((e⁻¹).toEquiv x) = x :=
+  e.toEquiv.apply_symm_apply x
+
+/-- Transport of automorphisms along an isomorphism. -/
+def autCongr (e : Iso R R') : Iso R R ≃* Iso R' R' where
+  toFun φ := (e.symm.trans φ).trans e
+  invFun ψ := (e.trans ψ).trans e.symm
+  left_inv φ := Iso.ext (Equiv.ext fun x => by
+    change e.toEquiv.symm (e.toEquiv (φ.toEquiv (e.toEquiv.symm (e.toEquiv x)))) = φ.toEquiv x
+    rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply])
+  right_inv ψ := Iso.ext (Equiv.ext fun x => by
+    change e.toEquiv (e.toEquiv.symm (ψ.toEquiv (e.toEquiv (e.toEquiv.symm x)))) = ψ.toEquiv x
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply])
+  map_mul' φ ψ := Iso.ext (Equiv.ext fun x => by
+    change e.toEquiv (φ.toEquiv (ψ.toEquiv (e.toEquiv.symm x))) =
+      e.toEquiv (φ.toEquiv (e.toEquiv.symm (e.toEquiv (ψ.toEquiv (e.toEquiv.symm x)))))
+    rw [Equiv.symm_apply_apply])
+
+end Iso
+
+instance (n : ℤ) : (Subgroup.zpowers (ρ n)).Normal := zpowers_ρ_normal n
+
+/-- The reduction `D_∞ → D_n`, `uᵏ ↦ uᵏ`, `σuᵏ ↦ σuᵏ` (mathlib's `DihedralGroup n`). -/
+def toDn (n : ℕ) : G1 →* DihedralGroup n where
+  toFun
+    | r i => r (ZMod.castHom (dvd_zero n) (ZMod n) i)
+    | sr i => sr (ZMod.castHom (dvd_zero n) (ZMod n) i)
+  map_one' := congrArg r (map_zero _)
+  map_mul' := by
+    rintro (a | a) (b | b) <;>
+      simp only [r_mul_r, r_mul_sr, sr_mul_r, sr_mul_sr, map_add, map_sub]
+
+theorem toDn_ρ (n : ℕ) (k : ℤ) : toDn n (ρ k) = r (k : ZMod n) :=
+  congrArg r (ZMod.cast_intCast (dvd_zero n) k)
+
+theorem toDn_τ (n : ℕ) (k : ℤ) : toDn n (τ k) = sr (k : ZMod n) :=
+  congrArg sr (ZMod.cast_intCast (dvd_zero n) k)
+
+theorem toDn_surjective (n : ℕ) : Function.Surjective (toDn n) := by
+  rintro (a | a) <;> obtain ⟨k, rfl⟩ := ZMod.intCast_surjective a
+  · exact ⟨ρ k, toDn_ρ n k⟩
+  · exact ⟨τ k, toDn_τ n k⟩
+
+theorem ker_toDn (n : ℕ) : (toDn n).ker = Subgroup.zpowers (ρ n) := by
+  ext g
+  rcases G1_cases g with ⟨k, rfl⟩ | ⟨k, rfl⟩
+  · rw [MonoidHom.mem_ker, toDn_ρ, one_def, r.injEq, ZMod.intCast_zmod_eq_zero_iff_dvd,
+      mem_zpowers_ρ]
+  · rw [MonoidHom.mem_ker, toDn_τ, one_def]
+    exact iff_of_false (by nofun) (τ_notMem_zpowers_ρ _ _)
+
+/-- `D_∞/⟨uⁿ⟩ ≃ D_n`. -/
+noncomputable def quotEquiv (n : ℕ) : (G1 ⧸ Subgroup.zpowers (ρ n)) ≃* DihedralGroup n :=
+  (QuotientGroup.quotientMulEquivOfEq (ker_toDn n).symm).trans
+    (QuotientGroup.quotientKerEquivOfSurjective _ (toDn_surjective n))
+
+theorem quotEquiv_mk (n : ℕ) (g : G1) : quotEquiv n (g : Pi n) = toDn n g := rfl
+
+theorem smul_eq_mk_mul {n : ℕ} (g : G1) (q : Pi n) :
+    g • q = ((g : G1 ⧸ Subgroup.zpowers (ρ n)) * q : G1 ⧸ Subgroup.zpowers (ρ n)) := by
+  induction q using QuotientGroup.induction_on with
+  | H h => rw [MulAction.Quotient.smul_mk, smul_eq_mul, QuotientGroup.mk_mul]
+
+/-- An automorphism `φ` of `Π_n` is the right multiplication by `φ(1)`. -/
+theorem Iso.apply_eq_mul {n : ℕ} (e : Iso (Pi n) (Pi n)) (q : Pi n) :
+    e.toEquiv q = (q * e.toEquiv ((1 : G1) : Pi n) : G1 ⧸ Subgroup.zpowers (ρ n)) := by
+  induction q using QuotientGroup.induction_on with
+  | H g => rw [← smul_eq_mk_mul, ← e.map_smul, MulAction.Quotient.smul_mk, smul_eq_mul, mul_one]
+
+/-- The right multiplication by `q`, an automorphism of `Π_n`. -/
+def rmul {n : ℕ} (q : G1 ⧸ Subgroup.zpowers (ρ n)) : Iso (Pi n) (Pi n) :=
+  ⟨⟨fun x => (x * q : G1 ⧸ Subgroup.zpowers (ρ n)),
+    fun x => (x * q⁻¹ : G1 ⧸ Subgroup.zpowers (ρ n)), fun x => mul_inv_cancel_right x q,
+    fun x => inv_mul_cancel_right x q⟩,
+    fun g x => by
+      change ((g • x : Pi n) * q : G1 ⧸ Subgroup.zpowers (ρ n)) = g • (x * q)
+      rw [smul_eq_mk_mul, smul_eq_mk_mul, mul_assoc]⟩
+
+/-- `Aut(Π_n) ≃ D_∞/⟨uⁿ⟩`, `φ ↦ φ(1)⁻¹`. -/
+noncomputable def autPi (n : ℕ) : Iso (Pi n) (Pi n) ≃* (G1 ⧸ Subgroup.zpowers (ρ n)) where
+  toFun e := (e.toEquiv ((1 : G1) : Pi n))⁻¹
+  invFun q := rmul q⁻¹
+  left_inv e := Iso.ext (Equiv.ext fun x => by
+    change (x * _⁻¹⁻¹ : G1 ⧸ Subgroup.zpowers (ρ n)) = e.toEquiv x
+    rw [inv_inv]
+    exact (Iso.apply_eq_mul e x).symm)
+  right_inv q := by
+    change (((1 : G1) : G1 ⧸ Subgroup.zpowers (ρ n)) * q⁻¹)⁻¹ = q
+    rw [QuotientGroup.mk_one, one_mul, inv_inv]
+  map_mul' e f := by
+    change (e.toEquiv (f.toEquiv _))⁻¹ = _
+    rw [Iso.apply_eq_mul e, mul_inv_rev]
+
+/-- **Page 58, Corollaire 4** (first line). `Aut(Π_n) ≃ D_n` canonically: an automorphism `φ` is
+the right multiplication by the class `φ(1) ∈ D_∞/⟨uⁿ⟩ = D_n`, and `φ ↦ φ(1)⁻¹` is the
+isomorphism (`n = 0` for `n = ∞`). -/
+@[montpellier "78, 58"]
+noncomputable def autEquiv (n : ℕ) : Iso (Pi n) (Pi n) ≃* DihedralGroup n :=
+  (autPi n).trans (quotEquiv n)
+
+/-- **Page 58, Corollaire 4** (second line). `Aut(Π) ≃ D_n` (non canonically) for an `n`-gon `Π`,
+i.e. a polygon with a flag whose stabiliser is `⟨uⁿ⟩`. -/
+@[montpellier "78, 58"]
+theorem cor4 [IsPretransitive G1 R] {n : ℕ} (x : R)
+    (hx : stabilizer G1 x = Subgroup.zpowers (ρ n)) : Nonempty (Iso R R ≃* DihedralGroup n) := by
+  obtain ⟨e, -, -⟩ := cor3 x hx
+  exact ⟨(Iso.autCongr e).symm.trans (autEquiv n)⟩
+
+
+/-! ### The group of a polygon (pp. 60–61, Proposition (7.)) -/
+
+theorem Iso.inv_apply_eq_iff (e : Iso R R) (x y : R) : (e⁻¹).toEquiv x = y ↔ x = e.toEquiv y :=
+  Equiv.symm_apply_eq _
+
+theorem image_rotOrbit (φ : Iso R R) (x₀ : R) :
+    φ.toEquiv '' rotOrbit x₀ = rotOrbit (φ.toEquiv x₀) := by
+  ext y
+  constructor
+  · rintro ⟨_, ⟨k, rfl⟩, rfl⟩
+    exact ⟨k, (φ.map_smul _ _).symm⟩
+  · rintro ⟨k, rfl⟩
+    exact ⟨_, ⟨k, rfl⟩, φ.map_smul _ _⟩
+
+theorem rotOrbit_ρ_smul (x₀ : R) (k : ℤ) : rotOrbit (ρ k • x₀) = rotOrbit x₀ := by
+  ext y
+  constructor
+  · rintro ⟨j, rfl⟩
+    exact ⟨j + k, by rw [smul_smul, ρ_mul_ρ]⟩
+  · rintro ⟨j, rfl⟩
+    exact ⟨j - k, by rw [smul_smul, ρ_mul_ρ, sub_add_cancel]⟩
+
+theorem rotOrbit_τ_smul (x₀ : R) (k : ℤ) : rotOrbit (τ k • x₀) = refOrbit x₀ := by
+  ext y
+  constructor
+  · rintro ⟨j, rfl⟩
+    exact ⟨k - j, by rw [smul_smul, ρ_mul_τ]⟩
+  · rintro ⟨j, rfl⟩
+    exact ⟨k - j, by rw [smul_smul, ρ_mul_τ, sub_sub_cancel]⟩
+
+/-- **Page 60, Proposition (7.).** `G⁺`, the kernel of the action `G = Aut(Π) → 𝔖_{Or(Π)}` of the
+automorphisms on the orientations. -/
+def autPlus (R : Type*) [MulAction G1 R] : Subgroup (Iso R R) where
+  carrier := {φ | ∀ Rp : Set R, IsOrientation Rp → φ.toEquiv '' Rp = Rp}
+  one_mem' := fun Rp _ => Set.image_id Rp
+  mul_mem' := by
+    intro φ ψ hφ hψ Rp hRp
+    change (fun x => φ.toEquiv (ψ.toEquiv x)) '' Rp = Rp
+    rw [← Set.image_image, hψ Rp hRp, hφ Rp hRp]
+  inv_mem' := by
+    intro φ hφ Rp hRp
+    change φ.toEquiv.symm '' Rp = Rp
+    nth_rewrite 1 [← hφ Rp hRp]
+    exact φ.toEquiv.symm_image_image Rp
+
+section Prop7
+
+variable [IsPretransitive G1 R]
+
+theorem iso_injective (hR : Admissible R) (x : R) :
+    Function.Injective (fun φ : Iso R R => φ.toEquiv x) :=
+  (cor2 hR (Iso.refl R) x).1
+
+theorem mem_autPlus_iff (hR : Admissible R) (x₀ : R) (φ : Iso R R) :
+    φ ∈ autPlus R ↔ φ.toEquiv x₀ ∈ rotOrbit x₀ := by
+  have hx₀ : x₀ ∈ rotOrbit x₀ := ⟨0, by rw [ρ_zero, one_smul]⟩
+  constructor
+  · intro h
+    rw [← h _ (rotOrbit_isOrientation hR x₀)]
+    exact Set.mem_image_of_mem _ hx₀
+  · rintro ⟨k, hk⟩ Rp hRp
+    rcases (orientation_iff hR x₀ Rp).1 hRp with rfl | rfl
+    · rw [image_rotOrbit, ← hk, rotOrbit_ρ_smul]
+    · rw [refOrbit_eq_compl hR, Set.image_compl_eq φ.toEquiv.bijective, image_rotOrbit, ← hk,
+        rotOrbit_ρ_smul]
+
+/-- **Page 60, Proposition (7.).** The sequence `1 → G⁺ → G → {±1} → 1`: an automorphism outside
+`G⁺` exchanges the two orientations, and there is one. -/
+@[montpellier "78, 60"]
+theorem prop7_sign (hR : Admissible R) (x₀ : R) :
+    (∃ φ : Iso R R, φ ∉ autPlus R) ∧
+      ∀ φ ∉ autPlus R, ∀ Rp : Set R, IsOrientation Rp → φ.toEquiv '' Rp = Rpᶜ := by
+  constructor
+  · obtain ⟨φ, hφ⟩ := (cor2 hR (Iso.refl R) x₀).2 (σ • x₀)
+    refine ⟨φ, ?_⟩
+    rw [mem_autPlus_iff hR x₀, ← mem_ref_iff hR]
+    exact ⟨0, hφ.symm⟩
+  · intro φ hφ Rp hRp
+    rw [mem_autPlus_iff hR x₀, ← mem_ref_iff hR] at hφ
+    obtain ⟨k, hk⟩ := hφ
+    rcases (orientation_iff hR x₀ Rp).1 hRp with rfl | rfl
+    · rw [image_rotOrbit, ← hk, rotOrbit_τ_smul, refOrbit_eq_compl hR]
+    · rw [refOrbit_eq_compl hR, Set.image_compl_eq φ.toEquiv.bijective, image_rotOrbit, ← hk,
+        rotOrbit_τ_smul, refOrbit_eq_compl hR]
+
+/-- **Page 60, Proposition (7.) b).** `R` is a torsor under `G = Aut(Π)`. -/
+@[montpellier "78, 60"]
+theorem prop7_b_flags (hR : Admissible R) (x : R) :
+    Function.Bijective (fun φ : Iso R R => φ.toEquiv x) :=
+  cor2 hR (Iso.refl R) x
+
+/-- **Page 60, Proposition (7.) b).** `S = R/σ₁` and `A = R/σ₀` are torsors under `G⁺`: for
+`a = σ` (vertices) or `a = σ₀` (edges) and flags `x`, `y`, a unique `ψ ∈ G⁺` sends the class
+`{x, ax}` to the class `{y, ay}`, i.e. `ψ(x) ∈ {y, ay}`. -/
+@[montpellier "78, 60"]
+theorem prop7_b (hR : Admissible R) {a : G1} (ha : a = σ ∨ a = σ₀) (x y : R) :
+    ∃! ψ : autPlus R, (ψ : Iso R R).toEquiv x = y ∨ (ψ : Iso R R).toEquiv x = a • y := by
+  have hay := smul_mem_rotOrbit_iff hR x ha y
+  have key : ∀ z, (z = y ∨ z = a • y) → z ∈ rotOrbit x →
+      ∃! ψ : autPlus R, (ψ : Iso R R).toEquiv x = y ∨ (ψ : Iso R R).toEquiv x = a • y := by
+    intro z hz hzr
+    obtain ⟨φ, hφ⟩ := (cor2 hR (Iso.refl R) x).2 z
+    have hmem : φ ∈ autPlus R := by
+      rw [mem_autPlus_iff hR x]
+      change φ.toEquiv x = z at hφ
+      rwa [hφ]
+    refine ⟨⟨φ, hmem⟩, by rcases hz with rfl | rfl <;> simp only [hφ, true_or, or_true], ?_⟩
+    rintro ⟨ψ, hψ⟩ h
+    have hψr : ψ.toEquiv x ∈ rotOrbit x := (mem_autPlus_iff hR x ψ).1 hψ
+    have hψz : ψ.toEquiv x = z := by
+      rcases hz with rfl | rfl <;> rcases h with h | h
+      · exact h
+      · exact absurd (hay.1 (h ▸ hψr)) (not_not.2 hzr)
+      · exact absurd (h ▸ hψr) (hay.1 hzr)
+      · exact h
+    exact Subtype.ext (iso_injective hR x (hψz.trans hφ.symm))
+  by_cases hy : y ∈ rotOrbit x
+  · exact key y (Or.inl rfl) hy
+  · exact key (a • y) (Or.inr rfl) (hay.2 hy)
+
+/-- The automorphism `u_ω` attached to the orientation `ω` containing `x`: `u_ω(x) = u x`. -/
+noncomputable def uOf (hR : Admissible R) (x : R) : Iso R R :=
+  ((cor2 hR (Iso.refl R) x).2 (ρ 1 • x)).choose
+
+theorem uOf_apply (hR : Admissible R) (x : R) : (uOf hR x).toEquiv x = ρ 1 • x :=
+  ((cor2 hR (Iso.refl R) x).2 (ρ 1 • x)).choose_spec
+
+theorem uOf_inv_apply (hR : Admissible R) (x : R) : (uOf hR x)⁻¹.toEquiv x = ρ (-1) • x := by
+  rw [Iso.inv_apply_eq_iff, Iso.map_smul, uOf_apply, smul_smul, ρ_mul_ρ, neg_add_cancel, ρ_zero,
+    one_smul]
+
+theorem uOf_zpow (hR : Admissible R) (x : R) (k : ℤ) :
+    ((uOf hR x) ^ k).toEquiv x = ρ k • x := by
+  induction k using Int.induction_on with
+  | zero => rw [zpow_zero, Iso.one_apply, ρ_zero, one_smul]
+  | succ k ih =>
+    rw [zpow_add_one, Iso.mul_apply, uOf_apply, Iso.map_smul, ih, smul_smul, ρ_mul_ρ, add_comm]
+  | pred k ih =>
+    rw [zpow_sub_one, Iso.mul_apply, uOf_inv_apply, Iso.map_smul, ih, smul_smul, ρ_mul_ρ,
+      neg_add_eq_sub]
+
+theorem uOf_mem (hR : Admissible R) (x : R) : uOf hR x ∈ autPlus R :=
+  (mem_autPlus_iff hR x _).2 ⟨1, (uOf_apply hR x).symm⟩
+
+theorem autPlus_eq_zpowers (hR : Admissible R) (x : R) :
+    autPlus R = Subgroup.zpowers (uOf hR x) := by
+  ext ψ
+  rw [mem_autPlus_iff hR x, Subgroup.mem_zpowers_iff]
+  constructor
+  · rintro ⟨k, hk⟩
+    exact ⟨k, iso_injective hR x ((uOf_zpow hR x k).trans hk)⟩
+  · rintro ⟨k, rfl⟩
+    exact ⟨k, (uOf_zpow hR x k).symm⟩
+
+theorem orderOf_uOf (hR : Admissible R) {n : ℕ} (x : R)
+    (hx : stabilizer G1 x = Subgroup.zpowers (ρ n)) : orderOf (uOf hR x) = n := by
+  have key : ∀ k : ℤ, (orderOf (uOf hR x) : ℤ) ∣ k ↔ (n : ℤ) ∣ k := by
+    intro k
+    rw [orderOf_dvd_iff_zpow_eq_one, ← mem_zpowers_ρ, ← hx, mem_stabilizer_iff, ← uOf_zpow hR x k]
+    constructor
+    · intro h
+      rw [h, Iso.one_apply]
+    · intro h
+      exact iso_injective hR x (h.trans (Iso.one_apply x).symm)
+  exact Nat.dvd_antisymm (Int.natCast_dvd_natCast.1 ((key n).2 dvd_rfl))
+    (Int.natCast_dvd_natCast.1 ((key _).1 dvd_rfl))
+
+/-- **Page 60, Proposition (7.) a).** For an `n`-gon (`n = 0` for `n = ∞`), `G⁺` is cyclic of
+order `n`, and every element of `G⁻ = G ∖ G⁺` has order `2` (so splits `1 → G⁺ → G → ±1 → 1`)
+and acts on `G⁺` by `ψ ↦ ψ⁻¹`. -/
+@[montpellier "78, 60"]
+theorem prop7_a (hR : Admissible R) {n : ℕ} (x : R)
+    (hx : stabilizer G1 x = Subgroup.zpowers (ρ n)) :
+    IsCyclic (autPlus R) ∧ Nat.card (autPlus R) = n ∧
+      ∀ φ ∉ autPlus R, φ * φ = 1 ∧ ∀ ψ ∈ autPlus R, φ * ψ * φ⁻¹ = ψ⁻¹ := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [autPlus_eq_zpowers hR x]
+    infer_instance
+  · rw [autPlus_eq_zpowers hR x, Nat.card_zpowers, orderOf_uOf hR x hx]
+  · intro φ hφ
+    rw [mem_autPlus_iff hR x, ← mem_ref_iff hR] at hφ
+    obtain ⟨k, hk⟩ := hφ
+    have hφφ : φ * φ = 1 := iso_injective hR x (by
+      change φ.toEquiv (φ.toEquiv x) = x
+      rw [← hk, φ.map_smul, ← hk, smul_smul, τ_mul_τ, sub_self, ρ_zero, one_smul])
+    refine ⟨hφφ, fun ψ hψ => ?_⟩
+    rw [mem_autPlus_iff hR x] at hψ
+    obtain ⟨j, hj⟩ := hψ
+    have hψi : (ψ⁻¹).toEquiv x = ρ (-j) • x := by
+      rw [Iso.inv_apply_eq_iff, ψ.map_smul, ← hj, smul_smul, ρ_mul_ρ, neg_add_cancel, ρ_zero,
+        one_smul]
+    rw [inv_eq_of_mul_eq_one_right hφφ]
+    apply iso_injective hR x
+    change φ.toEquiv (ψ.toEquiv (φ.toEquiv x)) = (ψ⁻¹).toEquiv x
+    rw [← hk, ψ.map_smul, ← hj, φ.map_smul, φ.map_smul, ← hk, smul_smul, smul_smul, τ_mul_ρ,
+      τ_mul_τ, hψi, sub_add_cancel_left]
+
+/-- `ψ` is `u_ω` for the orientation `R⁺_ω = Rp`: `ψ ∈ G⁺` and `ψ` agrees with `u` on `Rp`. -/
+def IsUOf (Rp : Set R) (ψ : Iso R R) : Prop := ψ ∈ autPlus R ∧ ∀ x ∈ Rp, ψ.toEquiv x = u • x
+
+theorem isUOf_rot (hR : Admissible R) (x₀ : R) : IsUOf (rotOrbit x₀) (uOf hR x₀) := by
+  refine ⟨uOf_mem hR x₀, ?_⟩
+  rintro _ ⟨k, rfl⟩
+  rw [Iso.map_smul, uOf_apply, u, smul_smul, smul_smul, ρ_mul_ρ, ρ_mul_ρ, add_comm]
+
+theorem isUOf_ref (hR : Admissible R) (x₀ : R) : IsUOf (refOrbit x₀) (uOf hR x₀)⁻¹ := by
+  refine ⟨inv_mem (uOf_mem hR x₀), ?_⟩
+  rintro _ ⟨k, rfl⟩
+  rw [Iso.inv_apply_eq_iff, Iso.map_smul, Iso.map_smul, uOf_apply, u, smul_smul, smul_smul,
+    ρ_mul_τ, τ_mul_ρ, sub_add_cancel]
+
+theorem IsUOf.unique (hR : Admissible R) {Rp : Set R} {y : R} (hy : y ∈ Rp) {ψ ψ' : Iso R R}
+    (h : IsUOf Rp ψ) (h' : IsUOf Rp ψ') : ψ = ψ' :=
+  iso_injective hR y ((h.2 y hy).trans (h'.2 y hy).symm)
+
+/-- **Page 61, Proposition (7.) c).** For each orientation `ω` (with set of flags `R⁺_ω`) there is
+a unique `u_ω ∈ G⁺` agreeing with `u` on `R⁺_ω`; `u_{-ω} = u_ω⁻¹`, `u_ω` generates `G⁺`, and for
+`n ≥ 3` (`n ≠ 1, 2`, with `n = 0` for `n = ∞`) `u_ω ≠ u_{-ω}`, so that `ω ↦ u_ω` is injective. -/
+@[montpellier "78, 61"]
+theorem prop7_c (hR : Admissible R) {n : ℕ} (x₀ : R)
+    (hx : stabilizer G1 x₀ = Subgroup.zpowers (ρ n)) (Rp : Set R) (hRp : IsOrientation Rp) :
+    (∃! ψ : Iso R R, IsUOf Rp ψ) ∧ ∀ ψ : Iso R R, IsUOf Rp ψ →
+      IsUOf Rpᶜ ψ⁻¹ ∧ Subgroup.zpowers ψ = autPlus R ∧ (n ≠ 2 → ψ⁻¹ ≠ ψ) := by
+  set ψ₀ := uOf hR x₀
+  have hne : n ≠ 2 → ψ₀⁻¹ ≠ ψ₀ := by
+    intro hn h
+    have h2 : ψ₀ ^ 2 = 1 := by rw [pow_two]; exact inv_eq_iff_mul_eq_one.1 h
+    rcases (Nat.dvd_prime Nat.prime_two).1
+      (orderOf_uOf hR x₀ hx ▸ orderOf_dvd_of_pow_eq_one h2) with h1 | h1
+    · subst h1
+      have hu : ρ 1 ∈ stabilizer G1 x₀ := by
+        rw [hx]
+        exact Subgroup.mem_zpowers _
+      exact (admissible_iff.1 hR x₀).2.1 ((mem_stabilizer_iff.1 hu).symm)
+    · exact hn h1
+  have hx₀ : x₀ ∈ rotOrbit x₀ := ⟨0, by rw [ρ_zero, one_smul]⟩
+  have hσx₀ : σ • x₀ ∈ refOrbit x₀ := ⟨0, rfl⟩
+  rcases (orientation_iff hR x₀ Rp).1 hRp with rfl | rfl
+  · refine ⟨⟨ψ₀, isUOf_rot hR x₀, fun ψ h => h.unique hR hx₀ (isUOf_rot hR x₀)⟩, ?_⟩
+    intro ψ h
+    obtain rfl := h.unique hR hx₀ (isUOf_rot hR x₀)
+    rw [← refOrbit_eq_compl hR]
+    exact ⟨isUOf_ref hR x₀, (autPlus_eq_zpowers hR x₀).symm, hne⟩
+  · refine ⟨⟨ψ₀⁻¹, isUOf_ref hR x₀, fun ψ h => h.unique hR hσx₀ (isUOf_ref hR x₀)⟩, ?_⟩
+    intro ψ h
+    obtain rfl := h.unique hR hσx₀ (isUOf_ref hR x₀)
+    rw [refOrbit_eq_compl hR, compl_compl, inv_inv, Subgroup.zpowers_inv]
+    refine ⟨isUOf_rot hR x₀, (autPlus_eq_zpowers hR x₀).symm, fun hn h => hne hn h.symm⟩
+
+end Prop7
 
 end Grothendieck.Folder78Contours
