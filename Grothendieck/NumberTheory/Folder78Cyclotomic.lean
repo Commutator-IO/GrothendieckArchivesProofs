@@ -45,8 +45,11 @@ Page numbers are those of the archive (our transcription).
   `Psi_seven_eval_two` (the page's check `Ψ₇(2) = 7`).
 * p. 128: with `ofU : ℤ[U] → ℤ[T, T⁻¹]`, `U ↦ T + T⁻¹`: `exists_eq_ofU_add_T_mul` and
   `eq_zero_of_ofU_add_T_mul` (`A = ℤ[T, T⁻¹]` is free over `B = ℤ[U]` with basis `1, T`, his
-  proof: apply `σ : T ↦ T⁻¹`), `invert_eq_self_iff` (`A^σ = B`). The quotients
-  `A_n = B_n ⊕ B_n T` are not done.
+  proof: apply `σ : T ↦ T⁻¹`), `invert_eq_self_iff` (`A^σ = B`).
+* p. 128, quotient form, with `A_n = ℤ[T]/Φ_n(T)` (`An`), `B_n = ℤ[U]/F_n(U)` (`Bn`, `F_n = Ψ_n`)
+  and `iota : B_n → A_n`, `U ↦ ξ_n + ξ_n⁻¹`: `exists_eq_iota_add` (`A_n = B_n + B_n ξ_n`) and,
+  for `n ≥ 3`, `eq_zero_of_iota_add` (the sum is direct), `iota_injective` (`B_n ⊂ A_n`); the
+  uniqueness goes through `A_n ⊂ ℂ` (`toC`), not through `σ`.
 * On the way: `T_one_mul_T_one` (`T² = UT − 1`), `ofU_injective`.
 
 ## References
@@ -448,5 +451,168 @@ theorem invert_eq_self_iff (a : LaurentPolynomial ℤ) :
     exact ⟨f, by rw [hg, map_zero, mul_zero, add_zero]⟩
   · rintro ⟨f, rfl⟩
     exact invert_ofU f
+
+/-! ### Page 128, quotient form: `A_n = B_n ⊕ B_n ξ_n` -/
+
+/-- `A_n = ℤ[T]/Φ_n(T)`. -/
+abbrev An (n : ℕ) : Type := AdjoinRoot (cyclotomic n ℤ)
+
+/-- `B_n = ℤ[U]/F_n(U)`, the page's `F_n` being `Ψ_n` (`Psi`). -/
+abbrev Bn (n : ℕ) : Type := AdjoinRoot (Psi n)
+
+/-- `α_n = ξ_n + ξ_n⁻¹ ∈ A_n`, with `ξ_n⁻¹ = ξ_n^{n−1}`. -/
+noncomputable def alphaA (n : ℕ) : An n :=
+  AdjoinRoot.root (cyclotomic n ℤ) + AdjoinRoot.root (cyclotomic n ℤ) ^ (n - 1)
+
+theorem root_pow_n (n : ℕ) : AdjoinRoot.root (cyclotomic n ℤ) ^ n = 1 := by
+  have h := AdjoinRoot.mk_eq_zero.2 (cyclotomic.dvd_X_pow_sub_one n ℤ)
+  rw [map_sub, map_pow, AdjoinRoot.mk_X, map_one, sub_eq_zero] at h
+  exact h
+
+/-- `ξ_n² = α_n ξ_n − 1`. -/
+theorem root_sq {n : ℕ} (hn : 0 < n) :
+    AdjoinRoot.root (cyclotomic n ℤ) ^ 2 =
+      alphaA n * AdjoinRoot.root (cyclotomic n ℤ) - 1 := by
+  have h : AdjoinRoot.root (cyclotomic n ℤ) ^ (n - 1) * AdjoinRoot.root (cyclotomic n ℤ) = 1 := by
+    rw [← pow_succ, Nat.sub_add_cancel hn, root_pow_n]
+  rw [alphaA]
+  linear_combination -h
+
+/-- `2 cos(2π/n)`, the image of `α_n` in `ℝ`. -/
+noncomputable def cosA (n : ℕ) : ℝ := 2 * Real.cos (2 * Real.pi / n)
+
+/-- `ζ = e^{2iπ/n}`. -/
+noncomputable def zetaC (n : ℕ) : ℂ := Complex.exp ((2 * Real.pi / n : ℝ) * Complex.I)
+
+theorem zetaC_prim {n : ℕ} (hn : 0 < n) : IsPrimitiveRoot (zetaC n) n := by
+  convert Complex.isPrimitiveRoot_exp n hn.ne' using 2
+  rw [zetaC]; push_cast; congr 1; ring
+
+theorem cosA_eq (n : ℕ) : ((cosA n : ℝ) : ℂ) = zetaC n + (zetaC n)⁻¹ := by
+  rw [show (zetaC n)⁻¹ = Complex.cos (2 * Real.pi / n : ℝ) - Complex.sin (2 * Real.pi / n : ℝ) *
+      Complex.I by rw [Complex.cos_sub_sin_I, neg_mul, zetaC, Complex.exp_neg],
+    show zetaC n = Complex.cos (2 * Real.pi / n : ℝ) + Complex.sin (2 * Real.pi / n : ℝ) *
+      Complex.I from (Complex.cos_add_sin_I _).symm, cosA]
+  push_cast; ring
+
+/-- The embedding `A_n → ℂ`, `ξ_n ↦ e^{2iπ/n}`. -/
+noncomputable def toC {n : ℕ} (hn : 0 < n) : An n →+* ℂ :=
+  AdjoinRoot.lift (Int.castRingHom ℂ) (zetaC n) (by
+    rw [eval₂_eq_eval_map, map_cyclotomic]
+    exact (zetaC_prim hn).isRoot_cyclotomic hn)
+
+theorem toC_injective {n : ℕ} (hn : 0 < n) : Function.Injective (toC hn) := by
+  refine (injective_iff_map_eq_zero _).2 fun a ha => ?_
+  induction a using AdjoinRoot.induction_on with
+  | ih f =>
+    rw [toC, AdjoinRoot.lift_mk, ← algebraMap_int_eq, ← aeval_def] at ha
+    rw [AdjoinRoot.mk_eq_zero, cyclotomic_eq_minpoly (zetaC_prim hn) hn]
+    exact minpoly.isIntegrallyClosed_dvd ((zetaC_prim hn).isIntegral hn) ha
+
+theorem toC_root {n : ℕ} (hn : 0 < n) : toC hn (AdjoinRoot.root _) = zetaC n :=
+  AdjoinRoot.lift_root _
+
+theorem toC_alphaA {n : ℕ} (hn : 0 < n) : toC hn (alphaA n) = ((cosA n : ℝ) : ℂ) := by
+  have h : zetaC n ^ (n - 1) * zetaC n = 1 := by
+    rw [← pow_succ, Nat.sub_add_cancel hn, (zetaC_prim hn).pow_eq_one]
+  rw [cosA_eq, alphaA, map_add, map_pow, toC_root, eq_inv_of_mul_eq_one_left h]
+
+/-- `f(α_n)` goes to `f(2 cos(2π/n))`. -/
+theorem toC_aeval {n : ℕ} (hn : 0 < n) (f : ℤ[X]) :
+    toC hn (aeval (alphaA n) f) = ((aeval (cosA n) f : ℝ) : ℂ) := by
+  rw [← Complex.coe_algebraMap, ← aeval_algebraMap_apply, Complex.coe_algebraMap,
+    ← toC_alphaA hn]
+  exact (aeval_algHom_apply (toC hn).toIntAlgHom _ f).symm
+
+theorem isIntegral_cosA {n : ℕ} (hn : 0 < n) : IsIntegral ℤ (cosA n) := by
+  have h := ((zetaC_prim hn).isIntegral hn).add ((zetaC_prim hn).inv.isIntegral hn)
+  rw [← cosA_eq] at h
+  exact (isIntegral_algHom_iff ((Complex.ofRealAm).restrictScalars ℤ)
+    Complex.ofReal_injective).1 h
+
+theorem aeval_alphaA_Psi (n : ℕ) : aeval (alphaA n) (Psi n) = 0 := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h : (1 : An 0) = 0 := by
+      rw [← map_one (AdjoinRoot.mk (cyclotomic 0 ℤ)), ← cyclotomic_zero ℤ, AdjoinRoot.mk_self]
+    exact (subsingleton_of_zero_eq_one h.symm).elim _ _
+  · apply toC_injective hn
+    rw [toC_aeval, map_zero, Psi, cosA, minpoly.aeval, Complex.ofReal_zero]
+
+/-- The map `B_n → A_n`, `α_n ↦ ξ_n + ξ_n⁻¹`. -/
+noncomputable def iota (n : ℕ) : Bn n →+* An n :=
+  AdjoinRoot.lift (Int.castRingHom _) (alphaA n) (by
+    rw [← algebraMap_int_eq, ← aeval_def]; exact aeval_alphaA_Psi n)
+
+theorem iota_mk (n : ℕ) (f : ℤ[X]) : iota n (AdjoinRoot.mk _ f) = aeval (alphaA n) f := by
+  rw [iota, AdjoinRoot.lift_mk, aeval_def]
+  congr 1
+
+theorem iota_root (n : ℕ) : iota n (AdjoinRoot.root _) = alphaA n := AdjoinRoot.lift_root _
+
+/-- **Page 128.** `B_n[T]/(T² − αT + 1) → A_n` is onto: every element of `A_n = ℤ[T]/Φ_n(T)` is
+`F + G ξ_n` with `F, G ∈ B_n = ℤ[U]/F_n(U)`. -/
+@[montpellier "78, 128"]
+theorem exists_eq_iota_add {n : ℕ} (hn : 0 < n) (a : An n) :
+    ∃ b c : Bn n, a = iota n b + AdjoinRoot.root _ * iota n c := by
+  induction a using AdjoinRoot.induction_on with
+  | ih p =>
+    induction p using Polynomial.induction_on with
+    | C a =>
+      refine ⟨AdjoinRoot.of _ a, 0, ?_⟩
+      rw [map_zero, mul_zero, add_zero, iota, AdjoinRoot.lift_of, AdjoinRoot.mk_C, eq_intCast,
+        eq_intCast]
+    | add p q hp hq =>
+      obtain ⟨b, c, h⟩ := hp
+      obtain ⟨b', c', h'⟩ := hq
+      refine ⟨b + b', c + c', ?_⟩
+      rw [map_add, h, h', map_add, map_add]
+      ring
+    | monomial k a h =>
+      obtain ⟨b, c, h⟩ := h
+      refine ⟨-c, b + AdjoinRoot.root _ * c, ?_⟩
+      rw [pow_succ, ← mul_assoc, map_mul, h, AdjoinRoot.mk_X, map_neg, map_add, map_mul,
+        iota_root]
+      linear_combination (iota n c) * root_sq hn
+
+/-- **Page 128.** `1, ξ_n` are free over `B_n` (`n ≠ 1, 2`): `F + G ξ_n = 0` in `A_n` forces
+`F = G = 0` in `B_n`. His proof applies `σ : ξ ↦ ξ⁻¹`; here, `A_n ⊂ ℂ` and `F, G` take real values
+at `2 cos(2π/n)` while `ξ_n ↦ e^{2iπ/n}` is not real. -/
+@[montpellier "78, 128"]
+theorem eq_zero_of_iota_add {n : ℕ} (hn : 3 ≤ n) {b c : Bn n}
+    (h : iota n b + AdjoinRoot.root _ * iota n c = 0) : b = 0 ∧ c = 0 := by
+  have hn0 : 0 < n := by omega
+  induction b using AdjoinRoot.induction_on with
+  | ih f =>
+  induction c using AdjoinRoot.induction_on with
+  | ih g =>
+  have h' := congrArg (toC hn0) h
+  rw [map_add, map_mul, iota_mk, iota_mk, toC_aeval, toC_aeval, toC_root, map_zero] at h'
+  have hsin : 0 < Real.sin (2 * Real.pi / n) := by
+    apply Real.sin_pos_of_pos_of_lt_pi (by positivity)
+    rw [div_lt_iff₀ (by positivity)]
+    have : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    nlinarith [Real.pi_pos]
+  have him := congrArg Complex.im h'
+  have hre := congrArg Complex.re h'
+  rw [zetaC, Complex.exp_mul_I] at him hre
+  simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re,
+    Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.cos_ofReal_re,
+    Complex.sin_ofReal_re, Complex.cos_ofReal_im, Complex.sin_ofReal_im, Complex.zero_im,
+    Complex.zero_re] at him hre
+  have hg : aeval (cosA n) g = 0 := by
+    have : aeval (cosA n) g * Real.sin (2 * Real.pi / n) = 0 := by linarith
+    exact (mul_eq_zero.1 this).resolve_right hsin.ne'
+  have hf : aeval (cosA n) f = 0 := by
+    rw [hg] at hre
+    linarith
+  refine ⟨AdjoinRoot.mk_eq_zero.2 ?_, AdjoinRoot.mk_eq_zero.2 ?_⟩
+  · exact minpoly.isIntegrallyClosed_dvd (isIntegral_cosA hn0) hf
+  · exact minpoly.isIntegrallyClosed_dvd (isIntegral_cosA hn0) hg
+
+/-- **Page 128.** `B_n ⊂ A_n`: `B_n → A_n` is injective (`n ≠ 1, 2`). -/
+@[montpellier "78, 128"]
+theorem iota_injective {n : ℕ} (hn : 3 ≤ n) : Function.Injective (iota n) :=
+  (injective_iff_map_eq_zero _).2 fun b hb =>
+    (eq_zero_of_iota_add hn (c := 0) (by rw [hb, map_zero, mul_zero, add_zero])).1
 
 end Grothendieck.Folder78Cyclotomic
