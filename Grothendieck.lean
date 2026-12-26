@@ -143,6 +143,7 @@ public import Grothendieck.CategoryTheory.Folder161_1
 public import Grothendieck.CategoryTheory.Folder161_2
 public import Grothendieck.CategoryTheory.Folder161_2Characteristic
 public import Grothendieck.CategoryTheory.Folder161_2Classifying
+public import Grothendieck.CategoryTheory.Folder161_2Gluing
 public import Grothendieck.CategoryTheory.Folder161_2Subtopoi
 public import Grothendieck.CategoryTheory.Folder161_3
 public import Grothendieck.CategoryTheory.Folder19
