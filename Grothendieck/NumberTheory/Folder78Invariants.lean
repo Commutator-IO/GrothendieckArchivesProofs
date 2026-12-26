@@ -39,11 +39,10 @@ and `swap` is `F ↦ F ∘ σ`. Page numbers are those of the archive (our trans
 * `eigen_injective` (p. 72): `ζ^i = ζ^j`, `−2 ≤ i, j ≤ 2`, forces `i = j` when `n ≥ 5`.
 * `four_quasi` (p. 73): for `n = 4`, `x² − y²` changes sign under `u` and under `σ`, and vanishes
   at the vertices.
-
-## Not formalised
-
-The ring of invariants `k[x, y]^D = k[xy, xⁿ + yⁿ]` (p. 66) and of semi-invariants
-`k[x, y]^{G⁺} = k[xy, xⁿ, yⁿ]` (p. 71).
+* `invariants_eq_adjoin` (p. 66): `k[x, y]^D = k[σ₂, S_n]`, `σ₂ = xy`, `S_n = xⁿ + yⁿ`, for every
+  `n ≥ 1` as his NB says; his proof (`(xⁿ)^i + (yⁿ)^i` is a polynomial in `xⁿ + yⁿ` and `(xy)ⁿ`,
+  `pow_add_pow_mem`). The basis written just before on the page misses `xy` (register).
+* `rot_eq_self_iff_mem_adjoin` (p. 71): `Sym*(Ě)^{G⁺} = k[xy, xⁿ, yⁿ]`, `G⁺ = ⟨u⟩`.
 
 ## References
 
@@ -258,5 +257,189 @@ theorem four_quasi {ζ : K} (hζ : IsPrimitiveRoot ζ 4) :
     ring
   · simp only [map_sub, map_pow, eval_X, Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [← pow_mul, ← pow_mul, mul_comm i 2, pow_mul, pow_mul, h2, h2', sub_self]
+
+/-! ### The rings of invariants (pp. 66 and 71) -/
+
+/-- `x^a y^b` as a monomial. -/
+theorem monomial_fin2 (m : Fin 2 →₀ ℕ) (a : K) :
+    (monomial m a : MvPolynomial (Fin 2) K) = C a * X 0 ^ m 0 * X 1 ^ m 1 := by
+  rw [monomial_eq, Finsupp.prod_fintype _ _ (fun i => pow_zero _), Fin.prod_univ_two, mul_assoc]
+
+/-- The exponent of `σ(x^a y^b) = x^b y^a`. -/
+noncomputable def sw (m : Fin 2 →₀ ℕ) : Fin 2 →₀ ℕ := m.mapDomain (Equiv.swap 0 1)
+
+theorem sw_zero (m : Fin 2 →₀ ℕ) : sw m 0 = m 1 := by
+  have := Finsupp.mapDomain_apply_of_injective (Equiv.injective (Equiv.swap (0 : Fin 2) 1)) m 1
+  rwa [Equiv.swap_apply_right] at this
+
+theorem sw_one (m : Fin 2 →₀ ℕ) : sw m 1 = m 0 := by
+  have := Finsupp.mapDomain_apply_of_injective (Equiv.injective (Equiv.swap (0 : Fin 2) 1)) m 0
+  rwa [Equiv.swap_apply_left] at this
+
+theorem sw_sw (m : Fin 2 →₀ ℕ) : sw (sw m) = m := by
+  ext i
+  fin_cases i
+  · exact (sw_zero _).trans (sw_one m)
+  · exact (sw_one _).trans (sw_zero m)
+
+theorem sw_eq_iff {m m' : Fin 2 →₀ ℕ} : sw m = m' ↔ m = sw m' := by
+  constructor
+  · rintro rfl; rw [sw_sw]
+  · rintro rfl; rw [sw_sw]
+
+theorem coeff_swap (F : MvPolynomial (Fin 2) K) (m : Fin 2 →₀ ℕ) :
+    (swap F).coeff (sw m) = F.coeff m :=
+  coeff_rename_mapDomain _ (Equiv.injective _) F m
+
+theorem exists_eq_add_mul {n a b : ℕ} (h : (n : ℤ) ∣ (b : ℤ) - a) (hab : a ≤ b) :
+    ∃ c, b = a + n * c := by
+  rw [← Nat.cast_sub hab, Int.natCast_dvd_natCast] at h
+  obtain ⟨c, hc⟩ := h
+  exact ⟨c, by omega⟩
+
+/-- **Page 71.** The polynomial functions invariant under `G⁺ = ⟨u⟩`:
+`Sym*(Ě)^{G⁺} = k[xy, xⁿ, yⁿ]`. -/
+@[montpellier "78, 71"]
+theorem rot_eq_self_iff_mem_adjoin {ζ : K} {n : ℕ} (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n)
+    (F : MvPolynomial (Fin 2) K) :
+    rot ζ F = F ↔ F ∈ Algebra.adjoin K {X 0 * X 1, X 0 ^ n, X 1 ^ n} := by
+  have hz : ζ ≠ 0 := hζ.ne_zero hn.ne'
+  set A := Algebra.adjoin K ({X 0 * X 1, X 0 ^ n, X 1 ^ n} : Set (MvPolynomial (Fin 2) K))
+  have hW : (X 0 * X 1 : MvPolynomial (Fin 2) K) ∈ A := Algebra.subset_adjoin (by simp)
+  have hU : (X 0 ^ n : MvPolynomial (Fin 2) K) ∈ A := Algebra.subset_adjoin (by simp)
+  have hV : (X 1 ^ n : MvPolynomial (Fin 2) K) ∈ A := Algebra.subset_adjoin (by simp)
+  constructor
+  · intro h
+    rw [as_sum F]
+    refine Subalgebra.sum_mem _ fun m hm => ?_
+    have hd := (rot_eq_self_iff hn hζ F).1 h m hm
+    rw [monomial_fin2]
+    rcases le_total (m 0) (m 1) with hle | hle
+    · obtain ⟨c, hc⟩ := exists_eq_add_mul hd hle
+      rw [hc, show (C (F.coeff m) * X 0 ^ m 0 * X 1 ^ (m 0 + n * c) : MvPolynomial (Fin 2) K) =
+          algebraMap K _ (F.coeff m) * (X 0 * X 1) ^ m 0 * (X 1 ^ n) ^ c by
+        rw [algebraMap_eq]; ring]
+      exact Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _)
+        (Subalgebra.pow_mem _ hW _)) (Subalgebra.pow_mem _ hV _)
+    · obtain ⟨c, hc⟩ := exists_eq_add_mul (dvd_sub_comm.1 hd) hle
+      rw [hc, show (C (F.coeff m) * X 0 ^ (m 1 + n * c) * X 1 ^ m 1 : MvPolynomial (Fin 2) K) =
+          algebraMap K _ (F.coeff m) * (X 0 * X 1) ^ m 1 * (X 0 ^ n) ^ c by
+        rw [algebraMap_eq]; ring]
+      exact Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _)
+        (Subalgebra.pow_mem _ hW _)) (Subalgebra.pow_mem _ hU _)
+  · intro h
+    have hle : A ≤ AlgHom.equalizer (rot ζ) (AlgHom.id K _) := by
+      refine Algebra.adjoin_le ?_
+      rintro _ (rfl | rfl | rfl)
+      · change rot ζ (X 0 * X 1) = X 0 * X 1
+        simp only [rot, map_mul, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one]
+        rw [show (C ζ * X 0 * (C ζ⁻¹ * X 1) : MvPolynomial (Fin 2) K) =
+          C (ζ * ζ⁻¹) * (X 0 * X 1) by rw [map_mul]; ring, mul_inv_cancel₀ hz, map_one, one_mul]
+      · change rot ζ (X 0 ^ n) = X 0 ^ n
+        simp only [rot, map_pow, aeval_X, Matrix.cons_val_zero]
+        rw [mul_pow, ← map_pow, hζ.pow_eq_one, map_one, one_mul]
+      · change rot ζ (X 1 ^ n) = X 1 ^ n
+        simp only [rot, map_pow, aeval_X, Matrix.cons_val_one, Matrix.cons_val_zero]
+        rw [mul_pow, ← map_pow, inv_pow, hζ.pow_eq_one, inv_one, map_one, one_mul]
+    exact hle h
+
+/-- `(xⁿ)^c + (yⁿ)^c ∈ k[xy, xⁿ + yⁿ]`, the page's `S_i(x^n + y^n, (xy)^n)`. -/
+theorem pow_add_pow_mem (n c : ℕ) :
+    (X 0 ^ (n * c) + X 1 ^ (n * c) : MvPolynomial (Fin 2) K) ∈
+      Algebra.adjoin K {X 0 * X 1, X 0 ^ n + X 1 ^ n} := by
+  set A := Algebra.adjoin K
+    ({X 0 * X 1, X 0 ^ n + X 1 ^ n} : Set (MvPolynomial (Fin 2) K))
+  have hW : (X 0 * X 1 : MvPolynomial (Fin 2) K) ∈ A := Algebra.subset_adjoin (by simp)
+  have hS : (X 0 ^ n + X 1 ^ n : MvPolynomial (Fin 2) K) ∈ A := Algebra.subset_adjoin (by simp)
+  have key : ∀ c, (X 0 ^ (n * c) + X 1 ^ (n * c) : MvPolynomial (Fin 2) K) ∈ A ∧
+      (X 0 ^ (n * (c + 1)) + X 1 ^ (n * (c + 1)) : MvPolynomial (Fin 2) K) ∈ A := by
+    intro c
+    induction c with
+    | zero =>
+      rw [mul_zero, pow_zero, pow_zero, zero_add, mul_one]
+      exact ⟨Subalgebra.add_mem _ (Subalgebra.one_mem _) (Subalgebra.one_mem _), hS⟩
+    | succ c ih =>
+      refine ⟨ih.2, ?_⟩
+      rw [show (X 0 ^ (n * (c + 1 + 1)) + X 1 ^ (n * (c + 1 + 1)) : MvPolynomial (Fin 2) K) =
+          (X 0 ^ n + X 1 ^ n) * (X 0 ^ (n * (c + 1)) + X 1 ^ (n * (c + 1))) -
+            (X 0 * X 1) ^ n * (X 0 ^ (n * c) + X 1 ^ (n * c)) by ring]
+      exact Subalgebra.sub_mem _ (Subalgebra.mul_mem _ hS ih.2)
+        (Subalgebra.mul_mem _ (Subalgebra.pow_mem _ hW _) ih.1)
+  exact (key c).1
+
+/-- **Page 66.** The polynomial functions invariant under `D = Aut(Π_{ζ,n}) = ⟨u, σ⟩`:
+`k[x, y]^D = k[σ₂, S_n]`, `σ₂ = xy`, `S_n = xⁿ + yⁿ`, for every `n ≥ 1` (his NB). -/
+@[montpellier "78, 66"]
+theorem invariants_eq_adjoin {ζ : K} {n : ℕ} (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n)
+    (F : MvPolynomial (Fin 2) K) :
+    (rot ζ F = F ∧ swap F = F) ↔ F ∈ Algebra.adjoin K {X 0 * X 1, X 0 ^ n + X 1 ^ n} := by
+  have hz : ζ ≠ 0 := hζ.ne_zero hn.ne'
+  set A := Algebra.adjoin K
+    ({X 0 * X 1, X 0 ^ n + X 1 ^ n} : Set (MvPolynomial (Fin 2) K))
+  have hW : (X 0 * X 1 : MvPolynomial (Fin 2) K) ∈ A := Algebra.subset_adjoin (by simp)
+  constructor
+  · rintro ⟨hu, hs⟩
+    have hsym : ∀ m, F.coeff (sw m) = F.coeff m := fun m => by
+      conv_lhs => rw [← hs]
+      exact coeff_swap F m
+    set L := F.support.filter (fun m => m 0 < m 1)
+    set D := F.support.filter (fun m => m 0 = m 1)
+    have key : F = ∑ m ∈ L, (monomial m (F.coeff m) + monomial (sw m) (F.coeff m)) +
+        ∑ m ∈ D, monomial m (F.coeff m) := by
+      ext m'
+      simp only [AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply, coeff_sum,
+        coeff_monomial, Finset.sum_add_distrib, sw_eq_iff, Finset.sum_ite_eq', L, D,
+        Finset.mem_filter, mem_support_iff]
+      rcases lt_trichotomy (m' 0) (m' 1) with h | h | h
+      · by_cases h0 : F.coeff m' = 0
+        · simp [h0, hsym]
+        · simp [h0, h, h.ne, hsym, sw_zero, sw_one, h.le]
+      · by_cases h0 : F.coeff m' = 0
+        · simp [h0, hsym]
+        · simp [h0, h, hsym, sw_zero, sw_one]
+      · by_cases h0 : F.coeff m' = 0
+        · simp [h0, hsym]
+        · simp [h0, h.ne', not_lt.2 h.le, hsym, sw_zero, sw_one, h]
+    rw [key]
+    refine Subalgebra.add_mem _ (Subalgebra.sum_mem _ fun m hm => ?_)
+      (Subalgebra.sum_mem _ fun m hm => ?_)
+    · obtain ⟨hm, hlt⟩ := Finset.mem_filter.1 hm
+      obtain ⟨c, hc⟩ := exists_eq_add_mul ((rot_eq_self_iff hn hζ F).1 hu m hm) hlt.le
+      rw [monomial_fin2, monomial_fin2, sw_zero, sw_one, hc,
+        show (C (F.coeff m) * X 0 ^ m 0 * X 1 ^ (m 0 + n * c) +
+            C (F.coeff m) * X 0 ^ (m 0 + n * c) * X 1 ^ m 0 : MvPolynomial (Fin 2) K) =
+          algebraMap K _ (F.coeff m) * (X 0 * X 1) ^ m 0 * (X 0 ^ (n * c) + X 1 ^ (n * c)) by
+        rw [algebraMap_eq]; ring]
+      exact Subalgebra.mul_mem _ (Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _)
+        (Subalgebra.pow_mem _ hW _)) (pow_add_pow_mem n c)
+    · obtain ⟨-, heq⟩ := Finset.mem_filter.1 hm
+      rw [monomial_fin2, ← heq, show (C (F.coeff m) * X 0 ^ m 0 * X 1 ^ m 0 :
+          MvPolynomial (Fin 2) K) = algebraMap K _ (F.coeff m) * (X 0 * X 1) ^ m 0 by
+        rw [algebraMap_eq]; ring]
+      exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _) (Subalgebra.pow_mem _ hW _)
+  · intro h
+    have hle : A ≤ AlgHom.equalizer (rot ζ) (AlgHom.id K _) ⊓
+        AlgHom.equalizer swap (AlgHom.id K _) := by
+      refine Algebra.adjoin_le ?_
+      rintro _ (rfl | rfl)
+      · refine ⟨?_, ?_⟩
+        · change rot ζ (X 0 * X 1) = X 0 * X 1
+          simp only [rot, map_mul, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one]
+          rw [show (C ζ * X 0 * (C ζ⁻¹ * X 1) : MvPolynomial (Fin 2) K) =
+            C (ζ * ζ⁻¹) * (X 0 * X 1) by rw [map_mul]; ring, mul_inv_cancel₀ hz, map_one,
+            one_mul]
+        · change swap (X 0 * X 1) = X 0 * X 1
+          simp only [swap, map_mul, rename_X, Equiv.swap_apply_left, Equiv.swap_apply_right]
+          ring
+      · refine ⟨?_, ?_⟩
+        · change rot ζ (X 0 ^ n + X 1 ^ n) = X 0 ^ n + X 1 ^ n
+          simp only [rot, map_add, map_pow, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one]
+          rw [mul_pow, mul_pow, ← map_pow, ← map_pow, inv_pow, hζ.pow_eq_one, inv_one, map_one,
+            one_mul, one_mul]
+        · change swap (X 0 ^ n + X 1 ^ n) = X 0 ^ n + X 1 ^ n
+          simp only [swap, map_add, map_pow, rename_X, Equiv.swap_apply_left,
+            Equiv.swap_apply_right]
+          ring
+    exact hle h
 
 end Grothendieck.Folder78Invariants
