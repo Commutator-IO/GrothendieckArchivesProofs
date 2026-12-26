@@ -32,7 +32,9 @@ carry out in coordinates.
 * Page 149, Corollary 2, as written (« loc. (ét) »), fails in odd rank and characteristic `2`:
   over `𝔽₂(t)`, `xy + z²` and `xy + tz²` have no isometry over any separable extension
   (`page149_fails`, through `sq_of_isometry` and `not_sq_of_isSeparable`). Page 127 e) has
-  « fppf » in general, « étale » when `2` is invertible or the rank even.
+  « fppf » in general, « étale » when `2` is invertible or the rank even. The corrected form for
+  the standard forms: `Σ xᵢyᵢ + az²` and `Σ xᵢyᵢ + a'z²` become isometric, by an isometry fixing
+  the hyperbolic part, over the fppf cover `R[s]/(s² - a/a')` (`page149_fppf`).
 
 ## Implementation notes
 
@@ -265,6 +267,53 @@ theorem page149_fails (L : Type*) [Field L] [Algebra (RatFunc (ZMod 2)) L]
   have : CharP L 2 := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod 2)) L).injective 2
   obtain ⟨s, hs⟩ := sq_of_isometry _ u hu
   exact not_sq_of_isSeparable ratFunc_X_not_sq s hs
+
+/-- The standard form `Σ xᵢyᵢ + a z²` of odd rank `2ν + 1`. -/
+def stdOddForm {S : Type*} [CommRing S] {ν : ℕ} (a : S)
+    (v : (Fin ν → S) × (Fin ν → S) × S) : S :=
+  ∑ i, v.1 i * v.2.1 i + a * v.2.2 ^ 2
+
+open QuadraticAlgebra in
+/-- **Page 149, Corollary 2, corrected (« loc. fppf », as p. 127 e) has it), for the standard
+forms of odd rank.** For units `a`, `a'`, the forms `Σ xᵢyᵢ + az²` and `Σ xᵢyᵢ + a'z²` of rank
+`2ν + 1` become isometric over `S = R[s]/(s² - a/a')`, which is free of rank `2`, so faithfully
+flat and of finite presentation: an fppf cover. The isometry `(x, y, z) ↦ (x, y, sz)` is the
+identity on the hyperbolic part, so it carries a flag `D` there to itself. Over `𝔽₂(t)`, with
+`a = 1` and `a' = t`, `S` is the inseparable cover that `page149_fails` shows cannot be étale. -/
+@[montpellier "77, 149"]
+theorem page149_fppf [Nontrivial R] (ν : ℕ) (a a' : Rˣ) :
+    Module.Free R (QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0) ∧
+      Module.finrank R (QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0) = 2 ∧
+      Module.FaithfullyFlat R (QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0) ∧
+      Algebra.FinitePresentation R (QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0) ∧
+      ∃ u : ((Fin ν → QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0) ×
+          (Fin ν → QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0) × QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0)
+          ≃ₗ[QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0]
+          ((Fin ν → QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0) ×
+          (Fin ν → QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0) × QuadraticAlgebra R (a * a'⁻¹ : Rˣ) 0),
+        (∀ v, stdOddForm (algebraMap R _ a') (u v) = stdOddForm (algebraMap R _ a) v) ∧
+          ∀ v, (u v).1 = v.1 ∧ (u v).2.1 = v.2.1 := by
+  set r : Rˣ := a * a'⁻¹ with hr
+  have : Module.FinitePresentation R (QuadraticAlgebra R (r : R) 0) :=
+    Module.finitePresentation_of_projective _ _
+  refine ⟨inferInstance, finrank_eq_two _ _, inferInstance, inferInstance, ?_⟩
+  let s : (QuadraticAlgebra R (r : R) 0)ˣ :=
+    { val := ω
+      inv := (↑r⁻¹ : R) • ω
+      val_inv := by ext <;> simp
+      inv_val := by ext <;> simp }
+  refine ⟨(LinearEquiv.refl _ _).prodCongr ((LinearEquiv.refl _ _).prodCongr
+    (LinearEquiv.smulOfUnit s)), fun v => ?_, fun v => ⟨rfl, rfl⟩⟩
+  simp only [stdOddForm, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
+  have hsv : LinearEquiv.smulOfUnit s v.2.2 = (s : QuadraticAlgebra R (r : R) 0) * v.2.2 := rfl
+  rw [hsv]
+  have hs : (s : QuadraticAlgebra R (r : R) 0) ^ 2 = algebraMap R _ (r : R) := by
+    rw [sq]
+    ext <;> simp [s]
+  have ha : algebraMap R (QuadraticAlgebra R (r : R) 0) (a' : R) * algebraMap R _ (r : R) =
+      algebraMap R _ (a : R) := by
+    rw [← map_mul, hr, Units.val_mul, mul_comm (a : R), ← mul_assoc, Units.mul_inv, one_mul]
+  linear_combination (algebraMap R _ (a' : R) * v.2.2 ^ 2) * hs + v.2.2 ^ 2 * ha
 
 end OddRankCharTwo
 

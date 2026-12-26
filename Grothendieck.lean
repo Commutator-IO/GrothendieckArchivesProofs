@@ -364,6 +364,7 @@ public import Grothendieck.RingTheory.Folder67
 public import Grothendieck.RingTheory.Folder68Exponentials
 public import Grothendieck.RingTheory.Folder77
 public import Grothendieck.RingTheory.Folder77Extensions
+public import Grothendieck.RingTheory.Folder77Mixed
 public import Grothendieck.RingTheory.Folder84
 public import Grothendieck.RingTheory.Folder84Coinvariants
 public import Grothendieck.RingTheory.Folder84Conjugation
