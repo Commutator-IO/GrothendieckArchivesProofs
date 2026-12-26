@@ -40,7 +40,8 @@ only. In 3) and 6) the letters and words on which the verdict rests (`t`, twice,
 
 ## Not formalised
 
-The canonical bijections `X₁ ≃ I₁ × I₀`, `X₂ ≃ I₂ × I₀` of 6).
+The canonical bijections `X₁ ≃ I₁ × I₀`, `X₂ ≃ I₂ × I₀` of 6) are not here: see
+`Folder74Positions.page69_6`.
 
 ## References
 
