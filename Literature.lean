@@ -8,7 +8,8 @@ module
 -- Lean checks of papers from the literature that bear on the Montpellier notes, in the topic
 -- directories of `Grothendieck/` (the topic of the folder the paper bears on); a file is named
 -- after the author, the paper's number and its subject. They may import the `Grothendieck`
--- library.
+-- library. `PursuingStacks/` holds the checks of the published text of *Pursuing Stacks*
+-- (issue #412), with the inventory of its statements.
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987VerticalCorrection
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987Quadric
 public import Literature.AlgebraicGeometry.Alderliefste2612_04453SquareZero
@@ -58,6 +59,7 @@ public import Literature.Order.Alderliefste2612_02941MagPrime
 public import Literature.Order.Alderliefste2612_02941PrimeStrata
 public import Literature.Order.GrothendieckMontpellierArchive2612Chapter66
 public import Literature.Order.GrothendieckMontpellierArchive2612Issue1Formes
+public import Literature.PursuingStacks.TestCategories
 public import Literature.RepresentationTheory.Alderliefste2612_01512MultiplierSections
 public import Literature.RepresentationTheory.Alderliefste2612_01513CoprimeFactorizations
 public import Literature.RepresentationTheory.Alderliefste2612_01514CyclotomicCovers
