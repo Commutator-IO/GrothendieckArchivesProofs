@@ -12,6 +12,7 @@ public import Mathlib.Topology.Order.ProjIcc
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
@@ -79,8 +80,16 @@ transcriptions read page 1 (ours with doubt); the modernised reading drops the w
   form `lieuLe_iff` (`C ≤ D` iff `C = A`, `D = B`, `C = D`, or `C ⊆ U_{A,D}` and
   `U_{A,C} ⊆ U_{A,D}`), and NB (1) of page 9, « disjoint iff `x < y` or `y < x` » (`nb1_p9`).
   For the lieux of page 6, transitivity when the `X/C` are Hausdorff (`lieuLeReg_trans`), so the
-  order axioms and a) of `PropP9Page` (`prop_p9_order_a`). **b) and b′) are false**
-  (`not_filtrantP9b_box`, `not_filtrantP9b'_box`, below); c) is open.
+  order axioms and a) of `PropP9Page` (`prop_p9_order_a`). **b) and b′) are false** in a frame
+  with a tail: for the lieux of page 4, `not_filtrantP9b_box`, `not_filtrantP9b'_box`; for the
+  lieux of page 6, which are those of the page, `propP9Page_box_false` (b)),
+  `propP9Page_box_swap_false` (b′)) and `propP9_false`, the regular immersion of the finite sets
+  involved being proved (each point has a neighbourhood that is a cone on finitely many points,
+  `regImm_of_segments`). The counterexample uses a disconnected lieu `x`; the page does not ask
+  lieux to be connected (page 11 lists connectedness among the extra conditions one may impose).
+  It holds as well for the first definition of the order of page 8, `𝓕_C ⊂ 𝓕_D`: `𝓕_x` (`A`,
+  `x` and the points `(t, 0)`, `0 < t < 1`) lies in `𝓕_y` and in `𝓕_z` (checked by hand, not
+  formalised). c) is open.
 
 Two unlabelled claims fail, in a « T » (`teeX`: `[0,5] × {0}` with a branch `{1} × [0,2]`, ends
 `(0,0)` and `(5,0)`), where `D = {(1,2), (3,0)}` and `E = {(4,0)}` are lieux and
@@ -105,9 +114,12 @@ lieux `y = {(1,-1/2), (3,-1/2), (7/2,1)}` and `z = {(1,1/2), (3,1/2), (7/2,-1)}`
 with `x < w ≤ y, z` would have `U_{A,w} ⊆ U_{A,y} ∩ U_{A,z}`, where `(3,0)` is cut off from `A`
 (`box_no_common`). So b) fails (`not_filtrantP9b_box`), and b′) for the frame oriented from `B`
 (`not_filtrantP9b'_box`, changing the orientation reverses the order, `lieuLe_swap_iff`). For the
-lieux of page 6 the same holds once the finite sets `x`, `y`, `z` are regularly immersed (cones on
-finitely many points, checked by hand, not formalised): `not_propP9Page_box`,
-`not_propP9_of_regImm`.
+lieux of page 6 the same holds since the finite sets `x`, `y`, `z` are regularly immersed (in `X`,
+and `x` in `X_{A,y}`, `X_{A,z}`, `y`, `z` in `X_{B,x}`): near a finite set the frame is a finite
+star, and `X/C` is then locally a cone on finitely many points (`regImm_of_segments`, through
+`Contract.t2Space_of_metric`, `X/C` Hausdorff). Hence `propP9Page_box_false`,
+`propP9Page_box_swap_false`, `propP9_false`; `not_propP9Page_box` and `not_propP9_of_regImm` are
+the same statements with the regular immersions as hypotheses.
 
 ## Proofs, and what was followed
 
@@ -2045,8 +2057,8 @@ variable (α) in
 oriented from `A` to `B`, its lieux (page 6) form an ordered set satisfying a), b), b′), c)
 (`PropP9Page`). The order axioms and a) are `prop_p9_refl_antisymm_a` except transitivity, which
 is proved for the lieux of page 4 (`lieuLe_trans`) and, for those of page 6, when the `X/C` are
-Hausdorff (`prop_p9_order_a`). b) and b′) are false (`not_filtrantP9b_box`; for this statement,
-`not_propP9_of_regImm`, granted the regular immersion of finite sets in a graph); c) is open. -/
+Hausdorff (`prop_p9_order_a`). b) and b′) fail: for the lieux of page 4 `not_filtrantP9b_box`;
+for this statement `propP9_false` (the frame with a tail, a finite graph). c) is open. -/
 @[montpellier "156-2, 9"]
 def PropP9 : Prop := ∀ X A B : Set α, Faille X A B → PropP9Page X A B
 
@@ -3264,7 +3276,8 @@ theorem not_filtrantP9b'_box : FailleABC boxX boxB boxA ∧ ¬ FiltrantP9b' boxX
 
 /-- **Page 9, b) fails for the lieux of page 6 too**, granted the regular immersion of the finite
 sets `x`, `y`, `z` in `X` and of `x` in `X_{A,y}` and `X_{A,z}`: their points have conical
-neighbourhoods, cones on finitely many points (checked by hand, not formalised). -/
+neighbourhoods, cones on finitely many points. These are proved below (`box_regImm_P`, …), and
+the unconditional statement is `propP9Page_box_false`. -/
 theorem not_propP9Page_box (hP : RegImm boxX boxP) (hY : RegImm boxX boxY)
     (hZ : RegImm boxX boxZ) (hPY : RegImm (xSide boxX boxY boxA) boxP)
     (hPZ : RegImm (xSide boxX boxZ boxA) boxP) : ¬ PropP9Page boxX boxA boxB := by
@@ -3285,7 +3298,8 @@ theorem not_propP9Page_box (hP : RegImm boxX boxP) (hY : RegImm boxX boxY)
   exact box_no_common hw.1 (lieuLeReg_lieuLe h1) h1' (lieuLeReg_lieuLe h2) (lieuLeReg_lieuLe h3)
 
 /-- **The Proposition of page 9 is false**, granted the regular immersion of finite sets in the
-frame (`not_propP9Page_box`; with `A`, `B` regularly immersed the frame is a faille). -/
+frame (`not_propP9Page_box`; with `A`, `B` regularly immersed the frame is a faille). The
+unconditional statement is `propP9_false`. -/
 @[montpellier "156-2, 9"]
 theorem not_propP9_of_regImm (hA : RegImm boxX boxA) (hB : RegImm boxX boxB)
     (hP : RegImm boxX boxP) (hY : RegImm boxX boxY) (hZ : RegImm boxX boxZ)
@@ -3294,5 +3308,677 @@ theorem not_propP9_of_regImm (hA : RegImm boxX boxA) (hB : RegImm boxX boxB)
   not_propP9Page_box hP hY hZ hPY hPZ (h boxX boxA boxB ⟨box_faille, hA, hB⟩)
 
 end Box
+
+/-! ### Regular immersion of finite sets in a finite graph -/
+
+section Star
+
+open unitInterval Metric
+
+/-- `X/C` is Hausdorff for `C` closed and non-empty in a metric space: the classes are separated
+by `p ↦ d(p, C)` and by `r ↦ min (d(r, p), d(r, C))`. -/
+theorem Contract.t2Space_of_metric {β : Type u} [MetricSpace β] {X C : Set β} (hC : IsClosed C)
+    (hne : C.Nonempty) : T2Space (Contract X C) := by
+  let g : Contract X C → ℝ := Quot.lift (fun p : X => infDist p.val C) fun p q h => by
+    rcases h with rfl | ⟨hp, hq⟩
+    · rfl
+    · rw [infDist_zero_of_mem hp, infDist_zero_of_mem hq]
+  have hg : Continuous g :=
+    continuous_quot_lift _ ((continuous_infDist_pt C).comp continuous_subtypeVal)
+  refine ⟨fun u v huv => ?_⟩
+  induction u using Quot.ind with
+  | mk p =>
+  induction v using Quot.ind with
+  | mk q =>
+  by_cases hp : p.val ∈ C <;> by_cases hq : q.val ∈ C
+  · exact absurd (Contract.mk_eq_mk.2 (Or.inr ⟨hp, hq⟩)) huv
+  · refine separated_by_continuous hg ?_
+    change infDist p.val C ≠ infDist q.val C
+    rw [infDist_zero_of_mem hp]
+    exact ((hC.notMem_iff_infDist_pos hne).1 hq).ne
+  · refine separated_by_continuous hg ?_
+    change infDist p.val C ≠ infDist q.val C
+    rw [infDist_zero_of_mem hq]
+    exact ((hC.notMem_iff_infDist_pos hne).1 hp).ne'
+  · let k : Contract X C → ℝ :=
+      Quot.lift (fun r : X => min (dist r.val p.val) (infDist r.val C)) fun r s h => by
+        rcases h with rfl | ⟨hr, hs⟩
+        · rfl
+        · rw [infDist_zero_of_mem hr, infDist_zero_of_mem hs, min_eq_right dist_nonneg,
+            min_eq_right dist_nonneg]
+    have hk : Continuous k := continuous_quot_lift _
+      ((continuous_subtypeVal.dist continuous_const).min
+        ((continuous_infDist_pt C).comp continuous_subtypeVal))
+    refine separated_by_continuous hk ?_
+    change min (dist p.val p.val) (infDist p.val C) ≠ min (dist q.val p.val) (infDist q.val C)
+    rw [dist_self, min_eq_left infDist_nonneg]
+    have h1 : 0 < dist q.val p.val := dist_pos.2 fun e => huv (congrArg _ (Subtype.ext e.symm))
+    exact (lt_min h1 ((hC.notMem_iff_infDist_pos hne).1 hq)).ne
+
+/-- **A finite star is a cone.** If, near the closed set `C`, the part `X` of the plane is the
+union of `C` and of `n` arcs `γ_i(]0, ε[)` starting from points `γ_i(0)` of `C`, then `C` is
+regularly immersed in `X`: the point of `X/C` has a neighbourhood that is the cone on `n` points.
+The arcs are asked to be injective together, to leave `C` at once, and to move at speed `≤ 1`. -/
+theorem regImm_of_star {X C : Set (ℝ × ℝ)} {n : ℕ} (γ : Fin n → ℝ → ℝ × ℝ) {ε : ℝ}
+    (hε : 0 < ε) {c₀ : ℝ × ℝ} (hc₀ : c₀ ∈ C) (hCX : C ⊆ X) (hC : IsClosed C)
+    (hγc : ∀ i, Continuous (γ i)) (hγ0 : ∀ i, γ i 0 ∈ C)
+    (hγd : ∀ i t, 0 ≤ t → dist (γ i t) (γ i 0) ≤ t)
+    (hX : ∀ i t, 0 ≤ t → t ≤ ε → γ i t ∈ X)
+    (hinj : ∀ i j t s, 0 < t → t ≤ ε → 0 < s → s ≤ ε → γ i t = γ j s → i = j ∧ t = s)
+    (hnC : ∀ i t, 0 < t → t ≤ ε → γ i t ∉ C)
+    (hcov : ∀ p ∈ X, p ∉ C → infDist p C < ε → ∃ i t, 0 < t ∧ t < ε ∧ p = γ i t) :
+    RegImm X C := by
+  have hne : C.Nonempty := ⟨c₀, hc₀⟩
+  have := Contract.t2Space_of_metric (X := X) hC hne
+  let a : X := ⟨c₀, hCX hc₀⟩
+  let e : I → ℝ := fun u => ε * u
+  have he0 : ∀ u : I, 0 ≤ e u := fun u => mul_nonneg hε.le u.property.1
+  have he1 : ∀ u : I, e u ≤ ε := fun u => mul_le_of_le_one_right hε.le u.property.2
+  have hb0 : ∀ i, γ i (e 0) ∈ C := fun i => by
+    simpa [e] using hγ0 i
+  have hpos : ∀ u : I, u ≠ 0 → 0 < e u := fun u hu =>
+    mul_pos hε (lt_of_le_of_ne u.property.1 fun h => hu (Subtype.ext h.symm))
+  have hz : ∀ j (v : I), γ j (e v) ∈ C → v = 0 := fun j v h => by
+    by_contra hv
+    exact hnC j _ (hpos v hv) (he1 v) h
+  let f : (Fin n × I) ⊕ Unit → Contract X C := Sum.elim
+    (fun x => Quot.mk _ ⟨γ x.1 (e x.2), hX _ _ (he0 _) (he1 _)⟩)
+    (fun _ => Quot.mk _ a)
+  have hf : ∀ x y, coneRel (Fin n) x y → f x = f y := by
+    have key : ∀ z, coneBot (Fin n) z → f z = Quot.mk _ a := by
+      rintro (⟨i, u⟩ | ⟨⟩) hz'
+      · change u = 0 at hz'
+        subst hz'
+        exact Quot.sound (Or.inr ⟨hb0 i, hc₀⟩)
+      · rfl
+    rintro x y (rfl | ⟨hx, hy⟩)
+    · rfl
+    · rw [key x hx, key y hy]
+  let φ : Cone (Fin n) → Contract X C := Quot.lift f hf
+  have hfc : Continuous f := by
+    refine continuous_sum_dom.2 ⟨?_, continuous_const⟩
+    have h1 : Continuous fun x : Fin n × I => γ x.1 (e x.2) :=
+      continuous_prod_of_discrete_left.2 fun i =>
+        (hγc i).comp (continuous_const.mul continuous_subtypeVal)
+    exact continuous_quot_mk.comp (Continuous.subtype_mk h1 _)
+  have hφc : Continuous φ := continuous_quot_lift _ hfc
+  have hφinj : Function.Injective φ := by
+    intro p q h
+    rcases Cone.cases p with rfl | ⟨i, u, rfl⟩ <;> rcases Cone.cases q with rfl | ⟨j, v, rfl⟩
+    · rfl
+    · have hv : v = 0 := by
+        rcases Contract.mk_eq_mk.1 h with h' | ⟨-, h'⟩
+        · have e' : c₀ = γ j (e v) := congrArg Subtype.val h'
+          exact hz j v (e' ▸ hc₀)
+        · exact hz j v h'
+      rw [hv, Cone.pt_zero]
+    · have hu : u = 0 := by
+        rcases Contract.mk_eq_mk.1 h with h' | ⟨h', -⟩
+        · have e' : γ i (e u) = c₀ := congrArg Subtype.val h'
+          exact hz i u (by rw [e']; exact hc₀)
+        · exact hz i u h'
+      rw [hu, Cone.pt_zero]
+    · by_cases hu : u = 0
+      · subst hu
+        have hv : v = 0 := by
+          rcases Contract.mk_eq_mk.1 h with h' | ⟨-, h'⟩
+          · have e' : γ i (e 0) = γ j (e v) := congrArg Subtype.val h'
+            exact hz j v (e' ▸ hb0 i)
+          · exact hz j v h'
+        rw [hv, Cone.pt_zero, Cone.pt_zero]
+      · rcases Contract.mk_eq_mk.1 h with h' | ⟨h', -⟩
+        · have h'' : γ i (e u) = γ j (e v) := congrArg Subtype.val h'
+          by_cases hv : v = 0
+          · subst hv
+            exact absurd (hz i u (by rw [h'']; exact hb0 j)) hu
+          · obtain ⟨rfl, hts⟩ := hinj i j _ _ (hpos u hu) (he1 u) (hpos v hv) (he1 v) h''
+            have : u = v := Subtype.ext (mul_left_cancel₀ hε.ne' hts)
+            rw [this]
+        · exact absurd (hz i u h') hu
+  have hφe : IsClosedEmbedding φ := hφc.isClosedEmbedding hφinj
+  have hopen : IsOpen (φ '' Cone.baseᶜ) := by
+    refine isOpen_coinduced.2 ?_
+    have : Quot.mk _ ⁻¹' (φ '' Cone.baseᶜ) = {p : X | infDist p.val C < ε} := by
+      ext p
+      constructor
+      · rintro ⟨q, hq, hqp⟩
+        rcases Cone.cases q with rfl | ⟨i, u, rfl⟩
+        · have hpC : p.val ∈ C := by
+            rcases Contract.mk_eq_mk.1 hqp with h' | ⟨-, h'⟩
+            · exact congrArg Subtype.val h' ▸ hc₀
+            · exact h'
+          change infDist p.val C < ε
+          rw [infDist_zero_of_mem hpC]
+          exact hε
+        · change infDist p.val C < ε
+          rcases Contract.mk_eq_mk.1 hqp with h' | ⟨-, h'⟩
+          · rw [← congrArg Subtype.val h']
+            have hu1 : (u : ℝ) < 1 := lt_of_le_of_ne u.property.2 fun h1 =>
+              hq (Cone.pt_mem_base.2 (Subtype.ext h1))
+            calc infDist (γ i (e u)) C ≤ dist (γ i (e u)) (γ i 0) :=
+                  infDist_le_dist_of_mem (hγ0 i)
+              _ ≤ e u := hγd i _ (he0 u)
+              _ < ε := by
+                change ε * u < ε
+                nlinarith
+          · rw [infDist_zero_of_mem h']
+            exact hε
+      · intro hp
+        change infDist p.val C < ε at hp
+        by_cases hpC : p.val ∈ C
+        · exact ⟨Cone.apex, Cone.apex_notMem_base, Quot.sound (Or.inr ⟨hc₀, hpC⟩)⟩
+        obtain ⟨i, t, ht0, htε, hpt⟩ := hcov p.val p.property hpC hp
+        have h0 : 0 ≤ t / ε := div_nonneg ht0.le hε.le
+        have h1 : t / ε < 1 := (div_lt_one hε).2 htε
+        refine ⟨Cone.pt i ⟨t / ε, h0, h1.le⟩, fun h => h1.ne
+          (congrArg Subtype.val (Cone.pt_mem_base.1 h)), congrArg _ (Subtype.ext ?_)⟩
+        change γ i (ε * (t / ε)) = p.val
+        rw [mul_div_cancel₀ t hε.ne', hpt]
+    rw [this]
+    exact isOpen_lt ((continuous_infDist_pt C).comp continuous_subtypeVal) continuous_const
+  refine ⟨a, hc₀, hasConeNbhd_univ_iff.2 ⟨Fin n, inferInstance, inferInstance, φ,
+    hφe.isEmbedding, hφe.isClosed_range, ?_, rfl, hopen⟩⟩
+  exact mem_of_superset (hopen.mem_nhds ⟨Cone.apex, Cone.apex_notMem_base, rfl⟩)
+    (image_subset_range _ _)
+
+/-- In the plane (distance of the maximum), `|a - x| < r` and `|b - y| < r` when
+`d((a, b), (x, y)) < r`. -/
+theorem abs_lt_of_dist_lt {a b x y r : ℝ} (h : dist (a, b) (x, y) < r) :
+    (x - r < a ∧ a < x + r) ∧ (y - r < b ∧ b < y + r) := by
+  rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, max_lt_iff, abs_lt, abs_lt] at h
+  exact ⟨⟨by linarith [h.1.1], by linarith [h.1.2]⟩, ⟨by linarith [h.2.1], by linarith [h.2.2]⟩⟩
+
+/-- The point at parameter `t` on the half-line from `c` in the direction `d`. -/
+def brPt (c d : ℝ × ℝ) (t : ℝ) : ℝ × ℝ := (c.1 + t * d.1, c.2 + t * d.2)
+
+/-- `regImm_of_star` with straight arcs `t ↦ c_i + t d_i`, `|d_i| ≤ 1`. -/
+theorem regImm_of_segments {X C : Set (ℝ × ℝ)} {n : ℕ} (c d : Fin n → ℝ × ℝ) {ε : ℝ}
+    (hε : 0 < ε) {c₀ : ℝ × ℝ} (hc₀ : c₀ ∈ C) (hCX : C ⊆ X) (hC : IsClosed C)
+    (hcC : ∀ i, c i ∈ C) (hd : ∀ i, |(d i).1| ≤ 1 ∧ |(d i).2| ≤ 1)
+    (hX : ∀ i t, 0 ≤ t → t ≤ ε → brPt (c i) (d i) t ∈ X)
+    (hinj : ∀ i j t s, 0 < t → t ≤ ε → 0 < s → s ≤ ε →
+      brPt (c i) (d i) t = brPt (c j) (d j) s → i = j ∧ t = s)
+    (hnC : ∀ i t, 0 < t → t ≤ ε → brPt (c i) (d i) t ∉ C)
+    (hcov : ∀ p ∈ X, p ∉ C → infDist p C < ε →
+      ∃ i t, 0 < t ∧ t < ε ∧ p = brPt (c i) (d i) t) :
+    RegImm X C := by
+  have h0 : ∀ i, brPt (c i) (d i) 0 = c i := fun i => by
+    simp [brPt]
+  refine regImm_of_star (fun i => brPt (c i) (d i)) hε hc₀ hCX hC (fun i => ?_)
+    (fun i => (h0 i).symm ▸ hcC i) (fun i t ht => ?_) hX hinj hnC hcov
+  · exact (continuous_const.add (continuous_id.mul continuous_const)).prodMk
+      (continuous_const.add (continuous_id.mul continuous_const))
+  · rw [h0 i, Prod.dist_eq, Real.dist_eq, Real.dist_eq]
+    simp only [brPt, add_sub_cancel_left, abs_mul, abs_of_nonneg ht]
+    exact max_le (mul_le_of_le_one_right ht (hd i).1) (mul_le_of_le_one_right ht (hd i).2)
+
+theorem box_regImm_A : RegImm boxX boxA := by
+  refine regImm_of_segments ![(0, 0)] ![(1, 0)] (ε := 1 / 4) (by norm_num) (c₀ := (0, 0)) rfl
+    (fun p hp => by rw [show p = (0, 0) from hp]; exact Or.inl ⟨le_rfl, zero_le_one, rfl⟩)
+    isClosed_singleton ?_ ?_ ?_ ?_ ?_ ?_
+  · intro i
+    fin_cases i
+    rfl
+  · intro i
+    fin_cases i
+    norm_num
+  · intro i t ht0 ht1
+    fin_cases i
+    exact Or.inl ⟨by simpa [brPt] using ht0, by simp [brPt]; linarith, by simp [brPt]⟩
+  · intro i j t s ht0 ht1 hs0 hs1 h
+    fin_cases i
+    fin_cases j
+    simp [brPt, Prod.ext_iff] at h ⊢
+    linarith
+  · intro i t ht0 ht1 h
+    fin_cases i
+    simp [brPt, Prod.ext_iff] at h
+    linarith
+  · rintro ⟨a, b⟩ hp hpA hd
+    obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨(0, 0), rfl⟩).1 hd
+    rw [show q = (0, 0) from hq] at hdq
+    obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+    rcases hp with ⟨h0, -, hb⟩ | ⟨ha | ha, -⟩ | ⟨ha, -, hb | hb⟩
+    · refine ⟨0, a, lt_of_le_of_ne h0 fun e => hpA (Prod.ext e.symm hb), by linarith, ?_⟩
+      simp [brPt, show b = 0 from hb]
+    all_goals exfalso; linarith
+
+theorem box_regImm_B : RegImm boxX boxB := by
+  refine regImm_of_segments ![(4, 1), (4, -1)] ![(-1, 0), (-1, 0)] (ε := 1 / 4) (by norm_num)
+    (c₀ := (4, 1)) (Or.inl rfl) (box_faille.subset_right) (toFinite _).isClosed ?_ ?_ ?_ ?_ ?_ ?_
+  · intro i
+    fin_cases i
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · intro i
+    fin_cases i <;> norm_num
+  · intro i t ht0 ht1
+    fin_cases i
+    · exact Or.inr (Or.inr ⟨by simp [brPt]; linarith, by simp [brPt]; linarith,
+        Or.inr (by simp [brPt])⟩)
+    · exact Or.inr (Or.inr ⟨by simp [brPt]; linarith, by simp [brPt]; linarith,
+        Or.inl (by simp [brPt])⟩)
+  · intro i j t s ht0 ht1 hs0 hs1 h
+    fin_cases i <;> fin_cases j <;> simp [brPt, Prod.ext_iff] at h ⊢ <;> linarith
+  · intro i t ht0 ht1 h
+    fin_cases i <;> rcases h with e | e <;> simp [brPt, Prod.ext_iff] at e <;> linarith
+  · rintro ⟨a, b⟩ hp hpB hd
+    obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨(4, 1), Or.inl rfl⟩).1 hd
+    rcases hq with rfl | rfl
+    · obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+      rcases hp with ⟨h0, h5, hb⟩ | ⟨ha | ha, -⟩ | ⟨-, ha, hb | hb⟩
+      · exfalso
+        linarith
+      · exfalso
+        linarith
+      · exfalso
+        linarith
+      · exfalso
+        linarith [show b = -1 from hb]
+      · refine ⟨0, 4 - a, ?_, by linarith, ?_⟩
+        · have : a ≠ 4 := fun e => hpB (Or.inl (Prod.ext e hb))
+          have : a < 4 := lt_of_le_of_ne ha this
+          linarith
+        · simp [brPt, show b = 1 from hb]
+    · obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+      rcases hp with ⟨h0, h5, hb⟩ | ⟨ha | ha, -⟩ | ⟨-, ha, hb | hb⟩
+      · exfalso
+        linarith
+      · exfalso
+        linarith
+      · exfalso
+        linarith
+      · refine ⟨1, 4 - a, ?_, by linarith, ?_⟩
+        · have : a ≠ 4 := fun e => hpB (Or.inr (Prod.ext e hb))
+          have : a < 4 := lt_of_le_of_ne ha this
+          linarith
+        · simp [brPt, show b = -1 from hb]
+      · exfalso
+        linarith [show b = 1 from hb]
+
+/-- The five arcs from `x = {(1,0), (3,0)}`: the tail, up and down at `(1,0)`, up and down at
+`(3,0)`. -/
+abbrev boxcP : Fin 5 → ℝ × ℝ := ![(1, 0), (1, 0), (1, 0), (3, 0), (3, 0)]
+
+abbrev boxdP : Fin 5 → ℝ × ℝ := ![(-1, 0), (0, 1), (0, -1), (0, 1), (0, -1)]
+
+theorem box_P_inj : ∀ i j t s, 0 < t → t ≤ 1 / 4 → 0 < s → s ≤ 1 / 4 →
+    brPt (boxcP i) (boxdP i) t = brPt (boxcP j) (boxdP j) s → i = j ∧ t = s := by
+  intro i j t s ht0 ht1 hs0 hs1 h
+  fin_cases i <;> fin_cases j <;> simp [brPt, Prod.ext_iff] at h ⊢ <;> linarith
+
+theorem box_P_notMem : ∀ i t, 0 < t → t ≤ 1 / 4 → brPt (boxcP i) (boxdP i) t ∉ boxP := by
+  intro i t ht0 ht1 h
+  fin_cases i <;> rcases h with e | e <;> simp [brPt, Prod.ext_iff] at e <;> linarith
+
+theorem box_P_X : ∀ i t, 0 ≤ t → t ≤ 1 / 4 → brPt (boxcP i) (boxdP i) t ∈ boxX := by
+  intro i t ht0 ht1
+  fin_cases i
+  · exact Or.inl ⟨by simp [brPt]; linarith, by simp [brPt]; linarith, by simp [brPt]⟩
+  · exact Or.inr (Or.inl ⟨Or.inl (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inl ⟨Or.inl (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inl ⟨Or.inr (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inl ⟨Or.inr (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+
+theorem box_P_cov : ∀ p ∈ boxX, p ∉ boxP → infDist p boxP < 1 / 4 →
+    ∃ i t, 0 < t ∧ t < 1 / 4 ∧ p = brPt (boxcP i) (boxdP i) t := by
+  rintro ⟨a, b⟩ hp hpP hd
+  obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨(1, 0), Or.inl rfl⟩).1 hd
+  rcases hq with rfl | rfl
+  · obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+    rcases hp with ⟨h0, h5, hb⟩ | ⟨ha | ha, -⟩ | ⟨-, -, hb | hb⟩
+    · have : a ≠ 1 := fun e => hpP (Or.inl (Prod.ext e hb))
+      have : a < 1 := lt_of_le_of_ne h5 this
+      exact ⟨0, 1 - a, by linarith, by linarith, by simp [brPt, show b = 0 from hb]⟩
+    · rcases lt_trichotomy b 0 with hb | hb | hb
+      · exact ⟨2, -b, by linarith, by linarith, by simp [brPt, show a = 1 from ha]⟩
+      · exact absurd (Or.inl (Prod.ext ha hb)) hpP
+      · exact ⟨1, b, hb, by linarith, by simp [brPt, show a = 1 from ha]⟩
+    · exfalso
+      linarith [show a = 3 from ha]
+    · exfalso
+      linarith [show b = -1 from hb]
+    · exfalso
+      linarith [show b = 1 from hb]
+  · obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+    rcases hp with ⟨h0, h5, hb⟩ | ⟨ha | ha, -⟩ | ⟨-, -, hb | hb⟩
+    · exfalso
+      linarith
+    · exfalso
+      linarith [show a = 1 from ha]
+    · rcases lt_trichotomy b 0 with hb | hb | hb
+      · exact ⟨4, -b, by linarith, by linarith, by simp [brPt, show a = 3 from ha]⟩
+      · exact absurd (Or.inr (Prod.ext ha hb)) hpP
+      · exact ⟨3, b, hb, by linarith, by simp [brPt, show a = 3 from ha]⟩
+    · exfalso
+      linarith [show b = -1 from hb]
+    · exfalso
+      linarith [show b = 1 from hb]
+
+theorem box_regImm_P : RegImm boxX boxP :=
+  regImm_of_segments boxcP boxdP (by norm_num : (0 : ℝ) < 1 / 4) (Or.inl rfl)
+    box_P_lieu.1 (toFinite _).isClosed
+    (fun i => by fin_cases i <;> first | exact Or.inl rfl | exact Or.inr rfl)
+    (fun i => by fin_cases i <;> norm_num) box_P_X box_P_inj box_P_notMem box_P_cov
+
+noncomputable abbrev boxcY : Fin 6 → ℝ × ℝ :=
+  ![(1, -1 / 2), (1, -1 / 2), (3, -1 / 2), (3, -1 / 2), (7 / 2, 1), (7 / 2, 1)]
+
+abbrev boxdY : Fin 6 → ℝ × ℝ := ![(0, 1), (0, -1), (0, 1), (0, -1), (-1, 0), (1, 0)]
+
+theorem box_Y_X : ∀ i t, 0 ≤ t → t ≤ 1 / 4 → brPt (boxcY i) (boxdY i) t ∈ boxX := by
+  intro i t ht0 ht1
+  fin_cases i
+  · exact Or.inr (Or.inl ⟨Or.inl (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inl ⟨Or.inl (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inl ⟨Or.inr (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inl ⟨Or.inr (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inr ⟨by simp [brPt]; linarith, by simp [brPt]; linarith,
+      Or.inr (by simp [brPt])⟩)
+  · exact Or.inr (Or.inr ⟨by simp [brPt]; linarith, by simp [brPt]; linarith,
+      Or.inr (by simp [brPt])⟩)
+
+theorem box_Y_inj : ∀ i j t s, 0 < t → t ≤ 1 / 4 → 0 < s → s ≤ 1 / 4 →
+    brPt (boxcY i) (boxdY i) t = brPt (boxcY j) (boxdY j) s → i = j ∧ t = s := by
+  intro i j t s ht0 ht1 hs0 hs1 h
+  fin_cases i <;> fin_cases j <;> simp [brPt, Prod.ext_iff] at h ⊢ <;> linarith
+
+theorem box_Y_notMem : ∀ i t, 0 < t → t ≤ 1 / 4 → brPt (boxcY i) (boxdY i) t ∉ boxY := by
+  intro i t ht0 ht1 h
+  fin_cases i <;> rcases h with e | e | e <;> simp [brPt, Prod.ext_iff] at e <;> linarith
+
+theorem box_Y_cov : ∀ p ∈ boxX, p ∉ boxY → infDist p boxY < 1 / 4 →
+    ∃ i t, 0 < t ∧ t < 1 / 4 ∧ p = brPt (boxcY i) (boxdY i) t := by
+  rintro ⟨a, b⟩ hp hpC hd
+  obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨_, Or.inl rfl⟩).1 hd
+  rcases hq with rfl | rfl | rfl <;> obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq <;>
+    rcases hp with ⟨h0, h5, hb⟩ | ⟨ha | ha, -⟩ | ⟨-, -, hb | hb⟩
+  -- the point (1, -1 / 2)
+  · exfalso
+    linarith [show b = 0 from hb]
+  · rcases lt_trichotomy b (-1 / 2) with hb | hb | hb
+    · exact ⟨1, -1 / 2 - b, by linarith, by linarith, by simp [brPt, show a = 1 from ha]⟩
+    · exact absurd (Or.inl (Prod.ext ha hb)) hpC
+    · exact ⟨0, b - (-1 / 2), by linarith, by linarith, by simp [brPt, show a = 1 from ha]⟩
+  · exfalso
+    linarith [show a = 3 from ha]
+  · exfalso
+    linarith [show b = -1 from hb]
+  · exfalso
+    linarith [show b = 1 from hb]
+  -- the point (3, -1 / 2)
+  · exfalso
+    linarith [show b = 0 from hb]
+  · exfalso
+    linarith [show a = 1 from ha]
+  · rcases lt_trichotomy b (-1 / 2) with hb | hb | hb
+    · exact ⟨3, -1 / 2 - b, by linarith, by linarith, by simp [brPt, show a = 3 from ha]⟩
+    · exact absurd (Or.inr (Or.inl (Prod.ext ha hb))) hpC
+    · exact ⟨2, b - (-1 / 2), by linarith, by linarith, by simp [brPt, show a = 3 from ha]⟩
+  · exfalso
+    linarith [show b = -1 from hb]
+  · exfalso
+    linarith [show b = 1 from hb]
+  -- the point (7/2, 1)
+  · exfalso
+    linarith
+  · exfalso
+    linarith [show a = 1 from ha]
+  · exfalso
+    linarith [show a = 3 from ha]
+  · exfalso
+    linarith [show b = -1 from hb]
+  · rcases lt_trichotomy a (7 / 2) with ha | ha | ha
+    · exact ⟨4, 7 / 2 - a, by linarith, by linarith, by simp [brPt, show b = 1 from hb]⟩
+    · exact absurd (Or.inr (Or.inr (Prod.ext ha hb))) hpC
+    · exact ⟨5, a - 7 / 2, by linarith, by linarith, by simp [brPt, show b = 1 from hb]⟩
+
+theorem box_regImm_Y : RegImm boxX boxY :=
+  regImm_of_segments boxcY boxdY (by norm_num : (0 : ℝ) < 1 / 4) (Or.inl rfl)
+    box_Y_lieu.1 (toFinite _).isClosed
+    (fun i => by
+      fin_cases i <;>
+        first | exact Or.inl rfl | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl))
+    (fun i => by fin_cases i <;> norm_num) box_Y_X box_Y_inj box_Y_notMem box_Y_cov
+
+noncomputable abbrev boxcZ : Fin 6 → ℝ × ℝ :=
+  ![(1, 1 / 2), (1, 1 / 2), (3, 1 / 2), (3, 1 / 2), (7 / 2, -1), (7 / 2, -1)]
+
+abbrev boxdZ : Fin 6 → ℝ × ℝ := ![(0, 1), (0, -1), (0, 1), (0, -1), (-1, 0), (1, 0)]
+
+theorem box_Z_X : ∀ i t, 0 ≤ t → t ≤ 1 / 4 → brPt (boxcZ i) (boxdZ i) t ∈ boxX := by
+  intro i t ht0 ht1
+  fin_cases i
+  · exact Or.inr (Or.inl ⟨Or.inl (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inl ⟨Or.inl (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inl ⟨Or.inr (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inl ⟨Or.inr (by simp [brPt]), by simp [brPt]; linarith,
+      by simp [brPt]; linarith⟩)
+  · exact Or.inr (Or.inr ⟨by simp [brPt]; linarith, by simp [brPt]; linarith,
+      Or.inl (by simp [brPt])⟩)
+  · exact Or.inr (Or.inr ⟨by simp [brPt]; linarith, by simp [brPt]; linarith,
+      Or.inl (by simp [brPt])⟩)
+
+theorem box_Z_inj : ∀ i j t s, 0 < t → t ≤ 1 / 4 → 0 < s → s ≤ 1 / 4 →
+    brPt (boxcZ i) (boxdZ i) t = brPt (boxcZ j) (boxdZ j) s → i = j ∧ t = s := by
+  intro i j t s ht0 ht1 hs0 hs1 h
+  fin_cases i <;> fin_cases j <;> simp [brPt, Prod.ext_iff] at h ⊢ <;> linarith
+
+theorem box_Z_notMem : ∀ i t, 0 < t → t ≤ 1 / 4 → brPt (boxcZ i) (boxdZ i) t ∉ boxZ := by
+  intro i t ht0 ht1 h
+  fin_cases i <;> rcases h with e | e | e <;> simp [brPt, Prod.ext_iff] at e <;> linarith
+
+theorem box_Z_cov : ∀ p ∈ boxX, p ∉ boxZ → infDist p boxZ < 1 / 4 →
+    ∃ i t, 0 < t ∧ t < 1 / 4 ∧ p = brPt (boxcZ i) (boxdZ i) t := by
+  rintro ⟨a, b⟩ hp hpC hd
+  obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨_, Or.inl rfl⟩).1 hd
+  rcases hq with rfl | rfl | rfl <;> obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq <;>
+    rcases hp with ⟨h0, h5, hb⟩ | ⟨ha | ha, -⟩ | ⟨-, -, hb | hb⟩
+  -- the point (1, 1 / 2)
+  · exfalso
+    linarith [show b = 0 from hb]
+  · rcases lt_trichotomy b (1 / 2) with hb | hb | hb
+    · exact ⟨1, 1 / 2 - b, by linarith, by linarith, by simp [brPt, show a = 1 from ha]⟩
+    · exact absurd (Or.inl (Prod.ext ha hb)) hpC
+    · exact ⟨0, b - (1 / 2), by linarith, by linarith, by simp [brPt, show a = 1 from ha]⟩
+  · exfalso
+    linarith [show a = 3 from ha]
+  · exfalso
+    linarith [show b = -1 from hb]
+  · exfalso
+    linarith [show b = 1 from hb]
+  -- the point (3, 1 / 2)
+  · exfalso
+    linarith [show b = 0 from hb]
+  · exfalso
+    linarith [show a = 1 from ha]
+  · rcases lt_trichotomy b (1 / 2) with hb | hb | hb
+    · exact ⟨3, 1 / 2 - b, by linarith, by linarith, by simp [brPt, show a = 3 from ha]⟩
+    · exact absurd (Or.inr (Or.inl (Prod.ext ha hb))) hpC
+    · exact ⟨2, b - (1 / 2), by linarith, by linarith, by simp [brPt, show a = 3 from ha]⟩
+  · exfalso
+    linarith [show b = -1 from hb]
+  · exfalso
+    linarith [show b = 1 from hb]
+  -- the point (7/2, -1)
+  · exfalso
+    linarith
+  · exfalso
+    linarith [show a = 1 from ha]
+  · exfalso
+    linarith [show a = 3 from ha]
+  · rcases lt_trichotomy a (7 / 2) with ha | ha | ha
+    · exact ⟨4, 7 / 2 - a, by linarith, by linarith, by simp [brPt, show b = -1 from hb]⟩
+    · exact absurd (Or.inr (Or.inr (Prod.ext ha hb))) hpC
+    · exact ⟨5, a - 7 / 2, by linarith, by linarith, by simp [brPt, show b = -1 from hb]⟩
+  · exfalso
+    linarith [show b = 1 from hb]
+
+theorem box_regImm_Z : RegImm boxX boxZ :=
+  regImm_of_segments boxcZ boxdZ (by norm_num : (0 : ℝ) < 1 / 4) (Or.inl rfl)
+    box_Z_lieu.1 (toFinite _).isClosed
+    (fun i => by
+      fin_cases i <;>
+        first | exact Or.inl rfl | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl))
+    (fun i => by fin_cases i <;> norm_num) box_Z_X box_Z_inj box_Z_notMem box_Z_cov
+
+theorem box_regImm_P_Y : RegImm (xSide boxX boxY boxA) boxP := by
+  rw [box_Y_lieu.xSide_eq, box_split_Y.side_eq_left]
+  have hnY : ∀ i t, 0 ≤ t → t ≤ 1 / 4 → brPt (boxcP i) (boxdP i) t ∉ boxY := by
+    intro i t ht0 ht1 h
+    fin_cases i <;> rcases h with e | e | e <;> simp [brPt, Prod.ext_iff] at e <;> linarith
+  have hbY : ∀ i t, 0 ≤ t → t ≤ 1 / 4 → brPt (boxcP i) (boxdP i) t ∈ boxUAY := by
+    intro i t ht0 ht1
+    refine ⟨⟨box_P_X i t ht0 ht1, hnY i t ht0 ht1⟩, ?_, ?_⟩ <;> fin_cases i <;> simp [brPt] <;>
+      linarith
+  refine regImm_of_segments boxcP boxdP (by norm_num : (0 : ℝ) < 1 / 4) (Or.inl rfl) ?_
+    (toFinite _).isClosed
+    (fun i => by fin_cases i <;> first | exact Or.inl rfl | exact Or.inr rfl)
+    (fun i => by fin_cases i <;> norm_num) (fun i t h0 h1 => Or.inl (hbY i t h0 h1))
+    box_P_inj box_P_notMem ?_
+  · rintro p (rfl | rfl)
+    · exact Or.inl (by simpa [brPt] using hbY 0 0 le_rfl (by norm_num))
+    · exact Or.inl (by simpa [brPt] using hbY 3 0 le_rfl (by norm_num))
+  · rintro p (⟨⟨hpX, -⟩, -⟩ | hpY) hpP hd
+    · exact box_P_cov p hpX hpP hd
+    · exfalso
+      obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨(1, 0), Or.inl rfl⟩).1 hd
+      rcases hpY with rfl | rfl | rfl <;> rcases hq with rfl | rfl <;>
+        obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq <;> linarith
+
+theorem box_regImm_P_Z : RegImm (xSide boxX boxZ boxA) boxP := by
+  rw [box_Z_lieu.xSide_eq, box_split_Z.side_eq_left]
+  have hnZ : ∀ i t, 0 ≤ t → t ≤ 1 / 4 → brPt (boxcP i) (boxdP i) t ∉ boxZ := by
+    intro i t ht0 ht1 h
+    fin_cases i <;> rcases h with e | e | e <;> simp [brPt, Prod.ext_iff] at e <;> linarith
+  have hbZ : ∀ i t, 0 ≤ t → t ≤ 1 / 4 → brPt (boxcP i) (boxdP i) t ∈ boxUAZ := by
+    intro i t ht0 ht1
+    refine ⟨⟨box_P_X i t ht0 ht1, hnZ i t ht0 ht1⟩, ?_, ?_⟩ <;> fin_cases i <;> simp [brPt] <;>
+      linarith
+  refine regImm_of_segments boxcP boxdP (by norm_num : (0 : ℝ) < 1 / 4) (Or.inl rfl) ?_
+    (toFinite _).isClosed
+    (fun i => by fin_cases i <;> first | exact Or.inl rfl | exact Or.inr rfl)
+    (fun i => by fin_cases i <;> norm_num) (fun i t h0 h1 => Or.inl (hbZ i t h0 h1))
+    box_P_inj box_P_notMem ?_
+  · rintro p (rfl | rfl)
+    · exact Or.inl (by simpa [brPt] using hbZ 0 0 le_rfl (by norm_num))
+    · exact Or.inl (by simpa [brPt] using hbZ 3 0 le_rfl (by norm_num))
+  · rintro p (⟨⟨hpX, -⟩, -⟩ | hpZ) hpP hd
+    · exact box_P_cov p hpX hpP hd
+    · exfalso
+      obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨(1, 0), Or.inl rfl⟩).1 hd
+      rcases hpZ with rfl | rfl | rfl <;> rcases hq with rfl | rfl <;>
+        obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq <;> linarith
+
+theorem box_regImm_Y_P : RegImm (xSide boxX boxP boxB) boxY := by
+  rw [box_P_lieu.symm.xSide_eq, box_split_P.side_eq_right]
+  have hb : ∀ i t, 0 ≤ t → t ≤ 1 / 4 → brPt (boxcY i) (boxdY i) t ∈ boxUBP := by
+    intro i t ht0 ht1
+    refine ⟨⟨box_Y_X i t ht0 ht1, ?_⟩, Or.inr fun e => ?_⟩
+    · fin_cases i <;> rintro (e | e) <;> simp [brPt, Prod.ext_iff] at e <;> linarith
+    · fin_cases i <;> simp [brPt] at e <;> linarith
+  refine regImm_of_segments boxcY boxdY (by norm_num : (0 : ℝ) < 1 / 4) (Or.inl rfl) ?_
+    (toFinite _).isClosed
+    (fun i => by
+      fin_cases i <;>
+        first | exact Or.inl rfl | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl))
+    (fun i => by fin_cases i <;> norm_num) (fun i t h0 h1 => Or.inl (hb i t h0 h1))
+    box_Y_inj box_Y_notMem ?_
+  · rintro p (rfl | rfl | rfl)
+    · exact Or.inl (by simpa [brPt] using hb 0 0 le_rfl (by norm_num))
+    · exact Or.inl (by simpa [brPt] using hb 2 0 le_rfl (by norm_num))
+    · exact Or.inl (by simpa [brPt] using hb 4 0 le_rfl (by norm_num))
+  · rintro p (⟨⟨hpX, -⟩, -⟩ | hpP) hpY hd
+    · exact box_Y_cov p hpX hpY hd
+    · exfalso
+      obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨_, Or.inl rfl⟩).1 hd
+      rcases hpP with rfl | rfl <;> rcases hq with rfl | rfl | rfl <;>
+        obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq <;> linarith
+
+theorem box_regImm_Z_P : RegImm (xSide boxX boxP boxB) boxZ := by
+  rw [box_P_lieu.symm.xSide_eq, box_split_P.side_eq_right]
+  have hb : ∀ i t, 0 ≤ t → t ≤ 1 / 4 → brPt (boxcZ i) (boxdZ i) t ∈ boxUBP := by
+    intro i t ht0 ht1
+    refine ⟨⟨box_Z_X i t ht0 ht1, ?_⟩, Or.inr fun e => ?_⟩
+    · fin_cases i <;> rintro (e | e) <;> simp [brPt, Prod.ext_iff] at e <;> linarith
+    · fin_cases i <;> simp [brPt] at e <;> linarith
+  refine regImm_of_segments boxcZ boxdZ (by norm_num : (0 : ℝ) < 1 / 4) (Or.inl rfl) ?_
+    (toFinite _).isClosed
+    (fun i => by
+      fin_cases i <;>
+        first | exact Or.inl rfl | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl))
+    (fun i => by fin_cases i <;> norm_num) (fun i t h0 h1 => Or.inl (hb i t h0 h1))
+    box_Z_inj box_Z_notMem ?_
+  · rintro p (rfl | rfl | rfl)
+    · exact Or.inl (by simpa [brPt] using hb 0 0 le_rfl (by norm_num))
+    · exact Or.inl (by simpa [brPt] using hb 2 0 le_rfl (by norm_num))
+    · exact Or.inl (by simpa [brPt] using hb 4 0 le_rfl (by norm_num))
+  · rintro p (⟨⟨hpX, -⟩, -⟩ | hpP) hpZ hd
+    · exact box_Z_cov p hpX hpZ hd
+    · exfalso
+      obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨_, Or.inl rfl⟩).1 hd
+      rcases hpP with rfl | rfl <;> rcases hq with rfl | rfl | rfl <;>
+        obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq <;> linarith
+
+/-- The frame with a tail is a faille: its ends are regularly immersed. -/
+theorem box_faille_reg : Faille boxX boxA boxB := ⟨box_faille, box_regImm_A, box_regImm_B⟩
+
+/-- **Page 9, b) is false, for the lieux of page 6** (those of the page): in the frame with a
+tail, a faille, the lieux `y` and `z` lie above `x`, and no lieu lies strictly above `x` and below
+both. The regular immersions that `not_propP9Page_box` assumed are proved here
+(`regImm_of_segments`). -/
+@[montpellier "156-2, 9"]
+theorem propP9Page_box_false : Faille boxX boxA boxB ∧ ¬ PropP9Page boxX boxA boxB :=
+  ⟨box_faille_reg, not_propP9Page_box box_regImm_P box_regImm_Y box_regImm_Z box_regImm_P_Y
+    box_regImm_P_Z⟩
+
+/-- **Page 9, b′) is false, for the lieux of page 6**: the frame with a tail oriented from `B` to
+`A`, where the lieux `y` and `z` lie below `x` and no lieu lies strictly below `x` and above
+both. -/
+@[montpellier "156-2, 9"]
+theorem propP9Page_box_swap_false : Faille boxX boxB boxA ∧ ¬ PropP9Page boxX boxB boxA := by
+  have hF := box_faille
+  refine ⟨⟨hF.symm, box_regImm_B, box_regImm_A⟩, fun h => ?_⟩
+  obtain ⟨-, -, -, hb', -⟩ := h
+  have hP : IsLieu boxX boxA boxB boxP := Or.inr (Or.inr box_P_lieu)
+  have reg : ∀ {D}, IsLieuInt boxX boxA boxB D → LieuLe boxX boxA boxB boxP D →
+      RegImm (xSide boxX boxP boxB) D → LieuLeReg boxX boxB boxA D boxP := by
+    intro D hD hle hR
+    have hle' := (lieuLe_swap_iff hF (Or.inr (Or.inr hD)) hP).2 hle
+    unfold LieuLe lieuxF at hle'
+    unfold LieuLeReg lieuxFReg
+    rw [ite_eq_right (box_P_lieu.ne_right hF), ite_eq_right (box_P_lieu.ne_left hF)] at hle' ⊢
+    exact ⟨hle', Or.inr (Or.inr hR)⟩
+  obtain ⟨w, hw, ⟨h1, h1'⟩, h2, h3⟩ := hb' boxP
+    ⟨IsLieu.symm hP, Or.inr (Or.inr box_regImm_P)⟩ (box_P_lieu.ne_right hF)
+    boxY ⟨IsLieu.symm (Or.inr (Or.inr box_Y_lieu) : IsLieu boxX boxA boxB boxY),
+      Or.inr (Or.inr box_regImm_Y)⟩
+    boxZ ⟨IsLieu.symm (Or.inr (Or.inr box_Z_lieu) : IsLieu boxX boxA boxB boxZ),
+      Or.inr (Or.inr box_regImm_Z)⟩
+    ⟨reg box_Y_lieu box_P_le_Y box_regImm_Y_P, Ne.symm box_P_ne_Y⟩
+    ⟨reg box_Z_lieu box_P_le_Z box_regImm_Z_P, Ne.symm box_P_ne_Z⟩
+  have hw' : IsLieu boxX boxA boxB w := IsLieu.symm hw.1
+  exact box_no_common hw' ((lieuLe_swap_iff hF hw' hP).1 (lieuLeReg_lieuLe h1)) (Ne.symm h1')
+    ((lieuLe_swap_iff hF (Or.inr (Or.inr box_Y_lieu)) hw').1 (lieuLeReg_lieuLe h2))
+    ((lieuLe_swap_iff hF (Or.inr (Or.inr box_Z_lieu)) hw').1 (lieuLeReg_lieuLe h3))
+
+/-- **The Proposition of page 9 is false**: the frame with a tail is a faille whose lieux do not
+satisfy b) (`propP9Page_box_false`). -/
+@[montpellier "156-2, 9"]
+theorem propP9_false : ¬ PropP9 (ℝ × ℝ) := fun h =>
+  propP9Page_box_false.2 (h boxX boxA boxB box_faille_reg)
+
+end Star
 
 end Grothendieck.Folder156_2
