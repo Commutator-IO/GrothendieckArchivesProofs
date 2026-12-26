@@ -55,9 +55,9 @@ traces, `c, c', c''` the determinants, `t = Tr yz`, `t' = Tr zx`, `t'' = Tr xy`,
 * `lambda_retraction`, `lambda_section_of_retraction`, `lambda_pairing` (pages 171–175);
 * `cube_det`, `cube_block_det` (page 218: the determinant is `512`, not `728`).
 * `cr_relations` (pages 42–45, for the classical cross-ratio of four points of a line);
-  `rhoQ_relations`, `rhoQ_page43_false` (pages 40–45: with `u` and `ρ` computed from their
-  definitions for four lines of `F²`, (5), (8) and (9) hold, and the boxed (7) holds for `ρ⁻¹`,
-  not for `ρ`).
+  `rhoQ_relations`, `rhoQ_page43_boxed_fails` (pages 40–45: with `u` and `ρ` computed from
+  their definitions for four lines of `F²`, (5), (8) and (9) hold, and the boxed (7) holds for
+  `ρ⁻¹`, not for `ρ`; the margin of page 43 asks for a check).
 
 ## Not formalised here
 
@@ -918,15 +918,24 @@ theorem rhoQ_relations (a b c d : F × F) (hab : lf a (kerGen b) ≠ 0) (hac : l
   refine ⟨?_, ?_, ?_, ?_, h5⟩ <;> (simp only [rhoQ, uQ, lf, kerGen]; field_simp)
   ring
 
-/-- Page 43, (7) boxed, with `u` and `ρ` as defined on pages 40 and 42: for the lines
-`φ = x₁, x₂, x₁ + x₂, x₁ + 2x₂` of `ℚ²`, `ρ_{ijkl} = ρ_{ikjl} = 2`, so
-`ρ_{ikjl} ≠ 1 − ρ_{ijkl}`; the relation holds for `ρ⁻¹` (`rhoQ_relations`), and for the
-classical cross-ratio `cr` (`cr_relations`). The margin reads « Faire vérification ». -/
+/-- Page 43, (7) boxed: with the definitions of pages 40 and 42, the boxed (7) holds for `ρ⁻¹`
+(`rhoQ_relations`), not for `ρ`; the margin asks for a check (« Faire vérification »). For the
+lines `φ = x₁, x₂, x₁ + x₂, x₁ + 2x₂` of `ℚ²`, `ρ_{ijkl} = ρ_{ikjl} = 2`, so
+`ρ_{ikjl} ≠ 1 − ρ_{ijkl}`. The classical cross-ratio `cr` (`cr_relations`) corresponds to `ρ⁻¹`.
+The name is kept; `rhoQ_page43_boxed_fails` is the same statement. -/
 @[montpellier "83, 43"]
 theorem rhoQ_page43_false :
     rhoQ ((1, 0) : ℚ × ℚ) (1, 1) (0, 1) (1, 2) ≠
       1 - rhoQ ((1, 0) : ℚ × ℚ) (0, 1) (1, 1) (1, 2) := by
   norm_num [rhoQ, uQ, lf, kerGen]
+
+/-- Page 43: with the definitions of pages 40 and 42, the boxed (7) holds for `ρ⁻¹`, not for
+`ρ`; the margin asks for a check. Same statement as `rhoQ_page43_false`. -/
+@[montpellier "83, 43"]
+theorem rhoQ_page43_boxed_fails :
+    rhoQ ((1, 0) : ℚ × ℚ) (1, 1) (0, 1) (1, 2) ≠
+      1 - rhoQ ((1, 0) : ℚ × ℚ) (0, 1) (1, 1) (1, 2) :=
+  rhoQ_page43_false
 
 end CrossRatio
 
