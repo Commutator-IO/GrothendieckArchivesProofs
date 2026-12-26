@@ -58,6 +58,7 @@ public import Grothendieck.AlgebraicGeometry.Folder14Effectivity
 public import Grothendieck.AlgebraicGeometry.Folder14Exterior
 public import Grothendieck.AlgebraicGeometry.Folder16
 public import Grothendieck.AlgebraicGeometry.Folder16ConditionA
+public import Grothendieck.AlgebraicGeometry.Folder16DoublePrime
 public import Grothendieck.AlgebraicGeometry.Folder16Formulaire
 public import Grothendieck.AlgebraicGeometry.Folder16Graduation
 public import Grothendieck.AlgebraicGeometry.Folder16HodgeAlgebras

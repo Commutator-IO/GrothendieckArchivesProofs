@@ -54,12 +54,17 @@ traces, `c, c', c''` the determinants, `t = Tr yz`, `t' = Tr zx`, `t'' = Tr xy`,
   do not commute);
 * `lambda_retraction`, `lambda_section_of_retraction`, `lambda_pairing` (pages 171–175);
 * `cube_det`, `cube_block_det` (page 218: the determinant is `512`, not `728`).
+* `cr_relations` (pages 42–45, for the classical cross-ratio of four points of a line);
+  `rhoQ_relations`, `rhoQ_page43_boxed_fails` (pages 40–45: with `u` and `ρ` computed from
+  their definitions for four lines of `F²`, (5), (8) and (9) hold, and the boxed (7) holds for
+  `ρ⁻¹`, not for `ρ`; the margin of page 43 asks for a check).
 
 ## Not formalised here
 
 The geometric statements (dominance of page 85, the conic of pages 110–119, the stabiliser of
 pages 113–114, the torsors of pages 126–136), whose coordinate cores are in
-`Grothendieck.Folder83`.
+`Grothendieck.Folder83`. The cross-ratios of pages 38–45 in a general abelian category (`End V_i`
+not commutative), beyond the case `V = F²`, `V_i = F`.
 
 ## References
 
@@ -856,6 +861,81 @@ theorem cr_relations (a b c d : F) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ 
   have h11 : a - d ≠ 0 := sub_ne_zero.2 had
   have h12 : c - d ≠ 0 := sub_ne_zero.2 hcd
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp only [cr] <;> field_simp <;> ring
+
+/-! ### The `u` and `ρ` of pages 40–42 for four lines of a plane
+
+A quadralité with `V = F²` and `V_i = F`: four linear forms `φ_i = ⟨a_i, ·⟩`, any two of them
+independent (`V → V_i × V_j` is an isomorphism). Here `u` and `ρ` are computed from their
+definitions rather than identified with a cross-ratio of points. -/
+
+/-- The linear form `x ↦ a₁x₁ + a₂x₂` on `F²`: the arrow `φ_i : V → V_i` for `a = a_i`. -/
+def lf (a x : F × F) : F := a.1 * x.1 + a.2 * x.2
+
+/-- `(−a₂, a₁)`, which spans the kernel of `lf a` when `a ≠ 0`. -/
+def kerGen (a : F × F) : F × F := (-a.2, a.1)
+
+/-- Page 40, (1): `u_{(i,j)(k,l)} : V_i ≃ V_j`, the isomorphism of (a) for the three arrows
+`φ_i, φ_j, φ_k` (« abstraction de `φ_{i₄}` »): `y ↦ φ_j(x)` for the `x` with `φ_k(x) = 0` and
+`φ_i(x) = y`, i.e. multiplication by `φ_j(x)/φ_i(x)` for `x` spanning `Ker φ_k`. The sign set by
+the convention `Σ xᵢ = 0` of (a) is left out; it cancels in `ρ`. -/
+def uQ (a b c : F × F) : F := lf b (kerGen c) / lf a (kerGen c)
+
+/-- Page 42, (4): `ρ_{ijkl} = u_{ijlk}⁻¹ u_{ijkl} ∈ Aut V_i = F^*`. -/
+def rhoQ (a b c d : F × F) : F := uQ a b c / uQ a b d
+
+/-- Pages 42–45, relations (5), (8) (first line) and (9) for the `ρ` of (4), and (7) for `ρ⁻¹`:
+`ρ_{ijlk} = ρ_{jikl} = ρ_{ijkl}⁻¹`, `ρ_{jilk} = ρ_{klij} = ρ_{ijkl}`, and
+`ρ_{ikjl}⁻¹ = 1 − ρ_{ijkl}⁻¹`. -/
+@[montpellier "83, 42–45"]
+theorem rhoQ_relations (a b c d : F × F) (hab : lf a (kerGen b) ≠ 0) (hac : lf a (kerGen c) ≠ 0)
+    (had : lf a (kerGen d) ≠ 0) (hbc : lf b (kerGen c) ≠ 0) (hbd : lf b (kerGen d) ≠ 0)
+    (hcd : lf c (kerGen d) ≠ 0) :
+    rhoQ a b d c = (rhoQ a b c d)⁻¹ ∧ rhoQ b a c d = (rhoQ a b c d)⁻¹ ∧
+      rhoQ b a d c = rhoQ a b c d ∧ rhoQ c d a b = rhoQ a b c d ∧
+      (rhoQ a c b d)⁻¹ = 1 - (rhoQ a b c d)⁻¹ := by
+  have h5 : (rhoQ a c b d)⁻¹ = 1 - (rhoQ a b c d)⁻¹ := by
+    have hP : lf a (kerGen b) * lf c (kerGen d) - lf a (kerGen c) * lf b (kerGen d) +
+        lf a (kerGen d) * lf b (kerGen c) = 0 := by
+      simp only [lf, kerGen]
+      ring
+    have hcb : lf c (kerGen b) = -lf b (kerGen c) := by
+      simp only [lf, kerGen]
+      ring
+    simp only [rhoQ, inv_div, uQ]
+    rw [hcb]
+    field_simp
+    linear_combination -hP
+  have anti : ∀ x y : F × F, lf x (kerGen y) = -lf y (kerGen x) := fun x y => by
+    simp only [lf, kerGen]
+    ring
+  have hba := anti b a ▸ neg_ne_zero.2 hab
+  have hca := anti c a ▸ neg_ne_zero.2 hac
+  have hda := anti d a ▸ neg_ne_zero.2 had
+  have hcb := anti c b ▸ neg_ne_zero.2 hbc
+  have hdb := anti d b ▸ neg_ne_zero.2 hbd
+  have hdc := anti d c ▸ neg_ne_zero.2 hcd
+  simp only [lf, kerGen] at *
+  refine ⟨?_, ?_, ?_, ?_, h5⟩ <;> (simp only [rhoQ, uQ, lf, kerGen]; field_simp)
+  ring
+
+/-- Page 43, (7) boxed: with the definitions of pages 40 and 42, the boxed (7) holds for `ρ⁻¹`
+(`rhoQ_relations`), not for `ρ`; the margin asks for a check (« Faire vérification »). For the
+lines `φ = x₁, x₂, x₁ + x₂, x₁ + 2x₂` of `ℚ²`, `ρ_{ijkl} = ρ_{ikjl} = 2`, so
+`ρ_{ikjl} ≠ 1 − ρ_{ijkl}`. The classical cross-ratio `cr` (`cr_relations`) corresponds to `ρ⁻¹`.
+The name is kept; `rhoQ_page43_boxed_fails` is the same statement. -/
+@[montpellier "83, 43"]
+theorem rhoQ_page43_false :
+    rhoQ ((1, 0) : ℚ × ℚ) (1, 1) (0, 1) (1, 2) ≠
+      1 - rhoQ ((1, 0) : ℚ × ℚ) (0, 1) (1, 1) (1, 2) := by
+  norm_num [rhoQ, uQ, lf, kerGen]
+
+/-- Page 43: with the definitions of pages 40 and 42, the boxed (7) holds for `ρ⁻¹`, not for
+`ρ`; the margin asks for a check. Same statement as `rhoQ_page43_false`. -/
+@[montpellier "83, 43"]
+theorem rhoQ_page43_boxed_fails :
+    rhoQ ((1, 0) : ℚ × ℚ) (1, 1) (0, 1) (1, 2) ≠
+      1 - rhoQ ((1, 0) : ℚ × ℚ) (0, 1) (1, 1) (1, 2) :=
+  rhoQ_page43_false
 
 end CrossRatio
 
