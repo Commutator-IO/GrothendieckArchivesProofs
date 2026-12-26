@@ -54,6 +54,13 @@ under the page's names, and the algebraic identities between the classical formu
   `Θ(v + t|t) = Θ(v|t) e^{−2iπv − iπt − iπ}` (`p85_theta_add_one`, `p85_theta_add_two`,
   `p85_theta_add_t`), `Θ(v|t + 4) = −Θ(v|t)`, `Θ(v|t + 8) = Θ(v|t)` (`p85_theta_t_add_four`,
   `p85_theta_t_add_eight`), term by term.
+* pp. 86–88: `Θ(v|t) = i e^{iπt/4 − iπv} θ(v + ½ − t/2 | t)` with Mathlib's `jacobiTheta₂`
+  (`Θ_eq_jacobiTheta₂`); the sine form (6) (`p86_sine_form`); (7),
+  `Σ e^{−an² + bn + c} = −e^{c + b/2 − a/4} Θ((b − a − iπ)/2iπ | ia/π)` (`p86_sum`); the boxed
+  transformation (10), `Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) i√(i/t)` (`p87_transformation`), and
+  (11) (`p87_derivative`). On p. 88 the reduction to `Re T ≥ 1` or `Re 1/T ≥ 1` fails for complex
+  `T` (`p88_reduction_false`; true for real `T`, `p88_reduction_real`), and the cosine form of
+  `Θ₂` lacks `(−1)ⁿ` (`p88_Θ₂_page_false`; corrected, `p88_Θ₂_cos`).
 * p. 90: `g₂ = −4(e₂e₃ + e₃e₁ + e₁e₂)`, `g₃ = 4e₁e₂e₃` (`p90_g`); the page's `g₂` without
   the sign is false (`p90_page_false`).
 * p. 92: for the hexagonal lattice `G₄ = 0`, so `J(½ + i√3/2) = 0`, not 1 as the page says
@@ -640,6 +647,289 @@ theorem p85_theta_t_add_four (v t : ℂ) : Θ v (t + 4) = -Θ v t := by
 @[montpellier "62, 85"]
 theorem p85_theta_t_add_eight (v t : ℂ) : Θ v (t + 8) = Θ v t := by
   rw [show t + 8 = t + 4 + 4 by ring, p85_theta_t_add_four, p85_theta_t_add_four, neg_neg]
+
+/-! ### Pages 86–88: `Θ` as a Jacobi theta function, the transformation `t ↦ −1/t` -/
+
+theorem neg_one_zpow_eq_exp (n : ℤ) : (-1 : ℂ) ^ n = exp (π * I * n) := by
+  rw [mul_comm, exp_intCast_mul, exp_pi_mul_I]
+
+theorem θterm_eq (v t : ℂ) (n : ℤ) :
+    θterm v t n = exp (π * I * t / 4 - π * I * v) *
+      jacobiTheta₂_term n (v + 1 / 2 - t / 2) t := by
+  rw [θterm, jacobiTheta₂_term, neg_one_zpow_eq_exp, ← exp_add, ← exp_add]
+  congr 1
+  ring
+
+/-- `Θ(v|t) = i e^{iπt/4 − iπv} θ(v + ½ − t/2 | t)`, with Mathlib's
+`jacobiTheta₂ z τ = Σ e^{2πinz + πin²τ}`. -/
+theorem Θ_eq_jacobiTheta₂ (v t : ℂ) :
+    Θ v t = I * exp (π * I * t / 4 - π * I * v) * jacobiTheta₂ (v + 1 / 2 - t / 2) t := by
+  rw [Θ, jacobiTheta₂]
+  simp_rw [θterm_eq]
+  rw [tsum_mul_left]
+  have : -(1 / I) = I := by rw [one_div, inv_I, neg_neg]
+  rw [this]
+  ring
+
+theorem summable_θterm (v : ℂ) {t : ℂ} (ht : 0 < t.im) : Summable (θterm v t) := by
+  rw [show θterm v t = fun n => _ from funext (θterm_eq v t)]
+  exact ((summable_jacobiTheta₂_term_iff _ _).2 ht).mul_left _
+
+/-- **Page 86, (6)**: the sine form
+`Θ(v|t) = 2 Σ_{n ≥ 1} (−1)^{n−1} e^{(n−½)² iπt} sin (2n − 1)πv` (index shifted to `n ≥ 0`). -/
+@[montpellier "62, 86"]
+theorem p86_sine_form (v : ℂ) {t : ℂ} (ht : 0 < t.im) :
+    HasSum (fun n : ℕ => 2 * ((-1 : ℂ) ^ n * exp (((n : ℂ) + 1 / 2) ^ 2 * I * π * t) *
+      sin ((2 * n + 1) * π * v))) (Θ v t) := by
+  have hs := (summable_θterm v ht).hasSum
+  have hg : HasSum (fun n : ℤ => θterm v t (n + 1)) (∑' n : ℤ, θterm v t n) :=
+    (Equiv.addRight (1 : ℤ)).hasSum_iff.2 hs
+  have hp := (hg.nat_add_neg_add_one).mul_left (-(1 / I))
+  rw [← Θ] at hp
+  convert hp using 2 with n
+  have hI : -(1 / I) = I := by rw [one_div, inv_I, neg_neg]
+  have z1 : (-1 : ℂ) ^ ((n : ℤ) + 1) = -(-1 : ℂ) ^ n := by
+    rw [zpow_add₀ (by norm_num), zpow_natCast, zpow_one, mul_neg_one]
+  have z2 : (-1 : ℂ) ^ (-((n : ℤ) + 1) + 1) = (-1 : ℂ) ^ n := by
+    rw [show -((n : ℤ) + 1) + 1 = -(n : ℤ) by ring, zpow_neg, zpow_natCast, ← inv_pow, inv_neg,
+      inv_one]
+  simp only [θterm, z1, z2, hI, sin, Int.cast_add, Int.cast_neg, Int.cast_natCast,
+    Int.cast_one]
+  rw [show (((n : ℂ) + 1 - 1 / 2) ^ 2 * I * π * t + (2 * ((n : ℂ) + 1) - 1) * I * π * v) =
+      ((n : ℂ) + 1 / 2) ^ 2 * I * π * t + (2 * n + 1) * π * v * I by ring,
+    show ((-((n : ℂ) + 1) + 1 - 1 / 2) ^ 2 * I * π * t + (2 * (-((n : ℂ) + 1) + 1) - 1) * I * π * v)
+      = ((n : ℂ) + 1 / 2) ^ 2 * I * π * t + -((2 * n + 1) * π * v) * I by ring,
+    exp_add, exp_add]
+  ring_nf
+
+/-- **Page 86, (7)**: `Σ e^{−an² + bn + c} = −e^{c + b/2 − a/4} Θ((b − a − iπ)/2iπ | ia/π)`,
+term by term. -/
+@[montpellier "62, 86"]
+theorem p86_sum (a b c : ℂ) :
+    ∑' n : ℤ, exp (-a * n ^ 2 + b * n + c) =
+      -exp (c + b / 2 - a / 4) * Θ ((b - a - I * π) / (2 * I * π)) (I * a / π) := by
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
+  have hterm : ∀ n : ℤ, θterm ((b - a - I * π) / (2 * I * π)) (I * a / π) n =
+      (I * exp (a / 4 - b / 2 - c)) * exp (-a * n ^ 2 + b * n + c) := by
+    intro n
+    rw [θterm, neg_one_zpow_eq_exp, ← exp_add]
+    rw [show I * exp (a / 4 - b / 2 - c) = exp (π * I / 2 + (a / 4 - b / 2 - c)) by
+      rw [exp_add, show π * I / 2 = π / 2 * I by ring, exp_pi_div_two_mul_I], ← exp_add]
+    congr 1
+    field_simp
+    ring_nf
+    rw [I_sq]
+    ring
+  rw [Θ]
+  simp_rw [hterm]
+  rw [tsum_mul_left, ← mul_assoc, ← mul_assoc]
+  have : -exp (c + b / 2 - a / 4) * -(1 / I) * (I * exp (a / 4 - b / 2 - c)) = 1 := by
+    rw [show -exp (c + b / 2 - a / 4) * -(1 / I) * (I * exp (a / 4 - b / 2 - c)) =
+      exp (c + b / 2 - a / 4) * exp (a / 4 - b / 2 - c) * (I / I) by ring, div_self I_ne_zero,
+      ← exp_add]
+    simp only [mul_one]
+    rw [show c + b / 2 - a / 4 + (a / 4 - b / 2 - c) = 0 by ring, exp_zero]
+  rw [this, one_mul]
+
+theorem im_neg_inv_pos {t : ℂ} (ht : 0 < t.im) : 0 < (-1 / t).im := by
+  have hn : 0 < normSq t := normSq_pos.2 (fun h => by simp [h] at ht)
+  rw [neg_div, neg_im, one_div, inv_im, neg_div, neg_neg]
+  exact div_pos ht hn
+
+theorem cpow_half_inv {t : ℂ} (ht : 0 < t.im) :
+    1 / (-I * t) ^ (1 / 2 : ℂ) = (I / t) ^ (1 / 2 : ℂ) := by
+  have ht0 : t ≠ 0 := fun h => by simp [h] at ht
+  have harg : (-I * t).arg ≠ π := by
+    rw [Ne, arg_eq_pi_iff]
+    intro h
+    have : (-I * t).re = t.im := by simp
+    linarith [h.1]
+  rw [show I / t = (-I * t)⁻¹ by field_simp; exact I_sq, inv_cpow _ _ harg, one_div]
+
+/-- **Page 87, (10)** (boxed): `Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) i √(i/t)`, with the principal
+determination of `√(i/t)` (`Re (i/t) > 0`), as the page says; from Mathlib's functional
+equation of `θ`. -/
+@[montpellier "62, 87"]
+theorem p87_transformation (v : ℂ) {t : ℂ} (ht : 0 < t.im) :
+    Θ v t = exp (-(I * π * v ^ 2 / t)) * Θ (v / t) (-1 / t) * (I * (I / t) ^ (1 / 2 : ℂ)) := by
+  have ht0 : t ≠ 0 := fun h => by simp [h] at ht
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
+  have hz : jacobiTheta₂ ((v + 1 / 2 - t / 2) / t) (-1 / t) =
+      jacobiTheta₂ (v / t + 1 / 2 - (-1 / t) / 2) (-1 / t) := by
+    rw [← jacobiTheta₂_add_left]
+    congr 1
+    field_simp
+    ring
+  have he : exp (π * I * t / 4 - π * I * v) * exp (-π * I * (v + 1 / 2 - t / 2) ^ 2 / t) =
+      I * (exp (-(I * π * v ^ 2 / t)) * exp (π * I * (-1 / t) / 4 - π * I * (v / t))) := by
+    have e : exp (π * I * t / 4 - π * I * v) * exp (-π * I * (v + 1 / 2 - t / 2) ^ 2 / t) =
+        exp (π / 2 * I) *
+          (exp (-(I * π * v ^ 2 / t)) * exp (π * I * (-1 / t) / 4 - π * I * (v / t))) := by
+      rw [← exp_add, ← exp_add, ← exp_add]
+      congr 1
+      field_simp
+      ring
+    rwa [exp_pi_div_two_mul_I] at e
+  rw [Θ_eq_jacobiTheta₂, Θ_eq_jacobiTheta₂, jacobiTheta₂_functional_equation, hz,
+    ← cpow_half_inv ht]
+  linear_combination (I * (1 / (-I * t) ^ (1 / 2 : ℂ)) *
+    jacobiTheta₂ (v / t + 1 / 2 - (-1 / t) / 2) (-1 / t)) * he
+
+theorem differentiableAt_Θ (v : ℂ) {t : ℂ} (ht : 0 < t.im) :
+    DifferentiableAt ℂ (fun w => Θ w t) v := by
+  simp_rw [Θ_eq_jacobiTheta₂]
+  have h : DifferentiableAt ℂ (fun w => jacobiTheta₂ (w + 1 / 2 - t / 2) t) v :=
+    (differentiableAt_jacobiTheta₂_fst _ ht).comp v (by fun_prop)
+  fun_prop
+
+theorem Θ_zero (t : ℂ) : Θ 0 t = 0 := by
+  have h := p85_theta_odd 0 t
+  rw [neg_zero] at h
+  exact CharZero.eq_neg_self_iff.1 h
+
+/-- **Page 87, (11)**: `Θ'_v(0|t) = (i/t) √(i/t) Θ'_v(0 | −1/t)`, by differentiating (10) at
+`v = 0`. -/
+@[montpellier "62, 87"]
+theorem p87_derivative (t : ℂ) (ht : 0 < t.im) :
+    deriv (fun v => Θ v t) 0 =
+      I / t * (I / t) ^ (1 / 2 : ℂ) * deriv (fun v => Θ v (-1 / t)) 0 := by
+  have ht' := im_neg_inv_pos ht
+  have hf : (fun v => Θ v t) = fun v => exp (-(I * π * v ^ 2 / t)) * Θ (v / t) (-1 / t) *
+      (I * (I / t) ^ (1 / 2 : ℂ)) := funext fun v => p87_transformation v ht
+  have d1 : HasDerivAt (fun v => exp (-(I * π * v ^ 2 / t)))
+      (exp (-(I * π * 0 ^ 2 / t)) * -(I * π * (2 * 0) / t)) 0 := by
+    have := ((hasDerivAt_pow 2 (0 : ℂ)).const_mul (I * π)).div_const t |>.neg |>.cexp
+    convert this using 1
+    ring
+  have d2 : HasDerivAt (fun v => Θ (v / t) (-1 / t))
+      (deriv (fun w => Θ w (-1 / t)) (0 / t) * (1 / t)) 0 :=
+    (differentiableAt_Θ _ ht').hasDerivAt.comp 0 ((hasDerivAt_id 0).div_const t)
+  have d : HasDerivAt (fun v => exp (-(I * π * v ^ 2 / t)) * Θ (v / t) (-1 / t) *
+      (I * (I / t) ^ (1 / 2 : ℂ))) ((exp (-(I * π * 0 ^ 2 / t)) * -(I * π * (2 * 0) / t) *
+        Θ (0 / t) (-1 / t) + exp (-(I * π * 0 ^ 2 / t)) *
+          (deriv (fun w => Θ w (-1 / t)) (0 / t) * (1 / t))) * (I * (I / t) ^ (1 / 2 : ℂ))) 0 :=
+    (d1.mul d2).mul_const _
+  rw [hf, d.deriv]
+  simp only [zero_div, Θ_zero, mul_zero, zero_add, zero_pow two_ne_zero, neg_zero, exp_zero,
+    one_mul]
+  ring
+
+/-- **Page 88**: « si donc `Re T ≯ 1`, alors on a `Re 1/T > 1` [ou `Re T > 1`] », to make
+`|h| ≤ e^{−π}` with `h = e^{−πT}` or `e^{−π/T}`: false for complex `T`. For `T = ½ + 10i`
+(`Re T > 0`), neither `Re T` nor `Re 1/T` reaches 1, whichever strictness is read. -/
+@[montpellier "62, 88"]
+theorem p88_reduction_false :
+    let T : ℂ := 1 / 2 + 10 * I
+    0 < T.re ∧ ¬ 1 ≤ T.re ∧ ¬ 1 ≤ (1 / T).re := by
+  intro T
+  have hre : T.re = 1 / 2 := by simp [T]
+  have hinv : (1 / T).re = 2 / 401 := by
+    rw [one_div, inv_re, hre]
+    simp only [normSq_apply, T]
+    norm_num
+  refine ⟨by rw [hre]; norm_num, by rw [hre]; norm_num, by rw [hinv]; norm_num⟩
+
+/-- **Page 88**, corrected for real `T > 0`: `T ≥ 1` or `1/T ≥ 1`. -/
+theorem p88_reduction_real {T : ℝ} (hT : 0 < T) : 1 ≤ T ∨ 1 ≤ 1 / T := by
+  rcases le_total 1 T with h | h
+  · exact Or.inl h
+  · exact Or.inr (by rw [le_div_iff₀ hT]; linarith)
+
+/-- The page's `Θ₂(v|t) = Σ (−1)ⁿ e^{n² iπt + 2niπv}` (p. 88, (14)). -/
+noncomputable def Θ₂ (v t : ℂ) : ℂ :=
+  ∑' n : ℤ, (-1 : ℂ) ^ n * exp (n ^ 2 * I * π * t + 2 * n * I * π * v)
+
+theorem Θ₂_term_eq (v t : ℂ) (n : ℤ) :
+    (-1 : ℂ) ^ n * exp (n ^ 2 * I * π * t + 2 * n * I * π * v) =
+      jacobiTheta₂_term n (v + 1 / 2) t := by
+  rw [jacobiTheta₂_term, neg_one_zpow_eq_exp, ← exp_add]
+  congr 1
+  ring
+
+/-- **Page 88, (14)**, corrected: `Θ₂(v|t) = 1 + 2 Σ_{n ≥ 1} (−1)ⁿ e^{n² iπt} cos 2nπv` (the
+factor `(−1)ⁿ` of the exponential form kept; index shifted to `n ≥ 0`). -/
+theorem p88_Θ₂_cos (v : ℂ) {t : ℂ} (ht : 0 < t.im) :
+    HasSum (fun n : ℕ => 2 * ((-1 : ℂ) ^ (n + 1) * exp (((n : ℂ) + 1) ^ 2 * I * π * t) *
+      cos (2 * (n + 1) * π * v))) (Θ₂ v t - 1) := by
+  have hs : HasSum (fun n : ℤ => (-1 : ℂ) ^ n * exp (n ^ 2 * I * π * t + 2 * n * I * π * v))
+      (Θ₂ v t) := by
+    rw [Θ₂]
+    refine Summable.hasSum ?_
+    simp_rw [Θ₂_term_eq]
+    exact (summable_jacobiTheta₂_term_iff _ _).2 ht
+  have hp := hs.nat_add_neg
+  have h0 : (-1 : ℂ) ^ (0 : ℤ) * exp (((0 : ℤ) : ℂ) ^ 2 * I * π * t + 2 * ((0 : ℤ) : ℂ) * I * π * v)
+      = 1 := by simp
+  rw [h0] at hp
+  have hp' := (hasSum_nat_add_iff' 1).2 hp
+  simp only [Finset.range_one, Finset.sum_singleton, Nat.cast_zero, Int.cast_zero,
+    neg_zero, zpow_zero, one_mul, zero_pow two_ne_zero, mul_zero, zero_mul, add_zero,
+    exp_zero] at hp'
+  convert hp' using 1
+  · funext n
+    have z2 : (-1 : ℂ) ^ (-((n + 1 : ℕ) : ℤ)) = (-1 : ℂ) ^ (n + 1) := by
+      rw [zpow_neg, zpow_natCast, ← inv_pow, inv_neg, inv_one]
+    rw [z2, zpow_natCast, cos]
+    push_cast
+    rw [show (-((n : ℂ) + 1)) ^ 2 * I * π * t + 2 * -((n : ℂ) + 1) * I * π * v =
+        ((n : ℂ) + 1) ^ 2 * I * π * t + -(2 * (n + 1) * π * v * I) by ring,
+      show ((n : ℂ) + 1) ^ 2 * I * π * t + 2 * ((n : ℂ) + 1) * I * π * v =
+        ((n : ℂ) + 1) ^ 2 * I * π * t + 2 * (n + 1) * π * v * I by ring, exp_add, exp_add]
+    ring_nf
+  · ring
+
+/-- **Page 88, (14)**: as written, without `(−1)ⁿ`, the cosine form of `Θ₂` is false: at `v = 0`,
+`t = i`, `Σ (−1)ⁿ e^{−πn²} < 1 + 2 Σ_{n ≥ 1} e^{−πn²}` (the difference is
+`4 Σ_{n odd ≥ 1} e^{−πn²} > 0`). -/
+@[montpellier "62, 88"]
+theorem p88_Θ₂_page_false :
+    Θ₂ 0 I ≠ 1 + 2 * ∑' n : ℕ, exp (((n : ℂ) + 1) ^ 2 * I * π * I) *
+      cos (2 * ((n : ℂ) + 1) * π * 0) := by
+  intro h
+  set a : ℕ → ℝ := fun n => Real.exp (-π * ((n : ℝ) + 1) ^ 2) with ha_def
+  have hπ : (0 : ℝ) < π := Real.pi_pos
+  have ha : Summable a := by
+    refine (summable_geometric_of_lt_one (Real.exp_pos (-π)).le
+      (Real.exp_lt_one_iff.2 (by linarith))).of_nonneg_of_le (fun n => (Real.exp_pos _).le)
+      (fun n => ?_)
+    rw [← Real.exp_natCast_mul, ha_def]
+    simp only
+    rw [Real.exp_le_exp]
+    nlinarith [sq_nonneg (n : ℝ), (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hterm : ∀ n : ℕ, exp (((n : ℂ) + 1) ^ 2 * I * π * I) = (a n : ℂ) := by
+    intro n
+    rw [ha_def, ofReal_exp]
+    congr 1
+    push_cast
+    ring_nf
+    rw [I_sq]
+    ring
+  have hc := p88_Θ₂_cos 0 (show (0 : ℝ) < I.im by simp)
+  simp only [mul_zero, cos_zero, mul_one, hterm] at hc h
+  rw [← ofReal_tsum] at h
+  have hc' : HasSum (fun n : ℕ => 2 * ((-1 : ℂ) ^ (n + 1) * (a n : ℂ))) (2 * ((∑' n, a n : ℝ) : ℂ))
+    := by rw [h] at hc; convert hc using 1; ring
+  have hb : HasSum (fun n : ℕ => 2 * (a n : ℂ)) (2 * ((∑' n, a n : ℝ) : ℂ)) :=
+    (Complex.hasSum_ofReal.2 ha.hasSum).mul_left 2
+  have hd := hb.sub hc'
+  rw [sub_self] at hd
+  set b : ℕ → ℝ := fun n => 2 * a n * (1 - (-1) ^ (n + 1)) with hb_def
+  have hbd : HasSum b 0 := by
+    rw [← Complex.hasSum_ofReal]
+    convert hd using 1
+    · funext n
+      simp only [hb_def]
+      push_cast
+      ring
+  have hbn : ∀ n, 0 ≤ b n := fun n => by
+    simp only [hb_def]
+    have : (0 : ℝ) ≤ 1 - (-1) ^ (n + 1) := by
+      rcases neg_one_pow_eq_or ℝ (n + 1) with e | e <;> rw [e] <;> norm_num
+    exact mul_nonneg (mul_nonneg (by norm_num) (Real.exp_pos _).le) this
+  have h0 := congrFun ((hasSum_zero_iff_of_nonneg hbn).1 hbd) 0
+  simp only [hb_def, Pi.zero_apply, zero_add, pow_one] at h0
+  have : 0 < a 0 := Real.exp_pos _
+  linarith
 
 /-! ### Pages 90–92: `g₂`, `g₃` and `J` -/
 
