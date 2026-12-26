@@ -58,9 +58,11 @@ under the page's names, and the algebraic identities between the classical formu
   (`Θ_eq_jacobiTheta₂`); the sine form (6) (`p86_sine_form`); (7),
   `Σ e^{−an² + bn + c} = −e^{c + b/2 − a/4} Θ((b − a − iπ)/2iπ | ia/π)` (`p86_sum`); the boxed
   transformation (10), `Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) i√(i/t)` (`p87_transformation`), and
-  (11) (`p87_derivative`). On p. 88 the reduction to `Re T ≥ 1` or `Re 1/T ≥ 1` fails for complex
-  `T` (`p88_reduction_false`; true for real `T`, `p88_reduction_real`), and the cosine form of
-  `Θ₂` lacks `(−1)ⁿ` (`p88_Θ₂_page_false`; corrected, `p88_Θ₂_cos`).
+  (11) (`p87_derivative`). The ratio in (8) lacks the factor `t`: false at `t = i`
+  (`p86_eq8_false`, using `Θ(½|i) > 0`), corrected in `p86_eq8_corrected`. On p. 88 the
+  reduction to `Re T ≥ 1` or `Re 1/T ≥ 1` fails for complex `T` (`p88_reduction_false`; true
+  for real `T`, `p88_reduction_real`), and the cosine form of `Θ₂` lacks `(−1)ⁿ`
+  (`p88_Θ₂_page_false`; corrected, `p88_Θ₂_cos`).
 * p. 90: `g₂ = −4(e₂e₃ + e₃e₁ + e₁e₂)`, `g₃ = 4e₁e₂e₃` (`p90_g`); the page's `g₂` without
   the sign is false (`p90_page_false`).
 * p. 92: for the hexagonal lattice `G₄ = 0`, so `J(½ + i√3/2) = 0`, not 1 as the page says
@@ -848,6 +850,80 @@ theorem p87_derivative (t : ℂ) (ht : 0 < t.im) :
   simp only [zero_div, Θ_zero, mul_zero, zero_add, zero_pow two_ne_zero, neg_zero, exp_zero,
     one_mul]
   ring
+
+theorem Θ_half_I_ne_zero : Θ (1 / 2) I ≠ 0 := by
+  set a : ℕ → ℝ := fun n => 2 * Real.exp (-π * ((n : ℝ) + 1 / 2) ^ 2) with ha_def
+  have hs := p86_sine_form (1 / 2) (t := I) (by simp)
+  have hterm : ∀ n : ℕ, 2 * ((-1 : ℂ) ^ n * exp (((n : ℂ) + 1 / 2) ^ 2 * I * π * I) *
+      sin ((2 * n + 1) * π * (1 / 2))) = (a n : ℂ) := by
+    intro n
+    have hsin : sin ((2 * (n : ℂ) + 1) * π * (1 / 2)) = (-1 : ℂ) ^ n := by
+      have hr : Real.sin ((2 * n + 1) * π * (1 / 2)) = (-1 : ℝ) ^ n := by
+        rw [show (2 * (n : ℝ) + 1) * π * (1 / 2) = n * π + π / 2 by ring,
+          Real.sin_add_pi_div_two, Real.cos_nat_mul_pi]
+      have := congrArg (fun x : ℝ => (x : ℂ)) hr
+      push_cast at this
+      exact this
+    have hexp : exp (((n : ℂ) + 1 / 2) ^ 2 * I * π * I) =
+        (Real.exp (-π * ((n : ℝ) + 1 / 2) ^ 2) : ℂ) := by
+      rw [ofReal_exp]
+      congr 1
+      push_cast
+      ring_nf
+      rw [I_sq]
+      ring
+    have hsq : (-1 : ℂ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow]; norm_num
+    rw [hsin, hexp, ha_def]
+    push_cast
+    linear_combination (2 * exp (-(π : ℂ) * ((n : ℂ) + 1 / 2) ^ 2)) * hsq
+  simp only [hterm] at hs
+  have hsr : Summable a := Complex.summable_ofReal.1 hs.summable
+  have heq : Θ (1 / 2) I = ((∑' n, a n : ℝ) : ℂ) :=
+    hs.unique (Complex.hasSum_ofReal.2 hsr.hasSum)
+  have hpos : 0 < ∑' n, a n :=
+    lt_of_lt_of_le (by positivity : 0 < a 0)
+      (le_hasSum hsr.hasSum 0 (fun j _ => by positivity))
+  rw [heq]
+  exact_mod_cast hpos.ne'
+
+/-- **Page 86, (8)**: « `Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) × Θ'_v(0|t)/Θ'_v(0|−1/t)` » is false:
+at `t = i` the ratio is 1 (or 0), while (10) gives the factor `i`, and `Θ(½|i) ≠ 0`. The page's
+own (10) and (11) disagree with it by the factor `t`. -/
+@[montpellier "62, 86"]
+theorem p86_eq8_false :
+    ¬ ∀ v : ℂ, Θ v I = exp (-(I * π * v ^ 2 / I)) * Θ (v / I) (-1 / I) *
+      (deriv (fun w => Θ w I) 0 / deriv (fun w => Θ w (-1 / I)) 0) := by
+  intro h
+  have hI : (-1 : ℂ) / I = I := by rw [div_I]; ring
+  rw [hI] at h
+  have h10 : ∀ v : ℂ, Θ v I = exp (-(I * π * v ^ 2 / I)) * Θ (v / I) I * I := by
+    intro v
+    have := p87_transformation v (t := I) (by simp)
+    rw [hI, div_self I_ne_zero, one_cpow, mul_one] at this
+    exact this
+  apply Θ_half_I_ne_zero
+  by_cases hD : deriv (fun w => Θ w I) 0 = 0
+  · rw [h, hD, zero_div, mul_zero]
+  · simp only [div_self hD, mul_one] at h
+    have hX : exp (-(I * π * (1 / 2) ^ 2 / I)) * Θ (1 / 2 / I) I = 0 := by
+      have e := (h (1 / 2)).symm.trans (h10 (1 / 2))
+      have : exp (-(I * π * (1 / 2) ^ 2 / I)) * Θ (1 / 2 / I) I * (I - 1) = 0 := by
+        linear_combination -e
+      exact (mul_eq_zero.1 this).resolve_right (by
+        intro h0; have := congrArg Complex.re h0; simp at this)
+    rw [h, hX]
+
+/-- **Page 86, (8)**, corrected: with the factor `t`,
+`Θ(v|t) = e^{−iπv²/t} Θ(v/t | −1/t) · t Θ'_v(0|t)/Θ'_v(0|−1/t)` (from (10) and (11)). -/
+theorem p86_eq8_corrected (v : ℂ) {t : ℂ} (ht : 0 < t.im)
+    (hD : deriv (fun w => Θ w (-1 / t)) 0 ≠ 0) :
+    Θ v t = exp (-(I * π * v ^ 2 / t)) * Θ (v / t) (-1 / t) *
+      (t * deriv (fun w => Θ w t) 0 / deriv (fun w => Θ w (-1 / t)) 0) := by
+  have ht0 : t ≠ 0 := fun h => by simp [h] at ht
+  rw [p87_derivative t ht, p87_transformation v ht]
+  congr 1
+  rw [eq_div_iff hD]
+  field_simp
 
 /-- **Page 88**: « si donc `Re T ≯ 1`, alors on a `Re 1/T > 1` [ou `Re T > 1`] », to make
 `|h| ≤ e^{−π}` with `h = e^{−πT}` or `e^{−π/T}`: false for complex `T`. For `T = ½ + 10i`
