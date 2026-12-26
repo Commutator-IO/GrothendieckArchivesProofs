@@ -521,7 +521,7 @@ theorem prec_of_indicator {f f' : H → ℝ} (hf0 : 0 ≤ f) (hf'0 : 0 ≤ f')
       exact hi (by simp only [b, Pi.sub_apply, ha_out i hc, not_not.1 ((hmem i).not.1 hc),
         sub_zero])
     refine Finset.mem_coe.2 (Finset.mem_erase.2 ⟨fun h => hi ?_, hin⟩)
-    show g i - a i = 0
+    change g i - a i = 0
     rw [ha_in i hin, h, sub_self]
   have ha : (Function.support a).Finite := hg.toFinset.finite_toSet.subset fun i hi => by
     by_contra hc
