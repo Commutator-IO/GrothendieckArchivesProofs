@@ -46,6 +46,11 @@ gluing over `S` are not formalised.
   of fractions, `Δ` and `v` regular mod `2`, `b'² - 4c' = Δ^(2d+1) v²` give `Δ = b² - 4c`.
 * P. 81: `U = (2T + b)/u` satisfies `U² = Δ` (`page81_U`); the page's `U = (T + b/2)/2u` gives
   `Δ/16` (`page81_U_fails`).
+* Lemma of p. 81, as finally written (`Δu²`, `A_Δ` integrally closed in `(A_Δ)₂`, `B_Δ` with a
+  basis `(1, T)`): an étale `B_Δ` restricting to `A_{2Δ}[U]/(U² - Δ)` exists iff `b² - 4c = Δu²`,
+  `u ∈ A_Δ*` (`page81_lemma`, `page81_lemma_if`, `page81_lemma_only_if`); `A[T]/(T² + bT + c)` is
+  étale when `b² - 4c` is a unit (`etale_of_isUnit`, a standard étale pair). The struck form
+  `Δ^ν u²` fails for `ν` even (`page81_lemma_struck_fails`).
 
 ## References
 
@@ -389,5 +394,185 @@ theorem page81_U_fails :
     ∃ T b c Δ u : ℚ, u ≠ 0 ∧ T ^ 2 + b * T + c = 0 ∧ b ^ 2 - 4 * c = Δ * u ^ 2 ∧
       ((T + b / 2) / (2 * u)) ^ 2 ≠ Δ := by
   refine ⟨1 / 2, 0, -1 / 4, 1, 1, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-! ## Page 81: the Lemma -/
+
+/-- The standard étale pair `(T² + bT + c, 1)`, for `b² - 4c` a unit. -/
+noncomputable def etalePair {b c : R} (hD : IsUnit (b ^ 2 - 4 * c)) : StandardEtalePair R where
+  f := X ^ 2 + C b * X + C c
+  monic_f := by monicity!
+  g := 1
+  cond := by
+    set u : R := ↑hD.unit⁻¹
+    refine ⟨C u * (2 * X + C b), -(4 * C u), 0, ?_⟩
+    have hu : C u * C (b ^ 2 - 4 * c) = 1 := by rw [← Polynomial.C_mul, IsUnit.val_inv_mul, C_1]
+    have hC : C (b ^ 2 - 4 * c) = C b ^ 2 - 4 * C c := by
+      rw [map_sub, map_pow, map_mul, map_ofNat]
+    have h2 : (C 2 : R[X]) = 2 := map_ofNat C 2
+    rw [derivative_add, derivative_add, derivative_X_sq, derivative_C_mul_X, derivative_C,
+      add_zero, pow_zero]
+    linear_combination (X * (C u * (2 * X + C b))) * h2 + hu - C u * hC
+
+/-- `ω` is a root of `T² + bT + c` in `QuadraticAlgebra R (-c) (-b)`. -/
+theorem hasMap_omega {b c : R} (hD : IsUnit (b ^ 2 - 4 * c)) :
+    (etalePair hD).HasMap (ω : QuadraticAlgebra R (-c) (-b)) := by
+  refine ⟨?_, ?_⟩
+  · change aeval (ω : QuadraticAlgebra R (-c) (-b)) (X ^ 2 + C b * X + C c) = 0
+    simp only [map_add, map_pow, map_mul, aeval_X, aeval_C]
+    ext <;> simp [sq]
+  · change IsUnit (aeval (ω : QuadraticAlgebra R (-c) (-b)) (1 : R[X]))
+    rw [map_one]
+    exact isUnit_one
+
+/-- In the standard étale algebra, `X² = -c - bX`. -/
+theorem etalePair_X_mul_X {b c : R} (hD : IsUnit (b ^ 2 - 4 * c)) :
+    (etalePair hD).X * (etalePair hD).X = (-c) • 1 + (-b) • (etalePair hD).X := by
+  have h := (etalePair hD).hasMap_X.1
+  change aeval (etalePair hD).X (X ^ 2 + C b * X + C c) = 0 at h
+  simp only [map_add, map_pow, map_mul, aeval_X, aeval_C] at h
+  simp only [Algebra.smul_def, mul_one, map_neg]
+  linear_combination h
+
+/-- `R[T]/(T² + bT + c) ≃ QuadraticAlgebra R (-c) (-b)`, through the standard étale pair. -/
+noncomputable def etalePairEquiv {b c : R} (hD : IsUnit (b ^ 2 - 4 * c)) :
+    (etalePair hD).Ring ≃ₐ[R] QuadraticAlgebra R (-c) (-b) :=
+  AlgEquiv.ofAlgHom ((etalePair hD).lift ω (hasMap_omega hD))
+    (QuadraticAlgebra.lift ⟨(etalePair hD).X, etalePair_X_mul_X hD⟩)
+    (QuadraticAlgebra.algHom_ext (by
+      have hX : QuadraticAlgebra.lift ⟨(etalePair hD).X, etalePair_X_mul_X hD⟩ ω =
+          (etalePair hD).X := by
+        simp
+      rw [AlgHom.comp_apply, hX, AlgHom.id_apply]
+      exact (etalePair hD).lift_X ω (hasMap_omega hD)))
+    ((etalePair hD).hom_ext (by
+      have hX : QuadraticAlgebra.lift ⟨(etalePair hD).X, etalePair_X_mul_X hD⟩ ω =
+          (etalePair hD).X := by
+        simp
+      have hω : (etalePair hD).lift ω (hasMap_omega hD) (etalePair hD).X = ω :=
+        (etalePair hD).lift_X ω (hasMap_omega hD)
+      rw [AlgHom.comp_apply, hω, hX, AlgHom.id_apply]))
+
+/-- **Page 79.** `A[T]/(T² + bT + c)` is étale when its discriminant `b² - 4c` is a unit. -/
+theorem etale_of_isUnit {b c : R} (hD : IsUnit (b ^ 2 - 4 * c)) :
+    Algebra.Etale R (QuadraticAlgebra R (-c) (-b)) :=
+  Algebra.Etale.of_equiv (etalePairEquiv hD)
+
+/-- `2` is a unit in `A₂ = A[1/2]`. -/
+theorem isUnit_two_away : IsUnit (2 : Localization.Away (2 : R)) := by
+  simpa only [map_ofNat] using
+    IsLocalization.Away.algebraMap_isUnit (S := Localization.Away (2 : R)) (2 : R)
+
+/-- **Lemma of p. 81, « if ».** Here `R` is `A_Δ` (`Δ` a unit) and `A_{2Δ} = (A_Δ)₂` is
+`Localization.Away 2`. If `b² - 4c = Δu²` with `u` a unit, then `B_Δ = A_Δ[T]/(T² + bT + c)` is
+étale and restricts on `A_{2Δ}` to `A_{2Δ}[U]/(U² - Δ)` (through `U = (2T + b)/u`, `page81_U`). -/
+@[montpellier "77, 81"]
+theorem page81_lemma_if {Δ b c u : R} (hΔ : IsUnit Δ) (hu : IsUnit u)
+    (h : b ^ 2 - 4 * c = Δ * u ^ 2) :
+    Algebra.Etale R (QuadraticAlgebra R (-c) (-b)) ∧
+      Nonempty (QuadraticAlgebra (Localization.Away (2 : R)) (algebraMap R _ Δ) 0
+        ≃ₐ[Localization.Away (2 : R)] QuadraticAlgebra (Localization.Away (2 : R))
+          (algebraMap R _ (-c)) (algebraMap R _ (-b))) := by
+  have hD : IsUnit (b ^ 2 - 4 * c) := h ▸ hΔ.mul (hu.pow 2)
+  refine ⟨etale_of_isUnit hD, ?_⟩
+  let _ : Invertible (2 : Localization.Away (2 : R)) := isUnit_two_away.invertible
+  obtain ⟨U, hU⟩ := hu.map (algebraMap R (Localization.Away (2 : R)))
+  rw [nonempty_algEquiv_iff_of_invertible_two]
+  refine ⟨isUnit_two_away.unit * U⁻¹, ?_⟩
+  have hb := congrArg (algebraMap R (Localization.Away (2 : R))) h
+  simp only [map_sub, map_pow, map_mul, map_ofNat] at hb
+  rw [← hU] at hb
+  rw [discr_def, discr_def, Units.val_mul, IsUnit.unit_spec, map_neg, map_neg]
+  have hUi : (U : Localization.Away (2 : R)) * ↑U⁻¹ = 1 := U.mul_inv
+  linear_combination (-4 * (↑U⁻¹ : Localization.Away (2 : R)) ^ 2) * hb +
+    (-4 * algebraMap R _ Δ * ((↑U⁻¹ : Localization.Away (2 : R)) * U + 1)) * hUi
+
+/-- **Lemma of p. 81, « only if »,** under the inserted hypothesis « `A_Δ` int. clos dans
+`(A_Δ)₂` ». If `B_Δ = A_Δ[T]/(T² + bT + c)` is étale (`b² - 4c` a unit, p. 79) and restricts on
+`A_{2Δ}` to `A_{2Δ}[U]/(U² - Δ)`, then `b² - 4c = Δu²` with `u ∈ A_Δ*`: the comparison of
+discriminants gives `u ∈ A_{2Δ}*` with `u² = (b² - 4c)/Δ ∈ A_Δ*`, so `u` is integral over `A_Δ`.
+`B_Δ` is taken with a basis `(1, T)`, as on pp. 78–79 under (e), `Pic A_Δ = 0`. -/
+@[montpellier "77, 81"]
+theorem page81_lemma_only_if [IsIntegrallyClosedIn R (Localization.Away (2 : R))] {Δ b c : R}
+    (hΔ : IsUnit Δ) (hD : IsUnit (b ^ 2 - 4 * c))
+    (e : QuadraticAlgebra (Localization.Away (2 : R)) (algebraMap R _ Δ) 0
+        ≃ₐ[Localization.Away (2 : R)] QuadraticAlgebra (Localization.Away (2 : R))
+          (algebraMap R _ (-c)) (algebraMap R _ (-b))) :
+    ∃ u : R, IsUnit u ∧ b ^ 2 - 4 * c = Δ * u ^ 2 := by
+  let _ : Invertible (2 : Localization.Away (2 : R)) := isUnit_two_away.invertible
+  obtain ⟨w, hw⟩ := nonempty_algEquiv_iff_of_invertible_two.mp ⟨e⟩
+  rw [discr_def, discr_def, map_neg, map_neg] at hw
+  set v : Localization.Away (2 : R) := 2 * ↑w⁻¹ with hv
+  have hwi : (w : Localization.Away (2 : R)) * ↑w⁻¹ = 1 := w.mul_inv
+  have hvΔ : v ^ 2 * algebraMap R _ Δ = algebraMap R _ (b ^ 2 - 4 * c) := by
+    simp only [hv, map_sub, map_pow, map_mul, map_ofNat]
+    linear_combination (↑w⁻¹ : Localization.Away (2 : R)) ^ 2 * hw +
+      (algebraMap R _ b ^ 2 - 4 * algebraMap R _ c) *
+        ((↑w⁻¹ : Localization.Away (2 : R)) * ↑w + 1) * hwi
+  obtain ⟨Δi, hΔi⟩ := hΔ.exists_right_inv
+  have hΔi' : algebraMap R (Localization.Away (2 : R)) Δ * algebraMap R _ Δi = 1 := by
+    rw [← map_mul, hΔi, map_one]
+  have hv2 : v ^ 2 = algebraMap R _ ((b ^ 2 - 4 * c) * Δi) := by
+    rw [map_mul, ← hvΔ]
+    linear_combination (-v ^ 2) * hΔi'
+  have hint : IsIntegral R v :=
+    ⟨X ^ 2 - C ((b ^ 2 - 4 * c) * Δi), monic_X_pow_sub_C _ two_ne_zero, by
+      rw [eval₂_sub, eval₂_X_pow, eval₂_C, hv2, sub_self]⟩
+  obtain ⟨y, hy⟩ := IsIntegrallyClosedIn.isIntegral_iff.mp hint
+  have hD' : b ^ 2 - 4 * c = Δ * y ^ 2 :=
+    IsIntegralClosure.algebraMap_injective R R (Localization.Away (2 : R))
+      (by rw [map_mul, map_pow, hy, ← hvΔ, mul_comm])
+  refine ⟨y, ?_, hD'⟩
+  rw [hD', sq] at hD
+  exact isUnit_of_mul_isUnit_left (isUnit_of_mul_isUnit_right hD)
+
+/-- **Lemma of p. 81**, as finally written: the exponent of `Δ` is `1` (« `Δu²` », the struck
+exponent read as nothing), with the inserted hypothesis that `A_Δ` is integrally closed in
+`(A_Δ)₂`. There is an étale quadratic `B_Δ = A_Δ[T]/(T² + bT + c)` (étale meaning `b² - 4c` a
+unit, p. 79; it is then étale, `etale_of_isUnit`) restricting on `A_{2Δ}` to
+`A_{2Δ}[U]/(U² - Δ)` iff `b² - 4c = Δu²` for some `b, c ∈ A_Δ`, `u ∈ A_Δ*`. -/
+@[montpellier "77, 81"]
+theorem page81_lemma [IsIntegrallyClosedIn R (Localization.Away (2 : R))] {Δ : R}
+    (hΔ : IsUnit Δ) :
+    (∃ b c : R, IsUnit (b ^ 2 - 4 * c) ∧
+      Nonempty (QuadraticAlgebra (Localization.Away (2 : R)) (algebraMap R _ Δ) 0
+        ≃ₐ[Localization.Away (2 : R)] QuadraticAlgebra (Localization.Away (2 : R))
+          (algebraMap R _ (-c)) (algebraMap R _ (-b)))) ↔
+      ∃ b c u : R, IsUnit u ∧ b ^ 2 - 4 * c = Δ * u ^ 2 := by
+  constructor
+  · rintro ⟨b, c, hD, ⟨e⟩⟩
+    obtain ⟨u, hu, h⟩ := page81_lemma_only_if hΔ hD e
+    exact ⟨b, c, u, hu, h⟩
+  · rintro ⟨b, c, u, hu, h⟩
+    exact ⟨b, c, h ▸ hΔ.mul (hu.pow 2), (page81_lemma_if hΔ hu h).2⟩
+
+/-- **Lemma of p. 81, the struck form fails.** With the struck exponent read as a free
+`ν ∈ ℕ` (« `b² - 4c = Δ^ν u²` »), « if » fails for `ν` even: `A = ℤ`, `Δ = 3`,
+`A_{2Δ} = ℤ[1/6]`, `(b, c, u, ν) = (1, 0, 1, 0)` give `b² - 4c = 3⁰ · 1²`, yet
+`A_{2Δ}[T]/(T² + T)` (split) is not `A_{2Δ}[U]/(U² - 3)`: `12` would be a square in `ℚ`. -/
+@[montpellier "77, 81"]
+theorem page81_lemma_struck_fails :
+    (1 : ℤ) ^ 2 - 4 * 0 = 3 ^ 0 * 1 ^ 2 ∧
+      IsEmpty (QuadraticAlgebra (Localization.Away (6 : ℤ)) 3 0 ≃ₐ[Localization.Away (6 : ℤ)]
+        QuadraticAlgebra (Localization.Away (6 : ℤ)) 0 (-1)) := by
+  refine ⟨by norm_num, ⟨fun e => ?_⟩⟩
+  have h6 : IsUnit (6 : Localization.Away (6 : ℤ)) := by
+    simpa only [map_ofNat] using
+      IsLocalization.Away.algebraMap_isUnit (S := Localization.Away (6 : ℤ)) (6 : ℤ)
+  have h23 : (2 : Localization.Away (6 : ℤ)) * 3 = 6 := by norm_num
+  have h2 : IsUnit (2 : Localization.Away (6 : ℤ)) :=
+    isUnit_of_mul_isUnit_left (by rw [h23]; exact h6)
+  let _ : Invertible (2 : Localization.Away (6 : ℤ)) := h2.invertible
+  obtain ⟨w, hw⟩ := nonempty_algEquiv_iff_of_invertible_two.mp ⟨e⟩
+  rw [discr_def, discr_def] at hw
+  let g : Localization.Away (6 : ℤ) →+* ℚ :=
+    IsLocalization.Away.lift (6 : ℤ) (g := Int.castRingHom ℚ) (by rw [map_ofNat]; norm_num)
+  have hg := congrArg g hw
+  simp only [map_add, map_pow, map_mul, map_ofNat, map_zero, map_neg, map_one] at hg
+  have hsq : IsSquare ((12 : ℤ) : ℚ) := ⟨g w, by push_cast; linear_combination hg⟩
+  rw [Rat.isSquare_intCast_iff] at hsq
+  obtain ⟨r, hr⟩ := hsq
+  have h1 : r ≤ 4 := by nlinarith
+  have h2 : -4 ≤ r := by nlinarith
+  interval_cases r <;> omega
 
 end Grothendieck.Folder77Extensions
