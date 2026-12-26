@@ -11,13 +11,13 @@ public import Grothendieck.Geometry.Folder85Factorisation
 import Grothendieck.Attr
 
 /-!
-# Folder 78, pages 117–127: cyclotomic polynomials modulo `p`
+# Folder 78, pages 117–128: cyclotomic polynomials modulo `p`, `ℤ[T, T⁻¹]` over `ℤ[U]`
 
 The pages « Polynômes cyclotomiques » of folder 78 (transcription `transcripts/78/batch-06.fr.tex`
 and `batch-07.fr.tex`, reading `transcripts/78/78.modern.tex`, §§ V–VI) reduce the cyclotomic
 polynomial `Φ_n` and the semi-cyclotomic polynomial `Ψ_n` (minimal polynomial of `ζ + ζ⁻¹`,
 `Folder85Factorisation.Psi`) modulo `p`, and read from them the order of a regular polygon in
-characteristic `p`. This file gives a verdict on the statements of pages 117–127 that are within
+characteristic `p`. This file gives a verdict on the statements of pages 117–128 that are within
 reach; the register `docs/registers/polygones-cyclotomie/` of the edition lists all of them.
 
 Page numbers are those of the archive (our transcription).
@@ -33,15 +33,25 @@ Page numbers are those of the archive (our transcription).
 * p. 122: `C_eq_S_sub_S`, `F_odd_eq_one_add_sum` and `Psi_prime_eq_sum`
   (`Ψ_p = S₀ + S₁ + ⋯ + S_{p'}`, with `S₀ = 1` and `S_j(T + T⁻¹) = T^j + T^{−j}`, mathlib's
   rescaled Chebyshev polynomials `Polynomial.Chebyshev.C`).
+* p. 122: `X_pow_eq_sum` (`Uⁿ = Σ_{0 ≤ i ≤ [n/2]} C(n, i) S_{n−2i}(U)`, with the page's `S`,
+  `S₀ = 1`), from `two_mul_X_pow` (`2Uⁿ = Σ_k C(n, k) C_{n−2k}`).
+* p. 123: `Phi_two_mul_prime` (`Φ_{2p} = 1 − T + ⋯ + T^{p−1}`), `Psi_two_mul`
+  (`Ψ_{2p}(T) = (−1)^{p'} Ψ_p(−T)`) and `Psi_two_mul_eq_sum`
+  (`Ψ_{2p} = (−1)^{p'}(S₀ − S₁ + ⋯ + (−1)^{p'} S_{p'})`), for `p = 2p' + 1` an odd prime.
 * p. 124: `page124_fails` (the closing line « `F_p ≡ (T − 1)^{p'} mod p` » fails at `p = 3`);
   the correct `(U − 2)^{p'}` of the same page is `Literature`'s `Psi_mod_p`.
 * p. 125: `zeta_sub_one_mul` (`(ζ − 1)(ζ⁻¹ − 1) = 2 − (ζ + ζ⁻¹)`).
 * p. 127: `Psi_prime_eval_two` (`Ψ_p(2) = p`, answering the page's « `F_p(2) = p` ? »),
   `Psi_seven_eval_two` (the page's check `Ψ₇(2) = 7`).
+* p. 128: with `ofU : ℤ[U] → ℤ[T, T⁻¹]`, `U ↦ T + T⁻¹`: `exists_eq_ofU_add_T_mul` and
+  `eq_zero_of_ofU_add_T_mul` (`A = ℤ[T, T⁻¹]` is free over `B = ℤ[U]` with basis `1, T`, his
+  proof: apply `σ : T ↦ T⁻¹`), `invert_eq_self_iff` (`A^σ = B`). The quotients
+  `A_n = B_n ⊕ B_n T` are not done.
+* On the way: `T_one_mul_T_one` (`T² = UT − 1`), `ofU_injective`.
 
 ## References
 
-* A. Grothendieck, folder 78 (Montpellier), pp. 117–127.
+* A. Grothendieck, folder 78 (Montpellier), pp. 117–128.
 -/
 
 @[expose] public section
@@ -146,5 +156,297 @@ theorem Psi_prime_eval_two {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) : (Psi p).eva
 @[montpellier "78, 127"]
 theorem Psi_seven_eval_two : (Psi 7).eval 2 = 7 :=
   Psi_prime_eval_two (by norm_num) (by norm_num)
+
+/-! ### Page 122: `Uⁿ` in terms of the `S_j` -/
+
+/-- The page's `S_j ∈ ℤ[U]`: `S₀ = 1` and `S_j(T + T⁻¹) = T^j + T^{−j}` for `j ≥ 1`
+(`S_j = Chebyshev.C ℤ j`; note `Chebyshev.C ℤ 0 = 2`). -/
+noncomputable def S (j : ℕ) : ℤ[X] := if j = 0 then 1 else Chebyshev.C ℤ j
+
+/-- `2Uⁿ = Σ_{0 ≤ k ≤ n} C(n, k) C_{n − 2k}`, the binomial formula for `(T + T⁻¹)ⁿ`. -/
+theorem two_mul_X_pow (n : ℕ) :
+    2 * X ^ n = ∑ k ∈ Finset.range (n + 1),
+      (n.choose k : ℤ[X]) * Chebyshev.C ℤ ((n : ℤ) - 2 * k) := by
+  induction n with
+  | zero => simp [Chebyshev.C_zero]
+  | succ n ih =>
+    have hX : ∀ m : ℤ, Chebyshev.C ℤ m * X = Chebyshev.C ℤ (m + 1) + Chebyshev.C ℤ (m - 1) :=
+      fun m => by rw [Chebyshev.C_add_one]; ring
+    have h2 := Finset.sum_range_succ'
+      (fun k => (n.choose k : ℤ[X]) * Chebyshev.C ℤ ((n : ℤ) + 1 - 2 * k)) (n + 1)
+    rw [Finset.sum_range_succ, Nat.choose_succ_self, Nat.cast_zero, zero_mul, add_zero] at h2
+    have e1 : ∀ k ∈ Finset.range (n + 1),
+        (n.choose k : ℤ[X]) * Chebyshev.C ℤ ((n : ℤ) - 2 * k) * X =
+          (n.choose k : ℤ[X]) * Chebyshev.C ℤ ((n : ℤ) + 1 - 2 * ((k : ℤ) + 1)) +
+            (n.choose k : ℤ[X]) * Chebyshev.C ℤ ((n : ℤ) + 1 - 2 * k) := by
+      intro k _
+      rw [mul_assoc, hX, mul_add, add_comm]
+      congr 3 <;> ring
+    rw [pow_succ, ← mul_assoc, ih, Finset.sum_mul, Finset.sum_congr rfl e1,
+      Finset.sum_add_distrib, h2, Finset.sum_range_succ' _ (n + 1)]
+    simp only [Nat.choose_succ_succ', Nat.cast_add, add_mul, Finset.sum_add_distrib,
+      Nat.choose_zero_right]
+    push_cast
+    ring
+
+theorem sum_range_symm_even {M : Type*} [AddCommMonoid M] (m : ℕ) (F : ℕ → M)
+    (hF : ∀ k ≤ 2 * m, F (2 * m - k) = F k) :
+    ∑ k ∈ Finset.range (2 * m + 1), F k = 2 • ∑ i ∈ Finset.range m, F i + F m := by
+  rw [show 2 * m + 1 = m + (m + 1) by ring, Finset.sum_range_add, Finset.sum_range_succ',
+    add_zero, two_nsmul, add_assoc]
+  congr 2
+  rw [← Finset.sum_range_reflect F m]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  rw [Finset.mem_range] at hx
+  rw [show m + (x + 1) = 2 * m - (m - 1 - x) by omega, hF _ (by omega)]
+
+theorem sum_range_symm_odd {M : Type*} [AddCommMonoid M] (m : ℕ) (F : ℕ → M)
+    (hF : ∀ k ≤ 2 * m + 1, F (2 * m + 1 - k) = F k) :
+    ∑ k ∈ Finset.range (2 * m + 2), F k = 2 • ∑ i ∈ Finset.range (m + 1), F i := by
+  rw [show 2 * m + 2 = (m + 1) + (m + 1) by ring, Finset.sum_range_add, two_nsmul]
+  congr 1
+  rw [← Finset.sum_range_reflect F (m + 1)]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  rw [Finset.mem_range] at hx
+  rw [show m + 1 + x = 2 * m + 1 - (m + 1 - 1 - x) by omega, hF _ (by omega)]
+
+/-- **Page 122.** `Uⁿ = Σ_{0 ≤ i ≤ [n/2]} C(n, i) S_{n−2i}(U)`, the page's recursive computation
+of the `S_n`. For `n` even the middle term is `C(n, n/2) S₀ = C(n, n/2)`, as written: no factor
+`½` is needed since `S₀ = 1`. The page states it for `n ≥ 1`; it holds for `n = 0` too. -/
+@[montpellier "78, 122"]
+theorem X_pow_eq_sum (n : ℕ) :
+    X ^ n = ∑ i ∈ Finset.range (n / 2 + 1), (n.choose i : ℤ[X]) * S (n - 2 * i) := by
+  set F : ℕ → ℤ[X] := fun k => (n.choose k : ℤ[X]) * Chebyshev.C ℤ ((n : ℤ) - 2 * k) with hF
+  have hsym : ∀ k ≤ n, F (n - k) = F k := by
+    intro k hk
+    simp only [hF]
+    rw [Nat.choose_symm hk, Nat.cast_sub hk, ← Chebyshev.C_neg]
+    congr 2
+    ring
+  have hS : ∀ i, 2 * i < n → 2 * ((n.choose i : ℤ[X]) * S (n - 2 * i)) = 2 * F i := by
+    intro i hi
+    rw [S, ite_eq_right_iff.2 (fun h => absurd h (by omega)), Nat.cast_sub hi.le]
+    push_cast
+    rfl
+  apply mul_left_cancel₀ (two_ne_zero : (2 : ℤ[X]) ≠ 0)
+  rw [two_mul_X_pow, Finset.mul_sum]
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
+  · rw [sum_range_symm_even m F hsym, show 2 * m / 2 = m by omega, Finset.sum_range_succ,
+      Finset.sum_congr rfl fun i hi => hS i (by rw [Finset.mem_range] at hi; omega),
+      ← Finset.mul_sum, S, ite_eq_left_iff.2 (fun h => absurd (by omega) h)]
+    simp only [hF, Nat.cast_ofNat, nsmul_eq_mul]
+    rw [show ((2 * m : ℕ) : ℤ) - 2 * m = 0 by push_cast; ring, Chebyshev.C_zero]
+    ring
+  · rw [sum_range_symm_odd m F hsym, show (2 * m + 1) / 2 = m by omega,
+      Finset.sum_congr rfl fun i hi => hS i (by rw [Finset.mem_range] at hi; omega),
+      ← Finset.mul_sum, nsmul_eq_mul, Nat.cast_ofNat]
+
+/-! ### Page 123: `Φ_{2p}` and `Ψ_{2p}` -/
+
+/-- `Φ_{2p}(T) = Φ_p(−T)` for `p` an odd prime, from `Φ_p(T²) = Φ_{2p}(T) Φ_p(T)`. -/
+theorem cyclotomic_two_mul_prime {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) :
+    cyclotomic (2 * p) ℤ = (cyclotomic p ℤ).comp (-X) := by
+  have := Fact.mk hp
+  have hodd : Odd p := hp.odd_of_ne_two h2
+  have e := cyclotomic_expand_eq_cyclotomic_mul Nat.prime_two
+    (fun h => (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h)) ℤ
+  rw [mul_comm 2 p]
+  apply mul_right_cancel₀ (cyclotomic_ne_zero p ℤ)
+  rw [← e, expand_eq_comp_X_pow]
+  apply mul_right_cancel₀ (show (X ^ 2 - 1 : ℤ[X]) ≠ 0 by
+    simpa using (monic_X_pow_sub_C (1 : ℤ) two_ne_zero).ne_zero)
+  have hA := geom_sum_mul ((X : ℤ[X]) ^ 2) p
+  have hB := geom_sum_mul (-X : ℤ[X]) p
+  have hC := geom_sum_mul (X : ℤ[X]) p
+  rw [cyclotomic_prime ℤ p, sum_comp, sum_comp]
+  simp only [pow_comp, X_comp]
+  have hneg : (-X : ℤ[X]) ^ p = -X ^ p := hodd.neg_pow X
+  linear_combination hA + ((∑ i ∈ Finset.range p, (X : ℤ[X]) ^ i) * (X - 1)) * hB +
+    ((-X : ℤ[X]) ^ p - 1) * hC + (X ^ p - 1) * hneg
+
+/-- **Page 123.** `Φ_{2p}(T) = 1 − T + T² − ⋯ + (−1)^{p−1} T^{p−1}` for `p` an odd prime. -/
+@[montpellier "78, 123"]
+theorem Phi_two_mul_prime {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) :
+    cyclotomic (2 * p) ℤ = ∑ i ∈ Finset.range p, (-X) ^ i := by
+  have := Fact.mk hp
+  rw [cyclotomic_two_mul_prime hp h2, cyclotomic_prime ℤ p, sum_comp]
+  simp only [pow_comp, X_comp]
+
+/-- `φ(2p)/2 = φ(p)/2 = p'` for `p` an odd prime. -/
+theorem natDegree_Psi_two_mul {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) :
+    (Psi (2 * p)).natDegree = (p - 1) / 2 ∧ (Psi p).natDegree = (p - 1) / 2 := by
+  have h3 : 3 ≤ p := by have := hp.two_le; omega
+  have hc : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm h2)
+  have e1 := two_mul_natDegree_Psi (d := 2 * p) (by omega)
+  have e2 := two_mul_natDegree_Psi (d := p) h3
+  rw [Nat.totient_mul hc, Nat.totient_two, Nat.totient_prime hp, one_mul] at e1
+  rw [Nat.totient_prime hp] at e2
+  omega
+
+/-- **Page 123.** `Ψ_{2p}(T) = (−1)^{p'} Ψ_p(−T)` for `p = 2p' + 1` an odd prime (the page writes
+`Φ_p(−T)`, the letter read `Φ`; the formula needs `Ψ_p`, as the next line shows). -/
+@[montpellier "78, 123"]
+theorem Psi_two_mul {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) :
+    Psi (2 * p) = (-1) ^ ((p - 1) / 2) * (Psi p).comp (-X) := by
+  have h3 : 3 ≤ p := by have := hp.two_le; omega
+  obtain ⟨hd2, hd1⟩ := natDegree_Psi_two_mul hp h2
+  apply map_injective (algebraMap ℤ ℂ) (RingHom.injective_int _)
+  apply Polynomial.funext
+  intro w
+  obtain ⟨z, hz0, rfl⟩ := IsAlgClosed.exists_eq_add_inv w
+  rw [eval_map_algebraMap, eval_map_algebraMap]
+  have e1 : z ^ ((p - 1) / 2) * aeval (z + z⁻¹) (Psi (2 * p)) = eval z (cyclotomic (2 * p) ℂ) := by
+    rw [← hd2, ← aeval_compAddInv _ hz0, compAddInv_Psi (by omega), aeval_def,
+      eval₂_eq_eval_map, map_cyclotomic]
+  have e2 : (-z) ^ ((p - 1) / 2) * aeval (-z + (-z)⁻¹) (Psi p) = eval (-z) (cyclotomic p ℂ) := by
+    rw [← hd1, ← aeval_compAddInv _ (neg_ne_zero.2 hz0), compAddInv_Psi h3, aeval_def,
+      eval₂_eq_eval_map, map_cyclotomic]
+  have e3 : eval z (cyclotomic (2 * p) ℂ) = eval (-z) (cyclotomic p ℂ) := by
+    rw [← map_cyclotomic_int (2 * p) ℂ, cyclotomic_two_mul_prime hp h2, Polynomial.map_comp,
+      eval_comp, Polynomial.map_neg, Polynomial.map_X, eval_neg, eval_X, map_cyclotomic_int]
+  apply mul_left_cancel₀ (pow_ne_zero ((p - 1) / 2) hz0)
+  rw [e1, e3, ← e2, map_mul, map_pow, map_neg, map_one, aeval_comp, map_neg, aeval_X, ← neg_inv,
+    show -z + -z⁻¹ = -(z + z⁻¹) by ring, neg_pow z]
+  ring
+
+/-- `S_n(−U) = (−1)ⁿ S_n(U)` for the rescaled Chebyshev polynomials. -/
+theorem C_comp_neg_X (n : ℕ) :
+    (Chebyshev.C ℤ (n : ℤ)).comp (-X) = (-1) ^ n * Chebyshev.C ℤ (n : ℤ) := by
+  induction n using Nat.twoStepInduction with
+  | zero => simp [Chebyshev.C_zero]
+  | one => simp [Chebyshev.C_one]
+  | more n ih0 ih1 =>
+    have h := Chebyshev.C_add_two ℤ (n : ℤ)
+    push_cast at ih1 ⊢
+    rw [h, sub_comp, mul_comp, X_comp, ih1, ih0]
+    ring
+
+/-- **Page 123.** `Ψ_{2p} = (−1)^{p'} (S₀ − S₁ + ⋯ + (−1)^{p'} S_{p'})` for `p = 2p' + 1` an odd
+prime, `S₀ = 1`, `S_j = Chebyshev.C ℤ j` for `j ≥ 1`. -/
+@[montpellier "78, 123"]
+theorem Psi_two_mul_eq_sum {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) :
+    Psi (2 * p) = (-1) ^ ((p - 1) / 2) *
+      (1 + ∑ j ∈ Finset.Icc 1 ((p - 1) / 2), (-1) ^ j * Chebyshev.C ℤ (j : ℤ)) := by
+  rw [Psi_two_mul hp h2, Psi_prime_eq_sum hp h2, add_comp, one_comp, sum_comp]
+  simp only [C_comp_neg_X]
+
+/-! ### Page 128: `A = ℤ[T, T⁻¹]` is free over `B = ℤ[U]` with basis `1, T` -/
+
+/-- `B = ℤ[U] → A = ℤ[T, T⁻¹]`, `U ↦ T + T⁻¹`. -/
+noncomputable def ofU : ℤ[X] →ₐ[ℤ] LaurentPolynomial ℤ :=
+  aeval (LaurentPolynomial.T 1 + LaurentPolynomial.T (-1))
+
+theorem ofU_X : ofU X = LaurentPolynomial.T 1 + LaurentPolynomial.T (-1) := aeval_X _
+
+/-- `T² = UT − 1` in `A`. -/
+theorem T_one_mul_T_one : (LaurentPolynomial.T 1 : LaurentPolynomial ℤ) * LaurentPolynomial.T 1 =
+    ofU X * LaurentPolynomial.T 1 - 1 := by
+  rw [ofU_X, add_mul, ← LaurentPolynomial.T_add, ← LaurentPolynomial.T_add]
+  simp only [Int.reduceAdd, LaurentPolynomial.T_zero, add_sub_cancel_right]
+
+/-- Evaluating `A` at `T = z ∈ ℂ*` sends the image of `f ∈ B` to `f(z + z⁻¹)`. -/
+theorem eval₂_ofU (f : ℤ[X]) {z : ℂ} (hz : z ≠ 0) :
+    LaurentPolynomial.eval₂ (Int.castRingHom ℂ) (Units.mk0 z hz) (ofU f) = aeval (z + z⁻¹) f := by
+  have h : (LaurentPolynomial.eval₂ (Int.castRingHom ℂ) (Units.mk0 z hz)).comp
+      (ofU : ℤ[X] →+* LaurentPolynomial ℤ) = (aeval (z + z⁻¹) : ℤ[X] →ₐ[ℤ] ℂ).toRingHom :=
+    Polynomial.ringHom_ext (fun a => by simp) (by simp [ofU_X])
+  exact RingHom.congr_fun h f
+
+/-- If `(T − T⁻¹) g(T + T⁻¹) = 0` in `A`, then `g = 0`. -/
+theorem eq_zero_of_mul_ofU {g : ℤ[X]}
+    (h : (LaurentPolynomial.T 1 - LaurentPolynomial.T (-1)) * ofU g = 0) : g = 0 := by
+  apply map_injective (algebraMap ℤ ℂ) (RingHom.injective_int _)
+  rw [Polynomial.map_zero]
+  apply Polynomial.eq_zero_of_infinite_isRoot
+  refine Set.Infinite.mono (s := ({2, -2} : Set ℂ)ᶜ) ?_ (Set.toFinite _).infinite_compl
+  intro w hw
+  simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hw
+  obtain ⟨z, hz0, rfl⟩ := IsAlgClosed.exists_eq_add_inv w
+  have h1 : z ^ 2 ≠ 1 := by
+    intro h1
+    rcases mul_self_eq_one_iff.1 ((sq z).symm.trans h1) with rfl | rfl <;> norm_num at hw
+  have hz : z - z⁻¹ ≠ 0 := by
+    intro h0
+    apply h1
+    field_simp at h0
+    linear_combination h0
+  have e := congrArg (LaurentPolynomial.eval₂ (Int.castRingHom ℂ) (Units.mk0 z hz0)) h
+  rw [map_mul, eval₂_ofU, map_sub, LaurentPolynomial.eval₂_T, LaurentPolynomial.eval₂_T,
+    map_zero] at e
+  simp only [zpow_one, Units.val_mk0, zpow_neg, Units.val_inv_eq_inv_val] at e
+  rw [Set.mem_ofPred_eq, IsRoot.def, eval_map_algebraMap]
+  exact (mul_eq_zero.1 e).resolve_left hz
+
+theorem ofU_injective : Function.Injective ofU := by
+  intro f g h
+  rw [← sub_eq_zero]
+  apply eq_zero_of_mul_ofU
+  rw [map_sub, h, sub_self, mul_zero]
+
+/-- `σ : T ↦ T⁻¹` fixes the image of `B`. -/
+theorem invert_ofU (f : ℤ[X]) : LaurentPolynomial.invert (ofU f) = ofU f := by
+  have h : (LaurentPolynomial.invert : LaurentPolynomial ℤ ≃ₐ[ℤ] _).toAlgHom.comp ofU = ofU :=
+    Polynomial.algHom_ext (by simp [ofU_X, add_comm])
+  exact AlgHom.congr_fun h f
+
+/-- **Page 128.** Every element of `A = ℤ[T, T⁻¹]` is `F(U) + T G(U)` with `F, G ∈ B = ℤ[U]`,
+`U = T + T⁻¹`. -/
+@[montpellier "78, 128"]
+theorem exists_eq_ofU_add_T_mul (a : LaurentPolynomial ℤ) :
+    ∃ f g : ℤ[X], a = ofU f + LaurentPolynomial.T 1 * ofU g := by
+  have hT : ∀ n : ℤ, ∃ f g : ℤ[X],
+      (LaurentPolynomial.T n : LaurentPolynomial ℤ) = ofU f + LaurentPolynomial.T 1 * ofU g := by
+    intro n
+    induction n using Int.induction_on with
+    | zero => exact ⟨1, 0, by rw [LaurentPolynomial.T_zero, map_one, map_zero, mul_zero,
+        add_zero]⟩
+    | succ i ih =>
+      obtain ⟨f, g, h⟩ := ih
+      refine ⟨-g, f + X * g, ?_⟩
+      rw [LaurentPolynomial.T_add, h, map_neg, map_add, map_mul]
+      linear_combination ofU g * T_one_mul_T_one
+    | pred i ih =>
+      obtain ⟨f, g, h⟩ := ih
+      refine ⟨X * f + g, -f, ?_⟩
+      have hm : (LaurentPolynomial.T (-1) : LaurentPolynomial ℤ) = ofU X - LaurentPolynomial.T 1 :=
+        by rw [ofU_X]; ring
+      rw [sub_eq_add_neg, LaurentPolynomial.T_add, h, hm, map_neg, map_add, map_mul]
+      linear_combination (-ofU g) * T_one_mul_T_one
+  induction a using LaurentPolynomial.induction_on' with
+  | add p q hp hq =>
+    obtain ⟨f₁, g₁, rfl⟩ := hp
+    obtain ⟨f₂, g₂, rfl⟩ := hq
+    exact ⟨f₁ + f₂, g₁ + g₂, by rw [map_add, map_add]; ring⟩
+  | C_mul_T n a =>
+    obtain ⟨f, g, h⟩ := hT n
+    refine ⟨Polynomial.C a * f, Polynomial.C a * g, ?_⟩
+    rw [h, map_mul, map_mul, ofU, aeval_C, LaurentPolynomial.C_eq_algebraMap]
+    ring
+
+/-- **Page 128.** The decomposition is unique: `F(U) + T G(U) = 0` forces `F = G = 0` (his proof:
+apply `σ`, `T ↦ T⁻¹`, and subtract). So `A` is free over `B` with basis `1, T`. -/
+@[montpellier "78, 128"]
+theorem eq_zero_of_ofU_add_T_mul {f g : ℤ[X]}
+    (h : ofU f + LaurentPolynomial.T 1 * ofU g = 0) : f = 0 ∧ g = 0 := by
+  have h' := congrArg LaurentPolynomial.invert h
+  rw [map_add, map_mul, invert_ofU, invert_ofU, LaurentPolynomial.invert_T, map_zero] at h'
+  have hg : g = 0 := eq_zero_of_mul_ofU (by linear_combination h - h')
+  subst hg
+  rw [map_zero, mul_zero, add_zero] at h
+  exact ⟨ofU_injective (h.trans (map_zero ofU).symm), rfl⟩
+
+/-- **Page 128.** `A^σ = B`: the elements of `ℤ[T, T⁻¹]` fixed by `T ↦ T⁻¹` are the `F(T + T⁻¹)`.
+-/
+@[montpellier "78, 128"]
+theorem invert_eq_self_iff (a : LaurentPolynomial ℤ) :
+    LaurentPolynomial.invert a = a ↔ ∃ f : ℤ[X], ofU f = a := by
+  constructor
+  · intro ha
+    obtain ⟨f, g, rfl⟩ := exists_eq_ofU_add_T_mul a
+    rw [map_add, map_mul, invert_ofU, invert_ofU, LaurentPolynomial.invert_T] at ha
+    have hg : g = 0 := eq_zero_of_mul_ofU (by linear_combination -ha)
+    exact ⟨f, by rw [hg, map_zero, mul_zero, add_zero]⟩
+  · rintro ⟨f, rfl⟩
+    exact invert_ofU f
 
 end Grothendieck.Folder78Cyclotomic
