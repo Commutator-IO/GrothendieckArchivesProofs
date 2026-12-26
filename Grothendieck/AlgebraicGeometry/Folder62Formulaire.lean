@@ -46,6 +46,7 @@ His letters are kept; on pages 8–16 his `x` has a pole of order 3 and his `y` 
   4), 5) (`p27_conj`), and the three
   involutions as the only elements of order 2 (`p27_order_two`); `σ² = 1`, and `σ` commutes
   with `𝔖₃` without being in it (`p27_sigma`); `σ 0 = 2`, `σ 1 = −1` (`p29_sigma_values`).
+  Over a field, a Möbius map permuting `0, 1, ∞` is one of the six (`p27_automorphisms`).
 * p. 29: the fixed points `(1, −1)`, `(∞, ½)`, `(0, 2)` of `λ, μ, ν` and `Φ₆` for `φ`
   (`p29_fixed`), also the fixed points of `σ` (`p29_sigma_fixed`).
 * pp. 37–39: `x'`, `x''` (`p37_roots`); `f(t)`, its expanded form and `f = v⁻¹hu`
@@ -434,6 +435,46 @@ theorem p27_sigma :
       ¬ Proj Msig Mlam ∧
       ¬ Proj Msig Mmu ∧ ¬ Proj Msig Mnu := by
   refine ⟨⟨-3, by decide⟩, by decide⟩
+
+/-- A `2 × 2` matrix is `k` times an integer matrix, entry by entry. -/
+theorem mat_eq {a b c d k : K} (n₀₀ n₀₁ n₁₀ n₁₁ : ℤ) (ha : a = k * n₀₀) (hb : b = k * n₀₁)
+    (hc : c = k * n₁₀) (hd : d = k * n₁₁) :
+    !![a, b; c, d] = k • (!![n₀₀, n₀₁; n₁₀, n₁₁] : Matrix (Fin 2) (Fin 2) ℤ).map Int.cast := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp only [Matrix.smul_apply, Matrix.map_apply,
+    Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.empty_val', Matrix.cons_val_fin_one, smul_eq_mul, Fin.zero_eta, Fin.mk_one,
+    Fin.isValue] <;> assumption
+
+/-- **Page 27** (« Le groupe des automorphismes s'identifie au groupe `𝔖₃` des permutations des
+trois points `0, 1, ∞` »), over a field: a Möbius map `t ↦ (at + b)/(ct + d)`, `ad − bc ≠ 0`,
+sending each of `0 = (0 : 1)`, `∞ = (1 : 0)`, `1 = (1 : 1)` to one of them (`(b : d)`, `(a : c)`,
+`(a + b : c + d)` each with first coordinate `0`, or equal coordinates, or second coordinate `0`)
+is, up to a scalar, one of `1, φ, ψ, λ, μ, ν`. -/
+@[montpellier "62, 27"]
+theorem p27_automorphisms {a b c d : K} (hdet : a * d - b * c ≠ 0)
+    (h0 : b = 0 ∨ b = d ∨ d = 0) (hinf : a = 0 ∨ a = c ∨ c = 0)
+    (h1 : a + b = 0 ∨ a + b = c + d ∨ c + d = 0) :
+    ∃ k : K, k ≠ 0 ∧ ∃ N ∈ [1, Mphi, Mpsi, Mlam, Mmu, Mnu],
+      !![a, b; c, d] = k • N.map (Int.cast : ℤ → K) := by
+  have e1 : (1 : Matrix (Fin 2) (Fin 2) ℤ) = !![1, 0; 0, 1] := by
+    ext i j; fin_cases i <;> fin_cases j <;> rfl
+  rcases h0 with h0 | h0 | h0 <;> rcases hinf with h2 | h2 | h2 <;>
+    rcases h1 with h1 | h1 | h1 <;>
+    first
+    | exact absurd (by grind) hdet
+    | exact ⟨a, fun h => hdet (by grind), 1, List.mem_cons_self, e1 ▸ mat_eq _ _ _ _
+        (by grind) (by grind) (by grind) (by grind)⟩
+    | exact ⟨a, fun h => hdet (by grind), Mphi, by decide, mat_eq _ _ _ _
+        (by grind) (by grind) (by grind) (by grind)⟩
+    | exact ⟨b, fun h => hdet (by grind), Mpsi, by decide, mat_eq _ _ _ _
+        (by grind) (by grind) (by grind) (by grind)⟩
+    | exact ⟨b, fun h => hdet (by grind), Mlam, by decide, mat_eq _ _ _ _
+        (by grind) (by grind) (by grind) (by grind)⟩
+    | exact ⟨b, fun h => hdet (by grind), Mmu, by decide, mat_eq _ _ _ _
+        (by grind) (by grind) (by grind) (by grind)⟩
+    | exact ⟨a, fun h => hdet (by grind), Mnu, by decide, mat_eq _ _ _ _
+        (by grind) (by grind) (by grind) (by grind)⟩
 
 end Substitutions
 

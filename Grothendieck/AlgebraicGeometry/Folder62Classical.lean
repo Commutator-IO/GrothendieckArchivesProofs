@@ -53,7 +53,7 @@ under the page's names, and the algebraic identities between the classical formu
 * p. 85: `Θ` is odd in `v` (`p85_theta_odd`); `Θ(v + 1|t) = −Θ(v|t)`, `Θ(v + 2|t) = Θ(v|t)`,
   `Θ(v + t|t) = Θ(v|t) e^{−2iπv − iπt − iπ}` (`p85_theta_add_one`, `p85_theta_add_two`,
   `p85_theta_add_t`), `Θ(v|t + 4) = −Θ(v|t)`, `Θ(v|t + 8) = Θ(v|t)` (`p85_theta_t_add_four`,
-  `p85_theta_t_add_eight`), term by term.
+  `p85_theta_t_add_eight`), term by term; `Θ` vanishes at every `m₁ + m₂t` (`p85_theta_zeros`).
 * pp. 86–88: `Θ(v|t) = i e^{iπt/4 − iπv} θ(v + ½ − t/2 | t)` with Mathlib's `jacobiTheta₂`
   (`Θ_eq_jacobiTheta₂`); the sine form (6) (`p86_sine_form`); (7),
   `Σ e^{−an² + bn + c} = −e^{c + b/2 − a/4} Θ((b − a − iπ)/2iπ | ia/π)` (`p86_sum`); the boxed
@@ -647,6 +647,41 @@ theorem p85_theta_t_add_four (v t : ℂ) : Θ v (t + 4) = -Θ v t := by
 @[montpellier "62, 85"]
 theorem p85_theta_t_add_eight (v t : ℂ) : Θ v (t + 8) = Θ v t := by
   rw [show t + 8 = t + 4 + 4 by ring, p85_theta_t_add_four, p85_theta_t_add_four, neg_neg]
+
+theorem Θ_add_int_eq_zero_iff (v t : ℂ) (m : ℤ) : Θ (v + m) t = 0 ↔ Θ v t = 0 := by
+  induction m using Int.induction_on with
+  | zero => simp
+  | succ m ih =>
+    rw [← ih, show v + ((m + 1 : ℤ) : ℂ) = v + ((m : ℤ) : ℂ) + 1 by push_cast; ring,
+      p85_theta_add_one, neg_eq_zero]
+  | pred m ih =>
+    rw [← ih, show v + ((-(m : ℤ) : ℤ) : ℂ) = v + ((-(m : ℤ) - 1 : ℤ) : ℂ) + 1 by push_cast; ring,
+      p85_theta_add_one, neg_eq_zero]
+
+theorem Θ_add_int_mul_eq_zero_iff (v t : ℂ) (m : ℤ) : Θ (v + m * t) t = 0 ↔ Θ v t = 0 := by
+  have step : ∀ w, Θ (w + t) t = 0 ↔ Θ w t = 0 := fun w => by
+    rw [p85_theta_add_t, mul_eq_zero, or_iff_left (exp_ne_zero _)]
+  induction m using Int.induction_on with
+  | zero => simp
+  | succ m ih =>
+    rw [show v + ((m + 1 : ℤ) : ℂ) * t = v + ((m : ℤ) : ℂ) * t + t by push_cast; ring]
+    exact (step _).trans ih
+  | pred m ih =>
+    have h := step (v + ((-(m : ℤ) - 1 : ℤ) : ℂ) * t)
+    rw [show v + ((-(m : ℤ) - 1 : ℤ) : ℂ) * t + t = v + ((-(m : ℤ) : ℤ) : ℂ) * t by
+      push_cast; ring] at h
+    exact h.symm.trans ih
+
+/-- **Page 85** (« Les zéros de `Θ(v|t)` … ce sont les nombres `v = m₁ + m₂t` »): `Θ` vanishes at
+every `m₁ + m₂t` (from `Θ(0|t) = 0` and (4)); that there are no other zeros is not formalised. -/
+@[montpellier "62, 85"]
+theorem p85_theta_zeros (t : ℂ) (m₁ m₂ : ℤ) : Θ (m₁ + m₂ * t) t = 0 := by
+  have h0 : Θ 0 t = 0 := by
+    have h := p85_theta_odd 0 t
+    rw [neg_zero] at h
+    exact CharZero.eq_neg_self_iff.1 h
+  rw [← zero_add (m₁ : ℂ), Θ_add_int_mul_eq_zero_iff, Θ_add_int_eq_zero_iff]
+  exact h0
 
 /-! ### Pages 86–88: `Θ` as a Jacobi theta function, the transformation `t ↦ −1/t` -/
 
