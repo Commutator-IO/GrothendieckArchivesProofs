@@ -26,11 +26,17 @@ the order of the pages. Page numbers are ours (the archive's).
 * `page9_faces` (Proposition, pp. 9–10): if `2 ≠ 0` and `(x, y)` is a basis, the third vertex
   of a face on the edge `{ẋ, ẏ}` is `±(x + y)` or `±(x − y)`, and these two are distinct.
 * `page21_stab` (pp. 21–22): an automorphism fixing the three vertices of a face is `± id`.
+* `page24_card_SL_prime_pow`, `page24_card_SL_mul`, `page24_card_SL` (pp. 24–25, (54)–(55)):
+  `card SL(2, ℤ/p^ν) = p(p − 1)(p + 1)p^{3(ν−1)}`, multiplicative in `n` (Chinese remainders), so
+  `card SL(2, ℤ/n) = ∏ p(p − 1)(p + 1)p^{3(ν_p−1)}`; `page24_card_SL_primeFactors`: the same
+  as `n³∏(1 − 1/p²)`; `page24_card_SL_six_seven`: `N = 144, 336` for `n = 6, 7`.
 * `page27_relations`, `page27_orders` (pp. 27, 36): the matrices `λ₀, λ₁, λ_∞`, `r₀, r₁, r_∞` of
   the « formulaire » satisfy the relations of the cartographic groups, `λ_∞λ₁λ₀ = 1` in
   `SL(2, ℤ)` itself, and `λ_∞³ = λ₁² = −1`; `page33_flags`: the flag automorphisms of
   pp. 32–34 are `r₀, −r₁, −r_∞`, of determinant `−1`, with products `λ₀, −λ₁, −λ_∞`, and
   `(−λ_∞)³ = 1` (the choice (88)).
+* `page36_presentation`, `pslEquiv` (pp. 27, 36): `SL(2, ℤ)' ≃ {λ̇₁, λ̇_∞ ∣ λ̇₁² = λ̇_∞³ = 1}`,
+  i.e. `PSL(2, ℤ) ≃ ℤ/2 * ℤ/3`, by ping-pong on the upper half-plane.
 * `page39_center_four` (p. 39): over `ℤ/4`, `(1 2; 2 −1)` is central in `GL(2, ℤ/4)` modulo `±1`.
 * `page46_fails` (p. 46): « l'unique orbite de cardinal `φ(n)/2` » is not unique for `n = 10`.
 * `page66_int`, `page66_zmod5` (pp. 66–67): three vectors pairwise in basis satisfy
@@ -39,6 +45,8 @@ the order of the pages. Page numbers are ours (the archive's).
 * `page80_semilocal_fails` (pp. 80–81): « p. ex. `Λ` ½ local » fails for `𝔽₂ × 𝔽₂`.
 * `page83_additive_fails`, `page83_semilinear` (pp. 82–83): an additive automorphism of `M`
   need not respect the bases (over `𝔽₂ × 𝔽₂`); a semi-linear one does.
+* `commutantEquiv`, `page92_relation`, `page92_commutant_iso` (p. 92, (48)): for a homogeneous
+  space `X = G/H`, the commutant of `G` in `𝔖_X` is `≃ N_G(H)/H`, by `u(x) = g · x`.
 * `page93_conj`, `page93_normaliser` (p. 93): `int(g)` of a unipotent matrix, and its
   normaliser in `SL(2, R)` is the triangular group, over any commutative ring.
 * `page109_square` (p. 109): `diag(λ, λ⁻¹)` acts on the unipotent group by `λ²`.
@@ -172,6 +180,138 @@ theorem page83_semilinear (φ : R ≃+* R) (A : Matrix (Fin 2) (Fin 2) R) (x y :
     map_sub, map_mul]
   ring
 
+/-! ### The commutant of a homogeneous space (page 92, (48)) -/
+
+section Homogeneous
+
+open MulAction
+
+variable (G X : Type*) [Group G] [MulAction G X]
+
+/-- The commutant `Z` of `G` in the group `𝔖_X` of permutations of `X`. -/
+abbrev commutantPerm : Subgroup (Equiv.Perm X) :=
+  Subgroup.centralizer (Set.range (MulAction.toPermHom G X))
+
+variable {G X}
+
+variable (G) in
+/-- The normaliser `N_G(H)` of the stabiliser `H` of a point `x`. -/
+abbrev normStab (x : X) : Subgroup G := Subgroup.normalizer (stabilizer G x : Set G)
+
+theorem mem_commutantPerm {u : Equiv.Perm X} :
+    u ∈ commutantPerm G X ↔ ∀ (k : G) y, u (k • y) = k • u y := by
+  rw [Subgroup.mem_centralizer_iff]
+  constructor
+  · intro h k y
+    exact (congrArg (· y) (h _ ⟨k, rfl⟩)).symm
+  · rintro h _ ⟨k, rfl⟩
+    ext y
+    exact (h k y).symm
+
+variable [IsPretransitive G X] (x : X)
+
+variable (G) in
+/-- A chosen `h ∈ G` with `h • x = y`. -/
+noncomputable def homPick (y : X) : G := Classical.choose (exists_smul_eq G x y)
+
+theorem homPick_smul (y : X) : homPick G x y • x = y :=
+  Classical.choose_spec (exists_smul_eq G x y)
+
+/-- For `g ∈ N_G(H)`, `h • g • x` depends only on `h • x`. -/
+theorem homPick_conj {g : G} (hg : g ∈ normStab G x) {h : G} {y : X} (hh : h • x = y) :
+    homPick G x y • g • x = h • g • x := by
+  have h1 : (homPick G x y)⁻¹ * h ∈ stabilizer G x := by
+    rw [mem_stabilizer_iff, mul_smul, hh, inv_smul_eq_iff, homPick_smul]
+  have h2 := (Subgroup.mem_normalizer_iff''.1 hg _).1 h1
+  rw [mem_stabilizer_iff, mul_smul, mul_smul, mul_smul, inv_smul_eq_iff, inv_smul_eq_iff] at h2
+  exact h2.symm
+
+/-- The permutation `u_g : h • x ↦ h • g • x` of `X`, for `g ∈ N_G(H)`. -/
+noncomputable def normPerm (g : normStab G x) : Equiv.Perm X where
+  toFun y := homPick G x y • (g : G) • x
+  invFun y := homPick G x y • ((g⁻¹ : normStab G x) : G) • x
+  left_inv y := by
+    simp only
+    rw [homPick_conj x g⁻¹.2 (h := homPick G x y * g) (mul_smul _ _ _), mul_smul,
+      Subgroup.coe_inv, smul_inv_smul, homPick_smul]
+  right_inv y := by
+    simp only
+    rw [homPick_conj x g.2 (h := homPick G x y * (g⁻¹ : normStab G x)) (mul_smul _ _ _),
+      mul_smul, Subgroup.coe_inv, inv_smul_smul, homPick_smul]
+
+theorem normPerm_apply (g : normStab G x) {h : G} {y : X} (hh : h • x = y) :
+    normPerm x g y = h • (g : G) • x :=
+  homPick_conj x g.2 hh
+
+theorem normPerm_mem (g : normStab G x) : normPerm x g ∈ commutantPerm G X :=
+  mem_commutantPerm.2 fun k y => by
+    rw [normPerm_apply x g (h := k * homPick G x y) (by rw [mul_smul, homPick_smul]),
+      mul_smul, ← normPerm_apply x g (homPick_smul x y)]
+
+variable (G) in
+/-- `g ↦ u_g`, a homomorphism from `N_G(H)` to the opposite of the commutant. -/
+noncomputable def normHom : normStab G x →* (commutantPerm G X)ᵐᵒᵖ :=
+  MonoidHom.mk' (fun g => MulOpposite.op ⟨normPerm x g, normPerm_mem x g⟩) fun g g' => by
+    rw [← MulOpposite.op_mul, MulOpposite.op_inj]
+    ext y
+    change normPerm x (g * g') y = normPerm x g' (normPerm x g y)
+    have h' : (homPick G x y * g) • x = normPerm x g y := by
+      rw [normPerm_apply x g (homPick_smul x y), mul_smul]
+    rw [normPerm_apply x g' h', normPerm_apply x (g * g') (homPick_smul x y),
+      Subgroup.coe_mul, mul_smul, mul_smul]
+
+theorem normHom_surjective : Function.Surjective (normHom G x) := by
+  intro u
+  obtain ⟨g, hg⟩ := exists_smul_eq G x (u.unop.1 x)
+  have hu := mem_commutantPerm.1 u.unop.2
+  have hN : g ∈ normStab G x := by
+    rw [Subgroup.mem_normalizer_iff'']
+    intro h
+    rw [mem_stabilizer_iff, mem_stabilizer_iff, mul_smul, mul_smul, inv_smul_eq_iff, hg, ← hu,
+      (u.unop.1.injective).eq_iff]
+  refine ⟨⟨g, hN⟩, MulOpposite.unop_injective (Subtype.ext (Equiv.ext fun y => ?_))⟩
+  change normPerm x ⟨g, hN⟩ y = u.unop.1 y
+  rw [normPerm_apply x _ (homPick_smul x y), hg, ← hu, homPick_smul]
+
+theorem normHom_ker : (normHom G x).ker = (stabilizer G x).subgroupOf (normStab G x) := by
+  ext g
+  rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, mem_stabilizer_iff]
+  constructor
+  · intro h
+    have := congrArg (fun v : (commutantPerm G X)ᵐᵒᵖ => v.unop.1 x) h
+    change normPerm x g x = x at this
+    rwa [normPerm_apply x g (one_smul G x), one_smul] at this
+  · intro h
+    refine MulOpposite.unop_injective (Subtype.ext (Equiv.ext fun y => ?_))
+    change normPerm x g y = y
+    rw [normPerm_apply x g (homPick_smul x y), h, homPick_smul]
+
+variable (G) in
+/-- **Page 92, (48).** For `X` homogeneous under `G` and `H` the stabiliser of `x`, the relation
+`u(x) = g · x` identifies `N_G(H)/H` with the commutant `Z` of `G` in `𝔖_X`. It reverses
+products (`u u'` corresponds to `g' g`), so it is an isomorphism onto the opposite group. -/
+@[montpellier "79, 92"]
+noncomputable def commutantEquiv :
+    normStab G x ⧸ (stabilizer G x).subgroupOf (normStab G x) ≃* (commutantPerm G X)ᵐᵒᵖ :=
+  (QuotientGroup.quotientMulEquivOfEq (normHom_ker (G := G) x)).symm.trans
+    (QuotientGroup.quotientKerEquivOfSurjective _ (normHom_surjective (G := G) x))
+
+/-- **Page 92, (48).** The class of `g ∈ N_G(H)` goes to the `u ∈ Z` with `u(x) = g · x`. -/
+@[montpellier "79, 92"]
+theorem page92_relation (g : normStab G x) :
+    ((commutantEquiv G x (QuotientGroup.mk g)).unop : Equiv.Perm X) x = (g : G) • x := by
+  change normPerm x g x = _
+  rw [normPerm_apply x g (one_smul G x), one_smul]
+
+variable (G) in
+/-- **Page 92.** « le commutant dans `𝔖_S` de `G` est isomorphe à `N_G(H)/H` ». -/
+@[montpellier "79, 92"]
+theorem page92_commutant_iso : Nonempty (commutantPerm G X ≃*
+    normStab G x ⧸ (stabilizer G x).subgroupOf (normStab G x)) :=
+  ⟨((commutantEquiv G x).trans (MulEquiv.inv' _).symm).symm⟩
+
+end Homogeneous
+
 /-- **Page 93, (*).** For `g` of determinant `1`,
 `g (1 t; 0 1) g⁻¹ = (1 − act, a²t; −c²t, 1 + act)`. -/
 @[montpellier "79, 93"]
@@ -213,6 +353,183 @@ theorem page109_square (l : Rˣ) (t : R) :
     first | ring1 | linear_combination h
 
 end Ring
+
+/-! ### The order of `SL(2, ℤ/n)` (pages 24 and 25) -/
+
+section Count
+
+open Finset
+
+/-- Fibres of a surjective additive map: `#{g | P (f g)} · |H| = #{h | P h} · |G|`. -/
+theorem card_filter_comp_surj {G H : Type*} [AddGroup G] [AddGroup H] [Fintype G] [Fintype H]
+    [DecidableEq H] (f : G →+ H) (hf : Function.Surjective f) (P : H → Prop)
+    [DecidablePred P] : #{g | P (f g)} * Fintype.card H = #{h | P h} * Fintype.card G := by
+  have hfib (h : H) : #{g | f g = h} = #{g | f g = 0} :=
+    AddMonoidHom.card_fiber_eq_of_mem_range f (hf h) (hf 0)
+  have h1 : #{g | P (f g)} = #{h | P h} * #{g | f g = 0} := by
+    rw [card_eq_sum_card_fiberwise (f := f) (t := ({h | P h} : Finset H))
+      (fun g hg => by simpa using hg), ← smul_eq_mul, ← sum_const]
+    refine sum_congr rfl fun h hh => ?_
+    rw [← hfib h, filter_filter]
+    congr 1
+    ext g
+    simp only [mem_filter, mem_univ, true_and] at hh ⊢
+    exact ⟨fun h' => h'.2, fun h' => ⟨h' ▸ hh, h'⟩⟩
+  have h2 : Fintype.card G = Fintype.card H * #{g | f g = 0} := by
+    rw [← card_univ, card_eq_sum_card_fiberwise (f := f) (t := univ) (fun _ _ => mem_univ _),
+      ← card_univ (α := H), ← smul_eq_mul, ← sum_const]
+    exact sum_congr rfl fun h _ => hfib h
+  rw [h1, h2]
+  ring
+
+/-- The units of a finite monoid, counted as the elements that are units. -/
+theorem natCard_units_eq_card_isUnit {M : Type*} [Monoid M] [Fintype M]
+    [DecidablePred (IsUnit : M → Prop)] : Nat.card Mˣ = #{x : M | IsUnit x} := by
+  rw [Nat.card_congr (Submonoid.unitsTypeEquivIsUnitSubmonoid.toEquiv.trans
+    (Equiv.subtypeEquivRight fun x => IsUnit.mem_submonoid_iff x)), Nat.card_eq_fintype_card,
+    Fintype.card_subtype]
+
+/-- `|GL(2, ℤ/p^{m+1})| = p^{4m} (p² − 1)(p² − p)`: a matrix is invertible iff its reduction
+modulo `p` is, and the reduction is onto with kernel of order `p^{4m}`. -/
+theorem card_GL_zmod_prime_pow (p m : ℕ) [hp : Fact p.Prime] :
+    Nat.card (GL (Fin 2) (ZMod (p ^ (m + 1)))) = p ^ (4 * m) * ((p ^ 2 - 1) * (p ^ 2 - p)) := by
+  set red : ZMod (p ^ (m + 1)) →+* ZMod p := ZMod.castHom (dvd_pow_self p m.succ_ne_zero) _
+  have : IsLocalHom red := ZMod.isLocalHom_castHom_pow m.succ_ne_zero
+  have hunit (A : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (m + 1)))) :
+      IsUnit A ↔ IsUnit (red.mapMatrix A) := by
+    rw [isUnit_iff_isUnit_det, isUnit_iff_isUnit_det, ← RingHom.map_det, isUnit_map_iff]
+  have hsurj : Function.Surjective (red.mapMatrix : Matrix (Fin 2) (Fin 2) _ →+* _) := by
+    intro B
+    have hr := ZMod.castHom_surjective (dvd_pow_self p m.succ_ne_zero)
+    exact ⟨Matrix.of fun i j => Function.surjInv hr (B i j), by
+      ext i j; exact Function.surjInv_eq hr (B i j)⟩
+  have key := card_filter_comp_surj
+    (red.mapMatrix : Matrix (Fin 2) (Fin 2) _ →+* _).toAddMonoidHom hsurj IsUnit
+  have hGLp := Matrix.card_GL_field (𝔽 := ZMod p) 2
+  rw [natCard_units_eq_card_isUnit] at hGLp
+  rw [natCard_units_eq_card_isUnit]
+  have hc (q : ℕ) [NeZero q] : Fintype.card (Matrix (Fin 2) (Fin 2) (ZMod q)) = q ^ 4 := by
+    rw [← Nat.card_eq_fintype_card, card_matrix]
+    simp
+  simp only [RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_ofClass, ← hunit, hc] at key
+  rw [hGLp, Fin.prod_univ_two] at key
+  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, ZMod.card] at key
+  have hp0 : 0 < p ^ 4 := by have := hp.out.pos; positivity
+  apply Nat.eq_of_mul_eq_mul_right hp0
+  rw [key]
+  ring
+
+/-- **Page 24, (54).** The order of `SL(2, ℤ/p^ν)`, `ν ≥ 1`, is `p(p − 1)(p + 1) p^{3(ν−1)}`
+(« d'ordre »; for `ν = 1` this is `Matrix.card_SL_field`). -/
+@[montpellier "79, 24"]
+theorem page24_card_SL_prime_pow (p : ℕ) [hp : Fact p.Prime] {ν : ℕ} (hν : ν ≠ 0) :
+    Nat.card (SpecialLinearGroup (Fin 2) (ZMod (p ^ ν))) =
+      p * (p - 1) * (p + 1) * p ^ (3 * (ν - 1)) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hν
+  have h := card_SL_mul_card_units (n := Fin 2) (R := ZMod (p ^ (m + 1)))
+  rw [card_GL_zmod_prime_pow, Nat.card_eq_fintype_card (α := (ZMod _)ˣ),
+    ZMod.card_units_eq_totient, Nat.totient_prime_pow_succ hp.out] at h
+  have hp1 : 1 ≤ p := hp.out.one_lt.le
+  have hpos : 0 < p ^ m * (p - 1) := by
+    have := Nat.sub_pos_of_lt hp.out.one_lt
+    have := hp.out.pos
+    positivity
+  apply Nat.eq_of_mul_eq_mul_right hpos
+  rw [Nat.succ_eq_add_one, h, Nat.add_sub_cancel]
+  zify [hp1, Nat.one_le_pow 2 p hp.out.pos, Nat.pow_le_pow_left hp1 2,
+    show p ≤ p ^ 2 from Nat.le_self_pow two_ne_zero p]
+  ring
+
+/-- `M₂(R × S) ≃ M₂(R) × M₂(S)`. -/
+noncomputable def matrixProdEquiv (R S : Type*) [CommRing R] [CommRing S] :
+    Matrix (Fin 2) (Fin 2) (R × S) ≃+* Matrix (Fin 2) (Fin 2) R × Matrix (Fin 2) (Fin 2) S :=
+  RingEquiv.ofBijective ((RingHom.fst R S).mapMatrix.prod (RingHom.snd R S).mapMatrix)
+    ⟨fun A B h => by
+      ext i j
+      · exact congrFun (congrFun (congrArg Prod.fst h) i) j
+      · exact congrFun (congrFun (congrArg Prod.snd h) i) j,
+     fun AB => ⟨Matrix.of fun i j => (AB.1 i j, AB.2 i j), rfl⟩⟩
+
+/-- **Page 24, (54), Chinese remainders.** For `m, n` coprime,
+`|SL(2, ℤ/mn)| = |SL(2, ℤ/m)| · |SL(2, ℤ/n)|`. -/
+@[montpellier "79, 24"]
+theorem page24_card_SL_mul {m n : ℕ} [NeZero m] [NeZero n] (h : m.Coprime n) :
+    Nat.card (SpecialLinearGroup (Fin 2) (ZMod (m * n))) =
+      Nat.card (SpecialLinearGroup (Fin 2) (ZMod m)) *
+        Nat.card (SpecialLinearGroup (Fin 2) (ZMod n)) := by
+  have e : GL (Fin 2) (ZMod (m * n)) ≃ GL (Fin 2) (ZMod m) × GL (Fin 2) (ZMod n) :=
+    ((Units.mapEquiv ((ZMod.chineseRemainder h).mapMatrix.trans
+      (matrixProdEquiv _ _)).toMulEquiv).trans MulEquiv.prodUnits).toEquiv
+  have hGL := Nat.card_congr e
+  rw [Nat.card_prod, ← card_SL_mul_card_units, ← card_SL_mul_card_units,
+    ← card_SL_mul_card_units] at hGL
+  simp only [Nat.card_eq_fintype_card (α := (ZMod _)ˣ), ZMod.card_units_eq_totient,
+    Nat.totient_mul h] at hGL
+  have hpos : 0 < m.totient * n.totient := by
+    have := NeZero.pos m
+    have := NeZero.pos n
+    positivity
+  apply Nat.eq_of_mul_eq_mul_right hpos
+  rw [hGL]
+  ring
+
+/-- **Page 24, (55 a).** For `n = ∏ p^{ν_p} ≠ 0`,
+`card SL(2, ℤ/n) = ∏ p(p − 1)(p + 1) p^{3(ν_p − 1)} = N`. -/
+@[montpellier "79, 24"]
+theorem page24_card_SL {n : ℕ} (hn : n ≠ 0) :
+    Nat.card (SpecialLinearGroup (Fin 2) (ZMod n)) =
+      n.factorization.prod fun p ν => p * (p - 1) * (p + 1) * p ^ (3 * (ν - 1)) := by
+  have h1 : Nat.card (SpecialLinearGroup (Fin 2) (ZMod 1)) = 1 :=
+    Nat.card_eq_one_iff_unique.2 ⟨⟨fun a b => by ext i j; exact Subsingleton.elim _ _⟩, ⟨1⟩⟩
+  rw [Nat.multiplicative_factorization (fun k => Nat.card (SpecialLinearGroup (Fin 2) (ZMod k)))
+    ?_ h1 hn]
+  · refine Finsupp.prod_congr fun p hp => ?_
+    have : Fact p.Prime := ⟨Nat.prime_of_mem_primeFactors (Nat.support_factorization n ▸ hp)⟩
+    exact page24_card_SL_prime_pow p (Finsupp.mem_support_iff.1 hp)
+  · intro x y hxy
+    rcases Nat.eq_zero_or_pos x with rfl | hx
+    · obtain rfl := (Nat.coprime_zero_left _).1 hxy
+      simp only [mul_one, h1]
+    rcases Nat.eq_zero_or_pos y with rfl | hy
+    · obtain rfl := (Nat.coprime_zero_right _).1 hxy
+      simp only [h1, one_mul]
+    have : NeZero x := ⟨hx.ne'⟩
+    have : NeZero y := ⟨hy.ne'⟩
+    exact page24_card_SL_mul hxy
+
+/-- **Page 24, (55 a), as `N = n³ ∏ (1 − 1/p²)`**, cleared of denominators. -/
+@[montpellier "79, 24"]
+theorem page24_card_SL_primeFactors {n : ℕ} (hn : n ≠ 0) :
+    Nat.card (SpecialLinearGroup (Fin 2) (ZMod n)) * ∏ p ∈ n.primeFactors, p ^ 2 =
+      n ^ 3 * ∏ p ∈ n.primeFactors, (p ^ 2 - 1) := by
+  conv_rhs => enter [1, 1]; rw [← Nat.prod_factorization_pow_eq_self hn]
+  rw [page24_card_SL hn, Finsupp.prod, Finsupp.prod, Nat.support_factorization,
+    ← Finset.prod_pow, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun p hp => ?_
+  have h1 : 1 ≤ n.factorization p :=
+    Nat.one_le_iff_ne_zero.2 (Finsupp.mem_support_iff.1 (Nat.support_factorization n ▸ hp))
+  have hp1 : 1 ≤ p := (Nat.prime_of_mem_primeFactors hp).one_lt.le
+  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h1
+  rw [hk, Nat.add_sub_cancel_left]
+  zify [hp1, Nat.one_le_pow 2 p (by omega)]
+  ring
+
+/-- **Pages 24 to 26.** `N = card SL(2, ℤ/6) = 144` and `card SL(2, ℤ/7) = 336`: the table
+of pages 24 to 26 (`N'/n = 12, 24` vertices, `page272_counts`). -/
+@[montpellier "79, 24–26"]
+theorem page24_card_SL_six_seven :
+    Nat.card (SpecialLinearGroup (Fin 2) (ZMod 6)) = 144 ∧
+      Nat.card (SpecialLinearGroup (Fin 2) (ZMod 7)) = 336 := by
+  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
+  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
+  have h2 : Nat.card (SpecialLinearGroup (Fin 2) (ZMod 2)) = 6 :=
+    page24_card_SL_prime_pow (ν := 1) 2 one_ne_zero
+  have h3 : Nat.card (SpecialLinearGroup (Fin 2) (ZMod 3)) = 24 :=
+    page24_card_SL_prime_pow (ν := 1) 3 one_ne_zero
+  refine ⟨?_, page24_card_SL_prime_pow (ν := 1) 7 one_ne_zero⟩
+  rw [show 6 = 2 * 3 from rfl, page24_card_SL_mul (by norm_num), h2, h3]
+
+end Count
 
 /-! ### The matrices of the cartographic group (pages 27 to 36) -/
 
@@ -284,6 +601,263 @@ theorem page33_flags :
     | (simp only [tau1, tauInf, r0, r1, rInf, lam0, lam1, lamInf, pow_succ, pow_zero,
         mul_fin_two, one_fin_two, mat_eq, neg_of, det_fin_two_of]; norm_num; done)
     | (funext i; fin_cases i <;> simp [tau1, tauInf, mulVec, dotProduct, Fin.sum_univ_two])
+
+/-! ### The presentation of `SL(2, ℤ)' = PSL(2, ℤ)` (page 36) -/
+
+section Presentation
+
+open UpperHalfPlane
+open scoped MatrixGroups
+
+/-- `λ₁` as an element of `SL(2, ℤ)`. -/
+def lam1SL : SL(2, ℤ) := ⟨!![0, 1; -1, 0], by decide⟩
+
+/-- `λ_∞` as an element of `SL(2, ℤ)`. -/
+def lamInfSL : SL(2, ℤ) := ⟨!![1, -1; 1, 0], by decide⟩
+
+/-- `λ_∞² = (0 −1; 1 −1)` in `SL(2, ℤ)`. -/
+def lamInf2SL : SL(2, ℤ) := ⟨!![0, -1; 1, -1], by decide⟩
+
+theorem coe_lam1SL : (lam1SL : Matrix (Fin 2) (Fin 2) ℤ) = lam1 := rfl
+
+theorem coe_lamInfSL : (lamInfSL : Matrix (Fin 2) (Fin 2) ℤ) = lamInf := rfl
+
+theorem lam1SL_sq : lam1SL ^ 2 = -1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+theorem lamInfSL_cube : lamInfSL ^ 3 = -1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+theorem lamInfSL_sq : lamInfSL ^ 2 = lamInf2SL := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+/-- The class of `g` in `SL(2, ℤ)' = SL(2, ℤ)/±1`. -/
+abbrev pslClass (g : SL(2, ℤ)) : PSL(2, ℤ) := QuotientGroup.mk g
+
+theorem pslClass_neg_one : pslClass (-1) = 1 :=
+  (QuotientGroup.eq_one_iff _).2 <| Subgroup.mem_center_iff.2 fun g => by
+    rw [mul_neg_one, neg_one_mul]
+
+theorem pslClass_lam1_sq : pslClass lam1SL ^ 2 = 1 := by
+  rw [← QuotientGroup.mk_pow, lam1SL_sq]
+  exact pslClass_neg_one
+
+theorem pslClass_lamInf_cube : pslClass lamInfSL ^ 3 = 1 := by
+  rw [← QuotientGroup.mk_pow, lamInfSL_cube]
+  exact pslClass_neg_one
+
+/-- The centre `±1` of `SL(2, ℤ)` acts trivially on the upper half-plane. -/
+theorem center_smul_upper {A : SL(2, ℤ)} (hA : A ∈ Subgroup.center SL(2, ℤ)) (z : ℍ) :
+    A • z = z := by
+  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
+  rw [Fintype.card_fin, sq] at hr
+  rcases mul_self_eq_one_iff.1 hr with rfl | rfl
+  · have : A = 1 := Subtype.ext (hA'.symm.trans (map_one _))
+    rw [this, one_smul]
+  · have : A = -1 := Subtype.ext (hA'.symm.trans (by rw [map_neg, map_one]; rfl))
+    rw [this, ModularGroup.SL_neg_smul, one_smul]
+
+/-- The action of `PSL(2, ℤ)` on `ℍ`, as permutations. -/
+noncomputable def pslPerm : PSL(2, ℤ) →* Equiv.Perm ℍ :=
+  QuotientGroup.lift _ (MulAction.toPermHom SL(2, ℤ) ℍ) fun _ hA =>
+    Equiv.ext fun z => center_smul_upper hA z
+
+/-- `PSL(2, ℤ)` acting on the upper half-plane `ℍ` by Möbius transformations. -/
+noncomputable abbrev pslAction : MulAction PSL(2, ℤ) ℍ := MulAction.compHom ℍ pslPerm
+
+/-- `k ↦ g ^ k`, an additive map `ℤ → G` killing `n` when `g ^ n = 1`. -/
+def zmodAux {G : Type*} [Group G] (n : ℕ) (g : G) (h : g ^ n = 1) :
+    {f : ℤ →+ Additive G // f n = 0} :=
+  ⟨zmultiplesHom (Additive G) (Additive.ofMul g), by
+    rw [zmultiplesHom_apply, natCast_zsmul, ← ofMul_pow, h, ofMul_one]⟩
+
+/-- The homomorphism `ℤ/n → G` sending `1` to `g`, when `g ^ n = 1`. -/
+def zmodHom {G : Type*} [Group G] (n : ℕ) (g : G) (h : g ^ n = 1) :
+    Multiplicative (ZMod n) →* G :=
+  AddMonoidHom.toMultiplicativeLeft (ZMod.lift n (zmodAux n g h))
+
+theorem zmodHom_ofAdd {G : Type*} [Group G] (n : ℕ) [NeZero n] (g : G) (h : g ^ n = 1)
+    (a : ZMod n) : zmodHom n g h (Multiplicative.ofAdd a) = g ^ a.val := by
+  have := ZMod.lift_coe n (zmodAux n g h) (a.val : ℤ)
+  rw [Int.cast_natCast, ZMod.natCast_zmod_val] at this
+  change Additive.toMul (ZMod.lift n (zmodAux n g h) a) = g ^ a.val
+  rw [this]
+  change Additive.toMul ((a.val : ℤ) • Additive.ofMul g) = g ^ a.val
+  rw [natCast_zsmul, ← ofMul_pow]
+  rfl
+
+theorem lam1_smul (z : ℍ) : ((lam1SL • z : ℍ) : ℂ) = (-(z : ℂ))⁻¹ := by
+  rw [coe_specialLinearGroup_apply]
+  simp only [algebraMap_int_eq, lam1SL, Int.reduceNeg, Fin.isValue, of_apply, cons_val',
+    cons_val_zero, cons_val_fin_one, eq_intCast, Int.cast_zero, Complex.ofReal_zero, zero_mul,
+    cons_val_one, Int.cast_one, Complex.ofReal_one, zero_add, Int.cast_neg, Complex.ofReal_neg,
+    neg_mul, one_mul, add_zero, one_div, inv_neg]
+
+theorem lamInf_smul (z : ℍ) : ((lamInfSL • z : ℍ) : ℂ) = 1 - (z : ℂ)⁻¹ := by
+  rw [coe_specialLinearGroup_apply]
+  have hz : (z : ℂ) ≠ 0 := z.ne_zero
+  simp only [algebraMap_int_eq, lamInfSL, Int.reduceNeg, Fin.isValue, of_apply, cons_val',
+    cons_val_zero, cons_val_fin_one, eq_intCast, Int.cast_one, Complex.ofReal_one, one_mul,
+    cons_val_one, Int.cast_neg, Complex.ofReal_neg, Int.cast_zero, Complex.ofReal_zero, add_zero]
+  field_simp
+  ring
+
+theorem lamInf_sq_smul (z : ℍ) : ((lamInfSL ^ 2 • z : ℍ) : ℂ) = (1 - (z : ℂ))⁻¹ := by
+  rw [lamInfSL_sq, coe_specialLinearGroup_apply]
+  simp only [algebraMap_int_eq, lamInf2SL, Int.reduceNeg, Fin.isValue, of_apply, cons_val',
+    cons_val_zero, cons_val_fin_one, eq_intCast, Int.cast_zero, Complex.ofReal_zero, zero_mul,
+    cons_val_one, Int.cast_neg, Int.cast_one, Complex.ofReal_neg, Complex.ofReal_one, zero_add,
+    one_mul]
+  rw [show (1 - (z : ℂ)) = -((z : ℂ) + -1) by ring, inv_neg, div_eq_mul_inv, neg_one_mul]
+
+theorem re_inv_neg {w : ℂ} (h : w.re < 0) : (w⁻¹).re < 0 := by
+  rw [Complex.inv_re]
+  exact div_neg_of_neg_of_pos h (Complex.normSq_pos.2 fun h0 => by simp [h0] at h)
+
+theorem re_inv_pos {w : ℂ} (h : 0 < w.re) : 0 < (w⁻¹).re := by
+  rw [Complex.inv_re]
+  exact div_pos h (Complex.normSq_pos.2 fun h0 => by simp [h0] at h)
+
+/-- `λ₁ : z ↦ −1/z` sends `Re z > 0` to `Re z < 0`. -/
+theorem lam1_re {z : ℍ} (h : 0 < z.re) : (lam1SL • z).re < 0 := by
+  change ((lam1SL • z : ℍ) : ℂ).re < 0
+  rw [lam1_smul]
+  exact re_inv_neg (by rw [Complex.neg_re]; exact neg_neg_of_pos h)
+
+/-- `λ_∞ : z ↦ 1 − 1/z` sends `Re z < 0` to `Re z > 0`. -/
+theorem lamInf_re {z : ℍ} (h : z.re < 0) : 0 < (lamInfSL • z).re := by
+  change 0 < ((lamInfSL • z : ℍ) : ℂ).re
+  rw [lamInf_smul, Complex.sub_re, Complex.one_re]
+  have := re_inv_neg (w := (z : ℂ)) h
+  linarith
+
+/-- `λ_∞² : z ↦ 1/(1 − z)` sends `Re z < 0` to `Re z > 0`. -/
+theorem lamInf_sq_re {z : ℍ} (h : z.re < 0) : 0 < (lamInfSL ^ 2 • z).re := by
+  change 0 < ((lamInfSL ^ 2 • z : ℍ) : ℂ).re
+  rw [lamInf_sq_smul]
+  refine re_inv_pos ?_
+  rw [Complex.sub_re, Complex.one_re]
+  change 0 < 1 - z.re
+  linarith
+
+/-- The free factors: `ℤ/2` (`i = 0`, generated by `λ̇₁`) and `ℤ/3` (`i = 1`, by `λ̇_∞`). -/
+abbrev CartFactor (i : Fin 2) : Type := Multiplicative (ZMod (i.val + 2))
+
+/-- `λ̇₁` and `λ̇_∞`, images of the generators of `ℤ/2` and `ℤ/3` in `SL(2, ℤ)'`. -/
+def cartGen : (i : Fin 2) → CartFactor i →* PSL(2, ℤ)
+  | ⟨0, _⟩ => zmodHom 2 (pslClass lam1SL) pslClass_lam1_sq
+  | ⟨1, _⟩ => zmodHom 3 (pslClass lamInfSL) pslClass_lamInf_cube
+
+theorem cartGen_zero (a : ZMod 2) :
+    cartGen 0 (Multiplicative.ofAdd a) = pslClass lam1SL ^ a.val :=
+  zmodHom_ofAdd 2 _ _ a
+
+theorem cartGen_one (a : ZMod 3) :
+    cartGen 1 (Multiplicative.ofAdd a) = pslClass lamInfSL ^ a.val :=
+  zmodHom_ofAdd 3 _ _ a
+
+/-- The ping-pong sets: `Re z < 0` for `ℤ/2`, `Re z > 0` for `ℤ/3`. -/
+def pingPongSets : Fin 2 → Set ℍ := ![{z | z.re < 0}, {z | 0 < z.re}]
+
+/-- No relation beyond `λ̇₁² = λ̇_∞³ = 1`: ping-pong on the upper half-plane. -/
+theorem cartGen_injective : Function.Injective (Monoid.CoprodI.lift cartGen) := by
+  let := pslAction
+  refine Monoid.CoprodI.lift_injective_of_ping_pong cartGen (Or.inr ⟨1, ?_⟩) pingPongSets ?_ ?_ ?_
+  · rw [Cardinal.mk_fintype]
+    exact le_of_eq (by norm_num)
+  · intro i
+    fin_cases i
+    · exact ⟨⟨-1 + Complex.I, by simp⟩, show (-1 + Complex.I).re < 0 by simp⟩
+    · exact ⟨⟨1 + Complex.I, by simp⟩, show 0 < (1 + Complex.I).re by simp⟩
+  · intro i j hij
+    fin_cases i <;> fin_cases j
+    · exact absurd rfl hij
+    · exact Set.disjoint_left.2 fun z (h0 : z.re < 0) (h1 : 0 < z.re) => lt_asymm h0 h1
+    · exact Set.disjoint_left.2 fun z (h1 : 0 < z.re) (h0 : z.re < 0) => lt_asymm h0 h1
+    · exact absurd rfl hij
+  · intro i j hij h hh
+    fin_cases i <;> fin_cases j
+    · exact absurd rfl hij
+    · obtain ⟨a, rfl⟩ : ∃ a, Multiplicative.ofAdd a = h := ⟨h.toAdd, rfl⟩
+      have ha : a = 1 := by
+        revert hh
+        revert a
+        decide
+      subst ha
+      rw [Set.smul_set_subset_iff]
+      intro z (hz : 0 < z.re)
+      change (cartGen 0 (Multiplicative.ofAdd 1) • z).re < 0
+      rw [cartGen_zero, ZMod.val_one, pow_one]
+      exact lam1_re hz
+    · obtain ⟨a, rfl⟩ : ∃ a, Multiplicative.ofAdd a = h := ⟨h.toAdd, rfl⟩
+      have ha : a = 1 ∨ a = 2 := by
+        revert hh
+        revert a
+        decide
+      rw [Set.smul_set_subset_iff]
+      intro z (hz : z.re < 0)
+      change 0 < (cartGen 1 (Multiplicative.ofAdd a) • z).re
+      rcases ha with rfl | rfl
+      · rw [cartGen_one, ZMod.val_one, pow_one]
+        exact lamInf_re hz
+      · rw [cartGen_one, show (2 : ZMod 3).val = 2 from rfl, ← QuotientGroup.mk_pow]
+        exact lamInf_sq_re hz
+    · exact absurd rfl hij
+
+theorem S_eq_neg_lam1 : ModularGroup.S = -1 * lam1SL := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+theorem T_eq_lamInf_lam1 : ModularGroup.T = lamInfSL * lam1SL := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+/-- `λ̇₁` and `λ̇_∞` generate `SL(2, ℤ)'`, since `S = −λ₁` and `T = λ_∞λ₁` generate
+`SL(2, ℤ)` (`SpecialLinearGroup.SL2Z_generators`). -/
+theorem cartGen_surjective : Function.Surjective (Monoid.CoprodI.lift cartGen) := by
+  have h0 : pslClass lam1SL ∈ (Monoid.CoprodI.lift cartGen).range :=
+    ⟨Monoid.CoprodI.of (i := 0) (Multiplicative.ofAdd 1), by
+      rw [Monoid.CoprodI.lift_of, cartGen_zero, ZMod.val_one, pow_one]⟩
+  have h1 : pslClass lamInfSL ∈ (Monoid.CoprodI.lift cartGen).range :=
+    ⟨Monoid.CoprodI.of (i := 1) (Multiplicative.ofAdd 1), by
+      rw [Monoid.CoprodI.lift_of, cartGen_one, ZMod.val_one, pow_one]⟩
+  intro y
+  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective y
+  have hg : g ∈ Subgroup.closure {ModularGroup.S, ModularGroup.T} :=
+    SpecialLinearGroup.SL2Z_generators ▸ Subgroup.mem_top g
+  suffices pslClass g ∈ (Monoid.CoprodI.lift cartGen).range from this
+  induction hg using Subgroup.closure_induction with
+  | mem x hx =>
+    rcases hx with rfl | rfl
+    · rw [S_eq_neg_lam1, pslClass, QuotientGroup.mk_mul, ← pslClass, pslClass_neg_one, one_mul]
+      exact h0
+    · rw [T_eq_lamInf_lam1, pslClass, QuotientGroup.mk_mul]
+      exact mul_mem h1 h0
+  | one => exact one_mem _
+  | mul x y _ _ hx hy =>
+    rw [pslClass, QuotientGroup.mk_mul]
+    exact mul_mem hx hy
+  | inv x _ hx =>
+    rw [pslClass, QuotientGroup.mk_inv]
+    exact inv_mem hx
+
+/-- **Pages 27 and 36, (67)–(69).** `φ : 𝔊°_{3,∞} → SL(2, ℤ)'`, `ρ₁ ↦ λ̇₁`, `ρ_∞ ↦ λ̇_∞`,
+is an isomorphism: `SL(2, ℤ)' ≃ {λ̇₁, λ̇_∞ ∣ λ̇₁² = λ̇_∞³ = 1}`, the free product `ℤ/2 * ℤ/3`
+(`ρ₀ = (ρ_∞ρ₁)⁻¹` is eliminated by `ρ_∞ρ₁ρ₀ = 1`). The page knows no « démonstration par voie
+purement algébrique »; this one is the classical ping-pong on `ℍ`. -/
+@[montpellier "79, 27, 36"]
+theorem page36_presentation : Function.Bijective (Monoid.CoprodI.lift cartGen) :=
+  ⟨cartGen_injective, cartGen_surjective⟩
+
+/-- **Page 36.** The isomorphism `ℤ/2 * ℤ/3 ≃ SL(2, ℤ)'` of `page36_presentation`. -/
+@[montpellier "79, 36"]
+noncomputable def pslEquiv : Monoid.CoprodI CartFactor ≃* PSL(2, ℤ) :=
+  MulEquiv.ofBijective (Monoid.CoprodI.lift cartGen) page36_presentation
+
+end Presentation
 
 /-! ### Counterexamples and corrections -/
 
