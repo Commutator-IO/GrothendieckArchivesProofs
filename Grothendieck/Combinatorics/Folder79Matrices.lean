@@ -37,6 +37,10 @@ the order of the pages. Page numbers are ours (the archive's).
   `(−λ_∞)³ = 1` (the choice (88)).
 * `page36_presentation`, `pslEquiv` (pp. 27, 36): `SL(2, ℤ)' ≃ {λ̇₁, λ̇_∞ ∣ λ̇₁² = λ̇_∞³ = 1}`,
   i.e. `PSL(2, ℤ) ≃ ℤ/2 * ℤ/3`, by ping-pong on the upper half-plane.
+* `page36_presentation_GL`, `pglEquiv` (pp. 27, 36): `GL(2, ℤ)' ≃ 𝔊_{3,∞} =
+  {ṙ₀, ṙ₁, ṙ_∞ ∣ ṙᵢ² = (ṙ₀ṙ_∞)² = (ṙ₁ṙ₀)³ = 1}`, deduced from the oriented case.
+* `page24_card_SL'`, `page24_card_mStar`, `page24_card_mStar_div` (p. 24, (55 b), (57)), for
+  every `n`: `N' = N/2` (`n ≥ 3`) and `card M* = N/n`.
 * `page39_center_four` (p. 39): over `ℤ/4`, `(1 2; 2 −1)` is central in `GL(2, ℤ/4)` modulo `±1`.
 * `page46_fails` (p. 46): « l'unique orbite de cardinal `φ(n)/2` » is not unique for `n = 10`.
 * `page66_int`, `page66_zmod5` (pp. 66–67): three vectors pairwise in basis satisfy
@@ -232,16 +236,16 @@ noncomputable def normPerm (g : normStab G x) : Equiv.Perm X where
   invFun y := homPick G x y • ((g⁻¹ : normStab G x) : G) • x
   left_inv y := by
     simp only
-    rw [homPick_conj x g⁻¹.2 (h := homPick G x y * g) (mul_smul _ _ _), mul_smul,
+    rw [homPick_conj x g⁻¹.property (h := homPick G x y * g) (mul_smul _ _ _), mul_smul,
       Subgroup.coe_inv, smul_inv_smul, homPick_smul]
   right_inv y := by
     simp only
-    rw [homPick_conj x g.2 (h := homPick G x y * (g⁻¹ : normStab G x)) (mul_smul _ _ _),
+    rw [homPick_conj x g.property (h := homPick G x y * (g⁻¹ : normStab G x)) (mul_smul _ _ _),
       mul_smul, Subgroup.coe_inv, inv_smul_smul, homPick_smul]
 
 theorem normPerm_apply (g : normStab G x) {h : G} {y : X} (hh : h • x = y) :
     normPerm x g y = h • (g : G) • x :=
-  homPick_conj x g.2 hh
+  homPick_conj x g.property hh
 
 theorem normPerm_mem (g : normStab G x) : normPerm x g ∈ commutantPerm G X :=
   mem_commutantPerm.2 fun k y => by
@@ -262,15 +266,15 @@ noncomputable def normHom : normStab G x →* (commutantPerm G X)ᵐᵒᵖ :=
 
 theorem normHom_surjective : Function.Surjective (normHom G x) := by
   intro u
-  obtain ⟨g, hg⟩ := exists_smul_eq G x (u.unop.1 x)
-  have hu := mem_commutantPerm.1 u.unop.2
+  obtain ⟨g, hg⟩ := exists_smul_eq G x (u.unop.val x)
+  have hu := mem_commutantPerm.1 u.unop.property
   have hN : g ∈ normStab G x := by
     rw [Subgroup.mem_normalizer_iff'']
     intro h
     rw [mem_stabilizer_iff, mem_stabilizer_iff, mul_smul, mul_smul, inv_smul_eq_iff, hg, ← hu,
-      (u.unop.1.injective).eq_iff]
+      (u.unop.val.injective).eq_iff]
   refine ⟨⟨g, hN⟩, MulOpposite.unop_injective (Subtype.ext (Equiv.ext fun y => ?_))⟩
-  change normPerm x ⟨g, hN⟩ y = u.unop.1 y
+  change normPerm x ⟨g, hN⟩ y = u.unop.val y
   rw [normPerm_apply x _ (homPick_smul x y), hg, ← hu, homPick_smul]
 
 theorem normHom_ker : (normHom G x).ker = (stabilizer G x).subgroupOf (normStab G x) := by
@@ -278,7 +282,7 @@ theorem normHom_ker : (normHom G x).ker = (stabilizer G x).subgroupOf (normStab 
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, mem_stabilizer_iff]
   constructor
   · intro h
-    have := congrArg (fun v : (commutantPerm G X)ᵐᵒᵖ => v.unop.1 x) h
+    have := congrArg (fun v : (commutantPerm G X)ᵐᵒᵖ => v.unop.val x) h
     change normPerm x g x = x at this
     rwa [normPerm_apply x g (one_smul G x), one_smul] at this
   · intro h
@@ -362,8 +366,9 @@ open Finset
 
 /-- Fibres of a surjective additive map: `#{g | P (f g)} · |H| = #{h | P h} · |G|`. -/
 theorem card_filter_comp_surj {G H : Type*} [AddGroup G] [AddGroup H] [Fintype G] [Fintype H]
-    [DecidableEq H] (f : G →+ H) (hf : Function.Surjective f) (P : H → Prop)
+    (f : G →+ H) (hf : Function.Surjective f) (P : H → Prop)
     [DecidablePred P] : #{g | P (f g)} * Fintype.card H = #{h | P h} * Fintype.card G := by
+  classical
   have hfib (h : H) : #{g | f g = h} = #{g | f g = 0} :=
     AddMonoidHom.card_fiber_eq_of_mem_range f (hf h) (hf 0)
   have h1 : #{g | P (f g)} = #{h | P h} * #{g | f g = 0} := by
@@ -859,6 +864,245 @@ noncomputable def pslEquiv : Monoid.CoprodI CartFactor ≃* PSL(2, ℤ) :=
 
 end Presentation
 
+/-! ### The presentation of `GL(2, ℤ)' = PGL(2, ℤ)` (pages 27 and 36) -/
+
+section Extended
+
+open UpperHalfPlane
+open scoped MatrixGroups
+open Matrix.ProjGenLinGroup
+
+/-- An integral involution `A`, `A² = 1`, as an element of `GL(2, ℤ)`. -/
+def involGL (A : Matrix (Fin 2) (Fin 2) ℤ) (h : A * A = 1) : GL (Fin 2) ℤ := ⟨A, A, h, h⟩
+
+/-- `r₀` in `GL(2, ℤ)`. -/
+def r0GL : GL (Fin 2) ℤ := involGL r0 page27_relations.2.2.2.2.1
+
+/-- `r₁` in `GL(2, ℤ)`. -/
+def r1GL : GL (Fin 2) ℤ := involGL r1 page27_relations.2.2.2.2.2.1
+
+/-- `r_∞` in `GL(2, ℤ)`. -/
+def rInfGL : GL (Fin 2) ℤ := involGL rInf page27_relations.2.2.2.2.2.2
+
+/-- The generators `ṙ₀, ṙ₁, ṙ_∞` of `𝔊_{3,∞}` (indices `0, 1, 2`). -/
+def flagGen : Fin 3 → GL (Fin 2) ℤ := ![r0GL, r1GL, rInfGL]
+
+/-- The relations of `𝔊_{3,∞}` (page 27): `τ₀² = τ₁² = τ_∞² = (τ₀τ_∞)² = (τ₁τ₀)³ = 1`. -/
+def cartRels : Set (FreeGroup (Fin 3)) :=
+  {FreeGroup.of 0 ^ 2, FreeGroup.of 1 ^ 2, FreeGroup.of 2 ^ 2,
+    (FreeGroup.of 0 * FreeGroup.of 2) ^ 2, (FreeGroup.of 1 * FreeGroup.of 0) ^ 3}
+
+/-- The triangulated cartographic group `𝔊_{3,∞}`. -/
+abbrev CartGroup : Type := PresentedGroup cartRels
+
+/-- The centre of `GL(2, ℤ)` is `{±1}`: Mathlib's `PGL(2, ℤ)` is the page's
+`GL(2, ℤ)' = GL(2, ℤ)/{±1}`. -/
+theorem mem_center_GL_int {g : GL (Fin 2) ℤ} :
+    g ∈ Subgroup.center (GL (Fin 2) ℤ) ↔ g = 1 ∨ g = -1 := by
+  rw [GeneralLinearGroup.center_eq_range_scalar]
+  constructor
+  · rintro ⟨u, rfl⟩
+    rcases Int.units_eq_one_or u with rfl | rfl
+    · exact Or.inl (Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl))
+    · exact Or.inr (Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl))
+  · rintro (rfl | rfl)
+    · exact ⟨1, Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl)⟩
+    · exact ⟨-1, Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl)⟩
+
+theorem pgl_neg_one : mk (-1 : GL (Fin 2) ℤ) = 1 := by
+  rw [mk_eq_one, GeneralLinearGroup.center_eq_range_scalar]
+  exact ⟨-1, Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl)⟩
+
+theorem mk_eq_one_of_pm {g : GL (Fin 2) ℤ} (h : g = 1 ∨ g = -1) : mk g = 1 := by
+  rcases h with rfl | rfl
+  · exact mk_one
+  · exact pgl_neg_one
+
+theorem flagRels : ∀ r ∈ cartRels, FreeGroup.lift (fun i => mk (flagGen i)) r = 1 := by
+  intro r hr
+  simp only [cartRels, Set.mem_insert_iff, Set.mem_singleton_iff] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl <;>
+    simp only [map_pow, map_mul, FreeGroup.lift_apply_of] <;>
+    simp only [← map_mul, ← map_pow] <;>
+    refine mk_eq_one_of_pm ?_
+  · exact Or.inl (Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl))
+  · exact Or.inl (Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl))
+  · exact Or.inl (Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl))
+  · exact Or.inr (Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl))
+  · exact Or.inr (Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl))
+
+/-- `φ : 𝔊_{3,∞} → GL(2, ℤ)'`, `τᵢ ↦ ṙᵢ` (page 27, (71)–(72)). -/
+def flagHom : CartGroup →* PGL(2, ℤ) := PresentedGroup.toGroup flagRels
+
+theorem flagHom_of (i : Fin 3) : flagHom (PresentedGroup.of i) = mk (flagGen i) :=
+  PresentedGroup.toGroup.of flagRels
+
+/-- The determinant on `GL(2, ℤ)' = GL(2, ℤ)/±1`. -/
+def detPGL : PGL(2, ℤ) →* ℤˣ :=
+  QuotientGroup.lift _ GeneralLinearGroup.det fun g hg => by
+    rw [GeneralLinearGroup.center_eq_range_scalar] at hg
+    obtain ⟨u, rfl⟩ := hg
+    rw [MonoidHom.mem_ker]
+    rcases Int.units_eq_one_or u with rfl | rfl <;>
+      exact Units.ext (by rw [GeneralLinearGroup.val_det_apply]; rfl)
+
+theorem detPGL_mk (g : GL (Fin 2) ℤ) : detPGL (mk g) = GeneralLinearGroup.det g := rfl
+
+theorem of_mul_self (i : Fin 3) :
+    (PresentedGroup.of i : CartGroup) * PresentedGroup.of i = 1 := by
+  rw [← pow_two]
+  refine PresentedGroup.one_of_mem (x := FreeGroup.of i ^ 2) ?_
+  fin_cases i <;> simp [cartRels]
+
+theorem of_inv (i : Fin 3) : (PresentedGroup.of i : CartGroup)⁻¹ = PresentedGroup.of i :=
+  inv_eq_of_mul_eq_one_right (of_mul_self i)
+
+/-- `ρ₁ = τ₀τ_∞` (page 27, (70)). -/
+def rho1 : CartGroup := PresentedGroup.of 0 * PresentedGroup.of 2
+
+/-- `ρ_∞ = τ₁τ₀` (page 27, (70)). -/
+def rhoInf : CartGroup := PresentedGroup.of 1 * PresentedGroup.of 0
+
+theorem rho1_sq : rho1 ^ 2 = 1 :=
+  PresentedGroup.one_of_mem (x := (FreeGroup.of 0 * FreeGroup.of 2) ^ 2) (by simp [cartRels])
+
+theorem rhoInf_cube : rhoInf ^ 3 = 1 :=
+  PresentedGroup.one_of_mem (x := (FreeGroup.of 1 * FreeGroup.of 0) ^ 3) (by simp [cartRels])
+
+/-- `𝔊°_{3,∞} → 𝔊_{3,∞}`, `ρ₁ ↦ τ₀τ_∞`, `ρ_∞ ↦ τ₁τ₀`. -/
+def rhoGen : (i : Fin 2) → CartFactor i →* CartGroup
+  | ⟨0, _⟩ => zmodHom 2 rho1 rho1_sq
+  | ⟨1, _⟩ => zmodHom 3 rhoInf rhoInf_cube
+
+/-- The orientation-preserving part, the image of `𝔊°_{3,∞}`. -/
+abbrev rhoHom : Monoid.CoprodI CartFactor →* CartGroup := Monoid.CoprodI.lift rhoGen
+
+theorem flagHom_rho1 : flagHom rho1 = SpecialLinearGroup.toPGL lam1SL := by
+  rw [rho1, map_mul, flagHom_of, flagHom_of, ← map_mul]
+  exact congrArg mk (Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl))
+
+theorem flagHom_rhoInf : flagHom rhoInf = SpecialLinearGroup.toPGL lamInfSL := by
+  rw [rhoInf, map_mul, flagHom_of, flagHom_of, ← map_mul]
+  exact congrArg mk (Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl))
+
+/-- `φ` on `𝔊°_{3,∞}` is `page36_presentation` followed by `SL(2, ℤ)' ⊂ GL(2, ℤ)'`. -/
+theorem flagHom_rhoHom (q : Monoid.CoprodI CartFactor) :
+    flagHom (rhoHom q) =
+      ProjectiveSpecialLinearGroup.toPGL (Monoid.CoprodI.lift cartGen q) := by
+  induction q using Monoid.CoprodI.induction_on with
+  | one => simp only [map_one]
+  | mul x y hx hy => rw [map_mul, map_mul, hx, hy, map_mul, map_mul]
+  | of i m =>
+    obtain ⟨a, rfl⟩ : ∃ a, Multiplicative.ofAdd a = m := ⟨m.toAdd, rfl⟩
+    rw [Monoid.CoprodI.lift_of, Monoid.CoprodI.lift_of]
+    fin_cases i
+    · change flagHom (zmodHom 2 rho1 rho1_sq (Multiplicative.ofAdd a)) =
+        ProjectiveSpecialLinearGroup.toPGL (cartGen 0 (Multiplicative.ofAdd a))
+      rw [zmodHom_ofAdd, cartGen_zero, map_pow, map_pow, flagHom_rho1]
+      rfl
+    · change flagHom (zmodHom 3 rhoInf rhoInf_cube (Multiplicative.ofAdd a)) =
+        ProjectiveSpecialLinearGroup.toPGL (cartGen 1 (Multiplicative.ofAdd a))
+      rw [zmodHom_ofAdd, cartGen_one, map_pow, map_pow, flagHom_rhoInf]
+      rfl
+
+theorem detPGL_toPGL (g : SL(2, ℤ)) : detPGL (SpecialLinearGroup.toPGL g) = 1 :=
+  SpecialLinearGroup.coeToGL_det g
+
+theorem detPGL_flagHom_rhoHom (q : Monoid.CoprodI CartFactor) :
+    detPGL (flagHom (rhoHom q)) = 1 := by
+  rw [flagHom_rhoHom]
+  obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (Monoid.CoprodI.lift cartGen q)
+  rw [← hg]
+  exact detPGL_toPGL g
+
+theorem of_mul_of_two_mem (i : Fin 3) :
+    PresentedGroup.of i * PresentedGroup.of 2 ∈ rhoHom.range := by
+  fin_cases i
+  · exact ⟨Monoid.CoprodI.of (i := 0) (Multiplicative.ofAdd 1), by
+      rw [Monoid.CoprodI.lift_of]
+      exact (zmodHom_ofAdd 2 rho1 rho1_sq 1).trans (pow_one _)⟩
+  · have h1 : rhoInf * rho1 ∈ rhoHom.range := mul_mem
+      ⟨Monoid.CoprodI.of (i := 1) (Multiplicative.ofAdd 1), by
+        rw [Monoid.CoprodI.lift_of]
+        exact (zmodHom_ofAdd 3 rhoInf rhoInf_cube 1).trans (pow_one _)⟩
+      ⟨Monoid.CoprodI.of (i := 0) (Multiplicative.ofAdd 1), by
+        rw [Monoid.CoprodI.lift_of]
+        exact (zmodHom_ofAdd 2 rho1 rho1_sq 1).trans (pow_one _)⟩
+    rwa [rhoInf, rho1, mul_assoc, ← mul_assoc (PresentedGroup.of 0), of_mul_self, one_mul] at h1
+  · exact (of_mul_self 2).symm ▸ one_mem _
+
+/-- Every element of `𝔊_{3,∞}` is `ρ` or `ρτ_∞` with `ρ` in the image of `𝔊°_{3,∞}`. -/
+theorem mem_or_mul_mem (p : CartGroup) :
+    p ∈ rhoHom.range ∨ p * PresentedGroup.of 2 ∈ rhoHom.range := by
+  have hp : p ∈ Subgroup.closure (Set.range PresentedGroup.of) := by
+    rw [PresentedGroup.closure_range_of]
+    exact Subgroup.mem_top p
+  have step (x : CartGroup) (i : Fin 3)
+      (hx : x ∈ rhoHom.range ∨ x * PresentedGroup.of 2 ∈ rhoHom.range) :
+      x * PresentedGroup.of i ∈ rhoHom.range ∨
+        x * PresentedGroup.of i * PresentedGroup.of 2 ∈ rhoHom.range := by
+    rcases hx with hx | hx
+    · exact Or.inr (by rw [mul_assoc]; exact mul_mem hx (of_mul_of_two_mem i))
+    · refine Or.inl ?_
+      have h := mul_mem hx (inv_mem (of_mul_of_two_mem i))
+      rwa [_root_.mul_inv_rev, of_inv, of_inv, mul_assoc, ← mul_assoc (PresentedGroup.of 2),
+        of_mul_self, one_mul] at h
+  induction hp using Subgroup.closure_induction_right with
+  | one => exact Or.inl (one_mem _)
+  | mul_right x _ y hy ih =>
+    obtain ⟨i, rfl⟩ := hy
+    exact step x i ih
+  | mul_inv_cancel x _ y hy ih =>
+    obtain ⟨i, rfl⟩ := hy
+    rw [of_inv]
+    exact step x i ih
+
+theorem flagHom_injective : Function.Injective flagHom := by
+  rw [injective_iff_map_eq_one]
+  intro p hp
+  rcases mem_or_mul_mem p with ⟨q, rfl⟩ | ⟨q, hq⟩
+  · rw [flagHom_rhoHom, ← map_one ProjectiveSpecialLinearGroup.toPGL] at hp
+    have := cartGen_injective ((ProjectiveSpecialLinearGroup.toPGL_injective hp).trans
+      (map_one _).symm)
+    rw [this, map_one]
+  · have h := detPGL_flagHom_rhoHom q
+    rw [hq, map_mul, map_mul, hp, map_one, one_mul, flagHom_of] at h
+    exact absurd h (by decide)
+
+theorem flagHom_surjective : Function.Surjective flagHom := by
+  have hSL (A : SL(2, ℤ)) : SpecialLinearGroup.toPGL A ∈ flagHom.range := by
+    obtain ⟨q, hq⟩ := cartGen_surjective (QuotientGroup.mk A)
+    exact ⟨rhoHom q, by rw [flagHom_rhoHom, hq]; rfl⟩
+  have hdet (G : GL (Fin 2) ℤ) (h : GeneralLinearGroup.det G = 1) : mk G ∈ flagHom.range := by
+    have h' : (G : Matrix (Fin 2) (Fin 2) ℤ).det = 1 := by
+      rw [← GeneralLinearGroup.val_det_apply, h, Units.val_one]
+    exact (congrArg mk (Units.ext rfl : SpecialLinearGroup.toGL ⟨G, h'⟩ = G)) ▸ hSL ⟨G, h'⟩
+  intro g
+  induction g using Matrix.ProjGenLinGroup.induction_on with | mk G =>
+  rcases Int.units_eq_one_or (GeneralLinearGroup.det G) with h | h
+  · exact hdet G h
+  · obtain ⟨p, hp⟩ := hdet (G * rInfGL) (by rw [map_mul, h]; decide)
+    refine ⟨p * PresentedGroup.of 2, ?_⟩
+    rw [map_mul, hp, flagHom_of, ← map_mul, mul_assoc,
+      show rInfGL * flagGen 2 = 1 from Units.ext (by ext i j; fin_cases i <;> fin_cases j <;> rfl),
+      mul_one]
+
+/-- **Pages 27 and 36, (71)–(72).** `𝔊_{3,∞} → GL(2, ℤ)'`, `τ₀ ↦ ṙ₀`, `τ₁ ↦ ṙ₁`, `τ_∞ ↦ ṙ_∞`, is an
+isomorphism: `GL(2, ℤ)' ≃ {ṙ₀, ṙ₁, ṙ_∞ ∣ ṙ₀² = ṙ₁² = ṙ_∞² = (ṙ₀ṙ_∞)² = (ṙ₁ṙ₀)³ = 1}` (page 36;
+page 27 writes `(τ₀τ₁)³`, the inverse of `(τ₁τ₀)³`). The proof reduces to `page36_presentation`:
+the words of even length are generated by `ρ₁ = τ₀τ_∞` and `ρ_∞ = τ₁τ₀` and go to
+`SL(2, ℤ)' ⊂ GL(2, ℤ)'`, the others have determinant `−1`. -/
+@[montpellier "79, 27, 36"]
+theorem page36_presentation_GL : Function.Bijective flagHom :=
+  ⟨flagHom_injective, flagHom_surjective⟩
+
+/-- **Page 36.** The isomorphism `𝔊_{3,∞} ≃ GL(2, ℤ)'` of `page36_presentation_GL`. -/
+@[montpellier "79, 36"]
+noncomputable def pglEquiv : CartGroup ≃* PGL(2, ℤ) :=
+  MulEquiv.ofBijective flagHom page36_presentation_GL
+
+end Extended
+
 /-! ### Counterexamples and corrections -/
 
 /-- **Page 39, (95), for `n = 4`.** « égal au centre sauf erreur »: over `ℤ/4` the matrix
@@ -1112,5 +1356,122 @@ theorem page272_counts :
       mStarCount 2 = 3 ∧ mStarCount 3 = 8 ∧ mStarCount 4 = 12 ∧ mStarCount 5 = 24 ∧
       mStarCount 6 = 24 ∧ mStarCount 7 = 48 := by
   decide +kernel
+
+/-! ### `N' = N/2` and `card M* = N/n` for every `n` (page 24) -/
+
+section CountMStar
+
+open scoped MatrixGroups
+
+variable {R : Type*} [CommRing R]
+
+/-- The matrix of columns `x, y`. -/
+def colMat (x y : Fin 2 → R) : Matrix (Fin 2) (Fin 2) R := !![x 0, y 0; x 1, y 1]
+
+theorem det_colMat (x y : Fin 2 → R) : (colMat x y).det = wedge x y := by
+  rw [colMat, det_fin_two_of, wedge]
+  ring
+
+/-- `M*`: the vectors that belong to a basis, `x ∧ y = 1` for some `y`. -/
+abbrev MStar (R : Type*) [CommRing R] : Type _ := {x : Fin 2 → R // ∃ y, wedge x y = 1}
+
+/-- A chosen partner `y₀` of `x ∈ M*`, with `x ∧ y₀ = 1`. -/
+noncomputable def partner (x : MStar R) : Fin 2 → R := Classical.choose x.property
+
+theorem wedge_partner (x : MStar R) : wedge x.val (partner x) = 1 :=
+  Classical.choose_spec x.property
+
+theorem wedge_self (x : Fin 2 → R) : wedge x x = 0 := by
+  rw [wedge]
+  ring
+
+theorem wedge_add_smul (x y : Fin 2 → R) (t : R) : wedge x (y + t • x) = wedge x y := by
+  simp only [wedge, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  ring
+
+theorem wedge_add_smul_left (x y z : Fin 2 → R) (t : R) :
+    wedge (y + t • x) z = wedge y z + t * wedge x z := by
+  simp only [wedge, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  ring
+
+theorem wedge_cols (A : SpecialLinearGroup (Fin 2) R) :
+    wedge (fun i => (A : Matrix (Fin 2) (Fin 2) R) i 0)
+      (fun i => (A : Matrix (Fin 2) (Fin 2) R) i 1) = 1 := by
+  have h := A.det_coe
+  rw [det_fin_two] at h
+  rw [wedge]
+  linear_combination h
+
+/-- The first column of a matrix of determinant one, an element of `M*`. -/
+def col0 (A : SpecialLinearGroup (Fin 2) R) : MStar R :=
+  ⟨fun i => (A : Matrix (Fin 2) (Fin 2) R) i 0, _, wedge_cols A⟩
+
+/-- `SL(2, R) ≃ M* × R`: `A ↦ (x, y ∧ y₀)` for the columns `x, y` of `A`; back,
+`(x, t) ↦ (x, y₀ + t x)`. -/
+noncomputable def slEquivMStar : SpecialLinearGroup (Fin 2) R ≃ MStar R × R where
+  toFun A := (col0 A, wedge (fun i => (A : Matrix (Fin 2) (Fin 2) R) i 1) (partner (col0 A)))
+  invFun p := ⟨colMat p.1.val (partner p.1 + p.2 • p.1.val), by
+    rw [det_colMat, wedge_add_smul, wedge_partner]⟩
+  left_inv A := by
+    have hc := cramer (col0 A).val (partner (col0 A)) (fun i => (A : Matrix (Fin 2) (Fin 2) R) i 1)
+    rw [wedge_partner, one_smul, show wedge (col0 A).val _ = 1 from wedge_cols A, one_smul] at hc
+    apply Subtype.ext
+    change colMat (col0 A).val (partner (col0 A) + _ • (col0 A).val) = _
+    rw [add_comm, ← hc]
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  right_inv p := by
+    obtain ⟨x, t⟩ := p
+    have hx : col0 ⟨colMat x.val (partner x + t • x.val), by
+        rw [det_colMat, wedge_add_smul, wedge_partner]⟩ = x := by
+      apply Subtype.ext
+      funext i
+      fin_cases i <;> rfl
+    refine Prod.ext hx ?_
+    change wedge (partner x + t • x.val) (partner (col0 _)) = t
+    rw [hx, wedge_add_smul_left, wedge_self, wedge_partner, mul_one, zero_add]
+
+/-- `card M* · card R = card SL(2, R)` for a finite commutative ring `R`. -/
+theorem card_mStar_mul [Finite R] :
+    Nat.card (MStar R) * Nat.card R = Nat.card (SpecialLinearGroup (Fin 2) R) := by
+  rw [← Nat.card_prod, Nat.card_congr slEquivMStar]
+
+theorem mStarCount_eq (n : ℕ) [NeZero n] : mStarCount n = Nat.card (MStar (ZMod n)) := by
+  rw [mStarCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+/-- **Pages 24 and 25, (56)–(57).** `card M* = N/n` for every `n ≥ 1`: `SL(2, ℤ/n) ≃ M* × ℤ/n`
+by the first column `x` and the position `t` of the second column on the line
+`{y ∣ x ∧ y = 1} = y₀ + Λx`. This is `card S̃_M = ∏ (p − 1)(p + 1)p^{2(ν−1)}` of (56), the number
+of vectors that belong to a basis, `N/n` as in (57) before the quotient by `± 1`. -/
+@[montpellier "79, 24"]
+theorem page24_card_mStar (n : ℕ) [NeZero n] :
+    mStarCount n * n = Nat.card (SpecialLinearGroup (Fin 2) (ZMod n)) := by
+  rw [mStarCount_eq, ← card_mStar_mul, Nat.card_zmod]
+
+/-- **Page 24, (57)**, as a quotient: `card M* = N/n`. -/
+@[montpellier "79, 24"]
+theorem page24_card_mStar_div (n : ℕ) [NeZero n] :
+    mStarCount n = Nat.card (SpecialLinearGroup (Fin 2) (ZMod n)) / n := by
+  rw [← page24_card_mStar, Nat.mul_div_cancel _ (NeZero.pos n)]
+
+/-- `{±1}` in `SL(2, R)`. -/
+abbrev pmOne (R : Type*) [CommRing R] : Subgroup (SpecialLinearGroup (Fin 2) R) :=
+  Subgroup.zpowers (-1)
+
+/-- **Page 24, (55 b).** `N' = card SL(2, ℤ/n)' = N/2`, where `SL(2, ℤ/n)' = SL(2, ℤ/n)/{±1}`, for
+`n ≥ 3` (where `−1 ≠ 1`; the quotient is by `{±1}`, not by the centre, which is larger for
+`n = 8`). -/
+@[montpellier "79, 24"]
+theorem page24_card_SL' {n : ℕ} (hn : 3 ≤ n) :
+    Nat.card (SpecialLinearGroup (Fin 2) (ZMod n) ⧸ pmOne (ZMod n)) * 2 =
+      Nat.card (SpecialLinearGroup (Fin 2) (ZMod n)) := by
+  have : Fact (2 < n) := ⟨hn⟩
+  have hne : (-1 : SpecialLinearGroup (Fin 2) (ZMod n)) ≠ 1 := fun h =>
+    ZMod.neg_one_ne_one (congrFun (congrFun (congrArg Subtype.val h) 0) 0)
+  have h2 : orderOf (-1 : SpecialLinearGroup (Fin 2) (ZMod n)) = 2 :=
+    orderOf_eq_prime (by rw [neg_one_sq]) hne
+  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pmOne (ZMod n)), Nat.card_zpowers, h2]
+
+end CountMStar
 
 end Grothendieck.Folder79Matrices
