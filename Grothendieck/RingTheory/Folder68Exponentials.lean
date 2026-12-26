@@ -12,6 +12,8 @@ public import Mathlib.RingTheory.Ideal.Maps
 public import Mathlib.RingTheory.Ideal.Operations
 public import Mathlib.Algebra.Algebra.Bilinear
 public import Mathlib.RingTheory.Nilpotent.Lemmas
+public import Mathlib.RingTheory.PowerSeries.Log
+public import Mathlib.RingTheory.PowerSeries.Trunc
 import Grothendieck.Attr
 
 /-!
@@ -24,16 +26,24 @@ Statements of « Exponentielles (en car. 0) », folder 68, pp. 35–45.
 * (p. 35, Th. 1, 2)) for commuting nilpotent `x, y` in a `ℚ`-algebra, `x + y` is nilpotent and
   `exp(x + y) = exp x · exp y` (`page35`), from mathlib.
 * (p. 35, Th. 1, 1)) `exp` is injective on `N(𝔸)` (`page35_injective`), through the
-  Proposition of pp. 39–41 applied to left multiplications.
+  Proposition of pp. 39–41 applied to left multiplications; with the logarithm
+  `log(1 + y) = Σ (−1)ⁿ⁺¹ yⁿ/n` (`logOneAdd`), evaluated by truncation from Mathlib's
+  `PowerSeries.log` and its identities with `PowerSeries.exp` (`exp_logOneAdd`,
+  `logOneAdd_exp`), `exp : N(𝔸) → 1 + N(𝔸)` is bijective (`page35_bijective`).
+* (p. 35, Th. 1, 2), 3)) `log(uv) = log u + log v` for commuting unipotent `u, v`
+  (`page35_log_mul`); `exp : L ≃ 1 + L` for a subspace of nilpotents stable under powers
+  (`page35_subspace`).
 * (pp. 39–41, Proposition, (3) ⇔ (4)) for nilpotent `u`, `v`: `f ∘ exp u = exp v ∘ f` iff
   `vf = fu` (`page39`), by the page's argument on `Hom_K(M, N)`; hence `exp` is injective on
   nilpotent endomorphisms (`exp_injective_end`).
 * (p. 44, Proposition, 1), (ii) ⇔ (iii); Corollary, (ii) ⇔ (iii)) (`page44_prop`, `page44_cor`);
   (p. 45, first Corollary, with (i)–(iii)) (iii) ⇔ (v) when `N(A)` is nilpotent, and
   `J^{N+1} = 0` when `N(A)^{N+1} = 0` (`page45_cor`).
-* (p. 44, Proposition, 2), in part) for a derivation `Θ` with `Θ^{n+1} = 0`, `exp Θ` is an
-  algebra automorphism with `(exp Θ − 1)^{n+1} = 0`, and `Θ ↦ exp Θ` is injective
-  (`page44_prop2`).
+* (p. 44, Proposition, 2)) for a derivation `Θ` with `Θ^{n+1} = 0`, `exp Θ` is an algebra
+  automorphism with `(exp Θ − 1)^{n+1} = 0`, and `Θ ↦ exp Θ` is injective (`page44_prop2`);
+  every automorphism `u` with `(u − 1)^{n+1} = 0` is `exp Θ` for the derivation `Θ = log u`
+  (`page44_prop2_surj`; the Leibniz rule for `log u`, `logOneAdd_leibniz`, comes from
+  `page39` on `A ⊗ A`).
 * (p. 45, last Corollary, a)) with `L_K(A, I)` the `K`-derivations `Θ` with `Θ(A) ⊆ I` and
   `I^{N+1} = 0`, the page asserts `Θ^{N+1} = 0` (more generally `Θ^i A ⊆ I^i`). This fails
   as the page defines `L_K(A, I)`: on the dual numbers `ℚ[ε]`, `I = (ε)`, `N = 1`, the
@@ -47,10 +57,8 @@ Statements of « Exponentielles (en car. 0) », folder 68, pp. 35–45.
 
 ## Not formalised
 
-The rest of pp. 35–45: the logarithm, hence the surjectivity of `exp : N(A) → 1 + N(A)` and of
-`Θ ↦ exp Θ` in Prop. 2) of p. 44 (mathlib has `PowerSeries.subst_exp_log` for formal series, not
-the evaluation of formal series at nilpotent elements); the formal groups `Ĝ_a`, `G_a` acting on
-modules and the bijections of Th. 2, with (1), (2) of the Proposition of pp. 39–41 (functors on
+The rest of pp. 35–45: the formal groups `Ĝ_a`, `G_a` acting on modules and the bijections of
+Th. 2, with (1), (2) of the Proposition of pp. 39–41 (functors on
 `K`-algebras are not set up); the tensor products, `K`-functors in modules, the globalisation to
 schemes; and the condition (i) « opérateur différentiel » of p. 44.
 
@@ -348,6 +356,206 @@ theorem page35_injective {A : Type*} [Ring A] [Algebra ℚ A] {x y : A} (hx : Is
     (by rw [hL x hx, hL y hy, h])
   exact Algebra.lmul_injective this
 
+/-! ## Page 35, Th. 1: the logarithm
+
+A formal series `f ∈ ℚ⟦X⟧` is evaluated at an element `y` with `yᵏ = 0` by truncation,
+`evalTrunc k y f = Σ_{i<k} fᵢ yⁱ`; this is multiplicative (`evalTrunc_mul`) and compatible with
+substitution (`evalTrunc_subst`), so Mathlib's identities `exp ∘ log(1 + X) = 1 + X` and
+`log(1 + (exp X − 1)) = X` in `ℚ⟦X⟧` (`PowerSeries.subst_exp_log`,
+`PowerSeries.subst_log_exp_sub_one`) give the page's inverse `log(1 + y) = Σ (−1)ⁿ⁺¹ yⁿ/n`. -/
+
+section Logarithm
+
+open PowerSeries Finset
+
+variable {A : Type*} [Ring A] [Algebra ℚ A]
+
+/-- `f(y) = Σ_{i<k} fᵢ yⁱ`: a formal series evaluated at `y`, truncated at `k`. -/
+noncomputable def evalTrunc (k : ℕ) (y : A) (f : ℚ⟦X⟧) : A := Polynomial.aeval y (trunc k f)
+
+theorem evalTrunc_eq_sum (k : ℕ) (y : A) (f : ℚ⟦X⟧) :
+    evalTrunc k y f = ∑ i ∈ range k, coeff i f • y ^ i := by
+  rw [evalTrunc, Polynomial.aeval_def, eval₂_trunc_eq_sum_range]
+  exact sum_congr rfl fun i _ => (Algebra.smul_def _ _).symm
+
+theorem aeval_trunc {k : ℕ} {y : A} (hy : y ^ k = 0) (P : Polynomial ℚ) :
+    Polynomial.aeval y (trunc k (P : ℚ⟦X⟧)) = Polynomial.aeval y P := by
+  rw [← evalTrunc, evalTrunc_eq_sum, Polynomial.aeval_eq_sum_range]
+  have hz : ∀ i, k ≤ i → y ^ i = 0 := fun i hi => pow_eq_zero_of_le hi hy
+  rw [sum_subset (range_subset_range.2 (Nat.le_add_right k (P.natDegree + 1)))
+      (fun i _ hni => by rw [hz i (by simpa using hni), smul_zero]),
+    sum_subset (range_subset_range.2 (Nat.le_add_left (P.natDegree + 1) k))
+      (fun i _ hni => ?_)]
+  · exact sum_congr rfl fun i _ => by rw [Polynomial.coeff_coe]
+  · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by simp at hni; omega), zero_smul]
+
+theorem evalTrunc_one {k : ℕ} {y : A} (hy : y ^ k = 0) : evalTrunc k y 1 = 1 := by
+  cases k with
+  | zero => exact (subsingleton_of_zero_eq_one (by rw [← hy, pow_zero])).elim _ _
+  | succ k => rw [evalTrunc, trunc_one, map_one]
+
+theorem evalTrunc_mul {k : ℕ} {y : A} (hy : y ^ k = 0) (f g : ℚ⟦X⟧) :
+    evalTrunc k y (f * g) = evalTrunc k y f * evalTrunc k y g := by
+  rw [evalTrunc, ← trunc_trunc_mul_trunc, ← Polynomial.coe_mul, aeval_trunc hy, map_mul]; rfl
+
+theorem evalTrunc_pow {k : ℕ} {y : A} (hy : y ^ k = 0) (f : ℚ⟦X⟧) (n : ℕ) :
+    evalTrunc k y (f ^ n) = evalTrunc k y f ^ n := by
+  induction n with
+  | zero => rw [pow_zero, pow_zero, evalTrunc_one hy]
+  | succ n ih => rw [_root_.pow_succ, evalTrunc_mul hy, ih, _root_.pow_succ]
+
+theorem evalTrunc_add (k : ℕ) (y : A) (f g : ℚ⟦X⟧) :
+    evalTrunc k y (f + g) = evalTrunc k y f + evalTrunc k y g := by
+  rw [evalTrunc, map_add, map_add]; rfl
+
+theorem evalTrunc_sub (k : ℕ) (y : A) (f g : ℚ⟦X⟧) :
+    evalTrunc k y (f - g) = evalTrunc k y f - evalTrunc k y g := by
+  rw [evalTrunc, map_sub, map_sub]; rfl
+
+theorem evalTrunc_X {k : ℕ} (y : A) : evalTrunc (k + 2) y X = y := by
+  rw [evalTrunc, trunc_X, Polynomial.aeval_X]
+
+/-- The coefficients of `gᵐ` below `m` vanish when `g(0) = 0`. -/
+theorem coeff_pow_eq_zero {g : ℚ⟦X⟧} (hg : constantCoeff g = 0) {m i : ℕ} (hi : i < m) :
+    coeff i (g ^ m) = 0 := by
+  obtain ⟨h, rfl⟩ := X_dvd_iff.2 hg
+  rw [mul_pow, coeff_X_pow_mul', ite_eq_right (by omega)]
+
+theorem evalTrunc_pow_eq_zero (K : ℕ) {m : ℕ} {y : A} (hy : y ^ m = 0) {g : ℚ⟦X⟧}
+    (hg : constantCoeff g = 0) : evalTrunc K y (g ^ m) = 0 := by
+  rw [evalTrunc_eq_sum]
+  refine sum_eq_zero fun i _ => ?_
+  rcases lt_or_ge i m with h | h
+  · rw [coeff_pow_eq_zero hg h, zero_smul]
+  · rw [pow_eq_zero_of_le h hy, smul_zero]
+
+theorem evalTrunc_eq_of_le {k m : ℕ} {y : A} (hy : y ^ k = 0) (hkm : k ≤ m) (f : ℚ⟦X⟧) :
+    evalTrunc m y f = evalTrunc k y f := by
+  rw [evalTrunc, ← aeval_trunc hy, trunc_trunc_of_le f hkm]; rfl
+
+/-- Substitution: `(f ∘ g)(y) = f(g(y))` for `g(0) = 0`. -/
+theorem evalTrunc_subst {k : ℕ} {y : A} (hy : y ^ k = 0) {g : ℚ⟦X⟧} (hg : constantCoeff g = 0)
+    (f : ℚ⟦X⟧) : evalTrunc k y (f.subst g) = evalTrunc k (evalTrunc k y g) f := by
+  have hs : HasSubst g := HasSubst.of_constantCoeff_zero' hg
+  have hc : ∀ i < k, coeff i (f.subst g) = ∑ d ∈ range k, coeff d f * coeff i (g ^ d) := by
+    intro i hi
+    rw [coeff_subst' hs, finsum_eq_sum_of_support_subset _ (s := range k) fun d hd => ?_]
+    · rfl
+    · rw [Function.mem_support] at hd
+      rw [coe_range, Set.mem_Iio]
+      by_contra hdk
+      exact hd (by rw [coeff_pow_eq_zero hg (by omega), smul_zero])
+  rw [evalTrunc_eq_sum, evalTrunc_eq_sum,
+    sum_congr rfl fun i hi => by rw [hc i (mem_range.1 hi), sum_smul]]
+  rw [sum_comm]
+  refine sum_congr rfl fun d _ => ?_
+  rw [← evalTrunc_pow hy, evalTrunc_eq_sum, smul_sum]
+  exact sum_congr rfl fun i _ => by rw [mul_smul]
+
+/-- `log(1 + y) = Σ_{n ≥ 1} (−1)ⁿ⁺¹ yⁿ/n` for nilpotent `y` (p. 35), a finite sum. -/
+noncomputable def logOneAdd (y : A) : A := evalTrunc (nilpotencyClass y) y (log ℚ)
+
+theorem logOneAdd_eq {k : ℕ} {y : A} (hy : y ^ k = 0) : logOneAdd y = evalTrunc k y (log ℚ) :=
+  (evalTrunc_eq_of_le (pow_nilpotencyClass ⟨k, hy⟩) (csInf_le' hy) _).symm
+
+theorem evalTrunc_exp {k : ℕ} {y : A} (hy : y ^ k = 0) :
+    evalTrunc k y (exp ℚ) = IsNilpotent.exp y := by
+  rw [IsNilpotent.exp_eq_sum hy, evalTrunc_eq_sum]
+  refine sum_congr rfl fun i _ => ?_
+  rw [coeff_exp, Algebra.algebraMap_self, RingHom.id_apply, one_div]
+
+theorem logOneAdd_pow {k : ℕ} {y : A} (hy : y ^ k = 0) : logOneAdd y ^ k = 0 := by
+  rw [logOneAdd_eq hy, ← evalTrunc_pow hy, evalTrunc_pow_eq_zero k hy constantCoeff_log]
+
+/-- `exp(log(1 + y)) = 1 + y`. -/
+theorem exp_logOneAdd {y : A} (hy : IsNilpotent y) : IsNilpotent.exp (logOneAdd y) = 1 + y := by
+  obtain ⟨k, hk⟩ := hy
+  have hK : y ^ (k + 2) = 0 := pow_eq_zero_of_le (by omega) hk
+  rw [← evalTrunc_exp (logOneAdd_pow hK), logOneAdd_eq hK, ← evalTrunc_subst hK constantCoeff_log,
+    subst_exp_log, evalTrunc_add, evalTrunc_one hK, evalTrunc_X]
+
+/-- `log(exp x) = x`. -/
+theorem logOneAdd_exp {x : A} (hx : IsNilpotent x) :
+    logOneAdd (IsNilpotent.exp x - 1) = x := by
+  obtain ⟨k, hk⟩ := hx
+  have hK : x ^ (k + 2) = 0 := pow_eq_zero_of_le (by omega) hk
+  have hc : constantCoeff (exp ℚ - 1) = 0 := by
+    rw [map_sub, constantCoeff_exp, map_one, sub_self]
+  have hw : IsNilpotent.exp x - 1 = evalTrunc (k + 2) x (exp ℚ - 1) := by
+    rw [evalTrunc_sub, evalTrunc_exp hK, evalTrunc_one hK]
+  have hw' : (IsNilpotent.exp x - 1) ^ (k + 2) = 0 := by
+    rw [hw, ← evalTrunc_pow hK, evalTrunc_pow_eq_zero _ hK hc]
+  rw [logOneAdd_eq hw', hw, ← evalTrunc_subst hK hc, subst_log_exp_sub_one, evalTrunc_X]
+
+end Logarithm
+
+open IsNilpotent in
+/-- **Page 35, Th. 1, 1).** `exp : N(𝔸) → 1 + N(𝔸)` is bijective, with inverse
+`log(1 + y) = Σ_{n ≥ 1} (−1)ⁿ⁺¹ yⁿ/n` (`logOneAdd y`). -/
+@[montpellier "68, 35"]
+theorem page35_bijective {A : Type*} [Ring A] [Algebra ℚ A] :
+    Set.BijOn exp {x : A | IsNilpotent x} {u | IsNilpotent (u - 1)} ∧
+      (∀ x : A, IsNilpotent x → logOneAdd (exp x - 1) = x) ∧
+      ∀ u : A, IsNilpotent (u - 1) → exp (logOneAdd (u - 1)) = u := by
+  have hlog : ∀ u : A, IsNilpotent (u - 1) → exp (logOneAdd (u - 1)) = u := fun u hu => by
+    rw [exp_logOneAdd hu, add_sub_cancel]
+  refine ⟨⟨fun x hx => isNilpotent_exp_sub_one hx, fun x hx y hy h => page35_injective hx hy h,
+    fun u hu => ?_⟩, fun x hx => logOneAdd_exp hx, hlog⟩
+  obtain ⟨k, hk⟩ := hu
+  exact ⟨logOneAdd (u - 1), ⟨k, logOneAdd_pow hk⟩, hlog u ⟨k, hk⟩⟩
+
+theorem commute_evalTrunc {A : Type*} [Ring A] [Algebra ℚ A] {a b : A} (h : Commute a b)
+    (k m : ℕ) (f g : PowerSeries ℚ) : Commute (evalTrunc k a f) (evalTrunc m b g) := by
+  rw [evalTrunc_eq_sum, evalTrunc_eq_sum]
+  exact Commute.sum_left _ _ _ fun i _ => Commute.sum_right _ _ _ fun j _ =>
+    ((h.pow_pow i j).smul_left _).smul_right _
+
+open IsNilpotent in
+/-- **Page 35, Th. 1, 2), the logarithm.** If `u, v ∈ 1 + N(𝔸)` commute, then
+`uv ∈ 1 + N(𝔸)` and `log(uv) = log u + log v`. -/
+@[montpellier "68, 35"]
+theorem page35_log_mul {A : Type*} [Ring A] [Algebra ℚ A] {u v : A} (h : Commute u v)
+    (hu : IsNilpotent (u - 1)) (hv : IsNilpotent (v - 1)) :
+    IsNilpotent (u * v - 1) ∧ logOneAdd (u * v - 1) = logOneAdd (u - 1) + logOneAdd (v - 1) := by
+  obtain ⟨k, hk⟩ := hu
+  obtain ⟨m, hm⟩ := hv
+  have hc : Commute (logOneAdd (u - 1)) (logOneAdd (v - 1)) := by
+    rw [logOneAdd_eq hk, logOneAdd_eq hm]
+    exact commute_evalTrunc (((h.sub_left (Commute.one_left v)).sub_right
+      (Commute.one_right _))) _ _ _ _
+  have hx : IsNilpotent (logOneAdd (u - 1)) := ⟨k, logOneAdd_pow hk⟩
+  have hy : IsNilpotent (logOneAdd (v - 1)) := ⟨m, logOneAdd_pow hm⟩
+  have he : exp (logOneAdd (u - 1) + logOneAdd (v - 1)) = u * v := by
+    rw [exp_add_of_commute hc hx hy, exp_logOneAdd ⟨k, hk⟩, exp_logOneAdd ⟨m, hm⟩,
+      add_sub_cancel, add_sub_cancel]
+  have hs : IsNilpotent (logOneAdd (u - 1) + logOneAdd (v - 1)) := hc.isNilpotent_add hx hy
+  exact ⟨he ▸ isNilpotent_exp_sub_one hs, by rw [← he, logOneAdd_exp hs]⟩
+
+open IsNilpotent Finset in
+/-- **Page 35, Th. 1, 3).** If `L ⊂ 𝔸` is a `ℚ`-subspace of nilpotent elements with
+`xⁿ ∈ L` for `x ∈ L`, `n ≥ 1`, then `exp : L → 1 + L` is bijective. -/
+@[montpellier "68, 35"]
+theorem page35_subspace {A : Type*} [Ring A] [Algebra ℚ A] (L : Submodule ℚ A)
+    (hN : ∀ x ∈ L, IsNilpotent x) (hp : ∀ x ∈ L, ∀ n, 1 ≤ n → x ^ n ∈ L) :
+    Set.BijOn exp (L : Set A) {u | u - 1 ∈ L} := by
+  refine ⟨fun x hx => ?_, fun x hx y hy h => page35_injective (hN x hx) (hN y hy) h,
+    fun u hu => ⟨logOneAdd (u - 1), ?_, (page35_bijective.2.2 u (hN _ hu))⟩⟩
+  · obtain ⟨k, hk⟩ := hN x hx
+    have hk1 : x ^ (k + 1) = 0 := pow_eq_zero_of_le (by omega) hk
+    change exp x - 1 ∈ L
+    rw [exp_eq_sum hk1, sum_range_succ']
+    simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, inv_one, one_smul,
+      add_sub_cancel_right]
+    exact L.sum_mem fun i _ => L.smul_mem _ (hp x hx _ (by omega))
+  · obtain ⟨k, hk⟩ := hN _ hu
+    change logOneAdd (u - 1) ∈ L
+    rw [logOneAdd_eq hk, evalTrunc_eq_sum]
+    refine L.sum_mem fun i _ => ?_
+    rcases Nat.eq_zero_or_pos i with rfl | hi
+    · rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.constantCoeff_log, zero_smul]
+      exact L.zero_mem
+    · exact L.smul_mem _ (hp _ hu i hi)
+
 /-! ## Page 44: the Proposition and its Corollary, (ii) and (iii) -/
 
 section Automorphisms
@@ -433,6 +641,47 @@ theorem page44_prop2 (n : ℕ) :
     · rw [hw, hc.mul_pow, hΘ, mul_zero]
   · have := exp_injective_end h h' he
     exact Derivation.ext fun x => LinearMap.congr_fun this x
+
+open IsNilpotent TensorProduct in
+/-- The logarithm of a unipotent algebra endomorphism is a derivation: with `Θ = log u`,
+`u ∘ m = m ∘ (u ⊗ u) = m ∘ exp(Θ ⊗ 1 + 1 ⊗ Θ)` on `A ⊗ A`, and the Proposition of pp. 39–41
+(`page39`) turns it into `Θ ∘ m = m ∘ (Θ ⊗ 1 + 1 ⊗ Θ)`. -/
+theorem logOneAdd_leibniz {u : Module.End ℚ A} (hmul : ∀ x y, u (x * y) = u x * u y)
+    (hu : IsNilpotent (u - 1)) (x y : A) :
+    logOneAdd (u - 1) (x * y) = x * logOneAdd (u - 1) y + logOneAdd (u - 1) x * y := by
+  set Θ := logOneAdd (u - 1)
+  have hΘ : IsNilpotent Θ := by obtain ⟨k, hk⟩ := hu; exact ⟨k, logOneAdd_pow hk⟩
+  have heΘ : exp Θ = u := by rw [exp_logOneAdd hu, add_sub_cancel]
+  let DL : Module.End ℚ (A ⊗[ℚ] A) := Θ.lTensor A
+  let DR : Module.End ℚ (A ⊗[ℚ] A) := Θ.rTensor A
+  have hL : IsNilpotent DL := hΘ.map (Module.End.lTensorAlgHom ℚ A A)
+  have hR : IsNilpotent DR := hΘ.map (Module.End.rTensorAlgHom ℚ A A)
+  have hc : Commute DL DR := by ext; simp [DL, DR]
+  have hD : IsNilpotent (DL + DR) := hc.isNilpotent_add hL hR
+  have h4 : LinearMap.mul' ℚ A ∘ₗ exp (DL + DR) = exp Θ ∘ₗ LinearMap.mul' ℚ A := by
+    have h₂ : exp DL = (exp Θ).lTensor A := (hΘ.map_exp (Module.End.lTensorAlgHom ℚ A A)).symm
+    have h₃ : exp DR = (exp Θ).rTensor A := (hΘ.map_exp (Module.End.rTensorAlgHom ℚ A A)).symm
+    rw [exp_add_of_commute hc hL hR, h₂, h₃, heΘ]
+    ext a b
+    simp [hmul]
+  have h3 := congrArg (fun F : A ⊗[ℚ] A →ₗ[ℚ] A => F (x ⊗ₜ y)) ((page39 hD hΘ _).1 h4)
+  simpa [DL, DR, add_comm] using h3
+
+open IsNilpotent in
+/-- **Page 44, Proposition, 2), surjectivity.** An automorphism `u` of `A` with
+`(u − id)^{n+1} = 0` is `exp Θ` for the derivation `Θ = log u`, which has `Θ^{n+1} = 0`.
+With `page44_prop2`, `Θ ↦ exp Θ` is a bijection, as the page states. -/
+@[montpellier "68, 44"]
+theorem page44_prop2_surj (n : ℕ) (u : A ≃ₐ[ℚ] A)
+    (hu : ((u : Module.End ℚ A) - 1) ^ (n + 1) = 0) :
+    ∃ Θ : Derivation ℚ A A, (Θ : Module.End ℚ A) ^ (n + 1) = 0 ∧
+      exp (Θ : Module.End ℚ A) = u := by
+  refine ⟨Derivation.mk' (logOneAdd ((u : Module.End ℚ A) - 1)) fun x y => ?_, ?_, ?_⟩
+  · rw [logOneAdd_leibniz (fun x y => map_mul u x y) ⟨n + 1, hu⟩, smul_eq_mul, smul_eq_mul,
+      mul_comm y]
+  · exact logOneAdd_pow hu
+  · change exp (logOneAdd ((u : Module.End ℚ A) - 1)) = u
+    rw [exp_logOneAdd ⟨n + 1, hu⟩, add_sub_cancel]
 
 end Automorphisms
 
