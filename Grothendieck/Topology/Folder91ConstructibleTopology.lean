@@ -29,9 +29,16 @@ define the page's topology (`consTop`) and compare.
 ## Main results
 
 * `page103_i` (Prop. 1 (i)): with a base of retrocompact open sets, `X^cons` is finer than `X`.
+* `page103_0` (Prop. 1 (0)): with a base of retrocompact open sets, the constructible subsets
+  form a base of `X^cons`.
 * `page103_ii`, `page103_ii_totallySeparated` (Prop. 1 (ii), direct half): if moreover `X` is
   `T₀`, two distinct points are separated by a set open and closed in `X^cons`, so `X^cons` is
   totally separated (hence Hausdorff).
+* `page103_ii_converse`, `page103_ii_converse_of_t0` (Prop. 1 (ii), « et réciproquement »): if
+  `X^cons` is separated (even `T₀`), `X` is `T₀`; inseparable points of `X` lie in the same
+  locally constructible sets.
+* `page103_iii_open` (Prop. 1 (iii), for `E` open and retrocompact): `(T_E)^cons` is induced by
+  `T^cons`.
 * `consTop_eq_constructibleTopology`: for `X` quasi-compact, quasi-separated, with a base of
   quasi-compact open sets, `X^cons` is Mathlib's constructible topology.
 * `page110_cor2_i`, `page110_theorem`, `page110_scheme` (Théorème and Corollaire 2 (i),
@@ -45,8 +52,11 @@ define the page's topology (`consTop`) and compare.
 
 ## Not formalised
 
-The converse of Prop. 1 (ii), Prop. 1 (0) and (iii), Corollaires 1–2 of page 105, the local
-statements of Prop. 2 and pages 108–109, and Corollaire 2 (iii)–(iv) of page 110. Page 110,
+Prop. 1 (iii) for a constructible `E` that is not open: the proof goes through the Lemme of
+page 104 (constructible in `E` ⇔ in `X`, for subsets of `E`), which Mathlib has only for open
+and closed embeddings, and whose part a) uses quasi-compactness facts (« `E` est rétrocompact
+dans `X` ») that the page does not detail. Corollaires 1–2 of page 105, the local statements of
+Prop. 2 and pages 108–109, and Corollaire 2 (iii)–(iv) of page 110. Page 110,
 Corollaire 2 asks « quasi-noethérien »; the proof here uses only quasi-compact and
 quasi-separated, which is how the page itself glosses the word.
 
@@ -58,7 +68,7 @@ quasi-separated, which is how the page itself glosses the word.
 
 @[expose] public section
 
-open Topology TopologicalSpace
+open Topology TopologicalSpace Set.Notation
 
 namespace Grothendieck.Folder91ConstructibleTopology
 
@@ -119,6 +129,111 @@ theorem page103_ii_totallySeparated [T0Space X] {B : Set (Set X)} (hB : IsTopolo
   intro x y hxy
   obtain ⟨V, hV, hxV, hyV⟩ := @page103_ii X _ _ B hB hBr x y hxy
   exact ⟨V, hV, hxV, hyV⟩
+
+/-- Two inseparable points of `X` lie in the same constructible sets. -/
+theorem mem_iff_of_inseparable_of_isConstructible {x y : X} (h : Inseparable x y) {s : Set X}
+    (hs : IsConstructible s) : x ∈ s ↔ y ∈ s := by
+  induction hs using IsConstructible.empty_union_induction with
+  | open_retrocompact U hU _ => exact h.mem_open_iff hU
+  | union s _ t _ hs ht => simp only [Set.mem_union, hs, ht]
+  | compl s _ hs => simp only [Set.mem_compl_iff, hs]
+
+/-- Two inseparable points of `X` lie in the same locally constructible sets. -/
+theorem mem_iff_of_inseparable_of_isLocallyConstructible {x y : X} (h : Inseparable x y) {s : Set X}
+    (hs : IsLocallyConstructible s) : x ∈ s ↔ y ∈ s := by
+  obtain ⟨U, hxU, hU, hUs⟩ := hs x
+  have hx : x ∈ U := mem_of_mem_nhds hxU
+  have hy : y ∈ U := (h.mem_open_iff hU).1 hx
+  have h' : Inseparable (⟨x, hx⟩ : U) ⟨y, hy⟩ :=
+    (IsInducing.subtypeVal.inseparable_iff).1 h
+  exact mem_iff_of_inseparable_of_isConstructible h' hUs
+
+/-- Two inseparable points of `X` are inseparable in `X^cons`. -/
+theorem inseparable_consTop {x y : X} (h : Inseparable x y) : @Inseparable X (consTop X) x y := by
+  rw [@inseparable_iff_forall_isOpen]
+  intro W hW
+  induction hW with
+  | basic s hs => exact mem_iff_of_inseparable_of_isLocallyConstructible h hs
+  | univ => simp
+  | inter s t _ _ hs ht => simp only [Set.mem_inter_iff, hs, ht]
+  | sUnion S _ ih => exact ⟨fun ⟨s, hS, hx⟩ => ⟨s, hS, (ih s hS).1 hx⟩,
+      fun ⟨s, hS, hy⟩ => ⟨s, hS, (ih s hS).2 hy⟩⟩
+
+/-- **Proposition 1 (ii), page 103**, the converse (« et réciproquement »), in its strongest
+form: if `X^cons` is `T₀`, then `X` is `T₀`. No hypothesis on `X` is needed. -/
+@[montpellier "91, 103"]
+theorem page103_ii_converse_of_t0 [h : @T0Space X (consTop X)] : T0Space X :=
+  (t0Space_iff_inseparable X).2 fun _ _ hxy => (@t0Space_iff_inseparable X (consTop X)).1 h _ _
+    (inseparable_consTop hxy)
+
+/-- **Proposition 1 (ii), page 103**, the converse: if `X^cons` is separated, `X` is `T₀`. -/
+@[montpellier "91, 103"]
+theorem page103_ii_converse [h : @T2Space X (consTop X)] : T0Space X :=
+  @page103_ii_converse_of_t0 X _ (@T1Space.t0Space X (consTop X) (@T2Space.t1Space X (consTop X) h))
+
+/-- The step of Prop. 1 (0): with a base of retrocompact open sets, every point of a locally
+constructible set `s` lies in a constructible subset of `s` (`s ∩ V` for `V` in the base). -/
+theorem exists_isConstructible_subset {B : Set (Set X)} (hB : IsTopologicalBasis B)
+    (hBr : ∀ U ∈ B, IsRetrocompact U) {s : Set X} (hs : IsLocallyConstructible s) {x : X}
+    (hx : x ∈ s) : ∃ c, IsConstructible c ∧ x ∈ c ∧ c ⊆ s := by
+  obtain ⟨U, hxU, hU, hUs⟩ := hs x
+  obtain ⟨V, hVB, hxV, hVU⟩ := hB.mem_nhds_iff.1 hxU
+  have hVo := hB.isOpen hVB
+  have h1 : IsConstructible (V ↓∩ s) :=
+    (hUs.preimage_of_isOpenEmbedding (IsOpenEmbedding.id.restrict hVU hVo) :)
+  have h2 := h1.image_of_isOpenEmbedding hVo.isOpenEmbedding_subtypeVal
+    (by simpa using hBr V hVB)
+  rw [Subtype.image_preimage_coe] at h2
+  exact ⟨V ∩ s, h2, ⟨hxV, hx⟩, Set.inter_subset_right⟩
+
+/-- **Proposition 1 (0), page 103.** If `X` has a base of retrocompact open sets, the
+constructible subsets of `X` form a base of open sets of `X^cons`. -/
+@[montpellier "91, 103"]
+theorem page103_0 {B : Set (Set X)} (hB : IsTopologicalBasis B)
+    (hBr : ∀ U ∈ B, IsRetrocompact U) :
+    @IsTopologicalBasis X (consTop X) {s | IsConstructible s} := by
+  refine @isTopologicalBasis_of_isOpen_of_nhds X (consTop X) _
+    (fun s hs => isOpen_consTop (IsConstructible.isLocallyConstructible hs)) ?_
+  intro a W haW hW
+  induction hW generalizing a with
+  | basic s hs => exact exists_isConstructible_subset hB hBr hs haW
+  | univ => exact ⟨Set.univ, IsConstructible.univ, haW, subset_rfl⟩
+  | inter s t _ _ hs ht =>
+    obtain ⟨c, hc, hac, hcs⟩ := hs _ haW.1
+    obtain ⟨d, hd, had, hdt⟩ := ht _ haW.2
+    exact ⟨c ∩ d, hc.inter hd, ⟨hac, had⟩, Set.inter_subset_inter hcs hdt⟩
+  | sUnion S _ ih =>
+    obtain ⟨s, hS, has⟩ := haW
+    obtain ⟨c, hc, hac, hcs⟩ := ih s hS _ has
+    exact ⟨c, hc, hac, hcs.trans (Set.subset_sUnion_of_mem hS)⟩
+
+/-- **Proposition 1 (iii), page 103**, for `E` open and retrocompact (the first draft of the
+page, « ouvert de `X` », struck for « partie constructible »): the constructible topology of
+`E` is induced by that of `X`. -/
+@[montpellier "91, 103"]
+theorem page103_iii_open {B : Set (Set X)} (hB : IsTopologicalBasis B)
+    (hBr : ∀ U ∈ B, IsRetrocompact U) {E : Set X} (hEo : IsOpen E) (hEr : IsRetrocompact E) :
+    consTop E = TopologicalSpace.induced ((↑) : E → X) (consTop X) := by
+  have hemb : IsOpenEmbedding ((↑) : E → X) := hEo.isOpenEmbedding_subtypeVal
+  refine le_antisymm ?_ ?_
+  · refine @le_induced_generateFrom E X (consTop E) _ _ fun F hF => ?_
+    exact isOpen_consTop (IsLocallyConstructible.preimage_of_isOpenEmbedding hF hemb)
+  · refine le_generateFrom_iff_subset_isOpen.2 fun G hG => ?_
+    have hBE : IsTopologicalBasis ((Set.preimage ((↑) : E → X)) '' B) :=
+      hemb.isInducing.isTopologicalBasis hB
+    have hBEr : ∀ U ∈ (Set.preimage ((↑) : E → X)) '' B, IsRetrocompact U := by
+      rintro _ ⟨V, hV, rfl⟩
+      exact (hBr V hV).preimage_of_isOpenEmbedding hemb
+    choose c hc hxc hcG using fun x : G => exists_isConstructible_subset hBE hBEr hG x.property
+    have hW : IsOpen[consTop X] (((↑) : E → X) '' G) := by
+      have : ((↑) : E → X) '' G = ⋃ x : G, ((↑) : E → X) '' c x := by
+        refine subset_antisymm ?_ (Set.iUnion_subset fun x => Set.image_mono (hcG x))
+        rintro _ ⟨y, hy, rfl⟩
+        exact Set.mem_iUnion.2 ⟨⟨y, hy⟩, y, hxc ⟨y, hy⟩, rfl⟩
+      rw [this]
+      refine @isOpen_iUnion X _ (consTop X) _ fun x => isOpen_consTop ?_
+      exact ((hc x).image_of_isOpenEmbedding hemb (by simpa using hEr)).isLocallyConstructible
+    exact ⟨_, hW, Set.preimage_image_eq _ Subtype.val_injective⟩
 
 section Spectral
 
