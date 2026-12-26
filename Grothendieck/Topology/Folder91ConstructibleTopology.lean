@@ -39,6 +39,10 @@ define the page's topology (`consTop`) and compare.
   locally constructible sets.
 * `page103_iii_open` (Prop. 1 (iii), for `E` open and retrocompact): `(T_E)^cons` is induced by
   `T^cons`.
+* `page104_a`, `page104_b` (Lemme, page 104, for « constructible »; b) for `X` quasi-compact) and
+  `page103_iii` (Prop. 1 (iii) for `E` constructible), with the base of retrocompact opens taken
+  quasi-compact, as the proof of the Lemme does (« qu'on peut … supposer qu.-cpt »). The step
+  « `E` est rétrocompact dans `X` » is `isCompact_inter_of_isConstructible`.
 * `consTop_eq_constructibleTopology`: for `X` quasi-compact, quasi-separated, with a base of
   quasi-compact open sets, `X^cons` is Mathlib's constructible topology.
 * `page110_cor2_i`, `page110_theorem`, `page110_scheme` (Théorème and Corollaire 2 (i),
@@ -52,10 +56,9 @@ define the page's topology (`consTop`) and compare.
 
 ## Not formalised
 
-Prop. 1 (iii) for a constructible `E` that is not open: the proof goes through the Lemme of
-page 104 (constructible in `E` ⇔ in `X`, for subsets of `E`), which Mathlib has only for open
-and closed embeddings, and whose part a) uses quasi-compactness facts (« `E` est rétrocompact
-dans `X` ») that the page does not detail. Corollaires 1–2 of page 105, the local statements of
+The Lemme of page 104 for « localement constructible », and b) for `X` not quasi-compact
+(the proof of `page103_iii` uses instead its local form `isConstructible_image_inter`).
+Corollaires 1–2 of page 105, the local statements of
 Prop. 2 and pages 108–109, and Corollaire 2 (iii)–(iv) of page 110. Page 110,
 Corollaire 2 asks « quasi-noethérien »; the proof here uses only quasi-compact and
 quasi-separated, which is how the page itself glosses the word.
@@ -234,6 +237,166 @@ theorem page103_iii_open {B : Set (Set X)} (hB : IsTopologicalBasis B)
       refine @isOpen_iUnion X _ (consTop X) _ fun x => isOpen_consTop ?_
       exact ((hc x).image_of_isOpenEmbedding hemb (by simpa using hEr)).isLocallyConstructible
     exact ⟨_, hW, Set.preimage_image_eq _ Subtype.val_injective⟩
+
+section Lemma104
+
+/-- Constructible sets are the finite unions of differences `U \ V` of open retrocompact sets:
+an induction principle. -/
+theorem isConstructible_induction {p : Set X → Prop}
+    (sdiff : ∀ U V, IsOpen U → IsRetrocompact U → IsOpen V → IsRetrocompact V → p (U \ V))
+    (union : ∀ s t, p s → p t → p (s ∪ t)) {s : Set X} (hs : IsConstructible s) : p s := by
+  unfold IsConstructible at hs
+  induction s, hs using BooleanSubalgebra.closure_sdiff_sup_induction with
+  | isSublattice =>
+    exact ⟨fun s hs t ht ↦ ⟨hs.1.union ht.1, hs.2.union ht.2⟩,
+      fun s hs t ht ↦ ⟨hs.1.inter ht.1, hs.2.inter_isOpen ht.2 ht.1⟩⟩
+  | bot_mem => exact ⟨isOpen_empty, .empty⟩
+  | top_mem => exact ⟨isOpen_univ, .univ⟩
+  | sdiff U hU V hV => exact sdiff U V hU.1 hU.2 hV.1 hV.2
+  | sup s _ t _ hs ht => exact union s t hs ht
+
+/-- A constructible set meets every quasi-compact open set in a quasi-compact set (the page's
+« `E` est rétrocompact dans `X` »). -/
+theorem isCompact_inter_of_isConstructible {E C : Set X} (hE : IsConstructible E)
+    (hC : IsCompact C) (hCo : IsOpen C) : IsCompact (C ∩ E) := by
+  refine isConstructible_induction (p := fun E => IsCompact (C ∩ E)) ?_ ?_ hE
+  · intro U V _ hU hVo _
+    have h : C ∩ (U \ V) = (U ∩ C) \ V := Set.ext fun _ =>
+      ⟨fun ⟨h1, h2, h3⟩ => ⟨⟨h2, h1⟩, h3⟩, fun ⟨⟨h2, h1⟩, h3⟩ => ⟨h1, h2, h3⟩⟩
+    rw [h]
+    exact (hU hC hCo).diff hVo
+  · intro s t hs ht
+    rw [Set.inter_union_distrib_left]
+    exact hs.union ht
+
+variable {B : Set (Set X)} (hB : IsTopologicalBasis B) (hBc : ∀ U ∈ B, IsCompact U)
+  (hBr : ∀ U ∈ B, IsRetrocompact U)
+include hB hBc hBr
+
+/-- Inside a quasi-compact set `K ⊆ O`, `O` open, `K` is covered by finitely many elements of
+the base contained in `O`: their union is a quasi-compact open retrocompact set. -/
+theorem exists_cover {K O : Set X} (hK : IsCompact K) (hO : IsOpen O) (hKO : K ⊆ O) :
+    ∃ Z, IsOpen Z ∧ IsCompact Z ∧ IsRetrocompact Z ∧ K ⊆ Z ∧ Z ⊆ O := by
+  have h : ∀ x ∈ K, ∃ V ∈ B, x ∈ V ∧ V ⊆ O := fun x hx =>
+    hB.exists_subset_of_mem_open (hKO hx) hO
+  choose V hVB hxV hVO using h
+  obtain ⟨t, ht⟩ := hK.elim_finite_subcover (fun x : K => V x x.property)
+    (fun x => hB.isOpen (hVB _ x.property)) (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxV x hx⟩)
+  refine ⟨⋃ x ∈ t, V x x.property, isOpen_biUnion fun x _ => hB.isOpen (hVB _ x.property),
+    t.finite_toSet.isCompact_biUnion fun x _ => hBc _ (hVB _ x.property),
+    IsRetrocompact.biUnion t.finite_toSet fun x _ => hBr _ (hVB _ x.property), ht,
+    Set.iUnion₂_subset fun x _ => hVO _ x.property⟩
+
+/-- **Lemme a), page 104**, the step for open sets: for `E` constructible and `U` open and
+retrocompact in `X`, `U ∩ E` is retrocompact in `E`. -/
+theorem isRetrocompact_preimage {E U : Set X} (hE : IsConstructible E) (hUo : IsOpen U)
+    (hU : IsRetrocompact U) : IsRetrocompact (((↑) : E → X) ⁻¹' U) := by
+  intro K hK hKo
+  obtain ⟨O, hO, rfl⟩ := isOpen_induced_iff.1 hKo
+  have hK' : IsCompact (((↑) : E → X) '' (((↑) : E → X) ⁻¹' O)) := hK.image continuous_subtypeVal
+  obtain ⟨Z, hZo, hZc, -, hKZ, hZO⟩ := exists_cover hB hBc hBr hK' hO
+    (Set.image_preimage_subset _ _)
+  have hEq : ((↑) : E → X) ⁻¹' O = ((↑) : E → X) ⁻¹' Z :=
+    subset_antisymm (fun y hy => hKZ ⟨y, hy, rfl⟩) (fun y hy => hZO hy)
+  rw [hEq, ← Set.preimage_inter, IsInducing.subtypeVal.isCompact_iff,
+    Set.image_preimage_eq_inter_range, Subtype.range_coe]
+  exact isCompact_inter_of_isConstructible hE (hU hZc hZo) (hUo.inter hZo)
+
+/-- **Lemme a), page 104**: for `E` constructible, the trace on `E` of a constructible set of
+`X` is constructible in `E`. -/
+@[montpellier "91, 104"]
+theorem page104_a {E F : Set X} (hE : IsConstructible E) (hF : IsConstructible F) :
+    IsConstructible (((↑) : E → X) ⁻¹' F) :=
+  hF.preimage continuous_subtypeVal fun _ hUo hU => isRetrocompact_preimage hB hBc hBr hE hUo hU
+
+/-- The step of Lemme b), page 104: for `E` constructible, `c ⊆ E` constructible in `E` and
+`W` open and quasi-compact in `X`, `c ∩ W` is constructible in `X`. -/
+theorem isConstructible_image_inter {E W : Set X} (hE : IsConstructible E) (hWo : IsOpen W)
+    (hWc : IsCompact W) {c : Set E} (hc : IsConstructible c) :
+    IsConstructible (((↑) : E → X) '' c ∩ W) := by
+  refine isConstructible_induction (p := fun c => IsConstructible (((↑) : E → X) '' c ∩ W))
+    ?_ ?_ hc
+  · intro U V hUo hU hVo hV
+    have key : ∀ U : Set E, IsOpen U → IsRetrocompact U →
+        IsConstructible (((↑) : E → X) '' U ∩ W) := by
+      intro U hUo hU
+      obtain ⟨O, hO, rfl⟩ := isOpen_induced_iff.1 hUo
+      have hWE : IsCompact (((↑) : E → X) ⁻¹' W) := by
+        rw [IsInducing.subtypeVal.isCompact_iff, Set.image_preimage_eq_inter_range,
+          Subtype.range_coe]
+        exact isCompact_inter_of_isConstructible hE hWc hWo
+      have hK := (hU hWE (hWo.preimage continuous_subtypeVal)).image continuous_subtypeVal
+      rw [Set.image_inter_preimage] at hK
+      obtain ⟨Z, hZo, -, hZr, hKZ, hZO⟩ := exists_cover hB hBc hBr hK (hO.inter hWo)
+        (by rw [Set.image_preimage_eq_inter_range, Subtype.range_coe]
+            exact fun y hy => ⟨hy.1.1, hy.2⟩)
+      have hEq : ((↑) : E → X) '' (((↑) : E → X) ⁻¹' O) ∩ W = E ∩ Z := by
+        rw [Set.image_preimage_eq_inter_range, Subtype.range_coe]
+        refine subset_antisymm (fun y hy => ⟨hy.1.2, hKZ ⟨⟨⟨y, hy.1.2⟩, hy.1.1, rfl⟩, hy.2⟩⟩) ?_
+        rintro y ⟨hyE, hyZ⟩
+        exact ⟨⟨(hZO hyZ).1, hyE⟩, (hZO hyZ).2⟩
+      rw [hEq]
+      exact hE.inter (hZr.isConstructible hZo)
+    have h : ((↑) : E → X) '' (U \ V) ∩ W =
+        (((↑) : E → X) '' U ∩ W) \ (((↑) : E → X) '' V ∩ W) := by
+      rw [Set.image_sdiff Subtype.val_injective]
+      exact Set.ext fun _ => ⟨fun ⟨⟨h1, h2⟩, h3⟩ => ⟨⟨h1, h3⟩, fun h => h2 h.1⟩,
+        fun ⟨⟨h1, h3⟩, h2⟩ => ⟨⟨h1, fun h => h2 ⟨h, h3⟩⟩, h3⟩⟩
+    rw [h]
+    exact (key U hUo hU).sdiff (key V hVo hV)
+  · intro s t hs ht
+    rw [Set.image_union, Set.union_inter_distrib_right]
+    exact hs.union ht
+
+/-- **Lemme b), page 104**, for `X` quasi-compact: for `E` constructible and `F ⊆ E`, `F` is
+constructible in `E` iff it is constructible in `X`. -/
+@[montpellier "91, 104"]
+theorem page104_b [CompactSpace X] {E : Set X} (hE : IsConstructible E) {F : Set E} :
+    IsConstructible F ↔ IsConstructible (((↑) : E → X) '' F) := by
+  refine ⟨fun hF => ?_, fun hF => ?_⟩
+  · simpa using isConstructible_image_inter hB hBc hBr hE isOpen_univ isCompact_univ hF
+  · simpa [Set.preimage_image_eq _ Subtype.val_injective] using page104_a hB hBc hBr hE hF
+
+/-- **Proposition 1 (iii), page 103.** If `X` has a base of quasi-compact retrocompact open sets
+(the page's proof takes the base quasi-compact) and `E` is constructible, the constructible
+topology of `E` (for the induced topology) is induced by that of `X`. -/
+@[montpellier "91, 103"]
+theorem page103_iii {E : Set X} (hE : IsConstructible E) :
+    consTop E = TopologicalSpace.induced ((↑) : E → X) (consTop X) := by
+  have hBE : IsTopologicalBasis ((Set.preimage ((↑) : E → X)) '' B) :=
+    IsInducing.subtypeVal.isTopologicalBasis hB
+  have hBEr : ∀ U ∈ (Set.preimage ((↑) : E → X)) '' B, IsRetrocompact U := by
+    rintro _ ⟨V, hV, rfl⟩
+    exact isRetrocompact_preimage hB hBc hBr hE (hB.isOpen hV) (hBr V hV)
+  refine le_antisymm ?_ ?_
+  · refine @le_induced_generateFrom E X (consTop E) _ _ fun F hF => ?_
+    choose c hc hxc hcF using fun x : ((↑) : E → X) ⁻¹' F =>
+      exists_isConstructible_subset hB hBr hF x.property
+    have : ((↑) : E → X) ⁻¹' F = ⋃ x : ((↑) : E → X) ⁻¹' F, ((↑) : E → X) ⁻¹' c x := by
+      refine subset_antisymm (fun y hy => Set.mem_iUnion.2 ⟨⟨y, hy⟩, hxc ⟨y, hy⟩⟩) ?_
+      exact Set.iUnion_subset fun x => Set.preimage_mono (hcF x)
+    rw [this]
+    exact @isOpen_iUnion E _ (consTop E) _ fun x =>
+      isOpen_consTop (page104_a hB hBc hBr hE (hc x)).isLocallyConstructible
+  · refine le_generateFrom_iff_subset_isOpen.2 fun G hG => ?_
+    have hW : ∀ x : G, ∃ d : Set X, IsConstructible d ∧ (x : X) ∈ d ∧
+        ((↑) : E → X) ⁻¹' d ⊆ G := by
+      intro x
+      obtain ⟨c, hc, hxc, hcG⟩ := exists_isConstructible_subset hBE hBEr hG x.property
+      obtain ⟨W, hWB, hxW, -⟩ := hB.exists_subset_of_mem_open (Set.mem_univ (x : X)) isOpen_univ
+      refine ⟨_, isConstructible_image_inter hB hBc hBr hE (hB.isOpen hWB) (hBc W hWB) hc,
+        ⟨⟨x, hxc, rfl⟩, hxW⟩, ?_⟩
+      rintro y ⟨⟨z, hz, hzy⟩, -⟩
+      rw [← Subtype.val_injective hzy]
+      exact hcG hz
+    choose d hd hxd hdG using hW
+    refine ⟨⋃ x : G, d x, @isOpen_iUnion X _ (consTop X) _ fun x =>
+      isOpen_consTop (hd x).isLocallyConstructible, ?_⟩
+    rw [Set.preimage_iUnion]
+    refine subset_antisymm (Set.iUnion_subset hdG) fun y hy => ?_
+    exact Set.mem_iUnion.2 ⟨⟨y, hy⟩, hxd ⟨y, hy⟩⟩
+
+end Lemma104
 
 section Spectral
 
