@@ -40,14 +40,17 @@ where they are off the poles.
 * p. 71: `cn₁`, `dn₁` (`p71_cn₁_dn₁`, `p71_table`, `p71_zeros_poles`, `p71_residues`).
 * p. 73: the derivatives of `sn₁`, `cn₁`, `dn₁` (`p73_derivatives`).
 
-As written, three lines fail: the period table of `cn` on p. 68 (`p68_cn_table_fails`; right on
-p. 71), the residues of p. 71 (`p71_residue_fails`), and `sn(z + 2ω₂) = sn z` on p. 72
-(`p72_period_fails`; right on pp. 67 and 70, and in the sentence that follows).
+As written, two lines fail: the residues of p. 71 (`p71_residue_fails`), and `sn(z + 2ω₂) = sn z`
+on p. 72 (`p72_period_fails`; right on pp. 67 and 70, and in the sentence that follows). As read,
+so do two lines of the period table of `cn` on p. 68, whose indices are hard to read
+(`p68_cn_table_fails`; right on p. 71).
 
 ## Not formalised
 
 That every `k` with `k² ≠ 0, 1` is the `k₁` of some lattice with `e₂ − e₁ = 1` (p. 65, the
-existence of `sn` for given `k`), and formula (1) of p. 65 for the functions.
+existence of `sn` for given `k`). Formula (1) of p. 65 for the function `sn` is in
+`Folder62JacobiFirst`; poles, values through `σ` and period groups are in
+`Folder62JacobiComplements`.
 
 ## References
 
@@ -422,7 +425,8 @@ theorem sigmaAt_sq_sub (ha : IsHalf L a) (hb : IsHalf L b) (z : ℂ) :
   simp only
   linear_combination e2 - e1
 
-/-- `eₐ ≠ e_b`. -/
+/-- **Page 78** (« les `eᵢ` sont distincts »), also p. 90: `eₐ ≠ e_b`. -/
+@[montpellier "62, 78", montpellier "62, 90"]
 theorem IsTriple.e_ne (T : IsTriple L a b c) : ℘[L] b - ℘[L] a ≠ 0 := by
   intro h
   have := sigmaAt_sq_sub T.ha T.hb a
@@ -430,7 +434,9 @@ theorem IsTriple.e_ne (T : IsTriple L a b c) : ℘[L] b - ℘[L] a ≠ 0 := by
   have h0 : sigmaAt L b a = 0 := by simpa using this
   exact T.add_notMem (T.hb.sigmaAt_eq_zero_iff.1 h0)
 
-/-- `℘'² = 4(℘ − eₐ)(℘ − e_b)(℘ − e_c)` and `eₐ + e_b + e_c = 0`. -/
+/-- **Page 90** (the sum also p. 83): `e₁ + e₂ + e₃ = 0`, `g₂ = −4(e₂e₃ + e₃e₁ + e₁e₂)`,
+`g₃ = 4e₁e₂e₃`, for `eᵢ = ℘ωᵢ`. The page has no sign `−` in `g₂` (`Folder62Classical.p90_g`). -/
+@[montpellier "62, 90", montpellier "62, 83"]
 theorem IsTriple.e_sum (T : IsTriple L a b c) : ℘[L] a + ℘[L] b + ℘[L] c = 0 ∧
     L.g₂ = -4 * (℘[L] a * ℘[L] b + ℘[L] b * ℘[L] c + ℘[L] c * ℘[L] a) ∧
       L.g₃ = 4 * ℘[L] a * ℘[L] b * ℘[L] c := by
@@ -456,6 +462,9 @@ theorem IsTriple.e_sum (T : IsTriple L a b c) : ℘[L] a + ℘[L] b + ℘[L] c =
   · rw [q1, hc]; ring
   · rw [hc]; linear_combination -ra - ℘[L] a * q1
 
+/-- **Page 79**, second boxed formula, also p. 90: `℘'² = 4(℘ − e₁)(℘ − e₂)(℘ − e₃)`, off the
+periods. -/
+@[montpellier "62, 79", montpellier "62, 90"]
 theorem IsTriple.derivWeierstrassP_sq (T : IsTriple L a b c) {z : ℂ} (hz : z ∉ L.lattice) :
     ℘'[L] z ^ 2 = 4 * (℘[L] z - ℘[L] a) * (℘[L] z - ℘[L] b) * (℘[L] z - ℘[L] c) := by
   obtain ⟨h1, h2, h3⟩ := T.e_sum
@@ -1453,7 +1462,8 @@ theorem p83_inverse {a b c : ℂ} (T : IsTriple L a b c) {u : ℂ} (hu : u ∉ L
 /-- **Page 84, (26)**: `σᵢ(u + 2ωᵢ) = σᵢu e^{2ηᵢ(u + ωᵢ) + iπ}`,
 `σᵢ(u + 2ωⱼ) = σᵢu e^{2ηⱼ(u + ωⱼ)}` for `j ≠ i`; `σᵢ` is even and `σᵢ(0) = 1`; and
 `√(℘u − eᵢ) = σᵢu/σu` has the period `2ωᵢ` and changes sign under `2ωⱼ` (p. 83), so it has the
-period `4ωⱼ`. Here `ωᵢ = a`, `ωⱼ = b`. -/
+period `4ωⱼ`. Here `ωᵢ = a`, `ωⱼ = b`. That `2ωᵢ`, `4ωⱼ` is a fundamental system of periods (the
+page's « système fondamental de périodes ») is `Folder62JacobiComplements.p84_periods`. -/
 @[montpellier "62, 84", montpellier "62, 83"]
 theorem p84_sigma_i {a b c : ℂ} (T : IsTriple L a b c) (u : ℂ) :
     sigmaAt L a (u + 2 * a) = sigmaAt L a u * exp (2 * η L a * (u + a) + I * π) ∧
@@ -1476,9 +1486,10 @@ theorem p84_sigma_i {a b c : ℂ} (T : IsTriple L a b c) (u : ℂ) :
 /-- **Page 70, (1)–(3)**, for any lattice: `sn₁²z = 1/(℘z − e₁)`, `sn₁'0 = 1`; the two
 expressions (2) through `σ`; `sn₁z · sn₁(z + ω₁) = 1/k₁` for `z` neither a zero nor a pole,
 `sn₁²z = (1/k₁²)(℘(z − ω₁) − e₁)` off the poles, with `k₁ = −e^{η₁ω₁}/σ²ω₁` and
-`k₁² = (e₃ − e₁)(e₂ − e₁)`. The transcription reads « `σ'ω₁` » in the denominator of `k₁`; it is
-`σ²ω₁`, as in the formula for `k²` of p. 66. -/
-@[montpellier "62, 70"]
+`k₁² = (e₃ − e₁)(e₂ − e₁)`. In the normalised case these are (6) of p. 67 and (3), (4) of p. 72. The
+transcription reads « `σ'ω₁` » in the denominator of `k₁`; it is `σ²ω₁`, as in the formula for `k²`
+of p. 66. -/
+@[montpellier "62, 70", montpellier "62, 67", montpellier "62, 72"]
 theorem p70_sn₁ :
     (∀ z ∉ L.lattice, sn₁ L z ^ 2 = 1 / (℘[L] z - e₁ L)) ∧ HasDerivAt (sn₁ L) 1 0 ∧
       (∀ z, sn₁ L z = weierstrassSigma L (hω₁ L) * exp (η L (hω₁ L) * z) *
@@ -1521,8 +1532,9 @@ theorem p70_sn₁ :
     simp only [one_pow, one_div, mul_inv, inv_inv]
 
 /-- **Page 70, (4)**: `sn₁(z + 2ω₁) = sn₁z`, `sn₁(z + 2ω₂) = sn₁(z + 2ω₃) = −sn₁z`, the periods
-`4ω₂`, `4ω₃`, `sn₁` odd, `sn₁(2ω₂ − z) = sn₁(2ω₃ − z) = sn₁z`. -/
-@[montpellier "62, 70"]
+`4ω₂`, `4ω₃`, `sn₁` odd, `sn₁(2ω₂ − z) = sn₁(2ω₃ − z) = sn₁z`. Also (7) of p. 67, and (5) of p. 72
+but for its second line (`p72_period_fails`). -/
+@[montpellier "62, 70", montpellier "62, 67", montpellier "62, 72"]
 theorem p70_table (z : ℂ) :
     sn₁ L (z + 2 * hω₁ L) = sn₁ L z ∧ sn₁ L (z + 2 * hω₂ L) = -sn₁ L z ∧
       sn₁ L (z + 2 * hω₃ L) = -sn₁ L z ∧ sn₁ L (z + 4 * hω₂ L) = sn₁ L z ∧
@@ -1553,8 +1565,10 @@ noncomputable def snPair : PeriodPair where
 /-- **Page 70**: `sn₁` is an elliptic function with the periods `2ω₁`, `4ω₂`; its poles are
 `ω₁ + 2mω₁ + 2nω₂`, simple, of residue `(−1)ⁿ/k₁` (so `1/k₁` for the homologues of `ω₁` and
 `−1/k₁` for those of `ω₁ + 2ω₂`: two classes modulo the periods, order 2); its zeros are
-`2mω₁ + 2nω₂`, with derivative `(−1)ⁿ` (`1` at the homologues of `0`, `−1` at those of `2ω₂`). -/
-@[montpellier "62, 70"]
+`2mω₁ + 2nω₂`, with derivative `(−1)ⁿ` (`1` at the homologues of `0`, `−1` at those of `2ω₂`). Also
+(6) of p. 72, and p. 67, whose indices are hard to read (poles read at `ω₂`, `ω₂ + 2ω₁`, zeros at
+`0`, `2ω₁`). -/
+@[montpellier "62, 70", montpellier "62, 67", montpellier "62, 72"]
 theorem p70_zeros_poles :
     Folder62Classical.IsEllipticFn (snPair L) (sn₁ L) ∧
       (∀ z, ¬ DifferentiableAt ℂ (sn₁ L) z ↔
@@ -1648,8 +1662,9 @@ theorem p70_values :
 
 /-- **Page 71, (5), (6)**, for any lattice: `cn₁² = 1 − (e₂ − e₁)sn₁² = (℘ − e₂)/(℘ − e₁)`,
 `dn₁² = 1 − (e₃ − e₁)sn₁² = (℘ − e₃)/(℘ − e₁)` (off the periods and the poles), `cn₁0 = dn₁0 = 1`,
-and the expressions through `σ`, for `cn₁` (`b = ω₂`) and `dn₁` (`b = ω₃`). -/
-@[montpellier "62, 71"]
+and the expressions through `σ`, for `cn₁` (`b = ω₂`) and `dn₁` (`b = ω₃`), which are also (9) of
+p. 68. -/
+@[montpellier "62, 71", montpellier "62, 68"]
 theorem p71_cn₁_dn₁ :
     (∀ z, z + hω₁ L ∉ L.lattice → cn₁ L z ^ 2 = 1 - (e₂ L - e₁ L) * sn₁ L z ^ 2 ∧
       dn₁ L z ^ 2 = 1 - (e₃ L - e₁ L) * sn₁ L z ^ 2) ∧
@@ -1697,8 +1712,9 @@ theorem p71_cn₁_dn₁ :
     fun z hz => ⟨T.cnAt_sq hz, T.swap.cnAt_sq hz⟩, cnAt_zero T.ha T.hb, cnAt_zero T.ha T.hc,
     hm T, hp T, hm T.swap, hp T.swap⟩
 
-/-- **Page 71, (7)**: the parity and the periods of `cn₁` and `dn₁`. -/
-@[montpellier "62, 71"]
+/-- **Page 71, (7)**: the parity and the periods of `cn₁` and `dn₁`. Also (10) of p. 68, but for the
+lines of `p68_cn_table_fails`. -/
+@[montpellier "62, 71", montpellier "62, 68"]
 theorem p71_table (z : ℂ) :
     (cn₁ L (-z) = cn₁ L z ∧ cn₁ L (z + 2 * hω₁ L) = -cn₁ L z ∧
       cn₁ L (z + 2 * hω₂ L) = -cn₁ L z ∧ cn₁ L (z + 2 * hω₃ L) = cn₁ L z ∧
@@ -1726,9 +1742,10 @@ theorem p71_table (z : ℂ) :
 
 /-- **Page 71**, poles and zeros of `cn₁` and `dn₁`: the poles are the homologues of `±ω₁`; off
 them the zeros of `cn₁` are the homologues of `±ω₂` and those of `dn₁` the homologues of `±ω₃`
-(`±ωᵢ` differ by the period `2ωᵢ` of the lattice); the poles are simple, with residues at `ω₁`
-`ε/(k₁sn₁ω₂)` for `cn₁` and `−ε/(k₁sn₁ω₃)` for `dn₁`, opposite at `−ω₁`, where `ε² = −1`: the
-page's `i`. That `ε = i` when `(ω₁, ω₂)` is direct is `p71_residues`. -/
+(`±ωᵢ` differ by the period `2ωᵢ` of the lattice); the residues at `ω₁` are `ε/(k₁sn₁ω₂)` for
+`cn₁` and `−ε/(k₁sn₁ω₃)` for `dn₁`, where `ε² = −1`: the page's `i`. That `ε = i` when `(ω₁, ω₂)`
+is direct is `p71_residues`. That the homologues of `±ω₁` are poles, simple, and that the residues
+at `−ω₁` are opposite is `Folder62JacobiComplements.p71_poles`. -/
 @[montpellier "62, 71"]
 theorem p71_zeros_poles :
     (∀ z, z + hω₁ L ∉ L.lattice → DifferentiableAt ℂ (cn₁ L) z ∧ DifferentiableAt ℂ (dn₁ L) z ∧
@@ -1862,7 +1879,9 @@ theorem p72_period_fails (L : PeriodPair) :
   exact (triple L).snAt_ne_zero (CharZero.neg_eq_self_iff.1 h1)
 
 /-- **Page 67**: in the normalised case, `sn'` vanishes at `ω₂` and `ω₃`, `sn²ω₂ = 1`; if
-`sn ω₂ = 1` then `sn(−ω₂) = −1`, `sn(ω₁ + ω₂) = 1/k` and `sn ω₃ = −1/k` (also p. 72, end). -/
+`sn ω₂ = 1` then `sn(−ω₂) = −1`, `sn(ω₁ + ω₂) = 1/k` and `sn ω₃ = −1/k` (also p. 72, end). For
+`sn²ω₂` the page reads « `1/k` », with an overwritten denominator, and the denominator of `sn ω₂`
+is not legible; the value is `1`, as in `sn(−ω₂) = −1` further on and on p. 72. -/
 @[montpellier "62, 67", montpellier "62, 72"]
 theorem p67_values (h : IsLegendre L) :
     sn₁ L (hω₂ L) ^ 2 = 1 ∧ HasDerivAt (sn₁ L) 0 (hω₂ L) ∧ HasDerivAt (sn₁ L) 0 (hω₃ L) ∧
@@ -1948,10 +1967,11 @@ theorem p68_cn_dn (h : IsLegendre L) :
     field_simp
     linear_combination -he
 
-/-- **Page 68, (10)**, as read: « `cn(z + 2ω₂) = cn z` », « `cn(z + 2ω₃) = −cn z` » and the
-periods `2ω₂`, `4ω₁`, `4ω₃` of `cn`. With (9) of the same page they fail for every lattice, at
-`z = 0`: `ω₂` and `ω₃` are exchanged there, and the transcription marks several of these indices as
-hard to read. The table (7) of p. 71 has them right (`p71_table`). -/
+/-- **Page 68, (10)**, as read: « `cn(z + 2ω₂) = cn z` » and « `cn(z + 2ω₃) = −cn z` ». With (9) of
+the same page they fail for every lattice, at `z = 0`; so in the list `2ω₂`, `4ω₁`, `4ω₃` of the
+periods of `cn`, the first is not one, while `4ω₁` and `4ω₃` are (`p71_table`). As read, `ω₂` and
+`ω₃` are exchanged; the transcription marks several indices of this table as hard to read. The
+table (7) of p. 71 has them right (`p71_table`). -/
 @[montpellier "62, 68"]
 theorem p68_cn_table_fails (L : PeriodPair) :
     (¬ ∀ z, cn₁ L (z + 2 * hω₂ L) = cn₁ L z) ∧ ¬ ∀ z, cn₁ L (z + 2 * hω₃ L) = -cn₁ L z := by
@@ -2108,7 +2128,8 @@ theorem p71_residue_fails :
 /-- **Pages 68–69**, poles and special values, in the normalised case with `sn ω₂ = 1` and
 `(ω₁, ω₂)` direct: the residues at `ω₁` (the transcription reads « `ω₂` ») are `i/k` for `cn` and
 `i` for `dn`, opposite at `−ω₁`; `cn'ω₂ = −dn ω₂`, `dn²ω₂ = 1 − k²`, `dn'ω₂ = 0`;
-`cn ω₃ = −(i/k)cn'ω₂`, `cn'ω₃ = 0`; `dn'ω₃ = k cn ω₃ = −i cn'ω₂`. -/
+`cn ω₃ = −(i/k)cn'ω₂`, `cn'ω₃ = 0`; `dn'ω₃ = k cn ω₃ = −i cn'ω₂`. The expressions through `σ` are in
+`Folder62JacobiComplements.p68_sigma_values`. -/
 @[montpellier "62, 68", montpellier "62, 69"]
 theorem p68_values (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) (h : 0 < (L.ω₂ / L.ω₁).im) :
     (Tendsto (fun z => (z - hω₁ L) * cn₁ L z) (𝓝[≠] hω₁ L) (𝓝 (I / k₁ L)) ∧

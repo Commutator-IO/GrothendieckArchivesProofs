@@ -101,12 +101,17 @@ public import Grothendieck.AlgebraicGeometry.Folder58DepthComparison
 public import Grothendieck.AlgebraicGeometry.Folder58LefPermanence
 public import Grothendieck.AlgebraicGeometry.Folder59SurfaceTorsor
 public import Grothendieck.AlgebraicGeometry.Folder62
+public import Grothendieck.AlgebraicGeometry.Folder62Addition
 public import Grothendieck.AlgebraicGeometry.Folder62Classical
 public import Grothendieck.AlgebraicGeometry.Folder62Formulaire
 public import Grothendieck.AlgebraicGeometry.Folder62Jacobi
+public import Grothendieck.AlgebraicGeometry.Folder62JacobiComplements
+public import Grothendieck.AlgebraicGeometry.Folder62JacobiFirst
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiModulus
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiReal
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiTheta
+public import Grothendieck.AlgebraicGeometry.Folder62ThetaComplements
+public import Grothendieck.AlgebraicGeometry.Folder62ThetaNull
 public import Grothendieck.AlgebraicGeometry.Folder62Zeta
 public import Grothendieck.AlgebraicGeometry.Folder63
 public import Grothendieck.AlgebraicGeometry.Folder63Formulaire

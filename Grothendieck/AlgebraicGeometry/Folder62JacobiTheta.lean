@@ -477,7 +477,8 @@ end
 `Im(iK'/K) > 0`, `t = iK'/K`, `v = u/2K` and `k' = dn K`:
 `sn u = (1/√k) Θ(v|t)/Θ₂(v|t)`, `cn u = √(k'/k) Θ₁(v|t)/Θ₂(v|t)`, `dn u = √k' Θ₃(v|t)/Θ₂(v|t)`,
 for the determinations `√k = Θ₁(0|t)/Θ₃(0|t)`, `√k' = Θ₂(0|t)/Θ₃(0|t)`, which the page leaves
-unsaid. -/
+unsaid. The page starts from `k`; here one starts from a lattice with `e₂ − e₁ = 1`, whose `k` is
+`k₁`, as in `p72_sn`. -/
 @[montpellier "62, 96"]
 theorem p96_theta (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) (hτ : 0 < (hω₁ L / hω₂ L).im) :
     ∃ r r' : ℂ, r = Θ₁ 0 (hω₁ L / hω₂ L) / Θ₃ 0 (hω₁ L / hω₂ L) ∧

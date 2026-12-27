@@ -132,7 +132,8 @@ theorem eventually_sn₁ {L : PeriodPair} (h : IsLegendre L) : ∀ᶠ z in 𝓝 
 
 /-- **Page 65** (« L'unicité de cette solution se montre de diverses façons »): `sn` is the only
 solution, near `0`, of `Z'² = (1 − Z²)(1 − k²Z²)` with `Z(0) = 0`, `Z'(0) = 1`, among analytic
-functions; so the function of the pages does not depend on the lattice chosen for `k`. -/
+functions. So near `0` the function of the pages does not depend on the lattice chosen for `k`; this
+is a statement about germs, and the equality everywhere is not stated here. -/
 @[montpellier "62, 65"]
 theorem p65_unique {L : PeriodPair} (h : IsLegendre L) {Z : ℂ → ℂ} (hZ : AnalyticAt ℂ Z 0)
     (Z0 : Z 0 = 0) (Z1 : HasDerivAt Z 1 0) (hZP : ∀ᶠ z in 𝓝 0,
@@ -499,7 +500,8 @@ theorem p93_k_one {Z : ℂ → ℂ} (hZ : AnalyticAt ℂ Z 0) (Z0 : Z 0 = 0) (Z1
 /-- **Page 93**, `k = 0` and `k = 1`, for `cn` and `dn`: a function continuous at `0`, with value
 `1` there and square `1 − k²sn²`, is `cos` when the square is `1 − sin²`, and `1/ch` when it is
 `1 − th²`: so `cn = cos` for `k = 0` and `cn = dn = 1/ch` for `k = 1` (the page writes
-`dn = 1/th`, `Folder62Classical.p93_dn_page_false`). -/
+`dn = 1/th`, `Folder62Classical.p93_dn_page_false`). For `k = 0` the page's `dn = 1` is
+`Folder62JacobiComplements.p93_degenerate_dn`. -/
 @[montpellier "62, 93"]
 theorem p93_degenerate_cn {f : ℂ → ℂ} (hf : ContinuousAt f 0) (f0 : f 0 = 1) :
     ((∀ᶠ z in 𝓝 0, f z ^ 2 + Complex.sin z ^ 2 = 1) → f =ᶠ[𝓝 0] Complex.cos) ∧
@@ -547,7 +549,10 @@ theorem p94_double_shifts (L : PeriodPair) (u : ℂ) :
 /-- **Page 94**, the shifts by `K = ω₂`, `iK' = ω₁`, `K'' = ω₃` (`sn K = 1`, `Im(iK'/K) > 0`,
 `k' = dn K`, so `k'² = 1 − k²`), at every `u` that is not a pole. The last formula,
 `dn(u + K'') = −ik' sn u/cn u`, has the sign `−` where the page has `+`
-(`p94_dn_shift_fails`). Lean's value of a quotient at a pole is `0` on both sides. -/
+(`p94_dn_shift_fails`). Lean's value of a quotient at a pole is `0` on both sides. The
+page starts from `k`; here one starts from
+a lattice with `e₂ − e₁ = 1`, whose `k` is `k₁`,
+as in `p72_sn`. -/
 @[montpellier "62, 94"]
 theorem p94_shifts (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) (hτ : 0 < (L.ω₁ / L.ω₂).im)
     {k' : ℂ} (hk' : k' = dn₁ L (hω₂ L)) {u : ℂ} (hu : u + hω₁ L ∉ L.lattice) :
@@ -643,8 +648,10 @@ theorem p94_dn_shift_fails (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1)
   simp [I_ne_zero, hd, hs, h3] at h8
 
 /-- **Page 94**, the table of the values at `0`, `K`, `2K`, `3K`, `iK'`, `2iK'`, `3iK'`, `K''`,
-`2K''`, `3K''`, for `sn K = 1`, `Im(iK'/K) > 0`, `k' = dn K`; the values `∞` at `iK'` and `3iK'`
-are poles. -/
+`2K''`, `3K''`, for `sn K = 1`, `Im(iK'/K) > 0`, `k' = dn K`; for `sn`, the values `∞` at `iK'` and
+`3iK'` are points where it is not differentiable. For the poles of the three functions there, see
+`Folder62JacobiComplements.p94_poles`. The page starts from `k`; here one starts
+from a lattice with `e₂ − e₁ = 1`, whose `k` is `k₁`, as in `p72_sn`. -/
 @[montpellier "62, 94"]
 theorem p94_values (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) (hτ : 0 < (L.ω₁ / L.ω₂).im)
     {k' : ℂ} (hk' : k' = dn₁ L (hω₂ L)) :
@@ -779,7 +786,7 @@ theorem addition_aux (h : IsLegendre L) {N : ℂ → ℂ → ℂ → ℂ → ℂ
 
 /-- **Page 96**, « Formules d'addition », multiplied by the denominator
 `1 − k²sn²u sn²v`: for a lattice with `e₂ − e₁ = 1`, `k = k₁`, and `u`, `v`, `u + v` not
-poles. -/
+poles. The page starts from `k`, not from the lattice; see `p72_sn`. -/
 @[montpellier "62, 96"]
 theorem p96_addition_mul (h : IsLegendre L) {u v : ℂ} (hu : u + hω₁ L ∉ L.lattice)
     (hv : v + hω₁ L ∉ L.lattice) (huv : u + v + hω₁ L ∉ L.lattice) :
@@ -846,7 +853,8 @@ theorem p96_addition_mul (h : IsLegendre L) {u v : ℂ} (hu : u + hω₁ L ∉ L
 
 /-- **Page 96**, « Formules d'addition »: `sn(u + v)`, `cn(u + v)`, `dn(u + v)`, for `u`, `v`,
 `u + v` not poles and `1 − k²sn²u sn²v ≠ 0` (the page leaves both conditions out; where the
-denominator vanishes the numerators vanish too, `p96_addition_mul`). -/
+denominator vanishes the numerators vanish too, `p96_addition_mul`). The page starts from `k`; here
+one starts from a lattice with `e₂ − e₁ = 1`, whose `k` is `k₁`, as in `p72_sn`. -/
 @[montpellier "62, 96"]
 theorem p96_addition (h : IsLegendre L) {u v : ℂ} (hu : u + hω₁ L ∉ L.lattice)
     (hv : v + hω₁ L ∉ L.lattice) (huv : u + v + hω₁ L ∉ L.lattice)
@@ -955,7 +963,8 @@ theorem IsTriple.snAt_div_snAt {L : PeriodPair} {a b c : ℂ} (T : IsTriple L a 
 `Im(iK'/K) > 0`, the lattice `iΛ`, with `iK'₁ = iK` and `K₁ = K' = −i·(iK')`, is normalised, has
 `k₁² = k'² = 1 − k²`, `sn K₁ = 1` and the same orientation, and
 `sn(iu|k) = i sn(u|k')/cn(u|k')`, `cn(iu|k) = 1/cn(u|k')`, `dn(iu|k) = dn(u|k')/cn(u|k')` for `u`
-not a pole of `sn(·|k')`. -/
+not a pole of `sn(·|k')`. The page starts from `k` and `k'`; here one starts from a lattice with
+`e₂ − e₁ = 1`, whose `k` is `k₁`, as in `p72_sn`, and the lattice of `k'` is built from it. -/
 @[montpellier "62, 94"]
 theorem p94_imaginary {L : PeriodPair} (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1)
     (hτ : 0 < (L.ω₁ / L.ω₂).im) :

@@ -823,8 +823,8 @@ theorem p63_sigma_even_false : ¬ ∀ z, weierstrassSigma L (-z) = weierstrassSi
     (CharZero.neg_eq_self_iff.1 h1)
 
 /-- **Page 81, (13)–(14)**: `σu = u ∏' (1 − u/w) e^{u/w + u²/2w²}`, `σ'/σ = ζ`, `σ` odd, zero
-exactly at the periods. The expansion `σu = u − (c₁/12)u⁵ − (c₂/30)u⁷ − ⋯` (15) is not
-formalised. -/
+exactly at the periods. The expansion `σu = u − (c₁/12)u⁵ − (c₂/30)u⁷` (15) is
+`Folder62ThetaComplements.p81_sigma_expansion`. -/
 @[montpellier "62, 81"]
 theorem p81_sigma :
     (∀ u, weierstrassSigma L u = u * ∏' w : L.lattice, sigmaFactor L w u) ∧
