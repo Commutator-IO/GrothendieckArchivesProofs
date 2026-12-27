@@ -195,4 +195,5 @@ public import Buffalo.CategoryTheory.FreeFiniteColimits
 public import Buffalo.CategoryTheory.ToposSketches
 public import Buffalo.CategoryTheory.GrothendieckTwoColimit
 public import Buffalo.CategoryTheory.ToposGeneratedSubtopos
+public import Buffalo.Topology.TensorDirectFactor
 @[expose] public section
