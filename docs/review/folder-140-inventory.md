@@ -55,6 +55,9 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 [`Grothendieck/GroupTheory/Folder140_2AutLac.lean`](../../Grothendieck/GroupTheory/Folder140_2AutLac.lean) (also `F140_2`),
 [`Grothendieck/GroupTheory/Folder140_3Lacets.lean`](../../Grothendieck/GroupTheory/Folder140_3Lacets.lean) (also `F140_3`),
 [`Grothendieck/GroupTheory/Folder140_3Extension.lean`](../../Grothendieck/GroupTheory/Folder140_3Extension.lean) (also `F140_3`),
+[`Grothendieck/GroupTheory/Folder140_3PiHat.lean`](../../Grothendieck/GroupTheory/Folder140_3PiHat.lean) (also `F140_3`),
+[`Grothendieck/GroupTheory/Folder140_3Torsion.lean`](../../Grothendieck/GroupTheory/Folder140_3Torsion.lean) (also `F140_3`),
+[`Grothendieck/GroupTheory/Folder140_3Lift.lean`](../../Grothendieck/GroupTheory/Folder140_3Lift.lean) (also `F140_3`),
 [`Grothendieck/GroupTheory/Folder141.lean`](../../Grothendieck/GroupTheory/Folder141.lean) (`F141`) and
 [`Grothendieck/GroupTheory/Folder141Schreier.lean`](../../Grothendieck/GroupTheory/Folder141Schreier.lean) (also `F141`),
 [`Grothendieck/GroupTheory/Folder141Cartographic.lean`](../../Grothendieck/GroupTheory/Folder141Cartographic.lean) (`F141.Carto`), and for the neighbouring folders of the
@@ -140,13 +143,14 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | Page | Statement (in our words) | Class | Mathlib / GAP | Status |
 |---|---|---|---|---|
 | 6, 12 | Proposition: `Y^!` ↔ maximal exterior homomorphisms `Γ → Π`; Corollaire `Π₁((X, d_X, 𝒢), x) ≃ Π₁((Y, d_Y, ℋ), y)` | M | — | located via Kokuno, not checked |
-| 62–78 | outer loop automorphisms of `Π̂_{0,3}` commuting with `𝔖₃`: Propositions (G. 320, 321), Corollaires, Théorème p. 74 (G. 326: unique lift), Corollaires pp. 75, 78 | M | — | checked (pp. 65–67, 74); **partly done**: the extension of automorphisms from `Π̂_{0,3}` to `𝔊̂⁺_{0,3}` (pp. 65–67), `F140_3.existsUnique_extension`, and the uniqueness in the theorem of p. 74, `F140_3.eq_of_fix_sigma`; the existence there and the other statements not done |
+| 62–78 | outer loop automorphisms of `Π̂_{0,3}` commuting with `𝔖₃`: Propositions (G. 320, 321), Corollaires, Théorème p. 74 (G. 326: unique lift), Corollaires pp. 75, 78 | M | — | checked (pp. 65–67, 74); **partly done**: the extension of automorphisms from `Π̂_{0,3}` to `𝔊̂⁺_{0,3}` (pp. 65–67), `F140_3.existsUnique_extension`, and in the theorem of p. 74 the existence and the uniqueness of the lift that commutes with `σ_∞`, `F140_3.existsUnique_commute_sigma`, `F140_3.existsUnique_fix_sigma`; the description by `Π̂_{0,3}/L_0` and a multiplier there, and the other statements, not done |
 | 109 | Proposition and Corollaire on `g ∈ GL(2, ℤ_ℓ)` with conditions 1°, 2° | R | — | located via Kokuno, not checked |
 | 118 (G. 349) | Corollaire: for `ℓ ≠ 3` prime, every `β ∈ ℤ_ℓ^*` is `c² + cd + d²`, and also `−(3(c² + cd) + d²)` | E | `PadicInt`, Hensel | checked; **done**: `F140_3.exists_zmod`, `F140_3.corollaire_p118`, `F140_3.corollaire_p118'` (Hensel's lemma), in `Grothendieck/NumberTheory/Folder140_3Norms.lean` |
+| 128–130 | the solutions in `Π̂_{0,3}` of `g ρ(g) ρ²(g) = 1` and of `h σ_∞(h) = 1` are the `α ρ(α)⁻¹`, `α ∈ Π̂_{0,3}·{1, τ_∞}`, and the `β σ_∞(β)⁻¹`, uniquely; the pages admit the profinite case, from the elements of finite order of `𝔊̂_{0,3}` | M | — | checked; **done** for these statements: `F140_3.existsUnique_alpha`, `F140_3.existsUnique_conj_sigma`, `F140_3.eq_one_of_commute_tau`, `F140_3.eq_one_of_commute_sigma`; the elements of finite order in `𝔊̂⁺_{0,3}`, `F140_3.IsModularBasis.conj_of_isOfFinOrder`; those of `𝔊̂_{0,3}` that reverse the orientation not done |
 | 150, 157 | Théorèmes: the multiplier `μ` determined by `ξ ∈ SL(2, Ẑ)`; signs `ε₂`, `α₂` | M | — | located via Kokuno, not checked |
 | 170, 171 | `φ′ : M̃_{0,3} → GL(2, Ẑ)′` is a group homomorphism | M | — | located via Kokuno, not checked |
 | 201, 202 | Proposition (G. 400): signs `ε₂(μ)`, `ε₃(μ)`; Corollaire: `α ≡ β ≡ 1 (2)` ⇔ `c ≡ t ≡ 0`, `d ≡ u ≡ 1 (2)` | R | — | located via Kokuno, not checked |
-| 211 (G. 405) | Corollaire: `𝒩^{!∼}_{0,3}` is in bijection with the pairs `(α, β)` satisfying the « relation des lacets » `α ρ(α)⁻¹ = (β σ_∞(β)⁻¹) ℓ₁^ν`, modulo `(α, β) ↦ (ℓ₀^m α, ℓ₀^m β)` | M | — | checked; **partly done**: the relation and its composition law (125), `F140_3.loopRelation_iff`, `F140_3.LoopRelation.comp`; `ℳ[0]/L_0 ≃ 𝒩`, `F140_2.IsLoopBasis.stabiliser_quotient`; the injectivity for `α ∈ Π̂_{0,3}`, `F140_3.LoopRelation.eq_mul_left_iff_of_isModularBasis`; not done: `α ∈ Π̂_{0,3} τ_∞`, and the surjectivity |
+| 211 (G. 405) | Corollaire: `𝒩^{!∼}_{0,3}` is in bijection with the pairs `(α, β)` satisfying the « relation des lacets » `α ρ(α)⁻¹ = (β σ_∞(β)⁻¹) ℓ₁^ν`, modulo `(α, β) ↦ (ℓ₀^m α, ℓ₀^m β)` | M | — | checked; **partly done**: the relation and its composition law (125), `F140_3.loopRelation_iff`, `F140_3.LoopRelation.comp`; `ℳ[0]/L_0 ≃ 𝒩`, `F140_2.IsLoopBasis.stabiliser_quotient`; the correspondence, for `α ∈ Π̂_{0,3}·{1, τ_∞}`, between the outer classes and the solutions whose endomorphism is bijective, `F140_3.existsUnique_solution`, `F140_3.IsSolution.existsUnique_hom`, `F140_3.IsSolution.eq_mul_left_iff`, `F140_3.exists_solution_of_class`; not done: a criterion for the bijectivity, which a margin of p. 210 leaves aside |
 | 215–235 | Théorèmes (G. 408, 411) and Corollaires 1–4: `u = f⁻¹ u_{ξ,η}`, `ℳ^{!∼}_{0,3}[0] → GL(2, Ẑ)′`, normalised `u_ξ` | M | — | located via Kokuno, not checked |
 | 251 | the commutant of `τ` in `𝒩^{!∼}_{0,3}` | M | — | located via Kokuno, not checked |
 | 256, 257 | Proposition: `G` a form of `SL(2)`, `GL(2)` over `S`, `ρ` nowhere central: when `[α, ρ] = ξ` is solvable; Corollaire: the solutions form a `T_ρ`-torsor | E (over a field) + M | — | checked; **done** for `GL(2)` over a field: `F140_3.corollaire2`, `F140_3.solutions_iff`; forms over `S` and the scheme `T_ρ` not formalised |
@@ -217,10 +221,10 @@ Located through the edition's transcription and reading `transcripts/141/141.mod
 |---|---|---|---|---|---|---|---|
 | 140-1 | 9 | 0 | 0 | 5 | 4 | 18 | 11 |
 | 140-2 | 2 | 2 | 14 | 22 | 5 | 45 | 13 |
-| 140-3 | 7 | 2 | 1 | 14 | 3 | 27 | 8 |
+| 140-3 | 7 | 2 | 1 | 15 | 3 | 28 | 9 |
 | 140-4 | 2 | 1 | 2 | 12 | 5 | 22 | 9 |
 | 141 | 4 | 1 | 1 | 2 | 2 | 10 | 7 |
-| total | 24 | 6 | 18 | 55 | 19 | 122 | 48 |
+| total | 24 | 6 | 18 | 56 | 19 | 123 | 49 |
 
 « E + other » are lines whose statement has an elementary part (E) and a part that needs a missing library or the étale `π₁`. The lines group what a page or a run
 of pages states; a run of pages summarised in one line was located via Kokuno and not read
