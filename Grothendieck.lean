@@ -291,9 +291,13 @@ public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.GroupTheory.Folder133Groups
 public import Grothendieck.GroupTheory.Folder140_1Groups
 public import Grothendieck.GroupTheory.Folder140_2
+public import Grothendieck.GroupTheory.Folder140_2AutLac
 public import Grothendieck.GroupTheory.Folder140_2Klein
+public import Grothendieck.GroupTheory.Folder140_2Loops
 public import Grothendieck.GroupTheory.Folder140_2Orders
 public import Grothendieck.GroupTheory.Folder140_2Profinite
+public import Grothendieck.GroupTheory.Folder140_3Extension
+public import Grothendieck.GroupTheory.Folder140_3Lacets
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder141
