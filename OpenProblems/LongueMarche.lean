@@ -62,8 +62,9 @@ which the « conjecture fondamentale » below repeats, is in `OpenProblems/Modul
   for the surjectivity onto the group of loop-preserving outer automorphisms of `F̂₂` (the
   `(0, 3)` case of the « conjecture fondamentale »); the injectivity is Théorème 1 below.
 * p. 482, Conjecture (located via Kokuno): the loop structure of `π` is the only one invariant
-  under `Γ⁺`. Status: not compared with the literature here. Missing: loop structures (classes of
-  inertia subgroups) on a free profinite group.
+  under `Γ⁺`. Status: not compared with the literature here. The loop structures of the profinite
+  groups of type `(g, ν)`, `ν ≥ 1`, are in `Grothendieck/GroupTheory/Folder140_2Loops.lean`.
+  Missing: `Γ⁺` and its action.
 * p. 490 (G. 249), Théorème 1 (checked): `Gal(ℚ̄/ℚ) → Autext_lac(Π̂_{0,3})` is injective, by
   Belyi's theorem. Status: true (Belyi, 1979, with the standard deduction). Missing: the outer
   Galois action on `π̂₁(ℙ¹_ℚ̄ − {0, 1, ∞})` and Belyi's theorem itself (every curve over `ℚ̄` is a
