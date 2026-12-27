@@ -25,8 +25,13 @@ the ateliers of the third mouture (`Grothendieck.Folder156_7.Atelier`) and on th
   as the `F'ᵢ` are majorised (`Atelier.glue_of_bddAbove`, no further axiom), and under At C
   (`Atelier.AtC`, p. 14) when the family is finite (`Atelier.corMain1_17`): At C makes the
   strates of the `F'ᵢ` pairwise compatible, and At 3 bounds a finite family. For an infinite
-  family At C gives only pairwise compatibility; whether the family is then majorised is not
-  settled. The page gives no proof; the route is ours (At C for strates, then At 3).
+  family the statement fails under At C (`Atelier.not_corMain1_17_infinite`,
+  `Atelier.corMain1_17_infinite_false`): in the infinite atelier `ExInf` (points `x n`, `y n`,
+  `y n` refining `x n`, figures holding finitely many `y n`), At 0 to At 7 and At C hold, the
+  refinements `{y n} ≪ {x n}` of the strates of `F₀ = {x n | n ∈ ℕ}` are compatible, and no
+  refinement of `F₀` induces them. The version that glues on the strates (the form of At 11 of
+  156-6) fails in the same atelier (`Atelier.not_corMain1_17_strates`). The page gives no
+  proof; the route is ours (At C for strates, then At 3).
 * 7.44, p. 18, Prop.: At supp for a figure `F` in place of `X` (`Atelier.prop_18`), from
   At supp and At D. Proof: a multistrate `Y ∥ G` not disjoint from `F` is not disjoint from
   some strate `X` of `F`; At supp for `X` and `G|X` gives `Y' ≪ X`; At D, applied to `Y' ≪ X`
@@ -692,5 +697,397 @@ theorem not_question_18 : ¬ atelier.Question18 := by
   decide +kernel
 
 end Ex45
+
+/-! ### An infinite atelier: Cor. Main 1 of page 17 fails for infinite families
+
+Points `x n`, `y n` (`n ∈ ℕ`), unordered; `y n` refines `x n`; all points are compatible except
+`x n` and `y n`. The figures are the sets of points containing no pair `x n`, `y n` and only
+finitely many `y n`. -/
+
+/-- The points of `ExInf`. -/
+inductive ExInfPt
+  /-- The point `x n`. -/
+  | x (n : ℕ)
+  /-- The point `y n`, refining `x n`. -/
+  | y (n : ℕ)
+  deriving DecidableEq
+
+namespace ExInf
+
+open ExInfPt
+
+/-- A set figure of `ExInf`: no pair `x n`, `y n`, and finitely many `y n`. -/
+structure Good (s : Set ExInfPt) : Prop where
+  /-- No pair `x n`, `y n`. -/
+  noPair : ∀ n, ¬ (x n ∈ s ∧ y n ∈ s)
+  /-- Finitely many `y n`. -/
+  fin : {n | y n ∈ s}.Finite
+
+theorem Good.mono {s t : Set ExInfPt} (ht : Good t) (hst : s ⊆ t) : Good s :=
+  ⟨fun n h => ht.noPair n ⟨hst h.1, hst h.2⟩, ht.fin.subset fun _ hn => hst hn⟩
+
+theorem good_singleton (p : ExInfPt) : Good {p} := by
+  refine ⟨fun n ⟨h1, h2⟩ => ?_, Set.Subsingleton.finite fun a ha b hb => ?_⟩
+  · rw [Set.mem_singleton_iff] at h1 h2
+    exact ExInfPt.noConfusion (h1.trans h2.symm)
+  · have e : y a = y b := (Set.mem_singleton_iff.1 ha).trans (Set.mem_singleton_iff.1 hb).symm
+    exact ExInfPt.y.inj e
+
+end ExInf
+
+/-- The figures of `ExInf`, ordered by inclusion. -/
+def ExInf : Type := {s : Set ExInfPt // ExInf.Good s}
+
+namespace ExInf
+
+open ExInfPt
+
+instance : PartialOrder ExInf := inferInstanceAs (PartialOrder {s : Set ExInfPt // Good s})
+
+theorem le_def {F G : ExInf} : F ≤ G ↔ F.val ⊆ G.val := Iff.rfl
+
+theorem ext {F G : ExInf} (h : F.val = G.val) : F = G := Subtype.ext h
+
+/-- The figure `{p}`. -/
+def sing (p : ExInfPt) : ExInf := ⟨{p}, good_singleton p⟩
+
+theorem sing_le {p : ExInfPt} {F : ExInf} : sing p ≤ F ↔ p ∈ F.val := Set.singleton_subset_iff
+
+/-- A majorised family has the union as supremum. -/
+theorem exists_isLUB {S : Set ExInf} (hS : BddAbove S) :
+    ∃ u : ExInf, u.val = (⋃ G ∈ S, G.val) ∧ IsLUB S u := by
+  obtain ⟨t, ht⟩ := hS
+  refine ⟨⟨⋃ G ∈ S, G.val, t.property.mono (Set.iUnion₂_subset fun G hG => le_def.1 (ht hG))⟩, rfl,
+    fun G hG => le_def.2 ?_,
+    fun v hv => le_def.2 (Set.iUnion₂_subset fun G hG => le_def.1 (hv hG))⟩
+  exact Set.subset_biUnion_of_mem (u := fun G : ExInf => G.val) hG
+
+theorem val_of_isLUB {S : Set ExInf} {s : ExInf} (h : IsLUB S s) : s.val = ⋃ G ∈ S, G.val := by
+  obtain ⟨u, hu, hlub⟩ := exists_isLUB ⟨s, h.1⟩
+  rw [h.unique hlub, hu]
+
+theorem isMult_iff {F : ExInf} : IsMult F ↔ ∃ p, F.val = {p} := by
+  constructor
+  · intro hF
+    have hlub : IsLUB (sing '' F.val) F :=
+      ⟨by rintro _ ⟨p, hp, rfl⟩; exact sing_le.2 hp,
+        fun v hv p hp => sing_le.1 (hv ⟨p, hp, rfl⟩)⟩
+    obtain ⟨_, ⟨p, hp, rfl⟩, hFp⟩ := hF _ F hlub le_rfl
+    exact ⟨p, Set.Subset.antisymm (le_def.1 hFp) (Set.singleton_subset_iff.2 hp)⟩
+  · rintro ⟨p, hp⟩ S s hs hFs
+    have hmem : p ∈ s.val := le_def.1 hFs (hp ▸ Set.mem_singleton p)
+    rw [val_of_isLUB hs, Set.mem_iUnion₂] at hmem
+    obtain ⟨G, hG, hpG⟩ := hmem
+    exact ⟨G, hG, le_def.2 (hp ▸ Set.singleton_subset_iff.2 hpG)⟩
+
+theorem isMult_sing (p : ExInfPt) : IsMult (sing p) := isMult_iff.2 ⟨p, rfl⟩
+
+theorem compat_iff {F G : ExInf} : Compat F G ↔ Good (F.val ∪ G.val) := by
+  constructor
+  · intro h
+    obtain ⟨H, hF, hG⟩ := le_of_compat h
+    exact H.property.mono (Set.union_subset hF hG)
+  · intro h
+    exact compat_of_le (H := ⟨_, h⟩) Set.subset_union_left Set.subset_union_right
+
+theorem compat_symm {F G : ExInf} (h : Compat F G) : Compat G F := by
+  obtain ⟨H, hF, hG⟩ := le_of_compat h
+  exact compat_of_le hG hF
+
+theorem not_compat_x_y {F G : ExInf} {n : ℕ} (hF : x n ∈ F.val) (hG : y n ∈ G.val) :
+    ¬ Compat F G := fun h => (compat_iff.1 h).noPair n ⟨Or.inl hF, Or.inr hG⟩
+
+/-- The refinement of points: `p = q`, or `p = y n` and `q = x n`. -/
+def r (p q : ExInfPt) : Prop := p = q ∨ ∃ n, p = y n ∧ q = x n
+
+theorem r_trans {p q s : ExInfPt} (h₁ : r p q) (h₂ : r q s) : r p s := by
+  rcases h₁ with rfl | ⟨n, rfl, rfl⟩
+  · exact h₂
+  · rcases h₂ with rfl | ⟨m, h, -⟩
+    · exact Or.inr ⟨n, rfl, rfl⟩
+    · exact ExInfPt.noConfusion h
+
+theorem eq_of_r_x {n : ℕ} {q : ExInfPt} (h : r (x n) q) : q = x n := by
+  rcases h with h | ⟨m, h, -⟩
+  · exact h.symm
+  · exact ExInfPt.noConfusion h
+
+/-- `F ≪ G`: every point of `F` refines a point of `G`. -/
+def ll (F G : ExInf) : Prop := ∀ p ∈ F.val, ∃ q ∈ G.val, r p q
+
+theorem ll_antisymm' (F G : ExInf) (h₁ : ll F G) (h₂ : ll G F) : F = G := by
+  have key : ∀ F G : ExInf, ll F G → ll G F → F.val ⊆ G.val := by
+    intro F G h₁ h₂ p hp
+    obtain ⟨q, hq, hpq⟩ := h₁ p hp
+    rcases hpq with rfl | ⟨n, rfl, rfl⟩
+    · exact hq
+    · obtain ⟨p', hp', hqp'⟩ := h₂ _ hq
+      exact absurd ⟨eq_of_r_x hqp' ▸ hp', hp⟩ (F.property.noPair n)
+  exact ext (Set.Subset.antisymm (key F G h₁ h₂) (key G F h₂ h₁))
+
+theorem r_unique {F : ExInf} {p q q' : ExInfPt} (h : r p q) (h' : r p q') (hq : q ∈ F.val)
+    (hq' : q' ∈ F.val) : q = q' := by
+  rcases h with h | ⟨n, hp, hq0⟩ <;> rcases h' with h' | ⟨m, hp', hq0'⟩
+  · exact h.symm.trans h'
+  · rw [hq0'] at hq'
+    rw [← h, hp'] at hq
+    exact absurd ⟨hq', hq⟩ (F.property.noPair m)
+  · rw [hq0] at hq
+    rw [← h', hp] at hq'
+    exact absurd ⟨hq, hq'⟩ (F.property.noPair n)
+  · rw [hq0, hq0', ExInfPt.y.inj (hp.symm.trans hp')]
+
+theorem mem_depl_iff {X F : ExInf} : X ∈ depl F ↔ ∃ p ∈ F.val, X.val = {p} := by
+  rw [mem_depl, isMult_iff]
+  constructor
+  · rintro ⟨⟨p, hp⟩, hXF⟩
+    exact ⟨p, le_def.1 hXF (hp ▸ Set.mem_singleton p), hp⟩
+  · rintro ⟨p, hp, hXp⟩
+    exact ⟨⟨p, hXp⟩, le_def.2 (hXp ▸ Set.singleton_subset_iff.2 hp)⟩
+
+theorem sing_mem_depl {p : ExInfPt} {F : ExInf} (hp : p ∈ F.val) : sing p ∈ depl F :=
+  mem_depl_iff.2 ⟨p, hp, rfl⟩
+
+/-- The infinite atelier `ExInf` (At 0 to At 7). -/
+def atelier : Atelier ExInf where
+  ll := ll
+  ll_refl F p hp := ⟨p, hp, Or.inl rfl⟩
+  ll_trans F G H h₁ h₂ p hp := by
+    obtain ⟨q, hq, hpq⟩ := h₁ p hp
+    obtain ⟨s, hs, hqs⟩ := h₂ q hq
+    exact ⟨s, hs, r_trans hpq hqs⟩
+  ll_antisymm := ll_antisymm'
+  at0 F G h p hp := ⟨p, le_def.1 h hp, Or.inl rfl⟩
+  at1 := ⟨⟨⟨∅, (good_singleton (x 0)).mono (Set.empty_subset _)⟩⟩,
+    fun _ hS => (exists_isLUB hS).imp fun _ h => h.2⟩
+  at2 F := ⟨fun _ hX => (mem_depl.1 hX).2,
+    fun v hv => le_def.2 fun p hp => sing_le.1 (hv (sing_mem_depl hp))⟩
+  at3 F G h := by
+    refine compat_iff.2 ⟨fun n ⟨h1, h2⟩ => ?_, F.property.fin.union G.property.fin⟩
+    have hc : ∀ p ∈ F.val ∪ G.val, ∀ q ∈ F.val ∪ G.val, (p ∈ F.val ∧ q ∈ G.val) →
+        Compat (sing p) (sing q) := fun p _ q _ ⟨hp, hq⟩ =>
+      h _ (sing_mem_depl hp) _ (sing_mem_depl hq)
+    rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
+    · exact F.property.noPair n ⟨h1, h2⟩
+    · exact not_compat_x_y (F := sing (x n)) (G := sing (y n)) (Set.mem_singleton _)
+        (Set.mem_singleton _) (hc _ (Or.inl h1) _ (Or.inr h2) ⟨h1, h2⟩)
+    · exact not_compat_x_y (F := sing (x n)) (G := sing (y n)) (Set.mem_singleton _)
+        (Set.mem_singleton _) (compat_symm (hc _ (Or.inl h2) _ (Or.inr h1) ⟨h2, h1⟩))
+    · exact G.property.noPair n ⟨h1, h2⟩
+  at4 F G := by
+    constructor
+    · intro h X hX
+      obtain ⟨p, hp, hXp⟩ := mem_depl_iff.1 hX
+      obtain ⟨q, hq, hpq⟩ := h p hp
+      refine ⟨sing q, sing_mem_depl hq, fun p' hp' => ⟨q, Set.mem_singleton q, ?_⟩⟩
+      rw [hXp, Set.mem_singleton_iff] at hp'
+      exact hp' ▸ hpq
+    · intro h p hp
+      obtain ⟨Y, hY, hpY⟩ := h (sing p) (sing_mem_depl hp)
+      obtain ⟨q, hq, hYq⟩ := mem_depl_iff.1 hY
+      obtain ⟨q', hq', hpq'⟩ := hpY p (Set.mem_singleton p)
+      rw [hYq, Set.mem_singleton_iff] at hq'
+      exact ⟨q, hq, hq' ▸ hpq'⟩
+  at5 X Y hX hY hc h := by
+    obtain ⟨p, hp⟩ := isMult_iff.1 hX
+    obtain ⟨q, hq⟩ := isMult_iff.1 hY
+    obtain ⟨q', hq', hpq'⟩ := h p (hp ▸ Set.mem_singleton p)
+    rw [hq, Set.mem_singleton_iff] at hq'
+    subst hq'
+    rcases hpq' with rfl | ⟨n, rfl, rfl⟩
+    · exact le_def.2 (hp.trans hq.symm).le
+    · exact absurd (compat_symm hc) (not_compat_x_y (hq ▸ Set.mem_singleton _)
+        (hp ▸ Set.mem_singleton _))
+  at6 X F hX h := by
+    obtain ⟨p, hp⟩ := isMult_iff.1 hX
+    obtain ⟨q, hq, hpq⟩ := h p (hp ▸ Set.mem_singleton p)
+    refine ⟨sing q, ⟨sing_mem_depl hq, fun p' hp' => ⟨q, Set.mem_singleton q, ?_⟩⟩,
+      fun Y ⟨hY, hXY⟩ => ?_⟩
+    · rw [hp, Set.mem_singleton_iff] at hp'
+      exact hp' ▸ hpq
+    · obtain ⟨q', hq'F, hYq'⟩ := mem_depl_iff.1 hY
+      obtain ⟨q'', hq'', hpq''⟩ := hXY p (hp ▸ Set.mem_singleton p)
+      rw [hYq', Set.mem_singleton_iff] at hq''
+      refine sing_le.2 ?_
+      rw [hYq', Set.mem_singleton_iff]
+      exact r_unique hpq (hq'' ▸ hpq'') hq hq'F
+  at7 X Y Z _ _ hZ h₁ h₂ := by
+    refine ⟨fun p hp => ?_, fun Y' hY' _ hY'Z => ?_⟩
+    · obtain ⟨q, hq, hpq⟩ := h₁.1 p hp
+      obtain ⟨s, hs, hqs⟩ := h₂.1 q hq
+      exact ⟨s, hs, r_trans hpq hqs⟩
+    · obtain ⟨c, hc⟩ := isMult_iff.1 hZ
+      obtain ⟨c', hc'⟩ := isMult_iff.1 hY'
+      have hsub := le_def.1 hY'Z
+      rw [hc, hc', Set.singleton_subset_iff, Set.mem_singleton_iff] at hsub
+      exact ext (hc'.trans (hsub ▸ hc.symm))
+
+/-- In `ExInf`, a restriction is determined by its strates. -/
+theorem eq_of_depl_eq {F G : ExInf} (h : depl F = depl G) : F = G :=
+  (atelier.at2 F).unique (h ▸ atelier.at2 G)
+
+/-- At C holds in `ExInf`: the only incompatible refinements are `x n`, `y n`, and then
+`X = Y = x n` and the restrictions to `L ≥ x n` are `x n`, `y n` again. -/
+theorem atC_aux {X Y X' Y' L R S : ExInf} {n : ℕ} (hX' : X'.val = {x n})
+    (hY' : Y'.val = {y n}) (hX : IsMult X) (hY : IsMult Y) (h₁ : atelier.ll X' X)
+    (h₂ : atelier.ll Y' Y) (hc : Compat X Y) (hL : IsGLB {X, Y} L)
+    (hR : atelier.IsRestr X' L R) (hS : atelier.IsRestr Y' L S) : ¬ Compat R S := by
+  obtain ⟨p, hp⟩ := isMult_iff.1 hX
+  obtain ⟨q, hq⟩ := isMult_iff.1 hY
+  obtain ⟨p', hp', hxp'⟩ := h₁ (x n) (hX' ▸ Set.mem_singleton _)
+  rw [eq_of_r_x hxp'] at hp'
+  obtain ⟨q', hq', hyq'⟩ := h₂ (y n) (hY' ▸ Set.mem_singleton _)
+  have hq'x : q' = x n := by
+    rcases hyq' with rfl | ⟨m, h, rfl⟩
+    · exact absurd hc (not_compat_x_y hp' hq')
+    · rw [ExInfPt.y.inj h]
+  rw [hq'x] at hq'
+  have hxL : x n ∈ L.val := sing_le.1 (hL.2 fun _ h => by
+    rcases h with rfl | h
+    · exact sing_le.2 hp'
+    · exact (Set.mem_singleton_iff.1 h) ▸ sing_le.2 hq')
+  have hxR : sing (x n) ∈ depl R := by
+    rw [hR.2]
+    exact ⟨sing_mem_depl (hX' ▸ Set.mem_singleton _),
+      fun p hp => ⟨x n, hxL, Or.inl (Set.mem_singleton_iff.1 hp)⟩⟩
+  have hyS : sing (y n) ∈ depl S := by
+    rw [hS.2]
+    exact ⟨sing_mem_depl (hY' ▸ Set.mem_singleton _),
+      fun p hp => ⟨x n, hxL, Or.inr ⟨n, Set.mem_singleton_iff.1 hp, rfl⟩⟩⟩
+  exact not_compat_x_y (sing_le.1 (mem_depl.1 hxR).2) (sing_le.1 (mem_depl.1 hyS).2)
+
+theorem atC : atelier.AtC := by
+  intro X Y X' Y' L R S hX hY hX' hY' h₁ h₂ hc hL hR hS hRS
+  obtain ⟨a, ha⟩ := isMult_iff.1 hX'
+  obtain ⟨b, hb⟩ := isMult_iff.1 hY'
+  by_contra hn
+  have hbad : ¬ Good ({a} ∪ {b}) := fun h => hn (compat_iff.2 (ha ▸ hb ▸ h))
+  have hfin : {k | y k ∈ ({a} ∪ {b} : Set ExInfPt)}.Finite :=
+    ((good_singleton a).fin.union (good_singleton b).fin).subset fun k hk => hk
+  obtain ⟨k, hk1, hk2⟩ :
+      ∃ k, x k ∈ ({a} ∪ {b} : Set ExInfPt) ∧ y k ∈ ({a} ∪ {b} : Set ExInfPt) := by
+    by_contra h
+    push Not at h
+    exact hbad ⟨fun k hk => h k hk.1 hk.2, hfin⟩
+  simp only [Set.mem_union, Set.mem_singleton_iff] at hk1 hk2
+  rcases hk1 with rfl | rfl <;> rcases hk2 with h2 | h2
+  · exact ExInfPt.noConfusion h2
+  · exact atC_aux ha (h2 ▸ hb) hX hY h₁ h₂ hc hL hR hS hRS
+  · exact atC_aux hb (h2 ▸ ha) hY hX h₂ h₁ (compat_symm hc) (Set.pair_comm X Y ▸ hL) hS hR
+      (compat_symm hRS)
+  · exact ExInfPt.noConfusion h2
+
+/-- The figure `F₀ = {x n | n ∈ ℕ}`. -/
+def F₀ : ExInf := ⟨Set.range x, fun n h => by
+    obtain ⟨m, hm⟩ := h.2
+    exact ExInfPt.noConfusion hm, Set.finite_empty.subset fun n hn => by
+    obtain ⟨m, hm⟩ := hn
+    exact ExInfPt.noConfusion hm⟩
+
+/-- The family of its strates `{x n}`. -/
+def S₀ : Set ExInf := Set.range fun n => sing (x n)
+
+open Classical in
+/-- The refinements: `{y n}` on `{x n}`. -/
+noncomputable def R₀ (G : ExInf) : ExInf :=
+  if h : ∃ n, G.val = {x n} then sing (y h.choose) else G
+
+theorem R₀_sing (n : ℕ) : R₀ (sing (x n)) = sing (y n) := by
+  have h : ∃ m, (sing (x n)).val = {x m} := ⟨n, rfl⟩
+  rw [R₀, dite_eq_left_of_eq_true (eq_true h)]
+  have e : x n = x h.choose := Set.singleton_eq_singleton_iff.1 h.choose_spec
+  rw [← ExInfPt.x.inj e]
+
+end ExInf
+
+namespace Atelier
+
+open ExInf ExInfPt
+
+/-- **Page 17, Cor. Main 1** (7.42), **fails for infinite families**, under At C: in the infinite
+atelier `ExInf`, `F₀ = {x n | n ∈ ℕ}` is the supremum of its strates `{x n}`, the refinements
+`{y n} ≪ {x n}` form a compatible system (they induce the empty figure on the empty
+intersections), and no refinement of `F₀` induces them all: it would contain every `y n`, and a
+figure contains only finitely many. At C makes the `y n` pairwise compatible
+(`compat_strates_of_atC`), but they have no upper bound. For a finite family the gluing holds
+(`corMain1_17`). -/
+@[montpellier "156-7, 17"]
+theorem not_corMain1_17_infinite :
+    ExInf.atelier.AtC ∧ IsLUB S₀ F₀ ∧ (∀ G ∈ S₀, ExInf.atelier.ll (R₀ G) G) ∧
+      (∀ G₁ ∈ S₀, ∀ G₂ ∈ S₀, ∀ K K₁ K₂, IsGLB {G₁, G₂} K →
+        ExInf.atelier.IsRestr (R₀ G₁) K K₁ → ExInf.atelier.IsRestr (R₀ G₂) K K₂ → K₁ = K₂) ∧
+      ¬ ∃ F', ExInf.atelier.ll F' F₀ ∧ ∀ G ∈ S₀, ExInf.atelier.IsRestr F' G (R₀ G) := by
+  refine ⟨ExInf.atC, ⟨?_, fun v hv => le_def.2 ?_⟩, ?_, ?_, ?_⟩
+  · rintro _ ⟨n, rfl⟩
+    exact sing_le.2 (Set.mem_range_self n)
+  · rintro _ ⟨n, rfl⟩
+    exact sing_le.1 (hv ⟨n, rfl⟩)
+  · rintro _ ⟨n, rfl⟩
+    rw [R₀_sing]
+    intro p hp
+    exact ⟨x n, Set.mem_singleton _, Or.inr ⟨n, Set.mem_singleton_iff.1 hp, rfl⟩⟩
+  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ K K₁ K₂ hK h₁ h₂
+    rw [R₀_sing] at h₁ h₂
+    refine eq_of_depl_eq ?_
+    rw [h₁.2, h₂.2]
+    by_cases e : i = j
+    · rw [e]
+    · have hK0 : ∀ p, p ∉ K.val := fun p hp => by
+        have h1 := le_def.1 (hK.1 (Set.mem_insert _ _)) hp
+        have h2 := le_def.1 (hK.1 (Set.mem_insert_of_mem _ rfl)) hp
+        exact e (ExInfPt.x.inj ((Set.mem_singleton_iff.1 h1).symm.trans
+          (Set.mem_singleton_iff.1 h2)))
+      have hZ : ∀ Z : ExInf, IsMult Z → ¬ ExInf.atelier.ll Z K := fun Z hZ hZK => by
+        obtain ⟨p, hp⟩ := isMult_iff.1 hZ
+        obtain ⟨q, hq, -⟩ := hZK p (hp ▸ Set.mem_singleton p)
+        exact hK0 q hq
+      ext Z
+      exact ⟨fun h => absurd h.2 (hZ Z (mem_depl.1 h.1).1),
+        fun h => absurd h.2 (hZ Z (mem_depl.1 h.1).1)⟩
+  · rintro ⟨F', -, hF'⟩
+    have hy : ∀ n, y n ∈ F'.val := fun n => by
+      have h := (hF' _ ⟨n, rfl⟩).1
+      rw [R₀_sing] at h
+      exact sing_le.1 h
+    exact Set.infinite_univ (F'.property.fin.subset fun n _ => hy n)
+
+theorem mem_depl_F₀ {X : ExInf} : X ∈ depl F₀ ↔ X ∈ S₀ := by
+  constructor
+  · intro hX
+    obtain ⟨p, ⟨n, rfl⟩, hXp⟩ := mem_depl_iff.1 hX
+    exact ⟨n, ExInf.ext hXp.symm⟩
+  · rintro ⟨n, rfl⟩
+    exact sing_mem_depl (Set.mem_range_self n)
+
+/-- **Page 17, Cor. Main 1** (7.42), in the version that glues on the strates (the form of At 11
+of 156-6), **fails for infinite figures** under At C: in `ExInf` the strates of `F₀` are the
+`{x n}`, no two comparable, so the compatibility condition is empty, and no refinement of `F₀`
+induces all the `{y n} ≪ {x n}`. -/
+@[montpellier "156-7, 17"]
+theorem not_corMain1_17_strates :
+    ExInf.atelier.AtC ∧ (∀ X ∈ depl F₀, ExInf.atelier.ll (R₀ X) X) ∧
+      (∀ X ∈ depl F₀, ∀ Y ∈ depl F₀, Y < X → ExInf.atelier.IsRestr (R₀ X) Y (R₀ Y)) ∧
+      ¬ ∃ F', ExInf.atelier.ll F' F₀ ∧ ∀ X ∈ depl F₀, ExInf.atelier.IsRestr F' X (R₀ X) := by
+  obtain ⟨hC, -, hR, -, hn⟩ := not_corMain1_17_infinite
+  refine ⟨hC, fun X hX => hR X (mem_depl_F₀.1 hX), fun X hX Y hY hYX => ?_,
+    fun ⟨F', hF', h⟩ => hn ⟨F', hF', fun G hG => h G (mem_depl_F₀.2 hG)⟩⟩
+  obtain ⟨n, rfl⟩ := mem_depl_F₀.1 hX
+  obtain ⟨m, rfl⟩ := mem_depl_F₀.1 hY
+  have e : x m = x n := Set.mem_singleton_iff.1 (le_def.1 hYX.le (Set.mem_singleton _))
+  rw [ExInfPt.x.inj e] at hYX
+  exact absurd hYX (lt_irrefl _)
+
+/-- **Page 17, Cor. Main 1** (7.42): under At C, the gluing of a compatible system of refinements
+on an infinite family of sub-figures need not exist (`not_corMain1_17_infinite`). -/
+theorem corMain1_17_infinite_false :
+    ¬ ∀ (𝔉 : Type) [PartialOrder 𝔉] (A : Atelier 𝔉), A.AtC → ∀ (F : 𝔉) (S : Set 𝔉)
+      (R : 𝔉 → 𝔉), IsLUB S F → (∀ G ∈ S, A.ll (R G) G) →
+      (∀ G₁ ∈ S, ∀ G₂ ∈ S, ∀ K K₁ K₂, IsGLB {G₁, G₂} K → A.IsRestr (R G₁) K K₁ →
+        A.IsRestr (R G₂) K K₂ → K₁ = K₂) →
+      ∃ F', A.ll F' F ∧ ∀ G ∈ S, A.IsRestr F' G (R G) := fun h => by
+  obtain ⟨hC, hS, hR, hc, hn⟩ := not_corMain1_17_infinite
+  exact hn (h ExInf ExInf.atelier hC F₀ S₀ R₀ hS hR hc)
+
+end Atelier
 
 end Grothendieck.Folder156_7
