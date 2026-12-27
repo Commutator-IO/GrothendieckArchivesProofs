@@ -31,6 +31,8 @@ public import Literature.CategoryTheory.Alderliefste2612_04461NilpotenceIndex
 public import Literature.CategoryTheory.Alderliefste2612_04464SubobjectFullyFaithful
 public import Literature.CategoryTheory.Alderliefste2612_06495GroupsUpToConjugacy
 public import Literature.CategoryTheory.Alderliefste2612_06611StrictTest
+public import Literature.CategoryTheory.Alderliefste2612_06611Theories
+public import Literature.CategoryTheory.Alderliefste2612_06611WeakEquivalences
 public import Literature.CategoryTheory.Hessler2612_07760PresheafTopoi
 public import Literature.CategoryTheory.Hessler2612_07760Subtopoi
 public import Literature.Combinatorics.Alderliefste2612_00009Distance
@@ -74,12 +76,14 @@ public import Literature.PursuingStacks.ContractibleModels
 public import Literature.PursuingStacks.DiskContractible
 public import Literature.PursuingStacks.DiskRealization
 public import Literature.PursuingStacks.DiskShapes
+public import Literature.PursuingStacks.ExactBoundaries
 public import Literature.PursuingStacks.Expansions
 public import Literature.PursuingStacks.FreeExtension
 public import Literature.PursuingStacks.FreeOperations
 public import Literature.PursuingStacks.LocalizerSieves
 public import Literature.PursuingStacks.Localizers
 public import Literature.PursuingStacks.LowOperations
+public import Literature.PursuingStacks.ModelCofibrations
 public import Literature.PursuingStacks.TestCategories
 public import Literature.PursuingStacks.TotallyAspheric
 public import Literature.PursuingStacks.UniqueDecomposition
