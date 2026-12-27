@@ -18,10 +18,11 @@ set with an action of `Π₀ = π₁(C, x₀)`, and the lifts of `Θ` correspond
 that satisfy (46). A point of `E₀` has a stabiliser (50), whence a map (51) from the set `E₀/Π₀` of
 the connected components to the set `Σ` of the conjugacy classes of subgroups of `Π₀`.
 
-Page 97 was read on the facsimile, where an addition between the lines, only partly deciphered in
-the transcription, gives the condition: `Θ` has a lift if and only if two points of `Σ` that
-correspond by `Θ` have fibres of the same cardinality under (51). The stability of the image of
-(51), stated first on the page, is a consequence and would not be enough.
+Page 97 states the condition in an addition between the lines that ends in the margin: at two points
+of `Σ` that correspond by `Θ`, the degree of (51) (« cardinal de la fibre »; the page writes (52), a
+slip) must be the same. With the stability of the image, stated first, these are « les deux
+conditions » that give the bijection (52). The stability is a consequence of the condition on the
+degrees, and would not be enough by itself.
 
 ## Main results
 

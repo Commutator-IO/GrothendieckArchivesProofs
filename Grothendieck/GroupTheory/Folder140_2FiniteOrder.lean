@@ -50,7 +50,7 @@ open scoped MatrixGroups
 @[montpellier "140-2, 513"]
 theorem sq_eq_cube : sigmaZ ^ 2 = -1 ∧ rhoZ ^ 3 = -1 := ⟨sigmaZ_sq, rhoZ_pow_three⟩
 
-/-- (15) of page 512: `u₄` is of order 4 and `u₆` of order 6. -/
+/-- (15) of page 512 and page 513: `u₄` is of order 4 and `u₆` of order 6. -/
 @[montpellier "140-2, 512, 513"]
 theorem orderOf_u4_u6 : orderOf sigmaZ = 4 ∧ orderOf rhoZ = 6 := by
   have h4 : sigmaZ ^ 4 = 1 := by

@@ -11,15 +11,15 @@ import Grothendieck.Attr
 /-!
 # Folder 143, pages 16 to 18: extensions with a set of operators, and connected groupoids
 
-Page 16 compares two kinds of data: an extension `1 → π → Σ → G → 1` with a non-empty `Σ`-set `Z`
+Page 16 compares two kinds of data: an extension `1 → π → 𝓔 → G → 1` with a non-empty `𝓔`-set `Z`
 on which `π` acts freely; and a connected groupoid `Π` with a universal covering `Π̃ → Π` and an
-action of `G` on `Π`. Pages 17 and 18 define `α` from the first to the second and `β` from the
+action `u : G → Aut(Π)`. Pages 17 and 18 define `α` from the first to the second and `β` from the
 second to the first, and announce that they are quasi-inverse equivalences.
 
-We construct `α` on the objects, and prove that `β(α(Σ, G, π, Z))` gives back `(Σ, G, π, Z)`. The
+We construct `α` on the objects, and prove that `β(α(𝓔, G, π, Z))` gives back `(𝓔, G, π, Z)`. The
 morphisms of the two categories, and the other composite `α ∘ β`, are not treated.
 
-The group `Σ` is written `S`, and `π` is a normal subgroup `N` of `S`, so that `G = S ⧸ N`.
+The group `𝓔` is written `S`, and `π` is a normal subgroup `N` of `S`, so that `G = S ⧸ N`.
 
 ## Main results
 
@@ -29,7 +29,7 @@ The group `Σ` is written `S`, and `π` is a normal subgroup `N` of `S`, so that
 * `Cover`, `proj`, `isCovering_proj`: the universal covering `Π̃`, with `Ob Π̃ = Z` and one arrow
   between two objects;
 * `act`, `act_mul`: the action of `G` on `Π`;
-* `beta`, `betaEquiv`: page 18, the group of the couples `(g, ḡ)` is `Σ`.
+* `beta`, `betaEquiv`: page 18, the group of the couples `(g, ḡ)` is `𝓔`.
 -/
 
 @[expose] public section
@@ -276,7 +276,7 @@ def fibAct (σ : S) (j : OrbitGroupoid N Z) : Fib j ≃ Fib (objAct σ j) where
   left_inv z := Subtype.ext (inv_smul_smul _ _)
   right_inv z := Subtype.ext (smul_inv_smul _ _)
 
-/-- P. 17: the action of `σ ∈ Σ` on `Π`: the arrow `f` goes to `σ ∘ f ∘ σ⁻¹`. -/
+/-- P. 17: the action of `σ ∈ 𝓔` on `Π`: the arrow `f` goes to `σ ∘ f ∘ σ⁻¹`. -/
 @[montpellier "143, 17"]
 def actS (σ : S) : OrbitGroupoid N Z ⥤ OrbitGroupoid N Z where
   obj := objAct σ
@@ -339,7 +339,7 @@ theorem actS_of_mem {γ : S} (hγ : γ ∈ N) : actS (N := N) (Z := Z) γ = 𝟭
   have hw : cls w = j := (cls_smul hγ w).symm.trans hz'
   exact (ev_actS γ f w hw hz).trans (ev_smul f hγ w hw).symm
 
-/-- P. 17: the action of `G = Σ/π` on `Π`, by passage to the quotient. -/
+/-- P. 17: the action of `G = 𝓔/π` on `Π`, by passage to the quotient. -/
 @[montpellier "143, 17"]
 def act : S ⧸ N → (OrbitGroupoid N Z ⥤ OrbitGroupoid N Z) :=
   Quotient.lift actS fun σ τ h => by
@@ -358,7 +358,7 @@ theorem act_mul (g h : S ⧸ N) : act (N := N) (Z := Z) (g * h) = act h ⋙ act 
     induction h using QuotientGroup.induction_on with
     | _ τ => exact actS_mul σ τ
 
-/-! ### The reconstruction of `Σ` -/
+/-! ### The reconstruction of `𝓔` -/
 
 /-- P. 18: the automorphism `ḡ` of `Π̃`, given by the permutation `s` of `Z`, is compatible with the
 action of `g` on `Π`. -/
@@ -425,13 +425,13 @@ def beta (hN : IsFree N Z) : Subgroup ((S ⧸ N) × Equiv.Perm Z) where
           rw [← hx, Functor.assoc, Functor.assoc]
       _ = proj hN ⋙ act g⁻¹ := by rw [h1, Functor.id_comp]
 
-/-- The homomorphism from `Σ` to the group of the couples `(g, ḡ)`. -/
+/-- The homomorphism from `𝓔` to the group of the couples `(g, ḡ)`. -/
 def toBeta (hN : IsFree N Z) : S →* beta hN where
   toFun σ := ⟨(σ, MulAction.toPerm σ), isCompat_mk hN σ⟩
   map_one' := Subtype.ext (Prod.ext rfl (map_one (MulAction.toPermHom S Z)))
   map_mul' σ τ := Subtype.ext (Prod.ext rfl (map_mul (MulAction.toPermHom S Z) σ τ))
 
-/-- Pp. 16 to 18: `β(α(Σ, G, π, Z))` is `(Σ, G, π, Z)`. The group `Σ` is isomorphic to the group of
+/-- Pp. 16 to 18: `β(α(𝓔, G, π, Z))` is `(𝓔, G, π, Z)`. The group `𝓔` is isomorphic to the group of
 the couples `(g, ḡ)` by `σ ↦ (σ mod π, action of σ on Z)`. -/
 @[montpellier "143, 18"]
 noncomputable def betaEquiv (hN : IsFree N Z) [Nonempty Z] : S ≃* beta hN :=
