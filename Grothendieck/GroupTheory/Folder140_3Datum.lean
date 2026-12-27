@@ -31,7 +31,7 @@ induce the identity on `𝔖₃` by a class `g_0` in `Π̂_{0,3}/L_0` and a mult
   determine `γ`.
 
 Condition b) asks that `σ` and `g ρ` generate `E` topologically. It implies that the multiplier is
-a unit; for the converse see `Folder140_3Hopf`.
+a unit. Condition a) implies it: `isDatum_iff` in `Folder140_3Generation`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
@@ -358,11 +358,12 @@ theorem gamma_unique (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) {ξ c c' 
       exact conj_mem_closedZpowers σ (inv_mem he)))
   exact (mul_inv_eq_one.1 (congr_arg Subtype.val h6)).symm
 
-/-- Pages 78 to 80: let `ξ ∈ Π̂_{0,3}` and `c = l_0^γ`. There is `g_0 ∈ Π̂_{0,3}` with
-`ξ = l_0^γ h_0⁻¹`, `h_0 = σ(g_0)⁻¹ g_0`, if and only if `σ(ξ) = l_1^γ ξ⁻¹ l_0^γ`, formulas (60) and
-(C); this `g_0` is unique. So the data of page 74 correspond to the couples `(ξ, γ)` that satisfy
-(A), (C) and the condition b). Pages 78 to 80 ask only that `2 γ + 1` be a unit; b) implies it, and
-we do not know the converse. -/
+/-- Pages 78 to 80: let `ξ ∈ Π̂_{0,3}` and `c = l_0^γ`. There is `g_0 ∈ Π̂_{0,3}` with `ξ = l_0^γ
+h_0⁻¹`, `h_0 = σ(g_0)⁻¹ g_0`, if and only if `σ(ξ) = l_1^γ ξ⁻¹ l_0^γ`, formulas (60) and (C); this
+`g_0` is unique. So the data of page 74 correspond to the couples `(ξ, γ)` that satisfy (A), (C)
+and the condition b). Pages 78 to 80 ask only that `2 γ + 1` be a unit; the other conditions imply
+it (`IsCouple.closedZpowers_eq` in `Folder140_3Couples`), and they imply b) (`isDatum_iff` in
+`Folder140_3Generation`). -/
 @[montpellier "140-3, 78–80"]
 theorem existsUnique_g₀ (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) {ξ c : E} (hξ : θ ξ = 1)
     (hc : c ∈ closedZpowers ((σ * ρ) ^ 2)) :
