@@ -164,7 +164,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 49–55, 58 | graphs with frames, marking operations | E + R | — | **done** for 49, 55–58 in part: `Folder148`; opening read |
 | 59–60 | list of the elementary operations 0° to 7° | R | — | opening read (p. 60) |
 | 61–64 | « petit théorème de dévissage », not stated completely | R | — | opening read (p. 61) |
-| 66 | weighted trousers ↔ triangles: `(b+c, c+a, a+b)`, even sum and triangle inequalities | E | `omega` | checked (sketch sheet, facsimile read), numerics; **done**: `Folder148Elliptic` (`exists_int_iff`, `existsUnique_nat_iff`, `faces_count`); the correspondence with subdivided trousers is left |
+| 66 | weighted trousers ↔ triangles: `(b+c, c+a, a+b)`, even sum and triangle inequalities | E | `omega` | checked (sketch sheet, facsimile read), numerics; **done**: `Folder148Elliptic` (`exists_int_iff`, `existsUnique_nat_iff`, `faces_count`, `bigons_count_fails`); the correspondence with subdivided trousers is left |
 | 71 | drawing of a decomposition into trousers | R | — | opening read |
 
 ## Folder 145 (37 pages)

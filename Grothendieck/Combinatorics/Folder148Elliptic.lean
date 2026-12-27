@@ -33,7 +33,8 @@ definition here, not a theorem.
 
 **Page 66, weighted trousers.** `exists_int_iff`, `existsUnique_nat_iff`, `faces_count`. On the
 facsimile the remark reads « α', β', γ' OK » if and only if the sum of the three is even; the
-triangle inequalities, needed for solutions in `ℕ`, are added here.
+triangle inequalities, needed for solutions in `ℕ`, are added here. `bigons_count_fails`: one of the
+two numbers of faces written on the page is not the sum it stands for.
 
 ## References
 
@@ -581,13 +582,20 @@ theorem existsUnique_nat_iff (a b c : ℕ) :
 
 /-- P. 66: the map on the sphere with three vertices and `α + β + γ` edges, where `α, β, γ ≥ 1`. The
 `(α - 1) + (β - 1) + (γ - 1)` bigons and the two triangles are `α + β + γ - 1` faces, the number
-given by the page, and Euler's formula holds. (The page also gives a value for the number of bigons,
-whose last digit, read `2`, is doubtful; here it is `α + β + γ - 3`.) -/
+given by the page, and Euler's formula holds. The number of bigons is `α + β + γ - 3`; the value
+written next to it on the page is compared with it in `bigons_count_fails`. -/
 @[montpellier "148, 66"]
 theorem faces_count {α β γ : ℕ} (hα : 1 ≤ α) (hβ : 1 ≤ β) (hγ : 1 ≤ γ) :
     (α - 1) + (β - 1) + (γ - 1) = α + β + γ - 3 ∧
     (α - 1) + (β - 1) + (γ - 1) + 2 = α + β + γ - 1 ∧
     (3 : ℤ) - (α + β + γ) + (α + β + γ - 1 : ℕ) = 2 := by
+  lia
+
+/-- P. 66: the page also writes `= α + β + γ - 2` for the number `(α - 1) + (β - 1) + (γ - 1)` of
+bigons (read on the facsimile). The sum is one less; the total number of faces of the page is
+the one of `faces_count`. -/
+@[montpellier "148, 66"]
+theorem bigons_count_fails (α β γ : ℤ) : (α - 1) + (β - 1) + (γ - 1) ≠ α + β + γ - 2 := by
   lia
 
 end Grothendieck.Folder148
