@@ -205,11 +205,13 @@ public import Grothendieck.Combinatorics.Folder74Orbits
 public import Grothendieck.Combinatorics.Folder74Orders
 public import Grothendieck.Combinatorics.Folder74Positions
 public import Grothendieck.Combinatorics.Folder74Shadows
+public import Grothendieck.Combinatorics.Folder74SmallHexagons
 public import Grothendieck.Combinatorics.Folder74Squares
 public import Grothendieck.Combinatorics.Folder74Stabilisers
 public import Grothendieck.Combinatorics.Folder74Symmetries
 public import Grothendieck.Combinatorics.Folder74Transitive
 public import Grothendieck.Combinatorics.Folder74Trihexagon
+public import Grothendieck.Combinatorics.Folder74Types
 public import Grothendieck.Combinatorics.Folder76
 public import Grothendieck.Combinatorics.Folder76Characterisations
 public import Grothendieck.Combinatorics.Folder76CubeAutomorphisms
