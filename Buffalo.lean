@@ -144,4 +144,8 @@ public import Buffalo.CategoryTheory.ToposGiraud
 public import Buffalo.CategoryTheory.ToposInduced
 public import Buffalo.Topology.EtaleSpaces
 public import Buffalo.Topology.EtaleSheafTopos
+public import Buffalo.Topology.EquivariantEtale
+public import Buffalo.Topology.EquivariantLocalization
+public import Buffalo.Topology.FibreFunctors
+public import Buffalo.Topology.EquivariantPoints
 @[expose] public section
