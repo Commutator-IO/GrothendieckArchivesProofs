@@ -211,12 +211,17 @@ So the quantification over coherators in lean-pool's `elementaryExpansion` and i
 `HomotopyHypothesis`:
 
 1. *A disk realisation.* Ara obtains one from the contractibility of the globular extension of
-   disks in spaces and 2.14 (a free extension maps to every contractible one). In Lean the route
-   is: the globular theory of finite gluings of disks `D_S` in `TopCat` (pushouts of disks along
-   hemispheres); its contractibility (each `D_S` is contractible, so a map from the boundary sphere
-   of `D^{n+1}` extends to the disk); then a morphism from each `canonicalStage r` by
-   `IsFreeExtension`, glued by `Colim.isColimit`, and the face conditions of `DiskRealization`.
-   None of the topology is done.
+   disks in spaces and 2.14 (a free extension maps to every contractible one).
+   [`DiskShapes.lean`](DiskShapes.lean) builds the gluings of disks `D_S` (`diskShapes`, a left
+   Kan extension of the disks and iterated hemisphere inclusions along Yoneda, restricted to
+   shapes), proves that they send globular sums to pushouts, builds the globular theory
+   `topTheory` of continuous maps between them, and proves Ara's 2.14
+   (`exists_morphism_of_contractible`). [`DiskRealization.lean`](DiskRealization.lean) turns a
+   morphism to `topTheory` into a `DiskRealization` (`diskRealizationOfMorphism`), gives one for
+   `Θ₀` (`diskRealizationTheta0`), and proves that if `topTheory` is contractible, the canonical
+   coherator has a disk realisation (`exists_coherator_diskRealization_of_contractible`). What
+   remains is that contractibility: each `D_S` is contractible, so a map from the boundary
+   sphere of `D^{n+1}` extends to the disk.
 2. *The table reversal.* Stage 0 is read in opposite orders by Ara and lean-pool (section 1); the
    isomorphism of the two categories is not formalised. It is not needed for the results above,
    which are stated in lean-pool's convention throughout.
@@ -228,4 +233,4 @@ So the quantification over coherators in lean-pool's `elementaryExpansion` and i
 | stage 0 = `Θ₀` | agree | `theta0_initial`, `exists_iso_theta0_of_initial`, `CellularPresentation.stage_zero_base_bijective` | table read in opposite order (isomorphic categories); Grothendieck's `C₀` seems larger |
 | free extensions, colimit | agree for sets of pairs | `IsFreeExtension.exists_iso`, `CellularPresentation.ext` | lean-pool allows repeated pairs; no height bound in Grothendieck; faithfulness of `C_n → C_{n+1}` |
 | homotopy quotients | agree | `unit_fills`, `joined_equivalence`, `components_mk_eq_iff`, `homotopyGroup_mk_eq_iff`, `homotopyGroup_eq_hom` | index shifted by one; sets versus groups (equivalent) |
-| a coherator exists | agree (canonical coherator, Ara 2.12) | `FreeExt.isFreeExtension`, `Colim.isColimit`, `canonicalPresentation`, `canonicalCoherator_isCoherator`, `exists_isCoherator` | no disk realisation yet; table reversal not formalised |
+| a coherator exists | agree (canonical coherator, Ara 2.12) | `FreeExt.isFreeExtension`, `Colim.isColimit`, `canonicalPresentation`, `canonicalCoherator_isCoherator`, `exists_isCoherator` | disk realisation reduced to the contractibility of `topTheory` (`DiskRealization.lean`); table reversal not formalised |
