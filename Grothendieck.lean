@@ -145,6 +145,7 @@ public import Grothendieck.CategoryTheory.Folder157Derivateurs
 public import Grothendieck.CategoryTheory.Folder157DerivateursAxioms
 public import Grothendieck.CategoryTheory.Folder157DerivateursCor
 public import Grothendieck.CategoryTheory.Folder157Ch2
+public import Grothendieck.CategoryTheory.Folder157PathCategory
 public import Grothendieck.CategoryTheory.Folder158
 public import Grothendieck.CategoryTheory.Folder158Inventory
 public import Grothendieck.CategoryTheory.Folder158Fibred

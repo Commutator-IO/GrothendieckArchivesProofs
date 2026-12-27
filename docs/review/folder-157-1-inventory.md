@@ -57,6 +57,9 @@ relative to `W` (83–89); 7. cofiltering and locally cofiltering morphisms (90�
 
 ## Chapter II: statements checked on the facsimile
 
+Here `F157` names are in [`Folder157Ch2.lean`](../../Grothendieck/CategoryTheory/Folder157Ch2.lean)
+(namespace `Grothendieck.Folder157`).
+
 | Page | Statement (in our words) | Checked | Lean |
 |---|---|---|---|
 | 156 | **Définition 2.2**: `X` *faiblement filtrante à gauche* (*irréductible*): `X ≠ ∅` and any `a, b` receive arrows from a common `c`; b) *localement* so if every `X_{/a}` is; NB: such an `X` is `0`-connected, and the example `X = (0 ⇉ 1)` is weakly filtering but `X_{/1}` is not | facsimile | `F157.IsWeaklyCofiltering`, `F157.IsLocallyWeaklyCofiltering`, `F157.IsWeaklyCofiltering.isConnected`, `F157.walkingParallelPair_isWeaklyCofiltering`, `F157.not_isLocallyWeaklyCofiltering_walkingParallelPair` |
