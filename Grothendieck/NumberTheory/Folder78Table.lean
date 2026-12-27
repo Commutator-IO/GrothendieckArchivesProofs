@@ -24,7 +24,8 @@ number is that of the archive (our transcription).
 * `alpha_table`: the values and the equations of `α` in each case, in any field containing a
   primitive `n`-th root of unity.
 
-The remark that the cubics are not solvable by square roots is not formalised.
+The remark that the cubics are not solvable by square roots is
+`Folder78Reductions.page120_not_constructible`.
 
 ## References
 
