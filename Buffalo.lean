@@ -160,6 +160,7 @@ public import Buffalo.CategoryTheory.GroupsMonadic
 public import Buffalo.CategoryTheory.IndCardinal
 public import Buffalo.CategoryTheory.IndContinuous
 public import Buffalo.CategoryTheory.LexTheoryMorphisms
+public import Buffalo.CategoryTheory.LimitsNotSufficient
 public import Buffalo.CategoryTheory.ModelsCharacterization
 public import Buffalo.CategoryTheory.ModelsExact
 public import Buffalo.CategoryTheory.ModelsMonadic

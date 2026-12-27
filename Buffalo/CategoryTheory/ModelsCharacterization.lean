@@ -22,7 +22,8 @@ with base objects indexed by `I`, the `b_i` corresponding to the free models. To
 4gynb9uTEE4-24044 of `docs/buffalo-topos/index.tex`.
 
 The entry mentions the small limits only. The small colimits, which exist in a category of models,
-are here part of the conditions; we do not know whether they follow from the others.
+are here part of the conditions; they do not follow from the others, see
+`Buffalo.CategoryTheory.LimitsNotSufficient`.
 
 ## References
 
