@@ -340,6 +340,7 @@ public import Grothendieck.GroupTheory.Folder140_3Reflections
 public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Covering
+public import Grothendieck.GroupTheory.Folder140_4Nielsen
 public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder140_4Preimages
 public import Grothendieck.GroupTheory.Folder140_4PuncturedTorus
