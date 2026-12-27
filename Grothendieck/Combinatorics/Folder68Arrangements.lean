@@ -24,6 +24,7 @@ public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Algebra.Group.Equiv.Basic
 public import Mathlib.Algebra.Group.Units.Equiv
 public import Mathlib.Data.Set.Card
+public import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 import Grothendieck.Attr
@@ -55,6 +56,8 @@ supremum of finite sums `∑ᶠ`):
   `page18_prop_supp` (reduced to the finite support by `exists_perm_finite`);
 * (p. 18, Prop. of (2)) a) ⇔ b): `|f', g| ≤ |f, g|` for all `g` iff for all finite `A ⊂ G`
   (`page18_prec_ab`), by peeling off the smallest level of `g` (`prec_of_indicator`);
+* (p. 18) the third form of `f ∼ f'`, equal images of the counting measure: fibres of the same
+  cardinal (`page18_rearr_iff_fibre`);
 * (p. 18) the decreasing rearrangement `A(f)` (`decRearr`, through the largest sums `topSum`);
   `f ∼ f'` iff `A(f) = A(f')` (`page18_rearr_iff_decRearr`); `f' ∼ f` iff `|f', g| = |f, g|`
   for all `g`, iff for all finite `A` (`page18_rearr_iff`, by induction on the support, removing
@@ -72,7 +75,11 @@ For `G` a group (« 3. Couples prétassés », p. 19), with the convolution `(f 
   `ε_s * ǧ` are nested for some `s`) are equivalent (`page19_prop`), because
   `(f * g)(s) = ⟨f, ε_s * ǧ⟩` and `ε_s * ǧ ∼ g`;
 * Cor.: `(f, f)` is prétassé iff `f̌ = ε_s * f` for some `s`, iff `f̌ = f * ε_s`
-  (`page19_cor_pretasse`).
+  (`page19_cor_pretasse`);
+* NB e): for `g` symmetric up to translation, prétassé means that the level sets of `f` and of
+  some `ε_s * g` are nested (`page19_nb_e`); p. 20: for `f`, `g` both symmetric up to
+  translation, prétassé is symmetric (`page20_symm`); margin: invariance under translations
+  and under `(f, g) ↦ (ǧ, f̌)` (`page20_margin`).
 
 ## Implementation notes
 
@@ -82,8 +89,7 @@ inequality for `n = 0` is needed (`(2, 0)` and `(1, 1)` agree from `n = 1` on) a
 
 ## Not formalised
 
-The third form of `f ∼ f'` (same image measure); the variants a'), b') of the Proposition of
-p. 19 (left incomplete on the page), the NB e) and the symmetry remarks of pp. 19–20; « couples
+The variants a'), b') of the Proposition of p. 19 (left incomplete on the page); « couples
 tassés », « condition K » and p. 21.
 
 ## References
@@ -979,6 +985,61 @@ theorem page18_rearr_iff_decRearr {f f' : H → ℝ} (hf0 : 0 ≤ f) (hf'0 : 0 �
       topSum_eq_of_indicator hf0 hf'0 hf hf' this]
   · rw [← sum_decRearr hf0 hf, ← sum_decRearr hf'0 hf', h]
 
+/-- **Page 18** (the third form of `f ∼ f'`, « `f(μ) = f'(μ)` »). For `G` any set and `f, f'`
+finitely supported, `f ∼ f'` iff every value `v` has fibres `f⁻¹(v)`, `f'⁻¹(v)` of the same
+cardinal (in `ℕ∞`): the images of the counting measure of `G` agree on points, which determine
+them. -/
+@[montpellier "68, 18"]
+theorem page18_rearr_iff_fibre {f f' : H → ℝ} (hf : (Function.support f).Finite)
+    (hf' : (Function.support f').Finite) :
+    Rearr f f' ↔ ∀ v : ℝ, (f ⁻¹' {v}).encard = (f' ⁻¹' {v}).encard := by
+  classical
+  refine ⟨fun ⟨σ, hσ⟩ v => ?_, fun h => ?_⟩
+  · rw [hσ]
+    exact (Set.encard_preimage_of_bijective σ.bijective _).symm
+  have : Finite (Function.support f') := hf'.to_subtype
+  have : Finite (Function.support f) := hf.to_subtype
+  let g' : Function.support f' → ℝ := fun x => f' x
+  let g : Function.support f → ℝ := fun x => f x
+  have hE : ∀ v, Nonempty ({x // g' x = v} ≃ {x // g x = v}) := fun v => by
+    by_cases hv : v = 0
+    · have : IsEmpty {x // g' x = v} := ⟨fun x => x.val.property (x.property.trans hv)⟩
+      have : IsEmpty {x // g x = v} := ⟨fun x => x.val.property (x.property.trans hv)⟩
+      exact ⟨Equiv.equivOfIsEmpty _ _⟩
+    · have e' : {x // g' x = v} ≃ ↥(f' ⁻¹' {v}) :=
+        Equiv.subtypeSubtypeEquivSubtype (p := fun x => f' x ≠ 0) (q := fun x => f' x = v)
+          fun hx => by rw [hx]; exact hv
+      have e : {x // g x = v} ≃ ↥(f ⁻¹' {v}) :=
+        Equiv.subtypeSubtypeEquivSubtype (p := fun x => f x ≠ 0) (q := fun x => f x = v)
+          fun hx => by rw [hx]; exact hv
+      refine Finite.card_eq.1 ?_
+      rw [Nat.card_congr e', Nat.card_congr e]
+      exact congrArg ENat.toNat (h v).symm
+  let e : Function.support f' ≃ Function.support f :=
+    (Equiv.sigmaFiberEquiv g').symm.trans
+      ((Equiv.sigmaCongrRight fun v => (hE v).some).trans (Equiv.sigmaFiberEquiv g))
+  have he : ∀ x, f (e x) = f' x := fun x => by
+    have h1 : f (e x) = ((Equiv.sigmaFiberEquiv g').symm x).fst :=
+      (Equiv.sigmaCongrRight (fun v => (hE v).some)
+        ((Equiv.sigmaFiberEquiv g').symm x)).snd.property
+    have h2 : g' (Equiv.sigmaFiberEquiv g' ((Equiv.sigmaFiberEquiv g').symm x)) =
+        ((Equiv.sigmaFiberEquiv g').symm x).fst :=
+      ((Equiv.sigmaFiberEquiv g').symm x).snd.property
+    rw [Equiv.apply_symm_apply] at h2
+    exact h1.trans h2.symm
+  obtain ⟨σ, hσ⟩ := Perm.exists_extending_pair (fun x : Function.support f' => (x : H))
+    (fun x => (e x : H)) Subtype.val_injective (Subtype.val_injective.comp e.injective)
+  refine ⟨σ, funext fun x => ?_⟩
+  by_cases hx : f' x = 0
+  · rw [hx, Function.comp_apply]
+    by_contra hfx
+    let y := e.symm ⟨σ x, Ne.symm hfx⟩
+    have hy : σ y = σ x := by
+      rw [hσ y]
+      exact congrArg Subtype.val (e.apply_symm_apply _)
+    exact y.property (σ.injective hy ▸ hx)
+  · rw [Function.comp_apply, hσ ⟨x, hx⟩, he]
+
 /-- **Page 19, NB.** The equivalence associated with the preorder `≺` is `∼`. -/
 @[montpellier "68, 19"]
 theorem page19_equiv {f f' : H → ℝ} (hf0 : 0 ≤ f) (hf'0 : 0 ≤ f')
@@ -1169,6 +1230,91 @@ theorem page19_cor_pretasse {f : K → ℝ} (hf0 : 0 ≤ f) (hf : (Function.supp
         rw [h1, h2, show (y⁻¹ * s)⁻¹ * s = s⁻¹ * y * s by group]
       exact ⟨s, fun t => by rw [hs t, hc (s * t), show s⁻¹ * (s * t) * s = t * s by group]⟩
   exact ⟨hQ.trans (hRQ.trans hLR.symm), hLR⟩
+
+/-- The level sets of `A` and of `B` (`α, β > 0`) are totally ordered by inclusion. -/
+def Nested (A B : K → ℝ) : Prop :=
+  ∀ α β : ℝ, 0 < α → 0 < β → E α A ⊆ E β B ∨ E β B ⊆ E α A
+
+theorem pretasse_iff {f g : K → ℝ} : Pretasse f g ↔ ∃ s, Nested f (fun t => g (t⁻¹ * s)) :=
+  Iff.rfl
+
+omit [Group K] in
+theorem nested_comm {A B : K → ℝ} : Nested A B ↔ Nested B A :=
+  ⟨fun h α β hα hβ => (h β α hβ hα).symm, fun h α β hα hβ => (h β α hβ hα).symm⟩
+
+omit [Group K] in
+/-- Nested level sets are kept by composing both functions with a permutation. -/
+theorem nested_comp {A B A' B' : K → ℝ} (φ : Perm K) (hA : A' = A ∘ φ) (hB : B' = B ∘ φ) :
+    Nested A' B' ↔ Nested A B := by
+  subst hA hB
+  have hr : ∀ s : Set K, s ⊆ Set.range φ := fun _ x _ => ⟨φ.symm x, φ.apply_symm_apply x⟩
+  have key : ∀ (C D : K → ℝ) (α β : ℝ), E α (C ∘ φ) ⊆ E β (D ∘ φ) ↔ E α C ⊆ E β D :=
+    fun C D α β => Set.preimage_subset_preimage_iff (t := E β D) (hr (E α C))
+  simp only [Nested, key]
+
+/-- **Page 19, NB e).** If `g` is symmetric up to translation (`ǧ = ε_t * g`), `(f, g)` is
+prétassé iff for some `s` the level sets of `f` and of `ε_s * g : x ↦ g(s⁻¹ x)` are totally
+ordered by inclusion. -/
+@[montpellier "68, 19"]
+theorem page19_nb_e {f g : K → ℝ} (hg : ∃ t : K, ∀ y, g y⁻¹ = g (t * y)) :
+    Pretasse f g ↔ ∃ u : K, Nested f (fun x => g (u⁻¹ * x)) := by
+  obtain ⟨t, ht⟩ := hg
+  have key : ∀ s : K, (fun x => g (x⁻¹ * s)) = fun x => g ((s * t⁻¹)⁻¹ * x) := fun s =>
+    funext fun x => by
+      rw [show x⁻¹ * s = (s⁻¹ * x)⁻¹ by group, ht, show t * (s⁻¹ * x) = (s * t⁻¹)⁻¹ * x by group]
+  refine ⟨fun ⟨s, hs⟩ => ⟨s * t⁻¹, ?_⟩, fun ⟨u, hu⟩ => ⟨u * t, ?_⟩⟩
+  · have h : Nested f (fun x => g (x⁻¹ * s)) := hs
+    rwa [key] at h
+  · change Nested f (fun x => g (x⁻¹ * (u * t)))
+    rwa [key, show u * t * t⁻¹ = u by group]
+
+/-- **Page 20.** If `f` and `g` are symmetric up to translation, « `(f, g)` prétassé » is
+symmetric in `f` and `g`. -/
+@[montpellier "68, 20"]
+theorem page20_symm {f g : K → ℝ} (hf : ∃ t : K, ∀ y, f y⁻¹ = f (t * y))
+    (hg : ∃ t : K, ∀ y, g y⁻¹ = g (t * y)) : Pretasse f g ↔ Pretasse g f := by
+  rw [page19_nb_e hg, page19_nb_e hf]
+  have h : ∀ u : K, Nested (fun x => f (u * x)) g ↔ Nested f (fun x => g (u⁻¹ * x)) :=
+    fun u => nested_comp (Equiv.mulLeft u) (funext fun _ => rfl) (funext fun x => by
+      simp only [Function.comp_apply, Equiv.coe_mulLeft, inv_mul_cancel_left])
+  refine ⟨fun ⟨u, hu⟩ => ⟨u⁻¹, ?_⟩, fun ⟨u, hu⟩ => ⟨u⁻¹, ?_⟩⟩
+  · rw [inv_inv]
+    exact nested_comm.1 ((h u).2 hu)
+  · exact (h u⁻¹).1 (nested_comm.1 hu)
+
+/-- **Page 20, margin.** « prétassé » is invariant under translations (of `f` on the left, of
+`g` on the right), and `(f, g)` is prétassé iff `(ǧ, f̌)` is. -/
+@[montpellier "68, 20"]
+theorem page20_margin {f g : K → ℝ} (a : K) :
+    (Pretasse (fun x => f (a⁻¹ * x)) g ↔ Pretasse f g) ∧
+      (Pretasse f (fun x => g (x * a)) ↔ Pretasse f g) ∧
+      (Pretasse f g ↔ Pretasse (fun x => g x⁻¹) (fun x => f x⁻¹)) := by
+  have tr : ∀ s : K, Nested (fun x => f (a⁻¹ * x)) (fun x => g (x⁻¹ * (a * s))) ↔
+      Nested f (fun x => g (x⁻¹ * s)) := fun s =>
+    nested_comp (Equiv.mulLeft a⁻¹) (funext fun _ => rfl) (funext fun x => by
+      simp only [Function.comp_apply, Equiv.coe_mulLeft]
+      congr 1
+      group)
+  have tr2 : ∀ s : K, Nested (fun y => g (y⁻¹ * s⁻¹)) f ↔
+      Nested (fun x => g x⁻¹) (fun x => f (x⁻¹ * s)⁻¹) := fun s =>
+    nested_comp (Equiv.mulLeft s) (funext fun y => by
+      simp only [Function.comp_apply, Equiv.coe_mulLeft]
+      congr 1
+      group) (funext fun y => by
+      simp only [Function.comp_apply, Equiv.coe_mulLeft]
+      congr 1
+      group)
+  refine ⟨⟨fun ⟨s, h⟩ => ⟨a⁻¹ * s, (tr _).1 ?_⟩, fun ⟨s, h⟩ => ⟨a * s, (tr s).2 h⟩⟩,
+    ⟨fun ⟨s, h⟩ => ⟨s * a, ?_⟩, fun ⟨s, h⟩ => ⟨s * a⁻¹, ?_⟩⟩,
+    ⟨fun ⟨s, h⟩ => ⟨s⁻¹, (tr2 s⁻¹).1 ?_⟩, fun ⟨s, h⟩ => ⟨s⁻¹, nested_comm.1 ((tr2 s).2 h)⟩⟩⟩
+  · rw [mul_inv_cancel_left]
+    exact h
+  · change Nested f (fun x => g (x⁻¹ * s * a)) at h
+    simpa only [Nested, mul_assoc] using h
+  · change Nested f (fun x => g (x⁻¹ * (s * a⁻¹) * a))
+    simpa only [Nested, mul_assoc, inv_mul_cancel, mul_one] using h
+  · rw [inv_inv]
+    exact nested_comm.1 h
 
 end Group
 
