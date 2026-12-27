@@ -279,6 +279,7 @@ public import Grothendieck.NumberTheory.Folder78Polygons
 public import Grothendieck.NumberTheory.Folder78Programme
 public import Grothendieck.NumberTheory.Folder78Psi
 public import Grothendieck.NumberTheory.Folder78Realisations
+public import Grothendieck.NumberTheory.Folder78Reductions
 public import Grothendieck.NumberTheory.Folder78Table
 public import Grothendieck.NumberTheory.Folder78Triples
 public import Grothendieck.Order.Folder156_1
