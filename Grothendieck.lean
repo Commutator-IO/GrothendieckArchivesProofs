@@ -249,11 +249,13 @@ public import Grothendieck.Combinatorics.Folder147Factorisation
 public import Grothendieck.Combinatorics.Folder147Fibres
 public import Grothendieck.Combinatorics.Folder147GenusZero
 public import Grothendieck.Combinatorics.Folder147ImageS4
+public import Grothendieck.Combinatorics.Folder147ImagesRealised
 public import Grothendieck.Combinatorics.Folder147StableGraphs
 public import Grothendieck.Combinatorics.Folder148
 public import Grothendieck.Combinatorics.Folder148Chart
 public import Grothendieck.Combinatorics.Folder148Elliptic
 public import Grothendieck.Combinatorics.Folder148FivePoints
+public import Grothendieck.Combinatorics.Folder148FivePointGroups
 public import Grothendieck.Combinatorics.Folder152
 public import Grothendieck.Combinatorics.Folder152Catalan
 public import Grothendieck.Combinatorics.Folder152Criterion
@@ -400,8 +402,10 @@ public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Commutators
 public import Grothendieck.GroupTheory.Folder140_4Covering
 public import Grothendieck.GroupTheory.Folder140_4FibreProduct
+public import Grothendieck.GroupTheory.Folder140_4LAutomorphisms
 public import Grothendieck.GroupTheory.Folder140_4Lifts
 public import Grothendieck.GroupTheory.Folder140_4Nielsen
+public import Grothendieck.GroupTheory.Folder140_4OuterGerms
 public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder140_4Preimages
 public import Grothendieck.GroupTheory.Folder140_4PuncturedTorus
@@ -418,12 +422,16 @@ public import Grothendieck.GroupTheory.Folder141Bitorsors
 public import Grothendieck.GroupTheory.Folder141Cartographic
 public import Grothendieck.GroupTheory.Folder141Schreier
 public import Grothendieck.GroupTheory.Folder143Extension
+public import Grothendieck.GroupTheory.Folder144Amalgam
 public import Grothendieck.GroupTheory.Folder144Cartographic
+public import Grothendieck.GroupTheory.Folder144CentralLifts
+public import Grothendieck.GroupTheory.Folder144Complements
 public import Grothendieck.GroupTheory.Folder144Cylinder
 public import Grothendieck.GroupTheory.Folder144Dihedral
 public import Grothendieck.GroupTheory.Folder144Formulary
 public import Grothendieck.GroupTheory.Folder144Lifts
 public import Grothendieck.GroupTheory.Folder144PointedExtension
+public import Grothendieck.GroupTheory.Folder144Universal
 public import Grothendieck.GroupTheory.Folder145Automorphisms
 public import Grothendieck.GroupTheory.Folder145Commensurator
 public import Grothendieck.GroupTheory.Folder145DiscreteSolutions
@@ -453,6 +461,9 @@ public import Grothendieck.GroupTheory.LoopGroupEndomorphisms
 public import Grothendieck.GroupTheory.DiscreteLoopEndomorphisms
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder140_3Borel
+public import Grothendieck.LinearAlgebra.Folder140_4LieSL2
+public import Grothendieck.LinearAlgebra.Folder140_4OneParameter
+public import Grothendieck.LinearAlgebra.Folder140_4QuasiUnipotent
 public import Grothendieck.LinearAlgebra.Folder146Plane
 public import Grothendieck.LinearAlgebra.Folder146Polygon
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
@@ -471,6 +482,7 @@ public import Grothendieck.LinearAlgebra.Folder140_3SMGroup
 public import Grothendieck.LinearAlgebra.Folder140_4AdditiveExtension
 public import Grothendieck.LinearAlgebra.Folder140_4LoopGroups
 public import Grothendieck.LinearAlgebra.Folder140_4LoopModule
+public import Grothendieck.LinearAlgebra.Folder147Shear
 public import Grothendieck.LinearAlgebra.Folder75
 public import Grothendieck.LinearAlgebra.Folder77Biregular
 public import Grothendieck.LinearAlgebra.Folder77Conics
@@ -482,6 +494,7 @@ public import Grothendieck.NumberTheory.Folder140_3Norms
 public import Grothendieck.NumberTheory.Folder140_3ZHat
 public import Grothendieck.NumberTheory.Folder140_3ZHatPadic
 public import Grothendieck.NumberTheory.Folder140_4MuTwelve
+public import Grothendieck.NumberTheory.Folder140_4OpenUnits
 public import Grothendieck.NumberTheory.Folder141Kummer
 public import Grothendieck.NumberTheory.Folder145
 public import Grothendieck.NumberTheory.Folder15Arithmetic
@@ -611,6 +624,7 @@ public import Grothendieck.RingTheory.Folder127
 public import Grothendieck.RingTheory.Folder136
 public import Grothendieck.RingTheory.Folder136Prop1
 public import Grothendieck.RingTheory.Folder136Stacks
+public import Grothendieck.RingTheory.Folder140_4LieApproximation
 public import Grothendieck.RingTheory.Folder153
 public import Grothendieck.RingTheory.Folder153Injective
 public import Grothendieck.RingTheory.Folder155
