@@ -37,11 +37,13 @@ to `rhoZ` and `sigmaZ` of `Folder140_1Modular`, and `τ′ = r₀ = (0, 1; 1, 0)
 * `glPresentation34`, `glPresentation34_apply`, `proj_generators` (pages 235, 236): the
   presentation by the involutions `r̃₀, r̃₁, r̃_∞`, `r̃₀² = r̃₁² = r̃_∞² = (r̃₀r̃₁)³(r̃_∞r̃₀)² = 1`.
 
-## Not formalised
+## Not in this file
 
-The group `SL(2, ℝ)~`, its topology and its simple connectedness (page 228), the inverse images of
-the finite subgroups (pages 229 to 231), and the special Teichmüller group of type `(1, 1)`, which
-page 238 identifies with `GL(2, ℤ)~`.
+The group `SL(2, ℝ)~`, its topology and its simple connectedness (page 228) are in
+`Folder140_4RealCovering`; the inverse images of the finite subgroups (pages 229 and 230), and the
+comparison of the groups of this file with the inverse images of `GL(2, ℤ)` and `SL(2, ℤ)`, in
+`Folder140_4RealExtensions`. The special Teichmüller group of type `(1, 1)`, which page 238
+identifies with `GL(2, ℤ)~`, is not formalised.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers

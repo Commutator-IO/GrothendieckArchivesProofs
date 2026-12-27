@@ -327,6 +327,8 @@ public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Covering
 public import Grothendieck.GroupTheory.Folder140_4PSL
+public import Grothendieck.GroupTheory.Folder140_4RealCovering
+public import Grothendieck.GroupTheory.Folder140_4RealExtensions
 public import Grothendieck.GroupTheory.Folder140_4Tower
 public import Grothendieck.GroupTheory.Folder141
 public import Grothendieck.GroupTheory.Folder141Cartographic
