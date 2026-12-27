@@ -42,6 +42,7 @@ public import Buffalo.AlgebraicGeometry.AGPart05a
 public import Buffalo.AlgebraicGeometry.AGPart05b
 public import Buffalo.AlgebraicGeometry.AGPart05boards
 public import Buffalo.AlgebraicGeometry.AGPart05c
+public import Buffalo.AlgebraicGeometry.AGPart05d
 public import Buffalo.AlgebraicGeometry.AGPart06
 public import Buffalo.AlgebraicGeometry.AGPart06CohenStacks
 public import Buffalo.AlgebraicGeometry.AGPart06RegularSequenceStacks
@@ -53,6 +54,7 @@ public import Buffalo.AlgebraicGeometry.AGPart06boards
 public import Buffalo.AlgebraicGeometry.AGPart06c
 public import Buffalo.AlgebraicGeometry.AGPart06d
 public import Buffalo.AlgebraicGeometry.AGPart06dStacks
+public import Buffalo.AlgebraicGeometry.AGPart06e
 public import Buffalo.AlgebraicGeometry.AGPart07
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleMordell
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleStacks
