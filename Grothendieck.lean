@@ -379,7 +379,9 @@ public import Grothendieck.GroupTheory.Folder140_3Epsilon
 public import Grothendieck.GroupTheory.Folder140_3EpsilonGL
 public import Grothendieck.GroupTheory.Folder140_3Equations
 public import Grothendieck.GroupTheory.Folder140_3Extension
+public import Grothendieck.GroupTheory.Folder140_3FibreGroups
 public import Grothendieck.GroupTheory.Folder140_3GL2
+public import Grothendieck.GroupTheory.Folder140_3GRhoSigma
 public import Grothendieck.GroupTheory.Folder140_3Generation
 public import Grothendieck.GroupTheory.Folder140_3GroupG
 public import Grothendieck.GroupTheory.Folder140_3Hopf
@@ -395,7 +397,11 @@ public import Grothendieck.GroupTheory.Folder140_3FourPointsExtension
 public import Grothendieck.GroupTheory.Folder140_3PiHat
 public import Grothendieck.GroupTheory.Folder140_3PiZero
 public import Grothendieck.GroupTheory.Folder140_3PiZeroZHat
+public import Grothendieck.GroupTheory.Folder140_3QuotPiZero
 public import Grothendieck.GroupTheory.Folder140_3Reflections
+public import Grothendieck.GroupTheory.Folder140_3SectionA
+public import Grothendieck.GroupTheory.Folder140_3SectionExample
+public import Grothendieck.GroupTheory.Folder140_3SectionGroup
 public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_3ZSubgroup
 public import Grothendieck.GroupTheory.Folder140_4
@@ -478,6 +484,7 @@ public import Grothendieck.LinearAlgebra.Folder140_3MGroup
 public import Grothendieck.LinearAlgebra.Folder140_3Multiplier
 public import Grothendieck.LinearAlgebra.Folder140_3Pairs
 public import Grothendieck.LinearAlgebra.Folder140_3Pinning
+public import Grothendieck.LinearAlgebra.Folder140_3Points
 public import Grothendieck.LinearAlgebra.Folder140_3SMGroup
 public import Grothendieck.LinearAlgebra.Folder140_4AdditiveExtension
 public import Grothendieck.LinearAlgebra.Folder140_4LoopGroups
@@ -490,6 +497,7 @@ public import Grothendieck.LinearAlgebra.Folder77Orthogonal
 public import Grothendieck.NumberTheory.Folder140_3Cocycles
 public import Grothendieck.NumberTheory.Folder138Fermat
 public import Grothendieck.NumberTheory.Folder140_3CocyclesZHat
+public import Grothendieck.NumberTheory.Folder140_3Lifting
 public import Grothendieck.NumberTheory.Folder140_3Norms
 public import Grothendieck.NumberTheory.Folder140_3ZHat
 public import Grothendieck.NumberTheory.Folder140_3ZHatPadic
