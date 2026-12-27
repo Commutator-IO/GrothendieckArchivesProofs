@@ -50,7 +50,8 @@ the transcription (`transcripts/77/batch-*.fr.tex` in the edition).
 * Pages 89–116, for `2 × 2` matrices of trace `0`: `uv + vu = Tr(uv)` (`anticomm_trace`),
   `Tr([u, v] w) = 2 Tr(uvw)` (`trace_commutator_mul`), (21 bis)
   `q([x, y]) = -4 q(x) q(y) + φ(x, y)²` for `q = -det` over any commutative ring
-  (`commutator_det`), and `Tr(αβ) - [α, β] = 2βα` (`F_M_eq`, p. 114).
+  (`commutator_det`), and `Tr(αβ) - [α, β] = 2βα` (`F_M_eq`, p. 114). Page 101, characteristic
+  `2`: `[x, y] = φ(x, y) · 1` (`page101`, `polar_trace_zero`).
 * Page 116, the boxed identity: true with `+ (det u)(Tr v)² + (det v)(Tr u)²`
   (`page116_identity`), false with the page's signs (`page116_fails`).
 
@@ -679,6 +680,31 @@ theorem commutator_det (a b c e f g : R) :
           (!![e, f; g, -e]).det) ^ 2 := by
   simp [Matrix.det_fin_two]
   ring
+
+/-- The polar form of `q = -det` on matrices of trace `0`: `φ(x, y) = 2pp' + qr' + q'r`. -/
+theorem polar_trace_zero (p q r p' q' r' : R) :
+    -(!![p, q; r, -p] + !![p', q'; r', -p']).det + (!![p, q; r, -p]).det +
+      (!![p', q'; r', -p']).det = 2 * p * p' + q * r' + q' * r := by
+  simp [det_fin_two]
+  ring
+
+/-- **Page 101.** In characteristic `2`, for `2 × 2` matrices of trace `0`,
+`[x, y] = φ(x, y) H` with `H = 1`, a basis of the centre, and `q(1) = -det 1 = 1`; with (21 bis)
+(`commutator_det`) this gives `q([x, y]) = φ(x, y)²`. -/
+@[montpellier "77, 101"]
+theorem page101 (h2 : (2 : R) = 0) (p q r p' q' r' : R) :
+    !![p, q; r, -p] * !![p', q'; r', -p'] - !![p', q'; r', -p'] * !![p, q; r, -p] =
+      (2 * p * p' + q * r' + q' * r) • (1 : Matrix (Fin 2) (Fin 2) R) := by
+  ext i j
+  fin_cases i <;> fin_cases j
+  · simp
+    linear_combination (-(p * p') - q' * r) * h2
+  · simp
+    linear_combination (p * q' - q * p') * h2
+  · simp
+    linear_combination (r * p' - p * r') * h2
+  · simp
+    linear_combination (-(r' * q) - p * p') * h2
 
 /-- **Page 114.** For `α, β` of trace `0`, `Tr(αβ) - [α, β] = 2βα`: the rank-one endomorphism
 with kernel the line of `α` and image that of `β` when they are nilpotent. In particular the

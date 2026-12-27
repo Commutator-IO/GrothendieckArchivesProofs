@@ -23,6 +23,8 @@ carry out in coordinates.
   (`det_std_odd`); page 131, 4.: for `q = Σ xᵢyᵢ`, `δ'(q) = δ(q) = (-1)^ν` (`det_std_even`).
   The latter is also the computation of p. 139, `δ(q) = (-1)ⁿ ω_F^{-2}` in a basis adapted to
   a Lagrangian `F` and a totally isotropic supplement.
+* Page 128, (2.1)–(2.2), on points: `t · id ∈ O(q)` iff `t² = 1` when `q` takes a unit value
+  (`page128_scalar`); in odd rank `t² = 1` and `det(t · id) = 1` give `t = 1` (`page128_odd`).
 * Page 129, 3.: in odd rank `n = 2ν + 1`, `det(t g) = t (t²)^ν det g`, which inverts
   `(g, t) ↦ (tg, t²)` by `t = det u / λ^ν` (`det_smul_odd`).
 * Pages 152–153: the dimension count, `Σ_{j<i} dᵢdⱼ = ½(d² - Σ dᵢ²)` and the formulas for
@@ -152,6 +154,39 @@ theorem dim_examples (d ρ n : ℚ) :
     d ^ 2 + d * ρ - d - d * (d - 1) / 2 = d * (d + 1) / 2 + d * (ρ - 1) ∧
       n * (n + 1) / 2 - n = n * (n - 1) / 2 := by
   constructor <;> ring
+
+/-! ## Page 128: scalars in `O(q)` -/
+
+section Scalars
+
+variable {M : Type*} [AddCommGroup M] [Module R M]
+
+/-- **Page 128, (2.1)**, on points. If `q` takes a unit value, `t · id` is an isometry iff
+`t² = 1`: `𝔾_m ∩ O(q) = μ₂`. -/
+@[montpellier "77, 128"]
+theorem page128_scalar (Q : QuadraticForm R M) {x₀ : M} (hx₀ : IsUnit (Q x₀)) (t : R) :
+    (∀ x, Q (t • x) = Q x) ↔ t ^ 2 = 1 := by
+  constructor
+  · intro h
+    have := h x₀
+    rw [QuadraticMap.map_smul, smul_eq_mul] at this
+    have h' : (t * t - 1) * Q x₀ = 0 := by linear_combination this
+    rw [pow_two]
+    exact sub_eq_zero.mp ((hx₀.mul_left_eq_zero).mp h')
+  · intro h x
+    rw [QuadraticMap.map_smul, smul_eq_mul, ← pow_two, h, one_mul]
+
+/-- **Page 128, (2.2)**, on points, odd rank `2ν + 1`. If `t² = 1` and `det(t · id) = 1`, then
+`t = 1`: `μ₂ ∩ SO(q) = 1`. -/
+@[montpellier "77, 128"]
+theorem page128_odd [Module.Free R M] [Module.Finite R M] {ν : ℕ}
+    (hrk : Module.finrank R M = 2 * ν + 1) {t : R} (ht : t ^ 2 = 1)
+    (hdet : LinearMap.det (t • LinearMap.id : M →ₗ[R] M) = 1) : t = 1 := by
+  rw [LinearMap.det_smul, LinearMap.det_id, mul_one, hrk, pow_succ, pow_mul, ht, one_pow,
+    one_mul] at hdet
+  exact hdet
+
+end Scalars
 
 /-! ## Page 149, Corollary 2: « localement (ét) » in odd rank and characteristic `2`
 
