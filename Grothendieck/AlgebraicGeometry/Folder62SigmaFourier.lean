@@ -274,7 +274,8 @@ theorem p84_recurrence_iff (h : IsDirect L a b) {A : ℤ → ℂ} (hA : IsSigmaF
     ring
 
 /-- **Page 84**: on the page the recurrence reads `A_{n+1} = −hⁿAₙ` with `h = e^{iπω₂/ω₁}` (the
-exponent is clear on the facsimile). With the exponent `n` it does not hold, already at `n = 1`: the exponent is `2n` (`p84_recurrence`), or `h` is `e^{2iπω₂/ω₁}`. -/
+exponent is clear on the facsimile). With the exponent `n` it does not hold, already at `n = 1`:
+the exponent is `2n` (`p84_recurrence`), or `h` is `e^{2iπω₂/ω₁}`. -/
 @[montpellier "62, 84"]
 theorem p84_recurrence_exponent_fails (h : IsDirect L a b) {A : ℤ → ℂ}
     (hA : IsSigmaFourier L a A) : ¬ ∀ n : ℤ, A (n + 1) = -hAt a b ^ n * A n := by
