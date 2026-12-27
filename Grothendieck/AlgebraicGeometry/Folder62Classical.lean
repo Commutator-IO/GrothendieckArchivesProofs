@@ -40,7 +40,9 @@ under the page's names, and the algebraic identities between the classical formu
 * p. 91: `g₂`, `g₃` scale by `t⁻⁴`, `t⁻⁶` under `(ω₁, ω₂) ↦ (tω₁, tω₂)` and `J` is homogeneous of
   degree 0 (`p91_homogeneous`); `J` is invariant under the modular group (`p91_modular`);
   `J = 1/(1 − 27g₃²/g₂³)` (`p91_J_eq`); for the lattice of `1`, `τ`, `g₂`, `g₃` are holomorphic
-  in `τ` (Mathlib's Eisenstein series) and so is `J` where `Δ ≠ 0` (`p91_holomorphic`).
+  in `τ` (Mathlib's Eisenstein series, `p91_holomorphic`); `g₂³ − 27g₃² ≠ 0` for every lattice
+  (`disc_ne_zero`, from Mathlib's `Δ = η²⁴`), so `J` is holomorphic on the upper half-plane
+  (`p91_J_holomorphic`).
 * pp. 61, 74–79: `℘` is even (`p61_even`); `℘'² = 4℘³ − g₂℘ − g₃` with `g₂ = 20c₁`,
   `g₃ = 28c₂`, `c₁ = 3Σ'w⁻⁴`, `c₂ = 5Σ'w⁻⁶` (`p61_differential_equation`).
 * p. 80, (7): `c₃ = c₁²/3`, `c₄ = 3c₁c₂/11` from the coefficient equations of `℘'' = 6℘² − g₂/2`
@@ -74,7 +76,8 @@ under the page's names, and the algebraic identities between the classical formu
 * p. 90: `g₂ = −4(e₂e₃ + e₃e₁ + e₁e₂)`, `g₃ = 4e₁e₂e₃` (`p90_g`); the page's `g₂` without
   the sign is false (`p90_page_false`).
 * p. 92: for the hexagonal lattice `G₄ = 0`, so `J(½ + i√3/2) = 0`, not 1 as the page says
-  (`p92_J_hexagonal`); for the square lattice `G₆ = 0`, so `g₃ = 0` there (`p92_g₃_square`).
+  (`p92_J_hexagonal`); for the square lattice `G₆ = 0`, so `g₃ = 0` there (`p92_g₃_square`), and
+  `J(i) = 1`, not 0 (`p92_J_square`).
 * p. 93: for `k = 1`, `dn = 1/th` is incompatible with `dn² + k²sn² = 1` (`p93_dn_page_false`);
   `dn = 1/ch` (`p93_dn_corrected`).
 * p. 96: the addition formulas keep `sn² + cn² = 1` and `dn² + k²sn² = 1`
@@ -1571,9 +1574,8 @@ noncomputable def eI : square.lattice ≃ square.lattice where
     ext; simp only; linear_combination (I ^ 2 - 1) * (l : ℂ) * I_sq
 
 /-- **Page 92**: for the square lattice (`τ = i`), `G₆ = 0`, so `g₃ = 0`: `J(i) = g₂³/Δ` is 1
-(and not 0 as the page says) as soon as `g₂ ≠ 0`, which holds because `Δ ≠ 0` (not formalised).
-So the half `J(i) = 0` of the page is not refuted in Lean: only `J(½ + i√3/2) = 1` is
-(`p92_J_hexagonal`). -/
+(and not 0 as the page says) as soon as `g₂ ≠ 0`, which holds because `Δ ≠ 0`: see
+`p92_J_square`, and `p92_J_hexagonal` for `J(½ + i√3/2)`. -/
 @[montpellier "62, 92"]
 theorem p92_g₃_square : square.g₃ = 0 := by
   have hI6 : I ^ 6 = -1 := by
@@ -1754,7 +1756,7 @@ theorem g_eq_Gτ {L : PeriodPair} {τ : ℂ} (h₁ : L.ω₁ = 1) (h₂ : L.ω�
 open UpperHalfPlane hiding I in
 /-- **Page 91** (« holomorphe en `τ` »): for `ω₁ = 1`, `ω₂ = τ` (`g_eq_Gτ`), `g₂ = 60G₄(τ)` and
 `g₃ = 140G₆(τ)` are holomorphic on the upper half-plane (through Mathlib's Eisenstein series),
-and so is `J` wherever `Δ = g₂³ − 27g₃² ≠ 0`; that `Δ` never vanishes is not formalised. -/
+and so is `J` wherever `Δ = g₂³ − 27g₃² ≠ 0`; `Δ` never vanishes (`p91_J_holomorphic`). -/
 @[montpellier "62, 91"]
 theorem p91_holomorphic :
     DifferentiableOn ℂ (fun τ => 60 * Gτ 4 τ) {z | 0 < z.im} ∧
@@ -1768,6 +1770,111 @@ theorem p91_holomorphic :
   have d4 := (h4.differentiableAt (isOpen_upperHalfPlaneSet.mem_nhds hτ)).const_mul (60 : ℂ)
   have d6 := (h6.differentiableAt (isOpen_upperHalfPlaneSet.mem_nhds hτ)).const_mul (140 : ℂ)
   exact (d4.pow 3).div ((d4.pow 3).sub ((d6.pow 2).const_mul 27)) hΔ
+
+/-- `Gτ k = 2ζ(k)E_k`, with Mathlib's normalised Eisenstein series `E_k`. -/
+theorem Gτ_eq_E {k : ℕ} (hk : 3 ≤ k) (τ : UpperHalfPlane) :
+    Gτ k τ = 2 * riemannZeta k * ModularForm.E hk τ := by
+  have := tsum_eisSummand_eq_riemannZeta_mul_eisensteinSeries hk τ
+  have hE : ModularForm.E hk τ = 1 / 2 * eisensteinSeries (N := 1) 0 k τ := rfl
+  rw [hE, Gτ]
+  calc _ = ∑' v : Fin 2 → ℤ, EisensteinSeries.eisSummand k v τ := by
+        congr 1 with v
+        simp only [EisensteinSeries.eisSummand, zpow_neg, zpow_natCast]
+    _ = _ := by rw [this]; ring
+
+/-- `ζ(6) = π⁶/945`. -/
+theorem riemannZeta_six : riemannZeta 6 = π ^ 6 / 945 := by
+  have := riemannZeta_two_mul_nat (k := 3) (by norm_num)
+  norm_num [bernoulli_six, Nat.factorial] at this
+  rw [this]
+  ring
+
+/-- `g₂³ − 27g₃²` for the lattice of `1`, `τ` is `(2π)¹²` times Mathlib's `Δ = η²⁴`. -/
+theorem disc_Gτ (τ : UpperHalfPlane) :
+    (60 * Gτ 4 τ) ^ 3 - 27 * (140 * Gτ 6 τ) ^ 2 = 4096 * π ^ 12 * ModularForm.discriminant τ := by
+  rw [Gτ_eq_E (by norm_num), Gτ_eq_E (by norm_num), ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq τ]
+  have h4 : riemannZeta ((4 : ℕ) : ℂ) = π ^ 4 / 90 := by exact_mod_cast riemannZeta_four
+  have h6 : riemannZeta ((6 : ℕ) : ℂ) = π ^ 6 / 945 := by exact_mod_cast riemannZeta_six
+  rw [h4, h6]
+  ring
+
+/-- `g₂³ − 27g₃² ≠ 0` on the upper half-plane (Mathlib's `discriminant_ne_zero`). -/
+theorem disc_Gτ_ne_zero {τ : ℂ} (hτ : 0 < τ.im) :
+    (60 * Gτ 4 τ) ^ 3 - 27 * (140 * Gτ 6 τ) ^ 2 ≠ 0 := by
+  have := disc_Gτ ⟨τ, hτ⟩
+  rw [this]
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
+  exact mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero _ hπ))
+    (ModularForm.discriminant_ne_zero _)
+
+/-- The pair `(1, τ)`, for `τ` off the real line. -/
+noncomputable def tauPair (τ : ℂ) (hτ : τ.im ≠ 0) : PeriodPair where
+  ω₁ := 1
+  ω₂ := τ
+  indep := by
+    refine LinearIndependent.pair_iff.2 fun s t hst => ?_
+    have him : t * τ.im = 0 := by simpa using congrArg Complex.im hst
+    obtain rfl := (mul_eq_zero.1 him).resolve_right hτ
+    simpa using hst
+
+/-- The first period is nonzero. -/
+theorem ω₁_ne_zero (L : PeriodPair) : L.ω₁ ≠ 0 := by
+  intro h
+  have := LinearIndependent.pair_iff.1 L.indep 1 0 (by simp [h])
+  norm_num at this
+
+/-- `ω₂/ω₁` is not real. -/
+theorem im_div_ne_zero (L : PeriodPair) : (L.ω₂ / L.ω₁).im ≠ 0 := by
+  intro h
+  set τ := L.ω₂ / L.ω₁ with hτ
+  have hτr : (τ.re : ℂ) = τ := Complex.ext (by simp) (by simp [h])
+  have hω : L.ω₂ = (τ.re : ℂ) * L.ω₁ := by
+    rw [hτr, hτ, div_mul_cancel₀ _ (ω₁_ne_zero L)]
+  have := LinearIndependent.pair_iff.1 L.indep τ.re (-1) (by
+    rw [Complex.real_smul, hω]; simp)
+  norm_num at this
+
+/-- `g₂³ − 27g₃² ≠ 0` when `Im(ω₂/ω₁) > 0`, by homogeneity from the lattice of `1`, `τ`. -/
+theorem disc_ne_zero_of_im_pos (L : PeriodPair) (hτ : 0 < (L.ω₂ / L.ω₁).im) :
+    L.g₂ ^ 3 - 27 * L.g₃ ^ 2 ≠ 0 := by
+  set τ := L.ω₂ / L.ω₁
+  have ht := ω₁_ne_zero L
+  have h := p91_homogeneous (L := tauPair τ hτ.ne') (L' := L) ht (by simp [tauPair])
+    (by simp [tauPair, τ, mul_div_cancel₀ _ ht])
+  obtain ⟨e₂, e₃, -⟩ := g_eq_Gτ (L := tauPair τ hτ.ne') (τ := τ) rfl rfl
+  rw [h.1, h.2.1, e₂, e₃]
+  have := disc_Gτ_ne_zero hτ
+  have hu : L.ω₁⁻¹ ^ 12 ≠ 0 := by positivity
+  intro h0
+  apply this
+  have : L.ω₁⁻¹ ^ 12 * ((60 * Gτ 4 τ) ^ 3 - 27 * (140 * Gτ 6 τ) ^ 2) = 0 := by
+    rw [← h0]; ring
+  exact (mul_eq_zero.1 this).resolve_left hu
+
+/-- The discriminant `g₂³ − 27g₃²` of a lattice never vanishes. -/
+theorem disc_ne_zero (L : PeriodPair) : L.g₂ ^ 3 - 27 * L.g₃ ^ 2 ≠ 0 := by
+  rcases (im_div_ne_zero L).lt_or_gt with hneg | hpos
+  · let L' : PeriodPair := ⟨L.ω₂, L.ω₁, LinearIndependent.pair_symm_iff.1 L.indep⟩
+    have hl : L'.lattice = L.lattice := by
+      simp only [PeriodPair.lattice, L', Set.pair_comm]
+    have hg₂ : L'.g₂ = L.g₂ := by simp only [PeriodPair.g₂, G_eq_of_lattice_eq hl]
+    have hg₃ : L'.g₃ = L.g₃ := by simp only [PeriodPair.g₃, G_eq_of_lattice_eq hl]
+    rw [← hg₂, ← hg₃]
+    refine disc_ne_zero_of_im_pos L' ?_
+    have hinv : L'.ω₂ / L'.ω₁ = (L.ω₂ / L.ω₁)⁻¹ := by simp [L']
+    rw [hinv, Complex.inv_im, neg_div, neg_pos]
+    exact div_neg_of_neg_of_pos hneg (Complex.normSq_pos.2 fun h => by simp [h] at hneg)
+  · exact disc_ne_zero_of_im_pos L hpos
+
+/-- **Page 91** (« holomorphe en `τ` »): `J(τ) = g₂³/(g₂³ − 27g₃²)` for the lattice of `1`, `τ` is
+holomorphic on the whole upper half-plane, since the discriminant never vanishes
+(`disc_Gτ_ne_zero`, from Mathlib's `Δ = η²⁴`). -/
+@[montpellier "62, 91"]
+theorem p91_J_holomorphic :
+    DifferentiableOn ℂ
+      (fun τ => (60 * Gτ 4 τ) ^ 3 / ((60 * Gτ 4 τ) ^ 3 - 27 * (140 * Gτ 6 τ) ^ 2))
+      {z | 0 < z.im} := fun τ hτ =>
+  (p91_holomorphic.2.2 τ hτ (disc_Gτ_ne_zero hτ)).differentiableWithinAt
 
 
 /-- **Page 92**: for the hexagonal lattice (`τ = ½ + i√3/2`), `G₄ = 0`, so `g₂ = 0` and
@@ -1798,6 +1905,19 @@ theorem p92_J_hexagonal : hex.g₂ = 0 ∧ J hex = 0 ∧ J hex ≠ 1 := by
     exact (mul_eq_zero.1 h2).resolve_left hne
   have hg : hex.g₂ = 0 := by rw [PeriodPair.g₂, hG, mul_zero]
   refine ⟨hg, ?_, ?_⟩ <;> simp [J, hg]
+
+/-- **Page 92**: for the square lattice (`τ = i`), `g₃ = 0` and `g₂ ≠ 0` (`disc_ne_zero`), so
+`J(i) = 1`, not 0 as the page says (the page's « `J(i) = 0` (`g₂ = 0`) »). -/
+@[montpellier "62, 92"]
+theorem p92_J_square : square.g₂ ≠ 0 ∧ J square = 1 ∧ J square ≠ 0 := by
+  have hd := disc_ne_zero square
+  rw [p92_g₃_square] at hd
+  have hg : square.g₂ ^ 3 ≠ 0 := by simpa using hd
+  have hJ : J square = 1 := by
+    rw [J, p92_g₃_square]
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, sub_zero]
+    exact div_self hg
+  exact ⟨fun h => hg (by rw [h]; ring), hJ, by rw [hJ]; exact one_ne_zero⟩
 
 /-! ### Pages 93–96: Legendre's functions -/
 
