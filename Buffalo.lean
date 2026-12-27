@@ -180,4 +180,5 @@ public import Buffalo.Topology.SheafExamples
 public import Buffalo.Topology.SoberExamples
 public import Buffalo.Topology.EtaleSubobjects
 public import Buffalo.Topology.InternalHomComparison
+public import Buffalo.Topology.AbelianSheaves
 @[expose] public section
