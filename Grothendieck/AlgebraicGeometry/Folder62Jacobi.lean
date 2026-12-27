@@ -45,11 +45,11 @@ on p. 72 (`p72_period_fails`; right on pp. 67 and 70, and in the sentence that f
 so do two lines of the period table of `cn` on p. 68, whose indices are hard to read
 (`p68_cn_table_fails`; right on p. 71).
 
-## Not formalised
+## Further files
 
 That every `k` with `k² ≠ 0, 1` is the `k₁` of some lattice with `e₂ − e₁ = 1` (p. 65, the
-existence of `sn` for given `k`). Formula (1) of p. 65 for the function `sn` is in
-`Folder62JacobiFirst`; poles, values through `σ` and period groups are in
+existence of `sn` for given `k`) is in `Folder62Inversion`. Formula (1) of p. 65 for the function
+`sn` is in `Folder62JacobiFirst`; poles, values through `σ` and period groups are in
 `Folder62JacobiComplements`.
 
 ## References
@@ -1837,7 +1837,7 @@ lattice with `e₂ − e₁ = 1`, put `k = k₁`. Then `e₃ − e₁ = k²`, `e
 poles, `sn 0 = 0`, `sn' 0 = 1`; `sn²z = 1/(℘z − e₁)` off the periods,
 `sn²z = (1/k²)(℘(z − ω₁) − e₁)` off the poles, and `sn z · sn(z + ω₁) = 1/k`. Page 72 writes `z`
 for `sn z` on the right of (1). The page starts from `k`; that every `k` with `k² ≠ 0, 1` comes
-from such a lattice is the inversion problem, not proved here. -/
+from such a lattice is `Folder62Inversion.p65_exists_lattice`. -/
 @[montpellier "62, 72", montpellier "62, 65", montpellier "62, 66"]
 theorem p72_sn (h : IsLegendre L) :
     (e₃ L - e₁ L = k₁ L ^ 2 ∧ e₁ L = -(1 + k₁ L ^ 2) / 3 ∧ e₂ L = (2 - k₁ L ^ 2) / 3 ∧

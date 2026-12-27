@@ -104,6 +104,7 @@ public import Grothendieck.AlgebraicGeometry.Folder62
 public import Grothendieck.AlgebraicGeometry.Folder62Addition
 public import Grothendieck.AlgebraicGeometry.Folder62Classical
 public import Grothendieck.AlgebraicGeometry.Folder62Formulaire
+public import Grothendieck.AlgebraicGeometry.Folder62Inversion
 public import Grothendieck.AlgebraicGeometry.Folder62Jacobi
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiComplements
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiFirst
