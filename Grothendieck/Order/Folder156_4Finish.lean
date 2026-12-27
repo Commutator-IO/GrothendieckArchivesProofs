@@ -58,7 +58,10 @@ Fourth start (`Depart4`, `(𝓜, 𝔉, Σ)` with C 1 to C 7):
   `F' ∪ G' ≪ F ∪ G` (`Depart4.cor_p49`, by C 5 and C 7); for subdivisions `F' ≼ F`, `G' ≼ G`,
   the glued subdivision of `F ∪ G` contains `F' ∪ G'` and induces `F'`, `G'`
   (`Depart4.cor_p49_sd`). That it is `F' ∪ G'` itself rests on C 4 as first written
-  (« `G' ∪ (F ∖ G)` est une subdivision »), replaced by the corrected C 4; not derived here.
+  (« `G' ∪ (F ∖ G)` est une subdivision »), replaced by the corrected C 4, and it is false under
+  C 1 to C 7: in the contrée `Depart4.Glue` (three points, six figures, `Σ` a function sending
+  `{2, 1}` to `{2}`), `{0} ∪ {2}` does not subdivide `{0} ∪ {2, 1}` (`Depart4.Glue.not_cor_p49_sd`,
+  `Depart4.cor_p49_sd_union_false`).
 * 4.42, p. 50, Cor: two subdivisions of `F` are equal iff they induce the same subdivision on
   every elementary sub-figure `F_X` (`Depart4.cor_p50`), from the uniqueness in C 7, with C 3,
   C 4, C 6 for the agreement of the induced subdivisions on the `F_X ∩ F_Y`.
@@ -602,7 +605,7 @@ theorem cor_p49 {F G F' G' : Set M} (hFG : Disj C.fig F G) (hF : F ∈ C.fig) (h
 
 /-- **Cor** (page 49) (4.41), for subdivisions: for disjoint `F`, `G`, `F' ≼ F` and `G' ≼ G`,
 some subdivision of `F ∪ G` contains `F' ∪ G'` and induces `F'` on `F` and `G'` on `G` (C 6, C 7).
-That it is `F' ∪ G'` is not derived. -/
+That it is `F' ∪ G'` is false under C 1 to C 7 (`Glue.not_cor_p49_sd`). -/
 @[montpellier "156-4, 49"]
 theorem cor_p49_sd {F G F' G' : Set M} (hFG : Disj C.fig F G) (hF : F ∈ C.fig) (hG : G ∈ C.fig)
     (hF' : C.Sd F' F) (hG' : C.Sd G' G) :
@@ -863,6 +866,209 @@ theorem not_cor2_p47 : ¬ ∀ F ∈ contree.fig, Raff contree.Sd F F := by
   decide
 
 end Swap
+
+/-! ### The contrée `Glue`
+
+Three points `0`, `1`, `2` with `2 < 1`, `0` compatible with `1` and `2`; six figures `∅`, `{0}`,
+`{2}`, `{0, 2}`, `{2, 1}`, `{0, 2, 1}` (the parts closed for `≤`), and `Σ` the function
+`{2, 1} ↦ {2}`, every other figure ↦ itself. The figures `{0}` and `{2, 1}` are disjoint, with
+subdivisions `{0}` and `{2}`, but `{0} ∪ {2}` is not a subdivision of `{0, 2, 1}`. -/
+
+namespace Glue
+
+/-- The six figures, by index. -/
+def figIdx : Fin 6 → Finset (Fin 3) := ![∅, {0}, {2}, {0, 2}, {2, 1}, {0, 2, 1}]
+
+/-- The figure of an index. -/
+def figOf (i : Fin 6) : Set (Fin 3) := (figIdx i : Set (Fin 3))
+
+/-- The figures. -/
+def fig : Set (Set (Fin 3)) := Set.range figOf
+
+/-- The subdivision on indices: `{2} ≼ {2, 1}`, and every other figure subdivides only itself. -/
+def partner : Fin 6 → Fin 6 := ![0, 1, 2, 3, 2, 5]
+
+/-- The subdivision on figures. -/
+def Sd (S T : Set (Fin 3)) : Prop := ∃ i j, i = partner j ∧ S = figOf i ∧ T = figOf j
+
+/-- The elementary figure of each point, by index. -/
+def elem : Fin 3 → Fin 6 := ![1, 4, 2]
+
+theorem figOf_inj {i j : Fin 6} : figOf i = figOf j ↔ i = j := by
+  rw [figOf, figOf, Finset.coe_inj]
+  revert i j
+  decide +kernel
+
+theorem figOf_subset {i j : Fin 6} : figOf i ⊆ figOf j ↔ figIdx i ⊆ figIdx j :=
+  Finset.coe_subset
+
+theorem sd_right {S : Set (Fin 3)} {j : Fin 6} : Sd S (figOf j) ↔ S = figOf (partner j) :=
+  ⟨fun ⟨_, _, h, hS, hj⟩ => figOf_inj.1 hj ▸ h ▸ hS, fun h => ⟨_, j, rfl, h, rfl⟩⟩
+
+theorem isElem_iff (X : Fin 3) (E : Set (Fin 3)) : IsElem fig X E ↔ E = figOf (elem X) := by
+  have hmin : ∀ (X : Fin 3) (j : Fin 6), X ∈ figIdx j → figIdx (elem X) ⊆ figIdx j := by
+    decide +kernel
+  have hmem : ∀ X : Fin 3, X ∈ figIdx (elem X) := by decide +kernel
+  constructor
+  · rintro ⟨⟨i, rfl⟩, hX, h⟩
+    refine Set.Subset.antisymm (h _ ⟨elem X, rfl⟩ (hmem X)) ?_
+    exact figOf_subset.2 (hmin X i hX)
+  · rintro rfl
+    refine ⟨⟨elem X, rfl⟩, hmem X, ?_⟩
+    rintro G ⟨j, rfl⟩ hX
+    exact figOf_subset.2 (hmin X j hX)
+
+theorem le_iff (Y X : Fin 3) : Le fig Y X ↔ Y ∈ figIdx (elem X) :=
+  ⟨fun ⟨_, hE, hY⟩ => by rw [isElem_iff] at hE; subst hE; exact hY,
+    fun h => ⟨_, (isElem_iff X _).2 rfl, h⟩⟩
+
+theorem mem_fig_coe (s : Finset (Fin 3)) : (s : Set (Fin 3)) ∈ fig ↔ ∃ k, figIdx k = s := by
+  simp only [fig, Set.mem_range, figOf, Finset.coe_inj]
+
+theorem compat_iff (i j : Fin 6) :
+    Compat fig (figOf i) (figOf j) ↔ ∃ k, figIdx k = figIdx i ∪ figIdx j := by
+  rw [Compat, figOf, figOf, ← Finset.coe_union, mem_fig_coe]
+
+theorem compatM_iff (X Y : Fin 3) :
+    CompatM fig X Y ↔ ∃ k, figIdx k = figIdx (elem X) ∪ figIdx (elem Y) := by
+  rw [← compat_iff]
+  constructor
+  · rintro ⟨E, E', hE, hE', h⟩
+    rw [isElem_iff] at hE hE'
+    exact hE ▸ hE' ▸ h
+  · exact fun h => ⟨_, _, (isElem_iff X _).2 rfl, (isElem_iff Y _).2 rfl, h⟩
+
+theorem raff_iff (i j : Fin 6) :
+    Raff Sd (figOf i) (figOf j) ↔ figIdx i ⊆ figIdx (partner j) := by
+  constructor
+  · rintro ⟨F', hF', h⟩
+    rw [sd_right.1 hF'] at h
+    exact figOf_subset.1 h
+  · exact fun h => ⟨_, sd_right.2 rfl, figOf_subset.2 h⟩
+
+theorem raffM_iff (X : Fin 3) (j : Fin 6) :
+    RaffM fig Sd X (figOf j) ↔ figIdx (elem X) ⊆ figIdx (partner j) := by
+  rw [← raff_iff]
+  constructor
+  · rintro ⟨E, hE, h⟩
+    rw [isElem_iff] at hE
+    exact hE ▸ h
+  · exact fun h => ⟨_, (isElem_iff X _).2 rfl, h⟩
+
+theorem disj_iff (i j : Fin 6) :
+    Disj fig (figOf i) (figOf j) ↔ (∃ k, figIdx k = figIdx i ∪ figIdx j) ∧
+      figIdx i ∩ figIdx j = ∅ := by
+  rw [Disj, compat_iff, figOf, figOf, ← Finset.coe_inter, Finset.coe_eq_empty]
+
+/-- The model is a contrée of the fourth start: C 1 to C 7 hold, C 4 in its corrected form. -/
+def contree : Contree (Fin 3) where
+  fig := fig
+  Sd := Sd
+  onFig := fun _ _ ⟨i, j, _, hi, hj⟩ => ⟨⟨i, hi.symm⟩, ⟨j, hj.symm⟩⟩
+  c1 := by
+    refine ⟨fun X => ⟨_, (isElem_iff X _).2 rfl⟩, fun X Y E hX hY => ?_⟩
+    rw [isElem_iff] at hX hY
+    have := figOf_inj.1 (hX.symm.trans hY)
+    clear hX hY
+    revert this
+    revert X Y
+    decide +kernel
+  c2 := by
+    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
+    rw [compat_iff]
+    simp only [compatM_iff, figOf, Finset.mem_coe]
+    revert i j
+    decide +kernel
+  c3 := by
+    rintro _ ⟨i, rfl⟩ F' hF' hcl
+    obtain ⟨s, rfl⟩ : ∃ s : Finset (Fin 3), (s : Set (Fin 3)) = F' :=
+      ⟨F'.toFinite.toFinset, by simp⟩
+    rw [mem_fig_coe]
+    have hs : s ⊆ figIdx i := Finset.coe_subset.1 hF'
+    have hc : ∀ X ∈ s, ∀ Y, Y ∈ figIdx (elem X) → Y ∈ s :=
+      fun X hX Y hY => hcl X hX Y ((le_iff Y X).2 hY)
+    clear hF' hcl
+    revert hs hc
+    revert i s
+    decide +kernel
+  c4 := by
+    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ hji G' hG'
+    rw [sd_right] at hG'
+    subst hG'
+    have key : ∀ i j : Fin 6, figIdx j ⊆ figIdx i →
+        figIdx (partner j) ⊆ figIdx (partner i) ∧ figIdx (partner j) ∩ figIdx i ⊆ figIdx j := by
+      decide +kernel
+    obtain ⟨h1, h2⟩ := key i j (figOf_subset.1 hji)
+    refine ⟨⟨_, sd_right.2 rfl, figOf_subset.2 h1⟩, ?_⟩
+    rw [figOf, figOf, figOf, ← Finset.coe_inter]
+    exact Finset.coe_subset.2 h2
+  c5 := by
+    rintro F' F ⟨i, j, rfl, rfl, rfl⟩ _ ⟨k, rfl⟩
+    rw [disj_iff, disj_iff]
+    revert j k
+    decide +kernel
+  c6 := by
+    rintro F' F G ⟨_, j, rfl, rfl, rfl⟩ ⟨k, rfl⟩ hkj
+    have key : ∀ j k : Fin 6, figIdx k ⊆ figIdx j →
+        figIdx (partner k) ⊆ figIdx (partner j) ∧
+          figIdx (partner k) = (figIdx (partner j)).filter fun X =>
+            figIdx (elem X) ⊆ figIdx (partner k) := by
+      decide +kernel
+    obtain ⟨h1, h2⟩ := key j k (figOf_subset.1 hkj)
+    refine ⟨⟨figOf (partner k), ⟨sd_right.2 rfl, figOf_subset.2 h1⟩, ?_⟩, ?_⟩
+    · rintro G' ⟨hG', -⟩
+      exact sd_right.1 hG'
+    · intro G' hG' _
+      rw [sd_right.1 hG']
+      ext X
+      rw [Set.mem_sep_iff, raffM_iff]
+      simp only [figOf, Finset.mem_coe]
+      rw [Finset.ext_iff] at h2
+      rw [h2 X, Finset.mem_filter]
+  c7 := by
+    rintro _ ⟨i, rfl⟩ S sub hSfig hU hsub -
+    have key : ∀ i j : Fin 6, figIdx j ⊆ figIdx i → figIdx (partner j) ⊆ figIdx (partner i) := by
+      decide +kernel
+    refine ⟨figOf (partner i), ⟨sd_right.2 rfl, fun H hH => ?_⟩, fun F' hF' => sd_right.1 hF'.1⟩
+    obtain ⟨j, rfl⟩ := hSfig hH
+    rw [sd_right.1 (hsub _ hH)]
+    exact figOf_subset.2 (key i j (figOf_subset.1 (hU ▸ Set.subset_sUnion_of_mem hH)))
+
+/-- `{0}` and `{2, 1}` are disjoint figures. -/
+theorem disj_1_4 : Disj contree.fig (figOf 1) (figOf 4) :=
+  (disj_iff 1 4).2 (by decide +kernel)
+
+theorem union_1_4 : figOf 1 ∪ figOf 4 = figOf 5 := by
+  rw [figOf, figOf, figOf, ← Finset.coe_union]
+  exact Finset.coe_inj.2 (by decide +kernel)
+
+theorem union_1_2 : figOf 1 ∪ figOf 2 = figOf 3 := by
+  rw [figOf, figOf, figOf, ← Finset.coe_union]
+  exact Finset.coe_inj.2 (by decide +kernel)
+
+/-- **Cor (page 49) (4.41), for subdivisions, fails in its last clause** under C 1 to C 7, C 4 in
+its corrected form: in `Glue`, `{0} ≼ {0}` and `{2} ≼ {2, 1}` for the disjoint figures `{0}`,
+`{2, 1}`, and `{0} ∪ {2}` is not a subdivision of `{0} ∪ {2, 1}`. The page draws it from C 4 as
+first written (« `G' ∪ (F ∖ G)` est une subdivision »), which fails here: `{2} ∪ {0}` does not
+subdivide `{0, 2, 1}`. -/
+@[montpellier "156-4, 49"]
+theorem not_cor_p49_sd : Disj contree.fig (figOf 1) (figOf 4) ∧ contree.Sd (figOf 1) (figOf 1) ∧
+    contree.Sd (figOf 2) (figOf 4) ∧ ¬ contree.Sd (figOf 1 ∪ figOf 2) (figOf 1 ∪ figOf 4) := by
+  refine ⟨disj_1_4, sd_right.2 rfl, sd_right.2 rfl, ?_⟩
+  rw [union_1_2, union_1_4]
+  intro h
+  exact absurd (figOf_inj.1 (sd_right.1 h)) (by decide)
+
+end Glue
+
+/-- **Cor (page 49) (4.41)**: under C 1 to C 7 (C 4 corrected), for disjoint `F`, `G` and
+subdivisions `F' ≼ F`, `G' ≼ G`, `F' ∪ G'` need not be a subdivision of `F ∪ G`
+(`Glue.not_cor_p49_sd`); the glued subdivision contains it (`cor_p49_sd`). -/
+theorem cor_p49_sd_union_false :
+    ¬ ∀ (M : Type) (C : Contree M) (F G F' G' : Set M), Disj C.fig F G → F ∈ C.fig →
+      G ∈ C.fig → C.Sd F' F → C.Sd G' G → C.Sd (F' ∪ G') (F ∪ G) := fun h =>
+  Glue.not_cor_p49_sd.2.2.2 (h (Fin 3) Glue.contree _ _ _ _ Glue.disj_1_4 ⟨1, rfl⟩ ⟨4, rfl⟩
+    Glue.not_cor_p49_sd.2.1 Glue.not_cor_p49_sd.2.2.1)
 
 end Depart4
 
