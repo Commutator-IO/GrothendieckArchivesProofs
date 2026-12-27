@@ -155,6 +155,9 @@ public import Grothendieck.CategoryTheory.Folder114
 public import Grothendieck.CategoryTheory.Folder115
 public import Grothendieck.CategoryTheory.Folder118
 public import Grothendieck.CategoryTheory.Folder137
+public import Grothendieck.CategoryTheory.Folder138Groupoids
+public import Grothendieck.CategoryTheory.Folder142Cocycles
+public import Grothendieck.CategoryTheory.Folder142Lifting
 public import Grothendieck.CategoryTheory.Folder157Derivateurs
 public import Grothendieck.CategoryTheory.Folder157DerivateursAxioms
 public import Grothendieck.CategoryTheory.Folder157DerivateursCor
@@ -200,6 +203,9 @@ public import Grothendieck.Combinatorics.Folder133FiniteSets
 public import Grothendieck.Combinatorics.Folder133Go
 public import Grothendieck.Combinatorics.Folder138
 public import Grothendieck.Combinatorics.Folder147AutomorphismGroups
+public import Grothendieck.Combinatorics.Folder147BoundaryConnected
+public import Grothendieck.Combinatorics.Folder147BoundaryM05
+public import Grothendieck.Combinatorics.Folder147Contraction
 public import Grothendieck.Combinatorics.Folder147DimensionZero
 public import Grothendieck.Combinatorics.Folder147StableGraphs
 public import Grothendieck.Combinatorics.Folder148
@@ -296,10 +302,14 @@ public import Grothendieck.GroupTheory.Folder140_1GammaTwo
 public import Grothendieck.GroupTheory.Folder140_1Groups
 public import Grothendieck.GroupTheory.Folder140_1Modular
 public import Grothendieck.GroupTheory.Folder140_2
+public import Grothendieck.GroupTheory.Folder140_2AutLac
 public import Grothendieck.GroupTheory.Folder140_2Klein
+public import Grothendieck.GroupTheory.Folder140_2Loops
 public import Grothendieck.GroupTheory.Folder140_2Orders
 public import Grothendieck.GroupTheory.Folder140_2Profinite
 public import Grothendieck.GroupTheory.Folder140_2Surface
+public import Grothendieck.GroupTheory.Folder140_3Extension
+public import Grothendieck.GroupTheory.Folder140_3Lacets
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder140_4Tower
@@ -308,6 +318,7 @@ public import Grothendieck.GroupTheory.Folder141Cartographic
 public import Grothendieck.GroupTheory.Folder141Schreier
 public import Grothendieck.GroupTheory.Folder144Dihedral
 public import Grothendieck.GroupTheory.Folder146Extension
+public import Grothendieck.GroupTheory.Folder146Presentation
 public import Grothendieck.GroupTheory.Folder71Hurwitz
 public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids
@@ -316,6 +327,8 @@ public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder133Witt
 public import Grothendieck.LinearAlgebra.Folder140_3
+public import Grothendieck.LinearAlgebra.Folder140_3Congruence
+public import Grothendieck.LinearAlgebra.Folder140_3Pairs
 public import Grothendieck.LinearAlgebra.Folder75
 public import Grothendieck.LinearAlgebra.Folder77Biregular
 public import Grothendieck.LinearAlgebra.Folder77Conics
