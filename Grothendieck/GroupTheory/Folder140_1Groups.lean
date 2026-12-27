@@ -39,6 +39,10 @@ edition's transcription `transcripts/140-1/`.
   `nu_mod` (`(n² + 1)/2 ≡ (n + 1)/2` mod `2n` if `α` is even, `≡ −(n − 1)/2` if `α` is odd: in
   both cases the odd element of `{−(n − 1)/2, (n + 1)/2}`, `odd_nu`).
 * `card_sl6_quot` (page 14): `SL(2, ℤ/6)/{±1}` has order 72.
+* Pages 28, 30, as the edition's modern reading reads the cube of extensions: `fibProd n`, the
+  fibre product `𝔻₃ ×_{ℤ/2} ℤ/n` (`n` even), and `card_fibProd_four`, `card_fibProd_six`,
+  `card_fibProd_twelve` (`𝔻′₃`, `𝔻″₃`, `𝔻‴₃` of orders 12, 18, 36); `fibProd_four_dicyclic`:
+  `𝔻₃ ×_{ℤ/2} ℤ/4` is non-abelian with a single involution, as the dicyclic `𝔻′₃` of page 7.
 
 ## Not formalised
 
@@ -291,6 +295,72 @@ exactly one of the two is odd. -/
 theorem odd_nu (α : ℤ) : (Odd (α + 1) ↔ Even α) ∧ (Odd (-α) ↔ Odd α) ∧
     (Odd (α + 1) ↔ ¬ Odd (-α)) := by
   refine ⟨?_, ?_, ?_⟩ <;> simp only [Int.odd_iff, Int.even_iff] <;> omega
+
+/-! ## Pages 28 and 30: the four finite groups -/
+
+section Cube
+
+open Equiv
+
+/-- `(−1)^a` for `a ∈ ℤ/n`, `n` even: the reduction `ℤ/n → ℤ/2 = {±1}`. -/
+def sgnMod (n : ℕ) (a : Multiplicative (ZMod n)) : ℤˣ := (-1) ^ (Multiplicative.toAdd a).val
+
+lemma sgnMod_mul {n : ℕ} [NeZero n] (hn : Even n) (a b : Multiplicative (ZMod n)) :
+    sgnMod n (a * b) = sgnMod n a * sgnMod n b := by
+  simp only [sgnMod, toAdd_mul, ZMod.val_add, ← pow_add]
+  rw [Int.units_pow_eq_pow_mod_two, Int.units_pow_eq_pow_mod_two (n := _ + _),
+    Nat.mod_mod_of_dvd _ (even_iff_two_dvd.1 hn)]
+
+/-- `𝔻₃ ×_{ℤ/2} ℤ/n`, `n` even: the pairs `(g, a) ∈ 𝔖₃ × ℤ/n` with `sgn g ≡ a mod 2`. -/
+@[montpellier "140-1, 28"]
+def fibProd (n : ℕ) [NeZero n] (hn : Even n) :
+    Subgroup (Perm (Fin 3) × Multiplicative (ZMod n)) where
+  carrier := {p | Perm.sign p.1 = sgnMod n p.2}
+  mul_mem' {p q} hp hq := by
+    simp only [Set.mem_ofPred_eq, Prod.fst_mul, Prod.snd_mul, map_mul, sgnMod_mul hn] at *
+    rw [hp, hq]
+  one_mem' := by simp [sgnMod]
+  inv_mem' {p} hp := by
+    have h := sgnMod_mul hn p.2 p.2⁻¹
+    rw [mul_inv_cancel] at h
+    simp only [Set.mem_ofPred_eq, Prod.fst_inv, Prod.snd_inv, map_inv] at *
+    rw [hp]
+    rw [show sgnMod n 1 = 1 by simp [sgnMod]] at h
+    exact (eq_inv_of_mul_eq_one_right h.symm).symm
+
+instance (n : ℕ) [NeZero n] (hn : Even n) : DecidablePred (· ∈ fibProd n hn) :=
+  fun p => inferInstanceAs (Decidable (Perm.sign p.1 = sgnMod n p.2))
+
+/-- `𝔻′₃ = 𝔻₃ ×_{ℤ/2} ℤ/4` has order 12. -/
+@[montpellier "140-1, 28"]
+theorem card_fibProd_four : Nat.card (fibProd 4 (by decide)) = 12 := by
+  rw [Nat.card_eq_fintype_card]
+  decide
+
+/-- `𝔻″₃ = 𝔻₃ ×_{ℤ/2} ℤ/6` has order 18. -/
+@[montpellier "140-1, 28"]
+theorem card_fibProd_six : Nat.card (fibProd 6 (by decide)) = 18 := by
+  rw [Nat.card_eq_fintype_card]
+  decide
+
+/-- `𝔻‴₃ = 𝔻₃ ×_{ℤ/2} ℤ/12` has order 36. -/
+@[montpellier "140-1, 28"]
+theorem card_fibProd_twelve : Nat.card (fibProd 12 (by decide)) = 36 := by
+  rw [Nat.card_eq_fintype_card]
+  decide
+
+/-- `𝔻₃ ×_{ℤ/2} ℤ/4` is the dicyclic group of page 7: it is non-abelian and its only element of
+order 2 is `(1, 2)` (of the groups of order 12, only the dicyclic one has both properties). -/
+@[montpellier "140-1, 28"]
+theorem fibProd_four_dicyclic :
+    (∀ p : Perm (Fin 3) × Multiplicative (ZMod 4), Perm.sign p.1 = sgnMod 4 p.2 ∧
+      p * p = 1 ∧ p ≠ 1 → p = (1, Multiplicative.ofAdd 2)) ∧
+      ∃ p q : Perm (Fin 3) × Multiplicative (ZMod 4), Perm.sign p.1 = sgnMod 4 p.2 ∧
+        Perm.sign q.1 = sgnMod 4 q.2 ∧ p * q ≠ q * p := by
+  refine ⟨by decide, (swap 0 1, Multiplicative.ofAdd 1), (finRotate 3, 1), by decide, by decide,
+    by decide⟩
+
+end Cube
 
 /-! ## Page 14 -/
 
