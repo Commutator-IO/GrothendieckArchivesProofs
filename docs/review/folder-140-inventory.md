@@ -129,7 +129,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 6, 12 | Proposition: `Y^!` ↔ maximal exterior homomorphisms `Γ → Π`; Corollaire `Π₁((X, d_X, 𝒢), x) ≃ Π₁((Y, d_Y, ℋ), y)` | M | — | located via Kokuno, not checked |
 | 62–78 | outer loop automorphisms of `Π̂_{0,3}` commuting with `𝔖₃`: Propositions (G. 320, 321), Corollaires, Théorème p. 74 (G. 326: unique lift), Corollaires pp. 75, 78 | M | no free profinite group | checked (p. 74) |
 | 109 | Proposition and Corollaire on `g ∈ GL(2, ℤ_ℓ)` with conditions 1°, 2° | R | — | located via Kokuno, not checked |
-| 118 (G. 349) | Corollaire: for `ℓ ≠ 3` prime, every `β ∈ ℤ_ℓ^*` is `c² + cd + d²`, and also `−(3(c² + cd) + d²)` | E | `PadicInt`, Hensel | checked; to formalise |
+| 118 (G. 349) | Corollaire: for `ℓ ≠ 3` prime, every `β ∈ ℤ_ℓ^*` is `c² + cd + d²`, and also `−(3(c² + cd) + d²)` | E | `PadicInt`, Hensel | checked; **done**: `F140_3.exists_zmod`, `F140_3.corollaire_p118`, `F140_3.corollaire_p118'` (Hensel's lemma), in `Grothendieck/NumberTheory/Folder140_3Norms.lean` |
 | 150, 157 | Théorèmes: the multiplier `μ` determined by `ξ ∈ SL(2, Ẑ)`; signs `ε₂`, `α₂` | M | — | located via Kokuno, not checked |
 | 170, 171 | `φ′ : M̃_{0,3} → GL(2, Ẑ)′` is a group homomorphism | M | — | located via Kokuno, not checked |
 | 201, 202 | Proposition (G. 400): signs `ε₂(μ)`, `ε₃(μ)`; Corollaire: `α ≡ β ≡ 1 (2)` ⇔ `c ≡ t ≡ 0`, `d ≡ u ≡ 1 (2)` | R | — | located via Kokuno, not checked |
