@@ -86,7 +86,7 @@ instance : PreservesLimitsOfSize.{u, u} (TopCat.Sheaf.forget (Type u) X) :=
   inferInstanceAs (PreservesLimitsOfSize.{u, u}
     (sheafToPresheaf (Opens.grothendieckTopology X) (Type u)))
 
-instance (U : Opens X) : PreservesLimitsOfSize.{u, u} (secAt X U) :=
+instance preservesLimits_secAt (U : Opens X) : PreservesLimitsOfSize.{u, u} (secAt X U) :=
   have : PreservesLimitsOfSize.{u, u} ((evaluation (Opens X)ᵒᵖ (Type u)).obj (op U)) :=
     inferInstance
   comp_preservesLimits (TopCat.Sheaf.forget (Type u) X)
