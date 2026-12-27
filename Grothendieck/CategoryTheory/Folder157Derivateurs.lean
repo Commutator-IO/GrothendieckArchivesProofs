@@ -44,8 +44,9 @@ page minus one).
 * pp. 14, 35: for a category with equivalences `(ℳ, Σ)`, `𝔻_{ℳ,Σ}(I) = ℳ(I)Σ_I⁻¹` with `Σ_I`
   the fibrewise equivalences (`sigmaI`), its inverse images `locMap` and 2-cells `locMap₂`, with
   `id* = id`, `(gf)* = f* g*` strictly (`locMap_id`, `locMap_comp`) and `(vu)* = u* v*`,
-  `id* = id` on 2-cells (`locMap₂_comp`, `locMap₂_id`). The compatibility with horizontal
-  composition is not proved here, so `𝔻_{ℳ,Σ}` is not yet packaged as a `Prederivator`.
+  `id* = id` on 2-cells (`locMap₂_comp`, `locMap₂_id`), and the compatibility with horizontal
+  composition (`locMap₂_hcomp`); together they make `𝔻_{ℳ,Σ}` a `Prederivator`
+  (`ofLocalization`).
 
 Later pages renumber the axioms (p. 60: « Je vais renuméroter les 4 axiomes » — Der 3 becomes
 the asphericity axiom, Der 4 the adjoints, Der 5 the fibres); this file keeps the numbering of
@@ -284,6 +285,54 @@ theorem locMap₂_comp {I J : Type u} [SmallCategory I] [SmallCategory J] {f g h
   refine natTrans_hcomp_injective ?_
   ext F
   simp [locMap₂]
+
+/-- `f*` on the image of a morphism of `ℳ(J)`. -/
+theorem locMap_map_Q {I J : Type u} [SmallCategory I] [SmallCategory J] (f : I ⥤ J)
+    {F G : Jᵒᵖ ⥤ M} (φ : F ⟶ G) :
+    (locMap W f).map ((sigmaI W J).Q.map φ) = (sigmaI W I).Q.map (whiskerLeft f.op φ) := by
+  have h := Functor.congr_hom (locMap_fac W f) φ
+  simp only [Functor.comp_map] at h
+  rw [h]
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
+
+/-- `u*` at an object of `ℳ(J)`. -/
+theorem locMap₂_app_Q {I J : Type u} [SmallCategory I] [SmallCategory J] {f g : I ⥤ J}
+    (u : f ⟶ g) (F : Jᵒᵖ ⥤ M) :
+    (locMap₂ W u).app ((sigmaI W J).Q.obj F) =
+      (sigmaI W I).Q.map (((whiskeringLeft _ _ M).map (NatTrans.op u)).app F) := by
+  simp only [locMap₂, natTransExtension_app, NatTransExtension.app_eq, NatTrans.comp_app,
+    eqToHom_app, whiskerRight_app]
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+
+/-- Compatibility of `u ↦ u*` with horizontal composition. -/
+theorem locMap₂_hcomp {I J K : Type u} [SmallCategory I] [SmallCategory J] [SmallCategory K]
+    {f f' : I ⥤ J} {g g' : J ⥤ K} (u : f ⟶ f') (v : g ⟶ g') :
+    locMap₂ W (u ◫ v) = eqToHom (locMap_comp W f' g') ≫ (locMap₂ W v ◫ locMap₂ W u) ≫
+      eqToHom (locMap_comp W f g).symm := by
+  refine natTrans_hcomp_injective ?_
+  ext F
+  simp only [NatTrans.hcomp_app, NatTrans.id_app, Functor.map_id,
+    NatTrans.comp_app, eqToHom_app, locMap₂_app_Q]
+  erw [locMap₂_app_Q, eqToHom_refl, eqToHom_refl, locMap_map_Q]
+  simp only [Category.comp_id]
+  erw [Category.id_comp, ← Functor.map_comp]
+  refine congrArg (sigmaI W I).Q.map (NatTrans.ext (funext fun i => ?_))
+  rw [whiskeringLeft_map_app_app, NatTrans.op_app, NatTrans.hcomp_app, op_comp]
+  exact F.map_comp _ _
+
+/-- The prederivator `𝔻_{ℳ,Σ}` : `I ↦ ℳ(I)Σ_I⁻¹` (p. 14), strictly 2-functorial. -/
+@[montpellier "157-1, 14"]
+noncomputable def ofLocalization : Prederivator.{_, _, u} where
+  obj I _ := (sigmaI W I).Localization
+  category _ _ := inferInstance
+  map f := locMap W f
+  map₂ u := locMap₂ W u
+  map_id I _ := locMap_id W I
+  map_comp f g := locMap_comp W f g
+  map₂_id f := locMap₂_id W f
+  map₂_comp u v := locMap₂_comp W u v
+  map₂_hcomp u v := locMap₂_hcomp W u v
 
 end OfLocalization
 

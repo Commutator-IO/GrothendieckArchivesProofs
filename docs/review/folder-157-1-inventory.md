@@ -44,7 +44,7 @@ relative to `W` (83–89); 7. cofiltering and locally cofiltering morphisms (90�
 | 9 | first form of Der 2: biadjoints for closed and open immersions; marginal `Dér 2'`: `𝔻(I ⊔ J) ≃ 𝔻(I) × 𝔻(J)` | located | superseded by Der 1 of p. 36 |
 | 10–12 | the cartesian / cocartesian squares of a pair of complementary immersions, to be « globalised » as coefficients over `I × Δ₁ × Δ₁` | located | not formalised (heuristic) |
 | 13 | the fundamental category `𝒜 = 𝔻(e)`; first form of Der 3: `𝔻(I) → Hom(I°, 𝒜)` is conservative; Cor.: so is `𝔻(I × J) → Hom(J°, 𝔻(I))` | facsimile | `F157.Prederivator.Der2` (in this form) |
-| 14 | the prederivator of a category with equivalences: `ℳ_I = Hom(I°, ℳ)`, `Σ_I` the fibrewise equivalences, `𝒜_I = ℳ_I Σ_I⁻¹` | facsimile | `F157.sigmaI`, `F157.locMap`, `F157.locMap₂` (strict functoriality; horizontal composition not proved) |
+| 14 | the prederivator of a category with equivalences: `ℳ_I = Hom(I°, ℳ)`, `Σ_I` the fibrewise equivalences, `𝒜_I = ℳ_I Σ_I⁻¹` | facsimile | `F157.sigmaI`, `F157.locMap`, `F157.locMap₂`, `F157.locMap₂_hcomp`, `F157.ofLocalization` (strict 2-functor) |
 | 15 | `𝒜_I` is 2-functorial in `I`; existence of `f_!`, `f_*` for Quillen model categories attributed to Thomason; the derivator `HOT` | located | not formalised |
 | 35 | the prederivator `𝔻_{ℳ,Σ}`, `𝔻_ℳ` for `Σ = ∅`; the 2-category `PREDER`; induced prederivators `𝔻_I = (J ↦ 𝔻(I × J))` | facsimile | `F157.ofCategory` (`Σ = ∅`); `𝔻_I` not formalised |
 | 36 | dual prederivator `𝔻°(I) = 𝔻(I°)°`; **Der 1** a) `𝔻(I ⊔ J) → 𝔻(I) × 𝔻(J)` equivalence, b) `𝔻(∅)` final; Cor. for finite sums; **Der 2** `𝔻(I) → Hom(I°, 𝔻(e))` conservative | facsimile | `F157.Der1`, `F157.Der2`; `F157.ofCategory_der2` (Der 2 for `𝔻_ℳ`) |
