@@ -189,7 +189,7 @@ equivalence, of `i`-arrows from the `(i−1)`-fold identity of `x` to itself, st
 
 Step 5 of issue #412 asked whether the hypotheses of the homotopy-hypothesis statement
 (`OpenProblems/HomotopyHypothesis.lean`: a coherator `C`, a proof `hC : C.IsCoherator`, a disk
-realisation `R : DiskRealization C`) can be met at all. The first two can; the third is open here.
+realisation `R : DiskRealization C`) can be met at all. They can, all three.
 
 * [`FreeExtension.lean`](FreeExtension.lean): for every lean-pool globular theory `C` and every
   family of admissible pairs, the free extension `C[h_A]` of Ara 2.9 exists and satisfies
@@ -207,8 +207,7 @@ realisation `R : DiskRealization C`) can be met at all. The first two can; the t
   C.IsCoherator` hold in every universe, with only the three standard axioms.
 
 So the quantification over coherators in lean-pool's `elementaryExpansion` and in
-`HomotopyHypothesis` is not over an empty type. What remains for the full non-vacuity of
-`HomotopyHypothesis`:
+`HomotopyHypothesis` is not over an empty type. The disk realisation, and what remains:
 
 1. *A disk realisation.* Ara obtains one from the contractibility of the globular extension of
    disks in spaces and 2.14 (a free extension maps to every contractible one).
@@ -219,9 +218,16 @@ So the quantification over coherators in lean-pool's `elementaryExpansion` and i
    (`exists_morphism_of_contractible`). [`DiskRealization.lean`](DiskRealization.lean) turns a
    morphism to `topTheory` into a `DiskRealization` (`diskRealizationOfMorphism`), gives one for
    `Θ₀` (`diskRealizationTheta0`), and proves that if `topTheory` is contractible, the canonical
-   coherator has a disk realisation (`exists_coherator_diskRealization_of_contractible`). What
-   remains is that contractibility: each `D_S` is contractible, so a map from the boundary
-   sphere of `D^{n+1}` extends to the disk.
+   coherator has a disk realisation (`exists_coherator_diskRealization_of_contractible`).
+   [`DiskContractible.lean`](DiskContractible.lean) proves that contractibility
+   (`topTheory_contractible`): a pushout of a contractible space along a strong deformation
+   retract is contractible, an iterated hemisphere inclusion is one, so every `D_S` is
+   contractible by induction on the shape; and two maps `D^n → Y` into a contractible space that
+   agree on the boundary sphere are the hemispheres of a map `D^{n+1} → Y` (the cone, through
+   the closed quotient map `(ε, x, r) ↦ r (x, ±√(1 - ‖x‖²))`). Hence
+   `canonicalDiskRealization` and `exists_coherator_diskRealization : ∃ C : GlobularTheory.{0},
+   ∃ _ : C.IsCoherator, Nonempty (DiskRealization C)`: the hypotheses of `HomotopyHypothesis`
+   are inhabited, and the statement is not vacuous.
 2. *The table reversal.* Stage 0 is read in opposite orders by Ara and lean-pool (section 1); the
    isomorphism of the two categories is not formalised. It is not needed for the results above,
    which are stated in lean-pool's convention throughout.
@@ -233,4 +239,5 @@ So the quantification over coherators in lean-pool's `elementaryExpansion` and i
 | stage 0 = `Θ₀` | agree | `theta0_initial`, `exists_iso_theta0_of_initial`, `CellularPresentation.stage_zero_base_bijective` | table read in opposite order (isomorphic categories); Grothendieck's `C₀` seems larger |
 | free extensions, colimit | agree for sets of pairs | `IsFreeExtension.exists_iso`, `CellularPresentation.ext` | lean-pool allows repeated pairs; no height bound in Grothendieck; faithfulness of `C_n → C_{n+1}` |
 | homotopy quotients | agree | `unit_fills`, `joined_equivalence`, `components_mk_eq_iff`, `homotopyGroup_mk_eq_iff`, `homotopyGroup_eq_hom` | index shifted by one; sets versus groups (equivalent) |
-| a coherator exists | agree (canonical coherator, Ara 2.12) | `FreeExt.isFreeExtension`, `Colim.isColimit`, `canonicalPresentation`, `canonicalCoherator_isCoherator`, `exists_isCoherator` | disk realisation reduced to the contractibility of `topTheory` (`DiskRealization.lean`); table reversal not formalised |
+| a coherator exists | agree (canonical coherator, Ara 2.12) | `FreeExt.isFreeExtension`, `Colim.isColimit`, `canonicalPresentation`, `canonicalCoherator_isCoherator`, `exists_isCoherator` | table reversal not formalised |
+| a disk realisation exists | agree (Ara 2.14, contractibility of glued disks) | `diskShapes_sums`, `exists_morphism_of_contractible`, `diskRealizationOfMorphism`, `topTheory_contractible`, `canonicalDiskRealization`, `exists_coherator_diskRealization` | none |
