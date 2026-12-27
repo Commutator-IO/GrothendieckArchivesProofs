@@ -146,6 +146,7 @@ public import Grothendieck.CategoryTheory.Folder157DerivateursAxioms
 public import Grothendieck.CategoryTheory.Folder157DerivateursCor
 public import Grothendieck.CategoryTheory.Folder157Ch2
 public import Grothendieck.CategoryTheory.Folder157PathCategory
+public import Grothendieck.CategoryTheory.Folder157Localisateur
 public import Grothendieck.CategoryTheory.Folder157LocalObjects
 public import Grothendieck.CategoryTheory.Folder157LocalizedEquivalence
 public import Grothendieck.CategoryTheory.Folder157PathConnected
