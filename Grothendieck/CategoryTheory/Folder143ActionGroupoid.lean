@@ -22,7 +22,8 @@ for every object `t` and every `λ ∈ π`, there is one and only one arrow of `
 `λ`. Then `π` operates on the set `𝒯` of the objects of `Λ`, and `Λ ≃ ⟨𝒯, π⟩` over `⟨π⟩`. The page
 asks in addition that the functor be faithful; this is a consequence (`IsPartition.faithful`).
 
-The group `T` of the pages, with which the stabilisers are identified, is not used.
+The group `T` of the pages, with which the stabilisers are identified, is not used here, nor
+the operation of `𝓔` on `Λ`: see `Folder143Operators`.
 
 ## Main results
 

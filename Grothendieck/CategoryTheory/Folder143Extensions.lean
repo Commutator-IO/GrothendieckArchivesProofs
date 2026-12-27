@@ -17,7 +17,8 @@ action `u : G → Aut(Π)`. Pages 17 and 18 define `α` from the first to the se
 second to the first, and announce that they are quasi-inverse equivalences.
 
 We construct `α` on the objects, and prove that `β(α(𝓔, G, π, Z))` gives back `(𝓔, G, π, Z)`. The
-morphisms of the two categories, and the other composite `α ∘ β`, are not treated.
+other composite `α ∘ β` is in `Folder143Equivalence`. The morphisms of the two categories are not
+treated.
 
 The group `𝓔` is written `S`, and `π` is a normal subgroup `N` of `S`, so that `G = S ⧸ N`.
 

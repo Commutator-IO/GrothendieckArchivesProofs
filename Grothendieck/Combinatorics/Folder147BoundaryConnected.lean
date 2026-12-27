@@ -32,13 +32,13 @@ What is not proved: that these combinatorial types are those of the strata of th
 the page passes from graphs to `M^∞`. The case of a graph `G` with several vertices (p. 72) is in
 `Folder147BoundaryVertices`.
 
-In (90) b) the transcription reads `g' + g'' = 0`, with a note that `g` is probably meant; here the
+In (90) b) the page has `g' + g'' = 0` (p. 72 read on the facsimile), a slip for `g`: here the
 sum of the genera of a graph with two vertices and one edge is `g`, by the genus formula.
 
 ## References
 
-* A. Grothendieck, folder 147, pp. 71–74, transcription `transcripts/147/batch-04.fr.tex` (the
-  facsimile was not read).
+* A. Grothendieck, folder 147, pp. 71–74, transcription `transcripts/147/batch-04.fr.tex` (of the
+  facsimile only p. 72 was read).
 -/
 
 @[expose] public section

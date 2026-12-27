@@ -27,8 +27,8 @@ The modular dimension (67) of a stable graph is the sum of the non-negative numb
 * `range_starHom_threeTwo`, `starHom_loopTwo_injective`: the images of (73), isomorphic to `𝔖₃` for
   the first graph and to `Γ` for the second one.
 
-P. 57 also says, « sauf erreur », that the image of (72) must be able to be any subgroup of `𝔖₄`. It
-is neither proved nor refuted here.
+P. 57 also says, « sauf erreur », that the image of (72) must be able to be any subgroup of `𝔖₄`.
+`Folder147ImageS4` proves that it is never `𝔄₄`.
 
 ## References
 

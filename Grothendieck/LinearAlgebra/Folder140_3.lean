@@ -43,7 +43,8 @@ With `ρ = (0 1; v w)` (his normal form, `det ρ = −v`, `Tr ρ = w`):
 * `det_one_add`, `trace_one_add`: the margin of page 347, `det(1 + N) = 1 + Tr N + det N` and
   `Tr(1 + N) = 2 + Tr N`;
 * `unipotent_iff`: Proposition of page 347, a) ⇔ b): `det ε = 1`, `Tr ε = 2` for `ε = 1 + N` iff
-  `det N = Tr N = 0`; `sq_eq_zero_of_unipotent`: then `N² = 0` (Hamilton–Cayley, as in the
+  `det N = Tr N = 0`; `regular_one_add_iff`: `ε` is regular iff `N` is, which the page has in a)
+  and b); `sq_eq_zero_of_unipotent`: then `N² = 0` (Hamilton–Cayley, as in the
   Définition that follows);
 * `sq_eq_trace_smul_sub`: Hamilton–Cayley for `2 × 2` matrices, `M² = (Tr M) M − det M`;
 * `not_scalar_of_det_trace`, `not_scalar_of_isUnit_discr`: the Remarque of page 348: `det P = 0`,
@@ -215,7 +216,8 @@ theorem trace_one_add (N : Matrix (Fin 2) (Fin 2) R) :
   simp [trace_fin_two]
 
 /-- Proposition of page 347, a) ⇔ b): `ε = 1 + N` has `det ε = 1` and `Tr ε = 2` iff
-`det N = Tr N = 0`. -/
+`det N = Tr N = 0`. The page adds in a) that `ε` is regular and in b) that `N` is regular; these two
+conditions are equivalent, `regular_one_add_iff`. -/
 @[montpellier "140-3, 347"]
 theorem unipotent_iff (N : Matrix (Fin 2) (Fin 2) R) :
     (1 + N).det = 1 ∧ (1 + N).trace = 2 ↔ N.det = 0 ∧ N.trace = 0 := by
@@ -226,6 +228,16 @@ theorem unipotent_iff (N : Matrix (Fin 2) (Fin 2) R) :
     exact ⟨by linear_combination h1 - ht, ht⟩
   · rintro ⟨h1, h2⟩
     exact ⟨by rw [h1, h2]; ring, by rw [h2]; ring⟩
+
+/-- Page 347, the regularity in the Proposition, a) ⇔ b): `ε = 1 + N` is not a scalar iff `N` is
+not a scalar. -/
+@[montpellier "140-3, 347"]
+theorem regular_one_add_iff (N : Matrix (Fin 2) (Fin 2) R) :
+    (∀ c : R, 1 + N ≠ c • (1 : Matrix (Fin 2) (Fin 2) R)) ↔
+      ∀ c : R, N ≠ c • (1 : Matrix (Fin 2) (Fin 2) R) := by
+  refine ⟨fun h c hc => h (1 + c) ?_, fun h c hc => h (c - 1) ?_⟩
+  · rw [hc, add_smul, one_smul]
+  · rw [sub_smul, one_smul, ← hc, add_sub_cancel_left]
 
 /-- The Définition of page 347: a unipotent `ε = 1 + N` has `N² = 0`. -/
 @[montpellier "140-3, 347"]
@@ -482,10 +494,10 @@ theorem corollaire2 (ρ ξ : Matrix (Fin 2) (Fin 2) K)
   rw [← hdet, ← conj_iff ρ (ξ * ρ) h]
   exact exists_congr fun α => and_congr_right fun _ => eq_comm
 
-/-- Corollaire 3 of pages 343–346 and the Corollaire of page 257, over a field: the solutions
+/-- Corollaire 3 of page 345 and the Corollaire of page 257, over a field: the solutions
 of `αρα⁻¹ = ξρ` are the `α₀ t` with `t` in the commutant `K + Kρ` of `ρ` (a torsor under the
 centraliser `T_ρ`). -/
-@[montpellier "140-3, 257"]
+@[montpellier "140-3, 257", montpellier "140-3, 345"]
 theorem solutions_iff (ρ ξ α₀ α : Matrix (Fin 2) (Fin 2) K)
     (h : ∀ c : K, ρ ≠ c • (1 : Matrix (Fin 2) (Fin 2) K)) (h0 : α₀.det ≠ 0)
     (hα₀ : α₀ * ρ = ξ * ρ * α₀) :

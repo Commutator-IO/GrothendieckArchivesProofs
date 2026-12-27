@@ -31,6 +31,7 @@ travers la théorie de Galois*, `θ : E → 𝔖₃` the projection, `Π̂_{0,3}
   that fix `σ_∞` are given by `g_0 ∈ Π̂_{0,3}` modulo `L_0` and `γ ∈ Ẑ`, and
   `u(ε_0) = g_0 ε_0^{2γ+1} g_0⁻¹`.
 * `eq62_iff_eq63`: page 82, the elimination of `g_0` between the equations (62).
+  `xi_of_lambda`, `xi_of_lambda'`: the two forms of `ξ` that the page writes beside (63).
 
 The propositions of pages 62 and 63 depend on the condition (24) of the pages before and are not
 here.
@@ -543,9 +544,10 @@ theorem eq62_iff_eq63 (hσ : σ ^ 2 = 1) {X ξ : E} {r s : Ẑ} :
     exact ⟨h2, (key γ β).2 h3, by convert h4 using 1; ring⟩
 
 omit [TopologicalSpace E] [IsTopologicalGroup E] [CompactSpace E] [TotallyDisconnectedSpace E] in
-/-- Page 82, a margin: the elements `ξ = λ ρ(λ)⁻¹` satisfy the first equation of (63), and the
-change of `λ` to `λ' = l_0^α λ` changes `ξ` to `l_0^α ξ l_1^{-α}`; here `c = l_0^α`, and
-`ρ(l_0) = l_1`. -/
+/-- Page 82, beside (63) and at the foot of the page: the elements `ξ = λ ρ(λ)⁻¹` satisfy the first
+equation of (63), and the change of `λ` to `λ' = l_0^α λ` changes `ξ` to `l_0^α ξ l_1^{-α}`; here
+`c = l_0^α`, and `ρ(l_0) = l_1`. The other form of `ξ` is in `xi_of_lambda'`; that every solution
+has one of the two forms, which the page takes from page 77, is `exists_lambda`. -/
 @[montpellier "140-3, 82"]
 theorem xi_of_lambda (hρ : ρ ^ 3 = 1) (l c : E) :
     (l * (ρ * l * ρ⁻¹)⁻¹) * (ρ * (l * (ρ * l * ρ⁻¹)⁻¹) * ρ⁻¹) *
@@ -555,6 +557,28 @@ theorem xi_of_lambda (hρ : ρ ^ 3 = 1) (l c : E) :
   have h1 : ρ * ρ * ρ = 1 := by rw [← hρ, pow_succ, sq]
   calc _ = l * (ρ * ρ * ρ) * l⁻¹ * (ρ * ρ * ρ)⁻¹ := by group
     _ = 1 := by rw [h1]; group
+
+omit [TopologicalSpace E] [IsTopologicalGroup E] [CompactSpace E] [TotallyDisconnectedSpace E] in
+/-- Page 82, the second form written beside (63), which is (56) of page 77: the elements
+`ξ = λ l_0⁻¹ ρ(λ)⁻¹` satisfy the first equation of (63), and the change of `λ` to `λ' = l_0^α λ`
+changes `ξ` to `l_0^α ξ l_1^{-α}`; here `c = l_0^α`, and `ρ(l_0) = l_1`. -/
+@[montpellier "140-3, 82"]
+theorem xi_of_lambda' (hσ : σ ^ 2 = 1) (hρ : ρ ^ 3 = 1) (l c : E) :
+    (l * ((σ * ρ) ^ 2)⁻¹ * (ρ * l * ρ⁻¹)⁻¹) *
+        (ρ * (l * ((σ * ρ) ^ 2)⁻¹ * (ρ * l * ρ⁻¹)⁻¹) * ρ⁻¹) *
+        (ρ ^ 2 * (l * ((σ * ρ) ^ 2)⁻¹ * (ρ * l * ρ⁻¹)⁻¹) * (ρ ^ 2)⁻¹) = 1 ∧
+      c * l * ((σ * ρ) ^ 2)⁻¹ * (ρ * (c * l) * ρ⁻¹)⁻¹ =
+        c * (l * ((σ * ρ) ^ 2)⁻¹ * (ρ * l * ρ⁻¹)⁻¹) * (ρ * c * ρ⁻¹)⁻¹ := by
+  refine ⟨?_, by group⟩
+  have hs : σ⁻¹ = σ := inv_eq_of_mul_eq_one_right (by rw [← sq, hσ])
+  have h1 : l * ((σ * ρ) ^ 2)⁻¹ * (ρ * l * ρ⁻¹)⁻¹ * ρ =
+      l * (ρ⁻¹ * σ⁻¹) * ρ⁻¹ * (l * (ρ⁻¹ * σ⁻¹))⁻¹ := by
+    calc _ = l * (ρ⁻¹ * σ⁻¹ * ρ⁻¹) * σ⁻¹ * (ρ * l⁻¹) := by rw [sq]; group
+      _ = l * (ρ⁻¹ * σ⁻¹ * ρ⁻¹) * σ * (ρ * l⁻¹) :=
+        congrArg (fun s => l * (ρ⁻¹ * σ⁻¹ * ρ⁻¹) * s * (ρ * l⁻¹)) hs
+      _ = _ := by group
+  rw [← mul_rho_pow hρ, h1, conj_pow, inv_pow, hρ]
+  group
 
 end Exponent
 

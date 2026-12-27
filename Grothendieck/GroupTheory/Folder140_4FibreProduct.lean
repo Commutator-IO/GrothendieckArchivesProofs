@@ -20,18 +20,22 @@ on `I`, page 273 says that `G~` is the fibre product over `G` of the extensions 
 The argument is one on extensions, which this file proves. Let `E` be an extension of `G` with the
 kernel `∏ Tᵢ`, and let `Kᵢ` be the subgroup of the elements of `∏ Tᵢ` with `i`-th component `1`. If
 each `Kᵢ` is normal in `E`, then `E` is the fibre product over `G` of the `E ⧸ Kᵢ`, and `E ⧸ Kᵢ` is
-an extension of `G` by `Tᵢ`. The set `I` may be infinite. This is then applied to the group
-`Lifts ρ` of `Folder140_4Lifts`, that of the lifts to the universal covers of circles; by (143),
-page 278, this is the group `G~` of page 272, an isomorphism which is not formalised.
+an extension of `G` by `Tᵢ`. The set `I` may be infinite here; on the page it is finite. This is
+then applied to the group `Lifts ρ` of `Folder140_4Lifts`, that of the lifts to the universal covers
+of circles; by (143), page 278, this is the group `G~` of page 272, an isomorphism which is not
+formalised.
 
-Here `G~_x` is the quotient `E ⧸ Kₓ`; on the page it is the group `G~` for the set `{x}`. That these
-two groups are the same is not proved.
+On the page `G~_x` is the group `G~` for the set `{x}`. For the lifts this is `Lifts (restr hI x)`,
+where `restr hI x` is the action of `G` on the circle `x` alone, and the last part of the file
+proves that it is the quotient `Lifts ρ ⧸ Kₓ`, over `G`.
 
 ## Main results
 
 * `toFibre_bijective`: `E` is the fibre product of the `E ⧸ Kᵢ`;
 * `quotientMap_surjective`, `kerQuotientEquiv`: the extensions (130);
-* `toFibre_lifts_bijective`: the case of `Lifts ρ`, for a group `G` which fixes each circle.
+* `toFibre_lifts_bijective`: the case of `Lifts ρ`, for a group `G` which fixes each circle;
+* `restrictEquiv`, `proj_restrictEquiv`: `Lifts ρ ⧸ Kₓ` is the group of the lifts for `x` alone;
+* `existsUnique_restrict`: `Lifts ρ` is the fibre product of these groups.
 
 ## References
 
@@ -191,6 +195,141 @@ theorem toFibre_lifts_bijective (hI : ∀ u i, (ρ u (i, 1)).1 = i) :
     Function.Bijective (toFibre (range_eps (ρ := ρ))) :=
   have := normal_K hI
   toFibre_bijective _ proj_surjective eps_injective
+
+/-! ### The group `G~` for one circle -/
+
+variable (hI : ∀ u i, (ρ u (i, 1)).1 = i)
+
+include hI in
+lemma rho_eq (u : G) (i : I) (z : Circle) : ρ u (i, z) = (i, (ρ u (i, z)).2) :=
+  Prod.ext ((fst_const _ _ _ _).trans (hI u i)) rfl
+
+include hI in
+lemma lift_eq (p : Lifts ρ) (i : I) (t : ℝ) : lift p (i, t) = (i, (lift p (i, t)).2) :=
+  Prod.ext ((fst_lift p i t 1).trans (hI _ i)) rfl
+
+/-- The action of `G` on the circle `i` alone. -/
+def restr (i : I) : G →* (Unit × Circle ≃ₜ Unit × Circle) where
+  toFun u :=
+    { toFun := fun z => ((), (ρ u (i, z.2)).2)
+      invFun := fun z => ((), (ρ u⁻¹ (i, z.2)).2)
+      left_inv := fun z => Prod.ext rfl <| by
+        change (ρ u⁻¹ (i, (ρ u (i, z.2)).2)).2 = z.2
+        rw [← rho_eq hI, map_inv]
+        exact congrArg Prod.snd ((ρ u).symm_apply_apply (i, z.2))
+      right_inv := fun z => Prod.ext rfl <| by
+        change (ρ u (i, (ρ u⁻¹ (i, z.2)).2)).2 = z.2
+        rw [← rho_eq hI, map_inv]
+        exact congrArg Prod.snd ((ρ u).apply_symm_apply (i, z.2))
+      continuous_toFun := by fun_prop
+      continuous_invFun := by fun_prop }
+  map_one' := Homeomorph.ext fun z => Prod.ext rfl <| by
+    change (ρ 1 (i, z.2)).2 = z.2
+    rw [map_one]
+    rfl
+  map_mul' u v := Homeomorph.ext fun z => Prod.ext rfl <| by
+    change (ρ (u * v) (i, z.2)).2 = (ρ u (i, (ρ v (i, z.2)).2)).2
+    rw [← rho_eq hI, map_mul]
+    rfl
+
+/-- The restriction to the line `i` of an element of `G~`. -/
+def restrict (i : I) : Lifts ρ →* Lifts (restr hI i) where
+  toFun p := ⟨(proj p,
+    { toFun := fun t => ((), (lift p (i, t.2)).2)
+      invFun := fun t => ((), (lift p⁻¹ (i, t.2)).2)
+      left_inv := fun t => Prod.ext rfl <| by
+        change (lift p⁻¹ (i, (lift p (i, t.2)).2)).2 = t.2
+        rw [← lift_eq hI]
+        exact congrArg Prod.snd ((lift p).symm_apply_apply (i, t.2))
+      right_inv := fun t => Prod.ext rfl <| by
+        change (lift p (i, (lift p⁻¹ (i, t.2)).2)).2 = t.2
+        rw [← lift_eq hI]
+        exact congrArg Prod.snd ((lift p).apply_symm_apply (i, t.2))
+      continuous_toFun := by fun_prop
+      continuous_invFun := by fun_prop }), fun t =>
+        Prod.ext rfl <| by
+          have h := congrArg Prod.snd (isLiftS_lift p (i, t.2))
+          exact h⟩
+  map_one' := ext' (map_one proj) (fun _ => 0) fun _ => rfl
+  map_mul' p q := ext' (map_mul proj p q) (fun _ => 0) fun _ => Prod.ext rfl <| by
+    change (lift p (lift q (i, 0))).2 = (lift p (i, (lift q (i, 0)).2)).2
+    rw [← lift_eq hI]
+
+lemma proj_restrict (i : I) (p : Lifts ρ) : proj (restrict hI i p) = proj p := rfl
+
+lemma restrict_deck (i : I) (n : Multiplicative (I → ℤ)) :
+    restrict hI i (Lifts.deck n) = Lifts.deck (.ofAdd fun _ => n.toAdd i) :=
+  ext' rfl (fun _ => 0) fun _ => rfl
+
+/-- Page 273, for the lifts to the universal covers of circles: when `G` fixes each circle, an
+element of `G~` is a family of lifts of one element `u` of `G`, one on each line, which are
+arbitrary. So `G~` is the fibre product over `G` of the groups `G~` for the circles taken one by
+one. -/
+@[montpellier "140-4, 273"]
+theorem existsUnique_restrict (u : G) (q : ∀ i, Lifts (restr hI i)) (hq : ∀ i, proj (q i) = u) :
+    ∃! p : Lifts ρ, proj p = u ∧ ∀ i, restrict hI i p = q i := by
+  obtain ⟨p, rfl⟩ := proj_surjective (ρ := ρ) u
+  choose n hn using fun i => (torsor (restrict hI i p) (q i) (hq i).symm).exists
+  refine ⟨Lifts.deck (.ofAdd fun i => (n i).toAdd ()) * p, ⟨?_, fun i => ?_⟩,
+    fun p' hp' => ?_⟩
+  · rw [map_mul, proj_deck, one_mul]
+  · rw [map_mul, restrict_deck, hn]
+    rfl
+  · refine ext' (hp'.1.trans (by rw [map_mul, proj_deck, one_mul])) (fun _ => 0) fun i => ?_
+    have h : restrict hI i p' =
+        restrict hI i (Lifts.deck (.ofAdd fun i => (n i).toAdd ()) * p) := by
+      rw [hp'.2, map_mul, restrict_deck, hn]
+      rfl
+    rw [lift_eq hI p', lift_eq hI (_ * p)]
+    exact Prod.ext rfl (congrArg (fun r => (lift r ((), 0)).2) h)
+
+lemma restrict_surjective (i : I) : Function.Surjective (restrict hI i) := fun q => by
+  obtain ⟨p, hp⟩ := proj_surjective (ρ := ρ) (proj q)
+  obtain ⟨n, hn⟩ := (torsor (restrict hI i p) q hp).exists
+  refine ⟨Lifts.deck (.ofAdd fun _ => n.toAdd ()) * p, ?_⟩
+  rw [map_mul, restrict_deck, hn]
+  rfl
+
+lemma ker_restrict (i : I) : (restrict hI i).ker = K eps i := by
+  ext p
+  constructor
+  · intro hp
+    have h1 : restrict hI i p = 1 := hp
+    have h2 : p ∈ (proj (ρ := ρ)).ker := (proj_restrict hI i p).symm.trans (h1 ▸ map_one proj)
+    rw [← range_eps] at h2
+    obtain ⟨t, rfl⟩ := h2
+    refine ⟨t, ?_, rfl⟩
+    have h3 : (Lifts.deck (.ofAdd fun _ : Unit => (t i).toAdd) : Lifts (restr hI i)) =
+        Lifts.deck 1 :=
+      (restrict_deck hI i _).symm.trans (h1.trans (map_one Lifts.deck).symm)
+    exact congrArg (fun n : Multiplicative (Unit → ℤ) => Multiplicative.ofAdd (n.toAdd ()))
+      (deck_injective h3)
+  · rintro ⟨t, ht, rfl⟩
+    refine (restrict_deck hI i _).trans ?_
+    rw [← map_one (Lifts.deck (ρ := restr hI i))]
+    refine congrArg Lifts.deck (congrArg Multiplicative.ofAdd (funext fun _ => ?_))
+    exact congrArg Multiplicative.toAdd (show t i = 1 from ht)
+
+/-- The quotient `G~ ⧸ Kᵢ` is the group `G~_x` of (130), page 273: the group `G~` for the circle `i`
+alone. -/
+@[montpellier "140-4, 273"]
+def restrictEquiv (i : I) :
+    have := normal_K hI
+    Lifts ρ ⧸ K (eps (ρ := ρ)) i ≃* Lifts (restr hI i) :=
+  have := normal_K hI
+  (QuotientGroup.quotientMulEquivOfEq (ker_restrict hI i).symm).trans
+    (QuotientGroup.quotientKerEquivOfSurjective _ (restrict_surjective hI i))
+
+theorem restrictEquiv_mk (i : I) (p : Lifts ρ) :
+    restrictEquiv hI i (QuotientGroup.mk p) = restrict hI i p := rfl
+
+/-- The isomorphism `restrictEquiv` is over `G`. -/
+theorem proj_restrictEquiv (i : I) :
+    have := normal_K hI
+    ∀ q, proj (restrictEquiv hI i q) = quotientMap (range_eps (ρ := ρ)) i q := by
+  intro _ q
+  obtain ⟨p, rfl⟩ := QuotientGroup.mk_surjective q
+  rfl
 
 end Lifts
 
