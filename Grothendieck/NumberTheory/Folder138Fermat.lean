@@ -29,7 +29,8 @@ The sketches of Kummer theory of pp. 19 to 22 and the diagrams of pp. 52, 53 are
 ## References
 
 * A. Grothendieck, folder 138, transcriptions `transcripts/138/batch-01.fr.tex`, `batch-02.fr.tex`,
-  `batch-03.fr.tex`. The facsimile was read for the pages of the tagged statements.
+  `batch-03.fr.tex`. The facsimile was read for the pages of the tagged statements. On p. 54, at the
+  end of the second line, the sign of `(y - ix)²` is a minus written over a plus.
 -/
 
 @[expose] public noncomputable section
@@ -378,6 +379,34 @@ theorem conic_power {n : ℕ} {x y A B : K} (h : (y - i * x) ^ n = B - i * A) :
     (y - i * x) ^ (2 * n) = (B ^ 2 - A ^ 2) + i * (-2 * A * B) := by
   rw [mul_comm 2 n, pow_mul, h]
   linear_combination A ^ 2 * hi
+
+/-- Polynomials `(Aₙ, Bₙ)` in `x`, `y` with integral coefficients, `A₀ = 0`, `B₀ = 1`,
+`Aₙ₊₁ = yAₙ + xBₙ`, `Bₙ₊₁ = yBₙ - xAₙ`. -/
+def conicPair {R : Type*} [CommRing R] (x y : R) : ℕ → R × R
+  | 0 => (0, 1)
+  | n + 1 => (y * (conicPair x y n).1 + x * (conicPair x y n).2,
+      y * (conicPair x y n).2 - x * (conicPair x y n).1)
+
+/-- `(y - ix)ⁿ = Bₙ - iAₙ`. -/
+theorem conicPair_spec (x y : K) (n : ℕ) :
+    (y - i * x) ^ n = (conicPair x y n).2 - i * (conicPair x y n).1 := by
+  induction n with
+  | zero => simp [conicPair]
+  | succ n ih =>
+    rw [pow_succ, ih, conicPair]
+    linear_combination x * (conicPair x y n).1 * hi
+
+/-- P. 54: the page asks for `x'`, `y'`, `z'`, rational functions of `x`, `y`, `z`, with
+`(X + iY)ⁿ = (y'² - x'²)/z'² ∓ 2i x'y'/z'²`, for instance with `z' = zⁿ`, and leaves a question
+mark. With the sign `-` one may take `z' = zⁿ`, `x' = Aₙ`, `y' = Bₙ`, polynomials with integral
+coefficients. The answer is ours; the sign of the page is overwritten. -/
+theorem conic_question (x y z : K) (n : ℕ) :
+    ((y ^ 2 - x ^ 2) / z ^ 2 + i * (-(2 * x * y) / z ^ 2)) ^ n =
+      ((conicPair x y n).2 ^ 2 - (conicPair x y n).1 ^ 2) / (z ^ n) ^ 2 -
+        2 * i * ((conicPair x y n).1 * (conicPair x y n).2 / (z ^ n) ^ 2) := by
+  rw [(conic_square hi x y z).1, div_pow, ← pow_mul, conic_power hi (conicPair_spec hi x y n),
+    ← pow_mul, ← pow_mul, mul_comm n 2]
+  ring
 
 end Conic
 

@@ -39,8 +39,9 @@ The groups of automorphisms are those of Mathlib, where the product `a * b` is �
 `a` ». An automorphism `a` of `T` acts on `Hom_𝒮(T, E)` by the composition with `a⁻¹`.
 
 That the group of `D_x*` is isomorphic to `ℤ` ((56), page 247) is in `Folder140_4GermPunctured`.
-Not formalised: the groupoids of the germs of arcs ((66) to (81)). The groupoid of the arcs of a
-circle, (82) to (86bis), is in `Folder140_4Arcs` and `Folder140_4ArcsCircle`.
+The groupoids of the germs of arcs ((66) to (81)) are in `Folder140_4GermArcs`,
+`Folder140_4GermSectors` and `Folder140_4GermTangent`. The groupoid of the arcs of a circle, (82) to
+(86bis), is in `Folder140_4Arcs` and `Folder140_4ArcsCircle`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers

@@ -20,9 +20,11 @@ and we prove that the two categories are equivalent, for all `L` and `K`.
 **This is the case of groups without topology**, or of discrete groups. In the pages the groups are
 topological. A trivialisation on `K` is for us a homomorphism `s : K → G` above `K → W/L` such that
 `e s(k) e⁻¹ = s(w k w⁻¹)` if `e ∈ G` and `w ∈ W` have the same image in `W/L`. Page 16 asks for `s`
-that it centralise `N`, which is the case `w = 1`. In the case of page 19, where `K` is connected
-and `N` is discrete, the condition always holds: this is `conj_lift_of_connected`, for topological
-groups.
+that it centralise `N`, which is the case `w = 1`, and, in an addition between the lines, that it be
+invariant by the group `G̃` of page 16, the fibre product of `G` and `H̃` over `H`, which is our
+condition. The top of page 17 has the same addition for `φ`. In the case of page 19, where `K` is
+connected and `N` is discrete, the condition always holds: this is `conj_lift_of_connected`, for
+topological groups. The pages 2, 3 and 16 to 23 are read on the facsimile.
 
 ## Main results
 
