@@ -1273,6 +1273,22 @@ theorem isScaled_negPair (L : PeriodPair) : IsScaled 1 L (negPair L) := by
   · rintro ⟨m, n, h⟩
     exact ⟨m, -n, by rw [← h, negPair]; push_cast; ring⟩
 
+/-- The pair of periods `(x, y)`, for `Im(y/x) > 0`. -/
+noncomputable def directPair (x y : ℂ) (h : 0 < (y / x).im) : PeriodPair where
+  ω₁ := x
+  ω₂ := y
+  indep := by
+    have hx : x ≠ 0 := by rintro rfl; simp at h
+    rw [LinearIndependent.pair_iff]
+    intro s t hst
+    simp only [Complex.real_smul] at hst
+    have h1 : (s : ℂ) + t * (y / x) = 0 := by field_simp; linear_combination hst
+    have h2 := congrArg Complex.im h1
+    simp only [add_im, ofReal_im, im_ofReal_mul, zero_add, zero_im] at h2
+    have ht : t = 0 := (mul_eq_zero.1 h2).resolve_right h.ne'
+    rw [ht, ofReal_zero, zero_mul, add_zero, ofReal_eq_zero] at h1
+    exact ⟨h1, ht⟩
+
 end Homothety
 
 /-! ### The functions of the pages: the half-periods `ω₁`, `ω₂`, `ω₃ = −ω₁ − ω₂` -/
@@ -1981,6 +1997,71 @@ theorem p71_residues (L : PeriodPair) (h : 0 < (L.ω₂ / L.ω₁).im) :
   rw [h1] at h3 h5
   rw [h2] at h4 h6
   exact ⟨h3, h4, h5, h6⟩
+
+/-- **Page 71**, the residues at `ω₁` as written, « `±i√(e₃ − e₁)` » for `cn₁` and
+« `±i√(e₂ − e₁)` » for `dn₁`, whose squares would be `−(e₃ − e₁)` and `−(e₂ − e₁)`: for each of the
+two functions there is a direct lattice where the residue is neither of the two. The residues are
+in `p71_residues`. -/
+@[montpellier "62, 71"]
+theorem p71_residue_fails :
+    (∃ L : PeriodPair, 0 < (L.ω₂ / L.ω₁).im ∧ ∀ r : ℂ,
+      Tendsto (fun z => (z - hω₁ L) * cn₁ L z) (𝓝[≠] hω₁ L) (𝓝 r) → r ^ 2 ≠ -(e₃ L - e₁ L)) ∧
+    ∃ L : PeriodPair, 0 < (L.ω₂ / L.ω₁).im ∧ ∀ r : ℂ,
+      Tendsto (fun z => (z - hω₁ L) * dn₁ L z) (𝓝[≠] hω₁ L) (𝓝 r) → r ^ 2 ≠ -(e₂ L - e₁ L) := by
+  have hi : 0 < (I / 1).im := by simp
+  have hi2 : 0 < (2 * I / 2).im := by simp
+  let L : PeriodPair := directPair 1 I hi
+  let L' : PeriodPair := directPair 2 (2 * I) hi2
+  have hs : IsScaled 2 L L' := by
+    intro x
+    rw [PeriodPair.mem_lattice, PeriodPair.mem_lattice]
+    refine exists_congr fun m => exists_congr fun n => ⟨fun h => ?_, fun h => ?_⟩
+    · have h' : (m : ℂ) * 2 + n * (2 * I) = 2 * x := h
+      change (m : ℂ) * 1 + n * I = x
+      linear_combination h' / 2
+    · have h' : (m : ℂ) * 1 + n * I = x := h
+      change (m : ℂ) * 2 + n * (2 * I) = 2 * x
+      linear_combination 2 * h'
+  have T := triple L
+  have w1 : hω₁ L' = 2 * hω₁ L := by
+    rw [hω₁, hω₁, show L'.ω₁ = 2 from rfl, show L.ω₁ = 1 from rfl]; norm_num
+  have w2 : hω₂ L' = 2 * hω₂ L := by
+    rw [hω₂, hω₂, show L'.ω₂ = 2 * I from rfl, show L.ω₂ = I from rfl]; ring
+  have w3 : hω₃ L' = 2 * hω₃ L := by
+    have := (triple L').sum
+    rw [w1, w2] at this
+    linear_combination this - 2 * T.sum
+  have p1 : e₁ L' = 2⁻¹ ^ 2 * e₁ L := by
+    rw [e₁, w1, weierstrassP_scale two_ne_zero hs T.ha.notMem, e₁]
+  have p2 : e₂ L' = 2⁻¹ ^ 2 * e₂ L := by
+    rw [e₂, w2, weierstrassP_scale two_ne_zero hs T.hb.notMem, e₂]
+  have p3 : e₃ L' = 2⁻¹ ^ 2 * e₃ L := by
+    rw [e₃, w3, weierstrassP_scale two_ne_zero hs T.hc.notMem, e₃]
+  -- if `−1/d = −d` and `−1/(d/4) = −d/4`, then `d² = 1` and `d² = 16`
+  have num : ∀ d : ℂ, d ≠ 0 → -1 / d = -d → -1 / (2⁻¹ ^ 2 * d) = -(2⁻¹ ^ 2 * d) → False := by
+    intro d hd h1 h2
+    field_simp at h1 h2
+    have h3 : (15 : ℂ) = 0 := by linear_combination -h2 + h1
+    norm_num at h3
+  have hne3 : e₃ L - e₁ L ≠ 0 := T.swap.e_ne
+  have hne2 : e₂ L - e₁ L ≠ 0 := T.e_ne
+  obtain ⟨a1, a2, a3, a4⟩ := p71_residues L hi
+  obtain ⟨b1, b2, b3, b4⟩ := p71_residues L' hi2
+  constructor
+  · by_cases h : -1 / (e₃ L - e₁ L) = -(e₃ L - e₁ L)
+    · refine ⟨L', hi2, fun r hr h0 => num _ hne3 h ?_⟩
+      rw [tendsto_nhds_unique hr b1, b3, p1, p3, ← mul_sub] at h0
+      exact h0
+    · refine ⟨L, hi, fun r hr h0 => h ?_⟩
+      rw [tendsto_nhds_unique hr a1, a3] at h0
+      exact h0
+  · by_cases h : -1 / (e₂ L - e₁ L) = -(e₂ L - e₁ L)
+    · refine ⟨L', hi2, fun r hr h0 => num _ hne2 h ?_⟩
+      rw [tendsto_nhds_unique hr b2, b4, p1, p2, ← mul_sub] at h0
+      exact h0
+    · refine ⟨L, hi, fun r hr h0 => h ?_⟩
+      rw [tendsto_nhds_unique hr a2, a4] at h0
+      exact h0
 
 /-- **Pages 68–69**, poles and special values, in the normalised case with `sn ω₂ = 1` and
 `(ω₁, ω₂)` direct: the residues at `ω₁` (the transcription reads « `ω₂` ») are `i/k` for `cn` and

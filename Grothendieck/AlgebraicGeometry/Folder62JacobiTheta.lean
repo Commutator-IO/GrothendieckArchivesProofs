@@ -339,6 +339,29 @@ section
 
 variable {a b : ℂ}
 
+/-- **Page 85** (« Les zéros de `Θ(v|t)` sont déterminés par ceux de `σu`, ce sont les nombres
+`v = m₁ + m₂t` »): exactly these, for `Im t > 0`. -/
+@[montpellier "62, 85"]
+theorem p85_theta_eq_zero_iff {t : ℂ} (ht : 0 < t.im) (v : ℂ) :
+    Θ v t = 0 ↔ ∃ m₁ m₂ : ℤ, v = m₁ + m₂ * t := by
+  let L : PeriodPair := directPair 1 t (by rwa [div_one])
+  have w1 : 2 * hω₁ L = 1 := by rw [hω₁, show L.ω₁ = 1 from rfl]; norm_num
+  have w2 : hω₂ L / hω₁ L = t := by
+    rw [hω₁, hω₂, show L.ω₁ = 1 from rfl, show L.ω₂ = t from rfl]; field_simp
+  obtain ⟨hD, hσ⟩ := p85_sigma_theta (L := L) (a := hω₁ L) (b := hω₂ L)
+    ⟨Or.inl ⟨rfl, rfl⟩, by rwa [w2]⟩
+  have h1 := hσ v
+  rw [w2] at hD h1
+  rw [w1, div_one, div_one] at h1
+  have h2 : Θ v t = 0 ↔ weierstrassSigma L v = 0 := by
+    rw [h1, mul_eq_zero, or_iff_right (mul_ne_zero (one_div_ne_zero hD) (Complex.exp_ne_zero _))]
+  rw [h2, weierstrassSigma_eq_zero_iff, PeriodPair.mem_lattice]
+  refine exists_congr fun m => exists_congr fun n => ⟨fun h => ?_, fun h => ?_⟩
+  · have h' : (m : ℂ) * 1 + n * t = v := h
+    linear_combination -h'
+  · change (m : ℂ) * 1 + n * t = v
+    linear_combination -h
+
 /-- The values `Θᵢ(0|t)` and the formulas (13) of p. 88 before division by `Θᵢ(0)`. -/
 theorem sigma_i_theta (h : IsDirect L a b) :
     (Θ₁ 0 (b / a) ≠ 0 ∧ Θ₂ 0 (b / a) ≠ 0 ∧ Θ₃ 0 (b / a) ≠ 0) ∧ ∀ u,
