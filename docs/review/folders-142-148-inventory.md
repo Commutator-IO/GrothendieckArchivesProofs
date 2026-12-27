@@ -88,19 +88,19 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 26–28 | modular dimension `Σ(3(g_α−1)+ν̂_α) = 3(g−1)+ν−s₁`; codimension `s₁`; `0` iff one vertex and no edge | E | — | checked; target A2; **done**: `Folder147StableGraphs` (`modularDim_eq_sum`, `modularDim_eq`, `modularDim_eq_ambientDim_iff_unique`) |
 | 28–30 | gluing morphism `M̂_{[G]} → M̂_{g,ν}`, closed immersion of multiplicities | M | — | opening read (p. 30) |
 | 31–40 | specialisation morphisms of MD-graphs, functoriality | E + M | — | reading only |
-| 46–47 | Prop.: contraction of a set of edges, unique up to unique isomorphism; stability through the fibres (p. 47 changes the letter of the set) | E | `SerreGraph.collapse` | checked; target A5 |
-| 48 | generalisations are the subsets of edges; `δ!` factorisations | E | — | checked; target A5 |
-| 51 | equivalent forms of modular dimension 0 | E | — | checked; target A3; **done** for a), b), d): `Folder147DimensionZero` (`Stable.modularDim_eq_zero_iff`, `IsMD.modularDim_eq_zero_iff_edges`); c), on specialisations, is left |
+| 46–47 | Prop.: contraction of a set of edges, unique up to unique isomorphism; stability through the fibres (p. 47 changes the letter of the set) | E | `SerreGraph.collapse` | checked; target A5; **done**: `Folder147Contraction` (`contract`, `pi0Equiv`, `contract_connected_iff`, `contract_totalGenus`, `stable_iff_component_stable`, `IsMD.contract`, `Generisation.ofContract`, `Generisation.existsUnique_iso`) |
+| 48 | generalisations are the subsets of edges; `δ!` factorisations | E | — | checked; target A5; **done** for the `2 ^ s₁` generisations and the « écart » (p. 48): `Folder147Contraction` (`Generisation.equivalent_iff`, `Generisation.exists_list`, `Generisation.exists_iso_of_contracted_eq_empty`); the order between generisations and the `δ!` factorisations (p. 49) are left |
+| 51 | equivalent forms of modular dimension 0 | E | — | checked; target A3; **done**: `Folder147DimensionZero` (`Stable.modularDim_eq_zero_iff`, `IsMD.modularDim_eq_zero_iff_edges`), and c) in `Folder147Contraction` (`IsMD.modularDim_eq_zero_iff_maximal`) |
 | 52–54 | the six graphs of dimension 0 in ambient dimension ≤ 2, with groups | E | — | checked; target A4; **done**, with the groups and not only their orders, and « these are all »: `Folder147DimensionZero` (`type_eq`, `IsMD.classification`), `Folder147AutomorphismGroups` (`autTripod` to `autLoopTail`, `fixLegs_tripod` to `fixLegs_loopTail`) |
 | 55–58 | graphs of codimension 0 and 1 and groups `𝔖₃×𝔖₂`, `𝔖₂×𝔖₂`, `𝔖₂` | E | — | checked (pp. 56–58); target A4; **done** for the three graphs with one edge and ambient dimension 2 (pp. 57–58): `Folder147AutomorphismGroups` (`IsMD.classification_one_edge`, `autThreeTwo`, `autLoopTwo`, `autGenusOneTwo`); the images in `𝔖₄` and the isolated vertices (70) are left |
 | 56–57 | subgroups of `𝔖₄`, given « sauf erreur » | R | — | reading only |
 | 58–60 | the strata in dimension 2 | E + M | — | reading only |
 | 60–62 | Euler characteristics `χ_!` of the strata and class of `M_{0,4}` | M | arithmetic only | opening read (p. 62) |
 | 62–64 | class of `M_{1,1}` and point count, formula (80) | E + M | — | **done**: `Folder147` (`class_M11`, `class_strata`, `pointCount_M11`) |
-| 67 | Prop.: dual graph of the boundary of `M̂_{0,5}` is the quotient of the dodecahedron's 1-skeleton (page heavily uncertain; p. 66 very illegible) | E + R | `SimpleGraph` | checked; clean statement A6, numerics |
-| 68 | transitivity on the 10 divisors and 15 points | E | — | checked; target A6 |
+| 67 | Prop.: dual graph of the boundary of `M̂_{0,5}` is the quotient of the dodecahedron's 1-skeleton (page heavily uncertain; p. 66 very illegible) | E + R | `SimpleGraph` | checked; clean statement A6, numerics; the proposition is left; the ten divisors and their intersections, stated clearly on p. 65, are proved in the combinatorial version: `Folder147BoundaryM05` (`BoundaryDivisor.existsUnique_cuts`, `BoundaryDivisor.Cuts.meets_iff_eq_or_disjoint`, `pairGraph_iso_petersen`) |
+| 68 | transitivity on the 10 divisors and 15 points | E | — | checked; target A6; **done** on the pairs of labels: `Folder147BoundaryM05` (`exists_perm_pair`, `exists_perm_disjoint`) |
 | 69–71 | strata of `M̂_{1,2}`; the page gives up the end of (88) | R | — | checked |
-| 71–74 | Prop.: in dimension `≥ 2` the boundary is connected (the page writes `g′+g″=0` where `g` is needed) | E + M | — | checked; combinatorial form A7 |
+| 71–74 | Prop.: in dimension `≥ 2` the boundary is connected (the page writes `g′+g″=0` where `g` is needed) | E + M | — | checked; combinatorial form A7; **done** for the combinatorial version and a graph with one vertex: `Folder147BoundaryConnected` (`BoundaryDivisor.joined`, `BoundaryStratum.joined`); the passage to the strata, and the graphs with several vertices, are left |
 | 75–88 | tubular neighbourhoods, multinormal bundles `S_C`, equivariant factorisations | M | — | opening read (p. 86) |
 | 89–94 | normalisation morphisms of MD-graphs | E | — | opening read (p. 94) |
 | 95–100 | Prop.: strict normalisations give isomorphisms of multiplicities; `M_G` contravariant | M | — | opening read (p. 100) |
@@ -345,7 +345,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 
 | Folder | E | E + other | Ét | M | R | lines | done (all or part) | checked (at least one page) | opening read only |
 |---|---|---|---|---|---|---|---|---|---|
-| 147 | 10 | 8 | 0 | 12 | 3 | 33 | 8 | 18 | 9 |
+| 147 | 10 | 8 | 0 | 12 | 3 | 33 | 12 | 18 | 9 |
 | 146 | 14 | 1 | 1 | 4 | 4 | 24 | 2 | 10 | 12 |
 | 148 | 10 | 3 | 0 | 4 | 3 | 20 | 2 | 9 | 10 |
 | 145 | 11 | 3 | 0 | 1 | 4 | 19 | 1 | 9 | 8 |
@@ -356,7 +356,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 132 | 3 | 5 | 0 | 1 | 3 | 12 | 0 | 9 | 3 |
 | 67 | 4 | 1 | 1 | 3 | 3 | 12 | 1 | 2 | 6 |
 | 159 | 1 | 1 | 0 | 6 | 0 | 8 | 0 | 2 | 4 |
-| total | 89 | 34 | 12 | 45 | 31 | 211 | 15 | 94 | 96 |
+| total | 89 | 34 | 12 | 45 | 31 | 211 | 19 | 94 | 96 |
 
 Every line is counted in one class. « Done » lines are counted by class too, and appear in « checked » only when their status
 says so. The remaining lines were located through the reading only. Lines group what a page or a run of pages states.

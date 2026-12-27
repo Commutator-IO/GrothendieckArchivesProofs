@@ -20,10 +20,10 @@ is « have a common specialisation » (`MarkedGraph.Meets`).
 
 * `BoundaryDivisor.Cuts.of_meets`: in genus `0`, for any `I`, if two divisors meet, the partitions
   of `I` which they define are nested.
-* `BoundaryDivisor.existsUnique_cuts`, `BoundaryDivisor.exists_cuts`: for five labels, the divisors
-  are given by the pairs of labels.
-* `BoundaryDivisor.meets_iff_disjoint`: two different divisors meet if and only if the pairs are
-  disjoint.
+* `BoundaryDivisor.existsUnique_cuts`, `BoundaryDivisor.exists_cuts_pair`: for five labels,
+  the divisors are given by the pairs of labels.
+* `BoundaryDivisor.Cuts.meets_iff_eq_or_disjoint`: two divisors meet if and only if the pairs
+  are equal or disjoint.
 * `pairGraph_iso_petersen`: the graph of the pairs, two being joined when they are disjoint, is the
   Petersen graph `Folder69Petersen.petersen`; it has ten vertices, fifteen edges, three at each
   vertex (`card_pairs`, `card_edgeFinset_pairGraph`, `pairGraph_isRegular`).
