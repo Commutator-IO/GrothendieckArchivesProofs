@@ -153,6 +153,7 @@ public import Buffalo.CategoryTheory.Envelope
 public import Buffalo.CategoryTheory.EnvelopeTheorems
 public import Buffalo.CategoryTheory.FinitePresentation
 public import Buffalo.CategoryTheory.FractionLimits
+public import Buffalo.CategoryTheory.FunctorCategoryAccessible
 public import Buffalo.CategoryTheory.GenerationNotions
 public import Buffalo.CategoryTheory.GroupGeneration
 public import Buffalo.CategoryTheory.GroupsMonadic
