@@ -46,10 +46,10 @@ identity on `𝔖₃`, the group `ℳ^{!∼}_{0,3}` of (1), (5) and (8), pages 1
 
 ## What is not proved
 
-A criterion for the endomorphism of a solution to be bijective. A margin of page 210 leaves aside
-the « condition liminaire » on the generating relations; page 74, b) asks that `σ_∞` and `g ρ`
-generate `𝔊̂⁺_{0,3}` topologically. The parametrisation on page 74 by an element of `Π̂_{0,3}/L_0`
-and a multiplier.
+That the endomorphism of a solution is bijective. A margin of page 210 leaves aside the « condition
+liminaire » on the generating relations; page 74, b) asks that `σ_∞` and `g ρ` generate `𝔊̂⁺_{0,3}`
+topologically. `Folder140_3Hopf` proves that this is a criterion, and `Folder140_3Datum` has the
+parametrisation of page 74 by an element of `Π̂_{0,3}/L_0` and a multiplier.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
