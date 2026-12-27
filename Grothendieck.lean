@@ -160,9 +160,13 @@ public import Grothendieck.CategoryTheory.Folder137
 public import Grothendieck.CategoryTheory.Folder138Groupoids
 public import Grothendieck.CategoryTheory.Folder142Classes
 public import Grothendieck.CategoryTheory.Folder142Cocycles
+public import Grothendieck.CategoryTheory.Folder142Conditions
 public import Grothendieck.CategoryTheory.Folder142Covering
 public import Grothendieck.CategoryTheory.Folder142Generators
 public import Grothendieck.CategoryTheory.Folder142Lifting
+public import Grothendieck.CategoryTheory.Folder142Orbits
+public import Grothendieck.CategoryTheory.Folder143Extensions
+public import Grothendieck.CategoryTheory.Folder146TorsorGroupoid
 public import Grothendieck.CategoryTheory.Folder157Derivateurs
 public import Grothendieck.CategoryTheory.Folder157DerivateursAxioms
 public import Grothendieck.CategoryTheory.Folder157DerivateursCor
@@ -334,6 +338,8 @@ public import Grothendieck.GroupTheory.Folder141
 public import Grothendieck.GroupTheory.Folder141Cartographic
 public import Grothendieck.GroupTheory.Folder141Schreier
 public import Grothendieck.GroupTheory.Folder144Dihedral
+public import Grothendieck.GroupTheory.Folder145Automorphisms
+public import Grothendieck.GroupTheory.Folder145Rectifiers
 public import Grothendieck.GroupTheory.Folder146Extension
 public import Grothendieck.GroupTheory.Folder146Presentation
 public import Grothendieck.GroupTheory.Folder71Hurwitz
