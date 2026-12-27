@@ -338,6 +338,123 @@ theorem restrict_isEquivalence (Q : ObjectProperty (E ⥤ F)) (R : ObjectPropert
     exact ⟨⟨G, hG⟩, ⟨R.isoMk e⟩⟩⟩
   exact {}
 
+/-- The restriction along `i` of the functors of a class `Q`. -/
+abbrev restrictAll (Q : ObjectProperty (E ⥤ F)) : Q.FullSubcategory ⥤ (C ⥤ F) :=
+  Q.ι ⋙ (whiskeringLeft C E F).obj i
+
+/-- The case of `restrict_isEquivalence` where the class `R` is that of all functors. -/
+theorem restrictAll_isEquivalence (Q : ObjectProperty (E ⥤ F))
+    (h₁ : ∀ G, Q G → ∀ X, IsExtendedAt i G X)
+    (h₂ : ∀ A : C ⥤ F, ∃ G, Q G ∧ Nonempty (i ⋙ G ≅ A)) : (restrictAll i Q).IsEquivalence := by
+  have := restrict_isEquivalence i Q ⊤ (fun _ _ => trivial) h₁ (fun A _ => h₂ A)
+  have : (⊤ : ObjectProperty (C ⥤ F)).ι.IsEquivalence :=
+    (ObjectProperty.topEquivalence (C ⥤ F)).isEquivalence_functor
+  exact Functor.isEquivalence_trans (restrict i Q ⊤ (fun _ _ => trivial)) (ObjectProperty.ι _)
+
+/-! ## Envelopes under colimits of given types -/
+
+section ColimEnvelope
+
+universe t w w'
+
+variable {α : Type t} (J : α → Type w) [∀ a, Category.{w'} (J a)]
+
+/-- `i : C ⥤ E` is an envelope of `C` under colimits of the shapes `J a` (criterion): `i` is fully
+faithful, its values are "`J`-presentable", and `E` is generated from them by iterated colimits
+of the shapes `J a`. The universal property is `IsColimEnvelope.isEquivalence`. -/
+structure IsColimEnvelope : Prop where
+  full : i.Full
+  faithful : i.Faithful
+  presentable : ∀ (X : C) (a : α), PreservesColimitsOfShape (J a) (coyoneda.obj (op (i.obj X)))
+  generates : ∀ Y, (ObjectProperty.ofObj i.obj).colimitsClosure J Y
+
+variable {i J}
+
+/-- **Universal property of the envelope.** If `F` has colimits of the shapes `J a`, restriction
+along `i` is an equivalence from the functors `E ⥤ F` commuting with these colimits to all
+functors `C ⥤ F`. -/
+theorem IsColimEnvelope.isEquivalence (h : IsColimEnvelope i J) (F : Type u₃) [Category.{v₃} F]
+    [∀ a, HasColimitsOfShape (J a) F] (Q : ObjectProperty (E ⥤ F))
+    (hQ : ∀ G, Q G ↔ ∀ a, PreservesColimitsOfShape (J a) G) :
+    (restrictAll i Q).IsEquivalence := by
+  have := h.full
+  have := h.faithful
+  have := h.presentable
+  refine restrictAll_isEquivalence i Q (fun G hG X => ?_) (fun A => ?_)
+  · have := (hQ G).1 hG
+    induction h.generates X with
+    | of_mem X hX => obtain ⟨Y⟩ := hX; exact isExtendedAt_obj i G Y
+    | of_isoClosure e _ hX => exact (IsExtendedAt i G).prop_of_iso e hX
+    | of_colimitPresentation pres _ hX =>
+      exact isExtendedAt_of_isColimit i G pres.diag pres.isColimit hX
+  · have : i.HasPointwiseLeftKanExtension A := fun X => by
+      induction h.generates X with
+      | of_mem X hX =>
+        obtain ⟨Y⟩ := hX
+        exact ⟨_, colimitOfDiagramTerminal CostructuredArrow.mkIdTerminal _⟩
+      | of_isoClosure e _ hX => exact (hasPointwiseLeftKanExtensionAt_iff_of_iso i A e).1 hX
+      | of_colimitPresentation pres _ hX =>
+        exact hasPointwiseAt_of_isColimit i A pres.diag pres.isColimit hX
+    let L := pointwiseLeftKanExtension i A
+    let hL := pointwiseLeftKanExtensionIsPointwiseLeftKanExtension i A
+    refine ⟨L, (hQ L).2 (fun a => ⟨fun {K} =>
+      preservesColimit_of_isPointwise i (LeftExtension.mk _ (pointwiseLeftKanExtensionUnit i A))
+        hL K⟩), ⟨?_⟩⟩
+    have (X : C) : IsIso ((pointwiseLeftKanExtensionUnit i A).app X) :=
+      (hL (i.obj X)).isIso_hom_app
+    have : IsIso (pointwiseLeftKanExtensionUnit i A) := NatIso.isIso_of_isIso_app _
+    exact (asIso (pointwiseLeftKanExtensionUnit i A)).symm
+
+/-- In an envelope, every object is the canonical colimit of the objects of `C` over it: `i` is
+strictly generating (dense). -/
+theorem IsColimEnvelope.isDense (h : IsColimEnvelope i J) : i.IsDense where
+  isDenseAt Y := by
+    have := h.full
+    have := h.faithful
+    have := h.presentable
+    have e : i.isDenseAt = IsExtendedAt i (𝟭 E) := by
+      rw [isDenseAt_eq_isPointwiseLeftKanExtensionAt]
+      rfl
+    rw [e]
+    induction h.generates Y with
+    | of_mem X hX => obtain ⟨Y⟩ := hX; exact isExtendedAt_obj i _ Y
+    | of_isoClosure e _ hX => exact (IsExtendedAt i _).prop_of_iso e hX
+    | of_colimitPresentation pres _ hX =>
+      exact isExtendedAt_of_isColimit i _ pres.diag pres.isColimit hX
+
+variable (i J)
+
+/-- Existence of envelopes: if `i : C ⥤ E` is fully faithful and the `Hom(i(X), -)` commute with
+the colimits of the shapes `J a`, which exist in `E`, the closure of `C` in `E` under these
+colimits is an envelope of `C`. -/
+theorem isColimEnvelope_closure [i.Full] [i.Faithful] [∀ a, HasColimitsOfShape (J a) E]
+    (h : ∀ (X : C) (a : α), PreservesColimitsOfShape (J a) (coyoneda.obj (op (i.obj X)))) :
+    IsColimEnvelope (((ObjectProperty.ofObj i.obj).colimitsClosure J).lift i
+      (fun X => ObjectProperty.le_colimitsClosure _ J _ (ObjectProperty.ofObj_apply _ X))) J where
+  full := inferInstance
+  faithful := inferInstance
+  presentable X a := by
+    have := h X a
+    exact preservesColimitsOfShape_of_natIso (F := ObjectProperty.ι _ ⋙ coyoneda.obj (op (i.obj X)))
+      (NatIso.ofComponents (fun Y => Equiv.toIso
+        { toFun := fun g : i.obj X ⟶ Y.obj => ObjectProperty.homMk g
+          invFun := fun g => g.hom
+          left_inv := fun _ => rfl
+          right_inv := fun _ => rfl }) (fun _ => rfl))
+  generates := by
+    rintro ⟨Y, hY⟩
+    induction hY with
+    | of_mem X hX => obtain ⟨Y⟩ := hX; exact .of_mem _ (ObjectProperty.ofObj_apply _ Y)
+    | of_isoClosure e hX hX' => exact .of_isoClosure (ObjectProperty.isoMk _ e) hX'
+    | of_colimitPresentation pres hX hX' =>
+      exact .of_colimitPresentation
+        { diag := ObjectProperty.lift _ pres.diag hX
+          ι := { app j := ObjectProperty.homMk (pres.ι.app j)
+                 naturality j j' f := ObjectProperty.hom_ext _ (pres.ι.naturality f) }
+          isColimit := isColimitOfReflects (ObjectProperty.ι _) pres.isColimit } hX'
+
+end ColimEnvelope
+
 end
 
 end Buffalo.Topos.Envelope
