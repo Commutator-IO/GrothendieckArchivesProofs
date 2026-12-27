@@ -70,6 +70,7 @@ public import Buffalo.AlgebraicGeometry.AGPart06f
 public import Buffalo.AlgebraicGeometry.AGPart06g
 public import Buffalo.AlgebraicGeometry.AGPart06h
 public import Buffalo.AlgebraicGeometry.AGPart06i
+public import Buffalo.AlgebraicGeometry.AGPart06j
 public import Buffalo.AlgebraicGeometry.AGPart07
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleMordell
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleStacks
