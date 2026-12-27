@@ -158,6 +158,7 @@ public import Buffalo.CategoryTheory.ToposClassifiedPoints
 public import Buffalo.CategoryTheory.ToposEssential
 public import Buffalo.CategoryTheory.ToposWithoutPoints
 public import Buffalo.CategoryTheory.ToposSubtopoiPoints
+public import Buffalo.CategoryTheory.ToposTorsors
 public import Buffalo.Topology.EtaleSpaces
 public import Buffalo.Topology.EtaleSheafTopos
 public import Buffalo.Topology.EquivariantEtale
