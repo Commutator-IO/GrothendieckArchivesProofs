@@ -24,6 +24,9 @@ public import Buffalo.AlgebraicGeometry.AGPart03a
 public import Buffalo.AlgebraicGeometry.AGPart03b
 public import Buffalo.AlgebraicGeometry.AGPart03boards
 public import Buffalo.AlgebraicGeometry.AGPart03c
+public import Buffalo.AlgebraicGeometry.AGPart03d
+public import Buffalo.AlgebraicGeometry.AGPart03e
+public import Buffalo.AlgebraicGeometry.AGPart03f
 public import Buffalo.AlgebraicGeometry.AGPart04
 public import Buffalo.AlgebraicGeometry.AGPart04Stacks
 public import Buffalo.AlgebraicGeometry.AGPart04a
@@ -31,6 +34,7 @@ public import Buffalo.AlgebraicGeometry.AGPart04b
 public import Buffalo.AlgebraicGeometry.AGPart04boards
 public import Buffalo.AlgebraicGeometry.AGPart04c
 public import Buffalo.AlgebraicGeometry.AGPart04d
+public import Buffalo.AlgebraicGeometry.AGPart04e
 public import Buffalo.AlgebraicGeometry.AGPart05
 public import Buffalo.AlgebraicGeometry.AGPart05Stacks
 public import Buffalo.AlgebraicGeometry.AGPart05a
