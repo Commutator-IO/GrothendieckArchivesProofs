@@ -299,9 +299,12 @@ public import Grothendieck.Combinatorics.Folder81
 public import Grothendieck.Combinatorics.Folder81Trees
 public import Grothendieck.Combinatorics.Folder83Icosahedron
 public import Grothendieck.Combinatorics.Folder88
+public import Grothendieck.Combinatorics.Folder88Geodesic
+public import Grothendieck.Combinatorics.Folder88Geometries
 public import Grothendieck.Combinatorics.Folder88Hyperbolic
 public import Grothendieck.Combinatorics.Folder88MapOrders
 public import Grothendieck.Combinatorics.Folder88Maps
+public import Grothendieck.Combinatorics.Folder88Mirrors
 public import Grothendieck.Combinatorics.Folder88PingPong
 public import Grothendieck.Combinatorics.Folder88Trichotomy
 public import Grothendieck.Combinatorics.Folder89
