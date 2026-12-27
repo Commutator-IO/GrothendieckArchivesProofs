@@ -49,6 +49,8 @@ opposite half-spaces is used only for existence, through the action of `diag(1, 
   (`PreTheory`, `Theory` without `card`), `card Ω(V) = 2` follows from `Ω(0) ≃ {±1}` and the
   bijectivity of the Stokes maps, by induction on the dimension; so `PreTheory.toTheory`.
 * `page49_lemma1`: Lemme 1 of p. 49, a map between two-element sets.
+* `page49_lemma2`: Lemme 2 of p. 49, `φ : P × Q → R` factors through a bijection
+  `P ∧ Q ≃ R` iff `φ(x, ·)` is bijective and `φ(x', ·) = a_R ∘ φ(x, ·)`.
 * `exists_theory`: Th. c), « Existence d'une théorie de l'orientation ? », a question on the
   page — the usual orientations form a theory (`Model.theory`), so the statements above are
   not vacuous. `Ω(V)` is Mathlib's `Orientation ℝ V (Fin (finrank ℝ V))`, `GL` acts by
@@ -174,6 +176,71 @@ theorem page49_lemma1 (hP : Nat.card P = 2) (hQ : Nat.card Q = 2) (φ : P → Q)
   rcases eq_or_other hP y z with hz | hz
   · exact h (hz ▸ rfl)
   · exact h (by rw [hz, e])
+
+theorem other_other (hP : Nat.card P = 2) (x : P) : other (other x) = x :=
+  two_elem hP (other_ne hP _) (other_ne hP x).symm
+
+variable {R : Type*}
+
+/-- The relation `(u, v) ∼ (a u, a v)` on `P × Q`, whose quotient is `P ∧ Q`. -/
+def wedgeRel (p q : P × Q) : Prop := q.1 = other p.1 ∧ q.2 = other p.2
+
+/-- **Page 49, Lemme 2.** For `P`, `Q`, `R` of cardinal 2, `φ : P × Q → R` and `x ∈ P`,
+`x' = a x`: a) `φ` factors through a bijection `P ∧ Q → R`, `P ∧ Q` the quotient of `P × Q` by
+`(u, v) ∼ (a u, a v)`, iff b) `φ_x = φ(x, ·)` is bijective and `φ_{x'} = a_R ∘ φ_x`. -/
+@[montpellier "68, 49"]
+theorem page49_lemma2 (hP : Nat.card P = 2) (hQ : Nat.card Q = 2) (hR : Nat.card R = 2)
+    (φ : P × Q → R) (x : P) :
+    (∃ ψ : Quot (wedgeRel (P := P) (Q := Q)) → R, Function.Bijective ψ ∧
+        ∀ p, φ p = ψ (Quot.mk _ p)) ↔
+      Function.Bijective (fun y => φ (x, y)) ∧ ∀ y, φ (other x, y) = other (φ (x, y)) := by
+  have hsw : ∀ v : Q, Quot.mk (wedgeRel (P := P) (Q := Q)) (other x, v) =
+      Quot.mk _ (x, other v) := fun v =>
+    (Quot.sound (show wedgeRel (x, other v) (other x, v) from ⟨rfl, (other_other hQ v).symm⟩)).symm
+  have : Nonempty Q := (Nat.card_pos_iff.1 (by omega)).1
+  have y₀ : Q := Classical.arbitrary Q
+  have hnorm : ∀ p : P × Q, ∃ w, Quot.mk (wedgeRel (P := P) (Q := Q)) p = Quot.mk _ (x, w) :=
+    fun p => by
+      rcases eq_or_other hP x p.1 with h | h
+      · exact ⟨p.2, by rw [← h]⟩
+      · exact ⟨other p.2, by rw [← hsw, ← h]⟩
+  constructor
+  · rintro ⟨ψ, hψ, hφ⟩
+    have hsurj : Function.Surjective fun y => φ (x, y) := fun z => by
+      obtain ⟨q, rfl⟩ := hψ.2 z
+      induction q using Quot.ind with
+      | mk p =>
+        obtain ⟨w, hw⟩ := hnorm p
+        exact ⟨w, by simp only [hφ, hw]⟩
+    have hinj := (page49_lemma1 hQ hR (fun y => φ (x, y)) y₀).2.1.2 hsurj
+    have he := (page49_lemma1 hQ hR (fun y => φ (x, y)) y₀).2.2.2.1.1 hinj
+    refine ⟨⟨hinj, hsurj⟩, fun y => ?_⟩
+    rw [hφ, hsw, ← hφ]
+    exact he y
+  · rintro ⟨hb, hx'⟩
+    have he := (page49_lemma1 hQ hR (fun y => φ (x, y)) y₀).2.2.2.1.1 hb.1
+    have hinv : ∀ u v, φ (other u, other v) = φ (u, v) := fun u v => by
+      rcases eq_or_other hP x u with rfl | rfl
+      · rw [hx', he v, other_other hR]
+      · rw [other_other hP, hx']
+        exact he v
+    refine ⟨Quot.lift φ fun p q h => ?_, ⟨fun q₁ q₂ h => ?_, fun z => ?_⟩, fun p => rfl⟩
+    · obtain ⟨u, v⟩ := p
+      obtain ⟨u', v'⟩ := q
+      obtain ⟨h1, h2⟩ := h
+      change u' = other u at h1
+      change v' = other v at h2
+      rw [h1, h2, hinv]
+    · induction q₁ using Quot.ind with
+      | mk p₁ =>
+        induction q₂ using Quot.ind with
+        | mk p₂ =>
+          obtain ⟨w₁, hw₁⟩ := hnorm p₁
+          obtain ⟨w₂, hw₂⟩ := hnorm p₂
+          rw [hw₁, hw₂] at h ⊢
+          rw [hb.1 h]
+    · obtain ⟨y, hy⟩ := hb.2 z
+      exact ⟨Quot.mk _ (x, y), hy⟩
 
 end TwoElements
 
