@@ -297,8 +297,11 @@ noncomputable def mulEquiv : PresentedGroup (Set.range D.relators) ≃* E := D.i
 
 end ExtensionData
 
-/-- P. 80, *NB*: when the image of `L` is central in `E`, one can take `Mᵢⱼ = aⱼ`, and the relations
-(2) say that `x̃ᵢ` and `aⱼ` commute. -/
+/-- P. 80, *NB*: when the image of `L` is central in `E`, one can take `Mᵢⱼ = aⱼ`, and the
+relations (2) say that `x̃ᵢ` and `aⱼ` commute. What is formalised is the relation (2') displayed on
+the page, `x̃ᵢ aⱼ x̃ᵢ⁻¹ = aⱼ`. The page introduces it by taking for the `Mᵢⱼ` « les mots vides »;
+this does not give (2'): in the relations (2) as they stand, empty words would give
+`x̃ᵢ aⱼ x̃ᵢ⁻¹ = 1`. -/
 @[montpellier "146, 80"]
 def ExtensionData.ofCentral {X : GroupExtension L E Q} {x : I → Q} {R : A → FreeGroup I}
     {a : J → L} {S : B → FreeGroup J} (hX : X.inl.range ≤ Subgroup.center E)
