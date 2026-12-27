@@ -203,6 +203,9 @@ public import Grothendieck.Combinatorics.Folder133FiniteSets
 public import Grothendieck.Combinatorics.Folder133Go
 public import Grothendieck.Combinatorics.Folder138
 public import Grothendieck.Combinatorics.Folder147AutomorphismGroups
+public import Grothendieck.Combinatorics.Folder147BoundaryConnected
+public import Grothendieck.Combinatorics.Folder147BoundaryM05
+public import Grothendieck.Combinatorics.Folder147Contraction
 public import Grothendieck.Combinatorics.Folder147DimensionZero
 public import Grothendieck.Combinatorics.Folder147StableGraphs
 public import Grothendieck.Combinatorics.Folder148
