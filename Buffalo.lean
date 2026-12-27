@@ -190,4 +190,5 @@ public import Buffalo.Topology.GluingSpaces
 public import Buffalo.CategoryTheory.ToposLocalization
 public import Buffalo.CategoryTheory.ToposBicategory
 public import Buffalo.CategoryTheory.ToposDominating
+public import Buffalo.CategoryTheory.ToposProObjects
 @[expose] public section
