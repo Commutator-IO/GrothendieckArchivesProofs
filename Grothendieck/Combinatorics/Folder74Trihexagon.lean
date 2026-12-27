@@ -24,6 +24,8 @@ A trihexagon is a set of three mutually disjoint pavés of the cubic graph `Fold
   three diagonals of each of its pavés, `card_bit9`): the stabiliser permutes them by triples
   (`bit9_perm`) and acts faithfully on them, an automorphism fixing each of them being the
   identity.
+* `page25_bit9_struct`: the action on the nine bitriads is an isomorphism of the stabiliser onto
+  the group `wr` of the nine-set with its partition into three triples (order `1296 = 6 · 6³`).
 
 ## Implementation notes
 
@@ -35,9 +37,7 @@ computation).
 
 ## Not formalised
 
-That the image in the permutations of the nine bitriads is the whole group of the partition into
-three triples (both have order `1296`; the order of that group is not computed in Lean); the
-orbits on the triads (p. 60).
+The orbits on the triads (p. 60) are in `Folder74Orbits`.
 
 ## References
 
@@ -255,5 +255,196 @@ permutations of nine elements keeping a partition into three parts of three. -/
 theorem page25_bit9 {g : C ≃g C} (hg : ∀ b ∈ bit9, b.image g = b) : g = 1 := by
   refine RelIso.ext fun x => cb_sep (g x) x fun k j => ?_
   exact cnt_map (A := cb k j) (hg _ (cb_mem k j)) x
+
+/-! ## The image: the group of the partitioned nine-set -/
+
+/-- The three pavés of `T0`, indexed. -/
+def Zk : Fin 3 → Finset (Fin 27) := ![X₀, X₁, X₂]
+
+theorem Zk_inj : Injective Zk := fun k l h => by
+  revert k l
+  decide
+
+theorem mem_T0 {Z : Finset (Fin 27)} : Z ∈ T0 ↔ ∃ k, Zk k = Z := by
+  constructor
+  · intro hZ
+    simp only [T0, Finset.mem_insert, Finset.mem_singleton] at hZ
+    rcases hZ with rfl | rfl | rfl
+    exacts [⟨0, rfl⟩, ⟨1, rfl⟩, ⟨2, rfl⟩]
+  · rintro ⟨k, rfl⟩
+    revert k
+    decide
+
+theorem cb_mem' : ∀ k j, cb k j ∈ diagT (Zk k) := by
+  have d0 : ∀ j, diagM j ∈ diagT X₀ := fun j => (mem_diagT_X₀ _).2 ⟨j, rfl⟩
+  intro k j
+  match k with
+  | 0 => exact d0 j
+  | 1 =>
+    change (diagM j).image c3 ∈ diagT X₁
+    rw [← c3_img.1, diagT_image]
+    exact Finset.mem_image_of_mem (Finset.image c3) (d0 j)
+  | 2 =>
+    change ((diagM j).image c3).image c3 ∈ diagT X₂
+    rw [← c3_img.2.1, diagT_image, ← c3_img.1, diagT_image]
+    exact Finset.mem_image_of_mem (Finset.image c3)
+      (Finset.mem_image_of_mem (Finset.image c3) (d0 j))
+
+theorem card_diagT_le : ∀ k, (diagT (Zk k)).card ≤ 3 := by
+  have h0 : (diagT X₀).card ≤ 3 := by
+    rw [diagT_X₀_eq]
+    exact Finset.card_image_le.trans (by rw [Finset.card_univ, Fintype.card_fin])
+  have h1 : (diagT X₁).card ≤ 3 := by
+    rw [← c3_img.1, diagT_image]
+    exact Finset.card_image_le.trans h0
+  have h2 : (diagT X₂).card ≤ 3 := by
+    rw [← c3_img.2.1, diagT_image]
+    exact Finset.card_image_le.trans h1
+  intro k
+  match k with
+  | 0 => exact h0
+  | 1 => exact h1
+  | 2 => exact h2
+
+/-- The three diagonals of the pavé `Zk k` are the `cb k j`. -/
+theorem diagT_Zk (k : Fin 3) : diagT (Zk k) = Finset.univ.image (cb k) := by
+  have inj : Injective (cb k) := fun j l h => congrArg Prod.snd (cb_inj (k, j) (k, l) h)
+  refine (Finset.eq_of_subset_of_card_le (fun d hd => ?_) ?_).symm
+  · obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hd
+    exact cb_mem' k j
+  · rw [Finset.card_image_of_injective _ inj, Finset.card_univ, Fintype.card_fin]
+    exact card_diagT_le k
+
+/-- The bitriad of index `p`. -/
+def cbf (p : Fin 3 × Fin 3) : Finset (Fin 27) := cb p.1 p.2
+
+theorem cbf_inj : Injective cbf := fun p q h => cb_inj p q h
+
+/-- The index of the pavé `(Zk k).image g`. -/
+noncomputable def πf (g : C ≃g C) (k : Fin 3) : Fin 3 := invFun Zk ((Zk k).image g)
+
+theorem πf_spec {g : C ≃g C} (hg : g ∈ stabT) (k : Fin 3) : Zk (πf g k) = (Zk k).image g :=
+  invFun_eq (mem_T0.1 ((hg _).1 (mem_T0.2 ⟨k, rfl⟩)))
+
+theorem πf_inj {g : C ≃g C} (hg : g ∈ stabT) : Injective (πf g) := fun k l h => by
+  have e := congrArg Zk h
+  rw [πf_spec hg, πf_spec hg] at e
+  exact Zk_inj (Finset.image_injective g.injective e)
+
+theorem img_cbf {g : C ≃g C} (hg : g ∈ stabT) (p : Fin 3 × Fin 3) :
+    ∃ j, cbf (πf g p.1, j) = (cbf p).image g := by
+  have h := Finset.mem_image_of_mem (Finset.image g) (cb_mem' p.1 p.2)
+  rw [← diagT_image, ← πf_spec hg, diagT_Zk] at h
+  obtain ⟨j, -, e⟩ := Finset.mem_image.1 h
+  exact ⟨j, e⟩
+
+/-- The action of `g` on the indices of the nine bitriads. -/
+noncomputable def act (g : C ≃g C) (p : Fin 3 × Fin 3) : Fin 3 × Fin 3 :=
+  invFun cbf ((cbf p).image g)
+
+theorem act_spec {g : C ≃g C} (hg : g ∈ stabT) (p : Fin 3 × Fin 3) :
+    cbf (act g p) = (cbf p).image g :=
+  invFun_eq ⟨_, (img_cbf hg p).choose_spec⟩
+
+theorem act_fst {g : C ≃g C} (hg : g ∈ stabT) (p : Fin 3 × Fin 3) : (act g p).1 = πf g p.1 := by
+  obtain ⟨j, e⟩ := img_cbf hg p
+  rw [← act_spec hg] at e
+  rw [← cbf_inj e]
+
+theorem act_inj {g : C ≃g C} (hg : g ∈ stabT) : Injective (act g) := fun p q h => by
+  have e := congrArg cbf h
+  rw [act_spec hg, act_spec hg] at e
+  exact cbf_inj (Finset.image_injective g.injective e)
+
+/-- The permutation of the nine bitriads (indexed by `Fin 3 × Fin 3`, the first coordinate being
+the pavé of `T0`) induced by an element of the stabiliser of `T0`. -/
+noncomputable def bitHom : stabT →* Equiv.Perm (Fin 3 × Fin 3) where
+  toFun g := Equiv.ofBijective (act g.val) (Finite.injective_iff_bijective.mp (act_inj g.property))
+  map_one' := Equiv.ext fun p => cbf_inj (by
+    change cbf (act 1 p) = cbf p
+    rw [act_spec (one_mem stabT)]
+    change (cbf p).image id = cbf p
+    exact Finset.image_id)
+  map_mul' g h := Equiv.ext fun p => cbf_inj (by
+    change cbf (act (g.val * h.val) p) = cbf (act g.val (act h.val p))
+    rw [act_spec (mul_mem g.property h.property), act_spec g.property, act_spec h.property]
+    change (cbf p).image (g.val ∘ h.val) = _
+    rw [← Finset.image_image])
+
+theorem bitHom_apply (g : stabT) (p : Fin 3 × Fin 3) : cbf (bitHom g p) = (cbf p).image g.val :=
+  act_spec g.property p
+
+/-- The permutations of `Fin 3 × Fin 3` keeping the partition into the three fibres of the first
+projection: the group of a nine-set with a partition into three parts of three. -/
+def wr : Subgroup (Equiv.Perm (Fin 3 × Fin 3)) where
+  carrier := {σ | ∃ π : Equiv.Perm (Fin 3), ∀ p, (σ p).1 = π p.1}
+  mul_mem' {a b} ha hb := by
+    obtain ⟨π, hπ⟩ := ha
+    obtain ⟨ρ, hρ⟩ := hb
+    exact ⟨π * ρ, fun p => by rw [Equiv.Perm.mul_apply, hπ, hρ, Equiv.Perm.mul_apply]⟩
+  one_mem' := ⟨1, fun _ => rfl⟩
+  inv_mem' {a} ha := by
+    obtain ⟨π, hπ⟩ := ha
+    refine ⟨π⁻¹, fun p => ?_⟩
+    have e := hπ (a⁻¹ p)
+    rw [show a (a⁻¹ p) = p from a.apply_symm_apply p] at e
+    rw [e]
+    exact (π.symm_apply_apply _).symm
+
+theorem bitHom_mem (g : stabT) : bitHom g ∈ wr :=
+  ⟨Equiv.ofBijective (πf g.val) (Finite.injective_iff_bijective.mp (πf_inj g.property)),
+    fun p => act_fst g.property p⟩
+
+theorem bitHom_injective : Injective bitHom := by
+  rw [injective_iff_map_eq_one]
+  intro g hg
+  have fix : ∀ b ∈ bit9, b.image g.val = b := by
+    intro b hb
+    have sub : (Finset.univ.image cbf) ⊆ bit9 := fun b hb => by
+      obtain ⟨p, -, rfl⟩ := Finset.mem_image.1 hb
+      exact cb_mem p.1 p.2
+    have e : Finset.univ.image cbf = bit9 := Finset.eq_of_subset_of_card_le sub (by
+      rw [card_bit9, Finset.card_image_of_injective _ cbf_inj, Finset.card_univ]
+      rfl)
+    rw [← e] at hb
+    obtain ⟨p, -, rfl⟩ := Finset.mem_image.1 hb
+    rw [← bitHom_apply, hg]
+    rfl
+  exact Subtype.ext (page25_bit9 fix)
+
+theorem fib_inj {σ : Equiv.Perm (Fin 3 × Fin 3)} (hσ : σ ∈ wr) (i : Fin 3) :
+    Injective fun j => (σ (i, j)).2 := fun j l h => by
+  obtain ⟨π, hπ⟩ := hσ
+  have e : σ (i, j) = σ (i, l) := Prod.ext (by rw [hπ, hπ]) h
+  exact congrArg Prod.snd (σ.injective e)
+
+/-- A permutation keeping the partition: the permutation of the parts and those of the fibres. -/
+noncomputable def wrData (σ : wr) : Equiv.Perm (Fin 3) × (Fin 3 → Equiv.Perm (Fin 3)) :=
+  (Classical.choose σ.property, fun i =>
+    Equiv.ofBijective _ (Finite.injective_iff_bijective.mp (fib_inj σ.property i)))
+
+theorem wrData_injective : Injective wrData := fun σ τ e => by
+  refine Subtype.ext (Equiv.ext fun p => Prod.ext ?_ ?_)
+  · rw [Classical.choose_spec σ.property p, Classical.choose_spec τ.property p]
+    exact congrArg (fun x => x.1 p.1) e
+  · exact congrArg (fun x => x.2 p.1 p.2) e
+
+theorem card_wr_le : Nat.card wr ≤ 1296 := by
+  refine (Nat.card_le_card_of_injective _ wrData_injective).trans ?_
+  rw [Nat.card_prod, Nat.card_fun, Folder74Stabilisers.card_perm3, Nat.card_eq_fintype_card,
+    Fintype.card_fin]
+  decide
+
+/-- **Page 25.** The stabiliser of a trihexagon is the group of its nine bitriads with their
+partition into three triples (« 9 éléments munis d'une partition en trois parties équipotentes »):
+`bitHom`, its action on the bitriads, is an isomorphism onto the group `wr` of permutations of
+`Fin 3 × Fin 3` keeping the fibres of the first projection, of order `1296 = 6 · 6³`. -/
+@[montpellier "74, 25"]
+theorem page25_bit9_struct :
+    Bijective (bitHom.codRestrict wr bitHom_mem) ∧ Nat.card wr = 1296 := by
+  have inj : Injective (bitHom.codRestrict wr bitHom_mem) := fun g h e =>
+    bitHom_injective (congrArg Subtype.val e)
+  have hb := inj.bijective_of_nat_card_le (card_wr_le.trans card_stabT.ge)
+  exact ⟨hb, (Nat.card_congr (Equiv.ofBijective _ hb)).symm.trans card_stabT⟩
 
 end Grothendieck.Folder74Trihexagon

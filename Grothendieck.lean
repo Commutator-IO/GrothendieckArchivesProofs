@@ -199,6 +199,7 @@ public import Grothendieck.Combinatorics.Folder74Groups
 public import Grothendieck.Combinatorics.Folder74Hexagons
 public import Grothendieck.Combinatorics.Folder74Lines
 public import Grothendieck.Combinatorics.Folder74Loops
+public import Grothendieck.Combinatorics.Folder74Orbits
 public import Grothendieck.Combinatorics.Folder74Orders
 public import Grothendieck.Combinatorics.Folder74Positions
 public import Grothendieck.Combinatorics.Folder74Shadows
