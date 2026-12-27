@@ -10,7 +10,7 @@ public import Grothendieck.CategoryTheory.Folder142Orbits
 import Grothendieck.Attr
 
 /-!
-# Folder 142, pages 89, 90 and 94: two conditions on an automorphism of a groupoid
+# Folder 142, pages 89, 90, 94 and 100: three conditions on an automorphism of a groupoid
 
 A group `Γ` acts on a connected groupoid `C` and fixes the objects.
 
@@ -20,6 +20,12 @@ A group `Γ` acts on a connected groupoid `C` and fixes the objects.
 * Page 89. For a covering `C` whose points above `I₀` are rational and map onto `I₀`, the page asks
   that `Θ` lift to an automorphism that fixes the objects. For a covering that is not supposed to
   have rational points, it asks this only of a power `Θⁿ`, `n ≥ 1`.
+* Page 100, condition 4). Let `f : D₁ → D₂` be a morphism between two coverings of `C`, which is
+  not supposed to be over `C`. The page asks that `f` commute with the lifts of `Θ` to `D₁` and
+  `D₂`. For `D₁` connected it is enough to check this on `π₁(D₁, e)` and on one arrow from `e` to
+  each object (`commute_iff_star`). When `f` is over `C` and the lifts agree at one object, the
+  condition is satisfied (`comp_eq_of_over`), so that it has content only for the other morphisms.
+  Both remarks are ours.
 
 The groupoids are discrete here, while those of the pages are profinite. In the discrete case we
 add a remark which is ours: when `π₁(C, x₀)` is finitely generated and `D` has finitely many
@@ -32,7 +38,8 @@ the stability of the kernels.
 * `kernel_stable_iff`: the stability at one object is equivalent to the stability at another;
 * `exists_descent_iff`: page 90, the action passes to the quotient;
 * `action_eq_of_faithful`: pages 87 to 89, the action is determined by the action on `U_{0,3}`;
-* `exists_pow_lift`: a power lifts.
+* `exists_pow_lift`: a power lifts;
+* `commute_iff_star`, `comp_eq_of_over`: on condition 4) of page 100.
 -/
 
 @[expose] public section
@@ -150,6 +157,46 @@ theorem action_eq_of_faithful {U : Type*} [Groupoid U] (P : C ⥤ U) [P.Faithful
   rw [← k, ← k', h1]
 
 end Quotient
+
+section Morphisms
+
+variable {C D₁ D₂ : Type*} [Groupoid C] [Groupoid D₁] [Groupoid D₂]
+
+/-- P. 100, condition 4): a functor `f : D₁ → D₂` commutes with the automorphisms `Θ₁`, `Θ₂`, which
+fix the objects. -/
+@[montpellier "142, 100"]
+def Commutes (f : D₁ ⥤ D₂) (Θ₁ : ObjAut D₁) (Θ₂ : ObjAut D₂) : Prop :=
+  ∀ {x y : D₁} (g : x ⟶ y), f.map (Θ₁.map g) = Θ₂.map (f.map g)
+
+/-- For `D₁` connected, condition 4) of page 100 can be checked on the loops at one object `e` and
+on one arrow from `e` to each object. This is ours. -/
+theorem commute_iff_star {f : D₁ ⥤ D₂} {Θ₁ : ObjAut D₁} {Θ₂ : ObjAut D₂} {e : D₁}
+    (v : ∀ d, e ⟶ d) :
+    Commutes f Θ₁ Θ₂ ↔ (∀ g : e ⟶ e, f.map (Θ₁.map g) = Θ₂.map (f.map g)) ∧
+      ∀ d, f.map (Θ₁.map (v d)) = Θ₂.map (f.map (v d)) := by
+  refine ⟨fun h => ⟨fun g => h g, fun d => h (v d)⟩, fun ⟨h, h'⟩ x y g => ?_⟩
+  have h1 : f.map (Θ₁.map (v x ≫ g)) = Θ₂.map (f.map (v x ≫ g)) := by
+    have h2 : v x ≫ g = (v x ≫ g ≫ inv (v y)) ≫ v y := by simp
+    rw [h2, Θ₁.map_comp, f.map_comp, h, h', f.map_comp _ (v y), Θ₂.map_comp]
+  rw [Θ₁.map_comp, f.map_comp, f.map_comp, Θ₂.map_comp, h' x] at h1
+  exact (cancel_epi _).1 h1
+
+/-- If `f` is a morphism of coverings of `C`, with `D₁` connected, two lifts of `Θ` to `D₁` and `D₂`
+that agree through `f` at one object commute with `f`. This is ours. The page says that `f` is not
+supposed to be over `C`. -/
+theorem comp_eq_of_over {P₁ : D₁ ⥤ C} {P₂ : D₂ ⥤ C} (hP : IsCovering P₂) {f : D₁ ⥤ D₂}
+    (hf : f ⋙ P₂ = P₁) {Θ : ObjAut C} {F₁ : D₁ ⥤ D₁} {F₂ : D₂ ⥤ D₂} (h₁ : IsLift P₁ Θ F₁)
+    (h₂ : IsLift P₂ Θ F₂) {e : D₁} (he : ∀ d, Nonempty (e ⟶ d))
+    (h : f.obj (F₁.obj e) = F₂.obj (f.obj e)) : F₁ ⋙ f = f ⋙ F₂ := by
+  subst hf
+  have h0 : ∀ {a d : D₁} (_ : f.obj (F₁.obj a) = F₂.obj (f.obj a)) (φ : a ⟶ d),
+      f.obj (F₁.obj d) = F₂.obj (f.obj d) ∧ HEq (f.map (F₁.map φ)) (F₂.map (f.map φ)) :=
+    fun ha φ => hP.lift_ext ha ((h₁.obj _).trans (h₂.obj _).symm)
+      ((h₁.map φ).trans (h₂.map (f.map φ)).symm)
+  have h1 : ∀ d, f.obj (F₁.obj d) = F₂.obj (f.obj d) := fun d => (h0 h (he d).some).1
+  exact Functor.hext h1 fun a _ φ => (h0 (h1 a) φ).2
+
+end Morphisms
 
 section Power
 
