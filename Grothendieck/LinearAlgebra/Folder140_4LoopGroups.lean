@@ -34,13 +34,13 @@ its automorphisms `ρ_M`, `σ_M`.
 Page 58 admits that there is a natural group structure on `Z̃_{ρ,σ}` for which the projection to
 `𝕆₁₂^*` is a homomorphism, and does not write it. The law used here is ours: it is obtained from the
 composition of the automorphisms `u` of page 38, given by `u(ρ) = αρα⁻¹`, `u(σ) = βσβ⁻¹`, with
-`α = α₀τ^ν₃`, `β = β₀τ^ν₂`, and acting on `M` by the multiplication by `μ`, (38):
+`α = α₀τ^ν₃`, `β = β₀τ^ν₂`, and acting on `M` by the multiplication by `μ`, (38), p. 42:
 `(x, α₀, β₀)(x', α₀', β₀') = (xx', α₀ + μα₀' − 2ν₃'ν''(λ₁ − λ₀), β₀ + μβ₀')`.
-`Zt.xi_mul` and `Zt.eta_mul` are the verification on `ξ = u(ρ)ρ⁻¹` and `η₀`, (28). The sign of `ν₃λ₁`
-in `ξ` is that of (28) and (31), which gives (94); (33) and (35), page 41, have the other one. With
-`α̃₀ = α₀ − ν''(λ₁ − λ₀)`, as in (96), it becomes `α̃₀ + μα̃₀'`; hence `Zt.sect`, a section of the
-projection which is a homomorphism, with values in `N_{ρ,σ}` (ours). The automorphisms `u`
-themselves are not constructed.
+`Zt.xi_mul` and `Zt.eta_mul` are the verification on `ξ = u(ρ)ρ⁻¹` and `η₀`, (28). The sign of
+`ν₃λ₁` in `ξ` is that of (28) and (31), which gives (94); (33) and (35), page 41, have the other
+one. With `α̃₀ = α₀ − ν''(λ₁ − λ₀)`, as in (96), the law on the second component becomes
+`α̃₀ + μα̃₀'`; hence `Zt.sect`, a section of the projection which is a homomorphism, with
+values in `N_{ρ,σ}` (ours). The automorphisms `u` themselves are not constructed.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page

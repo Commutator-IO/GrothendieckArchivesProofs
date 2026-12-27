@@ -272,9 +272,9 @@ theorem eps0_not_conj {f y : SL(2, ZHat)} (hy : y ∈ closedZpowers (toZHat eps0
 @[montpellier "140-3, 574"]
 noncomputable def L0 : Subgroup SHat := closedZpowers (frameCompletion.incl eps0)
 
-/-- Page 575, end of the proof of the Proposition of page 574: a continuous endomorphism `Θ` of `𝔖̂⁺`
-that 1°) induces the identity on `𝔖̂⁺/{±1}` and 2°) sends `ε₀` to a conjugate of an element of `L₀`
-is the identity. -/
+/-- Page 575, end of the proof of the Proposition of page 574: a continuous endomorphism `Θ` of
+`𝔖̂⁺` that 1°) induces the identity on `𝔖̂⁺/{±1}` and 2°) sends `ε₀` to a conjugate of an
+element of `L₀` is the identity. -/
 @[montpellier "140-3, 575"]
 theorem theta_eq_id {Θ : SHat →* SHat} (hΘ : Continuous Θ)
     (h1 : ∀ x, Θ x = x ∨ Θ x = negOne * x) {f y : SHat} (hy : y ∈ L0)

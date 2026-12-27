@@ -19,11 +19,12 @@ centralisers of `ρ` and `σ`: to `(u, a, b)` corresponds `(u a⁻¹, u b⁻¹, 
 ## Setting
 
 Conditions (8) of page 369 say that `σ⁻¹ρ` is in the unipotent part of a Borel subgroup `B₀` in
-general position with `ρ(B₀)`; page 370 writes `ε₀ = −σ⁻¹ρ`, with the sign overwritten, and it is
-`−σ⁻¹ρ` that is unipotent in the normal form used here. In the pinning of page 353
-(`Folder140_3Pairs`, `eps_normal_form`) the conditions give `ρ = (0 u; v w)`, `σ = (0 −u; −v u−w)`, with `u`, `v` invertible, and
-`ε₁(ν) = (1 0; ν 1)`. This normal form is the hypothesis of the file. The base is a commutative ring
-`R`; the page has schemes, not formalised here. The commutator is `[α, ρ] = αρα⁻¹ρ⁻¹` (page 367).
+general position with `ρ(B₀)`; page 370 writes `ε₀ = −σ⁻¹ρ`, with the sign overwritten, and it
+is `−σ⁻¹ρ` that is unipotent in the normal form used here. In the pinning of page 353
+(`Folder140_3Pairs`, `eps_normal_form`) the conditions give `ρ = (0 u; v w)`,
+`σ = (0 −u; −v u−w)`, with `u`, `v` invertible, and `ε₁(ν) = (1 0; ν 1)`. This normal form is the
+hypothesis of the file. The base is a commutative ring `R`; the page has schemes, not
+formalised here. The commutator is `[α, ρ] = αρα⁻¹ρ⁻¹` (page 367).
 
 ## Results
 
@@ -33,7 +34,7 @@ general position with `ρ(B₀)`; page 370 writes `ε₀ = −σ⁻¹ρ`, with t
   the condition (5) of the page;
 * `solutionsStar_iff` (page 370): (10), the solutions of `[α, ρ] = ε [β, σ] ε₁(ν)`, `ε² = 1`, with
   the group `N'_σ` of the `b` such that `bσb⁻¹ = εσ`, if `Tr σ = 0`;
-* `two_mul_trace` (page 371): `ε = −1` requires `Tr σ = 0`; `neg_one_mem`: the converse (ours);
+* `two_mul_trace` (page 371): `ε = −1` requires `2 Tr σ = 0`; `neg_one_mem`: a converse (ours);
 * `sq_eq_one_of_eq` (page 372): the margin of (19).
 
 The group structures and the exact sequences of pages 371–377, (16)–(29), are in
