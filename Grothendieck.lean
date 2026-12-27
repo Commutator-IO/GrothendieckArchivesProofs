@@ -331,6 +331,7 @@ public import Grothendieck.Order.Folder156_5
 public import Grothendieck.Order.Folder156_5Contree
 public import Grothendieck.Order.Folder156_5Model
 public import Grothendieck.Order.Folder156_5Sets
+public import Grothendieck.Order.Folder156_5Weak
 public import Grothendieck.Order.Folder156_6
 public import Grothendieck.Order.Folder156_6Atelier
 public import Grothendieck.Order.Folder156_6Lieux
