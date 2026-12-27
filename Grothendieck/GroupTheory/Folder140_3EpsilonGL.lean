@@ -31,7 +31,7 @@ This file does two things.
 The page takes `Π̂₀ ⊂ GL(2, ℤ̂)`, the closure of `Π₀ = ⟨−ℓ₀, −ℓ₁, −ℓ_∞⟩`. For a ring `R` with a
 homomorphism to `ℤ/4`, `piHat` is the group of the elements of `SL(2, R)` whose image in
 `SL(2, ℤ/4)` lies in the image `V` of `Π₀`. For `R = ℤ` this is `Π₀` (`piHat_int`). For `R = ℤ̂`
-it is an open subgroup containing `Π₀`; that it is the closure of `Π₀` is not proved here.
+it is the closure of `Π₀`, by `PiZero.closure_eq_piHat` (`Folder140_3PiZero`).
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page
