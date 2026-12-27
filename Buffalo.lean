@@ -189,4 +189,5 @@ public import Buffalo.Topology.EquivariantOpens
 public import Buffalo.Topology.GluingSpaces
 public import Buffalo.CategoryTheory.ToposLocalization
 public import Buffalo.CategoryTheory.ToposBicategory
+public import Buffalo.CategoryTheory.ToposDominating
 @[expose] public section
