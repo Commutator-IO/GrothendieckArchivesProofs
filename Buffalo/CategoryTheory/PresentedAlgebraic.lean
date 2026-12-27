@@ -37,7 +37,7 @@ under hypothesis (H).
 
 @[expose] public section
 
-universe w t v u v₁ v₂ u₁ u₂
+universe w t v u v₁ v₂ u₁ u₂ ℓ v₀ u₀
 
 open CategoryTheory Limits Functor
 
@@ -82,10 +82,10 @@ theorem HypothesisH.hasRules {D : ShapeClass.{w, t}} (h : HypothesisH.{w, t, v, 
 
 variable {D : ShapeClass.{w, t}}
 
-/-- A small family of cones and cocones of `A`, with shapes in `D`. -/
-structure Axioms (D : ShapeClass.{w, t}) (A : Type w) [SmallCategory A] where
+/-- A family of cones and cocones of `A`, with shapes in `D`. -/
+structure Axioms (D : ShapeClass.{w, t}) (A : Type u₀) [Category.{v₀} A] where
   /-- The index of the cones. -/
-  L : Type w
+  L : Type ℓ
   /-- The shape of a cone. -/
   shapeL : L → D.LimIndex
   /-- The diagram of a cone. -/
@@ -93,7 +93,7 @@ structure Axioms (D : ShapeClass.{w, t}) (A : Type w) [SmallCategory A] where
   /-- The cones. -/
   cone (l : L) : Cone (diagL l)
   /-- The index of the cocones. -/
-  M : Type w
+  M : Type ℓ
   /-- The shape of a cocone. -/
   shapeM : M → D.ColimIndex
   /-- The diagram of a cocone. -/
@@ -101,7 +101,9 @@ structure Axioms (D : ShapeClass.{w, t}) (A : Type w) [SmallCategory A] where
   /-- The cocones. -/
   cocone (m : M) : Cocone (diagM m)
 
-variable {A : Type w} [SmallCategory A] (S : Axioms D A)
+section Models
+
+variable {A : Type u₀} [Category.{v₀} A] (S : Axioms.{w, t, ℓ, v₀, u₀} D A)
 
 /-- The functors that send the given cones to limits and the given cocones to colimits. -/
 def Axioms.IsModel {C : Type u} [Category.{v} C] (G : A ⥤ C) : Prop :=
@@ -117,57 +119,7 @@ structure IsPresentedBy {R : Type u} [Category.{v} R] (j : A ⥤ R) : Prop where
     ∃ r : R ⥤ C, IsDFunctor D r ∧ Nonempty (j ⋙ r ≅ G)
   bijective (C : Type u) [Category.{v} C] [HasDLimits D C] : WhiskerBijective D j C
 
-/-! ## The stages -/
-
-section Stages
-
-/-- The index of the arrows to adjoin. -/
-abbrev Arr (A : Type w) [SmallCategory A] : Type w := Σ (p : A × A), (p.1 ⟶ p.2)
-
-/-- The index of the equalities to impose: the identities and the composites. -/
-abbrev Eqs (A : Type w) [SmallCategory A] : Type w :=
-  A ⊕ Σ (p : A × A × A), (p.1 ⟶ p.2.1) × (p.2.1 ⟶ p.2.2)
-
-variable {R₀ R₁ R₂ R₃ : Type u} [Category.{v} R₀] [Category.{v} R₁] [Category.{v} R₂]
-  [Category.{v} R₃] {j₀ : Discrete A ⥤ R₀} {F₁ : R₀ ⥤ R₁}
-  (γ : ∀ k : Arr A, F₁.obj (j₀.obj ⟨k.1.1⟩) ⟶ F₁.obj (j₀.obj ⟨k.1.2⟩))
-
-/-- The adjoined arrow. -/
-abbrev new {x y : A} (f : x ⟶ y) : F₁.obj (j₀.obj ⟨x⟩) ⟶ F₁.obj (j₀.obj ⟨y⟩) := γ ⟨(x, y), f⟩
-
-/-- The source of an equality. -/
-@[reducible]
-def eqSrc (j₀ : Discrete A ⥤ R₀) (F₁ : R₀ ⥤ R₁) : Eqs A → R₁
-  | .inl x => F₁.obj (j₀.obj ⟨x⟩)
-  | .inr k => F₁.obj (j₀.obj ⟨k.1.1⟩)
-
-/-- The target of an equality. -/
-@[reducible]
-def eqTgt (j₀ : Discrete A ⥤ R₀) (F₁ : R₀ ⥤ R₁) : Eqs A → R₁
-  | .inl x => F₁.obj (j₀.obj ⟨x⟩)
-  | .inr k => F₁.obj (j₀.obj ⟨k.1.2.2⟩)
-
-/-- The left hand side of an equality. -/
-def eqLhs : ∀ k : Eqs A, eqSrc j₀ F₁ k ⟶ eqTgt j₀ F₁ k
-  | .inl x => new γ (𝟙 x)
-  | .inr k => new γ (k.2.1 ≫ k.2.2)
-
-/-- The right hand side of an equality. -/
-def eqRhs : ∀ k : Eqs A, eqSrc j₀ F₁ k ⟶ eqTgt j₀ F₁ k
-  | .inl _ => 𝟙 _
-  | .inr k => new γ k.2.1 ≫ new γ k.2.2
-
-variable {F₂ : R₁ ⥤ R₂}
-
-/-- The functor `A ⥤ R₂` at the third stage. -/
-@[simps]
-def stageFunctor (h : ∀ k, F₂.map (eqLhs γ k) = F₂.map (eqRhs γ k)) : A ⥤ R₂ where
-  obj x := F₂.obj (F₁.obj (j₀.obj ⟨x⟩))
-  map f := F₂.map (new γ f)
-  map_id x := (h (.inl x)).trans (F₂.map_id _)
-  map_comp {x y z} f g := (h (.inr ⟨(x, y, z), (f, g)⟩)).trans (F₂.map_comp _ _)
-
-variable (E : A ⥤ R₂) [HasDLimits D R₂]
+variable {R₂ : Type u} [Category.{v} R₂] (E : A ⥤ R₂) [HasDLimits D R₂]
 
 instance (k : D.LimIndex) : HasLimitsOfShape (D.limShape k) R₂ := HasDLimits.hasLimitsOfShape k
 
@@ -225,6 +177,62 @@ theorem Axioms.IsModel.of_iso {C : Type u} [Category.{v} C] {G G' : A ⥤ C} (e 
     (h : S.IsModel G) : S.IsModel G' :=
   ⟨fun l => (h.1 l).map fun t => IsLimit.mapConeEquiv e t,
     fun m => (h.2 m).map fun t => IsColimit.mapCoconeEquiv e t⟩
+
+end Models
+
+variable {A : Type w} [SmallCategory A] (S : Axioms.{w, t, w, w, w} D A)
+
+/-! ## The stages -/
+
+section Stages
+
+/-- The index of the arrows to adjoin. -/
+abbrev Arr (A : Type w) [SmallCategory A] : Type w := Σ (p : A × A), (p.1 ⟶ p.2)
+
+/-- The index of the equalities to impose: the identities and the composites. -/
+abbrev Eqs (A : Type w) [SmallCategory A] : Type w :=
+  A ⊕ Σ (p : A × A × A), (p.1 ⟶ p.2.1) × (p.2.1 ⟶ p.2.2)
+
+variable {R₀ R₁ R₂ R₃ : Type u} [Category.{v} R₀] [Category.{v} R₁] [Category.{v} R₂]
+  [Category.{v} R₃] {j₀ : Discrete A ⥤ R₀} {F₁ : R₀ ⥤ R₁}
+  (γ : ∀ k : Arr A, F₁.obj (j₀.obj ⟨k.1.1⟩) ⟶ F₁.obj (j₀.obj ⟨k.1.2⟩))
+
+/-- The adjoined arrow. -/
+abbrev new {x y : A} (f : x ⟶ y) : F₁.obj (j₀.obj ⟨x⟩) ⟶ F₁.obj (j₀.obj ⟨y⟩) := γ ⟨(x, y), f⟩
+
+/-- The source of an equality. -/
+@[reducible]
+def eqSrc (j₀ : Discrete A ⥤ R₀) (F₁ : R₀ ⥤ R₁) : Eqs A → R₁
+  | .inl x => F₁.obj (j₀.obj ⟨x⟩)
+  | .inr k => F₁.obj (j₀.obj ⟨k.1.1⟩)
+
+/-- The target of an equality. -/
+@[reducible]
+def eqTgt (j₀ : Discrete A ⥤ R₀) (F₁ : R₀ ⥤ R₁) : Eqs A → R₁
+  | .inl x => F₁.obj (j₀.obj ⟨x⟩)
+  | .inr k => F₁.obj (j₀.obj ⟨k.1.2.2⟩)
+
+/-- The left hand side of an equality. -/
+def eqLhs : ∀ k : Eqs A, eqSrc j₀ F₁ k ⟶ eqTgt j₀ F₁ k
+  | .inl x => new γ (𝟙 x)
+  | .inr k => new γ (k.2.1 ≫ k.2.2)
+
+/-- The right hand side of an equality. -/
+def eqRhs : ∀ k : Eqs A, eqSrc j₀ F₁ k ⟶ eqTgt j₀ F₁ k
+  | .inl _ => 𝟙 _
+  | .inr k => new γ k.2.1 ≫ new γ k.2.2
+
+variable {F₂ : R₁ ⥤ R₂}
+
+/-- The functor `A ⥤ R₂` at the third stage. -/
+@[simps]
+def stageFunctor (h : ∀ k, F₂.map (eqLhs γ k) = F₂.map (eqRhs γ k)) : A ⥤ R₂ where
+  obj x := F₂.obj (F₁.obj (j₀.obj ⟨x⟩))
+  map f := F₂.map (new γ f)
+  map_id x := (h (.inl x)).trans (F₂.map_id _)
+  map_comp {x y z} f g := (h (.inr ⟨(x, y, z), (f, g)⟩)).trans (F₂.map_comp _ _)
+
+variable [HasDLimits D R₂]
 
 variable {F₃ : R₂ ⥤ R₃} (hj : IsEnvelope D j₀)
   (hF₁ : IsArrowAdjunction D (fun k : Arr A => j₀.obj ⟨k.1.1⟩) (fun k : Arr A => j₀.obj ⟨k.1.2⟩)
@@ -405,6 +413,19 @@ theorem isDBasic_of_steps {j₀ : Discrete I ⥤ R₀} {F₁ : R₀ ⥤ R₁} {F
 
 end Chain
 
+/-- If the free constructions exist, every small presentation has a solution. -/
+theorem HasRules.exists_isPresentedBy {Good : ∀ (R : Type u) [Category.{v} R], Prop}
+    (hD : HasRules.{w, t, v, u} D Good) :
+    ∃ (R : Type u) (_ : Category.{v} R) (j : A ⥤ R), IsPresentedBy S j := by
+  obtain ⟨R₀, _, j₀, g₀, hj⟩ := hD.envelope A
+  obtain ⟨R₁, _, F₁, γ, g₁, hF₁⟩ := hD.arrowAdjunction R₀ (Arr A) (fun k => j₀.obj ⟨k.1.1⟩)
+    (fun k => j₀.obj ⟨k.1.2⟩) g₀
+  obtain ⟨R₂, _, F₂, g₂, hF₂⟩ := hD.equalisation R₁ (Eqs A) _ _ (eqLhs γ) (eqRhs γ) g₁
+  have := hF₂.hasDLimits
+  obtain ⟨R₃, _, F₃, g₃, hF₃⟩ := hD.localisation R₂ _
+    (comparison S (stageFunctor γ hF₂.map_eq)) g₂
+  exact ⟨R₃, _, _, stage_isPresentedBy S γ hj hF₁ hF₂ hF₃⟩
+
 /-- **A category given by a small presentation is algebraic**, with the objects of `A` as base: the
 functor `A ⥤ R` which presents `R` is basic. -/
 theorem IsPresentedBy.isDBasic {Good : ∀ (R : Type u) [Category.{v} R], Prop}
@@ -438,7 +459,8 @@ section Small
 
 /-- For a small class `D` and a small category `A` with these limits and colimits, the axioms which
 say that they are all preserved. -/
-def allAxioms (hD : D.IsSmall) (A : Type w) [SmallCategory A] [HasDLimits D A] : Axioms D A :=
+def allAxioms (hD : D.IsSmall) (A : Type w) [SmallCategory A] [HasDLimits D A] :
+    Axioms.{w, t, w, w, w} D A :=
   have := hD.1
   have := hD.2
   { L := Σ i : Shrink.{w} D.LimIndex, D.limShape ((equivShrink _).symm i) ⥤ A

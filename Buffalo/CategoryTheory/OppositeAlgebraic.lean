@@ -38,7 +38,7 @@ categories which have the limits of the diagrams with at most `π` arrows, for s
 
 @[expose] public section
 
-universe w t v u u₁
+universe w t t₀ v u u₁ v₀ u₀
 
 open CategoryTheory Limits Opposite Functor Cardinal
 open Buffalo.Topos.Envelope
@@ -70,8 +70,8 @@ theorem hasRules_limits : HasRules.{v, v + 1, v, v + 1} ShapeClass.limits.{v}
 /-- `j : A ⥤ R` is the envelope of `A` under `D`, keeping the limits and colimits of the class `D₀`:
 `R` is in `Cat_D`, `j` is a `D₀`-functor and, for every `C` in `Cat_D`, restriction along `j` is an
 equivalence from the `D`-functors `R ⥤ C` to the `D₀`-functors `A ⥤ C`. -/
-structure IsRelativeEnvelope (D₀ : ShapeClass.{w, t}) (D : ShapeClass.{w, t}) {A : Type w}
-    [SmallCategory A] {R : Type u} [Category.{v} R] (j : A ⥤ R) : Prop where
+structure IsRelativeEnvelope (D₀ : ShapeClass.{w, t₀}) (D : ShapeClass.{w, t}) {A : Type u₀}
+    [Category.{v₀} A] {R : Type u} [Category.{v} R] (j : A ⥤ R) : Prop where
   hasDLimits : HasDLimits D R
   isDFunctor : IsDFunctor D₀ j
   exists_lift (C : Type u) [Category.{v} C] [HasDLimits D C] (G : A ⥤ C) : IsDFunctor D₀ G →
@@ -116,7 +116,7 @@ instance (a : SmallCategoryCardinalLT.{v} (Order.succ π)) :
     ⟨Cat.of (shapeLE π a)ᵒᵖ, hasCardinalLT_arrow_op_iff _ _ |>.2 a.hasCardinalLT⟩
 
 /-- The axioms which say that the limits of cardinality at most `π` of `A` are preserved. -/
-def axiomsLE : Axioms ShapeClass.limits.{v} A where
+def axiomsLE : Axioms.{v, v + 1, v, v, v} ShapeClass.limits.{v} A where
   L := Σ a, (shapeLE π a)ᵒᵖ ⥤ A
   shapeL l := ⟨(shapeLE π l.1)ᵒᵖ, inferInstance⟩
   diagL l := l.2
@@ -150,8 +150,8 @@ theorem IsRelativeEnvelope.isPresentedBy {R : Type u} [Category.{v} R] {j : A �
   bijective := h.bijective
 
 /-- An envelope can be transported along an equivalence. -/
-theorem IsRelativeEnvelope.of_equivalence {D₀ D : ShapeClass.{w, t}} {A : Type w}
-    [SmallCategory A] {R R' : Type u} [Category.{v} R] [Category.{v} R'] {j : A ⥤ R}
+theorem IsRelativeEnvelope.of_equivalence {D₀ : ShapeClass.{w, t₀}} {D : ShapeClass.{w, t}}
+    {A : Type u₀} [Category.{v₀} A] {R R' : Type u} [Category.{v} R] [Category.{v} R'] {j : A ⥤ R}
     (h : IsRelativeEnvelope D₀ D j) (e : R ≌ R') : IsRelativeEnvelope D₀ D (j ⋙ e.functor) where
   hasDLimits := by
     have := h.hasDLimits
