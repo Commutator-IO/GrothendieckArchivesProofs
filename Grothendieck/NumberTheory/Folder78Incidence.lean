@@ -27,14 +27,16 @@ The page numbers are those of the archive (our transcription). Contours are
 `1` (`IsLine`).
 
 For the second claim we assume that two distinct vertices lie on at most one common edge. This
-holds for the `n`-gons with `n ≥ 3`. For the digon (`n = 2`), each vertex lies on each edge, so
-every realisation is faithful.
+holds for the `n`-gons with `n ≥ 3`. The digon (`n = 2`) is a polygon on p. 56, and there the
+claim does not hold: every realisation is faithful, but `φ_S` and `φ_A` are never both
+injective (`page50_digon`).
 
 ## Main results
 
 * `phiA_of_phiS`: `φ_A` exists and is unique once `φ_S` separates adjacent vertices.
 * `faithful_spec`: a faithful realisation is injective on vertices and on edges, and
-  `φ_S(s) ∈ φ_A(a) ⟺ s` is incident to `a`, so the image is a copy of `Π`.
+  `φ_S(s) ∈ φ_A(a) ⟺ s` is incident to `a`, so the image is a copy of `Π` (`n ≥ 3`).
+* `page50_digon`: the same implication fails for the digon.
 
 ## References
 
@@ -138,5 +140,39 @@ theorem faithful_spec (φS : X.S → P) (φA : X.A → AffineSubspace k P)
     have h1 : ∀ t : {s // X.R s a}, X.R t.val a' := fun t =>
       hf t.val a' (h ▸ hc t.val a t.property)
     exact hX a a' _ _ hne (e1_ne_e2 X a) (e1 X a).property (e2 X a).property (h1 _) (h1 _)
+
+/-! ## The digon -/
+
+/-- The digon: two vertices, two edges, each vertex on each edge (a polygon with `n = 2`, p. 56). -/
+def digon : Contour.{0} where
+  S := Fin 2
+  A := Fin 2
+  R _ _ := True
+  deg_A _ := by simp
+  deg_S _ := by simp
+
+/-- The digon has realisations: two distinct points and the line through them, twice. -/
+theorem digon_realisation {p q : P} (hpq : p ≠ q) :
+    ∃ (φS : Fin 2 → P) (φA : Fin 2 → AffineSubspace k P),
+      (∀ a, IsLine k (φA a)) ∧ ∀ s a : Fin 2, digon.R s a → φS s ∈ φA a := by
+  refine ⟨![p, q], fun _ => line[k, p, q], fun _ => isLine_pair k hpq, fun s _ _ => ?_⟩
+  fin_cases s
+  · exact left_mem_affineSpan_pair k p q
+  · exact right_mem_affineSpan_pair k p q
+
+/-- **Page 50.** For the digon (`n = 2`), every realisation is faithful, but `φ_S` and `φ_A` are
+never both injective: two distinct images of the vertices put both edges on the same line. So the
+implication « fidèle ⟹ `φ_S`, `φ_A` injectifs » of the page does not hold for `n = 2`;
+`faithful_spec` is the statement for `n ≥ 3`. -/
+@[montpellier "78, 50"]
+theorem page50_digon (φS : Fin 2 → P) (φA : Fin 2 → AffineSubspace k P)
+    (hl : ∀ a, IsLine k (φA a)) (hc : ∀ s a : Fin 2, digon.R s a → φS s ∈ φA a) :
+    IsFaithful digon φS φA ∧ ¬ (Function.Injective φS ∧ Function.Injective φA) := by
+  refine ⟨fun _ _ _ => trivial, fun ⟨hS, hA⟩ => ?_⟩
+  have hne : φS 0 ≠ φS 1 := hS.ne (by decide)
+  have h : φA 0 = φA 1 := by
+    rw [← line_eq (hl 0) hne (hc 0 0 trivial) (hc 1 0 trivial),
+      line_eq (hl 1) hne (hc 0 1 trivial) (hc 1 1 trivial)]
+  exact absurd (hA h) (by decide)
 
 end Grothendieck.Folder78Incidence
