@@ -43,8 +43,8 @@ are the facts by which the page passes from graphs to `M^∞_G`.
 ## References
 
 * A. Grothendieck, folder 147, pp. 71–74, transcription `transcripts/147/batch-04.fr.tex` (the
-  facsimile was not read; the last words of the statement, « fibre par fibre » and an uncertain
-  « géom. », concern the fibres over `Spec ℤ` and have no counterpart here).
+  facsimile was read for pp. 71–74; the statement ends with « géom. connexe (fibre par fibre) »,
+  which concerns the geometric fibres over `Spec ℤ` and has no counterpart here).
 -/
 
 @[expose] public section
@@ -881,10 +881,10 @@ theorem exists_joined_cuts_self (D : Divisor G) {a : D.val.K} (ha : D.val.toBase
 
 variable [Fintype S]
 
-/-- P. 72: if the modular dimension is at least `2`, one can reach from any divisor one which
-separates a given pair of half-edges at a given vertex of genus `0` and total weight at least
-`4`. If the edge is over this vertex and its total weight is `4`, one goes through another vertex of
-positive modular dimension. -/
+/-- If the modular dimension is at least `2`, one can reach from any divisor one which separates a
+given pair of half-edges at a given vertex of genus `0` and total weight at least `4`. This lemma is
+ours. If the edge is over this vertex and its total weight is `4`, one goes through another vertex
+of positive modular dimension, as in the first case of p. 72. -/
 theorem exists_joined_cuts (hdim : 2 ≤ G.modularDim) (D : Divisor G) {β : S}
     (h0 : G.genus β = 0) (h4 : 4 ≤ G.valence β) {Q : Finset H} (hQ : Q ⊆ star G β)
     (hQ2 : Q.card = 2) : ∃ D' : Divisor G, D.Joined D' ∧ D'.Cuts β Q := by
@@ -918,8 +918,9 @@ theorem exists_joined_cuts (hdim : 2 ≤ G.modularDim) (D : Divisor G) {β : S}
   · obtain ⟨D₁, h1, h2⟩ := D.exists_cuts_of_ne ha hβ h4 hQ hQ2
     exact ⟨D₁, joined_of_meets h1, h2⟩
 
-/-- P. 72: `M̂_G` has a divisor at infinity as soon as the modular dimension is positive; and only
-then. -/
+/-- `M̂_G` has a divisor at infinity if and only if the modular dimension is positive. P. 72 uses
+that the boundary is not empty when the dimension is `≥ 1`, for the factor of one vertex; the
+converse is ours. -/
 @[montpellier "147, 72"]
 theorem nonempty_iff (hG : G.IsMD) : Nonempty (Divisor G) ↔ 0 < G.modularDim := by
   classical

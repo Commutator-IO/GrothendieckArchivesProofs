@@ -28,8 +28,10 @@ definition here, not a theorem.
 
 **Pages 36–38, five points with an involution.** `lambda_eq_iff`: the parameter
 `λ = (ξ + η)² / ξη` determines the pair `{ξ, η}` up to isomorphism; `lambda_ne_four_iff`;
-`mu_roots`, `marked_points`, `mu_change` for the parameter `μ`. The moduli statement of p. 38, on
-`P¹` without the points `0, ± 2, ∞`, is not treated.
+`mu_roots`, `marked_points`, `mu_change` for the parameter `μ`. Not treated: the formula with square
+roots for the set `I` (p. 36), and the moduli statement of p. 38, on `P¹` without the points
+`0, ± 2, ∞`. The conditions of p. 36 exclude only `± 2` and `∞`; at `μ = 0`, that is `η₀ = -ξ₀`, the
+two points are distinct.
 
 **Page 66, weighted trousers.** `exists_int_iff`, `existsUnique_nat_iff`, `faces_count`. On the
 facsimile the remark reads « α', β', γ' OK » if and only if the sum of the three is even; the
@@ -40,7 +42,7 @@ two numbers of faces written on the page is not the sum it stands for.
 
 * A. Grothendieck, folder 148, pp. 4–14, 36–38, 66, transcriptions
   `transcripts/148/batch-01.fr.tex`, `batch-02.fr.tex`, `batch-04.fr.tex`. The facsimile was read
-  for p. 66 only.
+  for pp. 6, 10, 14, 36–38 and 66.
 -/
 
 @[expose] public section
@@ -359,8 +361,9 @@ theorem hexagon_quotient : ∃ q : Dart 2 6 → Dart 2 3, Function.Surjective q 
   ⟨fun x => (x.1, ZMod.castHom (by decide : 3 ∣ 6) (ZMod 3) x.2), by decide, by decide +kernel,
     by decide, by decide, by decide⟩
 
-/-- P. 6: the quotient of the square torus by `±1` is subdivided in two squares, which meet along an
-equator with four edges and four vertices. -/
+/-- P. 6: the quotient of the square torus by `±1` has four vertices, four edges and two faces. The
+page describes it as a sphere divided in two square faces which meet along an equator with four
+edges; only the numbers of cells are stated here. -/
 @[montpellier "148, 6"]
 theorem square_quotient_cells : orbits (nextVertex 2 2) = 4 ∧ orbits squareQuotientEdge = 4 ∧
     orbits squareQuotientFace = 2 := by
@@ -371,8 +374,8 @@ theorem square_quotient_cells : orbits (nextVertex 2 2) = 4 ∧ orbits squareQuo
   · exact orbits_eq (F := ZMod 2) _ (fun x => x.1.1 + x.1.2 + x.2) (by decide) (by decide) 4
       (by decide)
 
-/-- P. 14: the quotient of the hexagonal torus by `±1` has four vertices, six edges and four
-faces. -/
+/-- P. 14: the quotient of the hexagonal torus by `±1` has four vertices and six edges, as on the
+page, and four faces. -/
 @[montpellier "148, 14"]
 theorem hexagon_quotient_cells : orbits (nextVertex 2 3) = 4 ∧ orbits hexagonQuotientEdge = 6 ∧
     orbits hexagonQuotientFace = 4 := by
@@ -385,8 +388,9 @@ theorem hexagon_quotient_cells : orbits (nextVertex 2 3) = 4 ∧ orbits hexagonQ
       (fun x => x.1 + if x.2 = 0 then (0, 0) else if x.2 = 1 then (0, 1) else (1, 0))
       (by decide) (by decide) 3 (by decide +kernel)
 
-/-- P. 14: this quotient is the tetrahedron: two distinct vertices are joined by exactly one edge,
-each vertex being of order `3` and each face a triangle. -/
+/-- P. 14: this quotient is the tetrahedron: the edges join the vertices two by two, that is, two
+distinct vertices are joined by exactly one edge, each vertex being of order `3` and each face a
+triangle. -/
 @[montpellier "148, 14"]
 theorem tetrahedron_adjacent :
     (∀ v w : ZMod 2 × ZMod 2, v ≠ w → ∃ x : Dart 2 3, x.1 = v ∧ (hexagonQuotientEdge x).1 = w ∧
@@ -486,7 +490,8 @@ theorem lambda_ne_four_iff {ξ η : K} (hξ : ξ ≠ 0) (hη : η ≠ 0) :
   rw [h, sq_eq_zero_iff]
 
 /-- P. 36: over an algebraically closed field, `λ` determines the pair `{ξ, η}` of points of `L₂`
-up to an automorphism `c` of the line `L₁`, which acts by `c²` on `L₂ = L₁ ⊗ L₁`. -/
+up to an automorphism `c` of the line `L₁`, which acts by `c²` on `L₂ = L₁ ⊗ L₁`. The page adds that
+the isomorphism is not unique: `c` and `-c` have the same effect. -/
 @[montpellier "148, 36"]
 theorem lambda_eq_iff [IsAlgClosed K] {ξ η ξ' η' : K} (hξ : ξ ≠ 0) (hη : η ≠ 0) (hξ' : ξ' ≠ 0)
     (hη' : η' ≠ 0) : (ξ + η) ^ 2 / (ξ * η) = (ξ' + η') ^ 2 / (ξ' * η') ↔

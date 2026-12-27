@@ -33,7 +33,7 @@ is neither proved nor refuted here.
 ## References
 
 * A. Grothendieck, folder 147, pp. 55–58, transcription `transcripts/147/batch-03.fr.tex` (the
-  facsimile was not read; the formulas used are given there without doubt).
+  facsimile was read for pp. 57 and 58 only).
 -/
 
 @[expose] public section

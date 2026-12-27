@@ -35,7 +35,7 @@ The rest of p. 49, on the closed substacks of `M̂_{g,ν}`, is not formalised.
 ## References
 
 * A. Grothendieck, folder 147, pp. 36, 48–49, transcriptions `transcripts/147/batch-02.fr.tex` and
-  `batch-03.fr.tex` (the facsimile was not read).
+  `batch-03.fr.tex` (the facsimile was read for these two pages).
 -/
 
 @[expose] public section
@@ -283,7 +283,8 @@ noncomputable def compHalf : {k // ¬G₀.IsIn (compContracted f h) k} ≃
       · exact l.property h1
       · exact k.property (hl ▸ h2)⟩
 
-/-- The composite of two generisation morphisms (p. 36, « stable par composition »). -/
+/-- The composite of two generisation morphisms. P. 36 says that the notion is « stable par
+composition » for graphs without genera; the genus condition is checked here. -/
 noncomputable def comp : Generisation G₀ G₂ where
   contracted := compContracted f h
   contracted_subset := by
@@ -490,7 +491,7 @@ theorem IsComp.unique {h h' : Generisation G₁ G₂} (H : IsComp f h g) (H' : I
 
 omit hfg in
 /-- P. 48: `G₂` is a quotient of `G₁`, compatibly with the morphisms from `G₀`, if and only if the
-edges contracted in `G₁` are contracted in `G₂`; the factor is then unique. -/
+edges contracted in `G₁` are contracted in `G₂`. That the factor is then unique is ours. -/
 @[montpellier "147, 48"]
 theorem existsUnique_isComp_iff : (∃! h, IsComp f h g) ↔ f.contracted ⊆ g.contracted :=
   ⟨fun ⟨_, h, _⟩ => h.subset, fun h => ⟨factor h, isComp_factor h, fun _ H =>
@@ -607,8 +608,8 @@ namespace Factorisation
 variable {S' H' : Type*} {G' : WeightedGraph S' H'} {f : Generisation G G'} {n : ℕ}
 
 /-- Two factorisations are isomorphic when their intermediate graphs are, compatibly with the
-morphisms from `G`. The isomorphisms then commute with the morphisms of « écart » `1`, by
-`IsComp.unique`. -/
+morphisms from `G`. That these isomorphisms then commute with the morphisms of « écart » `1` comes
+from the uniqueness of the factors (`IsComp.unique`); it is not stated here. -/
 def Isomorphic (F F' : Factorisation f n) : Prop :=
   ∀ i, (F.obj i).map.Equivalent (F'.obj i).map
 

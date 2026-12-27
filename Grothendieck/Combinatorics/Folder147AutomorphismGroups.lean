@@ -39,8 +39,8 @@ page 57.
 | `loopTwo` | `𝔖₂ × 𝔖₂` | `𝔖₂` | `autLoopTwo`, `fixLegs_loopTwo` |
 | `genusOneTwo` | `𝔖₂` | `1` | `autGenusOneTwo`, `fixLegs_genusOneTwo` |
 
-These are the groups given on the two pages. Page 58 also gives the images of `Γ` in `𝔖₄`; they are
-not treated here.
+These are the groups given on the two pages. The images of `Γ` in `𝔖₄`, also given on page 58, are
+in `Folder147DimensionOne`.
 
 ## Implementation notes
 
