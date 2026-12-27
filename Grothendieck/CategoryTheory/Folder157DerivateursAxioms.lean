@@ -14,6 +14,7 @@ public import Mathlib.CategoryTheory.GuitartExact.Opposite
 public import Mathlib.CategoryTheory.Limits.IsConnected
 public import Mathlib.CategoryTheory.Localization.Prod
 public import Mathlib.CategoryTheory.Localization.Equivalence
+public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
 import Grothendieck.Attr
 
 /-!
@@ -37,7 +38,10 @@ depend on the choice of adjoints (`isIso_mateEquiv_of_adj`, `isIso_mateEquiv_sym
 
 For a category with equivalences `(ℳ, Σ)`, `𝔻_{ℳ,Σ} = ofLocalization W` satisfies **Der 1** as
 soon as `Σ` contains the identities (`ofLocalization_der1`), by Mathlib's localisation of a
-product (`Functor.IsLocalization.prod`).
+product (`Functor.IsLocalization.prod`). It satisfies **Der 2** when `Σ` is saturated and every
+`Σ_I` admits a calculus of left fractions (`ofLocalization_der2`); for a saturated `Σ` alone, a
+morphism `Q f` with invertible fibres is invertible (`sigmaI_of_isIso_fibre`), but a general
+morphism of `ℳ(I)Σ_I⁻¹` is a zigzag and we neither prove nor refute Der 2 in that generality.
 -/
 
 @[expose] public section
@@ -404,6 +408,70 @@ theorem ofLocalization_der1 [W.ContainsIdentities] :
   ⟨fun I J _ _ => ofLocalization_der1_sum W I J, ofLocalization_der1_empty W⟩
 
 end OfLocalizationDer1
+
+/-! ## Der 2 for `𝔻_{ℳ,Σ}` -/
+
+section OfLocalizationDer2
+
+open Localization.Construction
+
+variable {M : Type w} [Category.{w'} M] (W : MorphismProperty M)
+
+/-- Evaluation at the point inverts `Σ_e`. -/
+theorem evPt_inverts : (sigmaI W (Discrete PUnit.{u + 1})).IsInvertedBy
+    ((evaluation _ M).obj (op ⟨⟨⟩⟩) ⋙ W.Q) :=
+  fun _ _ _ hg => MorphismProperty.Q_inverts _ _ (hg _)
+
+/-- Evaluation `ℳ(e)Σ_e⁻¹ → ℳΣ⁻¹` at the point. -/
+noncomputable def evPt : (sigmaI W (Discrete PUnit.{u + 1})).Localization ⥤ W.Localization :=
+  lift _ (evPt_inverts W)
+
+/-- `evPt` on the image of a morphism. -/
+theorem evPt_map_Q {F G : (Discrete PUnit.{u + 1})ᵒᵖ ⥤ M} (g : F ⟶ G) :
+    (evPt W).map ((sigmaI W (Discrete PUnit.{u + 1})).Q.map g) = W.Q.map (g.app (op ⟨⟨⟩⟩)) := by
+  have h := Functor.congr_hom (fac _ (evPt_inverts W)) g
+  simp only [Functor.comp_map] at h
+  erw [h, eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+
+/-- If `Σ` is saturated and every fibre of `Q f` is invertible, then `f` is in `Σ_I`. -/
+theorem sigmaI_of_isIso_fibre
+    (hsat : ∀ ⦃X Y : M⦄ (g : X ⟶ Y), IsIso (W.Q.map g) → W g)
+    {I : Type u} [SmallCategory I] {F G : Iᵒᵖ ⥤ M} (f : F ⟶ G)
+    (h : ∀ i : I, IsIso ((locMap W (fromPUnit i)).map ((sigmaI W I).Q.map f))) :
+    sigmaI W I f := by
+  intro j
+  have h₁ := h j.unop
+  rw [locMap_map_Q] at h₁
+  have h₂ : IsIso ((evPt W).map ((sigmaI W (Discrete PUnit.{u + 1})).Q.map
+      (whiskerLeft (fromPUnit j.unop).op f))) :=
+    ((evPt W).mapIso (@asIso _ _ _ _ _ h₁)).isIso_hom
+  rw [evPt_map_Q] at h₂
+  exact hsat _ h₂
+
+/-- **Der 2** (p. 36) for `𝔻_{ℳ,Σ}` when `Σ` is saturated (p. 36) and every `Σ_I` admits a
+calculus of left fractions. The second hypothesis is ours: it makes every morphism of
+`ℳ(I)Σ_I⁻¹` a fraction `Q f ≫ (Q s)⁻¹`, and the fibres of `Q f` then control `f`. -/
+@[montpellier "157-1, 36"]
+theorem ofLocalization_der2
+    (hsat : ∀ ⦃X Y : M⦄ (g : X ⟶ Y), IsIso (W.Q.map g) → W g)
+    (hcalc : ∀ (I : Type u) [SmallCategory I], (sigmaI W I).HasLeftCalculusOfFractions) :
+    (ofLocalization (M := M) W : Prederivator.{_, _, u}).Der2 := by
+  intro I _ F G φ h
+  have := hcalc I
+  obtain ⟨ψ, rfl⟩ := CategoryTheory.Localization.exists_leftFraction (sigmaI W I).Q (sigmaI W I)
+    (X := F.as.obj) (Y := G.as.obj) φ
+  have hf : sigmaI W I ψ.f := by
+    refine sigmaI_of_isIso_fibre W hsat ψ.f fun i => ?_
+    rw [← MorphismProperty.LeftFraction.map_comp_map_s (hL := Localization.inverts _ _),
+      Functor.map_comp]
+    exact IsIso.comp_isIso' (h i) (Functor.map_isIso _ _)
+  have : IsIso ((sigmaI W I).Q.map ψ.f) := MorphismProperty.Q_inverts _ _ hf
+  change IsIso (C := (sigmaI W I).Localization)
+    (ψ.map (sigmaI W I).Q (Localization.inverts _ _))
+  dsimp only [MorphismProperty.LeftFraction.map]
+  infer_instance
+
+end OfLocalizationDer2
 
 end Prederivator
 
