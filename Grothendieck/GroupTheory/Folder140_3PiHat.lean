@@ -11,7 +11,7 @@ import Grothendieck.Attr
 /-!
 # Folder 140-3: `Π̂_{0,3}` in the profinite group presented by `σ² = ρ³ = 1`
 
-*La Longue Marche à travers la théorie de Galois* uses throughout that `Π̂_{0,3}` is the kernel of
+*La Longue Marche à travers la théorie de Galois* uses that `Π̂_{0,3}` is the kernel of
 the projection of `𝔊̂⁺_{0,3}`, the profinite group presented by `σ² = ρ³ = 1`, on `𝔖₃`, with the
 loops `l_0 = (σ ρ)²` and its conjugates `l_1 = σ(l_0) = ρ(l_0)`, `l_∞ = ρ(l_1)`. In the discrete
 case this is the statement on `Γ(2)` of `Folder140_1GammaTwo`. The profinite case is proved here
