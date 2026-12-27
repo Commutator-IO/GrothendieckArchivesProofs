@@ -160,6 +160,7 @@ public import Grothendieck.CategoryTheory.Folder115
 public import Grothendieck.CategoryTheory.Folder118
 public import Grothendieck.CategoryTheory.Folder137
 public import Grothendieck.CategoryTheory.Folder138Groupoids
+public import Grothendieck.CategoryTheory.Folder140_4Correlation
 public import Grothendieck.CategoryTheory.Folder142Classes
 public import Grothendieck.CategoryTheory.Folder142Cocycles
 public import Grothendieck.CategoryTheory.Folder142Conditions
