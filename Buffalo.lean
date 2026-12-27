@@ -188,4 +188,5 @@ public import Buffalo.CategoryTheory.PresheafCohomology
 public import Buffalo.Topology.EquivariantOpens
 public import Buffalo.Topology.GluingSpaces
 public import Buffalo.CategoryTheory.ToposLocalization
+public import Buffalo.CategoryTheory.ToposBicategory
 @[expose] public section
