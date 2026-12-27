@@ -21,7 +21,8 @@ lean-pool, and against *Pursuing Stacks*; what could be proved is in
 * Ara 2013: arXiv:1206.2941, LaTeX source; its paragraph numbers (1.3, 2.9, 4.11, …) are those the
   article cites (2.3, 2.5, 2.8, 2.10–2.12, 4.17–4.18), checked by recounting the numbered
   environments of the source.
-* lean-pool at `107e1d5`, the pin of `lake-manifest.json`. The article read `Model.lean` at
+* lean-pool at `107e1d5`; the files read are the same at `b3398b6`, the pin of
+  `lake-manifest.json`. The article read `Model.lean` at
   `0bb22b9`; between the two revisions `Model.lean` changed only from `.1`/`.2` to
   `.val`/`.property` in three places, which does not change any definition.
 
