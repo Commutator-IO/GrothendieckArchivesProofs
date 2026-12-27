@@ -488,9 +488,9 @@ theorem snd_isEquivalence [Nonempty 𝒢'] (hF : Linear T F) (hG : Linear T G) :
     exact ⟨⟨x', x'', h⟩, ⟨Iso.refl _⟩⟩⟩
   exact {}
 
-/-- (120), page 270, by (122): for two correlated triples, each arrow `x′ ⟶ y′` of `𝒢′` is
-associated with exactly one arrow `x″ ⟶ y″` of `𝒢″`. -/
-@[montpellier "140-4, 270"]
+/-- (120), page 269, obtained on page 270 from (122): for two correlated triples, each arrow
+`x′ ⟶ y′` of `𝒢′` is associated with exactly one arrow `x″ ⟶ y″` of `𝒢″`. -/
+@[montpellier "140-4, 269", montpellier "140-4, 270"]
 theorem existsUnique_right [Nonempty 𝒢''] (hF : Linear T F) (hG : Linear T G)
     {X Y : Corr T F G} (f : X.left ⟶ Y.left) :
     ∃! g : X.right ⟶ Y.right, ∃ h : X ⟶ Y, h.left = f ∧ h.right = g := by
@@ -500,9 +500,9 @@ theorem existsUnique_right [Nonempty 𝒢''] (hF : Linear T F) (hG : Linear T G)
   rintro _ ⟨k, hk, rfl⟩
   exact congrArg Hom.right ((fst T F G).map_injective (hk.trans hh.symm))
 
-/-- (120), page 270, by (122): each arrow `x″ ⟶ y″` of `𝒢″` is associated with exactly one arrow
-`x′ ⟶ y′` of `𝒢′`. -/
-@[montpellier "140-4, 270"]
+/-- (120), page 269, obtained on page 270 from (122): each arrow `x″ ⟶ y″` of `𝒢″` is associated
+with exactly one arrow `x′ ⟶ y′` of `𝒢′`. -/
+@[montpellier "140-4, 269", montpellier "140-4, 270"]
 theorem existsUnique_left [Nonempty 𝒢'] (hF : Linear T F) (hG : Linear T G)
     {X Y : Corr T F G} (g : X.right ⟶ Y.right) :
     ∃! f : X.left ⟶ Y.left, ∃ h : X ⟶ Y, h.left = f ∧ h.right = g := by

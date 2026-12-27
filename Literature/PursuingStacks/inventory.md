@@ -133,7 +133,7 @@ for their comparison with Ara's definitions and lean-pool's `Model.lean`.
 | 65 A | Totally `W`-aspheric `Â`: four equivalent conditions (products of objects of `A` aspheric; objects of `A` aspheric over `e`; products of aspheric objects aspheric; aspheric objects aspheric over `e`); L e) Mayer–Vietoris axiom. | GAP `Folder114.TotalementAspherique` (for the first form) | M | **2** |
 | 65 B | Weak `W`-test category (definition) and four equivalent conditions. | lean-pool `IsWeakTestCategory` (other form) | M | **2** |
 | 65 C | `W`-test and local `W`-test categories; local test ⇔ `L_Â = i_A^*(Δ₁)` aspheric over `e` ⇔ a separated interval aspheric over `e` exists; test ⇔ local test and `A` aspheric. | lean-pool `IsLocalTestCategory`, `IsTestCategory` | M | **2** |
-| 65 D | Strict `W`-test category: four equivalent conditions (including T 1)–T 3) for `W`). | lean-pool `IsStrictTestCategory` (other form) | M | **2** |
+| 65 D | Strict `W`-test category: four equivalent conditions (including T 1)–T 3) for `W`). | lean-pool `IsStrictTestCategory` (other form); T 1)–T 3) ⇒ strict: `isStrictTestCategory_of_separatingInterval` ([`TotallyAspheric.lean`](TotallyAspheric.lean)) | M | **2** |
 | 65 E–F | Weak `W`-test functors and `W`-test functors with values in a modelizer; two theorems for `i : A → Cat` with contractible values (assuming L 5)): equivalent characterisations, and with `Â` totally aspheric, « `i^*` preserves `W` » suffices. | — | M | 2 |
 | 66 | Terminology revised. | — | P | — |
 

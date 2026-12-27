@@ -16,7 +16,8 @@ import Grothendieck.Attr
 structure is not used, only the automorphism `i` or `ω`.
 
 * `square_fixed`, `hexagon_fixed`, `hexagon_fixed_sq`: the fixed points of `i` (p. 6), of `ω` and of
-  `ω²` (pp. 10, 12); `square_torsion_fixed`, `hexagon_torsor`: the points of order `2`.
+  `ω²` (pp. 10, 12); `square_torsion_fixed`, `hexagon_torsor`: the points of order `2`, which are
+  the middles of the segments `[0, s]` (`middle_bijective`).
 * `Dart`, `nextVertex`, `nextEdge`, `nextFace`: the subdivisions of `X` in squares or triangles, as
   permutations of the oriented edges; the cells are the orbits. `square_cells`, `hexagon_cells`,
   `square_quotient_cells`, `hexagon_quotient_cells` are the numbers of cells of pp. 6, 12 and 14.
@@ -28,10 +29,10 @@ definition here, not a theorem.
 
 **Pages 36–38, five points with an involution.** `lambda_eq_iff`: the parameter
 `λ = (ξ + η)² / ξη` determines the pair `{ξ, η}` up to isomorphism; `lambda_ne_four_iff`;
-`mu_roots`, `marked_points`, `mu_change` for the parameter `μ`. Not treated: the formula with square
-roots for the set `I` (p. 36), and the moduli statement of p. 38, on `P¹` without the points
-`0, ± 2, ∞`. The conditions of p. 36 exclude only `± 2` and `∞`; at `μ = 0`, that is `η₀ = -ξ₀`, the
-two points are distinct.
+`mu_roots`, `marked_points`, `mu_change` for the parameter `μ`. The formula with square roots for
+the set `I` (p. 36) is in `Folder148FivePoints`. Not treated: the moduli statement of p. 38, on `P¹`
+without the points `0, ± 2, ∞`; the conditions of p. 36 exclude only `± 2` and `∞`, and at `μ = 0`,
+that is `η₀ = -ξ₀`, the two points are distinct.
 
 **Page 66, weighted trousers.** `exists_int_iff`, `existsUnique_nat_iff`, `faces_count`. On the
 facsimile the remark reads « α', β', γ' OK » if and only if the sum of the three is even; the
@@ -177,6 +178,87 @@ theorem hexagon_torsor : (∀ p : ZMod 2 × ZMod 2, rotSix (rotSix (rotSix p)) =
     ∀ p q : ZMod 2 × ZMod 2, p ≠ 0 → q ≠ 0 → ∃! k : Fin 3, rotSix^[k] p = q := by
   unfold rotSix ExistsUnique
   decide
+
+/-- P. 10: the image in the torus `X_S` of the middle of the segment `[0, s]`, for a point `s` of
+the lattice. -/
+noncomputable def middle (s : ℤ × ℤ) : 𝕋 × 𝕋 := (((s.1 / 2 : ℝ) : 𝕋), ((s.2 / 2 : ℝ) : 𝕋))
+
+/-- The set `S` of the vertices of the hexagon, `μ₆` in the basis `1, ω`. -/
+def hexagonVertices : Finset (ℤ × ℤ) := {(1, 0), (-1, 0), (0, 1), (0, -1), (-1, 1), (1, -1)}
+
+/-- `S` is the orbit of `1` under `ω`. -/
+theorem mem_hexagonVertices (s : ℤ × ℤ) :
+    s ∈ hexagonVertices ↔ ∃ k : Fin 6, rotSix^[k] (1, 0) = s := by
+  have h : hexagonVertices = univ.image fun k : Fin 6 => rotSix^[k] ((1, 0) : ℤ × ℤ) := by
+    unfold rotSix
+    decide
+  rw [h, mem_image]
+  simp
+
+/-- P. 10: the middle of `[0, s]` gives a bijection of `S / ± 1` with the points of order `2` of
+`X_S`: two vertices have the same image only when they are equal or opposite, and the images are the
+points `p ≠ 0` with `2 p = 0`. It commutes with the action of `ω`. -/
+@[montpellier "148, 10"]
+theorem middle_bijective :
+    (∀ s ∈ hexagonVertices, ∀ t ∈ hexagonVertices, middle s = middle t ↔ s = t ∨ s = -t) ∧
+      (∀ p : 𝕋 × 𝕋, (p ≠ 0 ∧ 2 • p = 0) ↔ ∃ s ∈ hexagonVertices, middle s = p) ∧
+        ∀ s : ℤ × ℤ, middle (rotSix s) = rotSix (middle s) := by
+  have h2 := nsmul_eq_zero_iff_aux (n := 2) two_pos
+  set u : 𝕋 := ((1 / 2 : ℝ) : 𝕋) with hu
+  have hun : (((-1 : ℝ) / 2 : ℝ) : 𝕋) = u := by
+    rw [hu, ← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff]
+    exact ⟨-1, by norm_num⟩
+  have h3 : ∀ x : 𝕋, 2 • x = 0 ↔ x = 0 ∨ x = u := by
+    intro x
+    rw [h2]
+    constructor
+    · rintro ⟨m, hm, rfl⟩
+      interval_cases m
+      · exact .inl (by simp)
+      · exact .inr (by norm_num [hu])
+    · rintro (rfl | rfl)
+      · exact ⟨0, two_pos, by simp⟩
+      · exact ⟨1, one_lt_two, by norm_num [hu]⟩
+  have hu0 : u ≠ 0 := by
+    intro h
+    obtain ⟨m, hm⟩ := (AddCircle.coe_eq_zero_iff (1 : ℝ)).1 h
+    rw [zsmul_eq_mul, mul_one] at hm
+    have h4 : (2 * m : ℤ) = 1 := by
+      have : (2 * m : ℝ) = 1 := by rw [hm]; norm_num
+      exact_mod_cast this
+    lia
+  have hm : middle (1, 0) = (u, 0) ∧ middle (-1, 0) = (u, 0) ∧ middle (0, 1) = (0, u) ∧
+      middle (0, -1) = (0, u) ∧ middle (-1, 1) = (u, u) ∧ middle (1, -1) = (u, u) := by
+    have h5 : ∀ a b : ℤ, middle (a, b) = (((a / 2 : ℝ) : 𝕋), ((b / 2 : ℝ) : 𝕋)) := fun _ _ => rfl
+    simp only [h5, Int.cast_one, Int.cast_neg, Int.cast_zero, zero_div, hun, ← hu,
+      AddCircle.coe_zero, and_self]
+  obtain ⟨m1, m2, m3, m4, m5, m6⟩ := hm
+  refine ⟨?_, ?_, ?_⟩
+  · intro s hs t ht
+    simp only [hexagonVertices, mem_insert, mem_singleton] at hs ht
+    rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rcases ht with rfl | rfl | rfl | rfl | rfl | rfl <;>
+        simp [m1, m2, m3, m4, m5, m6, hu0, hu0.symm]
+  · rintro ⟨x, y⟩
+    simp only [hexagonVertices, mem_insert, mem_singleton, exists_eq_or_imp, exists_eq_left,
+      m1, m2, m3, m4, m5, m6]
+    have h4 : 2 • ((x, y) : 𝕋 × 𝕋) = 0 ↔ 2 • x = 0 ∧ 2 • y = 0 := by
+      rw [Prod.ext_iff]
+      rfl
+    rw [h4, h3, h3]
+    constructor
+    · rintro ⟨h, rfl | rfl, rfl | rfl⟩
+      · exact absurd rfl h
+      · simp
+      · simp
+      · simp
+    · intro h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+        simp [hu0]
+  · rintro ⟨a, b⟩
+    simp only [middle, rotSix, Prod.mk.injEq, ← AddCircle.coe_neg, ← AddCircle.coe_add]
+    constructor <;> congr 1 <;> push_cast <;> ring
 
 end Fixed
 

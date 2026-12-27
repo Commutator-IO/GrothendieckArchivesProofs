@@ -15,8 +15,9 @@ import Grothendieck.Attr
 
 Page 94 lists the forms under which one group has been met so far. Two of them are
 `𝒯′_{0,4} ≃ Autext_lac(Π_{0,4})′`, 2), the exterior automorphisms of `Π_{0,4}` that respect the
-structure « à lacets » and fix the class of one of the four loops, and `GL(2, ℤ)/{±1}`, 10), which
-is on page 95 and is also the group `𝒯_{1,1}/{±1}` of 8).
+structure « à lacets », fix the class of one of the four loops and permute the three others, and
+`GL(2, ℤ)/{±1}`, 10), which is on page 95, where it is written `GL(2, ℤ)′ ≃ GP(1, ℤ)`, and is also
+the group `𝒯_{1,1}/{±1}` of 8).
 
 This file proves the isomorphism of these two groups, and that all the exterior automorphisms « à
 lacets » of `Π_{0,4}` come from `Aut(Π_{1,1})`. The Teichmüller group `𝒯′_{0,4}` is not formalised.

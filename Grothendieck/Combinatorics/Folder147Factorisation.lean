@@ -9,9 +9,9 @@ public import Grothendieck.Combinatorics.Folder147Contraction
 import Grothendieck.Attr
 
 /-!
-# Folder 147, pages 48–49: the order between generalisations, factorisations of « écart » 1
+# Folder 147, pages 48–49: the order between generisations, factorisations of « écart » 1
 
-`Folder147Contraction` shows that the generalisations of a weighted graph `G` are given, up to
+`Folder147Contraction` shows that the generisations of a weighted graph `G` are given, up to
 isomorphism, by the sets of contracted edges. This file adds the composition of generisation
 morphisms and what pp. 48–49 state with it.
 
@@ -20,7 +20,7 @@ morphisms and what pp. 48–49 state with it.
 * `Generisation.existsUnique_isComp_iff`: `g` factors through `f` if and only if the edges
   contracted by `f` are contracted by `g`, and the second factor is unique.
 * `Generisation.generalisationsEquiv`, `generalisationsEquivKept`: the ordered set of the
-  generalisations of `G` is the opposite of that of the sets of contracted edges, or that of the
+  generisations of `G` is the opposite of that of the sets of contracted edges, or that of the
   sets of the edges which are kept (p. 48).
 * `Generisation.Factorisation.exists_list`: a morphism of « écart » `δ` has `δ!` factorisations into
   morphisms of « écart » `1`, up to isomorphism (p. 49).
@@ -460,7 +460,9 @@ theorem isComp_factor : IsComp f (factor hfg) g where
   half k _ _ h₃ := congrArg g.half ((factorHalf hfg).apply_symm_apply ⟨k, h₃⟩)
 
 omit hfg in
-/-- The second factor is determined by the first and the composite. -/
+/-- The second factor is determined by the first and the composite: in the category of the maquettes
+and the generisations every morphism is an epimorphism (p. 86). -/
+@[montpellier "147, 86"]
 theorem IsComp.unique {h h' : Generisation G₁ G₂} (H : IsComp f h g) (H' : IsComp f h' g) :
     h = h' := by
   have h1 : ∀ {h : Generisation G₁ G₂}, IsComp f h g → ∀ l, G₁.IsIn h.contracted l ↔
@@ -503,7 +505,7 @@ theorem exists_isComp_iff : (∃ h, IsComp f h g) ↔ f.contracted ⊆ g.contrac
 
 end Factor
 
-/-! ### The ordered set of the generalisations of a graph -/
+/-! ### The ordered set of the generisations of a graph -/
 
 section Order
 
@@ -511,7 +513,7 @@ universe u v
 
 variable {S : Type u} {H : Type v} [Fintype S] [Fintype H] [DecidableEq H]
 
-/-- A generalisation of `G`: a graph with a generisation morphism from `G`. -/
+/-- A generisation of `G` (p. 48): a graph with a generisation morphism from `G`. -/
 structure GeneralisationOf (G : WeightedGraph S H) where
   /-- The vertices. -/
   S : Type u
@@ -529,7 +531,7 @@ attribute [instance] GeneralisationOf.fintypeS GeneralisationOf.fintypeH General
 
 variable (G : WeightedGraph S H)
 
-/-- Isomorphism of generalisations of `G`, compatible with the morphisms from `G`. -/
+/-- Isomorphism of generisations of `G`, compatible with the morphisms from `G`. -/
 instance quotientSetoid : Setoid (GeneralisationOf G) where
   r p q := p.map.Equivalent q.map
   iseqv :=
@@ -538,7 +540,8 @@ instance quotientSetoid : Setoid (GeneralisationOf G) where
       trans := fun h h' => (equivalent_iff _ _).2
         (((equivalent_iff _ _).1 h).trans ((equivalent_iff _ _).1 h')) }
 
-/-- The set of the generalisations of `G`, up to isomorphism (p. 48, « m-graphes quotients »). -/
+/-- The set of the generisations of `G`, up to isomorphism (p. 48, « maquettes générisations » or
+« maquettes quotients »). -/
 def Generalisations : Type _ := Quotient (quotientSetoid G)
 
 /-- The order of p. 48: `p ≤ q` when `p` is a quotient of `q`, compatibly with the morphisms
@@ -549,7 +552,7 @@ instance : LE (Generalisations G) where
     have h2 := (equivalent_iff _ _).1 hq
     rw [exists_isComp_iff, exists_isComp_iff, h1, h2]
 
-/-- P. 48: the ordered set of the generalisations of `G` is isomorphic to the opposite of the
+/-- P. 48: the ordered set of the generisations of `G` is isomorphic to the opposite of the
 ordered set of the sets of edges of `G`, by the set of the contracted edges. -/
 @[montpellier "147, 48"]
 noncomputable def generalisationsEquiv :
@@ -567,8 +570,9 @@ noncomputable def generalisationsEquiv :
     rintro ⟨p⟩ ⟨q⟩
     exact (exists_isComp_iff (f := q.map) (g := p.map)).symm
 
-/-- The order isomorphism for the sets of the edges which are kept (p. 48). -/
-@[montpellier "147, 48"]
+/-- The order isomorphism for the sets of the edges which are kept (p. 48). This is condition (123)
+of p. 87: the ordered set of the quotients of `G` is that of the subsets of a finite set. -/
+@[montpellier "147, 48, 87"]
 noncomputable def generalisationsEquivKept :
     Generalisations G ≃o {B : Finset (Sym2 H) // B ⊆ G.edges} :=
   (generalisationsEquiv G).trans

@@ -28,7 +28,7 @@ Everything is stated for `I = {0, 1, 2, 3}`. The partitions are numbered by `Fin
 ## Main results
 
 * `toThree`, `part_toThree`: the homomorphism `𝔖_I → 𝔖_Ĩ` (32); `toThree_surjective`,
-  `mem_ker_toThree`: its image and its kernel;
+  `mem_ker_toThree`: its image and its kernel; `sign_toThree`: it respects the signature;
 * `existsUnique_inV`: `I` is a `V(I)`-torsor;
 * `exists_affineEquiv`: every permutation of the plane `𝔽₂²` is affine; `affine_unique`: hence `I`
   has only one structure of affine plane over `𝔽₂`;
@@ -93,6 +93,11 @@ theorem toThree_surjective : Function.Surjective toThree := by decide
 theorem mem_ker_toThree : ∀ σ : Perm (Fin 4), σ ∈ toThree.ker ↔ InV σ := by
   simp only [MonoidHom.mem_ker]
   decide
+
+/-- Cote 148, page 19, `ω_I ≃ ω_J`: a permutation of `I` and its image in `𝔖_Ĩ` have the same
+signature, so that `𝔖_I` acts in the same way on the two orientations of `I` and on those of `Ĩ`. -/
+@[montpellier "148, 19"]
+theorem sign_toThree : ∀ σ : Perm (Fin 4), Perm.sign (toThree σ) = Perm.sign σ := by decide
 
 /-! ## The affine plane -/
 
