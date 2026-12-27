@@ -42,9 +42,10 @@ on the Montpellier facsimile; page numbers are ours (the archivists').
 ## Not formalised
 
 The rest of the tower (116) (`Π^•_0`, `Π^•_{00}` and the Sylow 2-subgroup of `SL(2, ℤ/3)`, whose
-reading is uncertain), the tower (114) inside `SL(2, ℤ)`, and the identification of the kernel
-of `canonical` with the free group `Π_{0,3}`. The identification of `𝔖⁺_{0,3}` with `PSL(2, ℤ)`,
-(4) of page 184, is in `Folder140_4PSL` (`s03EquivPSL`), from folder 79 (`pslEquiv`).
+reading is uncertain) and the tower (114) inside `SL(2, ℤ)`. That the kernel of `canonical` is
+free of rank 2 is `Folder140_1GammaTwo.freeEquivKer`. The identification of `𝔖⁺_{0,3}` with
+`PSL(2, ℤ)`, (4) of page 184, is in `Folder140_4PSL` (`s03EquivPSL`), from folder 79
+(`pslEquiv`).
 
 ## References
 
