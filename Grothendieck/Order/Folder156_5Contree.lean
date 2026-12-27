@@ -71,6 +71,7 @@ start (`setFig_axioms`); C 4 fails (`not_C4`, `Folder156_5.lean`).
   property of preordered parts that depends only on the induced preorder and holds when there
   is a greatest element; the page's step (over `x ∉ J` the fibre has a greatest element) is the
   proof.
+  With « faiblement contractile » itself: `cor_p46_weak` (`Folder156_5Weak.lean`).
 
 ## Implementation notes
 
@@ -83,9 +84,10 @@ Proposition of page 29, and b) of C 7 (page 30, form a) on the page).
 
 ## Not formalised
 
-* In 5.13, weak contractibility itself, and the passage from the preordered sets `S` to the
-  ordered quotients `I`, `I'` of page 41; only the step of the page is proved, for every
-  property of the stated kind. Hence 5.13 is partial.
+* In 5.13, weak contractibility itself: here only the step of the page is proved, for every
+  property of the stated kind. Weak contractibility of the ultra-topological spaces, and the
+  passage to the ordered quotients `I`, `I'` of page 41, are in `Folder156_5Weak.lean`
+  (`cor_p46_weak`).
 * The corollaries of pages 44–45 for arbitrary topological spaces (the closure formula; the
   corollary of page 45 is `glue_downClosed_iff` for preorders).
 
@@ -1703,7 +1705,8 @@ preorder of `τ'`, and `φ*⁻¹(J_{≤x})`, `x ∈ J`, is `{s ∈ T | r s x}` w
 `P` of a part with a preorder that depends only on the preorder induced on the part and holds
 when the part has a greatest element (« faiblement contractile » is such a property), if the
 fibres of `φ*` have `P`, so do those of `φ`. As on the page: over `x ∉ T` the fibre has the
-greatest element `x`. Weak contractibility itself is not defined here. -/
+greatest element `x`. Weak contractibility itself is in `Folder156_5Weak.lean`
+(`cor_p46_weak`). -/
 @[montpellier "156-5, 46"]
 theorem cor_p46 (hr : IsPre r) (hT : DownClosed r T) (P : (α → α → Prop) → Set α → Prop)
     (hP : ∀ p q Z, (∀ x ∈ Z, ∀ y ∈ Z, (p x y ↔ q x y)) → P p Z → P q Z)
