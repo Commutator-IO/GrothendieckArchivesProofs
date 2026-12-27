@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Grothendieck.GroupTheory.Folder83Braids
+public import Grothendieck.GroupTheory.Folder140_4Covering
 public import Grothendieck.GroupTheory.Folder144CentralLifts
 import Grothendieck.Attr
 
@@ -14,8 +15,10 @@ import Grothendieck.Attr
 
 P. 31 describes a central extension `SL(2, ℤ)~` of `SL(2, ℤ)` by `ℤ` and the corresponding extension
 `GL(2, ℤ)~` of `GL(2, ℤ)`, by presentations. We take the first presentation of each as definition
-(`SLt`, `GLt`); on the page these groups are defined beforehand, and that the presentations describe
-them is not discussed here.
+(`SLt`, `GLt`). They are the presentations (25) and (28) of folder 140-4, pp. 233 and 234, proved in
+`Folder140_4Covering` for the groups defined by the universal covering of the circle. There `σ̃` is
+above `(0, -1; 1, 0)`; here, as on pp. 29 and 31, it is above the inverse matrix `σ_∞`, so that the
+homomorphisms to `SL(2, ℤ)` and `GL(2, ℤ)` are not the same and their kernels are computed again.
 
 * `equivBraid`: `⟨ρ̃, σ̃ ∣ ρ̃³σ̃² = 1⟩ ≃ ⟨ε̃₀, ε̃₁ ∣ ε̃₀ε̃₁ε̃₀ = ε̃₁ε̃₀ε̃₁⟩`, the braid group `B₃`.
 * `slProj_surjective`, `ker_slProj`, `ell_central`, `kSL_injective`: the exact sequence
@@ -45,16 +48,14 @@ presentations.
 namespace Grothendieck.Folder144
 
 open Folder140_1Modular Folder140_1Extensions Folder83Braids
+open Folder140_4Covering (rels25 rel25 rels28 hom28 rel28 rels34 equiv34)
 open scoped MatrixGroups
 
 /-! ### `SL(2, ℤ)~` -/
 
-/-- The relator of `ρ̃³σ̃² = 1`; the generators `false` and `true` are `ρ̃` and `σ̃`. -/
-def relsSLt : Set (FreeGroup Bool) := {.of false ^ 3 * .of true ^ 2}
-
 /-- P. 31: `SL(2, ℤ)~ = ⟨ρ̃, σ̃ ∣ ρ̃³σ̃² = 1⟩`. -/
 @[montpellier "144, 31"]
-abbrev SLt : Type := PresentedGroup relsSLt
+abbrev SLt : Type := PresentedGroup rels25
 
 /-- `ρ̃`. -/
 def rt : SLt := PresentedGroup.of false
@@ -62,13 +63,11 @@ def rt : SLt := PresentedGroup.of false
 /-- `σ̃`. -/
 def st : SLt := PresentedGroup.of true
 
-lemma rt_st : rt ^ 3 * st ^ 2 = 1 :=
-  PresentedGroup.mk_eq_one_iff.2 (Subgroup.subset_normalClosure
-    (show (.of false ^ 3 * .of true ^ 2 : FreeGroup Bool) ∈ relsSLt from rfl))
+lemma rt_st : rt ^ 3 * st ^ 2 = 1 := rel25
 
 /-- The homomorphism from `SL(2, ℤ)~` given by the images of `ρ̃` and `σ̃`. -/
 def sltHom {G : Type*} [Group G] (x y : G) (h : x ^ 3 * y ^ 2 = 1) : SLt →* G :=
-  presHom relsSLt x y (by rintro _ rfl; simpa using h)
+  presHom rels25 x y (by rintro _ rfl; simpa using h)
 
 @[simp] lemma sltHom_rt {G : Type*} [Group G] (x y : G) (h : x ^ 3 * y ^ 2 = 1) :
     sltHom x y h rt = x := presHom_false ..
@@ -79,7 +78,7 @@ def sltHom {G : Type*} [Group G] (x y : G) (h : x ^ 3 * y ^ 2 = 1) : SLt →* G 
 lemma slt_ext {G : Type*} [Group G] {f g : SLt →* G} (h : f rt = g rt) (h' : f st = g st) :
     f = g := PresentedGroup.ext fun b => by cases b <;> assumption
 
-lemma closure_rt_st : Subgroup.closure {rt, st} = ⊤ := closure_of_bool relsSLt
+lemma closure_rt_st : Subgroup.closure {rt, st} = ⊤ := closure_of_bool rels25
 
 /-- P. 31: `ω̃₀ = ρ̃⁻³ = σ̃²`. -/
 def om : SLt := st ^ 2
@@ -369,40 +368,9 @@ theorem formulary_prod : lt 2 * lt 1 * lt 0 = om ∧ lamt 2 * lamt 1 * lamt 0 = 
 
 /-! ### `GL(2, ℤ)~` -/
 
-/-- The relators of `r̃₀² = ρ̃³σ̃² = 1`, `r̃₀(ρ̃) = ρ̃⁻¹`, `r̃₀(σ̃) = σ̃⁻¹`; the generators `0`,
-`1`, `2` are `ρ̃`, `σ̃`, `r̃₀ = τ̃'`. -/
-def relsGLt : Set (FreeGroup (Fin 3)) :=
-  {.of 2 ^ 2, .of 0 ^ 3 * .of 1 ^ 2, .of 2 * .of 0 * (.of 2)⁻¹ * .of 0,
-    .of 2 * .of 1 * (.of 2)⁻¹ * .of 1}
-
 /-- P. 31: `GL(2, ℤ)~`, by the generators `ρ̃`, `σ̃`, `r̃₀`. -/
 @[montpellier "144, 31"]
-abbrev GLt : Type := PresentedGroup relsGLt
-
-section GLtHom
-
-variable {G : Type*} [Group G] (x y t : G)
-
-/-- The homomorphism from `GL(2, ℤ)~` given by the images of `ρ̃`, `σ̃` and `r̃₀`. -/
-def gltHom (h1 : t ^ 2 = 1) (h2 : x ^ 3 * y ^ 2 = 1) (h3 : t * x * t⁻¹ = x⁻¹)
-    (h4 : t * y * t⁻¹ = y⁻¹) : GLt →* G :=
-  PresentedGroup.toGroup (f := ![x, y, t]) (by
-    rintro _ (rfl | rfl | rfl | rfl)
-    · simpa using h1
-    · simpa using h2
-    · simp [h3]
-    · simp [h4])
-
-variable {x y t} (h1 : t ^ 2 = 1) (h2 : x ^ 3 * y ^ 2 = 1) (h3 : t * x * t⁻¹ = x⁻¹)
-    (h4 : t * y * t⁻¹ = y⁻¹)
-
-lemma gltHom_0 : gltHom x y t h1 h2 h3 h4 (PresentedGroup.of 0) = x := PresentedGroup.toGroup.of ..
-
-lemma gltHom_1 : gltHom x y t h1 h2 h3 h4 (PresentedGroup.of 1) = y := PresentedGroup.toGroup.of ..
-
-lemma gltHom_2 : gltHom x y t h1 h2 h3 h4 (PresentedGroup.of 2) = t := PresentedGroup.toGroup.of ..
-
-end GLtHom
+abbrev GLt : Type := PresentedGroup rels28
 
 /-- `ρ̃` in `GL(2, ℤ)~`. -/
 def rg : GLt := PresentedGroup.of 0
@@ -414,12 +382,7 @@ def sg : GLt := PresentedGroup.of 1
 def tg : GLt := PresentedGroup.of 2
 
 lemma glt_relations : tg ^ 2 = 1 ∧ rg ^ 3 * sg ^ 2 = 1 ∧ tg * rg * tg⁻¹ = rg⁻¹ ∧
-    tg * sg * tg⁻¹ = sg⁻¹ := by
-  have k : ∀ x ∈ relsGLt, PresentedGroup.mk relsGLt x = 1 := fun x hx =>
-    PresentedGroup.mk_eq_one_iff.2 (Subgroup.subset_normalClosure hx)
-  exact ⟨k (.of 2 ^ 2) (by simp [relsGLt]), k (.of 0 ^ 3 * .of 1 ^ 2) (by simp [relsGLt]),
-    eq_inv_of_mul_eq_one_left (k (.of 2 * .of 0 * (.of 2)⁻¹ * .of 0) (by simp [relsGLt])),
-    eq_inv_of_mul_eq_one_left (k (.of 2 * .of 1 * (.of 2)⁻¹ * .of 1) (by simp [relsGLt]))⟩
+    tg * sg * tg⁻¹ = sg⁻¹ := rel28
 
 lemma glt_ext {G : Type*} [Group G] {f g : GLt →* G} (h0 : f rg = g rg) (h1 : f sg = g sg)
     (h2 : f tg = g tg) : f = g := PresentedGroup.ext fun i => by
@@ -441,12 +404,13 @@ theorem conj_ellG : tg * inclT om * tg⁻¹ = (inclT om)⁻¹ ∧ tg * ellG * tg
 
 /-- The homomorphism `GL(2, ℤ)~ → GL(2, ℤ)`, above the matrices `ρ`, `σ_∞`, `τ'_∞` of p. 29. -/
 def glProj : GLt →* GL (Fin 2) ℤ :=
-  gltHom rho (sig 2) (tau' 2) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  hom28 rho (sig 2) (tau' 2) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel)
 
 lemma glProj_apply : glProj rg = rho ∧ glProj sg = sig 2 ∧ glProj tg = tau' 2 := by
   unfold glProj
-  exact ⟨gltHom_0 .., gltHom_1 .., gltHom_2 ..⟩
+  exact ⟨Folder140_4Covering.hom28_0 .., Folder140_4Covering.hom28_1 ..,
+    Folder140_4Covering.hom28_2 ..⟩
 
 /-- P. 31: `GL(2, ℤ)~ → GL(2, ℤ)` is surjective. -/
 @[montpellier "144, 31"]
@@ -554,7 +518,7 @@ theorem ker_glProj : glProj.ker = Subgroup.zpowers ellG := by
 @[montpellier "144, 174"]
 def glToGExt : GLt →* GExt ℤ :=
   let ι : GL (Fin 2) ℤ →* GL (Fin 2) ℤ := Matrix.GeneralLinearGroup.map (Int.castRingHom ℤ)
-  gltHom (lift (ι rho) * z (-2)) (lift (ι (sig 2)) * z 3) (lift (ι (tau' 2)))
+  hom28 (lift (ι rho) * z (-2)) (lift (ι (sig 2)) * z 3) (lift (ι (tau' 2)))
     (by
       have h : tau' 2 ^ 2 = 1 := (tau'_relations 2).1
       have h' : ∀ g : GL (Fin 2) ℤ, (lift g : GExt ℤ) = SemidirectProduct.inr g := fun _ => rfl
@@ -568,9 +532,9 @@ theorem glToGExt_comp : glToGExt.comp inclT = toGExt ℤ := by
   unfold glToGExt
   refine slt_ext ?_ ?_
   · rw [MonoidHom.comp_apply, inclT, sltHom_rt, toGExt, sltHom_rt]
-    exact gltHom_0 ..
+    exact Folder140_4Covering.hom28_0 ..
   · rw [MonoidHom.comp_apply, inclT, sltHom_st, toGExt, sltHom_st]
-    exact gltHom_1 ..
+    exact Folder140_4Covering.hom28_1 ..
 
 /-- P. 31: `SL(2, ℤ)~` is a subgroup of `GL(2, ℤ)~`. -/
 theorem inclT_injective : Function.Injective inclT := by
@@ -613,8 +577,8 @@ theorem conj_kGL (x : GLt) (n : ℤ) : x * kGL (.ofAdd n) * x⁻¹ =
     kGL (.ofAdd ((Matrix.GeneralLinearGroup.det (glProj x) : ℤˣ) * n)) := by
   have hk : ∀ m : ℤ, kGL (.ofAdd m) = ellG ^ m := fun m => map_zpow inclT ell m
   have key : x * ellG * x⁻¹ = ellG ^ ((Matrix.GeneralLinearGroup.det (glProj x) : ℤˣ) : ℤ) := by
-    have hx : x ∈ Subgroup.closure (Set.range (PresentedGroup.of (rels := relsGLt))) :=
-      PresentedGroup.closure_range_of relsGLt ▸ trivial
+    have hx : x ∈ Subgroup.closure (Set.range (PresentedGroup.of (rels := rels28))) :=
+      PresentedGroup.closure_range_of rels28 ▸ trivial
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
       have h : ∀ x, inclT x * ellG * (inclT x)⁻¹ = ellG ^ (1 : ℤ) := fun x => by
@@ -657,6 +621,25 @@ theorem conj_kGL (x : GLt) (n : ℤ) : x * kGL (.ofAdd n) * x⁻¹ =
 
 /-! ### The other presentations of `GL(2, ℤ)~` -/
 
+/-- Two presentations on the same generators, each family of relators being trivial in the group of
+the other, define the same group. -/
+def presCongr {α : Type*} {A B : Set (FreeGroup α)} (h : ∀ x ∈ A, PresentedGroup.mk B x = 1)
+    (h' : ∀ x ∈ B, PresentedGroup.mk A x = 1) : PresentedGroup A ≃* PresentedGroup B :=
+  have e : ∀ C : Set (FreeGroup α), FreeGroup.lift (PresentedGroup.of (rels := C)) =
+      PresentedGroup.mk C := fun _ => FreeGroup.ext_hom _ _ fun _ => FreeGroup.lift_apply_of
+  MonoidHom.toMulEquiv
+    (PresentedGroup.toGroup (f := PresentedGroup.of) fun x hx => by rw [e B]; exact h x hx)
+    (PresentedGroup.toGroup (f := PresentedGroup.of) fun x hx => by rw [e A]; exact h' x hx)
+    (PresentedGroup.ext fun a => by
+      rw [MonoidHom.comp_apply, PresentedGroup.toGroup.of, PresentedGroup.toGroup.of]
+      rfl)
+    (PresentedGroup.ext fun a => by
+      rw [MonoidHom.comp_apply, PresentedGroup.toGroup.of, PresentedGroup.toGroup.of]
+      rfl)
+
+lemma mk_rel {α : Type*} {A : Set (FreeGroup α)} {x : FreeGroup α} (h : x ∈ A) :
+    PresentedGroup.mk A x = 1 := PresentedGroup.mk_eq_one_iff.2 (Subgroup.subset_normalClosure h)
+
 /-- The relators of `r̃₀² = 1`, `ε̃₀ε̃₁ε̃₀ = ε̃₁ε̃₀ε̃₁`, `r̃₀(ε̃₀) = ε̃₁⁻¹`, `r̃₀(ε̃₁) = ε̃₀⁻¹`; the
 generators `0`, `1`, `2` are `ε̃₀`, `ε̃₁`, `r̃₀`. -/
 def relsEps : Set (FreeGroup (Fin 3)) :=
@@ -688,31 +671,13 @@ lemma words_eps {a b t : G} (h : a * b * a = b * a * b) (h1 : t * a * t⁻¹ = b
     rw [h]
     group
 
-lemma words_rho {x y t : G} (h1 : t ^ 2 = 1) (h2 : x ^ 3 * y ^ 2 = 1) (h3 : t * x * t⁻¹ = x⁻¹)
-    (h4 : t * y * t⁻¹ = y⁻¹) : (t * x) ^ 2 = 1 ∧ (y * t) ^ 2 = 1 ∧
-      (t * x * t) ^ 3 * (t * (y * t)) ^ 2 = 1 := by
-  have ht : t⁻¹ = t := inv_eq_of_mul_eq_one_left (by rw [← sq, h1])
-  rw [ht] at h3 h4
-  refine ⟨?_, ?_, ?_⟩
-  · rw [sq, ← mul_assoc, h3, inv_mul_cancel]
-  · rw [sq, mul_assoc, ← mul_assoc t, h4, mul_inv_cancel]
-  · rw [h3, ← mul_assoc, h4, inv_pow, inv_pow, ← mul_inv_rev, inv_eq_one,
-      ← mul_eq_one_iff_eq_inv.2 (mul_eq_one_iff_eq_inv.1 h2)]
-    exact (mul_eq_one_comm.1 h2).trans h2.symm
-
-lemma words_r {a b c : G} (h0 : a ^ 2 = 1) (h1 : b ^ 2 = 1) (h2 : c ^ 2 = 1)
-    (h3 : (b * a) ^ 3 * (a * c) ^ 2 = 1) : (a * b) ^ 3 * (c * a) ^ 2 = 1 ∧
-      a * (a * b) * a⁻¹ = (a * b)⁻¹ ∧ a * (c * a) * a⁻¹ = (c * a)⁻¹ := by
-  have k0 : a⁻¹ = a := inv_eq_of_mul_eq_one_left (by rw [← sq, h0])
-  have k1 : b⁻¹ = b := inv_eq_of_mul_eq_one_left (by rw [← sq, h1])
-  have k2 : c⁻¹ = c := inv_eq_of_mul_eq_one_left (by rw [← sq, h2])
-  refine ⟨?_, ?_, ?_⟩
-  · have e1 : a * b = (b * a)⁻¹ := by rw [mul_inv_rev, k0, k1]
-    have e2 : c * a = (a * c)⁻¹ := by rw [mul_inv_rev, k0, k2]
-    rw [e1, e2, inv_pow, inv_pow, ← mul_inv_rev, inv_eq_one]
-    exact mul_eq_one_comm.1 h3
-  · rw [mul_inv_rev, k0, k1, ← mul_assoc, ← sq, h0, one_mul]
-  · rw [mul_inv_rev, k0, k2, mul_assoc, mul_assoc, ← sq, h0, mul_one]
+lemma words_r {a b c : G} (h0 : a ^ 2 = 1) (h1 : b ^ 2 = 1) (h2 : c ^ 2 = 1) :
+    (b * a) ^ 3 * (a * c) ^ 2 = 1 ↔ (a * b) ^ 3 * (c * a) ^ 2 = 1 := by
+  have k : ∀ {x : G}, x ^ 2 = 1 → x⁻¹ = x := fun h => inv_eq_of_mul_eq_one_left (by rw [← sq, h])
+  have e1 : a * b = (b * a)⁻¹ := by rw [mul_inv_rev, k h0, k h1]
+  have e2 : c * a = (a * c)⁻¹ := by rw [mul_inv_rev, k h0, k h2]
+  rw [e1, e2, inv_pow, inv_pow, ← mul_inv_rev, inv_eq_one]
+  exact mul_eq_one_comm
 
 end Words
 
@@ -757,14 +722,15 @@ lemma ofEps_apply : ofEps (PresentedGroup.of 0) = sg * rg ∧
 /-- `ρ̃ ↦ (ε̃₁ε̃₀)⁻¹`, `σ̃ ↦ ε̃₀ε̃₁ε̃₀`, `r̃₀ ↦ r̃₀`. -/
 def toEps : GLt →* PresentedGroup relsEps :=
   have h := words_eps relEps.2.1 relEps.2.2.1 relEps.2.2.2
-  gltHom _ _ _ relEps.1 h.1 h.2.1 h.2.2
+  hom28 _ _ _ relEps.1 h.1 h.2.1 h.2.2
 
 lemma toEps_apply :
     toEps rg = (PresentedGroup.of 1 * PresentedGroup.of 0)⁻¹ ∧
       toEps sg = PresentedGroup.of 0 * PresentedGroup.of 1 * PresentedGroup.of 0 ∧
       toEps tg = PresentedGroup.of 2 := by
   unfold toEps
-  exact ⟨gltHom_0 .., gltHom_1 .., gltHom_2 ..⟩
+  exact ⟨Folder140_4Covering.hom28_0 .., Folder140_4Covering.hom28_1 ..,
+    Folder140_4Covering.hom28_2 ..⟩
 
 /-- P. 31: the second presentation of `GL(2, ℤ)~`, by `ε̃₀`, `ε̃₁`, `r̃₀`. -/
 @[montpellier "144, 31"]
@@ -797,91 +763,39 @@ def equivGLEps : PresentedGroup relsEps ≃* GLt :=
       · rw [MonoidHom.comp_apply, b2, a2]
         rfl)
 
-lemma relR : (PresentedGroup.of 0 : PresentedGroup relsR) ^ 2 = 1 ∧
-    (PresentedGroup.of 1 : PresentedGroup relsR) ^ 2 = 1 ∧
-    (PresentedGroup.of 2 : PresentedGroup relsR) ^ 2 = 1 ∧
-    ((PresentedGroup.of 1 : PresentedGroup relsR) * PresentedGroup.of 0) ^ 3 *
-      (PresentedGroup.of 0 * PresentedGroup.of 2) ^ 2 = 1 := by
-  have k : ∀ x ∈ relsR, PresentedGroup.mk relsR x = 1 := fun x hx =>
-    PresentedGroup.mk_eq_one_iff.2 (Subgroup.subset_normalClosure hx)
-  exact ⟨k (.of 0 ^ 2) (by simp [relsR]), k (.of 1 ^ 2) (by simp [relsR]),
-    k (.of 2 ^ 2) (by simp [relsR]),
-    k ((.of 1 * .of 0) ^ 3 * (.of 0 * .of 2) ^ 2) (by simp [relsR])⟩
+lemma relsR_iff {A : Set (FreeGroup (Fin 3))} (h : ∀ i, .of i ^ 2 ∈ A) :
+    PresentedGroup.mk A ((.of 1 * .of 0) ^ 3 * (.of 0 * .of 2) ^ 2) = 1 ↔
+      PresentedGroup.mk A ((.of 0 * .of 1) ^ 3 * (.of 2 * .of 0) ^ 2) = 1 := by
+  have k : ∀ i, PresentedGroup.mk A (.of i) ^ 2 = 1 := fun i => by
+    rw [← map_pow]
+    exact mk_rel (h i)
+  simp only [map_mul, map_pow]
+  exact words_r (k 0) (k 1) (k 2)
 
-/-- `r̃₁ ↦ r̃₀ρ̃`, `r̃_∞ ↦ σ̃r̃₀`. -/
-def ofR : PresentedGroup relsR →* GLt :=
-  PresentedGroup.toGroup (f := ![tg, tg * rg, sg * tg]) (by
-    obtain ⟨r1, r2, r3, r4⟩ := glt_relations
-    obtain ⟨h1, h2, h3⟩ := words_rho r1 r2 r3 r4
-    rintro _ (rfl | rfl | rfl | rfl)
-    · simpa using r1
-    · simpa using h1
-    · simpa using h2
-    · simpa using h3)
-
-lemma ofR_apply : ofR (PresentedGroup.of 0) = tg ∧ ofR (PresentedGroup.of 1) = tg * rg ∧
-    ofR (PresentedGroup.of 2) = sg * tg :=
-  ⟨PresentedGroup.toGroup.of .., PresentedGroup.toGroup.of .., PresentedGroup.toGroup.of ..⟩
-
-/-- `ρ̃ ↦ r̃₀r̃₁`, `σ̃ ↦ r̃_∞r̃₀`. -/
-def toR : GLt →* PresentedGroup relsR :=
-  have h := words_r relR.1 relR.2.1 relR.2.2.1 relR.2.2.2
-  gltHom _ _ _ relR.1 h.1 h.2.1 h.2.2
-
-lemma toR_apply : toR rg = PresentedGroup.of 0 * PresentedGroup.of 1 ∧
-    toR sg = PresentedGroup.of 2 * PresentedGroup.of 0 ∧ toR tg = PresentedGroup.of 0 := by
-  unfold toR
-  exact ⟨gltHom_0 .., gltHom_1 .., gltHom_2 ..⟩
+lemma sq_mem (i : Fin 3) : .of i ^ 2 ∈ relsR ∧ .of i ^ 2 ∈ rels34 := by
+  fin_cases i <;> simp [relsR, rels34]
 
 /-- P. 31: the third presentation of `GL(2, ℤ)~`, by `r̃₀`, `r̃₁`, `r̃_∞`. The page does not say
-which elements these are; here `r̃₁ = r̃₀ρ̃` and `r̃_∞ = σ̃r̃₀`, as in the last formulas of p. 30.
-The exponent of `r̃₀r̃_∞` is overwritten; `2` agrees with these elements. -/
-@[montpellier "144, 31"]
+which elements these are; here `r̃₁ = r̃₀ρ̃` and `r̃_∞ = σ̃r̃₀`, as in the last formulas of p. 30
+and as on p. 130. The exponent of `r̃₀r̃_∞` is overwritten; `2` agrees with these elements. Up to
+the order of the factors this is (34) of folder 140-4, p. 236. -/
+@[montpellier "144, 31, 130"]
 def equivGLR : PresentedGroup relsR ≃* GLt :=
-  MonoidHom.toMulEquiv ofR toR
+  (presCongr (A := relsR) (B := rels34)
     (by
-      obtain ⟨a0, a1, a2⟩ := ofR_apply
-      obtain ⟨b0, b1, b2⟩ := toR_apply
-      have h0 : toR (ofR (PresentedGroup.of 0)) = PresentedGroup.of 0 := by rw [a0, b2]
-      have h1 : toR (ofR (PresentedGroup.of 1)) = PresentedGroup.of 1 := by
-        rw [a1, map_mul, b0, b2, ← mul_assoc, ← sq, relR.1, one_mul]
-      have h2 : toR (ofR (PresentedGroup.of 2)) = PresentedGroup.of 2 := by
-        rw [a2, map_mul, b1, b2, mul_assoc, ← sq, relR.1, mul_one]
-      refine PresentedGroup.ext fun i => ?_
-      fin_cases i
-      exacts [h0, h1, h2])
+      rintro _ (rfl | rfl | rfl | rfl)
+      · exact mk_rel (sq_mem 0).2
+      · exact mk_rel (sq_mem 1).2
+      · exact mk_rel (sq_mem 2).2
+      · exact (relsR_iff fun i => (sq_mem i).2).2 (mk_rel (by simp [rels34])))
     (by
-      obtain ⟨a0, a1, a2⟩ := ofR_apply
-      obtain ⟨b0, b1, b2⟩ := toR_apply
-      have ht := glt_relations.1
-      refine glt_ext ?_ ?_ ?_
-      · rw [MonoidHom.comp_apply, b0, map_mul, a0, a1, ← mul_assoc, ← sq, ht, one_mul]
-        rfl
-      · rw [MonoidHom.comp_apply, b1, map_mul, a0, a2, mul_assoc, ← sq, ht, mul_one]
-        rfl
-      · rw [MonoidHom.comp_apply, b2, a0]
-        rfl)
+      rintro _ (rfl | rfl | rfl | rfl)
+      · exact mk_rel (sq_mem 0).1
+      · exact mk_rel (sq_mem 1).1
+      · exact mk_rel (sq_mem 2).1
+      · exact (relsR_iff fun i => (sq_mem i).1).1 (mk_rel (by simp [relsR])))).trans equiv34
 
 /-! ### Page 157 -/
-
-/-- Two presentations on the same generators, each family of relators being trivial in the group of
-the other, define the same group. -/
-def presCongr {α : Type*} {A B : Set (FreeGroup α)} (h : ∀ x ∈ A, PresentedGroup.mk B x = 1)
-    (h' : ∀ x ∈ B, PresentedGroup.mk A x = 1) : PresentedGroup A ≃* PresentedGroup B :=
-  have e : ∀ C : Set (FreeGroup α), FreeGroup.lift (PresentedGroup.of (rels := C)) =
-      PresentedGroup.mk C := fun _ => FreeGroup.ext_hom _ _ fun _ => FreeGroup.lift_apply_of
-  MonoidHom.toMulEquiv
-    (PresentedGroup.toGroup (f := PresentedGroup.of) fun x hx => by rw [e B]; exact h x hx)
-    (PresentedGroup.toGroup (f := PresentedGroup.of) fun x hx => by rw [e A]; exact h' x hx)
-    (PresentedGroup.ext fun a => by
-      rw [MonoidHom.comp_apply, PresentedGroup.toGroup.of, PresentedGroup.toGroup.of]
-      rfl)
-    (PresentedGroup.ext fun a => by
-      rw [MonoidHom.comp_apply, PresentedGroup.toGroup.of, PresentedGroup.toGroup.of]
-      rfl)
-
-lemma mk_rel {α : Type*} {A : Set (FreeGroup α)} {x : FreeGroup α} (h : x ∈ A) :
-    PresentedGroup.mk A x = 1 := PresentedGroup.mk_eq_one_iff.2 (Subgroup.subset_normalClosure h)
 
 /-- The relators of `ρ³ = σ²`, `σ⁴ = 1`; the generators `false`, `true` are `ρ`, `σ`. -/
 def rels157SL : Set (FreeGroup Bool) := {.of false ^ 3 * (.of true ^ 2)⁻¹, .of true ^ 4}
