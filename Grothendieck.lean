@@ -262,6 +262,7 @@ public import Grothendieck.Combinatorics.Folder148Elliptic
 public import Grothendieck.Combinatorics.Folder148FivePoints
 public import Grothendieck.Combinatorics.Folder148FivePointGroups
 public import Grothendieck.Combinatorics.Folder148Operations
+public import Grothendieck.Combinatorics.Folder148RealStructures
 public import Grothendieck.Combinatorics.Folder152
 public import Grothendieck.Combinatorics.Folder152Catalan
 public import Grothendieck.Combinatorics.Folder152Criterion
