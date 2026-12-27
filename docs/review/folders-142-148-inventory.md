@@ -119,7 +119,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 |---|---|---|---|---|
 | 2 | `S₀𝒯_G` from `S₀𝒯_{G♭}` by change of groups `ℤ^{A⃗} → ℤ^{A}` | M | — | opening read |
 | 3–7 | groupoid of a commutative extension and a torsor, `Hom(x,y) = ℰ_{y−x}` | E | `Groupoid` | checked (p. 4); easy to medium |
-| 8–10 | Prop.: `G(I)`, extension of `𝔖_I` by `ℤ^I`, by parity of the sign; not split, split over `𝔖_I⁺` | E | — | checked; target C1 |
+| 8–10 | Prop.: `G(I)`, extension of `𝔖_I` by `ℤ^I`, by parity of the sign; not split, split over `𝔖_I⁺` | E | — | checked; target C1; **done**: `Folder146Extension` (`nonempty_splitting_iff`: split iff `card I ≤ 2`; `alternatingSplitting`, `not_exists_section_swap`); `G(I)` is defined by its explicit description, the fundamental group is not constructed |
 | 10–14 | the same for a graph of dimension 0; combinatorial squares | E + M | — | opening read (p. 13) |
 | 15–17 | `S₀𝒯_{0,I}` for `card I = 4` | M | — | opening read (p. 15) |
 | 19–32 | drawings and paths on the cylinder | R | — | opening read (p. 19) |
@@ -132,7 +132,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 64, 66 | explicit functions of Belyi type, `z ↦ z²` and homographies | E | `field_simp`, `ring` | opening read; many illegible words |
 | 67 | tangential base points | M | — | reading only |
 | 70, 70–73 | tables of exponents; regular subgroups | E | — | **done**: `Folder146`, `Folder146Regular` |
-| 80 | Lemme 1: presentation of a group extension by relations (1), (2), (3); no proof on the page | E | `PresentedGroup`, `GroupExtension` | checked; target B1 |
+| 80 | Lemme 1: presentation of a group extension by relations (1), (2), (3); no proof on the page | E | `PresentedGroup`, `GroupExtension` | checked; target B1; **done**: `Folder146Presentation` (`ExtensionData.isPresentation`, `ExtensionData.mulEquiv`; `ExtensionData.ofCentral` for the NB, in the form of the displayed relation (2′)) |
 | 81–86 | groupoid version (p. 81 struck by a diagonal) | E | `FreeGroupoid` | checked (p. 81), reading only for the rest; hard |
 | 88, 90 | `π`-fibrations of groupoids | E | `Groupoid` | checked; medium |
 | 93–98 | conditions on `μ`-actions, unfinished comparison of extensions | R | — | opening read (pp. 93, 95) |
@@ -211,7 +211,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 77–82 | polygons, groups `𝔻_P`, `Π_P` | E + M | `DihedralGroup` | opening read (pp. 77, 80, 81) |
 | 84, 90 | `Π_n^𝔻 ≃ Π_{0,3}/⟨ρ₁², ρ_∞ⁿ⟩ ≃ ℤ/n ∗ ℤ/2` | E + M | `TriangleGroup`, `Monoid.Coprod` | checked; group part medium |
 | 86, 91 | the map `zⁿ` and image of a path | M | — | opening read |
-| 95–98 | `𝔻_{2n} → 𝔻_n` splits iff `n` is odd | E | `DihedralGroup` | checked, numerics (n = 2 to 9); target C3 |
+| 95–98 | `𝔻_{2n} → 𝔻_n` splits iff `n` is odd | E | `DihedralGroup` | checked, numerics (n = 2 to 9); target C3; **done**: `Folder144Dihedral` (`nonempty_dihedral_splitting_iff`, `card_dihedral_splitting`), on Mathlib's dihedral groups |
 | 100 | stops | R | — | checked |
 | 102–114 | tables of matrices and of images in `ℤ/4` | E + R | — | opening read (pp. 102, 110) |
 | 125–139 | diagrams of multiplicities, indices, cubes | R | — | opening read (pp. 125, 128, 130, 133, 139) |
@@ -256,10 +256,11 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 43 | conformal sphere with three points | M | — | opening read |
 | 53–59 | frames, isomorphisms `ψ_r`, change of frame (38), (39) | E | `Groupoid` | checked (p. 53), opening read (pp. 56, 57); medium |
 | 66–69 | Galois action on `Π̂₁` | Ét | — | opening read (p. 66) |
-| 70–77 | cocycle rules (10), (11), (18) (an apostrophe of (11) uncertain; paragraphs struck on 71 and 75) | E | `Groupoid` | checked; target C4 |
-| 78–82 | change of cocycle, torsor; a point is determined by its class | Ét + E | — | checked |
-| 82–89 | functoriality, reduction to `U_{0,3}` | Ét | — | checked |
-| 90–92 | lemma on lifting actions along a functor injective on `π₁` | E | `Groupoid` | checked; target C5 |
+| 70–77 | cocycle rules (10), (11), (18) (an apostrophe of (11) uncertain; paragraphs struck on 71 and 75) | E | `Groupoid` | checked; target C4; **done**: `Folder142Cocycles` (`g_comp`, `f_comp`, `g_sequence`, `gT_mul`, `gT_comp`, `g_mul`, `f_mul`), for any group acting on a groupoid and fixing its objects; pp. 69–70 and 74–76, `Folder142Generators` (`eq_of_g_eq`, `generated_star`, `eq_of_gT_eq`): that the arrows of the covering generate, a topological statement, is a hypothesis |
+| 78–82 | change of cocycle, torsor; a point is determined by its class | Ét + E | — | checked; **done** for the algebraic part: `Folder142Cocycles` (`f_comp_right`, `g_comp_left`), `Folder142Classes` (`fClass_eq`, `gClass_eq_fClass`, `fClassAb`, `fClass_tfae`); left: a rational point is determined by its class (Mordell–Weil) |
+| 82–89 | functoriality, reduction to `U_{0,3}` | Ét | — | checked; (40) of p. 83 **done**: `Folder142Classes` (`functor_f`, `functor_g`) |
+| 90–92 | lemma on lifting actions along a functor injective on `π₁` | E | `Groupoid` | checked; target C5; **done**: `Folder142Covering` (`isCovering_proj`, `toCover_comp_proj`, `isEquivalence_toCover`, `exists_isIso_lift_iff_of_faithful`), `Folder142Lifting` (`exists_isIso_lift_iff`, `lift_unique`, `liftEquiv`); « stable » is read as `Θ(Π₀′) = Π₀′`, the fibres of (45) as homotopy fibres |
+| 93 | fibre `≃ Π₀/Π₀′`; the lifts correspond to `Transp(Π₀′, Θ(Π₀′))/Π₀′`, (47)–(49) | E | `MulAction` | checked; **done**: `Folder142Covering` (`fibreEquiv`, `exists_lift_iff_mem_transporter`, `exists_isIso_lift_iff_conj`, `transporterEquiv`) |
 | 94–95 | conjecture, partly illegible | R | — | checked |
 | 96–103 | conditions on the action, loop structure, adjacency | Ét | — | checked |
 | 105 | counts arrows − vertices + 1 − relations = 2 | E | — | opening read; easy |
@@ -277,7 +278,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 43 | genus `(n−1)(n−2)/2`; octahedron; `𝔖₄ ≃ 𝔖₃ ⋉ (ℤ/2)²` | E + M | `SemidirectProduct` | opening read; group part easy |
 | 45–46 | dihedral tower | E | `DihedralGroup` | reading only |
 | 48–54 | explicit maps preserving the conic (signs written fast; p. 54 writes one sign wrongly) | E | `ring` | opening read (pp. 48, 54); easy |
-| 57–61 | Prop. a), b), c), corollaries: functors of groupoids and automorphisms fixing a point (p. 57 takes the product over all points) | E | `Groupoid` | checked; target C6 |
+| 57–61 | Prop. a), b), c), corollaries: functors of groupoids and automorphisms fixing a point (p. 57 takes the product over all points) | E | `Groupoid` | checked; target C6; **done**: `Folder138Groupoids` (`nonempty_functorOver_iff`, `BasePoints.functorOverEquiv`, `BasePoints.exists_isIso_iff`, `exists_isIso_of_perm`, `ObjAut.familyEquiv`); the product of b) is taken over the objects that are not base points |
 | 63 | `ρ₂⁺ρ₁⁺ρ₀⁺ = id`; `Sᵢ ≃ E⁺/ρᵢ` | E | `Equiv.Perm`, Tau Ceti `PermutationTriple` | checked; easy |
 | 64–67 | Riemann–Hurwitz numerics and spherical types (p. 66 not transcribed) | E | `Folder88` (`spherique_iff`) | opening read (p. 65, with its formulas); new part: orders `2p, 12, 24, 60`; easy |
 | 69–74 | oriented surfaces, topological side | M | — | opening read (p. 70) |
@@ -301,9 +302,9 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 1–3 | Prop.: `Π₁(X ×_S Y) → ` 2-fibre product is essentially surjective and full for a Serre fibration; kernel | M | — | checked (pp. 1, 3) |
 | 2–3 | algebraic model: double cosets and stabilisers | E | `DoubleCoset`, `ActionCategory` | checked (p. 3), opening read (p. 2); easy to medium |
 | 5 | 2-category of the models `(𝒟, 𝒞, φ)` | E + M | — | opening read |
-| 6 | `π₀(End)` as the outer automorphisms permuting the classes of loops | E | `MulAut.OutAut` | checked; target C2 |
-| 7 | `π₁(End) = 0` except for one or two holes | E | `FreeGroup/Centralizer` | checked; target C2 |
-| 8 | `0 → ℤ^I → TS → T → 𝔖_I → 1`, exact except for the sphere with 1 or 2 holes | E + M | `SurfaceGroup` | checked; target C2 |
+| 6 | `π₀(End)` as the outer automorphisms permuting the classes of loops | E | `MulAut.OutAut` | checked; target C2; **done**: `Folder132Teichmuller` (`T`, `T.mem_range_outer_iff`), `Folder132Surfaces` (`outer_injective_peripheral`); the identification of `T` with `π₀(End)` is not proved |
+| 7 | `π₁(End) = 0` except for one or two holes | E | `FreeGroup/Centralizer` | checked; target C2; **done** for the group: `Folder132Teichmuller` (`autIdentity_eq`), `Folder132Surfaces` (`autIdentity_peripheral`); not identified with `π₁(End)` |
+| 8 | `0 → ℤ^I → TS → T → 𝔖_I → 1`, exact except for the sphere with 1 or 2 holes | E + M | `SurfaceGroup` | checked; target C2; **done** for the algebraic part, with at least one hole: `Folder132Surfaces` (`exact_sequence`, `twist_injective_iff`), `Folder132Teichmuller` (`ker_twist_cylinder`); left: the mapping class groups, the closed surfaces |
 | 10–11 | combinatorial categories of surfaces | R | — | opening read (p. 10) |
 | 13–15 | pull-back of a topological extension; sequence for `π₀G′` | M + E | — | checked (p. 15), opening read (pp. 13, 14) |
 | 16–20 | classification of extensions by `(G̃₀, φ)` | M + E | `GroupExtension` | checked (p. 19), opening read (pp. 16, 17, 20) |
@@ -346,17 +347,17 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | Folder | E | E + other | Ét | M | R | lines | done (all or part) | checked (at least one page) | opening read only |
 |---|---|---|---|---|---|---|---|---|---|
 | 147 | 10 | 8 | 0 | 12 | 3 | 33 | 12 | 18 | 9 |
-| 146 | 14 | 1 | 1 | 4 | 4 | 24 | 2 | 10 | 12 |
+| 146 | 14 | 1 | 1 | 4 | 4 | 24 | 4 | 10 | 12 |
 | 148 | 10 | 3 | 0 | 4 | 3 | 20 | 2 | 9 | 10 |
 | 145 | 11 | 3 | 0 | 1 | 4 | 19 | 1 | 9 | 8 |
-| 144 | 13 | 4 | 2 | 8 | 4 | 31 | 0 | 16 | 15 |
+| 144 | 13 | 4 | 2 | 8 | 4 | 31 | 1 | 16 | 15 |
 | 143 | 3 | 1 | 3 | 0 | 2 | 9 | 0 | 5 | 4 |
-| 142 | 9 | 3 | 3 | 3 | 2 | 20 | 0 | 10 | 10 |
-| 138 | 11 | 4 | 2 | 3 | 3 | 23 | 1 | 4 | 15 |
-| 132 | 3 | 5 | 0 | 1 | 3 | 12 | 0 | 9 | 3 |
+| 142 | 10 | 3 | 3 | 3 | 2 | 21 | 5 | 11 | 10 |
+| 138 | 11 | 4 | 2 | 3 | 3 | 23 | 2 | 4 | 15 |
+| 132 | 3 | 5 | 0 | 1 | 3 | 12 | 3 | 9 | 3 |
 | 67 | 4 | 1 | 1 | 3 | 3 | 12 | 1 | 2 | 6 |
 | 159 | 1 | 1 | 0 | 6 | 0 | 8 | 0 | 2 | 4 |
-| total | 89 | 34 | 12 | 45 | 31 | 211 | 19 | 94 | 96 |
+| total | 90 | 34 | 12 | 45 | 31 | 212 | 31 | 95 | 96 |
 
 Every line is counted in one class. « Done » lines are counted by class too, and appear in « checked » only when their status
 says so. The remaining lines were located through the reading only. Lines group what a page or a run of pages states.
