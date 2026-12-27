@@ -9,7 +9,7 @@ public import Grothendieck.Order.Folder156_6Answers
 import Grothendieck.Attr
 
 /-!
-# Folder 156-6: Corollaire 2 of p. 27, the gluings of pp. 69–70 and p. 86
+# Folder 156-6: Corollaire 2 of p. 27, the gluings of pp. 69–70 and p. 86, (iv) of p. 84
 
 The last open rows of chapter VI (`docs/registers/geometrie-des-formes/chapter-6-ateliers.md`), on
 the ateliers of the second mouture (`Grothendieck.Folder156_6.Atelier`).
@@ -44,6 +44,11 @@ the ateliers of the second mouture (`Grothendieck.Folder156_6.Atelier`).
   of `F` (`Atelier.cor2_86`), under At 9 to At 11 and At 13, by 6.30 and the Corollaire of
   pp. 85–86 (`Atelier.subdiv_iff_restr`). The axiom At 14 itself (a subdivision of `G ≤ F`
   extends to one of `F`) is posited by the page and is not derived here.
+* 6.21 (iv), p. 84, struck: « pour tout `F̄'` avec `F' ≪ F̄' ≪ F` on a `F' = F̄'` ». It says
+  `F' = F` (`Atelier.cor83_iv_iff`, `F̄' = F`), so the page's question « Mais impliquent-elles
+  (iv) ? » (do (i) to (iii) imply it) has the answer no: in `Ex3` (At 1 to At 13) the lieu `pt`
+  is a subdivision of `cell` and differs from it (`Ex3.cor83_not_iv`,
+  `Atelier.cor83_iv_not_of_iii`).
 
 ## Where the two transcriptions differ
 
@@ -57,7 +62,7 @@ subdivisions » with no statement before At 14.
 ## References
 
 * A. Grothendieck, *Vers une géométrie des formes*, chapter VI, « Analysis situs (deuxième
-  mouture) » (18–22 June 1986), Folder 156-6, pp. 24–27, 66–70, 85–86 (reading
+  mouture) » (18–22 June 1986), Folder 156-6, pp. 24–27, 66–70, 84–86 (reading
   `transcripts/156-6/156-6.modern.tex`)
 -/
 
@@ -346,6 +351,29 @@ theorem cor2_27_petite_false : ¬ ∀ F G : Ex3, atelier.omb F ⊆ atelier.omb G
     decide +kernel
   exact ⟨pt, hl, hl⟩
 
+/-- **The question of page 84, « Mais impliquent-elles (iv) ? », answered: no.** In `Ex3`
+(At 1 to At 13) the lieu `pt` refines `cell`, and every figure disjoint from `pt` is disjoint
+from `cell`: (i) of the Corollaire of pages 83–84 holds, hence (ii) and (iii)
+(`Atelier.cor83`), and `pt` is a subdivision of `cell`. The struck (iv) fails: `cell` lies
+between `pt` and `cell` for `≪` and differs from `pt` (`Atelier.cor83_iv_iff`). -/
+@[montpellier "156-6, 83–84"]
+theorem cor83_not_iv : atelier.ll pt cell ∧ (∀ G, Atelier.Disj G pt → Atelier.Disj G cell) ∧
+    ¬ ∀ F₁, atelier.ll pt F₁ → atelier.ll F₁ cell → pt = F₁ := by
+  refine ⟨by decide +kernel, by decide +kernel, fun h => ?_⟩
+  exact absurd (h cell (by decide +kernel) (atelier.ll_refl cell)) (by decide +kernel)
+
 end Ex3
+
+namespace Atelier
+
+/-- **Page 84: (i) to (iii) of the Corollaire of pages 83–84 do not imply the struck (iv)**,
+even under At 8 to At 13 (`Ex3.cor83_not_iv`): (iv) says that `F'` is `F`. -/
+theorem cor83_iv_not_of_iii :
+    ¬ ∀ (𝔉 : Type) [PartialOrder 𝔉] (A : Atelier 𝔉), A.AxiomsLieux → ∀ F F' : 𝔉, A.ll F' F →
+      (∀ G, Disj G F' → Disj G F) → ∀ F₁, A.ll F' F₁ → A.ll F₁ F → F' = F₁ := fun h =>
+  Ex3.cor83_not_iv.2.2 (h Ex3 Ex3.atelier Ex3.axiomsLieux Ex3.cell Ex3.pt Ex3.cor83_not_iv.1
+    Ex3.cor83_not_iv.2.1)
+
+end Atelier
 
 end Grothendieck.Folder156_6
