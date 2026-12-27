@@ -21,6 +21,8 @@ and `k ∉ J`: an intersection of open half-spaces. We prove:
 * `star_eq`: it is the union of the `g y`, `g ∈ W_J`, `y` in the closed chamber and off the mirrors
   `k ∉ J`;
 * `mem_parab_of_star`: a translate `w (star J)` which meets `star J` is `star J`, and `w ∈ W_J`;
+* `closure_star_subset`, `dist_le_of_mem_closure`: the closure of the star, and the nearest point of
+  an orbit;
 * `isOpen_star`: it is open; more generally `isClosed_iUnion`: a union of translates of closed parts
   of the chamber is closed.
 
@@ -208,6 +210,34 @@ theorem isOpen_star (J : Set B) : IsOpen (S.star cs J) := by
     obtain ⟨rfl, h2⟩ := S.mem_parab_of_chamber cs hy' hy h' h1
     obtain ⟨k, hkJ, h0⟩ := hk (by simpa using mul_mem hg (inv_mem h2))
     exact (h' k hkJ).ne' h0
+
+/-- The closure of the star of type `J` is in the union of the `g C`, `g ∈ W_J`, where `C` is the
+closed chamber. -/
+theorem closure_star_subset (J : Set B) {x : X} (hx : x ∈ closure (S.star cs J)) :
+    ∃ g ∈ parab cs J, ∃ y ∈ S.chamber, S.act cs g y = x := by
+  let A : W → Set X := fun w => {y | y ∈ S.chamber ∧ w ∈ parab cs J}
+  have hA : IsClosed (⋃ w, S.act cs w '' A w) := by
+    refine hS.isClosed_iUnion cs (fun w => ?_) fun w y hy => hy.1
+    by_cases hw : w ∈ parab cs J
+    · have : A w = S.chamber := by ext y; simp [A, hw]
+      rw [this]
+      exact hS.isClosed_chamber
+    · have : A w = ∅ := by ext y; simp [A, hw]
+      rw [this]
+      exact isClosed_empty
+  have hsub : S.star cs J ⊆ ⋃ w, S.act cs w '' A w := fun y hy => by
+    obtain ⟨g, hg, z, hz, -, rfl⟩ := (hS.star_eq cs).1 hy
+    exact Set.mem_iUnion.2 ⟨g, z, ⟨hz, hg⟩, rfl⟩
+  obtain ⟨g, y, ⟨hy, hg⟩, rfl⟩ := Set.mem_iUnion.1 (closure_minimal hsub hA hx)
+  exact ⟨g, hg, y, hy, rfl⟩
+
+/-- Among the points of an orbit, the one in the closed chamber is the nearest to any point of the
+closure of the open chamber. -/
+theorem dist_le_of_mem_closure {c y : X} (hc : c ∈ closure S.interior) (hy : y ∈ S.chamber)
+    (w : W) : dist y c ≤ dist (S.act cs w y) c :=
+  closure_minimal (s := S.interior) (t := {c | dist y c ≤ dist (S.act cs w y) c})
+    (fun _ hc => hS.dist_le_of_mem_chamber cs hc hy w)
+    (isClosed_le (continuous_const.dist continuous_id) (continuous_const.dist continuous_id)) hc
 
 end IsTame
 

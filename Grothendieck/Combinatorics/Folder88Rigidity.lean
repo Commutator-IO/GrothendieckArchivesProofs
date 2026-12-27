@@ -552,4 +552,371 @@ theorem sph_isRigid (h : coeff q ^ 2 + coeff p ^ 2 < 4) : IsRigid (sphMirrors hp
       fin_cases k
       exacts [h6, h4.le, h5.ge]
 
+/-! ### Infinite `p`, finite `q ≥ 3` -/
+
+section Ideal
+
+variable {hp hq}
+
+/-- A point of the closed triangle with `f₂ > 0` is in the base face. -/
+theorem mem_face₀ (S : MirrorSystem (coxMatrix hp hq) X) {y : X} (hy : y ∈ S.chamber)
+    (h2 : 0 < S.f 2 y) : y ∈ face₀ S :=
+  S.mem_star_of_mem_chamber _ hy fun k hk => by
+    have : k = 2 := by revert hk; revert k; decide
+    rwa [this]
+
+/-- An isometry which preserves the map and sends a point of the base face into it preserves the
+base face. -/
+theorem image_face₀ {S : MirrorSystem (coxMatrix hp hq) X} (hS : S.IsTame) [ProperSpace X]
+    (hc : HasCells S) {φ : X ≃ᵢ X} (hφ : Preserves S φ) {x : X} (hx : x ∈ face₀ S)
+    (hx' : φ x ∈ face₀ S) : φ '' face₀ S = face₀ S := by
+  have h1 : ∀ y ∈ face₀ S, connectedComponentIn (edgeSet S)ᶜ y = face₀ S := fun y hy => by
+    have h1 : geoAct S 1 '' face₀ S = face₀ S := by
+      rw [map_one, IsometryEquiv.coe_one, Set.image_id]
+    exact (face_eq hS hc.isPreconnected_face₀ 1 (h1.symm ▸ hy)).trans h1
+  have hF : φ '' (edgeSet S)ᶜ = (edgeSet S)ᶜ := by
+    rw [Set.image_compl_eq φ.bijective, hφ.1]
+  have hxF : x ∈ (edgeSet S)ᶜ := fun h => Set.disjoint_left.1 (disjoint_edgeSet_face₀ hS) h hx
+  rw [← h1 x hx]
+  refine (φ.toHomeomorph.image_connectedComponentIn hxF).trans ?_
+  change connectedComponentIn (φ '' _) (φ x) = _
+  rw [hF, h1 _ hx', h1 x hx]
+
+/-- The properties of the triangle with an ideal vertex (`p` infinite) and a centre `c` of the face
+(`q` finite, `q ≥ 3`) used to determine the isometries of the map; `m` is the middle of the edge. -/
+structure IsCentred (S : MirrorSystem (coxMatrix hp hq) X) (c m : X) : Prop where
+  /-- `c` is the centre of the face. -/
+  centre : c ∈ S.chamber ∧ S.f 0 c = 0 ∧ S.f 1 c = 0 ∧ 0 < S.f 2 c
+  /-- `m` is the middle of the edge. -/
+  middle : m ∈ S.chamber ∧ S.f 0 m = 0 ∧ S.f 2 m = 0
+  /-- `c` is a limit of points of the open triangle. -/
+  centre_mem : c ∈ closure S.interior
+  /-- `m` is a limit of points of the triangle inside the face. -/
+  middle_mem : m ∈ closure {y | y ∈ S.chamber ∧ 0 < S.f 2 y}
+  /-- The other points of the triangle are nearer to the edge than `c`. -/
+  far : ∀ y ∈ S.chamber, y ≠ c → ∃ k ∈ S.chamber, S.f 2 k = 0 ∧ dist y k < dist c m
+  /-- `m` is the point of the edge nearest to `c`. -/
+  near : ∀ k ∈ S.chamber, S.f 2 k = 0 → dist c k ≤ dist c m → k = m
+  /-- Two points at the same distances from `c` and `m` are equal or exchanged by `s₀`. -/
+  refl : ∀ x y, dist x c = dist y c → dist x m = dist y m → y = x ∨ y = S.r 0 x
+
+/-- **The isometries of the geodesic map, for `p` infinite and `q ≥ 3` finite.** -/
+theorem exists_eq_geoAct_of_centred {S : MirrorSystem (coxMatrix hp hq) X} (hS : S.IsTame)
+    [ProperSpace X] (hc : HasCells S) {c m : X} (hcm : IsCentred S c m) {φ : X ≃ᵢ X}
+    (hφ : Preserves S φ) : ∃ γ, φ = geoAct S γ := by
+  have hback : ∀ (γ : GammaPQ p q) (ψ : X ≃ᵢ X), (∃ δ, geoAct S γ⁻¹ * ψ = geoAct S δ) →
+      ∃ δ, ψ = geoAct S δ := by
+    rintro γ ψ ⟨δ, hδ⟩
+    refine ⟨γ * δ, ?_⟩
+    rw [map_mul, ← hδ, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
+  obtain ⟨hcC, hc0, hc1, hc2⟩ := hcm.centre
+  obtain ⟨hmC, hm0, hm2⟩ := hcm.middle
+  obtain ⟨γ, y, hy, hγ⟩ := hS.exists_eq_act (coxSystem hp hq) (φ c)
+  change geoAct S γ y = φ c at hγ
+  refine hback γ φ ?_
+  have hψ := (preserves_geoAct S γ⁻¹).mul hφ
+  have hψy : (geoAct S γ⁻¹ * φ) c = y := by
+    rw [IsometryEquiv.mul_apply, ← hγ, ← geoAct_mul, inv_mul_cancel, map_one,
+      IsometryEquiv.coe_one, id]
+  generalize geoAct S γ⁻¹ * φ = ψ at hψ hψy
+  -- `ψ` fixes `c`
+  have hψc : ψ c = c := by
+    by_contra hne
+    obtain ⟨k, hk, hk2, hlt⟩ := hcm.far y hy (hψy ▸ hne)
+    have hkS : k ∈ edgeSet S := (mem_edgeSet_iff S hk).2 hk2
+    rw [← hψ.1] at hkS
+    obtain ⟨k', ⟨δ, z, hz, hz2, rfl⟩, rfl⟩ := hkS
+    rw [← hψy, ψ.dist_eq] at hlt
+    have h1 : dist z c ≤ dist (geoAct S δ z) c :=
+      hS.dist_le_of_mem_closure (coxSystem hp hq) hcm.centre_mem hz δ
+    rw [dist_comm, dist_comm _ c] at h1
+    have h2 := hcm.near z hz hz2 (h1.trans hlt.le)
+    subst h2
+    exact (h1.trans_lt hlt).false
+  -- `ψ` sends `m` to the middle of an edge of the base face
+  have hcF := mem_face₀ S hcC hc2
+  have hF := image_face₀ hS hc hψ hcF (hψc.symm ▸ hcF)
+  have hψm : ψ m ∈ closure (face₀ S) := by
+    rw [← hF]
+    refine ψ.continuous.continuousOn.image_closure ⟨m, ?_, rfl⟩
+    refine closure_mono ?_ hcm.middle_mem
+    rintro z ⟨hz, hz2⟩
+    exact mem_face₀ S hz hz2
+  obtain ⟨g, hg, z, hz, hgz⟩ := hS.closure_star_subset _ _ hψm
+  change geoAct S g z = ψ m at hgz
+  have hz2 : S.f 2 z = 0 := by
+    rw [← mem_edgeSet_iff S hz, ← geoAct_mem_edgeSet S g, hgz, ← hψ.1]
+    exact ⟨m, (mem_edgeSet_iff S hmC).2 hm2, rfl⟩
+  have hgc : geoAct S g c = c := by
+    refine S.act_eq_self_of_mem_closure _ (Subgroup.closure_mono (Set.image_mono ?_) hg)
+    rintro i (rfl | rfl)
+    exacts [hc0, hc1]
+  have hzm : z = m := by
+    refine hcm.near z hz hz2 (le_of_eq ?_)
+    rw [← (geoAct S g).dist_eq, hgc, hgz]
+    nth_rewrite 1 [← hψc]
+    exact ψ.dist_eq c m
+  subst hzm
+  refine hback g ψ ?_
+  have hfix : ∀ x, geoAct S g x = ψ x → (geoAct S g⁻¹ * ψ) x = x := fun x hx => by
+    rw [IsometryEquiv.mul_apply, ← hx, ← geoAct_mul, inv_mul_cancel, map_one,
+      IsometryEquiv.coe_one, id]
+  have h1 := hfix z hgz
+  have h2 := hfix c (hgc.trans hψc.symm)
+  generalize geoAct S g⁻¹ * ψ = χ at h1 h2
+  rcases eq_one_or_eq_r hS (i := 0) (φ := χ) fun x => hcm.refl x (χ x)
+    (by nth_rewrite 2 [← h2]; exact (χ.dist_eq x c).symm)
+    (by nth_rewrite 2 [← h1]; exact (χ.dist_eq x z).symm) with h | h
+  · exact ⟨1, by rw [h, map_one]⟩
+  · exact ⟨s p q 0, by rw [h, geoAct_s]⟩
+
+/-- A criterion for a point to be the image of another by the reflection `s₀`. -/
+theorem eq_r_zero (S : MirrorSystem (coxMatrix hp hq) X) {x y : X} (h0 : S.f 0 y = -S.f 0 x)
+    (h1 : S.f 1 y = S.f 1 x + coeff q * S.f 0 x) (h2 : S.f 2 y = S.f 2 x) : y = S.r 0 x := by
+  refine S.ext _ _ fun i => ?_
+  rw [S.f_r, two_mul_cos hp hq]
+  fin_cases i
+  · refine h0.trans ?_
+    change -S.f 0 x = S.f 0 x + -2 * S.f 0 x
+    ring
+  · simpa using h1
+  · simpa using h2
+
+/-- The centre `a + i t` of the face is the point of the triangle the farthest from the edge. -/
+theorem far_aux {a t : ℝ} (ha0 : 0 < a) (hs : 0 < t) (hs2 : t ^ 2 = 1 - a ^ 2)
+    {y : UpperHalfPlane} (h0 : 1 ≤ y.re ^ 2 + y.im ^ 2) (h1 : y.re ≤ a) (h2 : 0 ≤ y.re)
+    (hne : ¬(y.re = a ∧ y.im = t)) : ∃ k : UpperHalfPlane, k.re = 0 ∧ 1 ≤ k.im ^ 2 ∧
+      cosh (dist y k) < 1 / t := by
+  have hyi := y.im_pos
+  have hN : 0 < y.re ^ 2 + y.im ^ 2 := by linarith
+  have hr := sqrt_pos.2 hN
+  have hr2 := sq_sqrt hN.le
+  have hlt : (y.re ^ 2 + y.im ^ 2) * t ^ 2 < y.im ^ 2 := by
+    rw [hs2]
+    by_contra! hle
+    have h3 : y.re ^ 2 ≤ a ^ 2 := pow_le_pow_left₀ h2 h1 2
+    have h4 : y.re ^ 2 = a ^ 2 := by nlinarith
+    have h5 : y.re = a := (pow_left_inj₀ h2 ha0.le two_ne_zero).1 h4
+    rw [h4] at hle h0
+    have h6 : y.im ^ 2 = t ^ 2 := by
+      rw [hs2]
+      refine le_antisymm (le_of_mul_le_mul_left ?_ (pow_pos ha0 2)) (by linarith)
+      linear_combination hle
+    exact hne ⟨h5, (pow_left_inj₀ hyi.le hs.le two_ne_zero).1 h6⟩
+  refine ⟨⟨⟨0, √(y.re ^ 2 + y.im ^ 2)⟩, hr⟩, rfl, h0.trans_eq hr2.symm, ?_⟩
+  rw [HalfPlane.cosh_dist_eq]
+  change (y.re ^ 2 + y.im ^ 2 - 2 * y.re * 0 + (0 ^ 2 + √(y.re ^ 2 + y.im ^ 2) ^ 2)) /
+    (2 * y.im * √(y.re ^ 2 + y.im ^ 2)) < _
+  rw [hr2, div_lt_div_iff₀ (by positivity) hs]
+  have h6 : √(y.re ^ 2 + y.im ^ 2) * t < y.im := by
+    refine lt_of_pow_lt_pow_left₀ 2 hyi.le ?_
+    rw [mul_pow, hr2]
+    exact hlt
+  have h7 := mul_lt_mul_of_pos_left h6 hr
+  linear_combination 2 * h7 - 2 * t * hr2
+
+theorem near_aux {t : ℝ} (hs : 0 < t) {c k : UpperHalfPlane} (hkr : k.re = 0)
+    (hc : c.re ^ 2 + c.im ^ 2 = 1) (hci : c.im = t) (h : cosh (dist c k) ≤ 1 / t) :
+    k.im = 1 := by
+  have hki := k.im_pos
+  rw [HalfPlane.cosh_dist_eq, hkr, hc, hci, div_le_div_iff₀ (by positivity) hs] at h
+  have h6 : (k.im - 1) ^ 2 * t ≤ 0 := by linear_combination h
+  have h7 : (k.im - 1) ^ 2 = 0 :=
+    le_antisymm (nonpos_of_mul_nonpos_left h6 hs) (sq_nonneg _)
+  exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h7)
+
+theorem refl_aux {a t : ℝ} (ha0 : 0 < a) (hs : 0 < t) {c m x y : UpperHalfPlane}
+    (hcr : c.re = a) (hci : c.im = t) (hc1 : a ^ 2 + t ^ 2 = 1) (hmr : m.re = 0) (hmi : m.im = 1)
+    (hc : dist x c = dist y c) (hm : dist x m = dist y m) :
+    x.re * y.im = y.re * x.im ∧
+      (x.re ^ 2 + x.im ^ 2 + 1) * y.im = (y.re ^ 2 + y.im ^ 2 + 1) * x.im ∧
+      ((y.re ^ 2 + y.im ^ 2 - 1) * x.im = (x.re ^ 2 + x.im ^ 2 - 1) * y.im ∨
+        (y.re ^ 2 + y.im ^ 2 - 1) * x.im = -((x.re ^ 2 + x.im ^ 2 - 1) * y.im)) := by
+  have hx := x.im_pos
+  have hy := y.im_pos
+  replace hc := congrArg cosh hc
+  replace hm := congrArg cosh hm
+  rw [HalfPlane.cosh_dist_eq, HalfPlane.cosh_dist_eq, div_eq_div_iff (by positivity)
+    (by positivity), hcr, hci, hc1] at hc
+  rw [HalfPlane.cosh_dist_eq, HalfPlane.cosh_dist_eq, hmr, hmi, div_eq_div_iff (by positivity)
+    (by positivity)] at hm
+  have hP : (x.re ^ 2 + x.im ^ 2 + 1) * y.im = (y.re ^ 2 + y.im ^ 2 + 1) * x.im := by
+    linear_combination hm / 2
+  have hR : x.re * y.im = y.re * x.im := by
+    have h3 : 4 * t * a * (x.re * y.im) = 4 * t * a * (y.re * x.im) := by
+      linear_combination 2 * t * hP - hc
+    exact mul_left_cancel₀ (by positivity) h3
+  refine ⟨hR, hP, sq_eq_sq_iff_eq_or_eq_neg.1 ?_⟩
+  linear_combination -((x.re ^ 2 + x.im ^ 2 + 1) * y.im + (y.re ^ 2 + y.im ^ 2 + 1) * x.im) * hP
+    + 4 * (x.re * y.im + y.re * x.im) * hR
+
+/-- The triangle with one ideal vertex. -/
+theorem hyp_isCentred (hp0 : p = 0) (hq0 : q ≠ 0) (hq3 : 3 ≤ q)
+    (h : 4 < coeff q ^ 2 + coeff p ^ 2) : ∃ c m, IsCentred (hypMirrors hp hq h) c m := by
+  have hb : coeff p / 2 = 1 := by rw [hp0, coeff_zero]; norm_num
+  have ha0 : 0 < coeff q / 2 := by linarith [one_le_coeff (Or.inr hq3)]
+  have ha1 : (coeff q / 2) ^ 2 < 1 := half_coeff_sq_lt hq0 hq
+  have ht : hypT p q = coeff q / 2 := by
+    have := hypT_sq h
+    rw [hb] at this
+    exact (pow_left_inj₀ (hypT_pos h).le ha0.le two_ne_zero).1 (by linarith)
+  have hf0 : ∀ z, (hypMirrors hp hq h).f 0 z = (z.re ^ 2 + z.im ^ 2 - 1) / z.im :=
+    fun z => HalfPlane.eqn_zero _ _ _ z
+  have hf1 : ∀ z, (hypMirrors hp hq h).f 1 z = 2 * (coeff q / 2 - z.re) / z.im := fun z => by
+    refine (HalfPlane.eqn_one _ _ _ z).trans ?_
+    rw [ht, hb]
+    ring
+  have hf2 : ∀ z, (hypMirrors hp hq h).f 2 z = 2 * z.re / z.im :=
+    fun z => HalfPlane.eqn_two _ _ _ z
+  have hcoeff : coeff q = 2 * (coeff q / 2) := by ring
+  generalize coeff q / 2 = a at *
+  have hs : 0 < √(1 - a ^ 2) := sqrt_pos.2 (by linarith)
+  have hs2 : √(1 - a ^ 2) ^ 2 = 1 - a ^ 2 := sq_sqrt (by linarith)
+  generalize √(1 - a ^ 2) = t at *
+  let c : UpperHalfPlane := ⟨⟨a, t⟩, hs⟩
+  let m : UpperHalfPlane := ⟨⟨0, 1⟩, one_pos⟩
+  have hcr : c.re = a := rfl
+  have hci : c.im = t := rfl
+  have hmr : m.re = 0 := rfl
+  have hmi : m.im = 1 := rfl
+  have hcC : (hypMirrors hp hq h).f 0 c = 0 ∧ (hypMirrors hp hq h).f 1 c = 0 ∧
+      0 < (hypMirrors hp hq h).f 2 c := by
+    rw [hf0, hf1, hf2, hcr, hci, hs2]
+    exact ⟨by rw [add_sub_cancel, sub_self, zero_div], by rw [sub_self, mul_zero, zero_div],
+      by positivity⟩
+  have hmC : (hypMirrors hp hq h).f 0 m = 0 ∧ 0 < (hypMirrors hp hq h).f 1 m ∧
+      (hypMirrors hp hq h).f 2 m = 0 := by
+    rw [hf0, hf1, hf2, hmr, hmi]
+    refine ⟨by norm_num, ?_, by norm_num⟩
+    rw [sub_zero, div_one]
+    positivity
+  have hcm : cosh (dist c m) = 1 / t := by
+    rw [HalfPlane.cosh_dist_eq, hcr, hci, hmr, hmi, hs2]
+    field_simp
+    ring
+  have hcoord : ∀ y ∈ (hypMirrors hp hq h).chamber,
+      1 ≤ y.re ^ 2 + y.im ^ 2 ∧ y.re ≤ a ∧ 0 ≤ y.re := fun y hy => by
+    have h0 := hy 0
+    have h1 := hy 1
+    have h2 := hy 2
+    rw [hf0, le_div_iff₀ y.im_pos] at h0
+    rw [hf1, le_div_iff₀ y.im_pos] at h1
+    rw [hf2, le_div_iff₀ y.im_pos] at h2
+    exact ⟨by linarith, by linarith, by linarith⟩
+  have hint : ∀ y : UpperHalfPlane, 1 ≤ y.re ^ 2 + y.im ^ 2 → y.re ≤ a → 0 ≤ y.re →
+      y ∈ (hypMirrors hp hq h).chamber := fun y h0 h1 h2 k => by
+    have hy := y.im_pos
+    fin_cases k
+    · refine (div_nonneg ?_ hy.le).trans_eq (hf0 y).symm
+      linarith
+    · refine (div_nonneg ?_ hy.le).trans_eq (hf1 y).symm
+      linarith
+    · refine (div_nonneg ?_ hy.le).trans_eq (hf2 y).symm
+      linarith
+  refine ⟨c, m, ⟨fun k => ?_, hcC⟩, ⟨fun k => ?_, hmC.1, hmC.2.2⟩, ?_, ?_, ?_, ?_, ?_⟩
+  · fin_cases k
+    exacts [hcC.1.ge, hcC.2.1.ge, hcC.2.2.le]
+  · fin_cases k
+    exacts [hmC.1.ge, hmC.2.1.le, hmC.2.2.ge]
+  · let e : ℝ → UpperHalfPlane := fun r =>
+      ⟨⟨a * (1 + r) / 2, t + |1 - r| / t⟩, by change 0 < t + |1 - r| / t; positivity⟩
+    have he : Continuous e := by
+      rw [UpperHalfPlane.isEmbedding_coe.isInducing.continuous_iff]
+      exact Complex.equivRealProdCLM.symm.continuous.comp
+        (Continuous.prodMk (by fun_prop) (by fun_prop))
+    have h3 := mem_closure_of_path (T := (hypMirrors hp hq h).interior) he fun r hr hr1 => ?_
+    · have h4 : e 1 = c := by
+        refine UpperHalfPlane.ext (Complex.ext ?_ ?_)
+        · change a * (1 + 1) / 2 = a
+          ring
+        · change t + |1 - 1| / t = t
+          simp
+      rwa [h4] at h3
+    · have hr2 : (e r).re = a * (1 + r) / 2 := rfl
+      have hi2 : (e r).im = t + (1 - r) / t := by
+        change t + |1 - r| / t = _
+        rw [abs_of_pos (sub_pos.2 hr1)]
+      have hi0 := (e r).im_pos
+      have hd : 0 < 1 - r := sub_pos.2 hr1
+      have hN : 1 < (e r).re ^ 2 + (e r).im ^ 2 := by
+        have h5 : (t + (1 - r) / t) ^ 2 = t ^ 2 + 2 * (1 - r) + ((1 - r) / t) ^ 2 := by
+          field_simp
+          ring
+        rw [hr2, hi2, h5, hs2]
+        have h6 := sq_nonneg ((1 - r) / t)
+        have h7 : (a * (1 + r) / 2) ^ 2 = a ^ 2 - a ^ 2 * (1 - r) + a ^ 2 * ((1 - r) / 2) ^ 2 := by
+          ring
+        have h8 := mul_nonneg (sq_nonneg a) (sq_nonneg ((1 - r) / 2))
+        have h9 := mul_lt_mul_of_pos_right ha1 hd
+        rw [h7]
+        linarith
+      intro k
+      fin_cases k
+      · refine (div_pos ?_ hi0).trans_eq (hf0 _).symm
+        linarith
+      · refine (div_pos ?_ hi0).trans_eq (hf1 _).symm
+        rw [hr2]
+        nlinarith
+      · refine (div_pos ?_ hi0).trans_eq (hf2 _).symm
+        rw [hr2]
+        nlinarith
+  · let e : ℝ → UpperHalfPlane := fun r => ⟨⟨a * (1 - r), 1⟩, one_pos⟩
+    have he : Continuous e := by
+      rw [UpperHalfPlane.isEmbedding_coe.isInducing.continuous_iff]
+      exact Complex.equivRealProdCLM.symm.continuous.comp
+        (Continuous.prodMk (by fun_prop) continuous_const)
+    have h3 := mem_closure_of_path (T := {y | y ∈ (hypMirrors hp hq h).chamber ∧
+      0 < (hypMirrors hp hq h).f 2 y}) he fun r hr hr1 => ?_
+    · have h4 : e 1 = m := by
+        refine UpperHalfPlane.ext (Complex.ext ?_ rfl)
+        change a * (1 - 1) = 0
+        ring
+      rwa [h4] at h3
+    · have hr2 : (e r).re = a * (1 - r) := rfl
+      have hi2 : (e r).im = 1 := rfl
+      have h5 : 0 < a * (1 - r) := mul_pos ha0 (sub_pos.2 hr1)
+      have h6 := mul_nonneg ha0.le hr
+      refine ⟨hint _ ?_ ?_ ?_, ?_⟩
+      · rw [hr2, hi2]
+        nlinarith
+      · rw [hr2]
+        linarith
+      · rw [hr2]
+        exact h5.le
+      · rw [hf2, hr2, hi2, div_one]
+        linarith
+  · intro y hy hne
+    obtain ⟨h0, h1, h2⟩ := hcoord y hy
+    obtain ⟨k, hkr, hki, hlt⟩ := far_aux ha0 hs hs2 h0 h1 h2 fun h =>
+      hne (UpperHalfPlane.ext (Complex.ext h.1 h.2))
+    refine ⟨k, hint k ?_ (hkr.trans_le ha0.le) hkr.ge, by rw [hf2, hkr, mul_zero, zero_div], ?_⟩
+    · rw [hkr]
+      linarith
+    · rwa [← hcm, cosh_lt_cosh, abs_of_nonneg dist_nonneg, abs_of_nonneg dist_nonneg] at hlt
+  · intro k _ hk2 hle
+    have hkr : k.re = 0 := by
+      rw [hf2, div_eq_zero_iff, or_iff_left k.im_pos.ne'] at hk2
+      linarith
+    refine UpperHalfPlane.ext (Complex.ext hkr
+      (near_aux hs (c := c) hkr (by rw [hcr, hci, hs2]; ring) hci ?_))
+    rwa [← hcm, cosh_le_cosh, abs_of_nonneg dist_nonneg, abs_of_nonneg dist_nonneg]
+  · intro x y hc hm
+    have hx := x.im_pos
+    have hy := y.im_pos
+    obtain ⟨hR, hP, h3 | h3⟩ := refl_aux ha0 hs hcr hci (by rw [hs2]; ring) hmr hmi hc hm
+    · left
+      have h4 : x.im = y.im := by linarith
+      rw [h4] at hR
+      exact UpperHalfPlane.ext (Complex.ext (mul_right_cancel₀ hy.ne' hR).symm h4.symm)
+    · right
+      apply eq_r_zero
+      · rw [hf0, hf0, ← neg_div, div_eq_div_iff hy.ne' hx.ne']
+        linarith
+      · rw [hf0, hf1, hf1, hcoeff, mul_div_assoc', ← add_div, div_eq_div_iff hy.ne' hx.ne']
+        linear_combination -a * h3 - a * hP + 2 * hR
+      · rw [hf2, hf2, div_eq_div_iff hy.ne' hx.ne']
+        linear_combination -2 * hR
+
+end Ideal
+
 end Grothendieck.Folder88.Maps
