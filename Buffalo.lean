@@ -199,4 +199,5 @@ public import Buffalo.Topology.TensorDirectFactor
 public import Buffalo.CategoryTheory.FpqcAffine
 public import Buffalo.CategoryTheory.ToposPresheafTwoFunctor
 public import Buffalo.Topology.InternalTopology
+public import Buffalo.CategoryTheory.ToposGiraudExact
 @[expose] public section
