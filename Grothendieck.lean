@@ -345,11 +345,14 @@ public import Grothendieck.GroupTheory.Folder140_3Lift
 public import Grothendieck.GroupTheory.Folder140_3NotConj
 public import Grothendieck.GroupTheory.Folder140_3Phi
 public import Grothendieck.GroupTheory.Folder140_3PhiNorm
+public import Grothendieck.GroupTheory.Folder140_3FourPoints
 public import Grothendieck.GroupTheory.Folder140_3PiHat
 public import Grothendieck.GroupTheory.Folder140_3Reflections
 public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
+public import Grothendieck.GroupTheory.Folder140_4Commutators
 public import Grothendieck.GroupTheory.Folder140_4Covering
+public import Grothendieck.GroupTheory.Folder140_4FibreProduct
 public import Grothendieck.GroupTheory.Folder140_4Lifts
 public import Grothendieck.GroupTheory.Folder140_4Nielsen
 public import Grothendieck.GroupTheory.Folder140_4PSL

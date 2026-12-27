@@ -87,7 +87,8 @@ theorem part_toThree : ∀ (σ : Perm (Fin 4)) (k : Fin 3),
 @[montpellier "140-2, 553", montpellier "148, 19"]
 theorem toThree_surjective : Function.Surjective toThree := by decide
 
-/-- Page 553: the kernel of `𝔖_I → 𝔖_Ĩ` is `V(I)`. -/
+/-- Page 553: the kernel of `𝔖_I → 𝔖_Ĩ` is `V(I)`; page 19 of folder 148 writes `V(J)`, `J` being
+`Ĩ`. -/
 @[montpellier "140-2, 553", montpellier "148, 19"]
 theorem mem_ker_toThree : ∀ σ : Perm (Fin 4), σ ∈ toThree.ker ↔ InV σ := by
   simp only [MonoidHom.mem_ker]
