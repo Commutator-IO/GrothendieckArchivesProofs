@@ -55,8 +55,10 @@ theorem exists_small_generating_arrows {L : S' ⥤ S} {G : S ⥤ S'} (adj : L �
   have hP := smallPresentableι_generator κ S'
   let i := smallPresentableι κ S'
   have hη (X : S') : IsIso (L.map (adj.unit.app X)) := by
-    have : IsIso (adj.counit.app (L.obj X)) := inferInstance
-    exact IsIso.of_isIso_fac_right (adj.left_triangle_components X)
+    have : IsIso (L.map (adj.unit.app X) ≫ adj.counit.app (L.obj X)) := by
+      rw [adj.left_triangle_components X]
+      exact IsIso.id _
+    exact IsIso.of_isIso_comp_right _ (adj.counit.app (L.obj X))
   refine ⟨SmallPresentable κ S', _, _, fun X => adj.unit.app (i.obj X),
     ⟨fun X => hη _, inferInstance, inferInstance, fun J _ => ⟨?_⟩⟩, ?_⟩
   · intro X₁ X₂ c₁ c₂ h₁ h₂ f hf φ hφ
@@ -72,9 +74,8 @@ theorem exists_small_generating_arrows {L : S' ⥤ S} {G : S ⥤ S'} (adj : L �
       refine (hQ J).condition _ _ _ _ p.isColimit
         (isColimitOfPreserves (L ⋙ G) p.isColimit) (whiskerLeft p.diag adj.unit) (fun j => ?_) _
         (fun j => adj.unit.naturality _)
-      obtain ⟨Z, hZ⟩ : ∃ Z, i.obj Z = p.diag.obj j := by
-        obtain ⟨Z⟩ := p.prop_diag_obj j
-        exact ⟨Z, rfl⟩
+      obtain ⟨Z, hZ⟩ : ∃ Z, i.obj Z = p.diag.obj j :=
+        (ObjectProperty.ofObj_iff _ _).1 (p.prop_diag_obj j)
       change Q (adj.unit.app (p.diag.obj j))
       rw [← hZ]
       exact hs Z

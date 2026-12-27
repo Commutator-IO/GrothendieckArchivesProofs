@@ -164,6 +164,7 @@ public import Buffalo.CategoryTheory.ProRepresentable
 public import Buffalo.CategoryTheory.ProductEnvelope
 public import Buffalo.CategoryTheory.SheafExtension
 public import Buffalo.CategoryTheory.StrictGeneration
+public import Buffalo.CategoryTheory.SubtheoryGenerators
 public import Buffalo.CategoryTheory.SubtopoiSites
 public import Buffalo.CategoryTheory.TheoryExamples
 public import Buffalo.CategoryTheory.TheoryLimits
