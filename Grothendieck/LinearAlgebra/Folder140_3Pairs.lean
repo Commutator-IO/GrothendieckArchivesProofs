@@ -24,6 +24,11 @@ numbers are ours (the archivists').
 
 ## Main results
 
+* `delta_eq_of_conj`, `conj_pg_iff` (page 351): `Δ(ρ̃) = (Tr ρ)²/det ρ` on `PG`, and the
+  Proposition on the conjugate sections of `PG`;
+* `eps_general_form`, `eps_general_form_iff` (page 353): (26), (27), the matrices of `−σ⁻¹ρ` and
+  `−ρσ⁻¹` for `ρ = (0 u; v w)` and `σ = (0 u'; v' w')`, and (28), (29), the conditions on `u'`,
+  `v'`, `w'` for them to be `(1 *; 0 1)` and `(1 0; 1 1)`;
 * `eps_normal_form` (page 353): in the normal form, `−σ⁻¹ρ = (1 u/v; 0 1)` and
   `−ρσ⁻¹ = (1 0; 1 1)`, over any commutative ring, for `u`, `v` invertible;
 * `eps1_eq_conj` (page 354): `ε₁ = σ(ε₀) = ρ(ε₀)`;
@@ -34,7 +39,12 @@ numbers are ours (the archivists').
 * `smul_projector_iff` (page 356): (40), `det Q = 0` and `Tr Q` invertible iff `Q = uP`;
 * `corollaire_p356` (page 356, margin): `1, N₀, N₁, P` is a basis of `M₂`, `ρ` and `σ` are the
   combinations `v(N₀ + N₁) + wP` and `−v(N₀ + N₁) + (u − w)P`, they span the same plane as
-  `N₀ + N₁` and `P`, and `ρ, σ, N₀, 1` and `ρ, σ, N₁, 1` are bases.
+  `N₀ + N₁` and `P`, and `ρ, σ, N₀, 1` and `ρ, σ, N₁, 1` are bases;
+* `corollaire_p356_replace` (page 356, margin): in these two bases one may replace `ρ` or `σ` by
+  `P`.
+
+* `eps_swap`, `eps_inv`, `trace_inv_add_inv`, `trace_inv_add_inv_eq_one_iff` (pages 363, 364):
+  (59), (61), (62) and (63), the effect of `(ρ, σ) ↦ (σ, ρ)` and `(ρ, σ) ↦ (ρ⁻¹, σ⁻¹)`.
 
 ## Hypotheses added to the page
 
@@ -47,9 +57,7 @@ matrices, so that the uniqueness in e) needs it), and its uniqueness is that of 
 
 ## Not formalised
 
-The base scheme and the non-split forms; the pinning of `PG` as such (page 353); the general form
-(26), (27) of page 353 with `u'`, `v'`, `w'` arbitrary; the last remark of the margin of page 356,
-that `ρ` or `σ` may be replaced by `P` in the two last bases.
+The base scheme and the non-split forms; the pinning of `PG` as such (page 353).
 -/
 
 @[expose] public section
@@ -103,6 +111,73 @@ theorem det_add_of_det_eq (ρ σ : Matrix (Fin 2) (Fin 2) R) (hσ : IsUnit σ.de
   ring
 
 /-! ## The normal form (26)–(31) of page 353 -/
+
+/-- (26), (27) of page 353: for `ρ = (0 u; v w)`, `σ = (0 u'; v' w')`, with `u`, `v`, `u'`, `v'`
+invertible (only `u'` and `v'` are used),
+`−σ⁻¹ρ = (−v/v' (uw' − wu')/(u'v'); 0 −u/u')` and `−ρσ⁻¹ = (−u/u' 0; (vw' − wv')/(u'v') −v/v')`. -/
+@[montpellier "140-3, 353"]
+theorem eps_general_form (u v w w' : R) (u' v' : Rˣ) :
+    eps0 !![0, u; v, w] !![0, (u' : R); (v' : R), w'] =
+      !![-(v * ↑v'⁻¹), (u * w' - w * u') * (↑u'⁻¹ * ↑v'⁻¹); 0, -(u * ↑u'⁻¹)] ∧
+    eps1 !![0, u; v, w] !![0, (u' : R); (v' : R), w'] =
+      !![-(u * ↑u'⁻¹), 0; (v * w' - w * v') * (↑u'⁻¹ * ↑v'⁻¹), -(v * ↑v'⁻¹)] := by
+  have hd : (!![0, (u' : R); (v' : R), w']).det = -(u' * v') := by
+    rw [det_fin_two_of]
+    ring
+  have hσ : IsUnit (!![0, (u' : R); (v' : R), w']).det := hd ▸ (u' * v').isUnit.neg
+  have hi := (Matrix.isUnit_iff_isUnit_det _).2 hσ
+  have hu : (u' : R) * ↑u'⁻¹ = 1 := u'.mul_inv
+  have hv : (v' : R) * ↑v'⁻¹ = 1 := v'.mul_inv
+  constructor
+  · apply hi.mul_left_cancel
+    rw [mul_eps0 hσ]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+    · linear_combination -u * hu
+    · linear_combination -v * hv
+    · linear_combination (w * u' - u * w') * ↑u'⁻¹ * hv + w * hu
+  · apply hi.mul_right_cancel
+    rw [eps1_mul hσ]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+    linear_combination (w * v' - v * w') * ↑v'⁻¹ * hu + w * hv
+
+/-- (28), (29) of page 353: in the situation of (26), the matrix `−σ⁻¹ρ` has the form `(1 *; 0 1)`
+and `−ρσ⁻¹` is `(1 0; 1 1)` if and only if `u' = −u`, `v' = −v` and `w + w' = u`. -/
+@[montpellier "140-3, 353"]
+theorem eps_general_form_iff (u v w w' : R) (u' v' : Rˣ) :
+    ((∃ t, eps0 !![0, u; v, w] !![0, (u' : R); (v' : R), w'] = !![1, t; 0, 1]) ∧
+      eps1 !![0, u; v, w] !![0, (u' : R); (v' : R), w'] = !![1, 0; 1, 1]) ↔
+    (u' : R) = -u ∧ (v' : R) = -v ∧ w + w' = u := by
+  obtain ⟨h0, h1⟩ := eps_general_form u v w w' u' v'
+  have hu : (u' : R) * ↑u'⁻¹ = 1 := u'.mul_inv
+  have hv : (v' : R) * ↑v'⁻¹ = 1 := v'.mul_inv
+  rw [h0, h1]
+  constructor
+  · rintro ⟨-, h⟩
+    have e1 : -(u * ↑u'⁻¹ : R) = 1 := by simpa using congrFun (congrFun h 0) 0
+    have e2 : -(v * ↑v'⁻¹ : R) = 1 := by simpa using congrFun (congrFun h 1) 1
+    have e3 : (v * w' - w * v') * (↑u'⁻¹ * ↑v'⁻¹ : R) = 1 := by
+      simpa using congrFun (congrFun h 1) 0
+    have f1 : (u' : R) = -u := by linear_combination -(u' : R) * e1 - u * hu
+    have f2 : (v' : R) = -v := by linear_combination -(v' : R) * e2 - v * hv
+    refine ⟨f1, f2, ?_⟩
+    have f3 : v * w' - w * v' = u' * v' := by
+      linear_combination (u' : R) * v' * e3 - (v * w' - w * v') * (v' * ↑v'⁻¹) * hu -
+        (v * w' - w * v') * hv
+    have f4 : (v' : R) * (w + w') = v' * u := by
+      linear_combination -f3 + w' * f2 - v' * f1
+    exact v'.isUnit.mul_left_cancel f4
+  · rintro ⟨f1, f2, f3⟩
+    have e1 : -(u * ↑u'⁻¹ : R) = 1 := by linear_combination hu - ↑u'⁻¹ * f1
+    have e2 : -(v * ↑v'⁻¹ : R) = 1 := by linear_combination hv - ↑v'⁻¹ * f2
+    have e3 : (v * w' - w * v') * (↑u'⁻¹ * ↑v'⁻¹ : R) = 1 := by
+      have f5 : v * w' - w * v' = u' * v' := by
+        linear_combination -w * f2 + v * f3 - v' * f1 + u * f2
+      rw [f5]
+      linear_combination v' * ↑v'⁻¹ * hu + hv
+    rw [e1, e2, e3]
+    exact ⟨⟨_, rfl⟩, rfl⟩
 
 /-- (31) of page 353 and (35), (38) of page 355: for `ρ = (0 u; v w)`, `σ = (0 −u; −v u−w)`, `u`
 and `v` invertible, `−σ⁻¹ρ = (1 u/v; 0 1)` and `−ρσ⁻¹ = (1 0; 1 1)`. -/
@@ -663,6 +738,164 @@ theorem corollaire_p356 {Q ρ σ : Matrix (Fin 2) (Fin 2) K} {u v w : K} (hσ : 
         Submodule.mem_span_pair.2 ⟨-v, u - w, c2.symm⟩⟩
     · exact ⟨Submodule.mem_span_pair.2 ⟨_, _, hN.symm⟩, Submodule.mem_span_pair.2 ⟨_, _, hP'.symm⟩⟩
 
+/-- If `a, b, c, p` are independent and `v ≠ 0`, one may replace `c` by `v(b + c) + tp`. -/
+lemma linearIndependent_replace {E : Type*} [AddCommGroup E] [Module K E] {a b c p : E}
+    (h : LinearIndependent K ![a, b, c, p]) {v : K} (hv : v ≠ 0) (t : K) :
+    LinearIndependent K ![v • (b + c) + t • p, p, b, a] ∧
+      LinearIndependent K ![p, v • (b + c) + t • p, b, a] := by
+  rw [Fintype.linearIndependent_iff] at h
+  have key (x y z s : K) (hg : x • (v • (b + c) + t • p) + y • p + z • b + s • a = 0) :
+      x = 0 ∧ y = 0 ∧ z = 0 ∧ s = 0 := by
+    have h' := h ![s, x * v + z, x * v, x * t + y] (by
+      rw [Fin.sum_univ_four, ← hg]
+      change s • a + (x * v + z) • b + (x * v) • c + (x * t + y) • p = _
+      module)
+    have h0 : s = 0 := h' 0
+    have h1 : x * v + z = 0 := h' 1
+    have h2 : x * v = 0 := h' 2
+    have h3 : x * t + y = 0 := h' 3
+    have hx : x = 0 := (mul_eq_zero.1 h2).resolve_right hv
+    rw [hx, zero_mul, zero_add] at h1 h3
+    exact ⟨hx, h3, h1, h0⟩
+  constructor <;> rw [Fintype.linearIndependent_iff] <;> intro g hg <;>
+    rw [Fin.sum_univ_four] at hg
+  · obtain ⟨h0, h1, h2, h3⟩ := key _ _ _ _ hg
+    intro i
+    fin_cases i
+    exacts [h0, h1, h2, h3]
+  · obtain ⟨h0, h1, h2, h3⟩ := key (g 1) (g 0) (g 2) (g 3) (by
+      rw [add_comm (g 1 • _)]
+      exact hg)
+    intro i
+    fin_cases i
+    exacts [h1, h0, h2, h3]
+
+/-- The end of the margin of page 356: in the bases `ρ, σ, N₀, 1` and `ρ, σ, N₁, 1` one may replace
+`ρ` or `σ` by `P`. In other words, in `N₀, N₁, P, 1` one may replace `N₀` or `N₁` by `ρ` or
+`σ`. Notations and hypotheses of `corollaire_p356`. -/
+@[montpellier "140-3, 356"]
+theorem corollaire_p356_replace {Q ρ σ : Matrix (Fin 2) (Fin 2) K} {u v w : K} (hσ : σ.det ≠ 0)
+    (hQ : Q.det ≠ 0) (hr : ρ * Q = Q * !![0, u; v, w])
+    (hs : σ * Q = Q * !![0, -u; -v, u - w]) :
+    let N₀ := eps0 ρ σ - 1
+    let N₁ := eps1 ρ σ - 1
+    let P := u⁻¹ • (σ + ρ)
+    (LinearIndependent K ![P, σ, N₀, 1] ∧ LinearIndependent K ![ρ, P, N₀, 1]) ∧
+      LinearIndependent K ![P, σ, N₁, 1] ∧ LinearIndependent K ![ρ, P, N₁, 1] := by
+  intro N₀ N₁ P
+  obtain ⟨⟨c1, c2⟩, h, -, -⟩ := corollaire_p356 hσ hQ hr hs
+  have hv : v ≠ 0 := by
+    intro hv
+    obtain ⟨-, ⟨-, hd⟩, -⟩ := normal_form_invariants hQ hr hs
+    rw [hv, mul_zero, neg_zero] at hd
+    exact hσ hd.symm
+  have h' : LinearIndependent K ![1, N₁, N₀, P] := by
+    have := h.comp ![0, 2, 1, 3] (by decide)
+    convert this using 1
+    ext i : 1
+    fin_cases i <;> rfl
+  have c1' : ρ = v • (N₁ + N₀) + w • P := by rw [add_comm N₁]; exact c1
+  have c2' : σ = -v • (N₁ + N₀) + (u - w) • P := by rw [add_comm N₁]; exact c2
+  have k1 := (linearIndependent_replace h (neg_ne_zero.2 hv) (u - w)).2
+  have k2 := (linearIndependent_replace h hv w).1
+  have k3 := (linearIndependent_replace h' (neg_ne_zero.2 hv) (u - w)).2
+  have k4 := (linearIndependent_replace h' hv w).1
+  rw [← c2'] at k3
+  rw [← c1'] at k4
+  exact ⟨⟨by rwa [← c2] at k1, by rwa [← c1] at k2⟩, k3, k4⟩
+
 end Field
+
+/-! ## Conjugate sections of `PG` (page 351) -/
+
+section PG
+
+variable {K : Type*} [Field K]
+
+/-- Page 351, (20): `Δ = (Tr ρ)²/det ρ` is a function on `PG`, invariant under conjugation. It is
+stated without the quotient, `ρ'Q = Q(cρ)` meaning that `ρ` and `ρ'` have conjugate images. -/
+@[montpellier "140-3, 351"]
+theorem delta_eq_of_conj {ρ ρ' Q : Matrix (Fin 2) (Fin 2) K} {c : K} (hc : c ≠ 0)
+    (hQ : Q.det ≠ 0) (h : ρ' * Q = Q * (c • ρ)) :
+    ρ'.trace ^ 2 / ρ'.det = ρ.trace ^ 2 / ρ.det := by
+  rw [det_of_conj hQ h, trace_of_conj hQ h, trace_smul, det_smul, Fintype.card_fin, smul_eq_mul,
+    mul_pow, mul_div_mul_left _ _ (pow_ne_zero 2 hc)]
+
+/-- **Proposition of page 351**, over a field: for `ρ` regular, that is not scalar, and with
+`Tr ρ ≠ 0`, the images of `ρ` and `ρ'` in `PG` are conjugate if and only if `ρ'` is regular and
+`Δ(ρ') = Δ(ρ)`, (21). The page works over a base scheme, and locally for the topology fppf to
+extract the square root of `det ρ'/det ρ`; over a field `Tr ρ'/Tr ρ` is this square root, and no
+extension is needed. -/
+@[montpellier "140-3, 351"]
+theorem conj_pg_iff {ρ ρ' : Matrix (Fin 2) (Fin 2) K} (hρ : ρ.det ≠ 0) (hρ' : ρ'.det ≠ 0)
+    (hr : ∀ c : K, ρ ≠ c • (1 : Matrix (Fin 2) (Fin 2) K)) (ht : ρ.trace ≠ 0) :
+    (∃ (c : K) (Q : Matrix (Fin 2) (Fin 2) K), c ≠ 0 ∧ Q.det ≠ 0 ∧ ρ' * Q = Q * (c • ρ)) ↔
+      (∀ c : K, ρ' ≠ c • (1 : Matrix (Fin 2) (Fin 2) K)) ∧
+        ρ'.trace ^ 2 / ρ'.det = ρ.trace ^ 2 / ρ.det := by
+  have hreg {c : K} (hc : c ≠ 0) (d : K) : c • ρ ≠ d • (1 : Matrix (Fin 2) (Fin 2) K) := by
+    intro h
+    apply hr (c⁻¹ * d)
+    rw [mul_smul, ← h, inv_smul_smul₀ hc]
+  constructor
+  · rintro ⟨c, Q, hc, hQ, h⟩
+    exact ⟨((conj_iff (c • ρ) ρ' (hreg hc)).1 ⟨Q, hQ, h⟩).1, delta_eq_of_conj hc hQ h⟩
+  · rintro ⟨h1, h2⟩
+    have h3 : ρ'.trace ^ 2 * ρ.det = ρ.trace ^ 2 * ρ'.det := (div_eq_div_iff hρ' hρ).1 h2
+    have ht' : ρ'.trace ≠ 0 := by
+      intro h
+      rw [h, zero_pow two_ne_zero, zero_mul] at h3
+      exact mul_ne_zero (pow_ne_zero 2 ht) hρ' h3.symm
+    have hc : ρ'.trace / ρ.trace ≠ 0 := div_ne_zero ht' ht
+    obtain ⟨Q, hQ, h⟩ := (conj_iff ((ρ'.trace / ρ.trace) • ρ) ρ' (hreg hc)).2 ⟨h1, by
+      rw [det_smul, Fintype.card_fin, div_pow, div_mul_eq_mul_div, h3,
+        mul_div_cancel_left₀ _ (pow_ne_zero 2 ht)], by
+      rw [trace_smul, smul_eq_mul, div_mul_cancel₀ _ ht]⟩
+    exact ⟨_, Q, hc, hQ, h⟩
+
+end PG
+
+/-! ## Exchange and inversion of `ρ`, `σ` (pages 363, 364) -/
+
+lemma inv_neg_mul {a b : Matrix (Fin 2) (Fin 2) R} : (-(a * b))⁻¹ = -(b⁻¹ * a⁻¹) := by
+  have h (A : Matrix (Fin 2) (Fin 2) R) : (-A)⁻¹ = -A⁻¹ := by
+    rw [inv_def, inv_def, det_neg, Fintype.card_fin, neg_one_sq, one_mul, adjugate_fin_two,
+      adjugate_fin_two, ← smul_neg]
+    congr 1
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  rw [h, Matrix.mul_inv_rev]
+
+/-- Page 363, (59): on exchanging `ρ` and `σ`, `ε₀` and `ε₁` become their inverses. -/
+@[montpellier "140-3, 363"]
+theorem eps_swap {ρ σ : Matrix (Fin 2) (Fin 2) R} (hσ : IsUnit σ.det) :
+    eps0 σ ρ = (eps0 ρ σ)⁻¹ ∧ eps1 σ ρ = (eps1 ρ σ)⁻¹ := by
+  rw [eps0, eps0, eps1, eps1, inv_neg_mul, inv_neg_mul, nonsing_inv_nonsing_inv σ hσ]
+  exact ⟨rfl, rfl⟩
+
+/-- Page 364, (61): for `ρ″ = ρ⁻¹`, `σ″ = σ⁻¹`, one has `ε″₀ = ε₁⁻¹` and `ε″₁ = ε₀⁻¹`. -/
+@[montpellier "140-3, 364"]
+theorem eps_inv {ρ σ : Matrix (Fin 2) (Fin 2) R} (hσ : IsUnit σ.det) :
+    eps0 ρ⁻¹ σ⁻¹ = (eps1 ρ σ)⁻¹ ∧ eps1 ρ⁻¹ σ⁻¹ = (eps0 ρ σ)⁻¹ := by
+  rw [eps0, eps0, eps1, eps1, inv_neg_mul, inv_neg_mul, nonsing_inv_nonsing_inv σ hσ]
+  exact ⟨rfl, rfl⟩
+
+/-- Page 364, (62): if `det ρ = det σ = d` is invertible and `Tr(ρ + σ) = 1`, then
+`Tr(ρ⁻¹ + σ⁻¹) = d⁻¹`. -/
+@[montpellier "140-3, 364"]
+theorem trace_inv_add_inv {ρ σ : Matrix (Fin 2) (Fin 2) R} {d : Rˣ} (hρ : ρ.det = d)
+    (hσ : σ.det = d) (ht : (ρ + σ).trace = 1) : (ρ⁻¹ + σ⁻¹).trace = ((d⁻¹ : Rˣ) : R) := by
+  have h (A : Matrix (Fin 2) (Fin 2) R) (hA : A.det = d) :
+      A⁻¹.trace = ((d⁻¹ : Rˣ) : R) * A.trace := by
+    rw [inv_def, hA, Ring.inverse_unit, trace_smul, smul_eq_mul, adjugate_fin_two, trace_fin_two,
+      trace_fin_two]
+    simp [add_comm]
+  rw [trace_add, h ρ hρ, h σ hσ, ← mul_add, ← trace_add, ht, mul_one]
+
+/-- Page 364, (63): in the same situation, the normalisation `Tr(ρ + σ) = 1` is stable by
+`(ρ, σ) ↦ (ρ⁻¹, σ⁻¹)` if and only if `det ρ = det σ = 1`. -/
+@[montpellier "140-3, 364"]
+theorem trace_inv_add_inv_eq_one_iff {ρ σ : Matrix (Fin 2) (Fin 2) R} {d : Rˣ} (hρ : ρ.det = d)
+    (hσ : σ.det = d) (ht : (ρ + σ).trace = 1) : (ρ⁻¹ + σ⁻¹).trace = 1 ↔ ρ.det = 1 := by
+  rw [trace_inv_add_inv hρ hσ ht, hρ, Units.val_eq_one, Units.val_eq_one, inv_eq_one]
 
 end Grothendieck.Folder140_3
