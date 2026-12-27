@@ -40,7 +40,9 @@ they are the groups on the side of `B'₀ × T_ρ × N'_σ`, and `param` is the 
 
 * (13) reads `T₀ = B'₀ ∩ B'₁`. With `B'₁ = ρ(B'₀)` (page 368) this intersection is `{1}`
   (`B0_inf_conj`); the group (14) is the intersection of `B'₀` with the Borel subgroup `ρ(B₀)`
-  (`mem_T0_iff`).
+  (`mem_T0_iff`). The primes are clear on the page. Page 369 writes `B₁ = ρ(B₀)`, without a prime,
+  in (8): so (13) should read `T₀ = B'₀ ∩ B₁`, and it is a slip of the author, not of the reading.
+  (12) and (15) write `T'₀` for the same group.
 * The homomorphisms to `μ₂ × μ₂` and `𝔾_m` in (23) and (25) are epimorphisms of group schemes. On
   the points with values in `R` they need not be surjective: `range_signs` and `range_detA` give the
   images, and there is surjectivity if the units that occur are squares in `R`, which is so after

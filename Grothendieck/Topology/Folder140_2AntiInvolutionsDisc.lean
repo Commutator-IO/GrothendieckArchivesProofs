@@ -19,7 +19,8 @@ import Grothendieck.Attr
 Page 439 admits a « Lemme »: every anti-involution of the unit disc, or of `ℂ`, is conjugate to
 `z ↦ z̄`; so the space of its fixed points is homeomorphic to `ℝ`, and is connected. On that page
 an anti-involution of an oriented surface is a homeomorphism of order `2` which reverses the
-orientation: the lemma is topological, and the page gives no proof of it.
+orientation: the lemma is topological, and the page gives no proof of it. (In (4) the page
+writes `sg(σ) = +1` for the anti-involutions, a slip for `−1`.)
 
 We prove the case of the *antiholomorphic* involutions, which the page does not single out; there
 the conjugation can be taken holomorphic.

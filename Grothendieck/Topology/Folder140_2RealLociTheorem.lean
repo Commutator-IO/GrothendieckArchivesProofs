@@ -284,8 +284,8 @@ theorem param_eq_iff (t u : ℝ) :
   rw [← lineAction_apply]
   exact Subtype.val_injective.eq_iff.trans φ.symm.injective.eq_iff
 
-/-- **Pages 440–441**, théorème d), (8) and (9): if `π^s ≠ 1`, then the component `Z` is a circle,
-and `n ↦ gⁿ` is an isomorphism of `ℤ` on `π^s`, for an element `g` of `π^s`. The hypothesis
+/-- **Pages 440–441**, théorème d), 1°), 2°) and (8): if `π^s ≠ 1`, then the component `Z` is a
+circle, and `n ↦ gⁿ` is an isomorphism of `ℤ` on `π^s`, for an element `g` of `π^s`. The hypothesis
 `H` is the « Lemme » of page 439 for the lifting `s`. -/
 @[montpellier "140-2, 441"]
 theorem component_circle [T2Space U] (H : Nonempty (FixS s ≃ₜ ℝ)) (h : cent s ≠ ⊥) :

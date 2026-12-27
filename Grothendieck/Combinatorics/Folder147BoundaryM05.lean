@@ -31,16 +31,17 @@ is « have a common specialisation » (`MarkedGraph.Meets`).
   vertices and on the edges of this graph (p. 68).
 
 The name « Petersen » is not on these pages. P. 67 has a proposition which says that the graph of
-the curve at infinity is isomorphic to a graph drawn from the « dodécaèdre grand » defined by `I`;
-the word which names this graph (`1-squelette`) is uncertain in the transcription and most of the
-argument of pp. 65–66 is not read. The « dodécaèdre grand » is not formalised here, and nothing here
-is tagged with p. 67. The relation of the Petersen graph with a dodecahedron whose opposite points
-are identified appears, for another folder, in `Folder69Petersen.hemi`.
+the curve at infinity is isomorphic to the 1-skeleton of the « dodécaèdre gauche » defined by `I`
+with a suitable orientation, the quotient of the ordinary dodecahedron by the antipody; pp. 65–66
+deduce it from the « icosaèdre gauche », whose ten faces and fifteen edges correspond to the pairs
+and to the partitions of type `(2, 2, 1)`. The « dodécaèdre gauche » is not formalised here, and
+nothing here is tagged with p. 67. The relation of the Petersen graph with a dodecahedron whose
+opposite points are identified appears, for another folder, in `Folder69Petersen.hemi`.
 
 ## References
 
 * A. Grothendieck, folder 147, pp. 65–68, transcription `transcripts/147/batch-04.fr.tex` (the
-  facsimile was not read).
+  facsimile was read for the revision of the transcription, not for this file).
 -/
 
 @[expose] public section
