@@ -27,7 +27,9 @@ the transcription (`transcripts/77/batch-*.fr.tex` in the edition).
 * Pages 7–11, over a field, `ζ⁴ ≠ 1`: a nonzero ternary form quasi-invariant under the rotation
   and the symmetry is invariant and is `C z² + D xy` (`quasi_invariant_ternary`,
   `quasi_invariant_nondeg`); with the vertices on it, it is a multiple of `z² - xy`
-  (`circumscribed_unique`). On the square, `x² - y²` vanishes at the vertices and `xy` is `±1`
+  (`circumscribed_unique`). With only `ζ² ≠ 1`, as the facsimile of p. 10 reads, the same holds
+  for non-degenerate forms (`quasi_invariant_nondeg_of_sq`, `circumscribed_unique_of_sq`). On
+  the square, `x² - y²` vanishes at the vertices and `xy` is `±1`
   on the opposite pairs (`square_vertices`).
 * Page 10: the matrix of `Q = a z² + b xy` has determinant `-2ab²` (`det_Q`); the page's
   `δ(Q) = 2ab²` fails (`page10_fails`). `Q` takes the value `a + b` at the vertices
@@ -328,6 +330,103 @@ theorem circumscribed_unique {ζ l m A B C D E F : K} (hζ : ζ ≠ 0) (h4 : ζ 
     simp [ternDisc] at hd) hu hσ
   obtain ⟨-, -, rfl, rfl, rfl, rfl⟩ := hQ'
   simp [ternDisc, hC, hD]
+/-- **Page 10, as on the facsimile** (« `ζ² − 1` inv. i.e. `(α² − 4)` inv. »). If only
+`ζ² ≠ 1`, a non-degenerate quasi-invariant form is still invariant and is `C z² + D xy`: when
+`ζ⁴ = 1` the extra quasi-invariant forms `A x² + B y²` of the square are degenerate. -/
+@[montpellier "77, 10"]
+theorem quasi_invariant_nondeg_of_sq {ζ l m A B C D E F : K} (hζ : ζ ≠ 0) (h2 : ζ ^ 2 ≠ 1)
+    (hd : ternDisc A B C D E F ≠ 0)
+    (hu : ∀ x y z, tern A B C D E F (ζ * x) (ζ⁻¹ * y) z = l * tern A B C D E F x y z)
+    (hσ : ∀ x y z, tern A B C D E F y x z = m * tern A B C D E F x y z) :
+    l = 1 ∧ m = 1 ∧ ∀ x y z, tern A B C D E F x y z = C * z ^ 2 + D * x * y := by
+  have h1 : ζ ≠ 1 := fun h => h2 (by rw [h, one_pow])
+  have hz : ζ * ζ⁻¹ = 1 := mul_inv_cancel₀ hζ
+  have u1 := hu 1 0 0; have u2 := hu 0 1 0; have u3 := hu 0 0 1
+  have u4 := hu 1 1 0; have u5 := hu 1 0 1; have u6 := hu 0 1 1
+  have s1 := hσ 1 0 0; have s2 := hσ 0 1 0; have s3 := hσ 0 0 1
+  have s4 := hσ 1 1 0; have s5 := hσ 1 0 1
+  simp only [tern] at u1 u2 u3 u4 u5 u6 s1 s2 s3 s4 s5
+  have eA : A * ζ ^ 2 = l * A := by linear_combination u1
+  have eB : B * ζ⁻¹ ^ 2 = l * B := by linear_combination u2
+  have eC : C = l * C := by linear_combination u3
+  have eD : D = l * D := by linear_combination u4 - u1 - u2 - D * hz
+  have eE : E * ζ = l * E := by linear_combination u5 - u1 - u3
+  have eF : F * ζ⁻¹ = l * F := by linear_combination u6 - u2 - u3
+  have fB : B = m * A := by linear_combination s1
+  have fA : A = m * B := by linear_combination s2
+  have fC : C = m * C := by linear_combination s3
+  have fD : D = m * D := by linear_combination s4 - s1 - s2
+  have fF : F = m * E := by linear_combination s5 - s1 - s3
+  have hi2 : ζ⁻¹ ^ 2 ≠ 1 := by
+    rw [inv_pow]; exact fun h => h2 (by rw [inv_eq_one.mp h])
+  have hi1 : ζ⁻¹ ≠ 1 := fun h => h1 (inv_eq_one.mp h)
+  by_cases hCD : C ≠ 0 ∨ D ≠ 0
+  · have hl : l = 1 := by
+      rcases hCD with h | h
+      · exact (mul_left_eq_self₀.mp eC.symm).resolve_right h
+      · exact (mul_left_eq_self₀.mp eD.symm).resolve_right h
+    have hm : m = 1 := by
+      rcases hCD with h | h
+      · exact (mul_left_eq_self₀.mp fC.symm).resolve_right h
+      · exact (mul_left_eq_self₀.mp fD.symm).resolve_right h
+    subst hl hm
+    have hA : A = 0 := by
+      have : A * (ζ ^ 2 - 1) = 0 := by linear_combination eA
+      exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr h2)
+    have hB : B = 0 := by
+      have : B * (ζ⁻¹ ^ 2 - 1) = 0 := by linear_combination eB
+      exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr hi2)
+    have hE : E = 0 := by
+      have : E * (ζ - 1) = 0 := by linear_combination eE
+      exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr h1)
+    have hF : F = 0 := by
+      have : F * (ζ⁻¹ - 1) = 0 := by linear_combination eF
+      exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr hi1)
+    subst hA hB hE hF
+    exact ⟨rfl, rfl, fun x y z => by simp only [tern]; ring⟩
+  · exfalso
+    push Not at hCD
+    obtain ⟨rfl, rfl⟩ := hCD
+    apply hd
+    by_cases hA : A = 0
+    · have hB : B = 0 := by rw [fB, hA, mul_zero]
+      simp [ternDisc, hA, hB]
+    · have hl : l = ζ ^ 2 := by
+        have : A * (ζ ^ 2 - l) = 0 := by linear_combination eA
+        exact (sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hA)).symm
+      have hE : E = 0 := by
+        have : E * (ζ * (1 - ζ)) = 0 := by linear_combination eE + E * hl
+        exact (mul_eq_zero.mp this).resolve_right
+          (mul_ne_zero hζ (sub_ne_zero.mpr (Ne.symm h1)))
+      have hF : F = 0 := by rw [fF, hE, mul_zero]
+      simp [ternDisc, hE, hF]
+
+/-- **Pages 10–11, as on the facsimile.** If `ζ² ≠ 1`, a non-degenerate quasi-invariant form
+vanishing at the vertices `(ζⁱ, ζ⁻ⁱ, 1)` is a nonzero multiple of `z² - xy`. -/
+@[montpellier "77, 10–11"]
+theorem circumscribed_unique_of_sq {ζ l m A B C D E F : K} (hζ : ζ ≠ 0) (h2 : ζ ^ 2 ≠ 1)
+    (hd : ternDisc A B C D E F ≠ 0)
+    (hu : ∀ x y z, tern A B C D E F (ζ * x) (ζ⁻¹ * y) z = l * tern A B C D E F x y z)
+    (hσ : ∀ x y z, tern A B C D E F y x z = m * tern A B C D E F x y z)
+    (hv : ∀ i : ℕ, tern A B C D E F (ζ ^ i) (ζ⁻¹ ^ i) 1 = 0) :
+    ∃ c : K, c ≠ 0 ∧ ∀ x y z, tern A B C D E F x y z = c * (z ^ 2 - x * y) := by
+  obtain ⟨-, -, hQ⟩ := quasi_invariant_nondeg_of_sq hζ h2 hd hu hσ
+  have h0 := hv 0
+  rw [hQ] at h0
+  have hD : D = -C := by linear_combination h0
+  refine ⟨C, fun hC => hd ?_, fun x y z => by rw [hQ, hD]; ring⟩
+  have hd' : ternDisc A B C D E F = ternDisc 0 0 C D 0 0 := by
+    have e := fun x y z => (hQ x y z).trans (by simp only [tern]; ring :
+      C * z ^ 2 + D * x * y = tern 0 0 C D 0 0 x y z)
+    have hA := e 1 0 0; have hB := e 0 1 0; have hE := e 1 0 1; have hF := e 0 1 1
+    simp only [tern] at hA hB hE hF
+    have hA' : A = 0 := by linear_combination hA
+    have hB' : B = 0 := by linear_combination hB
+    have hE' : E = 0 := by linear_combination hE - hA
+    have hF' : F = 0 := by linear_combination hF - hB
+    rw [hA', hB', hE', hF']
+  rw [hd']
+  simp [ternDisc, hC]
 
 end Dihedral
 
