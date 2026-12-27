@@ -257,6 +257,7 @@ public import Grothendieck.Combinatorics.Folder147ImagesRealised
 public import Grothendieck.Combinatorics.Folder147Normalisation
 public import Grothendieck.Combinatorics.Folder147StableGraphs
 public import Grothendieck.Combinatorics.Folder148
+public import Grothendieck.Combinatorics.Folder148Cells
 public import Grothendieck.Combinatorics.Folder148Chart
 public import Grothendieck.Combinatorics.Folder148Elliptic
 public import Grothendieck.Combinatorics.Folder148FivePoints
