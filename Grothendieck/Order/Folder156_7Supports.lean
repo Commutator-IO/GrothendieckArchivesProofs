@@ -63,8 +63,8 @@ of pages 101–104.
   subdivision `F = P̃ ≼ X̃` has `F̃° = {P̃}`, and a lieu `z` disjoint from the interior lieu of
   `P` meets an interior lieu `y` of `X` that no strate of `F` covers; `supp F = supp X` holds
   because both cosupports are empty. The page proves `⊃` and, for `⊂`, reduces to lieux and
-  then to a realisation by points, where it stops: the version with Supp¹_P, Supp²_P is not
-  settled here.
+  then to a realisation by points, where it stops: the version with Supp¹_P, Supp²_P holds
+  (`Atelier.lemme99_points`, `Atelier.cor100_points`, `Folder156_7Points.lean`).
 * 7.29, p. 103, Proposition 1: `MagSpec.prop1_103` (« tautologique »; antireflexivity of `|∘|`
   is used).
 * 7.30, pp. 103–104, Proposition 2 (?): `⇒` is `MagSpec.prop2_103_mp` (his proof, Mag 1'', 2'',
@@ -90,7 +90,7 @@ Compatibility and disjunction are defined from `|∘|` (page 102, `MagSpec.Compa
 
 ## Not formalised here
 
-7.15 sufficiency; the realisation-by-points version of 7.27–7.28 (page 100, (a) and (b));
+7.15 sufficiency; the realisation-by-points version of 7.27–7.28 is in `Folder156_7Points.lean`;
 ML 0 pol (page 37); whether 7.1 `⇐` follows from At 1 to At 7 alone.
 
 ## Where the two transcriptions differ
