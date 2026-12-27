@@ -51,22 +51,25 @@ supremum of finite sums `∑ᶠ`):
   `page18_prop_supp` (reduced to the finite support by `exists_perm_finite`);
 * (p. 18, Prop. of (2)) a) ⇔ b): `|f', g| ≤ |f, g|` for all `g` iff for all finite `A ⊂ G`
   (`page18_prec_ab`), by peeling off the smallest level of `g` (`prec_of_indicator`);
-* (p. 19) NB: `≺` is a preorder coarser than `∼` (`page19_preorder`); NB: the sup of
-  `⟨f', g⟩` over `f' ≺ f` is `|f, g|`, attained at some `f' ∼ f` (`page19_nb`); Cor:
-  `f' ≺ f` iff `|f', g'| ≤ |f, g|` whenever `g' ≺ g` (`page19_cor`).
+* (p. 18) the decreasing rearrangement `A(f)` (`decRearr`, through the largest sums `topSum`);
+  `f ∼ f'` iff `A(f) = A(f')` (`page18_rearr_iff_decRearr`); `f' ∼ f` iff `|f', g| = |f, g|`
+  for all `g`, iff for all finite `A` (`page18_rearr_iff`, by induction on the support, removing
+  a largest value); a) ⇔ c) of the Proposition of (2) (`page18_prec_ac`);
+* (p. 19) NB: `≺` is a preorder coarser than `∼` (`page19_preorder`), and its equivalence is
+  `∼` (`page19_equiv`); NB: the sup of `⟨f', g⟩` over `f' ≺ f` is `|f, g|`, attained at some
+  `f' ∼ f` (`page19_nb`); Cor: `f' ≺ f` iff `|f', g'| ≤ |f, g|` whenever `g' ≺ g`
+  (`page19_cor`).
 
 ## Implementation notes
 
 The page writes the proposition of (1) for `f'`, `g'` in the classes of `f`, `g`; by the NB it
-is stated for `f`, `g`. `|f, A|` is `|f, 1_A|`.
+is stated for `f`, `g`. `|f, A|` is `|f, 1_A|`. Condition c) is written `Σ_0^n`, `n ∈ ℕ*`; the
+inequality for `n = 0` is needed (`(2, 0)` and `(1, 1)` agree from `n = 1` on) and is read in.
 
 ## Not formalised
 
-The three equivalent forms of `f ∼ f'` (same decreasing sequence of nonzero values; same image
-measure); `f' ∼ f` iff `|f', g| = |f, g|` for all `g` (or all finite `A`); condition c) of the
-Proposition of (2), through the decreasing rearrangement `A(f)`, and that the equivalence
-associated with `≺` is `∼`; the convolution conditions « prétassé », « tassé » and
-« condition K » on a group (pp. 19–21).
+The third form of `f ∼ f'` (same image measure); the convolution conditions « prétassé »,
+« tassé » and « condition K » on a group (pp. 19–21).
 
 ## References
 
@@ -616,6 +619,356 @@ theorem page19_cor {f f' : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f)
     _ = pairSupp g' f := pairSupp_comm f g'
     _ ≤ pairSupp g f := hp f hf0 hf
     _ = pairSupp f g := pairSupp_comm g f
+
+/-! ### The decreasing rearrangement `A(f)` -/
+
+instance (n : ℕ) : Nonempty {B : Finset H // B.card ≤ n} := ⟨⟨∅, by simp⟩⟩
+
+/-- The largest sum of `f` over at most `n` points of `G`. -/
+noncomputable def topSum (f : H → ℝ) (n : ℕ) : ℝ :=
+  ⨆ B : {B : Finset H // B.card ≤ n}, ∑ s ∈ B.val, f s
+
+/-- **Page 18, margin** (« Notation `A(f)` »). The decreasing rearrangement `A(f)` of `f`:
+`A(f)_n = topSum f (n + 1) - topSum f n`, so that `A(f)_0 + ⋯ + A(f)_{n-1}` is the largest sum
+of `f` over `n` points (`sum_decRearr`). For `f ∈ ℝ[G]⁺` it is decreasing and `≥ 0`
+(`decRearr_antitone`, `decRearr_nonneg`), and it determines `f` up to `∼`
+(`page18_rearr_iff_decRearr`): it is the sequence of the values of `f` in decreasing order. -/
+@[montpellier "68, 18"]
+noncomputable def decRearr (f : H → ℝ) (n : ℕ) : ℝ := topSum f (n + 1) - topSum f n
+
+theorem sum_le_sum_support {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite)
+    (B : Finset H) : ∑ s ∈ B, f s ≤ ∑ s ∈ hf.toFinset, f s := by
+  classical
+  rw [← Finset.sum_filter_ne_zero]
+  refine Finset.sum_le_sum_of_subset_of_nonneg (fun s hs => ?_) fun s _ _ => hf0 s
+  rw [Set.Finite.mem_toFinset]
+  exact (Finset.mem_filter.1 hs).2
+
+theorem le_topSum {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite) {n : ℕ}
+    (B : Finset H) (hB : B.card ≤ n) : ∑ s ∈ B, f s ≤ topSum f n :=
+  le_ciSup (f := fun B : {B : Finset H // B.card ≤ n} => ∑ s ∈ B.val, f s)
+    ⟨_, by rintro _ ⟨C, rfl⟩; exact sum_le_sum_support hf0 hf C.val⟩ ⟨B, hB⟩
+
+theorem topSum_le {f : H → ℝ} {n : ℕ} {c : ℝ}
+    (h : ∀ B : Finset H, B.card ≤ n → ∑ s ∈ B, f s ≤ c) : topSum f n ≤ c :=
+  ciSup_le fun B => h B.val B.property
+
+theorem topSum_zero {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite) :
+    topSum f 0 = 0 := by
+  refine le_antisymm (topSum_le fun B hB => ?_) ?_
+  · rw [Finset.card_eq_zero.1 (Nat.le_zero.1 hB), Finset.sum_empty]
+  · simpa only [Finset.sum_empty] using le_topSum hf0 hf (n := 0) ∅ (by simp)
+
+theorem topSum_mono {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite) {m n : ℕ}
+    (h : m ≤ n) : topSum f m ≤ topSum f n :=
+  topSum_le fun B hB => le_topSum hf0 hf B (hB.trans h)
+
+/-- `topSum f` is concave. -/
+theorem topSum_add_le {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite) (n : ℕ) :
+    topSum f (n + 2) + topSum f n ≤ 2 * topSum f (n + 1) := by
+  classical
+  have key : ∀ B C : Finset H, B.card ≤ n + 2 → C.card ≤ n →
+      ∑ s ∈ B, f s + ∑ s ∈ C, f s ≤ 2 * topSum f (n + 1) := by
+    intro B C hB hC
+    by_cases hB' : B.card ≤ n + 1
+    · have h1 := le_topSum hf0 hf B hB'
+      have h2 := le_topSum hf0 hf C (n := n + 1) (by omega)
+      linarith
+    · obtain ⟨x, hxB, hxC⟩ : ∃ x ∈ B, x ∉ C := by
+        by_contra hc
+        have hsub : B ⊆ C := fun x hx => by_contra fun h => hc ⟨x, hx, h⟩
+        have := Finset.card_le_card hsub
+        omega
+      have h1 := le_topSum hf0 hf (B.erase x) (n := n + 1)
+        (by rw [Finset.card_erase_of_mem hxB]; omega)
+      have h2 := le_topSum hf0 hf (insert x C) (n := n + 1)
+        (by rw [Finset.card_insert_of_notMem hxC]; omega)
+      rw [Finset.sum_insert hxC] at h2
+      have h3 := Finset.add_sum_erase B f hxB
+      linarith
+  have hC : ∀ B : Finset H, B.card ≤ n + 2 →
+      topSum f n ≤ 2 * topSum f (n + 1) - ∑ s ∈ B, f s := fun B hB =>
+    topSum_le fun C hC => by linarith [key B C hB hC]
+  have hB : topSum f (n + 2) ≤ 2 * topSum f (n + 1) - topSum f n :=
+    topSum_le fun B hB => by linarith [hC B hB]
+  linarith
+
+theorem decRearr_nonneg {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite) (n : ℕ) :
+    0 ≤ decRearr f n :=
+  sub_nonneg.2 (topSum_mono hf0 hf (Nat.le_succ n))
+
+theorem decRearr_antitone {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite) :
+    Antitone (decRearr f) :=
+  antitone_nat_of_succ_le fun n => by
+    unfold decRearr
+    linarith [topSum_add_le hf0 hf n]
+
+/-- `A(f)_0 + ⋯ + A(f)_n` is the largest sum of `f` over `n + 1` points. -/
+theorem sum_decRearr {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite) (n : ℕ) :
+    ∑ i ∈ range n, decRearr f i = topSum f n := by
+  exact (Finset.sum_range_sub (fun k => topSum f k) n).trans (by rw [topSum_zero hf0 hf, sub_zero])
+
+theorem finsum_mul_indicator (φ : H → ℝ) (A : Finset H) :
+    ∑ᶠ i, φ i * (A : Set H).indicator 1 i = ∑ i ∈ A, φ i := by
+  rw [finsum_eq_sum_of_support_subset _ (s := A) fun i hi =>
+    by_contra fun h => hi (by simp only [Set.indicator_of_notMem h, mul_zero])]
+  exact Finset.sum_congr rfl fun i hi => by
+    simp only [Set.indicator_of_mem (Finset.mem_coe.2 hi), Pi.one_apply, mul_one]
+
+theorem indicator_nonneg' (A : Finset H) : 0 ≤ (A : Set H).indicator (1 : H → ℝ) :=
+  fun x => by by_cases hx : x ∈ (A : Set H) <;> simp [hx]
+
+theorem finite_support_indicator (A : Finset H) :
+    (Function.support ((A : Set H).indicator (1 : H → ℝ))).Finite :=
+  A.finite_toSet.subset fun _ hx => by_contra fun h => hx (Set.indicator_of_notMem h _)
+
+/-- `|f, A|` is the largest sum of `f` over `card A` points. -/
+theorem pairSupp_indicator {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite)
+    (A : Finset H) : pairSupp f ((A : Set H).indicator 1) = topSum f A.card := by
+  classical
+  refine le_antisymm (ciSup_le fun σ => ?_) (topSum_le fun B hB => ?_)
+  · change ∑ᶠ i, f (σ i) * (A : Set H).indicator 1 i ≤ _
+    rw [finsum_mul_indicator, show ∑ i ∈ A, f (σ i) = ∑ s ∈ A.map σ.toEmbedding, f s from
+      (Finset.sum_map A σ.toEmbedding f).symm]
+    exact le_topSum hf0 hf _ (Finset.card_map _).le
+  · obtain ⟨u, hBu, hu, hcard⟩ := Finset.exists_subsuperset_card_eq
+      (Finset.subset_union_left (s₂ := A)) hB (Finset.card_le_card Finset.subset_union_right)
+    obtain ⟨σ, hσ⟩ := Perm.exists_map_finset_eq A u hcard.symm
+    have := le_pairSupp hf0 (indicator_nonneg' A) hf (finite_support_indicator A) σ
+    rw [finsum_mul_indicator, show ∑ i ∈ A, f (σ i) = ∑ s ∈ A.map σ.toEmbedding, f s from
+      (Finset.sum_map A σ.toEmbedding f).symm, hσ] at this
+    exact (Finset.sum_le_sum_of_subset_of_nonneg hBu fun s _ _ => hf0 s).trans this
+
+/-- Some finite set `A` has the largest cardinal `≤ n`. -/
+theorem exists_card (n : ℕ) :
+    ∃ A : Finset H, A.card ≤ n ∧ ∀ B : Finset H, B.card ≤ n → B.card ≤ A.card := by
+  classical
+  rcases finite_or_infinite H with hH | hH
+  · have := Fintype.ofFinite H
+    by_cases hn : n ≤ (Finset.univ : Finset H).card
+    · obtain ⟨A, -, hA⟩ := Finset.exists_subset_card_eq hn
+      exact ⟨A, hA.le, fun B hB => by omega⟩
+    · exact ⟨Finset.univ, (not_le.1 hn).le, fun B _ => Finset.card_le_univ B⟩
+  · obtain ⟨A, hA⟩ := Infinite.exists_subset_card_eq H n
+    exact ⟨A, hA.le, fun B hB => by omega⟩
+
+theorem topSum_eq_pairSupp {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite)
+    {n : ℕ} {A : Finset H} (hA : A.card ≤ n)
+    (hmax : ∀ B : Finset H, B.card ≤ n → B.card ≤ A.card) :
+    topSum f n = pairSupp f ((A : Set H).indicator 1) := by
+  rw [pairSupp_indicator hf0 hf]
+  exact le_antisymm (topSum_le fun B hB => le_topSum hf0 hf B (hmax B hB)) (topSum_mono hf0 hf hA)
+
+/-- If `|f', A| = |f, A|` for every finite `A`, then `f` and `f'` have the same `topSum`. -/
+theorem topSum_eq_of_indicator {f f' : H → ℝ} (hf0 : 0 ≤ f) (hf'0 : 0 ≤ f')
+    (hf : (Function.support f).Finite) (hf' : (Function.support f').Finite)
+    (h : ∀ A : Finset H,
+      pairSupp f' ((A : Set H).indicator 1) = pairSupp f ((A : Set H).indicator 1)) (n : ℕ) :
+    topSum f' n = topSum f n := by
+  obtain ⟨A, hA, hmax⟩ := exists_card (H := H) n
+  rw [topSum_eq_pairSupp hf0 hf hA hmax, topSum_eq_pairSupp hf'0 hf' hA hmax, h]
+
+/-- **Page 18, Proposition, a) ⇔ c).** For `G` any set and `f, f' ∈ ℝ[G]⁺`: `f' ≺ f` iff
+`Σ_0^n A(f')_i ≤ Σ_0^n A(f)_i` for every `n`. The page writes `n ∈ ℕ*`; the inequality for
+`n = 0` (the largest values) is needed and is read in. -/
+@[montpellier "68, 18"]
+theorem page18_prec_ac {f f' : H → ℝ} (hf0 : 0 ≤ f) (hf'0 : 0 ≤ f')
+    (hf : (Function.support f).Finite) (hf' : (Function.support f').Finite) :
+    Prec f' f ↔
+      ∀ n : ℕ, ∑ i ∈ range (n + 1), decRearr f' i ≤ ∑ i ∈ range (n + 1), decRearr f i := by
+  simp only [sum_decRearr hf0 hf, sum_decRearr hf'0 hf']
+  rw [page18_prec_ab hf0 hf'0 hf hf']
+  refine ⟨fun h n => ?_, fun h A => ?_⟩
+  · obtain ⟨A, hA, hmax⟩ := exists_card (H := H) (n + 1)
+    rw [topSum_eq_pairSupp hf0 hf hA hmax, topSum_eq_pairSupp hf'0 hf' hA hmax]
+    exact h A
+  · rw [pairSupp_indicator hf0 hf, pairSupp_indicator hf'0 hf']
+    generalize A.card = k
+    cases k with
+    | zero => rw [topSum_zero hf0 hf, topSum_zero hf'0 hf']
+    | succ n => exact h n
+
+theorem update_nonneg [DecidableEq H] {f : H → ℝ} (hf0 : 0 ≤ f) (s : H) :
+    0 ≤ Function.update f s 0 := fun t => show (0 : ℝ) ≤ Function.update f s 0 t by
+  by_cases ht : t = s
+  · rw [ht, Function.update_self]
+  · rw [Function.update_of_ne ht]; exact hf0 t
+
+theorem finite_support_update [DecidableEq H] {f : H → ℝ} (hf : (Function.support f).Finite)
+    (s : H) : (Function.support (Function.update f s 0)).Finite :=
+  hf.subset fun t ht => by
+    by_cases hts : t = s
+    · exact absurd (by rw [hts, Function.update_self]) ht
+    · rwa [Function.mem_support, Function.update_of_ne hts] at ht
+
+/-- Removing a largest value: `topSum f (n + 1) = f s + topSum f₁ n`, `f₁ = f` but `f₁ s = 0`. -/
+theorem topSum_update [DecidableEq H] {f : H → ℝ} (hf0 : 0 ≤ f)
+    (hf : (Function.support f).Finite) {s : H} (hs : ∀ t, f t ≤ f s) (n : ℕ) :
+    topSum f (n + 1) = f s + topSum (Function.update f s 0) n := by
+  have h10 := update_nonneg hf0 s
+  have h1 := finite_support_update hf s
+  have heq : ∀ B : Finset H, s ∉ B → ∑ t ∈ B, Function.update f s 0 t = ∑ t ∈ B, f t :=
+    fun B hB => Finset.sum_congr rfl fun t ht =>
+      Function.update_of_ne (fun h => hB (by rwa [h] at ht)) _ _
+  have hT0 : 0 ≤ topSum (Function.update f s 0) n := by
+    simpa only [Finset.sum_empty] using le_topSum h10 h1 (n := n) ∅ (by simp)
+  refine le_antisymm (topSum_le fun B hB => ?_) ?_
+  · by_cases hsB : s ∈ B
+    · have hc := Finset.card_erase_of_mem hsB
+      rw [← Finset.add_sum_erase B f hsB, ← heq _ (Finset.notMem_erase s B)]
+      exact add_le_add le_rfl (le_topSum h10 h1 (n := n) (B.erase s) (by omega))
+    · rcases B.eq_empty_or_nonempty with hB0 | ⟨b, hb⟩
+      · rw [hB0, Finset.sum_empty]
+        exact add_nonneg (hf0 s) hT0
+      · have hc := Finset.card_erase_of_mem hb
+        rw [← Finset.add_sum_erase B f hb, ← heq _ fun h => hsB (Finset.mem_of_mem_erase h)]
+        exact add_le_add (hs b) (le_topSum h10 h1 (n := n) (B.erase b) (by omega))
+  · suffices topSum (Function.update f s 0) n ≤ topSum f (n + 1) - f s by linarith
+    refine topSum_le fun C hC => ?_
+    rw [← Finset.sum_erase C (Function.update_self s 0 f), heq _ (Finset.notMem_erase s C)]
+    have hc := Finset.card_erase_le (s := C) (a := s)
+    have := le_topSum hf0 hf (insert s (C.erase s)) (n := n + 1) (by
+      rw [Finset.card_insert_of_notMem (Finset.notMem_erase s C)]
+      omega)
+    rw [Finset.sum_insert (Finset.notMem_erase s C)] at this
+    linarith
+
+theorem topSum_one {f : H → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite)
+    {s : H} (hs : ∀ t, f t ≤ f s) : topSum f 1 = f s := by
+  classical
+  rw [topSum_update hf0 hf hs 0,
+    topSum_zero (update_nonneg hf0 s) (finite_support_update hf s), add_zero]
+
+/-- Equal `topSum` give equivalent functions: induction on the support, removing a largest
+value. -/
+theorem rearr_of_topSum (n : ℕ) : ∀ f f' : H → ℝ, 0 ≤ f → 0 ≤ f' →
+    ∀ hf : (Function.support f).Finite, (Function.support f').Finite →
+      hf.toFinset.card = n → (∀ k, topSum f k = topSum f' k) → Rearr f f' := by
+  classical
+  induction n with
+  | zero =>
+    intro f f' hf0 hf'0 hf hf' hn h
+    have hf00 : f = 0 := funext fun t => by
+      by_contra ht
+      have : t ∈ hf.toFinset := (Set.Finite.mem_toFinset hf).2 ht
+      rw [Finset.card_eq_zero.1 hn] at this
+      exact Finset.notMem_empty t this
+    have h1 : topSum f' 1 = 0 := by
+      rw [← h 1, hf00]
+      exact le_antisymm (topSum_le fun B _ => by simp) (by
+        simpa only [Finset.sum_empty] using le_topSum (le_refl (0 : H → ℝ))
+          (by simp) (n := 1) ∅ (by simp))
+    have hf'00 : f' = 0 := funext fun t => le_antisymm (by
+      have := le_topSum hf'0 hf' {t} (n := 1) (by simp)
+      rw [Finset.sum_singleton, h1] at this
+      exact this) (hf'0 t)
+    rw [hf00, hf'00]
+    exact Rearr.refl 0
+  | succ n ih =>
+    intro f f' hf0 hf'0 hf hf' hn h
+    have hne : hf.toFinset.Nonempty := Finset.card_pos.1 (by omega)
+    obtain ⟨s, hsS, hsmax⟩ := hf.toFinset.exists_max_image f hne
+    have hs : ∀ t, f t ≤ f s := fun t => by
+      by_cases ht : f t = 0
+      · rw [ht]; exact hf0 s
+      · exact hsmax t ((Set.Finite.mem_toFinset hf).2 ht)
+    have hfs : f s ≠ 0 := (Set.Finite.mem_toFinset hf).1 hsS
+    have hf'ne : hf'.toFinset.Nonempty := by
+      by_contra hc
+      have hz : ∀ t, f' t = 0 := fun t => by
+        by_contra ht
+        exact hc ⟨t, (Set.Finite.mem_toFinset hf').2 ht⟩
+      have := h 1
+      rw [topSum_one hf0 hf hs] at this
+      have h0 := le_topSum hf'0 hf' (n := 1) ∅ (by simp)
+      refine hfs (le_antisymm ?_ (hf0 s))
+      rw [this]
+      exact topSum_le fun B _ => by simp only [hz, Finset.sum_const_zero, le_refl]
+    obtain ⟨s', hsS', hsmax'⟩ := hf'.toFinset.exists_max_image f' hf'ne
+    have hs' : ∀ t, f' t ≤ f' s' := fun t => by
+      by_cases ht : f' t = 0
+      · rw [ht]; exact hf'0 s'
+      · exact hsmax' t ((Set.Finite.mem_toFinset hf').2 ht)
+    have hss' : f s = f' s' := by rw [← topSum_one hf0 hf hs, ← topSum_one hf'0 hf' hs', h 1]
+    obtain ⟨f₁, hf₁⟩ : ∃ g, g = Function.update f s 0 := ⟨_, rfl⟩
+    obtain ⟨f'₁, hf'₁⟩ : ∃ g, g = Function.update f' s' 0 := ⟨_, rfl⟩
+    have h10 : 0 ≤ f₁ := hf₁ ▸ update_nonneg hf0 s
+    have h'10 : 0 ≤ f'₁ := hf'₁ ▸ update_nonneg hf'0 s'
+    have hsupp : ∀ t, f₁ t ≠ 0 ↔ t ≠ s ∧ f t ≠ 0 := fun t => by
+      by_cases ht : t = s
+      · simp only [hf₁, ht, Function.update_self, ne_eq, not_true_eq_false, false_and]
+      · simp only [hf₁, Function.update_of_ne ht, ne_eq, ht, not_false_eq_true, true_and]
+    have h1 : (Function.support f₁).Finite :=
+      hf.subset fun t ht => ((hsupp t).1 ht).2
+    have h'1 : (Function.support f'₁).Finite := hf'₁ ▸ finite_support_update hf' s'
+    have hcard : h1.toFinset.card = n := by
+      have : h1.toFinset = hf.toFinset.erase s := Finset.ext fun t => by
+        rw [Set.Finite.mem_toFinset, Finset.mem_erase, Set.Finite.mem_toFinset]
+        exact hsupp t
+      rw [this, Finset.card_erase_of_mem hsS, hn, Nat.add_sub_cancel]
+    obtain ⟨σ₁, hσ₁⟩ := ih f₁ f'₁ h10 h'10 h1 h'1 hcard fun k => by
+      have e1 := topSum_update hf0 hf hs k
+      have e2 := topSum_update hf'0 hf' hs' k
+      rw [h (k + 1), e2, ← hss', ← hf₁, ← hf'₁] at e1
+      linarith
+    refine ⟨swap s (σ₁ s') * σ₁, funext fun x => ?_⟩
+    simp only [Function.comp_apply, Perm.mul_apply]
+    by_cases hx : x = s'
+    · rw [hx, swap_apply_right, ← hss']
+    · have hy : σ₁ x ≠ σ₁ s' := fun e => hx (σ₁.injective e)
+      have h'x : f' x = f₁ (σ₁ x) := by
+        rw [← Function.update_of_ne hx 0 f', ← hf'₁, hσ₁, Function.comp_apply]
+      rw [h'x]
+      by_cases hys : σ₁ x = s
+      · have hts : σ₁ s' ≠ s := fun e => hy (hys.trans e.symm)
+        rw [hys, swap_apply_left]
+        have e1 : f₁ (σ₁ s') = 0 := by
+          rw [← Function.comp_apply (f := f₁), ← hσ₁, hf'₁, Function.update_self]
+        rw [hf₁, Function.update_of_ne hts] at e1
+        rw [e1, hf₁, Function.update_self]
+      · rw [swap_apply_of_ne_of_ne hys hy, hf₁, Function.update_of_ne hys]
+
+/-- **Page 18, Proposition** (label struck). For `G` any set and `f, f' ∈ ℝ[G]⁺`: `f' ∼ f` iff
+`|f', g| = |f, g|` for all `g ∈ ℝ[G]⁺`, iff `|f', A| = |f, A|` for all finite `A ⊂ G`. -/
+@[montpellier "68, 18"]
+theorem page18_rearr_iff {f f' : H → ℝ} (hf0 : 0 ≤ f) (hf'0 : 0 ≤ f')
+    (hf : (Function.support f).Finite) (hf' : (Function.support f').Finite) :
+    (Rearr f f' ↔ ∀ g : H → ℝ, 0 ≤ g → (Function.support g).Finite →
+      pairSupp f' g = pairSupp f g) ∧
+    (Rearr f f' ↔ ∀ A : Finset H,
+      pairSupp f' ((A : Set H).indicator 1) = pairSupp f ((A : Set H).indicator 1)) := by
+  have h₁ : Rearr f f' → ∀ g : H → ℝ, 0 ≤ g → (Function.support g).Finite →
+      pairSupp f' g = pairSupp f g := fun h g _ _ => page18_nb_supp h (Rearr.refl g)
+  have h₂ : (∀ A : Finset H,
+      pairSupp f' ((A : Set H).indicator 1) = pairSupp f ((A : Set H).indicator 1)) →
+      Rearr f f' := fun h =>
+    rearr_of_topSum _ f f' hf0 hf'0 hf hf' rfl fun k =>
+      (topSum_eq_of_indicator hf0 hf'0 hf hf' h k).symm
+  exact ⟨⟨h₁, fun h => h₂ fun A => h _ (indicator_nonneg' A) (finite_support_indicator A)⟩,
+    ⟨fun h A => h₁ h _ (indicator_nonneg' A) (finite_support_indicator A), h₂⟩⟩
+
+/-- **Page 18** (the second form of `f ∼ f'`, and the margin « `A(f) = A(f')` »). For
+`f, f' ∈ ℝ[G]⁺`, `f ∼ f'` iff the decreasing sequences of their values agree. -/
+@[montpellier "68, 18"]
+theorem page18_rearr_iff_decRearr {f f' : H → ℝ} (hf0 : 0 ≤ f) (hf'0 : 0 ≤ f')
+    (hf : (Function.support f).Finite) (hf' : (Function.support f').Finite) :
+    Rearr f f' ↔ decRearr f = decRearr f' := by
+  refine ⟨fun h => ?_, fun h => rearr_of_topSum _ f f' hf0 hf'0 hf hf' rfl fun k => ?_⟩
+  · have := (page18_rearr_iff hf0 hf'0 hf hf').2.1 h
+    funext n
+    unfold decRearr
+    rw [topSum_eq_of_indicator hf0 hf'0 hf hf' this,
+      topSum_eq_of_indicator hf0 hf'0 hf hf' this]
+  · rw [← sum_decRearr hf0 hf, ← sum_decRearr hf'0 hf', h]
+
+/-- **Page 19, NB.** The equivalence associated with the preorder `≺` is `∼`. -/
+@[montpellier "68, 19"]
+theorem page19_equiv {f f' : H → ℝ} (hf0 : 0 ≤ f) (hf'0 : 0 ≤ f')
+    (hf : (Function.support f).Finite) (hf' : (Function.support f').Finite) :
+    Prec f' f ∧ Prec f f' ↔ Rearr f f' :=
+  ⟨fun h => (page18_rearr_iff hf0 hf'0 hf hf').1.2 fun g hg0 hg =>
+      le_antisymm (h.1 g hg0 hg) (h.2 g hg0 hg),
+    (page19_preorder (f := f) (f' := f')).2.2⟩
 
 end Supp
 
