@@ -170,4 +170,5 @@ public import Buffalo.Topology.EquivariantInverseImage
 public import Buffalo.Topology.SoberTopos
 public import Buffalo.Topology.SoberSheaves
 public import Buffalo.Topology.CoveringMonodromy
+public import Buffalo.Topology.TorsorObjects
 @[expose] public section
