@@ -12,10 +12,10 @@ import Grothendieck.Attr
 /-!
 # Folder 140-3, pages 604–607: the sign of `a τ'(a)⁻¹` modulo 4
 
-To decide whether an extension `ℰ` of order 8 is commutative, Grothendieck takes
-`a = τ'(cρ + d)` in `GL(2, ℤ̂)`, with `ρ = (0 1; −1 1)`, `τ' = (0 1; 1 0)`, and computes the sign to
-which `a τ'(a)⁻¹` is congruent (« C'est le moment de le calculer ! », page 606). Here `τ'(x)`
-is the conjugate `τ' x τ'⁻¹`.
+To decide whether an extension `ℰ` of order 8 is commutative, Grothendieck takes `a = τ' a₀` in
+`GL(2, ℤ̂)`, the product of `τ' = (0 1; 1 0)` and `a₀ = cρ + d`, with `ρ = (0 1; −1 1)`, and computes
+the sign to which `a τ'(a)⁻¹` is congruent (« C'est le moment de le calculer ! », page 606). Here
+`τ'(x)` is the conjugate `τ' x τ'⁻¹`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page
@@ -23,7 +23,7 @@ numbers are ours (the archivists').
 
 ## Main results
 
-* `loopA_eq` (page 604): (96), (97), `a = τ'(cρ + d) = (−c, c+d; d, c)`; `det_loopA`: (98),
+* `loopA_eq` (page 604): (96), (97), `a = τ' a₀ = (−c, c+d; d, c)`; `det_loopA`: (98),
   `det a = −(c² + cd + d²)`; `sigma_mul_loopA`: (100), `σa = (−d, −c; −c, c+d)`;
 * `sigma_mul_loopA_congr_iff` (pages 605, 606): `σa ≡ (ξ 0; 0 1)` modulo 2, with
   `ξ = c² + cd + d²`, iff `c ≡ 0` and `d ≡ 1` modulo 2;
