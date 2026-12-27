@@ -88,6 +88,11 @@ prétassé (`page20_prop`). The step b) ⟹ a) moves `≺` across `⟨f' * g', h
 ⟨g', f̌' * h⟩` (`inner_conv_left`, `inner_conv_right`, `inner_conv_le`); c) uses
 `sup_{h' ∼ h} (k * h')(0) = |k, h|` (`iSup_conv_one`).
 
+Cor. (p. 20): for `S ⊂ ℝ[G]⁺` stable under `*`, every couple of `S × S` is tassé iff
+`f'_1 * ⋯ * f'_n ≺ f_1 * ⋯ * f_n` for `f_i ∈ S`, `f'_i ≺ f_i` (`PrecProd`), and, when `S`
+contains indicators of every cardinal, iff « condition K » `‖f'_1 * ⋯ * f'_n‖_∞ ≤
+‖f_1 * ⋯ * f_n‖_∞` (`ConditionK`, `page20_cor`).
+
 ## Implementation notes
 
 The page writes the proposition of (1) for `f'`, `g'` in the classes of `f`, `g`; by the NB it
@@ -97,8 +102,8 @@ inequality for `n = 0` is needed (`(2, 0)` and `(1, 1)` agree from `n = 1` on) a
 ## Not formalised
 
 The variants a'), b') of the Proposition of p. 19 (left incomplete on the page); the
-parenthesis `= sup_{h' ∼ h} ‖f * g * h'‖_∞` of c), the Cor. of p. 20 (« condition K ») and
-p. 21.
+parenthesis `= sup_{h' ∼ h} ‖f * g * h'‖_∞` of c), the variant `(f'_1 * ⋯ * f'_n)(0)` of
+condition K, and p. 21.
 
 ## References
 
@@ -1617,6 +1622,132 @@ theorem page20_prop {f g : K → ℝ} (hf0 : 0 ≤ f) (hg0 : 0 ≤ g)
   refine P.2.2.2 (P.1.1 fun f' g' hf'0 hg'0 hf' hg' hpf hpg => ?_)
   exact supNorm_le_of_prec hF0 (conv_nonneg hf'0 hg'0) hF (finite_support_conv hf' hg')
     (le_supNorm_conv hf0 hg0 hf hg) (ha f' g' hf'0 hg'0 hf' hg' hpf hpg)
+
+/-! ### Condition K (page 20, Cor.) -/
+
+/-- The hypotheses of `b)` and `c)` of the Cor. on `f'_1, …, f'_n` and `f_1, …, f_n`:
+`f'_i ∈ ℝ[G]⁺` finitely supported and `f'_i ≺ f_i`. -/
+def PrecData (a b : K → ℝ) : Prop := 0 ≤ a ∧ (Function.support a).Finite ∧ Prec a b
+
+/-- **Page 20, Cor., b).** `f'_1 * ⋯ * f'_n ≺ f_1 * ⋯ * f_n` whenever `f_i ∈ S`, `f'_i ≺ f_i`;
+the product `f_1 * ⋯ * f_n` is `List.foldl conv f_1 [f_2, …, f_n]`. -/
+@[montpellier "68, 20"]
+def PrecProd (S : Set (K → ℝ)) : Prop :=
+  ∀ (f₁ f₁' : K → ℝ) (l l' : List (K → ℝ)), f₁ ∈ S → (∀ x ∈ l, x ∈ S) → PrecData f₁' f₁ →
+    List.Forall₂ PrecData l' l → Prec (l'.foldl conv f₁') (l.foldl conv f₁)
+
+/-- **Page 20, Cor., c), « condition K ».** `‖f'_1 * ⋯ * f'_n‖_∞ ≤ ‖f_1 * ⋯ * f_n‖_∞` whenever
+`f_i ∈ S`, `f'_i ≺ f_i`. -/
+@[montpellier "68, 20"]
+def ConditionK (S : Set (K → ℝ)) : Prop :=
+  ∀ (f₁ f₁' : K → ℝ) (l l' : List (K → ℝ)), f₁ ∈ S → (∀ x ∈ l, x ∈ S) → PrecData f₁' f₁ →
+    List.Forall₂ PrecData l' l → supNorm (l'.foldl conv f₁') ≤ supNorm (l.foldl conv f₁)
+
+theorem foldl_conv_mem {S : Set (K → ℝ)} (hS : ∀ f ∈ S, ∀ g ∈ S, conv f g ∈ S) :
+    ∀ (l : List (K → ℝ)) (f₁ : K → ℝ), f₁ ∈ S → (∀ x ∈ l, x ∈ S) → l.foldl conv f₁ ∈ S
+  | [], _, h₁, _ => h₁
+  | a :: l, f₁, h₁, hl =>
+    foldl_conv_mem hS l (conv f₁ a) (hS f₁ h₁ a (hl a List.mem_cons_self))
+      fun x hx => hl x (List.mem_cons_of_mem a hx)
+
+theorem foldl_conv_data {l l' : List (K → ℝ)} (h : List.Forall₂ PrecData l' l) :
+    ∀ f₁' : K → ℝ, 0 ≤ f₁' → (Function.support f₁').Finite →
+      0 ≤ l'.foldl conv f₁' ∧ (Function.support (l'.foldl conv f₁')).Finite := by
+  induction h with
+  | nil => exact fun f₁' h0 hf => ⟨h0, hf⟩
+  | cons hab _ ih =>
+    exact fun f₁' h0 hf => ih _ (conv_nonneg h0 hab.1) (finite_support_conv hf hab.2.1)
+
+omit [Group K] in
+theorem le_supNorm {k : K → ℝ} (hk : (Function.support k).Finite) (s : K) : k s ≤ supNorm k :=
+  le_ciSup (((hk.image k).union (Set.finite_singleton 0)).subset (by
+    rintro _ ⟨x, rfl⟩
+    by_cases hx : k x = 0
+    · exact Or.inr hx
+    · exact Or.inl ⟨x, hx, rfl⟩)).bddAbove s
+
+omit [Group K] in
+/-- Two finite sets of the same cardinal: `1_A ≺ 1_B`. -/
+theorem prec_indicator_of_card {A B : Finset K} (h : A.card = B.card) :
+    Prec ((A : Set K).indicator 1) ((B : Set K).indicator 1) :=
+  (page18_prec_ab (indicator_nonneg' B) (indicator_nonneg' A) (finite_support_indicator B)
+    (finite_support_indicator A)).2 fun C => by
+      rw [pairSupp_comm ((A : Set K).indicator 1),
+        pairSupp_indicator (indicator_nonneg' C) (finite_support_indicator C),
+        pairSupp_comm ((B : Set K).indicator 1),
+        pairSupp_indicator (indicator_nonneg' C) (finite_support_indicator C), h]
+
+/-- **Page 20, Cor.** Let `S ⊂ ℝ[G]⁺` (finitely supported functions) be stable under `*`. Then
+a) every couple of `S × S` is tassé iff b) `f'_1 * ⋯ * f'_n ≺ f_1 * ⋯ * f_n` for `f_i ∈ S`,
+`f'_i ≺ f_i`; and if `S` contains the indicator of a set of every cardinal `n ≥ 1` that `G`
+allows (the hypothesis, in blue ink « `n ≤ card G` »), a) iff c), « condition K ». In b) and c)
+the page has `n ≥ 2`; `n = 1` (an empty list `l`) is included, where b) is `f'_1 ≺ f_1`. -/
+@[montpellier "68, 20"]
+theorem page20_cor {S : Set (K → ℝ)} (hS0 : ∀ f ∈ S, 0 ≤ f ∧ (Function.support f).Finite)
+    (hS : ∀ f ∈ S, ∀ g ∈ S, conv f g ∈ S) :
+    ((∀ f ∈ S, ∀ g ∈ S, Tasse f g) ↔ PrecProd S) ∧
+    ((∀ B : Finset K, B.Nonempty →
+        ∃ A : Finset K, A.card = B.card ∧ (A : Set K).indicator 1 ∈ S) →
+      ((∀ f ∈ S, ∀ g ∈ S, Tasse f g) ↔ ConditionK S)) := by
+  -- a ⟹ b
+  have ab : (∀ f ∈ S, ∀ g ∈ S, Tasse f g) → PrecProd S := by
+    intro ha f₁ f₁' l l' h₁ hl hp hll
+    induction hll generalizing f₁ f₁' with
+    | nil => exact hp.2.2
+    | @cons a b l₂' l₂ hab _ ih =>
+      have hb : b ∈ S := hl b List.mem_cons_self
+      exact ih (conv f₁ b) (conv f₁' a) (hS f₁ h₁ b hb)
+        (fun x hx => hl x (List.mem_cons_of_mem b hx))
+        ⟨conv_nonneg hp.1 hab.1, finite_support_conv hp.2.1 hab.2.1,
+          ha f₁ h₁ b hb f₁' a hp.1 hab.1 hp.2.1 hab.2.1 hp.2.2 hab.2.2⟩
+  -- b ⟹ a
+  have ba : PrecProd S → ∀ f ∈ S, ∀ g ∈ S, Tasse f g :=
+    fun hb f hf g hg f' g' hf'0 hg'0 hf' hg' hpf hpg =>
+      hb f f' [g] [g'] hf (fun x hx => by rw [List.mem_singleton.1 hx]; exact hg)
+        ⟨hf'0, hf', hpf⟩ (.cons ⟨hg'0, hg', hpg⟩ .nil)
+  refine ⟨⟨ab, ba⟩, fun hcard => ⟨fun ha => ?_, fun hK => ?_⟩⟩
+  · -- b ⟹ c
+    intro f₁ f₁' l l' h₁ hl hp hll
+    have hF := hS0 _ (foldl_conv_mem hS l f₁ h₁ hl)
+    have hF' := foldl_conv_data hll f₁' hp.1 hp.2.1
+    exact supNorm_le_of_prec hF.1 hF'.1 hF.2 hF'.2 (le_supNorm hF.2)
+      (ab ha f₁ f₁' l l' h₁ hl hp hll)
+  · -- c ⟹ a, through c') of `page20_prop`
+    intro f hf g hg
+    obtain ⟨hf0, hfs⟩ := hS0 f hf
+    obtain ⟨hg0, hgs⟩ := hS0 g hg
+    have hF0 := conv_nonneg hf0 hg0
+    have hF := finite_support_conv hfs hgs
+    refine (page20_prop hf0 hg0 hfs hgs).2.2.1.2 ?_
+    rintro A A' f' g' ⟨α, rfl⟩ ⟨σ, rfl⟩ ⟨τ, rfl⟩
+    have hk0 := conv_nonneg (nonneg_comp hf0 σ) (nonneg_comp hg0 τ)
+    have hk := finite_support_conv (finite_support_comp hfs σ) (finite_support_comp hgs τ)
+    have hA'0 := nonneg_comp (indicator_nonneg' A) α
+    have hA' := finite_support_comp (finite_support_indicator A) α
+    rw [(iSup_conv_one hF0 (indicator_nonneg' A) hF (finite_support_indicator A)).2]
+    rcases A.eq_empty_or_nonempty with hA | hA
+    · subst hA
+      have e : conv (conv (f ∘ σ) (g ∘ τ)) (((∅ : Finset K) : Set K).indicator 1 ∘ α) 1 = 0 := by
+        unfold conv
+        simp only [Finset.coe_empty, Set.indicator_empty, Function.comp_apply, mul_zero,
+          finsum_zero]
+      rw [e]
+      exact (finsum_nonneg fun i => mul_nonneg (hF0 i) (indicator_nonneg' _ i)).trans
+        (inner_le_pairSupp hF0 (indicator_nonneg' _) hF (finite_support_indicator _))
+    obtain ⟨A₀, hA₀, hA₀S⟩ := hcard A hA
+    have hK := hK f (f ∘ σ) [g, (A₀ : Set K).indicator 1] [g ∘ τ, (A : Set K).indicator 1 ∘ α]
+      hf (fun x hx => by
+        obtain rfl | hx := List.mem_cons.1 hx
+        · exact hg
+        · rw [List.mem_singleton.1 hx]
+          exact hA₀S)
+      ⟨nonneg_comp hf0 σ, finite_support_comp hfs σ, prec_of_rearr ⟨σ, rfl⟩⟩
+      (.cons ⟨nonneg_comp hg0 τ, finite_support_comp hgs τ, prec_of_rearr ⟨τ, rfl⟩⟩
+        (.cons ⟨hA'0, hA', (prec_of_rearr ⟨α, rfl⟩).trans
+          (prec_indicator_of_card hA₀.symm)⟩ .nil))
+    refine (le_supNorm_conv hk0 hA'0 hk hA' 1).trans (hK.trans ?_)
+    refine (supNorm_conv_le hF0 (indicator_nonneg' A₀) hF (finite_support_indicator A₀)).trans ?_
+    rw [pairSupp_indicator hF0 hF, pairSupp_indicator hF0 hF, hA₀]
 
 end Group
 
