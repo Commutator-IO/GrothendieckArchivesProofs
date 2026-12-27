@@ -57,11 +57,11 @@ affinities extending the reflections fixing `s` and the edge `{s, u s}` form a r
 * `IsRegular.card_of_not_unimodular` (p. 3, « sauf »): a polygon that is not unimodular is the
   improper one of p. 85, in characteristic `p` an odd prime, with `2p` vertices.
 
-## Not formalised
+## See also
 
-The passage of pp. 74–80 from the realisations `(φ_G, φ_S, φ_A)` of `Π_∞` to the triples, and
-the Lemme of p. 79: the triples are taken as the definition. The commutants of Prop 3
-(pp. 18–19).
+The passage of pp. 74–80 from the realisations `(φ_G, φ_S, φ_A)` of `Π_∞` to the triples, the
+Lemme of p. 79, the commutants of Prop 3 (pp. 18–19) and the reflections of pp. 2–3 are in
+`Folder78Programme`.
 
 ## References
 
