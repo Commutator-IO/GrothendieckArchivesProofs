@@ -274,6 +274,7 @@ public import Grothendieck.NumberTheory.Folder6
 public import Grothendieck.NumberTheory.Folder6WeilPolynomial
 public import Grothendieck.NumberTheory.Folder78
 public import Grothendieck.NumberTheory.Folder78Complements
+public import Grothendieck.NumberTheory.Folder78Complex
 public import Grothendieck.NumberTheory.Folder78Conjugation
 public import Grothendieck.NumberTheory.Folder78Contours
 public import Grothendieck.NumberTheory.Folder78ContourCat
