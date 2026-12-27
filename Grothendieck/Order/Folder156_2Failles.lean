@@ -91,7 +91,9 @@ transcriptions read page 1 (ours with doubt); the modernised reading drops the w
   `x` and the points `(t, 0)`, `0 < t < 1`) lies in `𝓕_y` and in `𝓕_z` (checked by hand, not
   formalised). **c) is false** too, in a cross: for the lieux of page 4 `not_denseP9c_cross`,
   for those of page 6 `propP9Page_cross_false`; there the lieux `x < y` hold the free ends of
-  the two branches of the cross, which Li a) allows.
+  the two branches of the cross, which Li a) allows. At the ends, b) and b′) hold for the lieux
+  of page 4: `filtrantP9b_left` (`x = A`), `filtrantP9b'_right` (`x = B`), from the Example of
+  page 6 (`exists_lieu_near_left`).
 
 Two unlabelled claims fail, in a « T » (`teeX`: `[0,5] × {0}` with a branch `{1} × [0,2]`, ends
 `(0,0)` and `(5,0)`), where `D = {(1,2), (3,0)}` and `E = {(4,0)}` are lieux and
@@ -158,21 +160,23 @@ the finite sets involved being regularly immersed, for those of page 6
 
 ## The gap of 2.4
 
-b), b′) and c) are false (above). What b), b′) for the ends `x = A`, `x = B` (the Example of
-page 6) would need, and is not available: (1) lieux close to a given lieu, which the Example of
-page 6 provides only if the `V_t` form a fundamental system of neighbourhoods of the vertex
-(page 2). With a compact base they do (`Cone.exists_level_subset`, tube lemma); without it they do
-not (`Cone.not_exists_level_subset_nat`: the cone on `ℕ`), so the word « compact » of page 1 is
-needed. (2) That the boundary `S_t` is a lieu — the collar `S × ]t, 1]` has to be given back to
-the other side without changing its open and closed parts — and is regularly immersed. (3) For
+b), b′) and c) are false (above). At the ends `x = A`, `x = B`, b) and b′) hold for the lieux of
+page 4 (`filtrantP9b_left`, `filtrantP9b'_right`), by the Example of page 6: (1) the `V_t` form a
+fundamental system of neighbourhoods of the vertex (page 2) with a compact base
+(`Cone.exists_level_subset`, tube lemma), not without it (`Cone.not_exists_level_subset_nat`: the
+cone on `ℕ`), so the word « compact » of page 1 is needed; (2) the boundary `S_t` is a lieu
+(`exists_lieu_near_left`): its side of `A` is connected modulo `A` through the rays of the cone,
+and its side of `B` modulo `B` by the collar argument — an open and closed part `P` of that side
+containing `B` extends along the rays ending in `P` to an open and closed part of `X ∖ A`, which
+by c) of the faille is all of `X ∖ A`. For the lieux of page 6, `S_t` must moreover be regularly
+immersed, in `X` and in `X_{A,y}`: `X/S_t` is locally the cone on `S ⊔ S`; not formalised. (3) For
 the transitivity of `≤` on the lieux of page 6, the locality of regular
 immersion (page 2, NB (1)), which again rests on the `V_t`. (3) is formalised as `regImm_local`
 with `X/A` Hausdorff, which the page does not state: `IsConeNbhd` asks the neighbourhood closed in
 `X/A`, and a conical neighbourhood in `X'/A`, compact, is closed in `X/A` once `X/A` is
 Hausdorff. Without separation the passage from `X'` to `X` can fail (an end of a segment doubled
-by a point, see `regImm_local`; not formalised). (2) is not formalised; for `x` an end no
-counterexample was found, and with a compact base the reading's sketch looks sound; for `x`
-interior and disconnected it fails (the frame). Book V does not cite folder
+by a point, see `regImm_local`; not formalised). For `x` interior the reading's sketch fails
+(the frame, the cross). Book V does not cite folder
 156-2; no proof is taken from it.
 
 ## The two transcriptions
@@ -4549,5 +4553,462 @@ theorem propP9Page_cross_false : Faille crsX crsA crsB ∧ ¬ PropP9Page crsX cr
   exact crs_no_between hw.1 (lieuLeReg_lieuLe h1) h1' (lieuLeReg_lieuLe h2) h2'
 
 end Cross
+
+
+section Ends
+
+/-! ### Page 9, b) at the end `x = A`, lieux of page 4
+
+The Example of page 6: the boundary of a small conical neighbourhood of `A` is a lieu. With
+`φ : Cône(S) → X/A` a conical neighbourhood of the point `a`, the lieu is the preimage in `X` of
+`φ(S × {t})`, `t` small; its side of `A` is the preimage of `φ` of the levels `< t`. That the side
+of `B` is connected modulo `B` is the collar argument: an open and closed part `P` of it containing
+`B` extends, along the rays of the cone whose end lies in `P`, to an open and closed part of
+`X ∖ A` containing `B`, which by c) is all of `X ∖ A`. -/
+
+open unitInterval
+
+variable {α : Type u} [TopologicalSpace α] {S : Type u}
+
+/-- The level of a point of the cone: `u` at `(s, u)`, `0` at the vertex. -/
+def Cone.lev : Cone S → ℝ :=
+  Quot.lift (Sum.elim (fun x : S × I => (x.2 : ℝ)) fun _ => 0) (by
+    have key : ∀ x, coneBot S x → Sum.elim (fun x : S × I => (x.2 : ℝ)) (fun _ => 0) x = 0 := by
+      rintro (⟨s, u⟩ | ⟨⟩) h
+      · change u = 0 at h
+        change (u : ℝ) = 0
+        rw [h, Icc.coe_zero]
+      · rfl
+    rintro x y (rfl | ⟨hx, hy⟩)
+    · rfl
+    · rw [key x hx, key y hy])
+
+theorem Cone.lev_pt (s : S) (u : I) : Cone.lev (Cone.pt s u) = u := rfl
+
+theorem Cone.lev_apex : Cone.lev (Cone.apex : Cone S) = 0 := rfl
+
+theorem Cone.continuous_lev [TopologicalSpace S] : Continuous (Cone.lev (S := S)) :=
+  continuous_quot_lift _
+    (continuous_sum_dom.2 ⟨continuous_subtypeVal.comp continuous_snd, continuous_const⟩)
+
+/-- A point of the cone of level `> 0` is some `(s, u)` with `u > 0`. -/
+theorem Cone.eq_pt_of_lev_pos {c : Cone S} (h : 0 < Cone.lev c) :
+    ∃ (s : S) (u : I), 0 < (u : ℝ) ∧ c = Cone.pt s u := by
+  rcases Cone.cases c with rfl | ⟨s, u, rfl⟩
+  · exact absurd h (lt_irrefl _)
+  · exact ⟨s, u, h, rfl⟩
+
+theorem Cone.eq_apex_of_lev {c : Cone S} (h : Cone.lev c ≤ 0) : c = Cone.apex := by
+  rcases Cone.cases c with rfl | ⟨s, u, rfl⟩
+  · rfl
+  · have : (u : ℝ) = 0 := le_antisymm h u.property.1
+    rw [show u = 0 from Subtype.ext this, Cone.pt_zero]
+
+theorem Cone.notMem_base_of_lev {c : Cone S} (h : Cone.lev c < 1) : c ∉ Cone.base := by
+  rintro ⟨s, rfl⟩
+  exact lt_irrefl _ h
+
+/-- The levels `< t` of the cone form a preconnected part: the rays through the vertex. -/
+theorem Cone.isPreconnected_lev_lt [TopologicalSpace S] (t : ℝ) :
+    IsPreconnected {c : Cone S | Cone.lev c < t} := by
+  refine isPreconnected_of_forall Cone.apex fun y hy => ?_
+  rcases Cone.cases y with rfl | ⟨s, u, rfl⟩
+  · exact ⟨{Cone.apex}, by simpa using hy, rfl, rfl, isPreconnected_singleton⟩
+  refine ⟨(fun v : I => Cone.pt s v) '' {v : I | (v : ℝ) ≤ u}, ?_, ⟨0, u.property.1,
+    Cone.pt_zero s⟩, ⟨u, show (u : ℝ) ≤ u from le_rfl, rfl⟩, ?_⟩
+  · rintro _ ⟨v, hv, rfl⟩
+    exact show Cone.lev (Cone.pt s v) < t from lt_of_le_of_lt (show (v : ℝ) ≤ u from hv)
+      (show (u : ℝ) < t from hy)
+  · refine IsPreconnected.image ?_ _ (Cone.continuous_pt.comp
+      (continuous_const.prodMk continuous_id)).continuousOn
+    exact OrdConnected.isPreconnected ⟨fun a _ b hb v hv =>
+      show (v : ℝ) ≤ u from le_trans (show (v : ℝ) ≤ b from hv.2) hb⟩
+
+/-- A segment `{(s, v) | v ≥ u}` of a ray is preconnected. -/
+theorem Cone.isPreconnected_ray [TopologicalSpace S] (s : S) (u : ℝ) :
+    IsPreconnected ((fun v : I => Cone.pt s v) '' {v : I | u ≤ (v : ℝ)}) := by
+  refine IsPreconnected.image ?_ _ (Cone.continuous_pt.comp
+    (continuous_const.prodMk continuous_id)).continuousOn
+  exact OrdConnected.isPreconnected ⟨fun a ha b _ v hv =>
+    show u ≤ (v : ℝ) from le_trans ha (show (a : ℝ) ≤ v from hv.1)⟩
+
+/-- A band `{(s, u) | s ∈ G, a < u < b}` over an open `G`, `a ≥ 0`, is open in the cone. -/
+theorem Cone.isOpen_band [TopologicalSpace S] {G : Set S} (hG : IsOpen G) {a b : ℝ}
+    (ha : 0 ≤ a) :
+    IsOpen {c : Cone S | ∃ s ∈ G, ∃ u : I, a < u ∧ (u : ℝ) < b ∧ c = Cone.pt s u} := by
+  refine isOpen_coinduced.2 (isOpen_sum_iff.2 ⟨?_, isOpen_discrete _⟩)
+  have : Sum.inl ⁻¹' (Quot.mk (coneRel S) ⁻¹'
+      {c : Cone S | ∃ s ∈ G, ∃ u : I, a < u ∧ (u : ℝ) < b ∧ c = Cone.pt s u}) =
+      {x : S × I | x.1 ∈ G ∧ a < x.2 ∧ (x.2 : ℝ) < b} := by
+    ext ⟨s', u'⟩
+    constructor
+    · rintro ⟨s, hs, u, hau, hub, h⟩
+      rcases Cone.pt_eq_pt.1 h with ⟨rfl, rfl⟩ | ⟨-, rfl⟩
+      · exact ⟨hs, hau, hub⟩
+      · exact absurd (lt_of_le_of_lt ha hau) (lt_irrefl _)
+    · rintro ⟨hs, hau, hub⟩
+      exact ⟨s', hs, u', hau, hub, rfl⟩
+  rw [this]
+  exact (hG.preimage continuous_fst).inter ((isOpen_lt continuous_const
+    (continuous_subtypeVal.comp continuous_snd)).inter
+    (isOpen_lt (continuous_subtypeVal.comp continuous_snd) continuous_const))
+
+variable {Z : Type u} [TopologicalSpace Z]
+
+/-- The image by an embedding of the cone of an open part missing the base is open, when the
+complement of the base goes onto an open part. -/
+theorem Cone.isOpen_image_of_embedding [TopologicalSpace S] {φ : Cone S → Z} (hφ : IsEmbedding φ)
+    (ho : IsOpen (φ '' Cone.baseᶜ)) {U : Set (Cone S)} (hU : IsOpen U) (hUb : U ⊆ Cone.baseᶜ) :
+    IsOpen (φ '' U) := by
+  obtain ⟨O, hO, hOU⟩ := hφ.isInducing.isOpen_iff.1 hU
+  have : φ '' U = O ∩ φ '' Cone.baseᶜ := by
+    ext z
+    constructor
+    · rintro ⟨c, hc, rfl⟩
+      exact ⟨show c ∈ φ ⁻¹' O from hOU ▸ hc, c, hUb hc, rfl⟩
+    · rintro ⟨hz, c, -, rfl⟩
+      exact ⟨c, hOU ▸ hz, rfl⟩
+  rw [this]
+  exact hO.inter ho
+
+variable {X A B : Set α}
+
+/-- The image in `X / A` of a part `Q` of `X`. -/
+def Contract.img (X A Q : Set α) : Set (Contract X A) := Quot.mk _ '' {p : X | p.val ∈ Q}
+
+omit [TopologicalSpace α] in
+/-- For `Q` containing `A` or missing it, a point of `X / A` is in the image of `Q` iff its
+representative is in `Q`. -/
+theorem Contract.mem_img {Q : Set α} (hQ : ∀ x ∈ A, ∀ y ∈ A, x ∈ Q → y ∈ Q) {p : X} :
+    (Quot.mk _ p : Contract X A) ∈ Contract.img X A Q ↔ p.val ∈ Q := by
+  constructor
+  · rintro ⟨q, hq, e⟩
+    rcases Contract.mk_eq_mk.1 e with rfl | ⟨h1, h2⟩
+    · exact hq
+    · exact hQ _ h1 _ h2 hq
+  · intro h
+    exact ⟨p, h, rfl⟩
+
+/-- The image in `X / A` of a part open in `X` that contains `A` or misses it is open. -/
+theorem Contract.isOpen_img {Q : Set α} (hQo : RelOpen X Q)
+    (hQ : ∀ x ∈ A, ∀ y ∈ A, x ∈ Q → y ∈ Q) : IsOpen (Contract.img X A Q) := by
+  refine isOpen_coinduced.2 ?_
+  have : Quot.mk _ ⁻¹' Contract.img X A Q = {p : X | p.val ∈ Q} := by
+    ext p
+    exact Contract.mem_img hQ
+  change IsOpen (Quot.mk _ ⁻¹' Contract.img X A Q)
+  rw [this]
+  obtain ⟨O, hO, h⟩ := hQo
+  have : {p : X | p.val ∈ Q} = Subtype.val ⁻¹' O := by
+    ext p
+    exact (h p p.property).symm
+  rw [this]
+  exact hO.preimage continuous_subtypeVal
+
+/-- The points of `X` going into an open part of `X / A` form a part open in `X`. -/
+theorem Contract.relOpen_preimage {V : Set (Contract X A)} (hV : IsOpen V) :
+    RelOpen X {x | ∃ h : x ∈ X, (Quot.mk _ ⟨x, h⟩ : Contract X A) ∈ V} := by
+  obtain ⟨O, hO, hOV⟩ := isOpen_induced_iff.1 (hV.preimage continuous_quot_mk)
+  refine ⟨O, hO, fun x hx => ?_⟩
+  have := congrArg (fun T : Set X => (⟨x, hx⟩ : X) ∈ T) hOV
+  simp only [eq_iff_iff] at this
+  exact this.trans ⟨fun h => ⟨hx, h⟩, fun ⟨_, h⟩ => h⟩
+
+/-- The points of `X` going into a closed part of `X / A` form a part closed in `X`. -/
+theorem Contract.relClosed_preimage {V : Set (Contract X A)} (hV : IsClosed V) :
+    RelClosed X {x | ∃ h : x ∈ X, (Quot.mk _ ⟨x, h⟩ : Contract X A) ∈ V} := by
+  obtain ⟨O, hO, hOV⟩ := isClosed_induced_iff.1 (hV.preimage continuous_quot_mk)
+  refine ⟨O, hO, fun x hx => ?_⟩
+  have := congrArg (fun T : Set X => (⟨x, hx⟩ : X) ∈ T) hOV
+  simp only [eq_iff_iff] at this
+  exact this.trans ⟨fun h => ⟨hx, h⟩, fun ⟨_, h⟩ => h⟩
+
+theorem RelOpen.inter' {Y P Q : Set α} (hP : RelOpen Y P) (hQ : RelOpen Y Q) :
+    RelOpen Y (P ∩ Q) := by
+  obtain ⟨O, hO, h⟩ := hP
+  obtain ⟨O', hO', h'⟩ := hQ
+  exact ⟨O ∩ O', hO.inter hO', fun x hx => by rw [mem_inter_iff, mem_inter_iff, h x hx, h' x hx]⟩
+
+/-- **The boundary of a small conical neighbourhood of `A` is a lieu (page 6, Exemple), lieux of
+page 4.** If `A` is regularly immersed in `X` and `N ⊇ A` is open in `X` and misses `B`, there
+is a lieu `w` of the faille with `w` and its side `U_{A,w}` inside `N`: the preimage of the level
+`t` of a conical neighbourhood of `a ∈ X/A`, for `t` small. -/
+theorem exists_lieu_near_left (hF : FailleABC X A B) (hR : RegImm X A) {N : Set α}
+    (hN : RelOpen X N) (hAN : A ⊆ N) (hNB : Disjoint N B) :
+    ∃ w, IsLieuInt X A B w ∧ w ⊆ N ∧ side X w A ⊆ N := by
+  obtain ⟨a₀, ha₀, hc⟩ := hR
+  obtain ⟨S, _, _, φ, hφ, hcl, -, hφa, ho⟩ := hasConeNbhd_univ_iff.1 hc
+  have hsN : ∀ x ∈ A, ∀ y ∈ A, x ∈ N → y ∈ N := fun _ _ y hy _ => hAN hy
+  have hNo : IsOpen (Contract.img X A N) := Contract.isOpen_img hN hsN
+  have hmemN : ∀ p : X, (Quot.mk _ p : Contract X A) ∈ Contract.img X A N → p.val ∈ N :=
+    fun p h => (Contract.mem_img hsN).1 h
+  have hO : φ ⁻¹' Contract.img X A N ∈ 𝓝 (Cone.apex : Cone S) :=
+    hφ.continuous.continuousAt.preimage_mem_nhds
+      (hNo.mem_nhds (by rw [hφa]; exact ⟨a₀, hAN ha₀, rfl⟩))
+  obtain ⟨t₀, ht₀, hlev⟩ := Cone.exists_level_subset hO
+  set t : ℝ := min (t₀ / 2) (1 / 2) with ht_def
+  have ht0 : 0 < t := lt_min (half_pos ht₀) (by norm_num)
+  have ht1 : t < 1 := lt_of_le_of_lt (min_le_right _ _) (by norm_num)
+  have htt : t ≤ t₀ := le_trans (min_le_left _ _) (by linarith)
+  have hKN : ∀ c, Cone.lev c ≤ t → φ c ∈ Contract.img X A N := by
+    intro c hc'
+    apply hlev
+    rcases Cone.cases c with rfl | ⟨s, u, rfl⟩
+    · exact Or.inl rfl
+    · exact Or.inr ⟨s, u, le_trans hc' htt, rfl⟩
+  set Oz := φ '' {c | Cone.lev c < t} with hOz
+  set Kz := φ '' {c | Cone.lev c ≤ t} with hKz
+  have hOzo : IsOpen Oz := Cone.isOpen_image_of_embedding hφ ho
+    (isOpen_lt Cone.continuous_lev continuous_const)
+    (fun c hc' => Cone.notMem_base_of_lev (lt_trans hc' ht1))
+  have hφc : IsClosedEmbedding φ := ⟨hφ, hcl⟩
+  have hKzc : IsClosed Kz := hφc.isClosedMap _ (isClosed_le Cone.continuous_lev continuous_const)
+  have hOK : Oz ⊆ Kz := image_mono fun c (hc' : Cone.lev c < t) => hc'.le
+  have hinj := hφ.injective
+  have hA : ∀ x (hx : x ∈ X), x ∈ A → (Quot.mk _ ⟨x, hx⟩ : Contract X A) = φ Cone.apex := by
+    intro x hx hxA
+    rw [hφa]
+    exact Quot.sound (Or.inr ⟨hxA, ha₀⟩)
+  have hA' : ∀ p : X, (Quot.mk _ p : Contract X A) = φ Cone.apex → p.val ∈ A := by
+    intro p hp
+    rw [hφa] at hp
+    rcases Contract.mk_eq_mk.1 hp with rfl | ⟨h1, -⟩
+    · exact ha₀
+    · exact h1
+  set UA := {x | ∃ h : x ∈ X, (Quot.mk _ ⟨x, h⟩ : Contract X A) ∈ Oz} with hUA
+  set UB := {x | ∃ h : x ∈ X, (Quot.mk _ ⟨x, h⟩ : Contract X A) ∈ Kzᶜ} with hUB
+  set w := {x | ∃ h : x ∈ X, (Quot.mk _ ⟨x, h⟩ : Contract X A) ∈ Kz ∩ Ozᶜ} with hw
+  have hAUA : A ⊆ UA := fun x hxA => ⟨hF.subset_left hxA, by
+    rw [hA x _ hxA]
+    exact ⟨Cone.apex, show Cone.lev Cone.apex < t from ht0, rfl⟩⟩
+  have hUAB : ∀ x ∈ UB, x ∉ A := fun x ⟨_, hx⟩ hxA => hx (hOK (hAUA hxA).2)
+  have hBUB : B ⊆ UB := fun x hxB => ⟨hF.subset_right hxB, fun ⟨c, hc', e⟩ =>
+    hNB.ne_of_mem (hmemN ⟨x, hF.subset_right hxB⟩ (e ▸ hKN c hc')) hxB rfl⟩
+  have hsplit : IsSplit X A B w UA UB := by
+    refine ⟨?_, ?_, (Contract.relOpen_preimage hOzo).mono sdiff_subset,
+      (Contract.relOpen_preimage hKzc.isOpen_compl).mono sdiff_subset, hAUA, hBUB, ?_, ?_⟩
+    · ext x
+      constructor
+      · rintro (⟨h, hx⟩ | ⟨h, hx⟩)
+        · exact ⟨h, fun ⟨_, hw'⟩ => hw'.2 hx⟩
+        · exact ⟨h, fun ⟨_, hw'⟩ => hx hw'.1⟩
+      · rintro ⟨h, hxw⟩
+        by_cases h1 : (Quot.mk _ ⟨x, h⟩ : Contract X A) ∈ Oz
+        · exact Or.inl ⟨h, h1⟩
+        · exact Or.inr ⟨h, fun h2 => hxw ⟨h, h2, h1⟩⟩
+    · rw [disjoint_left]
+      rintro x ⟨_, hx⟩ ⟨_, hx'⟩
+      exact hx' (hOK hx)
+    · refine ⟨⟨a₀.val, ha₀⟩, fun P hPo hPc hAP => ?_⟩
+      have hUAo : RelOpen X UA := Contract.relOpen_preimage hOzo
+      have h1o : RelOpen X (UA ∩ P) := (hPo.congr (Q := UA ∩ P) fun x hx =>
+        ⟨fun h => ⟨hx, h⟩, fun h => h.2⟩).trans hUAo inter_subset_left
+      have h2o : RelOpen X (UA ∩ Pᶜ) := ((relClosed_iff_relOpen_compl.1 hPc).congr
+        (Q := UA ∩ Pᶜ) fun x hx =>
+        ⟨fun h => ⟨hx, h⟩, fun h => h.2⟩).trans hUAo inter_subset_left
+      have s1 : ∀ x ∈ A, ∀ y ∈ A, x ∈ UA ∩ P → y ∈ UA ∩ P :=
+        fun _ _ y hy _ => ⟨hAUA hy, hAP hy⟩
+      have s2 : ∀ x ∈ A, ∀ y ∈ A, x ∈ UA ∩ Pᶜ → y ∈ UA ∩ Pᶜ :=
+        fun x hx _ _ h => absurd (hAP hx) h.2
+      have hcov : Oz ⊆ Contract.img X A (UA ∩ P) ∪ Contract.img X A (UA ∩ Pᶜ) := by
+        intro z hz
+        obtain ⟨p, rfl⟩ := Quot.exists_rep z
+        have hp : p.val ∈ UA := ⟨p.property, hz⟩
+        by_cases hpP : p.val ∈ P
+        · exact Or.inl ⟨p, ⟨hp, hpP⟩, rfl⟩
+        · exact Or.inr ⟨p, ⟨hp, hpP⟩, rfl⟩
+      have hdis : Disjoint (Contract.img X A (UA ∩ P)) (Contract.img X A (UA ∩ Pᶜ)) := by
+        rw [disjoint_left]
+        rintro _ ⟨p, hp, rfl⟩ hq
+        exact ((Contract.mem_img s2).1 hq).2 hp.2
+      have hsub := ((Cone.isPreconnected_lev_lt t).image φ
+        hφ.continuous.continuousOn).subset_left_of_subset_union (Contract.isOpen_img h1o s1)
+        (Contract.isOpen_img h2o s2) hdis hcov
+        ⟨φ Cone.apex, ⟨Cone.apex, show Cone.lev Cone.apex < t from ht0, rfl⟩,
+          ⟨a₀, ⟨hAUA ha₀, hAP ha₀⟩, hφa.symm⟩⟩
+      rintro x ⟨h, hxO⟩
+      exact ((Contract.mem_img s1).1 (hsub hxO)).2
+    · refine ⟨hF.nonempty_right, fun P hPo hPc hBP => ?_⟩
+      have hUBo : RelOpen X UB := Contract.relOpen_preimage hKzc.isOpen_compl
+      have h1o : RelOpen X (UB ∩ P) := (hPo.congr (Q := UB ∩ P) fun x hx =>
+        ⟨fun h => ⟨hx, h⟩, fun h => h.2⟩).trans hUBo inter_subset_left
+      have h2o : RelOpen X (UB ∩ Pᶜ) := ((relClosed_iff_relOpen_compl.1 hPc).congr
+        (Q := UB ∩ Pᶜ) fun x hx =>
+        ⟨fun h => ⟨hx, h⟩, fun h => h.2⟩).trans hUBo inter_subset_left
+      have s1 : ∀ x ∈ A, ∀ y ∈ A, x ∈ UB ∩ P → y ∈ UB ∩ P :=
+        fun x hx _ _ h => absurd hx (hUAB x h.1)
+      have s2 : ∀ x ∈ A, ∀ y ∈ A, x ∈ UB ∩ Pᶜ → y ∈ UB ∩ Pᶜ :=
+        fun x hx _ _ h => absurd hx (hUAB x h.1)
+      set V1 := Contract.img X A (UB ∩ P) with hV1d
+      set V2 := Contract.img X A (UB ∩ Pᶜ) with hV2d
+      have hV1 : IsOpen V1 := Contract.isOpen_img h1o s1
+      have hV2 : IsOpen V2 := Contract.isOpen_img h2o s2
+      have hdis : Disjoint V1 V2 := by
+        rw [disjoint_left]
+        rintro _ ⟨p, hp, rfl⟩ hq
+        exact ((Contract.mem_img s2).1 hq).2 hp.2
+      have hV1K : V1 ⊆ Kzᶜ := by
+        rintro _ ⟨p, hp, rfl⟩
+        exact hp.1.2
+      have hV2K : V2 ⊆ Kzᶜ := by
+        rintro _ ⟨p, hp, rfl⟩
+        exact hp.1.2
+      have hcov : Kzᶜ ⊆ V1 ∪ V2 := by
+        intro z hz
+        obtain ⟨p, rfl⟩ := Quot.exists_rep z
+        have hp : p.val ∈ UB := ⟨p.property, hz⟩
+        by_cases hpP : p.val ∈ P
+        · exact Or.inl ⟨p, ⟨hp, hpP⟩, rfl⟩
+        · exact Or.inr ⟨p, ⟨hp, hpP⟩, rfl⟩
+      have hlevK : ∀ c, t < Cone.lev c → φ c ∈ Kzᶜ := by
+        rintro c hc' ⟨c', hc'', e⟩
+        rw [hinj e] at hc''
+        exact absurd (lt_of_lt_of_le hc' hc'') (lt_irrefl _)
+      set G := {s : S | φ (Cone.pt s 1) ∈ V1} with hGd
+      set H := {s : S | φ (Cone.pt s 1) ∈ V2} with hHd
+      have hβ : Continuous fun s : S => φ (Cone.pt s 1) :=
+        hφ.continuous.comp (Cone.continuous_pt.comp (continuous_id.prodMk continuous_const))
+      have hGo : IsOpen G := hV1.preimage hβ
+      have hHo : IsOpen H := hV2.preimage hβ
+      have hGH : ∀ s, s ∈ G ∨ s ∈ H := fun s =>
+        hcov (hlevK _ (by rw [Cone.lev_pt, Icc.coe_one]; exact ht1))
+      have hray : ∀ s (u : I), t < u →
+          (s ∈ G → φ (Cone.pt s u) ∈ V1) ∧ (s ∈ H → φ (Cone.pt s u) ∈ V2) := by
+        intro s u hu
+        have hR := (Cone.isPreconnected_ray s u).image φ hφ.continuous.continuousOn
+        have hRK : φ '' ((fun v : I => Cone.pt s v) '' {v : I | (u : ℝ) ≤ v}) ⊆ V1 ∪ V2 := by
+          rintro _ ⟨_, ⟨v, hv, rfl⟩, rfl⟩
+          exact hcov (hlevK _ (lt_of_lt_of_le hu hv))
+        have hu1 : φ (Cone.pt s u) ∈ φ '' ((fun v : I => Cone.pt s v) '' {v : I | (u : ℝ) ≤ v}) :=
+          ⟨_, ⟨u, show (u : ℝ) ≤ u from le_rfl, rfl⟩, rfl⟩
+        have h1 : φ (Cone.pt s 1) ∈ φ '' ((fun v : I => Cone.pt s v) '' {v : I | (u : ℝ) ≤ v}) :=
+          ⟨_, ⟨1, by rw [mem_ofPred_eq, Icc.coe_one]; exact u.property.2, rfl⟩, rfl⟩
+        exact ⟨fun hs => hR.subset_left_of_subset_union hV1 hV2 hdis hRK ⟨_, h1, hs⟩ hu1,
+          fun hs => hR.subset_right_of_subset_union hV1 hV2 hdis hRK ⟨_, h1, hs⟩ hu1⟩
+      have hbase : ∀ G' : Set S, {c : Cone S | ∃ s ∈ G', ∃ u : I, (0 : ℝ) < u ∧ (u : ℝ) < 1 ∧
+          c = Cone.pt s u} ⊆ Cone.baseᶜ := by
+        rintro G' _ ⟨s, -, u, -, hu, rfl⟩
+        exact Cone.notMem_base_of_lev hu
+      set W1 := V1 ∪ φ '' {c : Cone S | ∃ s ∈ G, ∃ u : I, (0 : ℝ) < u ∧ (u : ℝ) < 1 ∧
+        c = Cone.pt s u} with hW1d
+      set W2 := V2 ∪ φ '' {c : Cone S | ∃ s ∈ H, ∃ u : I, (0 : ℝ) < u ∧ (u : ℝ) < 1 ∧
+        c = Cone.pt s u} with hW2d
+      have hW1 : IsOpen W1 := hV1.union (Cone.isOpen_image_of_embedding hφ ho
+        (Cone.isOpen_band hGo le_rfl) (hbase G))
+      have hW2 : IsOpen W2 := hV2.union (Cone.isOpen_image_of_embedding hφ ho
+        (Cone.isOpen_band hHo le_rfl) (hbase H))
+      have hWdis : ∀ z, z ∈ W1 → z ∈ W2 → False := by
+        intro z hz1 hz2
+        rcases hz1 with hz1 | ⟨c, ⟨s, hs, u, hu0, hu1, rfl⟩, rfl⟩ <;>
+          rcases hz2 with hz2 | ⟨c', ⟨s', hs', u', hu0', hu1', rfl⟩, e⟩
+        · exact disjoint_left.1 hdis hz1 hz2
+        · rw [← e] at hz1
+          rcases lt_or_ge t u' with h | h
+          · exact disjoint_left.1 hdis hz1 ((hray s' u' h).2 hs')
+          · exact hV1K hz1 ⟨_, show Cone.lev (Cone.pt s' u') ≤ t from h, rfl⟩
+        · rcases lt_or_ge t u with h | h
+          · exact disjoint_left.1 hdis ((hray s u h).1 hs) hz2
+          · exact hV2K hz2 ⟨_, show Cone.lev (Cone.pt s u) ≤ t from h, rfl⟩
+        · rcases Cone.pt_eq_pt.1 (hinj e) with ⟨rfl, -⟩ | ⟨h0, -⟩
+          · exact disjoint_left.1 hdis hs hs'
+          · rw [h0, Icc.coe_zero] at hu0'
+            exact lt_irrefl _ hu0'
+      have hW : ∀ x (h : x ∈ X), x ∉ A → (Quot.mk _ ⟨x, h⟩ : Contract X A) ∈ W1 ∨
+          (Quot.mk _ ⟨x, h⟩ : Contract X A) ∈ W2 := by
+        intro x h hxA
+        by_cases hK : (Quot.mk _ ⟨x, h⟩ : Contract X A) ∈ Kz
+        · obtain ⟨c, hc', e⟩ := hK
+          rcases le_or_gt (Cone.lev c) 0 with hn | hc0
+          · rw [Cone.eq_apex_of_lev hn] at e
+            exact absurd (hA' ⟨x, h⟩ e.symm) hxA
+          obtain ⟨s, u, hu0, rfl⟩ := Cone.eq_pt_of_lev_pos hc0
+          have hu1 : (u : ℝ) < 1 := lt_of_le_of_lt hc' ht1
+          rcases hGH s with hs | hs
+          · exact Or.inl (Or.inr ⟨_, ⟨s, hs, u, hu0, hu1, rfl⟩, e⟩)
+          · exact Or.inr (Or.inr ⟨_, ⟨s, hs, u, hu0, hu1, rfl⟩, e⟩)
+        · rcases hcov hK with h1 | h2
+          · exact Or.inl (Or.inl h1)
+          · exact Or.inr (Or.inl h2)
+      set P' := {x | ∃ h : x ∈ X, (Quot.mk _ ⟨x, h⟩ : Contract X A) ∈ W1} with hP'd
+      have hP'o : RelOpen (X \ A) P' := (Contract.relOpen_preimage hW1).mono sdiff_subset
+      have hP'c : RelClosed (X \ A) P' := by
+        rw [relClosed_iff_relOpen_compl]
+        refine ((Contract.relOpen_preimage hW2).mono sdiff_subset).congr fun x hx => ?_
+        constructor
+        · rintro ⟨_, h2⟩ ⟨_, h1⟩
+          exact hWdis _ h1 h2
+        · intro hx'
+          rcases hW x hx.1 hx.2 with h1 | h2
+          · exact absurd ⟨hx.1, h1⟩ hx'
+          · exact ⟨hx.1, h2⟩
+      have hBP' : B ⊆ P' := fun x hxB =>
+        ⟨(hBUB hxB).1, Or.inl ⟨⟨x, (hBUB hxB).1⟩, ⟨hBUB hxB, hBP hxB⟩, rfl⟩⟩
+      have hall := hF.fi_c.1.2 P' hP'o hP'c hBP'
+      rintro x ⟨h, hxK⟩
+      obtain ⟨_, hx1⟩ := hall ⟨h, hUAB x ⟨h, hxK⟩⟩
+      rcases hx1 with hx1 | ⟨c, ⟨s, hs, u, hu0, hu1, rfl⟩, e⟩
+      · exact ((Contract.mem_img s1).1 hx1).2
+      · rcases lt_or_ge t u with htu | htu
+        · exact ((Contract.mem_img s1).1 (e ▸ (hray s u htu).1 hs)).2
+        · have : φ (Cone.pt s u) ∈ Kz := ⟨_, show Cone.lev (Cone.pt s u) ≤ t from htu, rfl⟩
+          exact absurd (e ▸ this) hxK
+  refine ⟨w, ⟨fun x ⟨h, _⟩ => h, Contract.relClosed_preimage (hKzc.inter hOzo.isClosed_compl),
+    UA, UB, hsplit⟩, ?_, ?_⟩
+  · rintro x ⟨h, ⟨c, hc', e⟩, -⟩
+    exact hmemN ⟨x, h⟩ (e ▸ hKN c hc')
+  · rw [hsplit.side_eq_left]
+    rintro x ⟨h, ⟨c, hc', e⟩⟩
+    exact hmemN ⟨x, h⟩ (e ▸ hKN c (le_of_lt hc'))
+
+/-- For a lieu `y ≠ A`, an open part `N ⊇ A` of `X` missing `B` such that every lieu `w` with `w`
+and `U_{A,w}` inside `N` lies below `y` (`N = U_{A,y}`, or `X ∖ B` if `y = B`). -/
+theorem exists_nbhd_below (hF : FailleABC X A B) {y : Set α} (hy : IsLieu X A B y)
+    (hyA : y ≠ A) : ∃ N, RelOpen X N ∧ A ⊆ N ∧ Disjoint N B ∧ ∀ w, IsLieuInt X A B w →
+      w ⊆ N → side X w A ⊆ N → LieuLe X A B w y := by
+  rcases hy with h | h | hy
+  · exact absurd h hyA
+  · refine ⟨X \ B, ?_, fun x hx => ⟨hF.subset_left hx, fun hxB => hF.fi_b.ne_of_mem hx hxB rfl⟩,
+      disjoint_sdiff_left, fun w hw _ _ => ?_⟩
+    · exact (relClosed_iff_relOpen_compl.1 hF.fi_a.2.1).congr fun x hx =>
+        ⟨fun h => ⟨hx, h⟩, fun h => h.2⟩
+    · rw [h]
+      exact (lieuLe_iff hF (Or.inr (Or.inr hw)) (Or.inr (Or.inl rfl))).2 (Or.inr (Or.inl rfl))
+  · refine ⟨side X y A, hy.relOpen_side_left, hy.split.subset_left,
+      disjoint_of_subset_right hy.split.subset_right hy.split.disj, fun w hw h1 h2 => ?_⟩
+    exact (lieuLe_iff hF (Or.inr (Or.inr hw)) (Or.inr (Or.inr hy))).2
+      (Or.inr (Or.inr (Or.inr ⟨hw, hy, h1, h2⟩)))
+
+/-- **Page 9, b) at the end `x = A`** (lieux of page 4, the order `LieuLe`): in a faille, two
+lieux `y, z ≠ A` (both `> A`) have a common lower bound `w > A`, the boundary of a small conical
+neighbourhood of `A` (the Example of page 6). With `not_filtrantP9b_box`, b) holds at `A` and
+fails at an interior `x`. -/
+@[montpellier "156-2, 9"]
+theorem filtrantP9b_left (hF : Faille X A B) {y z : Set α} (hy : IsLieu X A B y)
+    (hz : IsLieu X A B z) (hyA : A ≠ y) (hzA : A ≠ z) :
+    ∃ w, IsLieu X A B w ∧ LieuLe X A B A w ∧ A ≠ w ∧ LieuLe X A B w y ∧ LieuLe X A B w z := by
+  have hF' := hF.toFailleABC
+  obtain ⟨Ny, hNyo, hANy, hNyB, hy'⟩ := exists_nbhd_below hF' hy (Ne.symm hyA)
+  obtain ⟨Nz, hNzo, hANz, hNzB, hz'⟩ := exists_nbhd_below hF' hz (Ne.symm hzA)
+  obtain ⟨w, hw, hwN, hsN⟩ := exists_lieu_near_left hF' hF.fi_d.1 (hNyo.inter' hNzo)
+    (subset_inter hANy hANz) (disjoint_of_subset_left inter_subset_left hNyB)
+  refine ⟨w, Or.inr (Or.inr hw), (lieuLe_iff hF' (Or.inl rfl) (Or.inr (Or.inr hw))).2
+    (Or.inl rfl), fun h => hw.ne_left hF' h.symm,
+    hy' w hw (hwN.trans inter_subset_left) (hsN.trans inter_subset_left),
+    hz' w hw (hwN.trans inter_subset_right) (hsN.trans inter_subset_right)⟩
+
+/-- **Page 9, b′) at the end `x = B`** (lieux of page 4): two lieux `y, z ≠ B` have a common upper
+bound `w < B` (`filtrantP9b_left` for the faille oriented from `B`, NB (2), `lieuLe_swap_iff`). -/
+@[montpellier "156-2, 9"]
+theorem filtrantP9b'_right (hF : Faille X A B) {y z : Set α} (hy : IsLieu X A B y)
+    (hz : IsLieu X A B z) (hyB : B ≠ y) (hzB : B ≠ z) :
+    ∃ w, IsLieu X A B w ∧ LieuLe X A B w B ∧ w ≠ B ∧ LieuLe X A B y w ∧ LieuLe X A B z w := by
+  have hF' := hF.toFailleABC
+  obtain ⟨w, hw, -, h1, h2, h3⟩ := filtrantP9b_left (X := X) (A := B) (B := A)
+    ⟨hF'.symm, hF.fi_d.2, hF.fi_d.1⟩ hy.symm hz.symm hyB hzB
+  have hw' : IsLieu X A B w := hw.symm
+  exact ⟨w, hw', (lieuLe_iff hF' hw' (Or.inr (Or.inl rfl))).2 (Or.inr (Or.inl rfl)),
+    Ne.symm h1, (lieuLe_swap_iff hF' hw' hy).1 h2, (lieuLe_swap_iff hF' hw' hz).1 h3⟩
+
+end Ends
 
 end Grothendieck.Folder156_2
