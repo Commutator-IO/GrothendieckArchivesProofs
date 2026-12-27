@@ -41,8 +41,9 @@ numbers are ours (the archivists').
 On the page `ρ`, `σ` are sections of a form `G` of `GL(2)` over a base scheme, and « régulier »,
 « indépendants » are conditions on every fibre. Here, from `smul_projector_iff` on, the base is a
 field `K` and `G` is `GL(2)`: `ρ`, `σ` are invertible matrices, « inversible » means nonzero, an
-isomorphism `φ` is the conjugation by an invertible matrix `Q` (every automorphism of the algebra
-`M₂(K)` is of this kind), and its uniqueness is the uniqueness of `Q` up to a scalar.
+isomorphism `φ` is taken as one of algebras, that is the conjugation by an invertible matrix `Q`
+(this leaves out the automorphism `g ↦ (det g)⁻¹ g` of the group `GL(2)`, which fixes the unipotent
+matrices, so that the uniqueness in e) needs it), and its uniqueness is that of `Q` up to a scalar.
 
 ## Not formalised
 
@@ -446,7 +447,8 @@ theorem tfae_pairs {ρ σ : Matrix (Fin 2) (Fin 2) K} (hρ : ρ.det ≠ 0) (hσ 
   tfae_finish
 
 /-- The margin of page 355: the isomorphism `φ` of e) is unique, that is `Q` is unique up to a
-scalar; and `t` is unique. -/
+scalar; and `t` is unique. The hypothesis `t ≠ 0` always holds in the situation of e)
+(`unipotent_of_basis`). -/
 @[montpellier "140-3, 355"]
 theorem basis_unique {E₀ E₁ Q Q' : Matrix (Fin 2) (Fin 2) K} {t t' : K} (hQ : Q.det ≠ 0)
     (hQ' : Q'.det ≠ 0) (ht : t ≠ 0) (h1 : E₁ * Q = Q * !![1, 0; 1, 1])
