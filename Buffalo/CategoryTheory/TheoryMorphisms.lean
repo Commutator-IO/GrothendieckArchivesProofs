@@ -17,7 +17,7 @@ realizations of the theories `T`, `T'` represented by `R = Sᵒᵖ`, `R' = S'ᵒ
 a functor `R' ⥤ R` commuting with small limits, that is, a functor `S' ⥤ S` commuting with small
 colimits. We prove that it has a right adjoint, which is the functor `T(Set) ⟶ T'(Set)`, and that
 the functors `S ⥤ S'` so obtained are the accessible functors commuting with small limits. Entries
-4gynb9uTEE4-4391, -4454, -4664, -4853, -6306, -6499 and -23211 of `docs/buffalo-topos/index.tex`.
+4gynb9uTEE4-4391, -4454, -4664, -4853, -6306 and -6499 of `docs/buffalo-topos/index.tex`.
 
 ## References
 
