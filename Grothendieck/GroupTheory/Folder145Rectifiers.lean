@@ -196,7 +196,8 @@ theorem conj_incl (x : Rectified l) (g : π) (α : ι → ℤ) :
 
 /-- P. 32, margin, in the present setting: a system with `p = 1` and `σ = 1` lies over the identity
 of `π` if and only if every `gᵢ` commutes with `lᵢ`. When the centraliser of `lᵢ` is `⟨lᵢ⟩`, as in
-a free group for an element of a basis, these are the systems `i(1; α)`. -/
+a free group for an element of a basis, these are the systems `i(1; α)`. The page writes `i(π̂)` for
+the kernel; by (7) it is the image of the second factor. -/
 @[montpellier "145, 32"]
 theorem ker_toAut_iff (hl : ∀ i, Subgroup.centralizer {l i} = Subgroup.zpowers (l i))
     (x : Rectified l) : x.u = 1 ∧ x.p = 1 ∧ x.σ = 1 ↔ ∃ α, x = incl l 1 α := by

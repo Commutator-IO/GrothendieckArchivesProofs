@@ -49,7 +49,8 @@ lemma eq_of_zpowers_eq {E G : Type*} [Group E] [Group G] (f : E →* G) {x y : E
     exact absurd hf h2
 
 /-- Page 231, margin: `ρ̃` is the only generator of the inverse image of `L_ρ` that lies over `ρ`,
-and `σ̃` the only one of that of `L_σ` over `σ`. -/
+and `σ̃` the only one of that of `L_σ` over `σ`. The page takes the inverse images in `SL(2, ℤ)~`;
+they are the same. -/
 @[montpellier "140-4, 231"]
 theorem eq_of_generator (a : GLt) :
     (Subgroup.zpowers a = (Subgroup.zpowers rGL).comap proj ∧ proj a = rGL ↔ a = rT) ∧

@@ -874,7 +874,9 @@ lemma genA_le : genA ≤ action.range := by
 @[montpellier "140-4, 239"]
 def L : Subgroup F := Subgroup.zpowers ell
 
-/-- The automorphisms `φ` of `Π_{1,1}` with `φ(L) = L`: the right-hand side of (41), page 239. -/
+/-- The automorphisms `φ` of `Π_{1,1}` with `φ(L) = L`: the right-hand side of (41), page 239.
+The page writes `Norm_{Aut_lac(Π_{1,1})}(L)`; as `Π_{1,1}` has trivial centre, this is the condition
+`φ(L) = L`, which implies `φ ∈ Aut_lac`. -/
 @[montpellier "140-4, 239"]
 def normL : Subgroup (MulAut F) where
   carrier := {φ | L.map φ.toMonoidHom = L}
@@ -944,7 +946,7 @@ lemma conj_mul_inv (φ : MulAut F) (a : F) :
   group
 
 /-- `Aut_lac(Π_{1,1})`: the automorphisms that send the loop subgroup `L` to one of its
-conjugates. -/
+conjugates. The pages use the notation without defining it; this definition is ours. -/
 @[montpellier "140-4, 238"]
 def autLac : Subgroup (MulAut F) where
   carrier := {φ | ∃ a : F, MulAut.conj a * φ ∈ normL}

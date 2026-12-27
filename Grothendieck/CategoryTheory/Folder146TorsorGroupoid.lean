@@ -141,6 +141,16 @@ theorem nonempty_hom (hq : Function.Surjective q) (x y : TorsorGroupoid q X) :
   obtain ⟨u, hu⟩ := hq (y.pt -ᵥ x.pt)
   exact ⟨mkHom u hu⟩
 
+/-- P. 4: the groupoid `𝓔(X)` is connected; this is so if and only if `𝓔 → Γ` is surjective, as in
+the extension (8) of the page. A torsor `X` is not empty. -/
+@[montpellier "146, 4"]
+theorem surjective_iff_nonempty_hom :
+    Function.Surjective q ↔ ∀ x y : TorsorGroupoid q X, Nonempty (x ⟶ y) := by
+  refine ⟨nonempty_hom, fun h γ => ?_⟩
+  obtain ⟨x⟩ := AddTorsor.nonempty (G := Γ) (P := X)
+  obtain ⟨f⟩ := h ⟨x⟩ ⟨γ +ᵥ x⟩
+  exact ⟨val f, (q_val f).trans (vadd_vsub γ x)⟩
+
 /-! ### Change of torsor -/
 
 section Pullback

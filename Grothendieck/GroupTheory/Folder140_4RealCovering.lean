@@ -102,7 +102,8 @@ lemma continuous_linR (A : Matrix (Fin 2) (Fin 2) ℝ) : Continuous (linR A) := 
   fun_prop
 
 /-- `f` is a lift to `ℝ` of the action of the real matrix `A` on the circle of the half-lines:
-`A(exp 2iπt) ∈ ℝ₊* exp 2iπf(t)`, (10)–(12) of pages 227 and 228. -/
+`A(exp 2iπt) ∈ ℝ₊* exp 2iπf(t)`, (10)–(12) of pages 227 and 228. (10) is written `z ↦ u(z)/|z|`;
+`u(z)/|u(z)|` is meant, as in (12). -/
 @[montpellier "140-4, 227, 228"]
 def IsLiftR (A : Matrix (Fin 2) (Fin 2) ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ t, ∃ c : ℝ, 0 < c ∧ linR A (e t) = c * e (f t)

@@ -69,7 +69,7 @@ stable when `2 g α − 2 + ν̂ α > 0` for all `α`.
 | C4 | 142, 70–77 | cocycle rules for a group acting on a groupoid and fixing its objects | `CategoryTheory.Groupoid` | easy |
 | C5 | 142, 90–92 | lifting an automorphism through a functor of connected groupoids injective on `π₁`: exists and is unique iff it preserves the image | `Groupoid`, `Aut` | medium |
 | C6 | 138, 57–61 | functors between connected groupoids, and the automorphism group fixing a point as `∏ π_x` | `Groupoid`, `Aut`, `Pi` | easy to medium |
-| C7 | 143, 14–18 | equivalence of the category of extensions with a `Σ`-set on which `π` is free, and that of connected groupoids with a `G`-action | `ActionCategory`, `GroupExtension` | medium to hard |
+| C7 | 143, 14–18 | equivalence of the category of extensions with a `𝓔`-set on which `π` is free, and that of connected groupoids with a `G`-action | `ActionCategory`, `GroupExtension` | medium to hard |
 
 **Two cautions found on the way.** (1) 146, 9: the non-splitting needs `card I ≥ 3`. For `card I = 2` the transposition lifts to
 the involution `(1, −1)`; the page is in the case `card I = 3` (numerics). (2) 145, 12–14: with the maps written on page 12 and the
@@ -178,7 +178,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 4–5 | `ρ, σᵢ` in `Aut(π_{0,3})`; `σ₀σ₁ = int(l₁⁻¹)ρ`, so `𝔖₃` acts only outer | E | `FreeGroup` | checked, numerics; target B7; **done**: `Folder145Automorphisms` (`rho_pow_three`, `s_values`, `rho_conj_s`, `s0_mul_s1`) |
 | 6 | `τ`, with `τ² = 1`, commuting with `𝔖₃` up to inner automorphisms | E | `FreeGroup` | checked (first half); **done** for that half: `Folder145Automorphisms` (`t_sq`, `t_conj_rho`, `t_conj_s0`) |
 | 7–11 | automorphism from `(p, g)`, examples `p = −1` | E + M | — | opening read (pp. 8, 10) |
-| 12–14 | the maps `εᵢ`, squares, `σ₀ = ε₀ε₁²`; boxed `ε₀ε₁ε_∞ = 1` struck, then « sans doute » `= σ₁` | E | — | checked on the facsimile; target B7; **done**: `Folder145Automorphisms` (`e0_sq`, `s0_eq`, `rho_eq`, `e0_mul_e1_mul_eInf`), with the `εᵢ` that end p. 12 |
+| 12–14 | the maps `εᵢ`, squares, `σ₀ = ε₀ε₁²`; boxed `ε₀ε₁ε_∞ = 1` struck, then « sans doute » `= σ₁` | E | — | checked on the facsimile; target B7; **done**: `Folder145Automorphisms` (`e0_sq`, `s0_eq`, `rho_eq`, `e0_mul_e1_mul_eInf`), and the remark of the margin of p. 13 on the relations between the expressions of `ρ` (`rho_eq_notMem_normalClosure`, ours), with the `εᵢ` that end p. 12 |
 | 15 | geometric model of `Π_{0,3}` | M | — | opening read |
 | 17–19 | relations (4), (5), (6) do not present `ℰ⁺` (exponents of p. 18 illegible) | E | `Abelianization` | checked; numerics on relations restored by us: abelianised group of order 24, while `ℰ⁺` has `ℤ/6`; medium |
 | 20–21 | relations (10), (13) of the lifts (exponents uncertain) | R | — | opening read |
@@ -234,7 +234,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 |---|---|---|---|---|
 | 1–8 | absolute automorphisms of a `ℚ̄`-scheme, `1 → π₁ → Σ → 𝒢 → 1`, germs of splittings; Scholie (3–4) | Ét | — | checked (pp. 3–4), opening read (pp. 1, 2, 5, 8) |
 | 10–13 | system attached to `(𝔛, D, J)`; programme | Ét | — | opening read (pp. 10, 11, 12) |
-| 14, 16–18 | extensions `Σ` with a `Σ`-set where `π` is free ↔ connected groupoids with action | E | `ActionCategory` | checked; target C7; **done** in part: `Folder143Extensions` (`isCovering_proj`, `act_mul`, `betaEquiv`: `α` on the objects and `β(α(Σ)) ≃ Σ`); left: the morphisms and `α ∘ β` |
+| 14, 16–18 | extensions `𝓔` with a `𝓔`-set where `π` is free ↔ connected groupoids with action | E | `ActionCategory` | checked; target C7; **done** in part: `Folder143Extensions` (`isCovering_proj`, `act_mul`, `betaEquiv`: `α` on the objects and `β(α(𝓔)) ≃ 𝓔`); left: the morphisms and `α ∘ β` |
 | 20–21 | the action groupoid as a `T`-groupoid (part struck) | E | `ActionCategory` | opening read |
 | 22–23 | groupoids `⟨𝒯, π⟩` and faithful functors to `π` (partly illegible) | E | `ActionCategory` | checked; medium |
 | 24–26 | pseudo-partition condition; abandoned | R | — | opening read (pp. 24, 26) |

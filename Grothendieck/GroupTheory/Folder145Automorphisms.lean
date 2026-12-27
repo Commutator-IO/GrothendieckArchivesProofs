@@ -22,14 +22,16 @@ The `εᵢ` are those of the display that ends page 12, `ε_∞ = int(l₀) σ_�
 `ε_∞(l₀) = l₀ l₁ l₀⁻¹` written at the top of the same page is the inverse (`eInf_inv_apply`).
 
 On page 14, `ε₀ ε₁ ε_∞ = 1` is boxed, then struck with the lines that follow from it, and replaced
-by « sans doute » a value that the transcription reads `σ₁` with a doubt. We read `σ₁` on the
-facsimile, and the equality holds (`e0_mul_e1_mul_eInf`).
+by « sans doute » another value. The value is `σ₁`, clear on the facsimile, and the equality holds
+(`e0_mul_e1_mul_eInf`).
 
 ## Main results
 
 * `rho_pow_three`, `s0_mul_s1`: pages 4 and 5;
 * `t_conj_rho`, `t_conj_s0`: page 6, `τ` commutes with `ρ` and the `σᵢ` up to inner automorphisms;
 * `e0_sq`, `s0_eq`, `rho_eq`, `e0_mul_e1_mul_eInf`: pages 12 to 14;
+* `rho_eq_notMem_normalClosure`: the equality of the first two expressions of `ρ` on page 13 is not
+  a consequence of the four relations of the brace (ours);
 * `lift_sq`, `lift_sq_ne_one`: page 36, no lift of the class of `σ₀` that normalises
   `L₀ = ⟨l₀⟩` has square `1`.
 -/
@@ -186,7 +188,8 @@ theorem e_relations : e0 ^ 2 * e1 ^ 2 * eInf ^ 2 = 1 ∧ (e0 * e1 ^ 2) ^ 2 = 1 �
   refine ⟨?_, s_values.1, s_values.2.1, s_values.2.2.1⟩
   rw [e0_sq.1, e0_sq.2.1, e0_sq.2.2, ← map_mul, ← map_mul, l0_mul_l1_mul_lInf, map_one]
 
-/-- P. 13: the three expressions of `ρ` by the `εᵢ`. -/
+/-- P. 13: the three expressions of `ρ` by the `εᵢ`. The margin says that these relations do not
+seem to be consequences of the others; see `rho_eq_notMem_normalClosure`. -/
 @[montpellier "145, 13"]
 theorem rho_eq : rho = e1 ^ 2 * e0 * e1 * (e0 ^ 2)⁻¹ ∧ rho = eInf ^ 2 * e1 * eInf * (e1 ^ 2)⁻¹ ∧
     rho = e0 ^ 2 * eInf * e0 * (eInf ^ 2)⁻¹ := by
@@ -195,6 +198,35 @@ theorem rho_eq : rho = e1 ^ 2 * e0 * e1 * (e0 ^ 2)⁻¹ ∧ rho = eInf ^ 2 * e1 
   exact ⟨eq_mul_inv_of_mul_eq (aut_ext (by decide) (by decide)),
     eq_mul_inv_of_mul_eq (aut_ext (by decide) (by decide)),
     eq_mul_inv_of_mul_eq (aut_ext (by decide) (by decide))⟩
+
+/-- The left-hand sides of the four relations of the brace of page 13, `ε₀²ε₁²ε_∞² = 1`,
+`(ε₀ε₁²)² = 1`, `(ε₁ε_∞²)² = 1`, `(ε_∞ε₀²)² = 1`, in the free group on three letters `ε₀`, `ε₁`,
+`ε_∞`. -/
+@[montpellier "145, 13"]
+def braceRels : Set (FreeGroup (Fin 3)) :=
+  {.of 0 ^ 2 * .of 1 ^ 2 * .of 2 ^ 2, (.of 0 * .of 1 ^ 2) ^ 2, (.of 1 * .of 2 ^ 2) ^ 2,
+    (.of 2 * .of 0 ^ 2) ^ 2}
+
+/-- The margin of page 13 says that the relations between the expressions of `ρ` do not seem to be
+consequences of the others. This is so for the equality of the first two: it is not a consequence of
+the four relations of the brace. In the abelianised group the exponents of these four are even,
+while the equality is `4ε₁ − ε₀ − 3ε_∞ = 0`. The statement and the proof are ours. -/
+theorem rho_eq_notMem_normalClosure :
+    (.of 1 ^ 2 * .of 0 * .of 1 * (.of 0 ^ 2)⁻¹ : FreeGroup (Fin 3)) *
+      (.of 2 ^ 2 * .of 1 * .of 2 * (.of 1 ^ 2)⁻¹)⁻¹ ∉ Subgroup.normalClosure braceRels := by
+  -- the exponent of `ε₀` modulo 2
+  let f : FreeGroup (Fin 3) →* Multiplicative (ZMod 2) := FreeGroup.lift ![.ofAdd 1, 1, 1]
+  have h0 : f (.of 0) = .ofAdd 1 := by simp [f]
+  have h1 : f (.of 1) = 1 := by simp [f]
+  have h2 : f (.of 2) = 1 := by simp [f]
+  intro h
+  have h3 : Subgroup.normalClosure braceRels ≤ f.ker := by
+    refine Subgroup.normalClosure_le_normal ?_
+    rintro x (rfl | rfl | rfl | rfl) <;>
+      simp only [SetLike.mem_coe, MonoidHom.mem_ker, map_mul, map_pow, h0, h1, h2] <;> decide
+  have h4 := h3 h
+  simp only [MonoidHom.mem_ker, map_mul, map_pow, map_inv, h0, h1, h2] at h4
+  exact absurd h4 (by decide)
 
 /-- P. 14: `ε₀ε₁ε_∞ = σ₁`, whence `(ε₀ε₁ε_∞)² = 1` (page 13), and the three relations
 `ε₀ = ε₁ε_∞ε₁⁻¹`, `ε₁ = ε_∞ε₀ε_∞⁻¹`, `ε_∞ = ε₀ε₁ε₀⁻¹` that end the computation. -/
