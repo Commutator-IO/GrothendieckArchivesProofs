@@ -150,6 +150,7 @@ public import Grothendieck.CategoryTheory.Folder157AdjointC
 public import Grothendieck.CategoryTheory.Folder157Composantes
 public import Grothendieck.CategoryTheory.Folder157Dualite
 public import Grothendieck.CategoryTheory.Folder157EquivalencesSurS
+public import Grothendieck.CategoryTheory.Folder157ImageDirecte
 public import Grothendieck.CategoryTheory.Folder157Localisateur
 public import Grothendieck.CategoryTheory.Folder157LocalObjects
 public import Grothendieck.CategoryTheory.Folder157LocalizedEquivalence
