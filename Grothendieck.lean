@@ -111,6 +111,7 @@ public import Grothendieck.AlgebraicGeometry.Folder62JacobiFirst
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiModulus
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiReal
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiTheta
+public import Grothendieck.AlgebraicGeometry.Folder62Modular
 public import Grothendieck.AlgebraicGeometry.Folder62ThetaComplements
 public import Grothendieck.AlgebraicGeometry.Folder62ThetaNull
 public import Grothendieck.AlgebraicGeometry.Folder62Zeta

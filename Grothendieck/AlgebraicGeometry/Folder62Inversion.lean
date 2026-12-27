@@ -11,10 +11,11 @@ public import Grothendieck.AlgebraicGeometry.Folder62Jacobi
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiComplements
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiFirst
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiModulus
+public import Grothendieck.AlgebraicGeometry.Folder62JacobiReal
 import Grothendieck.Attr
 
 /-!
-# Folder 62, pages 65, 90 and 91: the inversion problem
+# Folder 62, pages 65, 91 and 93: the inversion problem
 
 * p. 91: `J` takes all values (`p91_J_surjective`), and `g₂`, `g₃` can be taken arbitrary as long as
   `g₂³ − 27g₃² ≠ 0` (`p91_exists_g₂_g₃`). The page deduces the first from the second; here it is
@@ -25,15 +26,20 @@ import Grothendieck.Attr
   with `sn ω₂ = 1` and the orientation of p. 94 (`p65_exists_lattice`); hence the existence and the
   uniqueness of `sn` for a given `k` (`p65_exists_sn`), and formula (1) starting from `k`
   (`p65_formula_one_of_k`).
+* p. 93: for `0 < k < 1` the two integrals `K`, `K'` give such a lattice, with `ω₁ = iK'`,
+  `ω₂ = K` (`p93_exists_lattice`).
 
 The image of `J` is open, `J` being holomorphic and not constant (`J(i) = 1`,
 `J(½ + i√3/2) = 0`), and closed: `1/J → 0` at `i∞`, since `Δ` is a cusp form and `E₄ → 1`, and the
-part of Mathlib's fundamental domain below a given height is compact.
+part of Mathlib's fundamental domain below a given height is compact. For `0 < k < 1`, the
+uniqueness of `sn` makes the lattice stable under conjugation, and `sn ω₂ = 1` makes it
+rectangular; the order of the `eᵢ` (`p95_real`) tells which half-period is real.
 
 ## References
 
-* A. Grothendieck, folder 62, pp. 65–67, 90, 91; transcriptions `transcripts/62/batch-04.fr.tex`,
-  `transcripts/62/batch-05.fr.tex`; modernised reading `transcripts/62/62.modern.tex`
+* A. Grothendieck, folder 62, pp. 65–67, 90, 91, 93; transcriptions
+  `transcripts/62/batch-04.fr.tex`, `transcripts/62/batch-05.fr.tex`; modernised reading
+  `transcripts/62/62.modern.tex`
 -/
 
 @[expose] public section
@@ -485,5 +491,266 @@ theorem p65_formula_one_of_k {k : ℂ} (h0 : k ^ 2 ≠ 0) (h1 : k ^ 2 ≠ 1) :
   obtain ⟨L, hL, rfl, -, -⟩ := p65_exists_lattice h0 h1
   obtain ⟨z₀, -, h⟩ := Folder62JacobiFirst.p65_formula_one hL
   exact ⟨L, snPair L, z₀, hL, rfl, h⟩
+
+/-! ### Page 93: `0 < k < 1` -/
+
+section Real
+
+open scoped ComplexConjugate
+
+variable {L : PeriodPair}
+
+/-- `z ↦ conj (f (conj z))` is differentiable when `f` is. -/
+theorem differentiable_conj_conj {f : ℂ → ℂ} (hf : Differentiable ℂ f) :
+    Differentiable ℂ fun z => conj (f (conj z)) := fun z => by
+  have h := (hf (conj z)).hasDerivAt.conj_conj
+  rw [conj_conj] at h
+  exact h.differentiableAt
+
+/-- When `k²` is real, `σ(z)·conj(σ₁(conj z)) = conj(σ(conj z))·σ₁(z)`: by the uniqueness of `sn`
+(p. 65), `conj(sn(conj z)) = sn z`. -/
+theorem sigma_mul_conj (hL : IsLegendre L) {q : ℝ} (hk : k₁ L ^ 2 = q) (z : ℂ) :
+    weierstrassSigma L z * conj (sigmaAt L (hω₁ L) (conj z)) =
+      conj (weierstrassSigma L (conj z)) * sigmaAt L (hω₁ L) z := by
+  have A := (triple L).ha
+  have d1 := differentiable_weierstrassSigma L
+  have d2 := differentiable_sigmaAt (L := L) (hω₁ L)
+  have d3 := differentiable_conj_conj d1
+  have d4 := differentiable_conj_conj d2
+  have hc : Tendsto (conj : ℂ → ℂ) (𝓝 0) (𝓝 0) := by
+    simpa using (continuous_conj : Continuous (conj : ℂ → ℂ)).tendsto 0
+  have hZ : ∀ w, conj (sn₁ L (conj w)) =
+      conj (weierstrassSigma L (conj w)) / conj (sigmaAt L (hω₁ L) (conj w)) := fun w => by
+    rw [sn₁, snAt, map_div₀]
+  have hne : conj (sigmaAt L (hω₁ L) (conj 0)) ≠ 0 := by simp [A.sigmaAt_zero]
+  have hu : (fun w => conj (sn₁ L (conj w))) =ᶠ[𝓝 0] sn₁ L := by
+    refine p65_unique hL ?_ (by simp [sn₁, snAt_zero]) ?_ ?_
+    · simp only [hZ]
+      exact (d3.analyticAt 0).div (d4.analyticAt 0) hne
+    · have h := A.hasDerivAt_snAt_zero.conj_conj
+      simp only [map_zero, map_one] at h
+      exact h
+    · filter_upwards [hc.eventually (eventually_sn₁ hL), hc.eventually
+        (A.isOpen_domain.mem_nhds A.zero_mem_domain)] with w hw hw'
+      have h := (A.differentiableAt_snAt hw').hasDerivAt.conj_conj
+      rw [conj_conj] at h
+      have h' : deriv (fun w => conj (sn₁ L (conj w))) w = conj (deriv (sn₁ L) (conj w)) := h.deriv
+      rw [h', ← map_pow, hw, hk]
+      simp
+  have hev : (fun w => weierstrassSigma L w * conj (sigmaAt L (hω₁ L) (conj w))) =ᶠ[𝓝 0]
+      fun w => conj (weierstrassSigma L (conj w)) * sigmaAt L (hω₁ L) w := by
+    filter_upwards [hu, d4.continuous.continuousAt.eventually_ne hne,
+      d2.continuous.continuousAt.eventually_ne (by rw [A.sigmaAt_zero]; exact one_ne_zero)]
+      with w h1 h2 h3
+    rw [hZ, sn₁, snAt, div_eq_div_iff h2 h3] at h1
+    exact h1.symm
+  exact congrFun (AnalyticOnNhd.eq_of_eventuallyEq (fun w _ => (d1.mul d4).analyticAt w)
+    (fun w _ => (d3.mul d2).analyticAt w) hev) z
+
+/-- `σ` and `σ₁` have no common zero. -/
+theorem sigmaAt_ne_zero_of_mem {z : ℂ} (hz : z ∈ L.lattice) : sigmaAt L (hω₁ L) z ≠ 0 := fun h =>
+  (triple L).ha.notMem (by
+    simpa using sub_mem ((triple L).ha.sigmaAt_eq_zero_iff.1 h) hz)
+
+/-- When `k²` is real, the lattice is stable under conjugation. -/
+theorem isConj_of_real (hL : IsLegendre L) {q : ℝ} (hk : k₁ L ^ 2 = q) : IsConj L := by
+  intro x hx
+  have h := sigma_mul_conj hL hk x
+  rw [(weierstrassSigma_eq_zero_iff L).2 hx, zero_mul, eq_comm, mul_eq_zero, map_eq_zero,
+    or_iff_left (sigmaAt_ne_zero_of_mem hx)] at h
+  exact (weierstrassSigma_eq_zero_iff L).1 h
+
+/-- When `k²` is real, `conj ω₁ − ω₁` and `conj ω₂ − ω₂` are periods. -/
+theorem conj_sub_mem (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) {q : ℝ} (hk : k₁ L ^ 2 = q) :
+    conj (hω₁ L) - hω₁ L ∈ L.lattice ∧ conj (hω₂ L) - hω₂ L ∈ L.lattice := by
+  have T := triple L
+  have hc := isConj_of_real hL hk
+  have hc' : ∀ {x : ℂ}, conj x ∈ L.lattice → x ∈ L.lattice := fun {x} h => by
+    have := hc _ h; rwa [conj_conj] at this
+  have m1 : conj (hω₁ L) - hω₁ L ∈ L.lattice := by
+    have h := sigma_mul_conj hL hk (hω₁ L)
+    rw [T.ha.sigmaAt_eq_zero_iff.2 T.ha.add_self_mem, mul_zero, mul_eq_zero,
+      or_iff_right (weierstrassSigma_ne_zero L T.ha.notMem), map_eq_zero,
+      T.ha.sigmaAt_eq_zero_iff] at h
+    exact T.ha.sub_mem_iff.2 h
+  refine ⟨m1, ?_⟩
+  have hn : conj (hω₂ L) ∉ L.lattice := fun h => T.hb.notMem (hc' h)
+  have hs : sigmaAt L (hω₁ L) (hω₂ L) ≠ 0 := fun h =>
+    T.add_notMem (by rw [add_comm]; exact T.ha.sigmaAt_eq_zero_iff.1 h)
+  have hs' : sigmaAt L (hω₁ L) (conj (hω₂ L)) ≠ 0 := fun h => by
+    have h2 := T.ha.sigmaAt_eq_zero_iff.1 h
+    have h3 := add_mem h2 m1
+    rw [add_add_sub_cancel, ← map_add] at h3
+    exact T.add_notMem (by rw [add_comm]; exact hc' h3)
+  have h := sigma_mul_conj hL hk (hω₂ L)
+  have e : sn₁ L (conj (hω₂ L)) = 1 := by
+    rw [sn₁, snAt, div_eq_one_iff_eq hs] at h1
+    rw [h1, mul_comm] at h
+    have := mul_right_cancel₀ hs h
+    rw [sn₁, snAt, div_eq_one_iff_eq hs']
+    exact ((starRingEnd ℂ).injective this).symm
+  have p1 := (p72_sn hL).2.2.2.2.1 _ hn
+  have p2 := (p72_sn hL).2.2.2.2.1 _ T.hb.notMem
+  rw [e] at p1
+  rw [h1] at p2
+  rw [← Folder62JacobiComplements.IsHalf.weierstrassP_eq_iff T.hb hn]
+  have h5 : 1 / (℘[L] (conj (hω₂ L)) - e₁ L) = 1 / (℘[L] (hω₂ L) - e₁ L) := p1.symm.trans p2
+  rw [one_div, one_div, inv_inj] at h5
+  linear_combination h5
+
+/-- The real numbers `x` with `ux` a period are the multiples of one of them. -/
+theorem exists_generator (L : PeriodPair) {u : ℂ} (hu : u ≠ 0) :
+    ∃ a : ℝ, 0 ≤ a ∧ ∀ x : ℝ, u * x ∈ L.lattice ↔ ∃ n : ℤ, x = n * a := by
+  let f : ℝ →+ ℂ := (AddMonoidHom.mulLeft u).comp ofRealHom.toAddMonoidHom
+  let G : AddSubgroup ℝ := L.lattice.toAddSubgroup.comap f
+  have hG : ∀ x : ℝ, x ∈ G ↔ u * x ∈ L.lattice := fun x => Iff.rfl
+  have hcl : IsClosed (G : Set ℝ) := L.isClosed_lattice.preimage
+    (show Continuous f from continuous_const.mul continuous_ofReal)
+  rcases G.dense_or_isCyclic with h | ⟨⟨a, haG⟩, ha⟩
+  · exfalso
+    have hc : (G : Set ℝ).Countable :=
+      (Set.countable_coe_iff.1 (countable_of_Lindelof_of_discrete (X := L.lattice))).preimage
+        fun x y h => ofReal_injective (mul_left_cancel₀ hu h)
+    rw [← hcl.closure_eq, h.closure_eq] at hc
+    exact Set.not_countable_univ hc
+  · have hx : ∀ x : ℝ, u * x ∈ L.lattice ↔ ∃ n : ℤ, x = n * a := by
+      intro x
+      rw [← hG]
+      constructor
+      · intro h
+        obtain ⟨n, hn⟩ := ha ⟨x, h⟩
+        exact ⟨n, by rw [← zsmul_eq_mul]; exact (congrArg Subtype.val hn).symm⟩
+      · rintro ⟨n, rfl⟩
+        rw [← zsmul_eq_mul]; exact zsmul_mem haG n
+    refine ⟨|a|, abs_nonneg a, fun x => ?_⟩
+    rw [hx]
+    rcases abs_choice a with h | h
+    · rw [h]
+    · rw [h]
+      constructor
+      · rintro ⟨n, rfl⟩; exact ⟨-n, by simp⟩
+      · rintro ⟨n, rfl⟩; exact ⟨-n, by simp⟩
+
+/-- When `k²` is real, the lattice is rectangular: it is the lattice of `2A`, `2iB`. -/
+theorem exists_rectangular (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) {q : ℝ}
+    (hk : k₁ L ^ 2 = q) : ∃ (P : PeriodPair) (A B : ℝ), 0 < A ∧ 0 < B ∧ hω₁ P = A ∧
+      hω₂ P = I * B ∧ P.lattice = L.lattice := by
+  obtain ⟨m1, m2⟩ := conj_sub_mem hL h1 hk
+  -- the real part and `i` times the imaginary part of a period are periods
+  have him : ∀ x ∈ L.lattice, I * (x.im : ℂ) ∈ L.lattice := by
+    intro x hx
+    obtain ⟨m, n, rfl⟩ := (mem_lattice_iff L x).1 hx
+    have h := neg_mem (add_mem (L.lattice.smul_mem m m1) (L.lattice.smul_mem n m2))
+    convert! h using 1
+    set y := 2 * (m : ℂ) * hω₁ L + 2 * n * hω₂ L with hy
+    have h2 := sub_conj y
+    have h3 : conj y = 2 * m * conj (hω₁ L) + 2 * n * conj (hω₂ L) := by
+      simp only [hy, map_add, map_mul, map_ofNat, map_intCast]
+    rw [h3] at h2
+    rw [zsmul_eq_mul, zsmul_eq_mul]
+    push_cast at h2
+    linear_combination -h2 / 2 + hy / 2
+  have hre : ∀ x ∈ L.lattice, 1 * (x.re : ℂ) ∈ L.lattice := by
+    intro x hx
+    have h := sub_mem hx (him x hx)
+    convert! h using 1
+    linear_combination re_add_im x
+  obtain ⟨A, hA0, hA⟩ := exists_generator L one_ne_zero
+  obtain ⟨B, hB0, hB⟩ := exists_generator L I_ne_zero
+  have hdiv := im_div_ne_zero L
+  have hApos : 0 < A := by
+    refine hA0.lt_of_ne fun h0 => hdiv ?_
+    have hz : ∀ x ∈ L.lattice, x.re = 0 := fun x hx => by
+      obtain ⟨n, hn⟩ := (hA _).1 (hre x hx)
+      rw [hn, ← h0, mul_zero]
+    rw [div_im, hz _ L.ω₁_mem_lattice, hz _ L.ω₂_mem_lattice]; simp
+  have hBpos : 0 < B := by
+    refine hB0.lt_of_ne fun h0 => hdiv ?_
+    have hz : ∀ x ∈ L.lattice, x.im = 0 := fun x hx => by
+      obtain ⟨n, hn⟩ := (hB _).1 (him x hx)
+      rw [hn, ← h0, mul_zero]
+    rw [div_im, hz _ L.ω₁_mem_lattice, hz _ L.ω₂_mem_lattice]; simp
+  have hdir : 0 < ((I * B : ℂ) / A).im := by
+    rw [show I * (B : ℂ) / A = ((B / A : ℝ) : ℂ) * I by push_cast; ring, im_ofReal_mul, I_im,
+      mul_one]
+    exact div_pos hBpos hApos
+  refine ⟨directPair A (I * B) hdir, A / 2, B / 2, half_pos hApos, half_pos hBpos, ?_, ?_, ?_⟩
+  · rw [hω₁, directPair]; push_cast; rfl
+  · rw [hω₂, directPair]; push_cast; ring
+  · ext x
+    rw [PeriodPair.mem_lattice]
+    constructor
+    · rintro ⟨m, n, rfl⟩
+      have e1 := (hA (m * A)).2 ⟨m, rfl⟩
+      have e2 := (hB (n * B)).2 ⟨n, rfl⟩
+      convert! add_mem e1 e2 using 1
+      rw [directPair]; push_cast; ring
+    · intro hx
+      obtain ⟨m, hm⟩ := (hA _).1 (hre x hx)
+      obtain ⟨n, hn⟩ := (hB _).1 (him x hx)
+      refine ⟨m, n, ?_⟩
+      rw [← re_add_im x, hm, hn, directPair]; push_cast; ring
+
+/-- **Page 93**, « Périodes et valeurs remarquables », starting from `k` as on the page: for
+`0 < k < 1` the integrals `K = ∫₀¹ dx/√((1 − x²)(1 − k²x²))` and
+`K' = ∫₀¹ dx/√((1 − x²)(1 − k'²x²))`, `k'² = 1 − k²`, are positive, and the pair of half-periods
+`ω₁ = iK'`, `ω₂ = K` has `e₂ − e₁ = 1` and `k₁ = k`. The page writes the integrals without a
+condition on `k`; other `k` are not treated here. The periods `4K`, `4iK'`, zeros and poles of
+its `sn`, `cn`, `dn` are in `p94_double_shifts`, `p94_real`, `p70_zeros_poles` and
+`p71_zeros_poles`. -/
+@[montpellier "62, 93"]
+theorem p93_exists_lattice {k : ℝ} (k0 : 0 < k) (k1 : k < 1) :
+    ∃ L : PeriodPair, IsRect L (∫ x in (0 : ℝ)..1, 1 / √((1 - x ^ 2) * (1 - k ^ 2 * x ^ 2)))
+        (∫ x in (0 : ℝ)..1, 1 / √((1 - x ^ 2) * (1 - (1 - k ^ 2) * x ^ 2))) ∧
+      IsLegendre L ∧ k₁ L = k := by
+  have hk2 : k ^ 2 < 1 := by nlinarith
+  have hk0 : 0 < k ^ 2 := by positivity
+  obtain ⟨L, hL, hk, h1, -⟩ := p65_exists_lattice (k := (k : ℂ))
+    (by exact_mod_cast hk0.ne') (by exact_mod_cast hk2.ne)
+  obtain ⟨P, A, B, hA, hB, w1, w2, hlat⟩ :=
+    exists_rectangular (q := k ^ 2) hL h1 (by rw [hk]; push_cast; rfl)
+  obtain ⟨r₁, r₂, r₃, -, -, -, ⟨p1, p2, p3⟩, ⟨o1, o2⟩, -⟩ := p95_real P hA hB w1 w2
+  -- the `eᵢ` of the two pairs are the roots of the same cubic
+  have g2 : P.g₂ = L.g₂ := by simp only [PeriodPair.g₂, G_eq_of_lattice_eq hlat]
+  have g3 : P.g₃ = L.g₃ := by simp only [PeriodPair.g₃, G_eq_of_lattice_eq hlat]
+  obtain ⟨s1, s2, s3⟩ := (triple L).e_sum
+  obtain ⟨t1, t2, t3⟩ := (triple P).e_sum
+  obtain ⟨-, q1, q2, q3⟩ := (p72_sn hL).1
+  rw [hk] at q1 q2 q3
+  have key : ∀ r : ℝ, (r - r₁) * (r - r₂) * (r - r₃) = 0 →
+      r = -(1 + k ^ 2) / 3 ∨ r = (2 - k ^ 2) / 3 ∨ r = (2 * k ^ 2 - 1) / 3 := by
+    intro r hr
+    have hrC : ((r : ℂ) - e₁ P) * (r - e₂ P) * (r - e₃ P) = 0 := by
+      rw [p1, p2, p3]; exact_mod_cast hr
+    have h : ((r : ℂ) - e₁ L) * (r - e₂ L) * (r - e₃ L) = 0 := by
+      rw [t2, s2] at g2
+      rw [t3, s3] at g3
+      simp only [e₁, e₂, e₃] at hrC ⊢
+      linear_combination hrC + (r : ℂ) ^ 2 * (t1 - s1) + (r : ℂ) / 4 * g2 + g3 / 4
+    rw [q1, q2, q3] at h
+    rcases mul_eq_zero.1 h with h | h
+    · rcases mul_eq_zero.1 h with h | h
+      · exact Or.inl (by exact_mod_cast sub_eq_zero.1 h)
+      · exact Or.inr (Or.inl (by exact_mod_cast sub_eq_zero.1 h))
+    · exact Or.inr (Or.inr (by exact_mod_cast sub_eq_zero.1 h))
+  have hr : r₁ - r₂ = 1 ∧ r₃ - r₂ = k ^ 2 := by
+    rcases key r₁ (by ring) with a | a | a <;> rcases key r₂ (by ring) with b | b | b <;>
+      rcases key r₃ (by ring) with c | c | c <;> constructor <;> linarith
+  have hM : (1 : ℂ) ^ 2 = e₁ P - e₂ P := by
+    rw [p1, p2]; exact_mod_cast (one_pow 2).trans hr.1.symm
+  obtain ⟨N, n1, n2, -, -, hN, hkN, -⟩ := p95_weierstrass_legendre P hM
+  have hR : IsRect N A B := ⟨by rw [n2, one_mul, w1], by rw [n1, one_mul, w2], hA, hB⟩
+  obtain ⟨-, k', k0', -, hk', i1, i2⟩ := p93_periods hR hN
+  have hkk : k' = k := by
+    have h : k' ^ 2 = k ^ 2 := by
+      rw [hk', p1, p2, p3] at hkN
+      have h' : k' ^ 2 = (r₃ - r₂) / (r₁ - r₂) := by exact_mod_cast hkN
+      rw [h', hr.1, hr.2, div_one]
+    exact (pow_left_inj₀ k0'.le k0.le two_ne_zero).1 h
+  rw [hkk] at i1 i2 hk'
+  rw [← i1, ← i2]
+  exact ⟨N, hR, hN, hk'⟩
+
+end Real
 
 end Grothendieck.Folder62Inversion
