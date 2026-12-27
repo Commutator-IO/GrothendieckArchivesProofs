@@ -383,6 +383,7 @@ public import Grothendieck.GroupTheory.Folder140_3PiZero
 public import Grothendieck.GroupTheory.Folder140_3PiZeroZHat
 public import Grothendieck.GroupTheory.Folder140_3Reflections
 public import Grothendieck.GroupTheory.Folder140_3Torsion
+public import Grothendieck.GroupTheory.Folder140_3ZSubgroup
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Commutators
 public import Grothendieck.GroupTheory.Folder140_4Covering
@@ -443,8 +444,10 @@ public import Grothendieck.LinearAlgebra.Folder140_3
 public import Grothendieck.LinearAlgebra.Folder140_3Congruence
 public import Grothendieck.LinearAlgebra.Folder140_3LoopGroup
 public import Grothendieck.LinearAlgebra.Folder140_3LoopParam
+public import Grothendieck.LinearAlgebra.Folder140_3MGroup
 public import Grothendieck.LinearAlgebra.Folder140_3Multiplier
 public import Grothendieck.LinearAlgebra.Folder140_3Pairs
+public import Grothendieck.LinearAlgebra.Folder140_3SMGroup
 public import Grothendieck.LinearAlgebra.Folder140_4LoopGroups
 public import Grothendieck.LinearAlgebra.Folder140_4LoopModule
 public import Grothendieck.LinearAlgebra.Folder75

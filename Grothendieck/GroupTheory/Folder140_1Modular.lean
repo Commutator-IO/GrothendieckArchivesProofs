@@ -8,6 +8,7 @@ module
 public import Grothendieck.GroupTheory.Folder140_1Groups
 public import Grothendieck.GroupTheory.Folder140_4PSL
 import Grothendieck.Attr
+import TauCeti.NumberTheory.Modular.Relations
 
 /-!
 # Folder 140-1, page 9: `SL(2, ℤ)_ab ≃ ℤ/12` and the groups of orders 18 and 36

@@ -47,6 +47,9 @@ dimension `≤ 0`, are not the models of a first-order theory), and
 no person). `OpenProblems/HomotopyHypothesis.lean` also proves something: Henry's
 elementary-expansion statement for coherators, by lean-pool's `elementary_expansion` (from
 `openai/math`); the homotopy hypothesis itself stays an open `def … : Prop`.
+`Literature/CategoryTheory/Alderliefste2612_06611StrictTest.lean` proves that these coherators are
+strict test categories (Maltsiniotis's conjecture A), for every basic localizer, after
+hexagon:2612.06611 (AI-produced, checked by no person); conjecture B is stated there, not proved.
 
 ## Versions
 
