@@ -38,7 +38,7 @@ holes, and the surjectivity on `𝔖_I`.
 
 ## Main results
 
-* `exists_zpow_of_conj`, `exists_iso_iff`: page 6, the isomorphism classes of the triples
+* `exists_zpow_of_conj`: page 6, the isomorphism classes of the triples
   `(u, v, α)` are the pairs `(u, v̄)`;
 * `T.outer_injective`: page 6, `u` is determined by `v̄` when the `ℓᵢ` are pairwise not conjugate;
 * `autIdentity_eq`: page 7, `π₁(End) = 0`;

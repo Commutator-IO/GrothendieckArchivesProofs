@@ -25,7 +25,8 @@ arrows with a given source, and on those with a given target.
 The page asks that the subgroup `Π₀'` of `Π₀ = π₁(C, x₀)`, image of `π₁(D, x₀')`, be *stable* by
 `Θ`. For the lift to be an automorphism this has to be read as `Θ(Π₀') = Π₀'`; with
 `Θ(Π₀') ⊆ Π₀'` one gets a functor `D → D` over `Θ`, see `exists_lift_iff`. The two conditions are
-the same when `Π₀'` is of finite index, which is the case on the page. This precision is ours.
+the same when `Π₀'` is of finite index, as in the application of page 93, where the covering is
+finite. This precision is ours.
 
 ## Main results
 

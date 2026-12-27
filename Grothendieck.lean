@@ -155,6 +155,9 @@ public import Grothendieck.CategoryTheory.Folder114
 public import Grothendieck.CategoryTheory.Folder115
 public import Grothendieck.CategoryTheory.Folder118
 public import Grothendieck.CategoryTheory.Folder137
+public import Grothendieck.CategoryTheory.Folder138Groupoids
+public import Grothendieck.CategoryTheory.Folder142Cocycles
+public import Grothendieck.CategoryTheory.Folder142Lifting
 public import Grothendieck.CategoryTheory.Folder157Derivateurs
 public import Grothendieck.CategoryTheory.Folder157DerivateursAxioms
 public import Grothendieck.CategoryTheory.Folder157DerivateursCor
@@ -306,6 +309,7 @@ public import Grothendieck.GroupTheory.Folder141Cartographic
 public import Grothendieck.GroupTheory.Folder141Schreier
 public import Grothendieck.GroupTheory.Folder144Dihedral
 public import Grothendieck.GroupTheory.Folder146Extension
+public import Grothendieck.GroupTheory.Folder146Presentation
 public import Grothendieck.GroupTheory.Folder71Hurwitz
 public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids
