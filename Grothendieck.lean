@@ -254,6 +254,7 @@ public import Grothendieck.Combinatorics.Folder147Fibres
 public import Grothendieck.Combinatorics.Folder147GenusZero
 public import Grothendieck.Combinatorics.Folder147ImageS4
 public import Grothendieck.Combinatorics.Folder147ImagesRealised
+public import Grothendieck.Combinatorics.Folder147Normalisation
 public import Grothendieck.Combinatorics.Folder147StableGraphs
 public import Grothendieck.Combinatorics.Folder148
 public import Grothendieck.Combinatorics.Folder148Chart
