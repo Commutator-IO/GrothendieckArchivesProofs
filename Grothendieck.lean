@@ -324,10 +324,16 @@ public import Grothendieck.GroupTheory.Folder140_2Loops
 public import Grothendieck.GroupTheory.Folder140_2Orders
 public import Grothendieck.GroupTheory.Folder140_2Profinite
 public import Grothendieck.GroupTheory.Folder140_2Surface
+public import Grothendieck.GroupTheory.Folder140_3Commutant
+public import Grothendieck.GroupTheory.Folder140_3Datum
 public import Grothendieck.GroupTheory.Folder140_3Extension
+public import Grothendieck.GroupTheory.Folder140_3Hopf
 public import Grothendieck.GroupTheory.Folder140_3Lacets
 public import Grothendieck.GroupTheory.Folder140_3Lift
+public import Grothendieck.GroupTheory.Folder140_3Phi
+public import Grothendieck.GroupTheory.Folder140_3PhiNorm
 public import Grothendieck.GroupTheory.Folder140_3PiHat
+public import Grothendieck.GroupTheory.Folder140_3Reflections
 public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Covering
