@@ -33,11 +33,8 @@ travers la théorie de Galois*, `θ : E → 𝔖₃` its projection and `Π̂_{0
 * `gamma_mod_three`: pages 80 and 81, `ξ = λ ρ(λ)⁻¹` or `ξ = λ l_0⁻¹ ρ(λ)⁻¹` according as `γ` is `0`
   or `-1` modulo `3`.
 
-## What is not proved
-
-Whether (133) and (134) imply the « condition liminaire ». Page 215 suggests that perhaps the
-condition that `2 ν + 1` is a unit implies it; since every couple satisfies this condition, the
-two questions are the same.
+The « condition liminaire » is a hypothesis here. `Folder140_3Generation` proves that it follows
+from (133) and (134).
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
@@ -239,7 +236,8 @@ lemma sigma_conj_eq (hσ : σ ^ 2 = 1) {d : E} (hd : Commute d (σ * ρ)) :
 /-- Pages 215–216, (136), (137) and (144): two couples `(ξ, η)` and `(ξ', η')`, with `f` and `f'`
 in `Π̂_{0,3}`, give the same `u`, that is `int(f⁻¹) u_{ξ,η} = int(f'⁻¹) u_{ξ',η'}`, if and only if
 `f' = l_0^n f`, `ξ' = l_0^n ξ l_1^{-n}` and `η' = l_0^n η l_1^{-n}` for some `n`. Here `d = l_0^n`,
-and `l_1^n = ρ(d)`; `n` is in `Ẑ`. -/
+and `l_1^n = ρ(d)`; Page 216 writes
+`n ∈ ℤ`; `n` has to be in `Ẑ`, as on page 225, (178). -/
 @[montpellier "140-3, 216"]
 theorem couple_eq_iff (hE : IsModularBasis σ ρ) (hp : IsProj σ ρ θ) {ξ' η' c' f f' : E}
     (h : IsCouple σ ρ θ ξ η c) (h' : IsCouple σ ρ θ ξ' η' c') (hf : θ f = 1) (hf' : θ f' = 1) :
@@ -332,8 +330,8 @@ theorem exists_class_rho (hE : IsModularBasis σ ρ) (hp : IsProj σ ρ θ) {u :
 /-- Page 78, the corollary, the converse: `λ ∈ Π̂_{0,3}` and `γ` with (60) define one and only one
 `u` in `ℳ^{!∼}_{0,3}[0]` with `u(ρ) = λ ρ λ⁻¹` and `u(ε_0) = l_0^γ ε_0`, if the images of the
 generators generate. The page asks instead that `2 γ + 1` be a unit, which follows from the other
-conditions (`IsCouple.closedZpowers_eq`); whether they imply that the images generate is open to
-us. -/
+conditions (`IsCouple.closedZpowers_eq`); they also imply that the images generate
+(`existsUnique_class_rho'` in `Folder140_3Generation`). -/
 @[montpellier "140-3, 78"]
 theorem existsUnique_class_rho (hE : IsModularBasis σ ρ) (hp : IsProj σ ρ θ) {l : E} (hl : θ l = 1)
     (hc : c ∈ closedZpowers ((σ * ρ) ^ 2))
