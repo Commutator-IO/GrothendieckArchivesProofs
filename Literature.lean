@@ -123,4 +123,5 @@ public import Literature.RingTheory.Alderliefste2612_02944NilpotentExponent
 public import Literature.RingTheory.Alderliefste2612_02944TheoremE
 public import Literature.RingTheory.Alderliefste2612_04459SplitExact
 public import Literature.RingTheory.Alderliefste2612_06340Parity
+public import Literature.RingTheory.PentagonDegreeFour
 public import Literature.Topology.Alderliefste2612_00412MembershipNerves
