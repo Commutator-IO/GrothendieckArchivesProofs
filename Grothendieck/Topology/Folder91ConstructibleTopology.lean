@@ -9,9 +9,11 @@ public import Mathlib
 import Grothendieck.Attr
 
 /-!
-# Folder 91, pages 103–110: the constructible topology
+# Folder 91, pages 81–83 and 103–110: constructible sets and the constructible topology
 
-Pages 103–110 of folder 91 (« Topologie constructible ») define, for a topological space `X`,
+Pages 81–83 of folder 91 characterise the constructible subsets of a quasi-compact space with a
+base of retrocompact open sets by a local condition. Pages 103–110 (« Topologie
+constructible ») define, for a topological space `X`,
 the *constructible topology* `X^cons`, whose open sets are the unions of locally constructible
 subsets (Définition 1, page 103), and study it under the hypothesis that `X` has a base of
 retrocompact open sets: `X^cons` is finer than `X` (Prop. 1 (i)), Hausdorff and totally
@@ -53,19 +55,41 @@ define the page's topology (`consTop`) and compare.
   hypotheses the constructible subsets are exactly the open and closed subsets of `X^cons`.
 * `page107_prop2_i` (Prop. 2 (i), page 107, for « constructible »): preimages of constructible
   sets are constructible under the page's hypothesis taken for `U = Y`.
+* `page81`, `page81_cor`, `page81_cor_retrocompact` (page 81): `X` quasi-compact with a base of
+  retrocompact open sets: `Z` is constructible iff it is quasi-compact and locally
+  constructible at each of its points; for `Z` locally closed, the local condition reads « `Z ∩ U`
+  closed and constructible in `U` », i.e. « `U − Z ∩ U` retrocompact in `U` ».
+* `page83_ii_i` (page 83, (ii) ⇒ (i), without the irreducibility of `T`, which this direction
+  does not use).
+* `page105_iv`, `page105_v`, `page105_v'`, `page105_vi`, `page105_vi_compact` (Corollaire 1,
+  page 105), `page106_cor2`, `page106_cor2_b`, `page106_local` (Corollaire 2, page 106, also
+  without `X` quasi-compact), `page106_cor3`, `page106_cor3_b` (Corollaire 3, pages 106–107)
+  under the page's hypotheses: a base of retrocompact open sets quasi-compact for `X^cons`.
+* `page107_prop2_i_loc`, `page107_prop2_ii` (Prop. 2, page 107, with the page's hypothesis on
+  pairs of open sets): preimages of locally constructible sets are locally constructible, and
+  `f` is continuous from `X^cons` to `Y^cons`.
+* `page108_prop`, `page108_prop_subspace`, `page108_cor`, `page108_cor2`, `page108_cor2_c`
+  (page 108).
+* `page109_cor1`, `page109_cor1_c` (Corollaire 1, page 109, and its margin: `f` quasi-compact iff
+  `f^cons` proper), `page109_cor2_a_c`, `page109_cor2_b_c`, `page109_cor2_bijective`
+  (Corollaire 2), `page109_cor3_i`, `page109_cor3_ii`, `page109_cor3_iii`,
+  `page109_cor3_iii_compact` (Corollaire 3; (iii) in both directions for `Y` quasi-compact).
+* `page110_cor1` (Corollaire 1, page 110): for a quasi-separated scheme the affine open sets
+  satisfy these hypotheses and `X^cons` is locally compact.
 
 ## Not formalised
 
 The Lemme of page 104 for « localement constructible », and b) for `X` not quasi-compact
 (the proof of `page103_iii` uses instead its local form `isConstructible_image_inter`).
-Corollaires 1–2 of page 105, the local statements of
-Prop. 2 and pages 108–109, and Corollaire 2 (iii)–(iv) of page 110. Page 110,
+The Exemple of page 81 (schemes, sets locally cut by finitely
+many equations), page 83 (i) ⇒ (ii), Corollaire 3 (iii) of page 109 « ⇐ » for `Y` not
+quasi-compact, and Corollaire 2 (iii)–(iv) of page 110. Page 110,
 Corollaire 2 asks « quasi-noethérien »; the proof here uses only quasi-compact and
 quasi-separated, which is how the page itself glosses the word.
 
 ## References
 
-* A. Grothendieck, folder 91, pages 103–110 (« Topologie constructible »)
+* A. Grothendieck, folder 91, pages 81–83 and 103–110 (« Topologie constructible »)
 * [EGA] 0_III 9.1; Stacks Project, tags 005I, 0901
 -/
 
@@ -398,6 +422,119 @@ theorem page103_iii {E : Set X} (hE : IsConstructible E) :
 
 end Lemma104
 
+section Page81
+
+/-- A constructible set is retrocompact. -/
+theorem isRetrocompact_of_isConstructible {E : Set X} (hE : IsConstructible E) :
+    IsRetrocompact E := fun _ hC hCo => by
+  rw [Set.inter_comm]
+  exact isCompact_inter_of_isConstructible hE hC hCo
+
+/-- An open set is constructible iff it is retrocompact. -/
+theorem isConstructible_iff_isRetrocompact_of_isOpen {U : Set X} (hU : IsOpen U) :
+    IsConstructible U ↔ IsRetrocompact U :=
+  ⟨isRetrocompact_of_isConstructible, fun h => h.isConstructible hU⟩
+
+variable {B : Set (Set X)} (hB : IsTopologicalBasis B) (hBr : ∀ U ∈ B, IsRetrocompact U)
+include hB hBr
+
+/-- If `Z ∩ U` is constructible in an open set `U` and `V ⊆ U` is a retrocompact open set of the
+base, `V ∩ Z` is constructible in `X`. -/
+theorem isConstructible_inter_of_subset {Z U V : Set X}
+    (hZ : IsConstructible (U ↓∩ Z)) (hV : V ∈ B) (hVU : V ⊆ U) : IsConstructible (V ∩ Z) := by
+  have hVo := hB.isOpen hV
+  have h1 : IsConstructible (V ↓∩ Z) :=
+    (hZ.preimage_of_isOpenEmbedding (IsOpenEmbedding.id.restrict hVU hVo) :)
+  have h2 := h1.image_of_isOpenEmbedding hVo.isOpenEmbedding_subtypeVal (by simpa using hBr V hV)
+  rwa [Subtype.image_preimage_coe] at h2
+
+/-- **Page 81.** `X` quasi-compact, every point with a fundamental system of retrocompact
+(open) neighbourhoods, i.e. a base of retrocompact open sets: `Z` is constructible in `X` iff
+`Z` is quasi-compact and every `x ∈ Z` has an open neighbourhood `U` with `Z ∩ U` constructible
+in `U` (« Nécessité évidente », « Suffisance »). -/
+@[montpellier "91, 81"]
+theorem page81 [CompactSpace X] {Z : Set X} :
+    IsConstructible Z ↔
+      IsCompact Z ∧ ∀ x ∈ Z, ∃ U, IsOpen U ∧ x ∈ U ∧ IsConstructible (U ↓∩ Z) := by
+  refine ⟨fun hZ => ⟨?_, fun x _ => ⟨Set.univ, isOpen_univ, Set.mem_univ x,
+      hZ.preimage_of_isOpenEmbedding isOpen_univ.isOpenEmbedding_subtypeVal⟩⟩, ?_⟩
+  · simpa using isCompact_inter_of_isConstructible hZ isCompact_univ isOpen_univ
+  rintro ⟨hZc, hloc⟩
+  choose U hUo hxU hUZ using hloc
+  have hV : ∀ x : Z, ∃ V ∈ B, (x : X) ∈ V ∧ V ⊆ U x x.property := fun x =>
+    hB.exists_subset_of_mem_open (hxU x x.property) (hUo x x.property)
+  choose V hVB hxV hVU using hV
+  obtain ⟨t, ht⟩ := hZc.elim_finite_subcover V (fun x => hB.isOpen (hVB x))
+    (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxV ⟨x, hx⟩⟩)
+  have hEq : Z = ⋃ x ∈ t, V x ∩ Z := by
+    refine subset_antisymm (fun y hy => ?_) (Set.iUnion₂_subset fun _ _ => Set.inter_subset_right)
+    obtain ⟨x, hxt, hyx⟩ := Set.mem_iUnion₂.1 (ht hy)
+    exact Set.mem_iUnion₂.2 ⟨x, hxt, hyx, hy⟩
+  rw [hEq]
+  exact IsConstructible.biUnion t.finite_toSet fun x _ =>
+    isConstructible_inter_of_subset hB hBr (hUZ x x.property) (hVB x) (hVU x)
+
+/-- **Page 81, Corollaire.** Under the hypotheses of `page81`, a locally closed `Z` is
+constructible iff it is quasi-compact and every `x ∈ Z` has an open neighbourhood `U` with
+`Z ∩ U` closed and constructible in `U`. -/
+@[montpellier "91, 81"]
+theorem page81_cor [CompactSpace X] {Z : Set X} (hZ : IsLocallyClosed Z) :
+    IsConstructible Z ↔ IsCompact Z ∧
+      ∀ x ∈ Z, ∃ U, IsOpen U ∧ x ∈ U ∧ IsClosed (U ↓∩ Z) ∧ IsConstructible (U ↓∩ Z) := by
+  refine ⟨fun h => ⟨((page81 hB hBr).1 h).1, ?_⟩, fun h => (page81 hB hBr).2
+    ⟨h.1, fun x hx => ?_⟩⟩
+  · obtain ⟨U, Z', hU, hZ', rfl⟩ := hZ
+    intro x hx
+    refine ⟨U, hU, hx.1, ?_, h.preimage_of_isOpenEmbedding hU.isOpenEmbedding_subtypeVal⟩
+    have : U ↓∩ (U ∩ Z') = U ↓∩ Z' := by ext y; simp
+    rw [this]
+    exact hZ'.preimage continuous_subtypeVal
+  · obtain ⟨U, hU, hxU, -, hc⟩ := h.2 x hx
+    exact ⟨U, hU, hxU, hc⟩
+
+/-- **Page 81, Corollaire**, second form: `Z ∩ U` closed and constructible in `U` « i.e.
+`U − Z ∩ U` rétrocompact dans `U` ». -/
+@[montpellier "91, 81"]
+theorem page81_cor_retrocompact [CompactSpace X] {Z : Set X} (hZ : IsLocallyClosed Z) :
+    IsConstructible Z ↔ IsCompact Z ∧
+      ∀ x ∈ Z, ∃ U, IsOpen U ∧ x ∈ U ∧ IsClosed (U ↓∩ Z) ∧ IsRetrocompact (U ↓∩ Z)ᶜ := by
+  rw [page81_cor hB hBr hZ]
+  refine and_congr_right fun _ => forall₂_congr fun x _ => exists_congr fun U => ?_
+  refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun hc => ?_
+  rw [← isConstructible_compl]
+  exact isConstructible_iff_isRetrocompact_of_isOpen hc.isOpen_compl
+
+end Page81
+
+/-- **Page 83**, (ii) ⇒ (i). With a base of retrocompact open sets (the boxed hypothesis), if a
+quasi-compact open `U` meets a closed set `T` (irreducible on the page, not needed here) and
+`U − U ∩ T` is quasi-compact, then `Z = U ∩ T` is a non-empty open part of `T` constructible in
+`X`. The page states the converse too; the leaf is torn below (ii) and has no proof, and
+« ouverte » in (i) is doubtful (question 20). -/
+@[montpellier "91, 83"]
+theorem page83_ii_i {B : Set (Set X)} (hB : IsTopologicalBasis B)
+    (hBr : ∀ U ∈ B, IsRetrocompact U) {T U : Set X} (hT : IsClosed T)
+    (hU : IsOpen U) (hUc : IsCompact U)
+    (hUT : (U ∩ T).Nonempty) (hUTc : IsCompact (U \ T)) :
+    ∃ Z ⊆ T, (∃ O, IsOpen O ∧ Z = O ∩ T) ∧ Z.Nonempty ∧ IsConstructible Z := by
+  have retro : ∀ W : Set X, IsOpen W → IsCompact W → IsRetrocompact W := by
+    intro W hWo hWc
+    have h : ∀ x ∈ W, ∃ V ∈ B, x ∈ V ∧ V ⊆ W := fun x hx =>
+      hB.exists_subset_of_mem_open hx hWo
+    choose V hVB hxV hVW using h
+    obtain ⟨t, ht⟩ := hWc.elim_finite_subcover (fun x : W => V x x.property)
+      (fun x => hB.isOpen (hVB _ x.property)) (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxV x hx⟩)
+    have : W = ⋃ x ∈ t, V x x.property :=
+      subset_antisymm ht (Set.iUnion₂_subset fun x _ => hVW _ x.property)
+    rw [this]
+    exact IsRetrocompact.biUnion t.finite_toSet fun x _ => hBr _ (hVB _ x.property)
+  have hTc : IsOpen (U \ T) := hU.sdiff hT
+  refine ⟨U ∩ T, Set.inter_subset_right, ⟨U, hU, rfl⟩, hUT, ?_⟩
+  have : U ∩ T = U \ (U \ T) := by ext y; simp
+  rw [this]
+  exact ((retro U hU hUc).isConstructible hU).sdiff
+    ((retro _ hTc hUTc).isConstructible hTc)
+
 section Spectral
 
 variable [CompactSpace X] [QuasiSeparatedSpace X] [PrespectralSpace X]
@@ -478,5 +615,545 @@ theorem page107_prop2_i {Y : Type*} [TopologicalSpace Y] {f : X → Y} (hf : Con
     (hret : ∀ V : Set Y, IsOpen V → IsRetrocompact V → IsRetrocompact (f ⁻¹' V))
     {E : Set Y} (hE : IsConstructible E) : IsConstructible (f ⁻¹' E) :=
   hE.preimage hf hret
+
+section Page105
+
+/-- With a base of retrocompact open sets, a quasi-compact open set is retrocompact (the boxed
+remark of page 83). -/
+theorem isRetrocompact_of_isCompact_of_isOpen {B : Set (Set X)} (hB : IsTopologicalBasis B)
+    (hBr : ∀ U ∈ B, IsRetrocompact U) {W : Set X} (hWo : IsOpen W) (hWc : IsCompact W) :
+    IsRetrocompact W := by
+  have h : ∀ x ∈ W, ∃ V ∈ B, x ∈ V ∧ V ⊆ W := fun x hx => hB.exists_subset_of_mem_open hx hWo
+  choose V hVB hxV hVW using h
+  obtain ⟨t, ht⟩ := hWc.elim_finite_subcover (fun x : W => V x x.property)
+    (fun x => hB.isOpen (hVB _ x.property)) (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxV x hx⟩)
+  have : W = ⋃ x ∈ t, V x x.property :=
+    subset_antisymm ht (Set.iUnion₂_subset fun x _ => hVW _ x.property)
+  rw [this]
+  exact IsRetrocompact.biUnion t.finite_toSet fun x _ => hBr _ (hVB _ x.property)
+
+/-- A quasi-compact set `K` inside an open set `O` lies in a finite union of elements of a base
+contained in `O`. -/
+theorem exists_finite_subset_basis {B : Set (Set X)} (hB : IsTopologicalBasis B) {K O : Set X}
+    (hK : IsCompact K) (hO : IsOpen O) (hKO : K ⊆ O) :
+    ∃ t ⊆ B, t.Finite ∧ K ⊆ ⋃₀ t ∧ ⋃₀ t ⊆ O := by
+  obtain ⟨b, hbB, hbf, hKb⟩ := hK.elim_finite_subcover_image (b := {V | V ∈ B ∧ V ⊆ O})
+    (c := id) (fun V hV => hB.isOpen hV.1) (fun x hx => by
+      obtain ⟨V, hVB, hxV, hVO⟩ := hB.exists_subset_of_mem_open (hKO hx) hO
+      exact Set.mem_iUnion₂.2 ⟨V, ⟨hVB, hVO⟩, hxV⟩)
+  refine ⟨b, fun V hV => (hbB hV).1, hbf, fun x hx => ?_,
+    Set.sUnion_subset fun V hV => (hbB hV).2⟩
+  obtain ⟨V, hV, hxV⟩ := Set.mem_iUnion₂.1 (hKb hx)
+  exact ⟨V, hV, hxV⟩
+
+variable {B : Set (Set X)} (hB : IsTopologicalBasis B) (hBr : ∀ U ∈ B, IsRetrocompact U)
+  (hBc : ∀ U ∈ B, @IsCompact X (consTop X) U)
+include hB hBr hBc
+
+omit hBc in
+theorem isOpen_consTop_of_mem {U : Set X} (hU : U ∈ B) : IsOpen[consTop X] U :=
+  isOpen_consTop ((hBr U hU).isLocallyConstructible (hB.isOpen hU))
+
+/-- **Corollaire 1 (iv), page 105.** If the `Uᵢ` of the base are quasi-compact for the
+constructible topology, the `Uᵢ^cons` (the constructible topology of `Uᵢ`) are quasi-compact. -/
+@[montpellier "91, 105"]
+theorem page105_iv {U : Set X} (hU : U ∈ B) : @CompactSpace U (consTop U) := by
+  rw [page103_iii_open hB hBr (hB.isOpen hU) (hBr U hU)]
+  exact (@isCompact_iff_compactSpace X (consTop X) U).1 (hBc U hU)
+
+/-- **Corollaire 1 (v), page 105**, first equivalence: a closed set of `X^cons` is
+quasi-compact in `X^cons` iff it is quasi-compact in `X`. -/
+@[montpellier "91, 105"]
+theorem page105_v {E : Set X} (hE : IsClosed[consTop X] E) :
+    @IsCompact X (consTop X) E ↔ IsCompact E := by
+  refine ⟨fun h => by
+    simpa using @IsCompact.image X X (consTop X) _ E id h
+      (continuous_id_of_le (page103_i hB hBr)), fun h => ?_⟩
+  obtain ⟨t, htB, htf, hEt, -⟩ := exists_finite_subset_basis hB h isOpen_univ (Set.subset_univ E)
+  exact @IsCompact.of_isClosed_subset X (consTop X) _ _
+    (@Set.Finite.isCompact_sUnion X (consTop X) _ htf fun V hV => hBc V (htB hV)) hE hEt
+
+omit hBr hBc in
+/-- **Corollaire 1 (v), page 105**, second equivalence: `E` is quasi-compact in `X` iff it is
+contained in a finite union of the `Uᵢ`. -/
+@[montpellier "91, 105"]
+theorem page105_v' (hBq : ∀ U ∈ B, IsCompact U) {E : Set X} (hE : IsClosed E) :
+    IsCompact E ↔ ∃ t ⊆ B, t.Finite ∧ E ⊆ ⋃₀ t := by
+  refine ⟨fun h => ?_, fun ⟨t, htB, htf, hEt⟩ => ?_⟩
+  · obtain ⟨t, htB, htf, hEt, -⟩ := exists_finite_subset_basis hB h isOpen_univ
+      (Set.subset_univ E)
+    exact ⟨t, htB, htf, hEt⟩
+  · exact (htf.isCompact_sUnion fun V hV => hBq V (htB hV)).of_isClosed_subset hE hEt
+
+/-- The elements of the base are quasi-compact in `X`. -/
+theorem isCompact_of_mem {U : Set X} (hU : U ∈ B) : IsCompact U := by
+  simpa using @IsCompact.image X X (consTop X) _ U id (hBc U hU)
+    (continuous_id_of_le (page103_i hB hBr))
+
+omit hBc in
+/-- `X^cons` is Hausdorff for `X` `T₀` (Prop. 1 (ii)). -/
+theorem t2Space_consTop [T0Space X] : @T2Space X (consTop X) :=
+  @TotallySeparatedSpace.t2Space X (consTop X) (page103_ii_totallySeparated hB hBr)
+
+/-- Every point has a neighbourhood quasi-compact for `X^cons`. -/
+theorem weaklyLocallyCompactSpace_consTop : @WeaklyLocallyCompactSpace X (consTop X) := by
+  refine @WeaklyLocallyCompactSpace.mk X (consTop X) fun x => ?_
+  obtain ⟨U, hUB, hxU, -⟩ := hB.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
+  exact ⟨U, hBc U hUB, @IsOpen.mem_nhds X (consTop X) _ _ (isOpen_consTop_of_mem hB hBr hUB) hxU⟩
+
+/-- **Corollaire 1 (vi), page 105.** `X^cons` is locally compact (Hausdorff, as in Bourbaki)
+iff `X` is `T₀`. -/
+@[montpellier "91, 105"]
+theorem page105_vi :
+    (@T2Space X (consTop X) ∧ @LocallyCompactSpace X (consTop X)) ↔ T0Space X := by
+  refine ⟨fun ⟨h, _⟩ => page103_ii_converse, fun h => ?_⟩
+  have h2 := t2Space_consTop hB hBr
+  have hw := weaklyLocallyCompactSpace_consTop hB hBr hBc
+  exact ⟨h2, inferInstance⟩
+
+/-- **Corollaire 1 (vi), page 105**, « [cpct] »: `X^cons` is compact (and Hausdorff) iff `X` is
+`T₀` and quasi-compact. -/
+@[montpellier "91, 105"]
+theorem page105_vi_compact :
+    (@T2Space X (consTop X) ∧ @CompactSpace X (consTop X)) ↔ T0Space X ∧ CompactSpace X := by
+  refine ⟨fun ⟨h, hc⟩ => ⟨page103_ii_converse, ?_⟩, fun ⟨h0, hc⟩ => ?_⟩
+  · have := @IsCompact.image X X (consTop X) _ Set.univ id (@isCompact_univ X (consTop X) hc)
+      (continuous_id_of_le (page103_i hB hBr))
+    rw [Set.image_id] at this
+    exact ⟨this⟩
+  · refine ⟨t2Space_consTop hB hBr, @CompactSpace.mk X (consTop X) ?_⟩
+    exact (page105_v hB hBr hBc (@isClosed_univ X (consTop X))).2 isCompact_univ
+
+omit hBc in
+/-- A set open and closed in `X^cons`, with `X^cons` compact, is constructible. -/
+theorem isConstructible_of_isClopen [hc : @CompactSpace X (consTop X)] {E : Set X}
+    (hE : @IsClopen X (consTop X) E) : IsConstructible E := by
+  have hbasis := page103_0 hB hBr
+  have hEc : @IsCompact X (consTop X) E := @IsClosed.isCompact X (consTop X) E hc hE.1
+  have hEu := @IsTopologicalBasis.open_eq_sUnion' X (consTop X) _ hbasis E hE.2
+  let ι := {s : Set X // IsConstructible s ∧ s ⊆ E}
+  have hUo : ∀ i : ι, @IsOpen X (consTop X) i.val := fun i =>
+    @IsTopologicalBasis.isOpen X (consTop X) _ _ hbasis i.property.1
+  have hcov : E ⊆ ⋃ i : ι, i.val := by
+    intro x hx
+    rw [hEu] at hx
+    obtain ⟨s, hs, hxs⟩ := hx
+    exact Set.mem_iUnion.2 ⟨⟨s, hs⟩, hxs⟩
+  obtain ⟨t, ht⟩ := @IsCompact.elim_finite_subcover X (consTop X) E ι hEc
+    (fun i => i.val) hUo hcov
+  have hEeq : E = ⋃ i ∈ t, (i.val : Set X) :=
+    le_antisymm ht (Set.iUnion₂_subset fun i _ => i.property.2)
+  rw [hEeq]
+  exact IsConstructible.biUnion t.finite_toSet fun i _ => i.property.1
+
+/-- **Corollaire 2, page 106**, without `X` quasi-compact: `E` is closed in `X^cons` iff each
+`E ∩ Uᵢ` is quasi-compact for the constructible topology (« `E` loc. cpct pour la top.
+constructible »; the constructible topology of `Uᵢ` is induced by that of `X`,
+`page103_iii_open`). -/
+@[montpellier "91, 106"]
+theorem page106_local [T0Space X] {E : Set X} :
+    IsClosed[consTop X] E ↔ ∀ U ∈ B, @IsCompact X (consTop X) (E ∩ U) := by
+  have h2 := t2Space_consTop hB hBr
+  refine ⟨fun hE U hU => @IsCompact.inter_left X (consTop X) _ _ (hBc U hU) hE, fun h => ?_⟩
+  rw [← @isOpen_compl_iff X E (consTop X)]
+  refine @isOpen_iff_forall_mem_open X (consTop X) Eᶜ |>.2 fun x hx => ?_
+  obtain ⟨U, hUB, hxU, -⟩ := hB.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
+  refine ⟨U \ (E ∩ U), fun y hy hyE => hy.2 ⟨hyE, hy.1⟩,
+    @IsOpen.sdiff X _ _ (consTop X) (isOpen_consTop_of_mem hB hBr hUB)
+      (@IsCompact.isClosed X (consTop X) h2 _ (h U hUB)), hxU, fun h' => hx h'.1⟩
+
+section Compact
+
+variable [CompactSpace X] [T0Space X]
+
+/-- **Corollaire 2, page 106.** `X` quasi-compact and `T₀`, with a base of retrocompact open
+sets quasi-compact for the constructible topology: `E` is closed in `X^cons` (a)) iff it is
+compact in `X^cons` (b)). -/
+@[montpellier "91, 106"]
+theorem page106_cor2 {E : Set X} : IsClosed[consTop X] E ↔ @IsCompact X (consTop X) E := by
+  obtain ⟨h2, hc⟩ := (page105_vi_compact hB hBr hBc).2 ⟨inferInstance, inferInstance⟩
+  exact ⟨fun h => @IsClosed.isCompact X (consTop X) E hc h,
+    fun h => @IsCompact.isClosed X (consTop X) h2 E h⟩
+
+omit [CompactSpace X] [T0Space X] hBc in
+/-- **Corollaire 2 b), page 106**, the « i.e. »: compactness for the constructible topology is
+the finite subcover property for covers by constructible sets. -/
+@[montpellier "91, 106"]
+theorem page106_cor2_b {E : Set X} : @IsCompact X (consTop X) E ↔
+    ∀ P : Set (Set X), (∀ s ∈ P, IsConstructible s) → E ⊆ ⋃₀ P →
+      ∃ Q ⊆ P, Q.Finite ∧ E ⊆ ⋃₀ Q := by
+  have hbasis := page103_0 hB hBr
+  refine ⟨fun h P hP hEP => ?_, fun h => ?_⟩
+  · obtain ⟨Q, hQP, hQf, hEQ⟩ := @IsCompact.elim_finite_subcover_image X (Set X) (consTop X) E P
+      id h (fun s hs => @IsTopologicalBasis.isOpen X (consTop X) _ _ hbasis (hP s hs))
+      (by simpa [Set.sUnion_eq_biUnion] using hEP)
+    exact ⟨Q, hQP, hQf, by simpa [Set.sUnion_eq_biUnion] using hEQ⟩
+  · exact @isCompact_generateFrom X (consTop X) _
+      (IsTopologicalBasis.eq_generateFrom (t := consTop X) hbasis) E fun P hP hEP => h P hP hEP
+
+/-- **Corollaire 3, page 106**, a) ⇔ c): under the hypotheses of Corollaire 2, `E` and `X − E`
+are analytic (closed in `X^cons`) iff `E` is constructible. -/
+@[montpellier "91, 106"]
+theorem page106_cor3 {E : Set X} :
+    (IsClosed[consTop X] E ∧ IsClosed[consTop X] Eᶜ) ↔ IsConstructible E := by
+  obtain ⟨-, hc⟩ := (page105_vi_compact hB hBr hBc).2 ⟨inferInstance, inferInstance⟩
+  refine ⟨fun ⟨h1, h2⟩ => isConstructible_of_isClopen hB hBr
+    ⟨h1, by simpa using (@isOpen_compl_iff X Eᶜ (consTop X)).2 h2⟩, fun h => ?_⟩
+  have := isClopen_consTop_of_isConstructible h
+  exact ⟨this.1, @IsOpen.isClosed_compl X (consTop X) _ this.2⟩
+
+/-- **Corollaire 3, page 106**, b) ⇔ c): `E` is open and closed in `X^cons` iff it is
+constructible. -/
+@[montpellier "91, 106"]
+theorem page106_cor3_b {E : Set X} : @IsClopen X (consTop X) E ↔ IsConstructible E := by
+  obtain ⟨-, hc⟩ := (page105_vi_compact hB hBr hBc).2 ⟨inferInstance, inferInstance⟩
+  exact ⟨isConstructible_of_isClopen hB hBr, isClopen_consTop_of_isConstructible⟩
+
+end Compact
+
+end Page105
+
+section Page107
+
+variable {Y : Type*} [TopologicalSpace Y]
+
+/-- **Proposition 2 (i), page 107**, for « loc. constructible », with the page's hypothesis: for
+every pair of open sets `V ⊆ U` of `Y` with `V` retrocompact in `U`, `f⁻¹(V)` is retrocompact in
+`f⁻¹(U)`. Then the inverse image of a locally constructible set is locally constructible. -/
+@[montpellier "91, 107"]
+theorem page107_prop2_i_loc {f : X → Y} (hf : Continuous f)
+    (hret : ∀ U V : Set Y, IsOpen U → IsOpen V → V ⊆ U → IsRetrocompact (U ↓∩ V) →
+      IsRetrocompact ((f ⁻¹' U) ↓∩ (f ⁻¹' V)))
+    {E : Set Y} (hE : IsLocallyConstructible E) : IsLocallyConstructible (f ⁻¹' E) := by
+  intro x
+  obtain ⟨Z, hZx, hZo, hZE⟩ := hE (f x)
+  refine ⟨f ⁻¹' Z, hf.continuousAt.preimage_mem_nhds hZx, hZo.preimage hf, ?_⟩
+  have hg : Continuous (Z.restrictPreimage f) := hf.restrictPreimage
+  refine (IsConstructible.preimage (f := Z.restrictPreimage f) (s := Z ↓∩ E) hg
+    (fun W hWo hWr => ?_) hZE :)
+  have hVo : IsOpen (((↑) : Z → Y) '' W) := hZo.isOpenMap_subtypeVal W hWo
+  have hW : Z ↓∩ (((↑) : Z → Y) '' W) = W := Set.preimage_image_eq W Subtype.val_injective
+  have h := hret Z _ hZo hVo (Subtype.coe_image_subset Z W) (by rwa [hW])
+  have hEq : Z.restrictPreimage f ⁻¹' W = (f ⁻¹' Z) ↓∩ (f ⁻¹' (((↑) : Z → Y) '' W)) := by
+    ext y
+    simp only [Set.mem_preimage, Set.mem_image]
+    constructor
+    · intro hy
+      exact ⟨_, hy, rfl⟩
+    · rintro ⟨w, hw, hwy⟩
+      have : w = Z.restrictPreimage f y := Subtype.ext hwy
+      rwa [← this]
+  rw [hEq]
+  exact h
+
+/-- **Proposition 2 (ii), page 107.** Under the hypothesis of (i), `f` is continuous from
+`X^cons` to `Y^cons`: the inverse image of an analytic set is analytic. -/
+@[montpellier "91, 107"]
+theorem page107_prop2_ii {f : X → Y} (hf : Continuous f)
+    (hret : ∀ U V : Set Y, IsOpen U → IsOpen V → V ⊆ U → IsRetrocompact (U ↓∩ V) →
+      IsRetrocompact ((f ⁻¹' U) ↓∩ (f ⁻¹' V))) :
+    Continuous[consTop X, consTop Y] f := by
+  refine continuous_generateFrom_iff (t := consTop X) |>.2 fun s hs => ?_
+  exact isOpen_consTop (page107_prop2_i_loc hf hret hs)
+
+end Page107
+
+section Page108
+
+variable {B : Set (Set X)} (hB : IsTopologicalBasis B) (hBq : ∀ U ∈ B, IsCompact U)
+include hB hBq
+
+omit hBq in
+/-- A quasi-compact open set is a finite union of elements of a base. -/
+theorem eq_sUnion_of_isCompact {W : Set X} (hWo : IsOpen W) (hWc : IsCompact W) :
+    ∃ t ⊆ B, t.Finite ∧ W = ⋃₀ t := by
+  obtain ⟨t, htB, htf, hWt, htW⟩ := exists_finite_subset_basis hB hWc hWo subset_rfl
+  exact ⟨t, htB, htf, subset_antisymm hWt htW⟩
+
+/-- **Proposition, page 108.** `X` with a base of quasi-compact open sets `Uᵢ`: a map
+`f : X' → X` is quasi-compact (inverse images of quasi-compact open sets are quasi-compact) iff
+the `f⁻¹(Uᵢ)` are quasi-compact. (The continuity of `f`, assumed on the page, is not needed.) -/
+@[montpellier "91, 108"]
+theorem page108_prop {X' : Type*} [TopologicalSpace X'] {f : X' → X} :
+    (∀ U : Set X, IsOpen U → IsCompact U → IsCompact (f ⁻¹' U)) ↔
+      ∀ U ∈ B, IsCompact (f ⁻¹' U) := by
+  refine ⟨fun h U hU => h U (hB.isOpen hU) (hBq U hU), fun h U hUo hUc => ?_⟩
+  obtain ⟨t, htB, htf, rfl⟩ := eq_sUnion_of_isCompact hB hUo hUc
+  rw [Set.preimage_sUnion]
+  exact htf.isCompact_biUnion fun V hV => h V (htB hV)
+
+/-- **Proposition, page 108**, « Donc »: a subspace `X'` is retrocompact in `X` iff the
+`X' ∩ Uᵢ` are quasi-compact. -/
+@[montpellier "91, 108"]
+theorem page108_prop_subspace {X' : Set X} :
+    IsRetrocompact X' ↔ ∀ U ∈ B, IsCompact (X' ∩ U) := by
+  refine ⟨fun h U hU => h (hBq U hU) (hB.isOpen hU), fun h U hUc hUo => ?_⟩
+  obtain ⟨t, htB, htf, rfl⟩ := eq_sUnion_of_isCompact hB hUo hUc
+  rw [Set.sUnion_eq_biUnion, Set.inter_iUnion₂]
+  exact htf.isCompact_biUnion fun V hV => h V (htB hV)
+
+/-- **Corollaire, page 108.** The `Uᵢ` are retrocompact in `X` iff every quasi-compact open set
+of `X` is. -/
+@[montpellier "91, 108"]
+theorem page108_cor :
+    (∀ U ∈ B, IsRetrocompact U) ↔ ∀ U : Set X, IsOpen U → IsCompact U → IsRetrocompact U := by
+  refine ⟨fun h U hUo hUc => ?_, fun h U hU => h U (hB.isOpen hU) (hBq U hU)⟩
+  obtain ⟨t, htB, htf, rfl⟩ := eq_sUnion_of_isCompact hB hUo hUc
+  exact IsRetrocompact.sUnion htf fun V hV => h V (htB hV)
+
+/-- **Corollaire, page 108**, (a) ⇔ (b): if the `Uᵢ` are retrocompact, for `f : X' → X`
+continuous, `f⁻¹(U)` is retrocompact for every retrocompact open `U` iff the `f⁻¹(Uᵢ)` are. -/
+@[montpellier "91, 108"]
+theorem page108_cor2 (hBr : ∀ U ∈ B, IsRetrocompact U) {X' : Type*} [TopologicalSpace X']
+    {f : X' → X} (hf : Continuous f) :
+    (∀ U : Set X, IsOpen U → IsRetrocompact U → IsRetrocompact (f ⁻¹' U)) ↔
+      ∀ U ∈ B, IsRetrocompact (f ⁻¹' U) := by
+  refine ⟨fun h U hU => h U (hB.isOpen hU) (hBr U hU), fun h U hUo hUr V hVc hVo => ?_⟩
+  obtain ⟨s, hsB, hsf, hVs, -⟩ := exists_finite_subset_basis hB (hVc.image hf) isOpen_univ
+    (Set.subset_univ _)
+  have hWo : IsOpen (⋃₀ s) := isOpen_sUnion fun W hW => hB.isOpen (hsB hW)
+  have hWc : IsCompact (⋃₀ s) := hsf.isCompact_sUnion fun W hW => hBq W (hsB hW)
+  obtain ⟨t, htB, htf, ht⟩ := eq_sUnion_of_isCompact hB (hUo.inter hWo) (hUr hWc hWo)
+  have hEq : f ⁻¹' U ∩ V = ⋃ W ∈ t, f ⁻¹' W ∩ V := by
+    rw [← Set.iUnion₂_inter, ← Set.preimage_iUnion₂, ← Set.sUnion_eq_biUnion, ← ht]
+    ext x
+    refine ⟨fun ⟨hxU, hxV⟩ => ⟨⟨hxU, hVs ⟨x, hxV, rfl⟩⟩, hxV⟩, fun ⟨⟨hxU, _⟩, hxV⟩ => ⟨hxU, hxV⟩⟩
+  rw [hEq]
+  exact htf.isCompact_biUnion fun W hW => h W (htB hW) hVc hVo
+
+omit [TopologicalSpace X] hB hBq in
+/-- **Corollaire, page 108**, (b) ⇔ (c): if `X'` has a base of quasi-compact open sets `U'ⱼ`,
+the `f⁻¹(Uᵢ)` are retrocompact iff the `f⁻¹(Uᵢ) ∩ U'ⱼ` are quasi-compact. -/
+@[montpellier "91, 108"]
+theorem page108_cor2_c {X' : Type*} [TopologicalSpace X'] {B' : Set (Set X')}
+    (hB' : IsTopologicalBasis B') (hB'q : ∀ U ∈ B', IsCompact U) {f : X' → X} :
+    (∀ U ∈ B, IsRetrocompact (f ⁻¹' U)) ↔ ∀ U ∈ B, ∀ U' ∈ B', IsCompact (f ⁻¹' U ∩ U') :=
+  forall₂_congr fun _ _ => page108_prop_subspace hB' hB'q
+
+end Page108
+
+section Page109
+
+variable {Y : Type*} [TopologicalSpace Y]
+  {B : Set (Set X)} (hB : IsTopologicalBasis B) (hBr : ∀ U ∈ B, IsRetrocompact U)
+  (hBc : ∀ U ∈ B, @IsCompact X (consTop X) U)
+  {C : Set (Set Y)} (hC : IsTopologicalBasis C) (hCr : ∀ U ∈ C, IsRetrocompact U)
+  (hCc : ∀ U ∈ C, @IsCompact Y (consTop Y) U)
+  {f : X → Y} (hf : Continuous f)
+  (hqc : ∀ U : Set Y, IsOpen U → IsCompact U → IsCompact (f ⁻¹' U))
+include hB hBr hBc hC hCr hCc hf
+
+include hqc in
+omit hBc in
+/-- A quasi-compact `f` pulls retrocompact open sets back to retrocompact sets. -/
+theorem isRetrocompact_preimage_of_quasiCompact {V : Set Y} (hVo : IsOpen V)
+    (hVr : IsRetrocompact V) : IsRetrocompact (f ⁻¹' V) := by
+  intro K hKc hKo
+  obtain ⟨s, hsC, hsf, hKs, -⟩ := exists_finite_subset_basis hC (hKc.image hf) isOpen_univ
+    (Set.subset_univ _)
+  have hWo : IsOpen (⋃₀ s) := isOpen_sUnion fun W hW => hC.isOpen (hsC hW)
+  have hWc : IsCompact (⋃₀ s) :=
+    hsf.isCompact_sUnion fun W hW => isCompact_of_mem hC hCr hCc (hsC hW)
+  have h1 : IsCompact (f ⁻¹' (V ∩ ⋃₀ s)) := hqc _ (hVo.inter hWo) (hVr hWc hWo)
+  have h2 := isRetrocompact_of_isCompact_of_isOpen hB hBr hKo hKc h1
+    ((hVo.inter hWo).preimage hf)
+  have hEq : f ⁻¹' V ∩ K = K ∩ f ⁻¹' (V ∩ ⋃₀ s) := by
+    ext x
+    exact ⟨fun ⟨hxV, hxK⟩ => ⟨hxK, hxV, hKs ⟨x, hxK, rfl⟩⟩, fun ⟨hxK, hxV, _⟩ => ⟨hxV, hxK⟩⟩
+  rw [hEq]
+  exact h2
+
+include hqc in
+omit hBc in
+/-- A quasi-compact `f` is continuous from `X^cons` to `Y^cons`. -/
+theorem continuous_consTop_of_quasiCompact : Continuous[consTop X, consTop Y] f := by
+  rw [IsTopologicalBasis.eq_generateFrom (t := consTop Y) (page103_0 hC hCr)]
+  refine continuous_generateFrom_iff (t := consTop X) |>.2 fun s hs => isOpen_consTop ?_
+  exact (IsConstructible.preimage hf (fun V hVo hVr =>
+    isRetrocompact_preimage_of_quasiCompact hB hBr hC hCr hCc hf hqc hVo hVr)
+      hs).isLocallyConstructible
+
+/-- **Corollaire 1, page 109.** `X`, `Y` `T₀`, each with a base of retrocompact open sets
+quasi-compact for the constructible topology, `f : X → Y` continuous: (a) `f` is quasi-compact
+iff (b) `f^cons : X^cons → Y^cons` is a proper map (of locally compact spaces). -/
+@[montpellier "91, 109"]
+theorem page109_cor1 [T0Space X] [T0Space Y] :
+    (∀ U : Set Y, IsOpen U → IsCompact U → IsCompact (f ⁻¹' U)) ↔
+      @IsProperMap X Y (consTop X) (consTop Y) f := by
+  have h2Y := t2Space_consTop hC hCr
+  have hwY := weaklyLocallyCompactSpace_consTop hC hCr hCc
+  rw [@isProperMap_iff_isCompact_preimage X Y (consTop X) (consTop Y) _ _ f]
+  refine ⟨fun hqc => ⟨continuous_consTop_of_quasiCompact hB hBr hC hCr hCc hf hqc,
+    fun K hK => ?_⟩, fun ⟨_, hpre⟩ U hUo hUc => ?_⟩
+  · have hKY : IsCompact K := by
+      simpa using @IsCompact.image Y Y (consTop Y) _ K id hK
+        (continuous_id_of_le (page103_i hC hCr))
+    obtain ⟨s, hsC, hsf, hKs, -⟩ := exists_finite_subset_basis hC hKY isOpen_univ
+      (Set.subset_univ K)
+    have hWo : IsOpen (⋃₀ s) := isOpen_sUnion fun W hW => hC.isOpen (hsC hW)
+    have hWc : IsCompact (⋃₀ s) :=
+      hsf.isCompact_sUnion fun W hW => isCompact_of_mem hC hCr hCc (hsC hW)
+    obtain ⟨t, htB, htf, hWt, -⟩ := exists_finite_subset_basis hB (hqc _ hWo hWc) isOpen_univ
+      (Set.subset_univ _)
+    have hKcl : IsClosed[consTop Y] K := @IsCompact.isClosed Y (consTop Y) h2Y K hK
+    have hpre : IsClosed[consTop X] (f ⁻¹' K) := @IsClosed.preimage X Y (consTop X) (consTop Y) f
+      (continuous_consTop_of_quasiCompact hB hBr hC hCr hCc hf hqc) K hKcl
+    exact @IsCompact.of_isClosed_subset X (consTop X) _ _
+      (@Set.Finite.isCompact_sUnion X (consTop X) _ htf fun V hV => hBc V (htB hV)) hpre
+      fun x hx => hWt (hKs hx)
+  · have hUcons : @IsCompact Y (consTop Y) U :=
+      (page105_v hC hCr hCc (isClopen_consTop_of_isConstructible
+        ((isRetrocompact_of_isCompact_of_isOpen hC hCr hUo hUc).isConstructible hUo)).1).2 hUc
+    simpa using @IsCompact.image X X (consTop X) _ _ id (hpre hUcons)
+      (continuous_id_of_le (page103_i hB hBr))
+
+omit hCc hf in
+/-- **Corollaire 1, page 109**, the margin c) (Bourbaki, *Top.* I § 10.2, Th. 1): `f^cons` is
+proper iff it is continuous, sends analytic sets to analytic sets, and the fibres of `f` are
+quasi-compact. -/
+@[montpellier "91, 109"]
+theorem page109_cor1_c [T0Space Y] :
+    @IsProperMap X Y (consTop X) (consTop Y) f ↔ Continuous[consTop X, consTop Y] f ∧
+      @IsClosedMap X Y (consTop X) (consTop Y) f ∧ ∀ y, IsCompact (f ⁻¹' {y}) := by
+  have h2Y := t2Space_consTop hC hCr
+  rw [@isProperMap_iff_isClosedMap_and_compact_fibers X Y (consTop X) (consTop Y) f]
+  have hfib : Continuous[consTop X, consTop Y] f → ∀ y,
+      (@IsCompact X (consTop X) (f ⁻¹' {y}) ↔ IsCompact (f ⁻¹' {y})) := fun hc y =>
+    page105_v hB hBr hBc (@IsClosed.preimage X Y (consTop X) (consTop Y) f hc {y}
+      (@isClosed_singleton Y (consTop Y) _ y))
+  exact ⟨fun ⟨hc, hcl, h⟩ => ⟨hc, hcl, fun y => (hfib hc y).1 (h y)⟩,
+    fun ⟨hc, hcl, h⟩ => ⟨hc, hcl, fun y => (hfib hc y).2 (h y)⟩⟩
+
+section Compact
+
+variable [T0Space X] [T0Space Y] [CompactSpace Y]
+include hqc
+
+/-- **Corollaire 2, page 109.** Under Corollaire 1, with `Y` (hence `X`) quasi-compact: (a) `f`
+sends constructible sets to constructible sets iff (c) `f^cons` is an open map. -/
+@[montpellier "91, 109"]
+theorem page109_cor2_a_c :
+    (∀ E : Set X, IsConstructible E → IsConstructible (f '' E)) ↔
+      @IsOpenMap X Y (consTop X) (consTop Y) f := by
+  have hX : CompactSpace X := ⟨by simpa using hqc Set.univ isOpen_univ isCompact_univ⟩
+  obtain ⟨h2X, hcX⟩ := (page105_vi_compact hB hBr hBc).2 ⟨inferInstance, hX⟩
+  obtain ⟨h2Y, hcY⟩ := (page105_vi_compact hC hCr hCc).2 ⟨inferInstance, inferInstance⟩
+  have hcont := continuous_consTop_of_quasiCompact hB hBr hC hCr hCc hf hqc
+  refine ⟨fun h U hU => ?_, fun h E hE => ?_⟩
+  · exact (@IsTopologicalBasis.isOpenMap_iff X Y (consTop X) (consTop Y) _ (page103_0 hB hBr)
+      f).2 (fun s hs => isOpen_consTop (h s hs).isLocallyConstructible) U hU
+  · have hEc := isClopen_consTop_of_isConstructible hE
+    have hcpt := @IsCompact.image X Y (consTop X) (consTop Y) E f
+      (@IsClosed.isCompact X (consTop X) E hcX hEc.1) hcont
+    exact isConstructible_of_isClopen hC hCr (hc := hcY)
+      ⟨@IsCompact.isClosed Y (consTop Y) h2Y _ hcpt, h E hEc.2⟩
+
+omit hBc hC hCr hCc hf hqc [T0Space X] [T0Space Y] [CompactSpace Y] in
+/-- **Corollaire 2, page 109**, (b) ⇔ (c): `f` sends constructible sets to unions of
+constructible sets (open sets of `Y^cons`) iff `f^cons` is open. -/
+@[montpellier "91, 109"]
+theorem page109_cor2_b_c :
+    (∀ E : Set X, IsConstructible E → IsOpen[consTop Y] (f '' E)) ↔
+      @IsOpenMap X Y (consTop X) (consTop Y) f := by
+  exact ⟨fun h => (@IsTopologicalBasis.isOpenMap_iff X Y (consTop X) (consTop Y) _
+    (page103_0 hB hBr) f).2 h,
+    fun h E hE => h E (isClopen_consTop_of_isConstructible hE).2⟩
+
+omit [CompactSpace Y] in
+/-- **Corollaire 2, page 109**, « Ces conditions sont vérifiées si `f` est bijective ». -/
+@[montpellier "91, 109"]
+theorem page109_cor2_bijective (hbij : Function.Bijective f) :
+    @IsOpenMap X Y (consTop X) (consTop Y) f := by
+  have hp := (page109_cor1 hB hBr hBc hC hCr hCc hf).1 hqc
+  intro U hU
+  rw [← compl_compl U, Set.image_compl_eq hbij]
+  exact @IsClosed.isOpen_compl Y (consTop Y) _
+    (@IsProperMap.isClosedMap X Y (consTop X) (consTop Y) f hp _
+      (@IsOpen.isClosed_compl X (consTop X) _ hU))
+
+end Compact
+
+include hqc in
+/-- **Corollaire 3 (i), page 109.** Under Corollaire 1, `f(X)` is analytic (closed in
+`Y^cons`). -/
+@[montpellier "91, 109"]
+theorem page109_cor3_i [T0Space X] [T0Space Y] : IsClosed[consTop Y] (Set.range f) :=
+  @IsClosedMap.isClosed_range X Y f (consTop X) (consTop Y)
+    (@IsProperMap.isClosedMap X Y (consTop X) (consTop Y) f
+      ((page109_cor1 hB hBr hBc hC hCr hCc hf).1 hqc))
+
+include hqc in
+/-- **Corollaire 3 (ii), page 109.** A part `E` of `f(X)` is analytic iff `f⁻¹(E)` is. -/
+@[montpellier "91, 109"]
+theorem page109_cor3_ii [T0Space X] [T0Space Y] {E : Set Y} (hE : E ⊆ Set.range f) :
+    IsClosed[consTop Y] E ↔ IsClosed[consTop X] (f ⁻¹' E) := by
+  have hp := (page109_cor1 hB hBr hBc hC hCr hCc hf).1 hqc
+  refine ⟨fun h => @IsClosed.preimage X Y (consTop X) (consTop Y) f
+    (@IsProperMap.continuous X Y (consTop X) (consTop Y) f hp) E h,
+    fun h => ?_⟩
+  rw [← Set.image_preimage_eq_of_subset hE]
+  exact @IsProperMap.isClosedMap X Y (consTop X) (consTop Y) f hp _ h
+
+include hqc in
+omit hBc in
+/-- **Corollaire 3 (iii), page 109**, direct half: the inverse image of a constructible set is
+constructible (the page writes « `f⁻¹(Y)` » for the inverse image of the part). -/
+@[montpellier "91, 109"]
+theorem page109_cor3_iii {E : Set Y} (hE : IsConstructible E) : IsConstructible (f ⁻¹' E) :=
+  IsConstructible.preimage hf (fun _ hVo hVr =>
+    isRetrocompact_preimage_of_quasiCompact hB hBr hC hCr hCc hf hqc hVo hVr) hE
+
+include hqc in
+/-- **Corollaire 3 (iii), page 109**, for `Y` quasi-compact: if `f` is surjective, a part `E` of
+`Y` is constructible iff `f⁻¹(E)` is. -/
+@[montpellier "91, 109"]
+theorem page109_cor3_iii_compact [T0Space X] [T0Space Y] [CompactSpace Y]
+    (hsurj : Function.Surjective f) {E : Set Y} :
+    IsConstructible E ↔ IsConstructible (f ⁻¹' E) := by
+  refine ⟨page109_cor3_iii hB hBr hC hCr hCc hf hqc, fun h => ?_⟩
+  obtain ⟨-, hcY⟩ := (page105_vi_compact hC hCr hCc).2 ⟨inferInstance, inferInstance⟩
+  have hp := (page109_cor1 hB hBr hBc hC hCr hCc hf).1 hqc
+  have hcm := @IsProperMap.isClosedMap X Y (consTop X) (consTop Y) f hp
+  have h1 := isClopen_consTop_of_isConstructible h
+  have h2 := isClopen_consTop_of_isConstructible h.compl
+  refine isConstructible_of_isClopen hC hCr (hc := hcY) ⟨?_, ?_⟩
+  · rw [← Set.image_preimage_eq E hsurj]
+    exact hcm _ h1.1
+  · have : IsClosed[consTop Y] Eᶜ := by
+      rw [← Set.image_preimage_eq Eᶜ hsurj]
+      exact hcm _ h2.1
+    simpa using (@isOpen_compl_iff Y Eᶜ (consTop Y)).2 this
+
+end Page109
+
+section Page110
+
+open AlgebraicGeometry in
+/-- **Corollaire 1, page 110.** For a quasi-separated scheme `X`: `X` is `T₀`, its affine open
+sets form a base of retrocompact open sets which are quasi-compact for the constructible
+topology, and therefore (Corollaire 1 (vi), page 105) `X^cons` is locally compact. -/
+@[montpellier "91, 110"]
+theorem page110_cor1 (S : Scheme) [QuasiSeparatedSpace S] :
+    T0Space S ∧ (∃ B : Set (Set S), IsTopologicalBasis B ∧
+      ∀ U ∈ B, IsRetrocompact U ∧ @IsCompact S (consTop S) U) ∧
+      @T2Space S (consTop S) ∧ @LocallyCompactSpace S (consTop S) := by
+  let B : Set (Set S) := SetLike.coe '' S.affineOpens
+  have hB : IsTopologicalBasis B := S.isBasis_affineOpens
+  have hBr : ∀ U ∈ B, IsRetrocompact U := by
+    rintro _ ⟨V, hV, rfl⟩ K hKc hKo
+    exact QuasiSeparatedSpace.inter_isCompact _ _ V.isOpen hV.isCompact hKo hKc
+  have hBc : ∀ U ∈ B, @IsCompact S (consTop S) U := by
+    rintro _ ⟨V, hV, rfl⟩
+    have heq := page103_iii_open hB hBr V.isOpen (hBr _ ⟨V, hV, rfl⟩)
+    have : IsAffine V.toScheme := hV
+    have hc : @CompactSpace V.toScheme (consTop V.toScheme) := page110_scheme _
+    rw [@isCompact_iff_compactSpace S (consTop S)]
+    change @CompactSpace _ (TopologicalSpace.induced _ (consTop S))
+    rw [← heq]
+    exact hc
+  exact ⟨inferInstance, ⟨B, hB, fun U hU => ⟨hBr U hU, hBc U hU⟩⟩,
+    (page105_vi hB hBr hBc).2 inferInstance⟩
+
+end Page110
 
 end Grothendieck.Folder91ConstructibleTopology
