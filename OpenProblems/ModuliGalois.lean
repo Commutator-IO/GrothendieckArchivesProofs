@@ -57,8 +57,9 @@ both are open in Lean.
   outer action on that of the fibre, the étale fundamental group of `ℙ¹ − {0, 1, ∞}` with the
   outer Galois action (needed even for the `(0, 3)` form), and cusps with their inertia classes.
   The group-theoretic side alone (`F̂₂` and its outer automorphisms preserving three inertia
-  classes up to a common multiplier) would need the profinite completion of a free group and
-  `Ẑ`-powers in a profinite group; it is not the conjecture, and is not stated either.
+  classes up to a common multiplier) needs the profinite completion of a free group, which Mathlib
+  has with its universal property (`Grothendieck/GroupTheory/Folder140_2Profinite.lean`), and
+  `Ẑ`-powers in a profinite group; it is not the conjecture, and is not stated here.
 
 ## References
 

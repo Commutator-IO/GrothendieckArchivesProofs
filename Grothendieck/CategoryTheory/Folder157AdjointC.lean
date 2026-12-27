@@ -5,6 +5,7 @@ Authors: Michel Hua
 -/
 module
 
+public import LeanPool.FundamentalLocalizers.Adjunction
 public import Mathlib.CategoryTheory.Localization.Predicate
 public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 import Grothendieck.Attr
@@ -33,6 +34,9 @@ faithful. With `A = Cat_{/S}` these are IV of the Théorème-Scholie of pp. 124�
 fidèles »). The construction of `C` from paths in `S`, the fact that it sends `W_S` into
 `W_S^d`, and the categories of the diagram of p. 8 used by the Théorème-Scholie are not
 formalised.
+
+The proofs of `lemme_p122` and of the two triangle identities are those of lean-pool's
+`FundamentalLocalizers.Adjunction`, adapted from this file.
 -/
 
 @[expose] public section
@@ -51,15 +55,8 @@ theorem lemme_p122 (V₀ V : MorphismProperty A) (L₀ : A ⥤ D₀) [L₀.IsLoc
     (C : A ⥤ A) (hC : ∀ ⦃X Y : A⦄ (f : X ⟶ Y), V f → V₀ (C.map f)) (i : 𝟭 A ⟶ C)
     (hi : ∀ X, V (i.app X)) (r : ∀ X, C.obj (C.obj X) ⟶ C.obj X)
     (hr₁ : ∀ X, i.app (C.obj X) ≫ r X = 𝟙 _) (hr₂ : ∀ X, C.map (i.app X) ≫ r X = 𝟙 _)
-    (X : A) : L₀.map (i.app (C.obj X)) = L₀.map (C.map (i.app X)) := by
-  have : IsIso (L₀.map (C.map (i.app X))) := Localization.inverts L₀ V₀ _ (hC _ (hi X))
-  have h : L₀.map (C.map (i.app X)) ≫ L₀.map (r X) = 𝟙 _ := by
-    rw [← L₀.map_comp, hr₂, L₀.map_id]
-  have : IsIso (L₀.map (r X)) := by
-    rw [← IsIso.inv_eq_of_hom_inv_id h]
-    infer_instance
-  rw [← cancel_mono (L₀.map (r X)), ← L₀.map_comp, ← L₀.map_comp, hr₁, hr₂]
-  rfl
+    (X : A) : L₀.map (i.app (C.obj X)) = L₀.map (C.map (i.app X)) :=
+  LeanPool.FundamentalLocalizers.map_app_obj_eq_map_map_app V₀ V L₀ C hC i hi r hr₁ hr₂ X
 
 /-! ### The adjunction `ρ ⊣ C̄` (p. 121; Théorème-Scholie, IV, pp. 126–127) -/
 
@@ -131,55 +128,15 @@ lemma coUniteP_app (X : A) : (coUniteP hV L₀ L hC i hi).hom.app (L.obj X) =
 lemma triangle_gauche :
     Functor.whiskerRight (uniteP hV L₀ L hC i) (rhoLoc hV L₀ L) ≫ (Functor.associator _ _ _).hom ≫
       Functor.whiskerLeft (rhoLoc hV L₀ L) (coUniteP hV L₀ L hC i hi).hom =
-      NatTrans.id (𝟭 D₀ ⋙ rhoLoc hV L₀ L) := by
-  refine Localization.natTrans_ext L₀ V₀ fun X => ?_
-  have key := (coUniteP hV L₀ L hC i hi).hom.naturality
-    ((Localization.Lifting.iso L₀ V₀ L (rhoLoc hV L₀ L)).hom.app X)
-  simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-    Functor.associator_hom_app, Category.id_comp]
-  rw [← cancel_mono ((Localization.Lifting.iso L₀ V₀ L (rhoLoc hV L₀ L)).hom.app X),
-    Category.assoc]
-  simp only [Functor.id_map, Functor.comp_obj] at key
-  rw [← key, NatTrans.id_app', Category.id_comp, coUniteP_app, uniteP_app]
-  have nat := (Localization.Lifting.iso L₀ V₀ L (rhoLoc hV L₀ L)).hom.naturality (i.app X)
-  simp only [Functor.comp_map, Functor.id_obj] at nat
-  have : IsIso (L.map (i.app X)) := Localization.inverts L V _ (hi X)
-  have hI : (invI L i hi).hom.app X = inv (L.map (i.app X)) := rfl
-  simp only [Functor.map_comp, Functor.comp_map, Category.assoc]
-  rw [← (rhoLoc hV L₀ L).map_comp_assoc ((cBar L₀ L hC).map _), ← (cBar L₀ L hC).map_comp,
-    Iso.inv_hom_id_app, Functor.map_id, Functor.map_id, Category.id_comp,
-    ← (rhoLoc hV L₀ L).map_comp_assoc, ← (rhoLoc hV L₀ L).map_comp_assoc, Category.assoc,
-    Iso.inv_hom_id_app]
-  erw [Category.comp_id]
-  rw [reassoc_of% nat, hI, IsIso.hom_inv_id, Category.comp_id]
+      NatTrans.id (𝟭 D₀ ⋙ rhoLoc hV L₀ L) :=
+  LeanPool.FundamentalLocalizers.left_triangle hV L₀ L hC i hi
 
 lemma triangle_droit (r : ∀ X, C.obj (C.obj X) ⟶ C.obj X)
     (hr₁ : ∀ X, i.app (C.obj X) ≫ r X = 𝟙 _) (hr₂ : ∀ X, C.map (i.app X) ≫ r X = 𝟙 _) :
     Functor.whiskerLeft (cBar L₀ L hC) (uniteP hV L₀ L hC i) ≫ (Functor.associator _ _ _).inv ≫
       Functor.whiskerRight (coUniteP hV L₀ L hC i hi).hom (cBar L₀ L hC) =
-      NatTrans.id (cBar L₀ L hC ⋙ 𝟭 D₀) := by
-  refine Localization.natTrans_ext L V fun X => ?_
-  have key := (uniteP hV L₀ L hC i).naturality
-    ((Localization.Lifting.iso L V (C ⋙ L₀) (cBar L₀ L hC)).inv.app X)
-  simp only [Functor.id_map, Functor.comp_obj, Functor.id_obj] at key
-  have nat := (Localization.Lifting.iso L V (C ⋙ L₀) (cBar L₀ L hC)).inv.naturality (i.app X)
-  simp only [Functor.comp_map, Functor.id_obj] at nat
-  have hl := lemme_p122 V₀ V L₀ C hC i hi r hr₁ hr₂ X
-  have : IsIso (L.map (i.app X)) := Localization.inverts L V _ (hi X)
-  have hI : (invI L i hi).hom.app X = inv (L.map (i.app X)) := rfl
-  simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-    Functor.associator_inv_app, Category.id_comp, NatTrans.id_app']
-  rw [← cancel_epi ((Localization.Lifting.iso L V (C ⋙ L₀) (cBar L₀ L hC)).inv.app X),
-    reassoc_of% key, coUniteP_app, uniteP_app]
-  erw [Category.comp_id]
-  simp only [Functor.map_comp, Category.assoc]
-  rw [← (cBar L₀ L hC).map_comp_assoc ((rhoLoc hV L₀ L).map _), ← (rhoLoc hV L₀ L).map_comp,
-    Iso.inv_hom_id_app]
-  erw [Functor.map_id, Functor.map_id, Category.id_comp]
-  rw [← (cBar L₀ L hC).map_comp_assoc, Iso.inv_hom_id_app]
-  erw [Functor.map_id, Category.id_comp]
-  rw [hl, reassoc_of% nat, hI, ← (cBar L₀ L hC).map_comp, IsIso.hom_inv_id]
-  erw [Functor.map_id, Category.comp_id]
+      NatTrans.id (cBar L₀ L hC ⋙ 𝟭 D₀) :=
+  LeanPool.FundamentalLocalizers.right_triangle hV L₀ L hC i hi r hr₁ hr₂
 
 /-- The adjunction `ρ ⊣ C̄` of p. 121 (unit `i`, counit `p = i⁻¹`), whose second triangle identity
 is the Lemme of p. 122. With `A = Cat_{/S}`, `Σ₀ = W_S^d`, `Σ = W_S`, this is IV of the

@@ -5,6 +5,7 @@ Authors: Michel Hua
 -/
 module
 
+public import LeanPool.FundamentalLocalizers.FibrantReplacement
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 public import Mathlib.CategoryTheory.MorphismProperty.Limits
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
@@ -47,6 +48,9 @@ Here `E` stands for `M_{/S}`: a category with a final object (`S`) and binary pr
   addition a common retraction `r : C²(X) → C(X)` of `i_{C(X)}` and `C(i_X)`, as the composition
   of paths gives it in case A') (p. 166; see p. 123). The construction of `C` from a path functor
   `Ch` in case A'), and case B), are not formalised.
+
+The proofs of `cor_p146`, `cor_p167` and `lemme_p149` are those of lean-pool's
+`FundamentalLocalizers.FibrantReplacement`, adapted from this file.
 -/
 
 @[expose] public section
@@ -64,21 +68,12 @@ variable {Fib W : MorphismProperty E}
 
 lemma fibrant_prod [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange] {X Y : E}
     [HasBinaryProduct X Y] (hX : Fibrant Fib X) (hY : Fibrant Fib Y) :
-    Fibrant Fib (X ⨯ Y) := by
-  have h : Fib (prod.snd : X ⨯ Y ⟶ Y) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback
-      (IsPullback.of_hasBinaryProduct' X Y) hX
-  have e : terminal.from (X ⨯ Y) = prod.snd ≫ terminal.from Y := terminal.hom_ext _ _
-  unfold Fibrant
-  rw [e]
-  exact Fib.comp_mem _ _ h hY
+    Fibrant Fib (X ⨯ Y) :=
+  LeanPool.FundamentalLocalizers.fibrant_prod hX hY
 
 lemma fibrant_of_fib [Fib.IsStableUnderComposition] {X Y : E} (f : X ⟶ Y) (hf : Fib f)
-    (hY : Fibrant Fib Y) : Fibrant Fib X := by
-  have e : terminal.from X = f ≫ terminal.from Y := terminal.hom_ext _ _
-  unfold Fibrant
-  rw [e]
-  exact Fib.comp_mem _ _ hf hY
+    (hY : Fibrant Fib Y) : Fibrant Fib X :=
+  LeanPool.FundamentalLocalizers.fibrant_of_fib f hf hY
 
 variable {D : Type*} [Category D] (L : (Fibrant Fib).FullSubcategory ⥤ D)
   [L.IsLocalization (W.inverseImage (Fibrant Fib).ι)]
@@ -89,38 +84,9 @@ theorem cor_p146 [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange]
     [HasBinaryProducts E]
     (hfact : ∀ {X Y : E} (f : X ⟶ Y), ∃ (Z : E) (j : X ⟶ Z) (q : Z ⟶ Y), j ≫ q = f ∧ W j ∧ Fib q)
     {X : E} {C C' : (Fibrant Fib).FullSubcategory} (i : X ⟶ C.obj) (hi : Fib.llp i)
-    (u₁ u₂ : C ⟶ C') (h : i ≫ u₁.hom = i ≫ u₂.hom) : L.map u₁ = L.map u₂ := by
-  obtain ⟨Z, j, δ, hjδ, hj, hδ⟩ := hfact (diag C'.obj)
-  have hZ : Fibrant Fib Z := fibrant_of_fib δ hδ (fibrant_prod C'.property C'.property)
-  let Z' : (Fibrant Fib).FullSubcategory := ⟨Z, hZ⟩
-  have sq : CommSq ((i ≫ u₁.hom) ≫ j) i δ (prod.lift u₁.hom u₂.hom) := ⟨by
-    rw [Category.assoc, hjδ]
-    ext
-    · simp
-    · simp [h]⟩
-  have := hi δ hδ
-  let ub := sq.lift
-  have hub : ub ≫ δ = prod.lift u₁.hom u₂.hom := sq.fac_right
-  let jj : C' ⟶ Z' := ObjectProperty.homMk j
-  let p₁ : Z' ⟶ C' := ObjectProperty.homMk (δ ≫ prod.fst)
-  let p₂ : Z' ⟶ C' := ObjectProperty.homMk (δ ≫ prod.snd)
-  have : IsIso (L.map jj) := Localization.inverts L (W.inverseImage (Fibrant Fib).ι) jj hj
-  have hp : L.map p₁ = L.map p₂ := by
-    rw [← cancel_epi (L.map jj), ← L.map_comp, ← L.map_comp]
-    congr 1
-    ext
-    change j ≫ δ ≫ prod.fst = j ≫ δ ≫ prod.snd
-    rw [← Category.assoc, ← Category.assoc, hjδ]
-    simp
-  have e₁ : u₁ = (ObjectProperty.homMk ub : C ⟶ Z') ≫ p₁ := by
-    ext
-    change u₁.hom = ub ≫ δ ≫ prod.fst
-    rw [← Category.assoc, hub, prod.lift_fst]
-  have e₂ : u₂ = (ObjectProperty.homMk ub : C ⟶ Z') ≫ p₂ := by
-    ext
-    change u₂.hom = ub ≫ δ ≫ prod.snd
-    rw [← Category.assoc, hub, prod.lift_snd]
-  rw [e₁, e₂, L.map_comp, L.map_comp, hp]
+    (u₁ u₂ : C ⟶ C') (h : i ≫ u₁.hom = i ≫ u₂.hom) : L.map u₁ = L.map u₂ :=
+  @LeanPool.FundamentalLocalizers.map_eq_of_llp E _ _ Fib W D _ L ‹_› _ _ _ hfact X C C' i hi
+    u₁ u₂ h
 
 /-- **Lemme** of p. 145: for `u : X → X'` over `S`, `i : X → C` in `Cof₀` and `i' : X' → C'` with
 `C'` in `Fib S`, there is `v : C → C'` with `i v = u i'`; for `C` in `Fib S`, the class of `v` in
@@ -319,11 +285,8 @@ variable [W.HasTwoOutOfThreeProperty] {C : E ⥤ E} (i : 𝟭 E ⟶ C) (hi : ∀
 omit [HasTerminal E] in
 include hi in
 /-- `C` sends `W` into `W` (two out of three, `i` being in `W`). -/
-lemma map_mem_of_two_out_of_three ⦃X Y : E⦄ (f : X ⟶ Y) (hf : W f) : W (C.map f) := by
-  have h : W (i.app X ≫ C.map f) := by
-    rw [← i.naturality f]
-    exact W.comp_mem _ _ hf (hi Y)
-  exact W.of_precomp _ _ (hi X) h
+lemma map_mem_of_two_out_of_three ⦃X Y : E⦄ (f : X ⟶ Y) (hf : W f) : W (C.map f) :=
+  LeanPool.FundamentalLocalizers.map_mem_of_two_out_of_three i hi f hf
 
 /-- **Théorème-Scholie 2**, I, case A) (p. 163): for `Fib S ⊂ F ⊂ M_{/S}`, the inclusion
 `F → M_{/S}` induces an equivalence of the localized categories, with quasi-inverse induced by
@@ -375,21 +338,8 @@ include hi h3 hC in
 theorem cor_p167 (r : ∀ X, C.obj (C.obj X) ⟶ C.obj X)
     (hr₁ : ∀ X, i.app (C.obj X) ≫ r X = 𝟙 _) (hr₂ : ∀ X, C.map (i.app X) ≫ r X = 𝟙 _)
     (X : E) {Y : E} (hY : Fibrant Fib Y) :
-    Function.Bijective ((rhoLoc hW₀ L₀ L').map : (L₀.obj X ⟶ L₀.obj Y) → _) := by
-  let adj := scholie2_II i hi hW₀ h3 hC L₀ L' r hr₁ hr₂
-  have hu : adj.unit.app (L₀.obj Y) = (uniteP hW₀ L₀ L' _ i).app (L₀.obj Y) := rfl
-  have : IsIso (L₀.map (i.app Y)) := Localization.inverts L₀ W₀ _ (h3 _ hY (hC Y) (hi Y))
-  have : IsIso (adj.unit.app (L₀.obj Y)) := by
-    rw [hu, uniteP_app]
-    infer_instance
-  have key : ∀ g : L₀.obj X ⟶ L₀.obj Y, (rhoLoc hW₀ L₀ L').map g =
-      (adj.homEquiv _ _).symm (g ≫ adj.unit.app (L₀.obj Y)) := fun g => by
-    rw [Equiv.eq_symm_apply, Adjunction.homEquiv_unit, Adjunction.unit_naturality]
-  refine ⟨fun g₁ g₂ h => ?_, fun g => ?_⟩
-  · rw [key, key] at h
-    exact (cancel_mono _).1 ((adj.homEquiv _ _).symm.injective h)
-  · refine ⟨adj.homEquiv _ _ g ≫ inv (adj.unit.app (L₀.obj Y)), ?_⟩
-    rw [key, Category.assoc, IsIso.inv_hom_id, Category.comp_id, Equiv.symm_apply_apply]
+    Function.Bijective ((rhoLoc hW₀ L₀ L').map : (L₀.obj X ⟶ L₀.obj Y) → _) :=
+  LeanPool.FundamentalLocalizers.bijective_rho_map_of_fibrant i hi hW₀ h3 hC L₀ L' r hr₁ hr₂ X hY
 
 end Scholie2
 
@@ -427,26 +377,15 @@ variable {X Y S S' : M} {p : X ⟶ S} {q : Y ⟶ S} {f : X ⟶ Y} {g : S' ⟶ S}
 lemma CubeChgt.mem_of_fib [Fib.IsStableUnderBaseChange]
     (hR : ∀ ⦃P X Y Z : M⦄ ⦃fst : P ⟶ X⦄ ⦃snd : P ⟶ Y⦄ ⦃f : X ⟶ Z⦄ ⦃g : Y ⟶ Z⦄,
       IsPullback fst snd f g → Fib f → W g → W fst)
-    (hf : f ≫ q = p) (hW : W f) (c : CubeChgt p q f g) (hg : Fib g) : W c.f' := by
-  have sq : IsPullback c.f' c.qX c.qY f := by
-    refine IsPullback.of_right (h₁₂ := c.pY) (h₂₂ := q) (v₁₃ := g) ?_ c.wX c.isPullbackY.flip
-    rw [c.wS, hf]
-    exact c.isPullbackX.flip
-  have hqY : Fib c.qY := MorphismProperty.IsStableUnderBaseChange.of_isPullback
-    c.isPullbackY.flip hg
-  exact hR sq hqY hW
+    (hf : f ≫ q = p) (hW : W f) (c : CubeChgt p q f g) (hg : Fib g) : W c.f' :=
+  LeanPool.FundamentalLocalizers.BaseChangeCube.mem_of_fib hR hf hW { c with } hg
 
 /-- The case `g ∈ W` of the proof of p. 151. -/
 lemma CubeChgt.mem_of_W [W.IsStableUnderComposition] [W.HasOfPostcompProperty W]
     (hR : ∀ ⦃P X Y Z : M⦄ ⦃fst : P ⟶ X⦄ ⦃snd : P ⟶ Y⦄ ⦃f : X ⟶ Z⦄ ⦃g : Y ⟶ Z⦄,
       IsPullback fst snd f g → Fib f → W g → W fst)
-    (hp : Fib p) (hq : Fib q) (hW : W f) (c : CubeChgt p q f g) (hg : W g) : W c.f' := by
-  have hqX : W c.qX := hR c.isPullbackX hp hg
-  have hqY : W c.qY := hR c.isPullbackY hq hg
-  have h : W (c.f' ≫ c.qY) := by
-    rw [c.wX]
-    exact W.comp_mem _ _ hqX hW
-  exact W.of_postcomp _ _ hqY h
+    (hp : Fib p) (hq : Fib q) (hW : W f) (c : CubeChgt p q f g) (hg : W g) : W c.f' :=
+  LeanPool.FundamentalLocalizers.BaseChangeCube.mem_of_W hR hp hq hW { c with } hg
 
 /-- **Lemme** of p. 149: if `W` is stable under base change by arrows of `Fib` (« si `f` est dans
 `Fib` et `p` dans `W`, alors `q ∈ W` »), then for `p, q ∈ Fib` and `f : X → Y` over `S` in `W`,
@@ -457,40 +396,8 @@ theorem lemme_p149 [HasPullbacks M] [W.IsStableUnderComposition] [W.HasOfPostcom
     (hfact : ∀ {X Y : M} (f : X ⟶ Y), ∃ (Z : M) (j : X ⟶ Z) (q : Z ⟶ Y), j ≫ q = f ∧ W j ∧ Fib q)
     (hR : ∀ ⦃P X Y Z : M⦄ ⦃fst : P ⟶ X⦄ ⦃snd : P ⟶ Y⦄ ⦃f : X ⟶ Z⦄ ⦃g : Y ⟶ Z⦄,
       IsPullback fst snd f g → Fib f → W g → W fst)
-    (hp : Fib p) (hq : Fib q) (hf : f ≫ q = p) (hW : W f) (c : CubeChgt p q f g) : W c.f' := by
-  obtain ⟨Sb, j, gb, hjg, hj, hgb⟩ := hfact g
-  have tX := IsPullback.of_hasPullback p gb
-  have tY := IsPullback.of_hasPullback q gb
-  let fb : pullback p gb ⟶ pullback q gb :=
-    pullback.lift (pullback.fst p gb ≫ f) (pullback.snd p gb)
-      (by rw [Category.assoc, hf, pullback.condition])
-  let cb : CubeChgt p q f gb :=
-    { X' := pullback p gb, Y' := pullback q gb, qX := pullback.fst p gb, pX := pullback.snd p gb
-      qY := pullback.fst q gb, pY := pullback.snd q gb, f' := fb, isPullbackX := tX
-      isPullbackY := tY, wX := pullback.lift_fst _ _ _, wS := pullback.lift_snd _ _ _ }
-  have hfb : W fb := cb.mem_of_fib hR hf hW hgb
-  have sX : IsPullback c.qX c.pX p (j ≫ gb) := by
-    rw [hjg]
-    exact c.isPullbackX
-  have sY : IsPullback c.qY c.pY q (j ≫ gb) := by
-    rw [hjg]
-    exact c.isPullbackY
-  let c' : CubeChgt (pullback.snd p gb) (pullback.snd q gb) fb j :=
-    { X' := c.X', Y' := c.Y', qX := _, pX := c.pX, qY := _, pY := c.pY, f' := c.f'
-      isPullbackX := IsPullback.of_right' sX tX
-      isPullbackY := IsPullback.of_right' sY tY
-      wX := by
-        apply pullback.hom_ext
-        · simp only [Category.assoc, IsPullback.lift_fst, fb, pullback.lift_fst]
-          rw [← Category.assoc, IsPullback.lift_fst, c.wX]
-        · simp only [Category.assoc, IsPullback.lift_snd, fb, pullback.lift_snd]
-          rw [← Category.assoc, c.wS]
-      wS := c.wS }
-  have hpb : Fib (pullback.snd p gb) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback tX hp
-  have hqb : Fib (pullback.snd q gb) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback tY hq
-  exact c'.mem_of_W hR hpb hqb hfb hj
+    (hp : Fib p) (hq : Fib q) (hf : f ≫ q = p) (hW : W f) (c : CubeChgt p q f g) : W c.f' :=
+  LeanPool.FundamentalLocalizers.BaseChangeCube.mem hfact hR hp hq hf hW { c with }
 
 end Lemme149
 

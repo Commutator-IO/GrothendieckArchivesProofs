@@ -20,7 +20,11 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below (6c9a0a0), and only the
 # modules this repository imports are compiled, with lean-pool's own options. Its requirement on
 # Tau Ceti is replaced by the direct one below; only the Tau Ceti modules used are built.
-# Follows upstream LeanPool/lean-pool main, pinned at 107e1d5 (23 December 2026), the merge of
+# Follows upstream LeanPool/lean-pool main, pinned at f10ab2f (27 December 2026), the merge of
+# #1689 (FLTEichlerShimura: named subtype projections, which Mathlib 6c9a0a0's numeric-projection
+# linter needs; `SL(2, ℤ)/{±1}` as a free product, imported by Folder79Matrices). It contains
+# #1656 (FundamentalLocalizers: functors in a fundamental localizer, duality, equivalences over a
+# base, localized equivalences, adapted from this repository and imported by the folder 157 files),
 # #1499 (KalaiD5 against Mathlib 6c9a0a0, imported by Combinatorics/Folder76CubeFaces.lean), after
 # #1498 (named subtype projections in GrothendieckElementaryExpansion, which Mathlib 6c9a0a0's
 # numeric-projection linter needs), after #1492 (GrothendieckElementaryExpansion: Henry's
@@ -41,20 +45,28 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 [[require]]
 name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
-rev = "107e1d58ff1c5c5275a41816e2765f057641bc4d"
+rev = "f10ab2f41feeb23165357f5198cd5bce846ead23"
 
 # Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
 # on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is
 # lean-pool's former pin 0642eae plus one-line linter fixes (numeric projections, zero_lt_iff,
 # unused simp arguments) for the Legendre line and MatrixFinTwo, and, in its lakefile, the
 # numeric-projection and unused-simp-argument style linters turned off, for the other Tau Ceti
-# modules lean-pool's toolkits import.
-# Its root requirement takes precedence over the one lean-pool brings. Back to TauCetiProject
-# at the move to Lean v4.37.
+# modules lean-pool's toolkits import; and, at efbabc5, two one-line fixes against Mathlib 6c9a0a0
+# (Data/Sym/Basic: `Sym.map_congr`; LinearAlgebra/Matrix/SpecialLinearGroup/ModularGroup:
+# `S_mul_S_eq`).
+# At e328b90, GroupTheory/FreeGroup/Schreier and its imports, for folder 141: Mathlib's
+# `FreeAbelianGroup` is now `FreeAddCommGroup`.
+# At 9e6b0fe, the profinite groups and ZHat, for folders 140-3 and 140-4: `continuous_subtypeVal`
+# and `IsOpen.isOpenMap_subtypeVal` in place of the deprecated names.
+# At bf06284, the universal covering and Topology/Covering/Pullback, for the germs of folder 140-4:
+# the same two names.
+# Its root requirement takes precedence over the one lean-pool brings. Back to TauCetiProject at the
+# move to Lean v4.37.
 [[require]]
 name = "TauCeti"
 git = "https://github.com/mycaule/TauCeti"
-rev = "41f6f4a270db0509abd63be59525801d32a7b203"
+rev = "bf062844fe6e97ece2075097f485fcd5f8741eef"
 
 # Low-dimensional topology and geometry (Beardon's Geometry of Discrete Groups, Imayoshi-Taniguchi),
 # https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), on Lean v4.36.0 with

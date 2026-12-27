@@ -5,6 +5,7 @@ Authors: Michel Hua
 -/
 module
 
+public import LeanPool.FundamentalLocalizers.LocalizedEquivalence
 public import Mathlib.CategoryTheory.Localization.Equivalence
 public import Mathlib.CategoryTheory.Localization.LocalizerMorphism
 import Grothendieck.Attr
@@ -32,7 +33,8 @@ applies it to `C = Cat_{/S}` and `F` containing `Fib_0 S`, `Parf S` or `Cofib_0 
 categories are not defined here.
 
 A localizer is a `MorphismProperty`, a functor compatible with the localizers a
-`LocalizerMorphism`, and the localized categories are any localizations `L`, `L'`.
+`LocalizerMorphism`, and the localized categories are any localizations `L`, `L'`. The proofs are
+those of lean-pool's `FundamentalLocalizers.LocalizedEquivalence`, adapted from this file.
 -/
 
 @[expose] public section
@@ -52,16 +54,8 @@ def LinkedIn {A : Type u₅} [Category.{v₅} A] (W : MorphismProperty C) (F G :
   (∃ u : F ⟶ G, ∀ X, W (u.app X)) ∨ (∃ u : G ⟶ F, ∀ X, W (u.app X))
 
 lemma LinkedIn.iso {A : Type u₅} [Category.{v₅} A] {W : MorphismProperty C} {F G : A ⥤ C}
-    (h : LinkedIn W F G) (L : C ⥤ D) [L.IsLocalization W] : Nonempty (F ⋙ L ≅ G ⋙ L) := by
-  rcases h with ⟨u, hu⟩ | ⟨u, hu⟩
-  · have : IsIso (whiskerRight u L) := by
-      rw [NatTrans.isIso_iff_isIso_app]
-      exact fun X => Localization.inverts L W _ (hu X)
-    exact ⟨asIso (whiskerRight u L)⟩
-  · have : IsIso (whiskerRight u L) := by
-      rw [NatTrans.isIso_iff_isIso_app]
-      exact fun X => Localization.inverts L W _ (hu X)
-    exact ⟨(asIso (whiskerRight u L)).symm⟩
+    (h : LinkedIn W F G) (L : C ⥤ D) [L.IsLocalization W] : Nonempty (F ⋙ L ≅ G ⋙ L) :=
+  LeanPool.FundamentalLocalizers.LinkedBy.iso h L
 
 variable {W : MorphismProperty C} {W' : MorphismProperty C'}
 
@@ -73,18 +67,8 @@ theorem lemme_p66 (p : LocalizerMorphism W W') (φ : LocalizerMorphism W' W)
     (hv : LinkedIn W' (φ.functor ⋙ p.functor) (𝟭 C'))
     (L : C ⥤ D) [L.IsLocalization W] (L' : C' ⥤ D') [L'.IsLocalization W'] :
     Nonempty (p.localizedFunctor L L' ⋙ φ.localizedFunctor L' L ≅ 𝟭 D) ∧
-      Nonempty (φ.localizedFunctor L' L ⋙ p.localizedFunctor L L' ≅ 𝟭 D') := by
-  obtain ⟨eu⟩ := hu.iso L
-  obtain ⟨ev⟩ := hv.iso L'
-  let α : (p.functor ⋙ L') ⋙ φ.localizedFunctor L' L ≅ L :=
-    associator _ _ _ ≪≫ isoWhiskerLeft p.functor (Lifting.iso L' W' _ _) ≪≫
-      (associator _ _ _).symm ≪≫ eu ≪≫ leftUnitor L
-  let β : (φ.functor ⋙ L) ⋙ p.localizedFunctor L L' ≅ L' :=
-    associator _ _ _ ≪≫ isoWhiskerLeft φ.functor (Lifting.iso L W _ _) ≪≫
-      (associator _ _ _).symm ≪≫ ev ≪≫ leftUnitor L'
-  let e := Localization.equivalence L W L' W' (p.functor ⋙ L') (p.localizedFunctor L L')
-    (φ.functor ⋙ L) (φ.localizedFunctor L' L) α β
-  exact ⟨⟨e.unitIso.symm⟩, ⟨e.counitIso⟩⟩
+      Nonempty (φ.localizedFunctor L' L ⋙ p.localizedFunctor L L' ≅ 𝟭 D') :=
+  LeanPool.FundamentalLocalizers.localizedFunctor_quasiInverse p φ hu hv L L'
 
 /-- `p` factored through a full subcategory `C'_0 = P` of `C'` (p. 67). -/
 @[simps]
@@ -112,28 +96,8 @@ theorem lemme_p66_sub (p : LocalizerMorphism W W') (φ : LocalizerMorphism W' W)
     Nonempty ((locToSub p P hp).localizedFunctor L L' ⋙ (locFromSub φ P).localizedFunctor L' L ≅
         𝟭 D) ∧
       Nonempty ((locFromSub φ P).localizedFunctor L' L ⋙ (locToSub p P hp).localizedFunctor L L' ≅
-        𝟭 D') := by
-  refine lemme_p66 (locToSub p P hp) (locFromSub φ P) hu ?_ L L'
-  have hF := P.fullyFaithfulι.whiskeringRight P.FullSubcategory
-  rcases hv with ⟨v, hv⟩ | ⟨v, hv⟩
-  · refine Or.inl ⟨hF.preimage (whiskerLeft P.ι v), fun X => ?_⟩
-    have := congrArg (fun t => t.app X)
-      (hF.map_preimage (X := (locFromSub φ P).functor ⋙ (locToSub p P hp).functor) (Y := 𝟭 _)
-        (whiskerLeft P.ι v))
-    change W' (P.ι.map _)
-    simp only [whiskeringRight_obj_obj, whiskeringRight_obj_map, whiskerRight_app,
-      whiskerLeft_app] at this
-    rw [this]
-    exact hv _
-  · refine Or.inr ⟨hF.preimage (whiskerLeft P.ι v), fun X => ?_⟩
-    have := congrArg (fun t => t.app X)
-      (hF.map_preimage (X := 𝟭 _) (Y := (locFromSub φ P).functor ⋙ (locToSub p P hp).functor)
-        (whiskerLeft P.ι v))
-    change W' (P.ι.map _)
-    simp only [whiskeringRight_obj_obj, whiskeringRight_obj_map, whiskerRight_app,
-      whiskerLeft_app] at this
-    rw [this]
-    exact hv _
+        𝟭 D') :=
+  LeanPool.FundamentalLocalizers.localizedFunctor_quasiInverse_fullSubcategory p φ hu hv P hp L L'
 
 /-- The inclusion of a full subcategory `F = P` of `C`, with the induced (« grossier »)
 localiser. -/
@@ -165,27 +129,7 @@ theorem emballage {W : MorphismProperty C} (P : ObjectProperty C) (Φ : C ⥤ C)
     Nonempty ((locIncl W P).localizedFunctor L' L ⋙ (locLift P Φ hΦ hΦW).localizedFunctor L L' ≅
         𝟭 D') ∧
       Nonempty ((locLift P Φ hΦ hΦW).localizedFunctor L L' ⋙ (locIncl W P).localizedFunctor L' L ≅
-        𝟭 D) := by
-  refine lemme_p66 (locIncl W P) (locLift P Φ hΦ hΦW) ?_ h L' L
-  have hF := P.fullyFaithfulι.whiskeringRight P.FullSubcategory
-  rcases h with ⟨v, hv⟩ | ⟨v, hv⟩
-  · refine Or.inl ⟨hF.preimage (whiskerLeft P.ι v), fun X => ?_⟩
-    have := congrArg (fun t => t.app X)
-      (hF.map_preimage (X := (locIncl W P).functor ⋙ (locLift P Φ hΦ hΦW).functor) (Y := 𝟭 _)
-        (whiskerLeft P.ι v))
-    change W (P.ι.map _)
-    simp only [whiskeringRight_obj_obj, whiskeringRight_obj_map, whiskerRight_app,
-      whiskerLeft_app] at this
-    rw [this]
-    exact hv _
-  · refine Or.inr ⟨hF.preimage (whiskerLeft P.ι v), fun X => ?_⟩
-    have := congrArg (fun t => t.app X)
-      (hF.map_preimage (X := 𝟭 _) (Y := (locIncl W P).functor ⋙ (locLift P Φ hΦ hΦW).functor)
-        (whiskerLeft P.ι v))
-    change W (P.ι.map _)
-    simp only [whiskeringRight_obj_obj, whiskeringRight_obj_map, whiskerRight_app,
-      whiskerLeft_app] at this
-    rw [this]
-    exact hv _
+        𝟭 D) :=
+  LeanPool.FundamentalLocalizers.emballage P Φ hΦ hΦW h L L'
 
 end Grothendieck.Folder157

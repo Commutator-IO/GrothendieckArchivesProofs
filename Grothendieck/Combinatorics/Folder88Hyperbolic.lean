@@ -45,9 +45,12 @@ The hyperbolic geometry is that of shuxuezhuyi/lean-low-dimensional-topology (Be
 
 ## Not formalised
 
-That `Γ_{p,q}` *is* this reflection group (the Coxeter presentation is faithful), that it is
-`Aut(C_{p,q})`, and its free subgroups in the hyperbolic case. The orders of the products of two
-reflections are not checked here either.
+That `Γ_{p,q}` *is* this group of isometries of `ℍ`. By a proof which uses no hyperbolic geometry,
+`Folder88MapOrders` shows that `Γ_{p,q}` is faithfully represented by three reflections of `ℝ³` for
+the form with the Gram matrix of the triangle, and computes the orders of the products of two
+reflections there; `Folder88Maps` identifies `Γ_{p,q}` with `Aut(C_{p,q})`, and
+`Folder88Trichotomy` finds free subgroups in the hyperbolic case. Missing is the passage from the
+hyperboloid in `ℝ³` to `ℍ`.
 -/
 
 @[expose] public section

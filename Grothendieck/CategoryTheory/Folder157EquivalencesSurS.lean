@@ -121,32 +121,18 @@ include hW
 bottom one is. -/
 theorem carre_iff {A B C D : Type u} [Category.{u} A] [Category.{u} B] [Category.{u} C]
     [Category.{u} D] (a : A ⥤ B) (i : A ⥤ C) (j : B ⥤ D) (b : C ⥤ D) (h : a ⋙ j = i ⋙ b)
-    (hi : W i) (hj : W j) : W a ↔ W b := by
-  constructor
-  · intro ha
-    have := hW.comp_mem _ _ ha hj
-    rw [h] at this
-    exact hW.of_comp_left _ _ hi this
-  · intro hb
-    have := hW.comp_mem _ _ hi hb
-    rw [← h] at this
-    exact hW.of_comp_right _ _ hj this
+    (hi : W i) (hj : W j) : W a ↔ W b :=
+  LeanPool.FundamentalLocalizers.mem_iff_of_comm_sq (isBasicLocalizer_enCat hW) a i j b h hi hj
 
 variable {X Y S : Type u} [Category.{u} X] [Category.{u} Y] [Category.{u} S]
 
 /-- A proper functor has its fibre inclusions `X_s → X_{/s}` in `W`. -/
-theorem Propre.fibresDans {p : X ⥤ S} (h : Propre W p) : FibresDans W p := fun s => by
-  refine theoremeA_dual hW (fibreVersTranche p s) (𝟭 _) fun z => ?_
-  have : Limits.HasInitial (StructuredArrow z (𝟭 (CostructuredArrow p s))) :=
-    (StructuredArrow.mkIdInitial (T := 𝟭 (CostructuredArrow p s)) (Y := z)).hasInitial
-  exact hW.of_comp_right _ (Functor.star _) (aspherique_of_initial hW _) (h s z)
+theorem Propre.fibresDans {p : X ⥤ S} (h : Propre W p) : FibresDans W p := fun s =>
+  LeanPool.FundamentalLocalizers.mem_of_isCoasphericalFunctor (isBasicLocalizer_enCat hW) _ (h s)
 
 /-- A smooth functor has its fibre inclusions `X_s → _{s\}X` in `W`. -/
-theorem Lisse.cofibresDans {p : X ⥤ S} (h : Lisse W p) : CofibresDans W p := fun s => by
-  refine hW.theoremeA (fibreVersCotranche p s) (𝟭 _) fun z => ?_
-  have : Limits.HasTerminal (CostructuredArrow (𝟭 (StructuredArrow s p)) z) :=
-    (CostructuredArrow.mkIdTerminal (S := 𝟭 _) (Y := z)).hasTerminal
-  exact hW.of_comp_right _ (Functor.star _) (hW.final _) (h s z)
+theorem Lisse.cofibresDans {p : X ⥤ S} (h : Lisse W p) : CofibresDans W p := fun s =>
+  LeanPool.HomotopyTheoryOfCategories.mem_of_isAsphericalFunctor (isBasicLocalizer_enCat hW) _ (h s)
 
 omit hW [Category.{u} Y] in
 lemma structuredArrow_map_id (p : X ⥤ S) (y : S) : StructuredArrow.map (T := p) (𝟙 y) = 𝟭 _ :=

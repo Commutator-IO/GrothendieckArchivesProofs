@@ -13,12 +13,15 @@ fundamental group of curves (or of the moduli stacks `M_{g,ν}`) with its outer 
 class **Ét** of `docs/review/folder-140-inventory.md`. None can be stated faithfully with Mathlib
 and the Stacks library alone: Mathlib has Galois categories, fibre functors and profinite groups,
 but not the étale fundamental group of a scheme with its functoriality, not the outer action of
-`Gal(K̄/K)` on the geometric fundamental group of a curve over `K`, not the moduli stacks, and no
-free profinite group. For each statement: our page (the archivists' numbering, « G. » for
-Grothendieck's own), the statement in our words, its status, and what is missing beyond that
-common core. A page « located via Kokuno » was found through KokunoYumeto/grothendieck-longue-marche
-(edition 18, AI-produced, checked by no person) and has not been read on the facsimile; its
-statement is recorded as Kokuno's transcription reads it, pending that check.
+`Gal(K̄/K)` on the geometric fundamental group of a curve over `K`, and not the moduli stacks. (Free
+profinite groups are available: Mathlib has the profinite completion of a group with its universal
+property, and `Grothendieck/GroupTheory/Folder140_2Profinite.lean` proves the statements of pp. 117,
+492, 495 and 497 of folder 140-2 on them.) For each statement: our page (the archivists'
+numbering, « G. » for Grothendieck's own), the statement in our words, its status, and what is
+missing beyond that common core. A page « located via Kokuno » was found through
+KokunoYumeto/grothendieck-longue-marche (edition 18, AI-produced, checked by no person) and has not
+been read on the facsimile; its statement is recorded as Kokuno's transcription reads it, pending
+that check.
 
 Elementary consequences that Mathlib can state are in `Grothendieck/GroupTheory/Folder140_*.lean`
 and `Grothendieck/LinearAlgebra/Folder140_3.lean`; the conjecture of folder 143 on `Out°_lac`,
@@ -59,8 +62,9 @@ which the « conjecture fondamentale » below repeats, is in `OpenProblems/Modul
   for the surjectivity onto the group of loop-preserving outer automorphisms of `F̂₂` (the
   `(0, 3)` case of the « conjecture fondamentale »); the injectivity is Théorème 1 below.
 * p. 482, Conjecture (located via Kokuno): the loop structure of `π` is the only one invariant
-  under `Γ⁺`. Status: not compared with the literature here. Missing: loop structures (classes of
-  inertia subgroups) on a free profinite group.
+  under `Γ⁺`. Status: not compared with the literature here. The loop structures of the profinite
+  groups of type `(g, ν)`, `ν ≥ 1`, are in `Grothendieck/GroupTheory/Folder140_2Loops.lean`.
+  Missing: `Γ⁺` and its action.
 * p. 490 (G. 249), Théorème 1 (checked): `Gal(ℚ̄/ℚ) → Autext_lac(Π̂_{0,3})` is injective, by
   Belyi's theorem. Status: true (Belyi, 1979, with the standard deduction). Missing: the outer
   Galois action on `π̂₁(ℙ¹_ℚ̄ − {0, 1, ∞})` and Belyi's theorem itself (every curve over `ℚ̄` is a
@@ -77,7 +81,9 @@ which the « conjecture fondamentale » below repeats, is in `OpenProblems/Modul
 * pp. 498–499, Corollaire 2 (checked on p. 498, where it begins): over a field of characteristic
   0, faithfulness of the outer action on `π₁(U)` passes to `π₁(V)` for every geometrically
   connected étale cover `V` of `U`; the proof rests on a Lemme 5 whose key step a margin marks
-  « pas prouvé ! » (located via Kokuno). Status: not compared with the literature here.
+  « pas prouvé ! » (p. 499, checked). Status: not compared with the literature here; the Lemme 5 and
+  its key step are proved for free profinite groups, i.e. for affine curves, in
+  `Grothendieck/GroupTheory/Folder140_2Profinite.lean`.
 * p. 505, Proposition (checked): `Γ_ℚ` acts faithfully (outer action) on `Π̂′_{0,3}`, the
   profinite completion of the quotient of `Π_{0,3}` by `ℓ₁² = ℓ_∞³ = 1` (the cartographic group
   of oriented maps, `≃ ℤ/2 * ℤ/3`); the page deduces it from Théorème 1 through the

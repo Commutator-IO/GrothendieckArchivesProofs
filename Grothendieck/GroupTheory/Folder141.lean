@@ -36,9 +36,10 @@ On page 15, the surjectivity of `π₀(Bit(π′, π)) → Isomext(π′, π)` (
 isomorphism) and the composition `F_Y ∘ F_X = F_{Y ∧ X}` of the functors `Ens(π) → Ens(π′)`.
 
 The identification of `π⁺` with the topological fundamental group of `ℙ¹(ℂ) ∖ {0, 1, ∞}` and of
-the substitution with the action of complex conjugation; the index formula `d′ − 1 = n(d − 1)`
-written above it on the same page (Schreier's formula, for which Mathlib has the freeness of
-subgroups of free groups but not the rank).
+the substitution with the action of complex conjugation. The index formula `d′ − 1 = n(d − 1)`
+written above it on the same page (Schreier's formula) is in `Folder141Schreier`
+(`schreier_formula`), from Tau Ceti; its topological reading, through coverings of a bouquet of
+circles, is not formalised.
 
 ## References
 

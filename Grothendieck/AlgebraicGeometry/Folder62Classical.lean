@@ -122,8 +122,8 @@ theorem p59_exp_periods :
     linarith
 
 /-- **Page 60, Théorème I** (the cross in the margin): an elliptic function without poles is a
-constant. -/
-@[montpellier "62, 60"]
+constant. Also p. 74, a'). -/
+@[montpellier "62, 60", montpellier "62, 74"]
 theorem p60_theorem_I (L : PeriodPair) (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     (h₁ : ∀ z, f (z + L.ω₁) = f z) (h₂ : ∀ z, f (z + L.ω₂) = f z) (z w : ℂ) : f z = f w := by
   have hper : ∀ z w, w ∈ L.lattice → f (z + w) = f z := by
@@ -470,8 +470,9 @@ theorem periodic_of_mem_lattice (L : PeriodPair) {g : ℂ → ℂ} (h₁ : g.Per
 /-- **Page 61** (« fonction elliptique d'ordre 2, admettant pour pôle double l'origine … et telle
 que `℘z − 1/z² → 0` »): the intrinsic definition determines `℘`. A function with the periods
 `ω₁`, `ω₂`, holomorphic off the lattice, with `f z − 1/z² → 0` at `0`, is `℘` off the lattice:
-`f − ℘` extends to a bounded entire function, constant by Liouville, and zero at `0`. -/
-@[montpellier "62, 61"]
+`f − ℘` extends to a bounded entire function, constant by Liouville, and zero at `0`.
+Also p. 75. -/
+@[montpellier "62, 61", montpellier "62, 75"]
 theorem p61_unique (L : PeriodPair) {f : ℂ → ℂ} (h₁ : f.Periodic L.ω₁) (h₂ : f.Periodic L.ω₂)
     (hd : ∀ z ∉ L.lattice, DifferentiableAt ℂ f z)
     (h0 : Tendsto (fun z => f z - 1 / z ^ 2) (𝓝[≠] 0) (𝓝 0)) :
@@ -898,7 +899,8 @@ theorem Θ_add_int_mul_eq_zero_iff (v t : ℂ) (m : ℤ) : Θ (v + m * t) t = 0 
     exact h.symm.trans ih
 
 /-- **Page 85** (« Les zéros de `Θ(v|t)` … ce sont les nombres `v = m₁ + m₂t` »): `Θ` vanishes at
-every `m₁ + m₂t` (from `Θ(0|t) = 0` and (4)); that there are no other zeros is not formalised. -/
+every `m₁ + m₂t` (from `Θ(0|t) = 0` and (4)); that there are no other zeros is
+`Folder62Jacobi.p85_theta_eq_zero_iff`. -/
 @[montpellier "62, 85"]
 theorem p85_theta_zeros (t : ℂ) (m₁ m₂ : ℤ) : Θ (m₁ + m₂ * t) t = 0 := by
   have h0 : Θ 0 t = 0 := by
