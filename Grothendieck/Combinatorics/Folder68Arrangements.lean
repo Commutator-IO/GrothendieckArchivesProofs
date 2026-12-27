@@ -30,7 +30,7 @@ import Mathlib.Tactic.Linarith
 import Grothendieck.Attr
 
 /-!
-# Folder 68: the pairing `|f, g|`, weak majorisation, couples (pré)tassés (pages 18–20)
+# Folder 68: the pairing `|f, g|`, weak majorisation, couples (pré)tassés (pages 18–21)
 
 The first two sections of the arrangements of folder 68 (« (1) `|f, g|` », « (2) `f' ≺ f` »,
 pp. 18–19). Two functions `f, f' : G → ℝ` are equivalent (« éparpillement », `f ∼ f'`) if
@@ -91,7 +91,9 @@ prétassé (`page20_prop`). The step b) ⟹ a) moves `≺` across `⟨f' * g', h
 Cor. (p. 20): for `S ⊂ ℝ[G]⁺` stable under `*`, every couple of `S × S` is tassé iff
 `f'_1 * ⋯ * f'_n ≺ f_1 * ⋯ * f_n` for `f_i ∈ S`, `f'_i ≺ f_i` (`PrecProd`), and, when `S`
 contains indicators of every cardinal, iff « condition K » `‖f'_1 * ⋯ * f'_n‖_∞ ≤
-‖f_1 * ⋯ * f_n‖_∞` (`ConditionK`, `page20_cor`).
+‖f_1 * ⋯ * f_n‖_∞` (`ConditionK`, `page20_cor`). P. 21, the same for finite sets of `S`:
+d) `(A, B)` tassé and e) `‖A' * B' * C'‖_∞ ≤ ‖A * B * C‖_∞`; a) ⟹ d), K ⟹ e), and e) ⟹ d)
+(`page21_de`).
 
 ## Implementation notes
 
@@ -103,11 +105,12 @@ inequality for `n = 0` is needed (`(2, 0)` and `(1, 1)` agree from `n = 1` on) a
 
 The variants a'), b') of the Proposition of p. 19 (left incomplete on the page); the
 parenthesis `= sup_{h' ∼ h} ‖f * g * h'‖_∞` of c), the variant `(f'_1 * ⋯ * f'_n)(0)` of
-condition K, and p. 21.
+condition K; on p. 21, the marginal equivalence of d) with K and the « Conclut » part (the
+class `S̃`, which breaks off).
 
 ## References
 
-* A. Grothendieck, folder 68, pp. 18–20; modernised reading `transcripts/68/68.modern.tex`,
+* A. Grothendieck, folder 68, pp. 18–21; modernised reading `transcripts/68/68.modern.tex`,
   section IV
 -/
 
@@ -1748,6 +1751,100 @@ theorem page20_cor {S : Set (K → ℝ)} (hS0 : ∀ f ∈ S, 0 ≤ f ∧ (Functi
     refine (le_supNorm_conv hk0 hA'0 hk hA' 1).trans (hK.trans ?_)
     refine (supNorm_conv_le hF0 (indicator_nonneg' A₀) hF (finite_support_indicator A₀)).trans ?_
     rw [pairSupp_indicator hF0 hF, pairSupp_indicator hF0 hF, hA₀]
+
+omit [Group K] in
+theorem indicator_comp_of_map {A B : Finset K} {σ : Perm K} (hσ : A.map σ.toEmbedding = B) :
+    (B : Set K).indicator (1 : K → ℝ) ∘ σ = (A : Set K).indicator 1 := by
+  subst hσ
+  funext x
+  by_cases hx : x ∈ A
+  · rw [Function.comp_apply, Set.indicator_of_mem (a := σ x)
+      (Finset.mem_coe.2 ((Finset.mem_map' σ.toEmbedding).2 hx)),
+      Set.indicator_of_mem (Finset.mem_coe.2 hx), Pi.one_apply, Pi.one_apply]
+  · rw [Function.comp_apply, Set.indicator_of_notMem (a := σ x)
+      (fun h => hx ((Finset.mem_map' σ.toEmbedding).1 (Finset.mem_coe.1 h))),
+      Set.indicator_of_notMem (fun h => hx (Finset.mem_coe.1 h))]
+
+omit [Group K] in
+/-- Two finite sets of the same cardinal: `1_A ∼ 1_B`. -/
+theorem rearr_indicator_of_card {A B : Finset K} (h : A.card = B.card) :
+    Rearr ((B : Set K).indicator 1) ((A : Set K).indicator 1) :=
+  let ⟨σ, hσ⟩ := Perm.exists_map_finset_eq A B h
+  ⟨σ, (indicator_comp_of_map hσ).symm⟩
+
+/-- **Page 21, d) and e).** For `S` and the finite sets `A, B, C ∈ 𝔓_f(G) ∩ S`, the conditions
+d) `A' * B' ≺ A * B` for `A' ∼ A`, `B' ∼ B` (« `(A, B)` tassé ») and e) `‖A' * B' * C'‖_∞ ≤
+‖A * B * C‖_∞` for `A' ∼ A`, `B' ∼ B`, `C' ∼ C`: a) of the Cor. of p. 20 implies d), condition K
+implies e), and e) implies d) when `S` contains indicators of every cardinal. -/
+@[montpellier "68, 21"]
+theorem page21_de (S : Set (K → ℝ)) :
+    ((∀ f ∈ S, ∀ g ∈ S, Tasse f g) →
+      ∀ (A B : Finset K) (A' B' : K → ℝ), (A : Set K).indicator 1 ∈ S →
+        (B : Set K).indicator 1 ∈ S → Rearr ((A : Set K).indicator 1) A' →
+        Rearr ((B : Set K).indicator 1) B' →
+        Prec (conv A' B') (conv ((A : Set K).indicator 1) ((B : Set K).indicator 1))) ∧
+    (ConditionK S →
+      ∀ (A B C : Finset K) (A' B' C' : K → ℝ), (A : Set K).indicator 1 ∈ S →
+        (B : Set K).indicator 1 ∈ S → (C : Set K).indicator 1 ∈ S →
+        Rearr ((A : Set K).indicator 1) A' → Rearr ((B : Set K).indicator 1) B' →
+        Rearr ((C : Set K).indicator 1) C' →
+        supNorm (conv (conv A' B') C') ≤ supNorm (conv (conv ((A : Set K).indicator 1)
+          ((B : Set K).indicator 1)) ((C : Set K).indicator 1))) ∧
+    ((∀ B : Finset K, B.Nonempty →
+        ∃ A : Finset K, A.card = B.card ∧ (A : Set K).indicator 1 ∈ S) →
+      (∀ (A B C : Finset K) (A' B' C' : K → ℝ), (A : Set K).indicator 1 ∈ S →
+        (B : Set K).indicator 1 ∈ S → (C : Set K).indicator 1 ∈ S →
+        Rearr ((A : Set K).indicator 1) A' → Rearr ((B : Set K).indicator 1) B' →
+        Rearr ((C : Set K).indicator 1) C' →
+        supNorm (conv (conv A' B') C') ≤ supNorm (conv (conv ((A : Set K).indicator 1)
+          ((B : Set K).indicator 1)) ((C : Set K).indicator 1))) →
+      ∀ (A B : Finset K) (A' B' : K → ℝ), (A : Set K).indicator 1 ∈ S →
+        (B : Set K).indicator 1 ∈ S → Rearr ((A : Set K).indicator 1) A' →
+        Rearr ((B : Set K).indicator 1) B' →
+        Prec (conv A' B') (conv ((A : Set K).indicator 1) ((B : Set K).indicator 1))) := by
+  have i0 := fun A : Finset K => indicator_nonneg' A
+  have i1 := fun A : Finset K => finite_support_indicator A
+  refine ⟨fun ha A B A' B' hA hB hA' hB' =>
+    (page20_prop (i0 A) (i0 B) (i1 A) (i1 B)).1.1 (ha _ hA _ hB) A' B' hA' hB', ?_, ?_⟩
+  · rintro hK A B C A' B' C' hA hB hC ⟨α, rfl⟩ ⟨β, rfl⟩ ⟨γ, rfl⟩
+    exact hK _ _ [(B : Set K).indicator 1, (C : Set K).indicator 1]
+      [(B : Set K).indicator 1 ∘ β, (C : Set K).indicator 1 ∘ γ] hA
+      (fun x hx => by
+        obtain rfl | hx := List.mem_cons.1 hx
+        · exact hB
+        · rw [List.mem_singleton.1 hx]
+          exact hC)
+      ⟨nonneg_comp (i0 A) α, finite_support_comp (i1 A) α, prec_of_rearr ⟨α, rfl⟩⟩
+      (.cons ⟨nonneg_comp (i0 B) β, finite_support_comp (i1 B) β, prec_of_rearr ⟨β, rfl⟩⟩
+        (.cons ⟨nonneg_comp (i0 C) γ, finite_support_comp (i1 C) γ,
+          prec_of_rearr ⟨γ, rfl⟩⟩ .nil))
+  · intro hcard he A B A' B' hA hB hA' hB'
+    have hF0 := conv_nonneg (i0 A) (i0 B)
+    have hF := finite_support_conv (i1 A) (i1 B)
+    refine (page20_prop (i0 A) (i0 B) (i1 A) (i1 B)).1.1 ((page20_prop (i0 A) (i0 B) (i1 A)
+      (i1 B)).2.2.1.2 ?_) A' B' hA' hB'
+    rintro C C' f' g' ⟨γ, rfl⟩ ⟨σ, rfl⟩ ⟨τ, rfl⟩
+    have hk0 := conv_nonneg (nonneg_comp (i0 A) σ) (nonneg_comp (i0 B) τ)
+    have hk := finite_support_conv (finite_support_comp (i1 A) σ) (finite_support_comp (i1 B) τ)
+    rw [(iSup_conv_one hF0 (i0 C) hF (i1 C)).2]
+    rcases C.eq_empty_or_nonempty with hC | hC
+    · subst hC
+      have e : conv (conv ((A : Set K).indicator 1 ∘ σ) ((B : Set K).indicator 1 ∘ τ))
+          (((∅ : Finset K) : Set K).indicator 1 ∘ γ) 1 = 0 := by
+        unfold conv
+        simp only [Finset.coe_empty, Set.indicator_empty, Function.comp_apply, mul_zero,
+          finsum_zero]
+      rw [e]
+      exact (finsum_nonneg fun i => mul_nonneg (hF0 i) (i0 _ i)).trans
+        (inner_le_pairSupp hF0 (i0 _) hF (i1 _))
+    obtain ⟨C₀, hC₀, hC₀S⟩ := hcard C hC
+    obtain ⟨δ, hδ⟩ := rearr_indicator_of_card hC₀.symm
+    have hle := he A B C₀ _ _ ((C : Set K).indicator 1 ∘ γ) hA hB hC₀S ⟨σ, rfl⟩ ⟨τ, rfl⟩
+      ⟨γ.trans δ, by rw [hδ]; rfl⟩
+    refine (le_supNorm_conv hk0 (nonneg_comp (i0 C) γ) hk (finite_support_comp (i1 C) γ)
+      1).trans (hle.trans ?_)
+    refine (supNorm_conv_le hF0 (i0 C₀) hF (i1 C₀)).trans ?_
+    rw [pairSupp_indicator hF0 hF, pairSupp_indicator hF0 hF, hC₀]
 
 end Group
 
