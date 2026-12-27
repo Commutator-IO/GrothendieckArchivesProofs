@@ -9,7 +9,35 @@ public import Grothendieck.GroupTheory.Folder140_2Loops
 import Grothendieck.Attr
 
 /-!
-# HEADER
+# Folders 140-2 and 140-3: the automorphisms of a profinite loop group that respect the loops
+
+The groups are the profinite loop groups of type `(g, ν)`, `ν ≥ 1`, `2g + ν ≥ 3`, of
+`Folder140_2Loops`; the pages about `Π̂_{0,3}` are the case `(0, 3)`.
+
+## What is defined and proved
+
+* `IsLoopBasis.mem_iff_transporter`, `IsLoopBasis.normalizer_eq`: the transporter of `L_i^d` into
+  `L_i` and the normaliser of `L_i` in an extension of the group (140-2, pages 68 and 83).
+* `autLac`, `OutLac`: the group of the automorphisms that permute the loop subgroups, and its
+  quotient by the inner ones, `Autext_lac` (140-2, page 490). `IsLoopBasis.existsUnique_perm`: such
+  an automorphism induces a permutation of the classes `[L_i]`. `autLacFix`: those that fix each
+  class.
+* `IsLoopBasis.conj_smul_eq_iff`, `IsLoopBasis.stabiliser_quotient`: the stabiliser `M[i]` of `L_i`
+  meets the inner automorphisms in `L_i`, and `M[i]/L_i` is `M` modulo the inner automorphisms
+  (140-3, pages 210 and 211).
+* `powHat`, `IsLoopBasis.multiplier_eq`: powers with exponents in `Ẑ`, and the fact, ours, that an
+  automorphism that respects the loops has the same multiplier on all of them.
+
+The homomorphism from the Galois group of `ℚ` to `Autext_lac(Π̂_{0,3})` is not defined here.
+
+The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
+(edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
+are ours (the archivists').
+
+## References
+
+* A. Grothendieck, cote 140-2, pp. 68, 83, 490; cote 140-3, pp. 210, 211;
+  `docs/review/folder-140-inventory.md`
 -/
 
 @[expose] public section
@@ -26,10 +54,11 @@ section Transporter
 
 variable {E : Type*} [Group E] {g n : ℕ} {x y : Fin g → π} {l : Fin (n + 1) → π}
 
-/-- Page 68. Let `π` be a normal subgroup of `E` (here `ι : π → E` is injective with normal image),
-`L_i ⊂ π` a loop subgroup and `E_i ⊂ E` a subgroup that normalises `L_i`, contains it, and maps onto
-`E/π`. For every `d ≥ 1`, the elements of `E` that conjugate `L_i^d` into `L_i` are those of `E_i`.
-Proved for `π` a profinite loop group of type `(g, ν)`, `ν ≥ 1`, `2g + ν ≥ 3`. -/
+/-- Page 68, where it is a question. Let `π` be a normal subgroup of `E` (here `ι : π → E` is
+injective with normal image), `L_i ⊂ π` a loop subgroup and `E_i ⊂ E` a subgroup that normalises
+`L_i`, contains it, and maps onto `E/π`. For every `d ≥ 1`, the elements of `E` that conjugate
+`L_i^d` into `L_i` are those of `E_i`. Proved for `π` a profinite loop group of type `(g, ν)`, `ν ≥
+1`, `2g + ν ≥ 3`. -/
 @[montpellier "140-2, 68"]
 theorem IsLoopBasis.mem_iff_transporter [CompactSpace π] [TotallyDisconnectedSpace π]
     (h : IsLoopBasis x y l) (ha : 3 ≤ 2 * g + (n + 1)) (i : Fin (n + 1)) {ι : π →* E}
