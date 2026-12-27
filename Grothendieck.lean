@@ -298,6 +298,7 @@ public import Grothendieck.NumberTheory.Folder78Pinned
 public import Grothendieck.NumberTheory.Folder78Polygons
 public import Grothendieck.NumberTheory.Folder78Programme
 public import Grothendieck.NumberTheory.Folder78Psi
+public import Grothendieck.NumberTheory.Folder78Ramification
 public import Grothendieck.NumberTheory.Folder78Realisations
 public import Grothendieck.NumberTheory.Folder78Reductions
 public import Grothendieck.NumberTheory.Folder78Table
