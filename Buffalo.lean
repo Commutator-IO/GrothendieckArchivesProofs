@@ -138,6 +138,7 @@ public import Buffalo.CategoryTheory.ToposPart07a
 public import Buffalo.CategoryTheory.ToposPart07b
 public import Buffalo.CategoryTheory.ToposPart07boards
 public import Buffalo.CategoryTheory.ToposPart07c
+public import Buffalo.CategoryTheory.AbelianGroupGeneration
 public import Buffalo.CategoryTheory.AccessibleExtension
 public import Buffalo.CategoryTheory.Birkhoff
 public import Buffalo.CategoryTheory.BirkhoffSorts
