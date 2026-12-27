@@ -142,6 +142,8 @@ public import Grothendieck.CategoryTheory.Folder118
 public import Grothendieck.CategoryTheory.Folder137
 public import Grothendieck.CategoryTheory.Folder158
 public import Grothendieck.CategoryTheory.Folder158Inventory
+public import Grothendieck.CategoryTheory.Folder158Fibred
+public import Grothendieck.CategoryTheory.Folder158Perm
 public import Grothendieck.CategoryTheory.Folder161_1
 public import Grothendieck.CategoryTheory.Folder161_2
 public import Grothendieck.CategoryTheory.Folder161_2Characteristic
