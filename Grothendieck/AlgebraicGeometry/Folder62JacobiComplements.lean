@@ -176,6 +176,55 @@ theorem p94_poles (L : PeriodPair) : ∀ f ∈ ({sn₁ L, cn₁ L, dn₁ L} : Se
   rw [hm] at h
   exact ⟨tendsto_cobounded_of_residue hr h, not_differentiableAt_of_residue hr h⟩
 
+/-! ### The zeros of `℘'` and the `eᵢ` (page 78) -/
+
+theorem IsHalf.weierstrassP_eq_iff (h : IsHalf L a) {z : ℂ} (hz : z ∉ L.lattice) :
+    ℘[L] z = ℘[L] a ↔ z - a ∈ L.lattice := by
+  rw [← sub_eq_zero, h.weierstrassP_sub_e hz, sq_eq_zero_iff, div_eq_zero_iff,
+    or_iff_left (weierstrassSigma_ne_zero L hz), h.sigmaAt_eq_zero_iff, h.sub_mem_iff]
+
+theorem IsTriple.second_deriv (T : IsTriple L a b c) {z : ℂ} (hz : z ∉ L.lattice) :
+    deriv ℘'[L] z = 2 * ((℘[L] z - ℘[L] a) * (℘[L] z - ℘[L] b) +
+      (℘[L] z - ℘[L] b) * (℘[L] z - ℘[L] c) + (℘[L] z - ℘[L] c) * (℘[L] z - ℘[L] a)) := by
+  obtain ⟨h1, h2, -⟩ := T.e_sum
+  rw [Folder62Classical.p61_second_derivative L hz, h2]
+  linear_combination 4 * ℘[L] z * h1
+
+/-- **Page 78**: off the periods, the zeros of `℘'` are the homologues of `ω₁`, `ω₂`, `ω₃` (the
+page has `ω₃ = ω₁ + ω₂`, here `ω₃ = −ω₁ − ω₂`, which differs by a period); `eᵢ = ℘ωᵢ` is taken at
+the homologues of `ωᵢ` only, and there twice (`℘'ωᵢ = 0`, `℘''ωᵢ ≠ 0`); the `eᵢ` are distinct. -/
+@[montpellier "62, 78"]
+theorem p78_zeros (L : PeriodPair) :
+    (∀ z ∉ L.lattice, ℘'[L] z = 0 ↔
+      z - hω₁ L ∈ L.lattice ∨ z - hω₂ L ∈ L.lattice ∨ z - hω₃ L ∈ L.lattice) ∧
+    (∀ w ∈ ({hω₁ L, hω₂ L, hω₃ L} : Set ℂ),
+      (∀ z ∉ L.lattice, ℘[L] z = ℘[L] w ↔ z - w ∈ L.lattice) ∧
+        ℘'[L] w = 0 ∧ deriv ℘'[L] w ≠ 0) ∧
+    e₁ L ≠ e₂ L ∧ e₂ L ≠ e₃ L ∧ e₃ L ≠ e₁ L := by
+  have T := triple L
+  have hzero : ∀ z ∉ L.lattice, ℘'[L] z = 0 ↔
+      z - hω₁ L ∈ L.lattice ∨ z - hω₂ L ∈ L.lattice ∨ z - hω₃ L ∈ L.lattice := by
+    intro z hz
+    rw [← sq_eq_zero_iff, T.derivWeierstrassP_sq hz, mul_eq_zero, mul_eq_zero, mul_eq_zero,
+      or_iff_right (by norm_num : ¬ (4 : ℂ) = 0), sub_eq_zero, sub_eq_zero, sub_eq_zero,
+      IsHalf.weierstrassP_eq_iff T.ha hz, IsHalf.weierstrassP_eq_iff T.hb hz,
+      IsHalf.weierstrassP_eq_iff T.hc hz, or_assoc]
+  have hd : ∀ {a b c}, IsTriple L a b c → deriv ℘'[L] a ≠ 0 := by
+    intro a b c T
+    rw [IsTriple.second_deriv T T.ha.notMem, show 2 * ((℘[L] a - ℘[L] a) * (℘[L] a - ℘[L] b) +
+      (℘[L] a - ℘[L] b) * (℘[L] a - ℘[L] c) + (℘[L] a - ℘[L] c) * (℘[L] a - ℘[L] a)) =
+      2 * ((℘[L] b - ℘[L] a) * (℘[L] c - ℘[L] a)) by ring]
+    exact mul_ne_zero two_ne_zero (mul_ne_zero T.e_ne T.swap.e_ne)
+  refine ⟨hzero, ?_, fun h => T.e_ne (sub_eq_zero.2 h.symm),
+    fun h => T.rot.e_ne (sub_eq_zero.2 h.symm), fun h => T.rot.rot.e_ne (sub_eq_zero.2 h.symm)⟩
+  rintro w (rfl | rfl | rfl)
+  · exact ⟨fun z hz => IsHalf.weierstrassP_eq_iff T.ha hz,
+      (hzero _ T.ha.notMem).2 (Or.inl (by simp)), hd T⟩
+  · exact ⟨fun z hz => IsHalf.weierstrassP_eq_iff T.hb hz,
+      (hzero _ T.hb.notMem).2 (Or.inr (Or.inl (by simp))), hd T.rot⟩
+  · exact ⟨fun z hz => IsHalf.weierstrassP_eq_iff T.hc hz,
+      (hzero _ T.hc.notMem).2 (Or.inr (Or.inr (by simp))), hd T.rot.rot⟩
+
 /-! ### Values through `σ` (pages 68–69) -/
 
 /-- **Pages 68–69**: with `e₂ − e₁ = 1`, `sn ω₂ = 1` and `(ω₁, ω₂)` direct, the values
@@ -429,5 +478,192 @@ theorem p94_periods (L : PeriodPair) (p : ℂ) :
       exact ⟨-2 * m - n, -m, by push_cast; linear_combination 4 * (m : ℂ) * T.sum⟩
     · rintro ⟨m, n, rfl⟩
       exact ⟨-n, 2 * n - m, by push_cast; linear_combination 4 * (n : ℂ) * T.sum⟩
+
+/-! ### Orders 2 and 4 (page 94) -/
+
+/-- A point where `(z − p)f(z)` has a nonzero limit is a simple pole. -/
+theorem order_of_residue {f : ℂ → ℂ} {p r : ℂ} (hf : MeromorphicAt f p) (hr : r ≠ 0)
+    (h : Tendsto (fun z => (z - p) * f z) (𝓝[≠] p) (𝓝 r)) : meromorphicOrderAt f p = -1 := by
+  have hid : MeromorphicAt (fun z : ℂ => z - p) p := by fun_prop
+  have h1 : meromorphicOrderAt (fun z : ℂ => z - p) p = (1 : ℤ) := by
+    rw [meromorphicOrderAt_eq_int_iff hid]
+    exact ⟨fun _ => 1, analyticAt_const, one_ne_zero, .of_forall fun z => by simp⟩
+  have h2 := (tendsto_ne_zero_iff_meromorphicOrderAt_eq_zero (hid.mul hf)).1 ⟨r, hr, h⟩
+  rw [meromorphicOrderAt_mul hid hf, h1] at h2
+  cases ho : meromorphicOrderAt f p with
+  | top => rw [ho] at h2; simp at h2
+  | coe n =>
+    rw [ho] at h2
+    have h3 : (1 : ℤ) + n = 0 := by exact_mod_cast h2
+    rw [show n = -1 by omega]
+    rfl
+
+/-- The points where `f` is not differentiable, modulo a group `M` of periods. For `sn`, `cn`, `dn`
+these are the classes of poles. -/
+def poleClasses (f : ℂ → ℂ) (M : AddSubgroup ℂ) : Set (ℂ ⧸ M) :=
+  (fun z : ℂ => (z : ℂ ⧸ M)) '' {z | ¬ DifferentiableAt ℂ f z}
+
+theorem ncard_poleClasses {f : ℂ → ℂ} {M : AddSubgroup ℂ} {p a b : ℂ} {φ : ℤ → ℤ → Prop}
+    (hf : ∀ z, ¬ DifferentiableAt ℂ f z ↔ ∃ m n : ℤ, z = p + (2 * m * a + 2 * n * b))
+    (hM : ∀ m n : ℤ, 2 * m * a + 2 * n * b ∈ M ↔ φ m n) {k : ℕ} (r : Fin k → ℤ × ℤ)
+    (hcov : ∀ m n, ∃ i, φ (m - (r i).1) (n - (r i).2))
+    (hinj : ∀ i j, φ ((r j).1 - (r i).1) ((r j).2 - (r i).2) → i = j) :
+    (poleClasses f M).ncard = k := by
+  have key : ∀ m n m' n' : ℤ, (((p + (2 * m * a + 2 * n * b) : ℂ)) : ℂ ⧸ M) =
+      ((p + (2 * m' * a + 2 * n' * b) : ℂ) : ℂ ⧸ M) ↔ φ (m' - m) (n' - n) := by
+    intro m n m' n'
+    rw [QuotientAddGroup.eq, ← hM]
+    push_cast
+    ring_nf
+  have h : poleClasses f M = Set.range fun i : Fin k =>
+      ((p + (2 * ((r i).1 : ℂ) * a + 2 * ((r i).2 : ℂ) * b) : ℂ) : ℂ ⧸ M) := by
+    ext x
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      obtain ⟨m, n, rfl⟩ := (hf z).1 hz
+      obtain ⟨i, hi⟩ := hcov m n
+      exact ⟨i, (key _ _ _ _).2 hi⟩
+    · rintro ⟨i, rfl⟩
+      exact ⟨_, (hf _).2 ⟨_, _, rfl⟩, rfl⟩
+  rw [h, Set.ncard_range_of_injective fun i j hij => hinj i j ((key _ _ _ _).1 hij), Nat.card_fin]
+
+/-- **Page 94**: « sn, cn, dn sont, pour leurs périodes propres, d'ordre 2 ; pour leurs périodes
+communes, d'ordre 4 ». The poles of the three functions are simple; so the order, the number of
+poles modulo the periods, is the number of classes of poles. It is `2` modulo the periods `4K`,
+`2iK'` of `sn`, `4K`, `−2K''` of `cn`, `2K`, `4iK'` of `dn` (`K = ω₂`, `iK' = ω₁`, `K'' = ω₃`,
+`p94_periods`); the common periods are the combinations of `4K` and `4iK'`, and modulo these it is
+`4` for each function. For any lattice. The words « propres » and « leurs » are read with
+doubt. -/
+@[montpellier "62, 94", montpellier "62, 68"]
+theorem p94_orders (L : PeriodPair) :
+    (∀ f ∈ ({sn₁ L, cn₁ L, dn₁ L} : Set (ℂ → ℂ)), ∀ z, ¬ DifferentiableAt ℂ f z →
+      meromorphicOrderAt f z = -1) ∧
+    (poleClasses (sn₁ L) (AddSubgroup.closure {4 * hω₂ L, 2 * hω₁ L})).ncard = 2 ∧
+    (poleClasses (cn₁ L) (AddSubgroup.closure {4 * hω₂ L, -2 * hω₃ L})).ncard = 2 ∧
+    (poleClasses (dn₁ L) (AddSubgroup.closure {2 * hω₂ L, 4 * hω₁ L})).ncard = 2 ∧
+    (∀ p, p ∈ AddSubgroup.closure {4 * hω₂ L, 4 * hω₁ L} ↔
+      (sn₁ L).Periodic p ∧ (cn₁ L).Periodic p ∧ (dn₁ L).Periodic p) ∧
+    ∀ f ∈ ({sn₁ L, cn₁ L, dn₁ L} : Set (ℂ → ℂ)),
+      (poleClasses f (AddSubgroup.closure {4 * hω₂ L, 4 * hω₁ L})).ncard = 4 := by
+  have T := triple L
+  have hs : ∀ k : ℤ, ((-1 : ℂ)) ^ k ≠ 0 := fun k => zpow_ne_zero k (by norm_num)
+  obtain ⟨pc, pd, ε, hε, rc, rd, -, -⟩ := p71_poles L
+  have hε0 : ε ≠ 0 := by rintro rfl; norm_num at hε
+  have hk : k₁ L ≠ 0 := T.ha.kAt_ne_zero
+  obtain ⟨-, ps, rs, -, -⟩ := p70_zeros_poles L
+  have mero : ∀ {f g : ℂ → ℂ}, Differentiable ℂ f → Differentiable ℂ g → ∀ z,
+      MeromorphicAt (fun u => f u / g u) z := fun hf hg z =>
+    (hf.analyticAt z).meromorphicAt.div (hg.analyticAt z).meromorphicAt
+  -- the periods in terms of the coordinates
+  have qs : ∀ m n : ℤ, (sn₁ L).Periodic (2 * m * hω₁ L + 2 * n * hω₂ L) ↔ Even n := by
+    intro m n
+    constructor
+    · intro h
+      have h1 := h (hω₂ L)
+      rw [sn₁, T.snAt_add_period] at h1
+      exact even_of_neg_one_zpow (mul_right_cancel₀ T.snAt_ne_zero (h1.trans (one_mul _).symm))
+    · intro h z
+      rw [sn₁, T.snAt_add_period, h.neg_one_zpow, one_mul]
+      rfl
+  have qc : ∀ m n : ℤ, (cn₁ L).Periodic (2 * m * hω₁ L + 2 * n * hω₂ L) ↔ Even (m + n) := by
+    intro m n
+    constructor
+    · intro h
+      have h1 := h 0
+      rw [cn₁, T.cnAt_add_period, cnAt_zero T.ha T.hb, mul_one] at h1
+      exact even_of_neg_one_zpow (h1.trans (cnAt_zero T.ha T.hb))
+    · intro h z
+      rw [cn₁, T.cnAt_add_period, h.neg_one_zpow, one_mul]
+      rfl
+  have qd : ∀ m n : ℤ, (dn₁ L).Periodic (2 * m * hω₁ L + 2 * n * hω₂ L) ↔ Even m := by
+    intro m n
+    have e : 2 * (m : ℂ) * hω₁ L + 2 * n * hω₂ L =
+        2 * ((m - n : ℤ) : ℂ) * hω₁ L + 2 * ((-n : ℤ) : ℂ) * hω₃ L := by
+      push_cast; linear_combination 2 * (n : ℂ) * T.sum
+    have e2 : Even (m - n + -n) ↔ Even m := by
+      rw [show m - n + -n = m - (n + n) by ring, Int.even_sub]
+      simp
+    rw [e, ← e2]
+    constructor
+    · intro h
+      have h1 := h 0
+      rw [dn₁, T.swap.cnAt_add_period, cnAt_zero T.ha T.hc, mul_one] at h1
+      exact even_of_neg_one_zpow (h1.trans (cnAt_zero T.ha T.hc))
+    · intro h z
+      rw [dn₁, T.swap.cnAt_add_period, h.neg_one_zpow, one_mul]
+      rfl
+  have mem : ∀ {x y p : ℂ}, p ∈ AddSubgroup.closure {x, y} ↔ ∃ m n : ℤ, p = m * x + n * y := by
+    intro x y p
+    rw [AddSubgroup.mem_closure_pair]
+    simp only [zsmul_eq_mul, eq_comm]
+  have common : ∀ p, p ∈ AddSubgroup.closure {4 * hω₂ L, 4 * hω₁ L} ↔
+      (sn₁ L).Periodic p ∧ (cn₁ L).Periodic p ∧ (dn₁ L).Periodic p := by
+    intro p
+    rw [mem]
+    constructor
+    · rintro ⟨m, n, rfl⟩
+      rw [show (m : ℂ) * (4 * hω₂ L) + n * (4 * hω₁ L) =
+        2 * ((2 * n : ℤ) : ℂ) * hω₁ L + 2 * ((2 * m : ℤ) : ℂ) * hω₂ L by push_cast; ring,
+        qs, qc, qd]
+      exact ⟨even_two_mul _, (even_two_mul _).add (even_two_mul _), even_two_mul _⟩
+    · rintro ⟨h1, -, h3⟩
+      obtain ⟨m, n, rfl⟩ := ((p94_periods L p).1).1 h1
+      rw [show (m : ℂ) * (4 * hω₂ L) + n * (2 * hω₁ L) =
+        2 * (n : ℂ) * hω₁ L + 2 * ((2 * m : ℤ) : ℂ) * hω₂ L by push_cast; ring, qd] at h3
+      obtain ⟨k, rfl⟩ := h3
+      exact ⟨m, k, by push_cast; ring⟩
+  have c4 : ∀ m n : ℤ, ∃ i : Fin 4, Even (m - ((![(0, 0), (1, 0), (0, 1), (1, 1)] :
+      Fin 4 → ℤ × ℤ) i).1) ∧ Even (n - ((![(0, 0), (1, 0), (0, 1), (1, 1)] :
+      Fin 4 → ℤ × ℤ) i).2) := by
+    intro m n
+    rcases Int.even_or_odd m with h1 | h1 <;> rcases Int.even_or_odd n with h2 | h2
+    · exact ⟨0, by simpa using h1, by simpa using h2⟩
+    · exact ⟨2, by simpa using h1, h2.sub_odd odd_one⟩
+    · exact ⟨1, h1.sub_odd odd_one, by simpa using h2⟩
+    · exact ⟨3, h1.sub_odd odd_one, h2.sub_odd odd_one⟩
+  have m4 : ∀ m n : ℤ, 2 * (m : ℂ) * hω₁ L + 2 * n * hω₂ L ∈
+      AddSubgroup.closure {4 * hω₂ L, 4 * hω₁ L} ↔ Even m ∧ Even n := by
+    intro m n
+    rw [common, qs, qc, qd]
+    exact ⟨fun h => ⟨h.2.2, h.1⟩, fun h => ⟨h.2, h.1.add h.2, h.1⟩⟩
+  have hfour : ∀ {f : ℂ → ℂ}, (∀ z, ¬ DifferentiableAt ℂ f z ↔
+      ∃ m n : ℤ, z = hω₁ L + (2 * m * hω₁ L + 2 * n * hω₂ L)) →
+      (poleClasses f (AddSubgroup.closure {4 * hω₂ L, 4 * hω₁ L})).ncard = 4 := fun hf =>
+    ncard_poleClasses (φ := fun m n => Even m ∧ Even n) hf m4
+      (![(0, 0), (1, 0), (0, 1), (1, 1)] : Fin 4 → ℤ × ℤ) c4 (by decide)
+  refine ⟨?_, ?_, ?_, ?_, common, ?_⟩
+  · rintro f (rfl | rfl | rfl) z hz
+    · obtain ⟨m, n, rfl⟩ := (ps z).1 hz
+      exact order_of_residue (mero (differentiable_weierstrassSigma L)
+        (differentiable_sigmaAt _) _) (div_ne_zero (hs n) hk) (rs m n)
+    · obtain ⟨m, n, rfl⟩ := (pc z).1 hz
+      exact order_of_residue (mero (differentiable_sigmaAt _) (differentiable_sigmaAt _) _)
+        (mul_ne_zero (hs _) (div_ne_zero hε0 (mul_ne_zero hk T.snAt_ne_zero))) (rc m n)
+    · obtain ⟨m, n, rfl⟩ := (pd z).1 hz
+      exact order_of_residue (mero (differentiable_sigmaAt _) (differentiable_sigmaAt _) _)
+        (mul_ne_zero (hs _) (div_ne_zero (neg_ne_zero.2 hε0)
+          (mul_ne_zero hk T.swap.snAt_ne_zero))) (rd m n)
+  · refine ncard_poleClasses (φ := fun _ n => Even n) ps (fun m n => ?_)
+      (![(0, 0), (0, 1)] : Fin 2 → ℤ × ℤ) (fun m n => ?_) (by decide)
+    · rw [mem, ← (p94_periods L _).1, qs]
+    · rcases Int.even_or_odd n with h | h
+      · exact ⟨0, by simpa using h⟩
+      · exact ⟨1, h.sub_odd odd_one⟩
+  · refine ncard_poleClasses (φ := fun m n => Even (m + n)) pc (fun m n => ?_)
+      (![(0, 0), (0, 1)] : Fin 2 → ℤ × ℤ) (fun m n => ?_) (by decide)
+    · rw [mem, ← (p94_periods L _).2.1, qc]
+    · rcases Int.even_or_odd (m + n) with h | h
+      · exact ⟨0, by simpa using h⟩
+      · exact ⟨1, by simpa [add_sub_assoc] using h.sub_odd odd_one⟩
+  · refine ncard_poleClasses (φ := fun m _ => Even m) pd (fun m n => ?_)
+      (![(0, 0), (1, 0)] : Fin 2 → ℤ × ℤ) (fun m n => ?_) (by decide)
+    · rw [mem, ← (p94_periods L _).2.2, qd]
+    · rcases Int.even_or_odd m with h | h
+      · exact ⟨0, by simpa using h⟩
+      · exact ⟨1, h.sub_odd odd_one⟩
+  · rintro f (rfl | rfl | rfl)
+    · exact hfour ps
+    · exact hfour pc
+    · exact hfour pd
 
 end Grothendieck.Folder62JacobiComplements
