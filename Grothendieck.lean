@@ -282,13 +282,16 @@ public import Grothendieck.Geometry.Folder85Order
 public import Grothendieck.Geometry.Folder86
 public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.GroupTheory.Folder133Groups
+public import Grothendieck.GroupTheory.Folder140_1GammaTwo
 public import Grothendieck.GroupTheory.Folder140_1Groups
+public import Grothendieck.GroupTheory.Folder140_1Modular
 public import Grothendieck.GroupTheory.Folder140_2
 public import Grothendieck.GroupTheory.Folder140_2Klein
 public import Grothendieck.GroupTheory.Folder140_2Orders
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder141
+public import Grothendieck.GroupTheory.Folder141Cartographic
 public import Grothendieck.GroupTheory.Folder141Schreier
 public import Grothendieck.GroupTheory.Folder71Hurwitz
 public import Grothendieck.GroupTheory.Folder76FiniteGroups
