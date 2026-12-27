@@ -156,7 +156,10 @@ public import Grothendieck.CategoryTheory.Folder115
 public import Grothendieck.CategoryTheory.Folder118
 public import Grothendieck.CategoryTheory.Folder137
 public import Grothendieck.CategoryTheory.Folder138Groupoids
+public import Grothendieck.CategoryTheory.Folder142Classes
 public import Grothendieck.CategoryTheory.Folder142Cocycles
+public import Grothendieck.CategoryTheory.Folder142Covering
+public import Grothendieck.CategoryTheory.Folder142Generators
 public import Grothendieck.CategoryTheory.Folder142Lifting
 public import Grothendieck.CategoryTheory.Folder157Derivateurs
 public import Grothendieck.CategoryTheory.Folder157DerivateursAxioms
