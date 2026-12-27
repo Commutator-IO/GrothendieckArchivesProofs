@@ -37,7 +37,7 @@ continuous.
   it fails.
 
 No contour integral is used: the sum of the residues and Théorèmes III and IV come from the
-quasi-periods of `ζ` and `σ` and Legendre's relation. Théorème V of p. 60 is not treated.
+quasi-periods of `ζ` and `σ` and Legendre's relation. Théorème V of p. 60 is in `Folder62Rational`.
 
 ## References
 
@@ -393,7 +393,7 @@ theorem hermite_aux {ι : Type*} [Fintype ι] {f : ℂ → ℂ} (h₁ : f.Period
 `Σ_{1 ≤ j ≤ kᵢ} A_{i,j}/(z − aᵢ)ʲ`, and no other poles up to periods. Then
 `f(z) = C + Σᵢ (A_{i,1}ζ(z − aᵢ) + A_{i,2}℘(z − aᵢ) + ⋯ + ((−1)^{kᵢ}/(kᵢ − 1)!) A_{i,kᵢ}
 ℘^{(kᵢ−2)}(z − aᵢ))` off the poles, and the sum of the residues `Σ A_{i,1}` is `0` (Théorème II,
-p. 60; p. 74, a')). On p. 81 the order of the last derivative is hard to read; p. 62 has `α − 2`.
+p. 60; p. 74, a'')). On p. 81 the order of the last derivative is hard to read; p. 62 has `α − 2`.
 The page integrates round a parallelogram; here `Σ A_{i,1} = 0` comes from Legendre's relation. -/
 @[montpellier "62, 62", montpellier "62, 81", montpellier "62, 60",
   montpellier "62, 74"]
@@ -635,7 +635,7 @@ multiplicities) and **Théorème IV** (the sum of the zeros is that of the poles
 près »; also the first formula of p. 64): for a fundamental system of zeros `aᵢ` and of poles `bⱼ`
 of an elliptic function. No condition on the sides of a parallelogram is needed, since the zeros and
 poles are counted up to periods. The equality of the numbers of zeros and poles is also in p. 74,
-a'). The last part of Théorème III, on the number of times a value is taken, is
+a''). The last part of Théorème III, on the number of times a value is taken, is
 `p60_value_count`. -/
 @[montpellier "62, 60", montpellier "62, 64", montpellier "62, 74"]
 theorem p60_theorem_III_IV {ι κ : Type*} [Fintype ι] [Fintype κ] {f : ℂ → ℂ}
@@ -1245,8 +1245,8 @@ theorem exists_principalPart {p : ℂ} (k : ℕ) : ∀ g : ℂ → ℂ, Analytic
 /-- **Pages 62 and 81**, Hermite's formula for an arbitrary elliptic function: the poles in the
 half-open parallelogram are finite in number, each has a principal part
 `Σ_{1 ≤ j ≤ kᵢ} A_{i,j}/(z − aᵢ)ʲ` with `A_{i,kᵢ} ≠ 0`, and the formula holds, with
-`Σ A_{i,1} = 0` (Théorème II, p. 60; p. 74, a')). The `aᵢ` are distinct and every pole is homologous
-to one of them. The equality is off isolated points, as for meromorphic functions. -/
+`Σ A_{i,1} = 0` (Théorème II, p. 60; p. 74, a'')). The `aᵢ` are distinct and every pole is
+homologous to one of them. The equality is off isolated points, as for meromorphic functions. -/
 @[montpellier "62, 62", montpellier "62, 81", montpellier "62, 60", montpellier "62, 74"]
 theorem p81_hermite_elliptic {f : ℂ → ℂ} (hf : IsEllipticFn L f) :
     ∃ (n : ℕ) (a : Fin n → ℂ) (k : Fin n → ℕ) (A : Fin n → ℕ → ℂ) (C : ℂ),
@@ -1309,11 +1309,11 @@ theorem p81_hermite_elliptic {f : ℂ → ℂ} (hf : IsEllipticFn L f) :
   exact ⟨P.card, a, k, A, C, fun i i' h => e.symm.injective (Subtype.ext h), hpoles,
     fun i => ⟨(ha i).1, hk i, hA0 i, hord i⟩, hpp, h1, h2⟩
 
-/-- **Page 60**, after Théorème II: an elliptic function has « au moins deux pôles » in a
-parallelogram of periods, with multiplicities. The function is supposed not constant (`hne`), and
-`aᵢ`, `bⱼ` is a fundamental system of zeros and poles with no `aᵢ` homologous to a `bⱼ`; there is
-one by `exists_zeroPoleSystem`. -/
-@[montpellier "62, 60"]
+/-- **Page 60**, after Théorème II, and p. 74, a''): an elliptic function has « au moins deux
+pôles » in a parallelogram of periods, with multiplicities. The function is supposed not constant
+(`hne`), and `aᵢ`, `bⱼ` is a fundamental system of zeros and poles with no `aᵢ` homologous to a
+`bⱼ`; there is one by `exists_zeroPoleSystem`. -/
+@[montpellier "62, 60", montpellier "62, 74"]
 theorem p60_two_poles {ι κ : Type*} [Finite ι] [Fintype κ] {f : ℂ → ℂ} (hf : IsEllipticFn L f)
     {a : ι → ℂ} {b : κ → ℂ} (hs : IsZeroPoleSystem L f a b) (hab : ∀ i j, a i - b j ∉ L.lattice)
     (hne : ¬ ∃ C, ∀ z, f =ᶠ[𝓝[≠] z] fun _ => C) : 2 ≤ Fintype.card κ := by

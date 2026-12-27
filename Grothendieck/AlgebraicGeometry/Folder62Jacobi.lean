@@ -1497,8 +1497,8 @@ theorem p84_sigma_i {a b c : ℂ} (T : IsTriple L a b c) (u : ℂ) :
 expressions (2) through `σ`; `sn₁z · sn₁(z + ω₁) = 1/k₁` for `z` neither a zero nor a pole,
 `sn₁²z = (1/k₁²)(℘(z − ω₁) − e₁)` off the poles, with `k₁ = −e^{η₁ω₁}/σ²ω₁` and
 `k₁² = (e₃ − e₁)(e₂ − e₁)`. In the normalised case these are (6) of p. 67 and (3), (4) of p. 72. The
-transcription reads « `σ'ω₁` » in the denominator of `k₁`; it is `σ²ω₁`, as in the formula for `k²`
-of p. 66. -/
+page writes `(e₃ − e₁)` twice in `k₁²`, a slip; on p. 67 it has a prime for the square in `σ²ω₁`,
+which pp. 70 and 72 have. -/
 @[montpellier "62, 70", montpellier "62, 67", montpellier "62, 72"]
 theorem p70_sn₁ :
     (∀ z ∉ L.lattice, sn₁ L z ^ 2 = 1 / (℘[L] z - e₁ L)) ∧ HasDerivAt (sn₁ L) 1 0 ∧
@@ -1576,8 +1576,7 @@ noncomputable def snPair : PeriodPair where
 `ω₁ + 2mω₁ + 2nω₂`, simple, of residue `(−1)ⁿ/k₁` (so `1/k₁` for the homologues of `ω₁` and
 `−1/k₁` for those of `ω₁ + 2ω₂`: two classes modulo the periods, order 2); its zeros are
 `2mω₁ + 2nω₂`, with derivative `(−1)ⁿ` (`1` at the homologues of `0`, `−1` at those of `2ω₂`). Also
-(6) of p. 72, and p. 67, whose indices are hard to read (poles read at `ω₂`, `ω₂ + 2ω₁`, zeros at
-`0`, `2ω₁`). -/
+(6) of p. 72, and p. 67 (poles `ω₁`, `ω₁ + 2ω₂`, zeros `0`, `2ω₂`). -/
 @[montpellier "62, 70", montpellier "62, 67", montpellier "62, 72"]
 theorem p70_zeros_poles :
     Folder62Classical.IsEllipticFn (snPair L) (sn₁ L) ∧
@@ -1723,8 +1722,7 @@ theorem p71_cn₁_dn₁ :
     hm T, hp T, hm T.swap, hp T.swap⟩
 
 /-- **Page 71, (7)**: the parity and the periods of `cn₁` and `dn₁`. Also (10) of p. 68;
-in the list of the periods of `dn` at the right of (10), the first index is overwritten and looks
-like `3`, where (10) itself gives `2ω₂`. -/
+the list of the periods of `dn` beside (10) is another matter (`p68_dn_list_fails`). -/
 @[montpellier "62, 71", montpellier "62, 68"]
 theorem p71_table (z : ℂ) :
     (cn₁ L (-z) = cn₁ L z ∧ cn₁ L (z + 2 * hω₁ L) = -cn₁ L z ∧
@@ -1891,9 +1889,9 @@ theorem p72_period_fails (L : PeriodPair) :
   exact (triple L).snAt_ne_zero (CharZero.neg_eq_self_iff.1 h1)
 
 /-- **Page 67**: in the normalised case, `sn'` vanishes at `ω₂` and `ω₃`, `sn²ω₂ = 1`; if
-`sn ω₂ = 1` then `sn(−ω₂) = −1`, `sn(ω₁ + ω₂) = 1/k` and `sn ω₃ = −1/k` (also p. 72, end). For
-`sn²ω₂` the page reads « `1/k` », with an overwritten denominator, and the denominator of `sn ω₂`
-is not legible; the value is `1`, as in `sn(−ω₂) = −1` further on and on p. 72. -/
+`sn ω₂ = 1` then `sn(−ω₂) = −1`, `sn(ω₁ + ω₂) = 1/k` and `sn ω₃ = −1/k` (also p. 72, end). On
+the page the denominators first written under `sn²ω₂` and `sn ω₂` are struck out: both values are
+`1`. -/
 @[montpellier "62, 67", montpellier "62, 72"]
 theorem p67_values (h : IsLegendre L) :
     sn₁ L (hω₂ L) ^ 2 = 1 ∧ HasDerivAt (sn₁ L) 0 (hω₂ L) ∧ HasDerivAt (sn₁ L) 0 (hω₃ L) ∧
@@ -1978,6 +1976,17 @@ theorem p68_cn_dn (h : IsLegendre L) :
   · rw [h6, h7]
     field_simp
     linear_combination -he
+
+/-- **Page 68**: `2ω₃` is not a period of `dn`. This concerns only the list beside (10), where the
+page gives `2ω₃`, `4ω₁`, `4ω₂` as periods of `dn`; its table (10) has the right ones, `2ω₂`, `4ω₃`,
+`4ω₁` (`p71_table`). -/
+@[montpellier "62, 68"]
+theorem p68_dn_list_fails (L : PeriodPair) : ¬ (dn₁ L).Periodic (2 * hω₃ L) := by
+  intro h
+  have h0 : dn₁ L 0 = 1 := (p71_cn₁_dn₁ L).2.2.2.1
+  have h1 := h 0
+  rw [(p71_table L 0).2.2.2.1, h0] at h1
+  norm_num at h1
 
 /-- About the transcription of p. 68, (10), not about the page. An earlier transcription had
 « `cn(z + 2ω₂) = cn z` » and « `cn(z + 2ω₃) = −cn z` », with `ω₂` and `ω₃` exchanged; these two
@@ -2164,8 +2173,8 @@ theorem p68_cn_deriv_sq (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) :
     linear_combination q2
 
 /-- **Pages 68–69**, poles and special values, in the normalised case with `sn ω₂ = 1` and
-`(ω₁, ω₂)` direct: the residues at `ω₁` (the transcription reads « `ω₂` ») are `i/k` for `cn` and
-`i` for `dn`, opposite at `−ω₁`; `cn'ω₂ = −dn ω₂`, `dn²ω₂ = 1 − k²`, `dn'ω₂ = 0`;
+`(ω₁, ω₂)` direct: the residues at `ω₁` are `i/k` for `cn` and `i` for `dn`, opposite at `−ω₁`;
+`cn'ω₂ = −dn ω₂`, `dn²ω₂ = 1 − k²`, `dn'ω₂ = 0`;
 `cn ω₃ = −(i/k)cn'ω₂`, `cn'ω₃ = 0`; `dn'ω₃ = k cn ω₃ = −i cn'ω₂`. The expressions through `σ` are in
 `Folder62JacobiComplements.p68_sigma_values`, the relation between `cn'²ω₂` and `sn''ω₂` in
 `p68_cn_deriv_sq`. -/
