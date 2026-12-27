@@ -220,8 +220,8 @@ def CommUpTo (u v : π →ₜ* π) (g : π) : Prop := ∀ x, u (v x) = g * v (u 
 
 omit [IsTopologicalGroup π] [CompactSpace π] [TotallyDisconnectedSpace π] in
 /-- If `u v = int(g) v u` and `u' v = int(g') v u'`, then `(u u') v = int(u(g') g) v (u u')`: the
-element `g` is a cocycle. A marginal note of page 10, which is read only in part, has a remark on a
-cocycle; the statement is ours. -/
+element `g` is a cocycle. A marginal note of page 10 says of `γ₀`, for the automorphisms that
+commute up to an inner automorphism with `𝔖₃`, that it is a 1-cocycle; the formula is ours. -/
 theorem CommUpTo.comp {u u' v : π →ₜ* π} {g g' : π} (h : CommUpTo u v g) (h' : CommUpTo u' v g') :
     CommUpTo (u.comp u') v (u g' * g) := by
   intro x
