@@ -397,8 +397,10 @@ public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Commutators
 public import Grothendieck.GroupTheory.Folder140_4Covering
 public import Grothendieck.GroupTheory.Folder140_4FibreProduct
+public import Grothendieck.GroupTheory.Folder140_4LAutomorphisms
 public import Grothendieck.GroupTheory.Folder140_4Lifts
 public import Grothendieck.GroupTheory.Folder140_4Nielsen
+public import Grothendieck.GroupTheory.Folder140_4OuterGerms
 public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder140_4Preimages
 public import Grothendieck.GroupTheory.Folder140_4PuncturedTorus
@@ -450,6 +452,9 @@ public import Grothendieck.GroupTheory.LoopGroupEndomorphisms
 public import Grothendieck.GroupTheory.DiscreteLoopEndomorphisms
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder140_3Borel
+public import Grothendieck.LinearAlgebra.Folder140_4LieSL2
+public import Grothendieck.LinearAlgebra.Folder140_4OneParameter
+public import Grothendieck.LinearAlgebra.Folder140_4QuasiUnipotent
 public import Grothendieck.LinearAlgebra.Folder146Plane
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder133Witt
@@ -478,6 +483,7 @@ public import Grothendieck.NumberTheory.Folder140_3Norms
 public import Grothendieck.NumberTheory.Folder140_3ZHat
 public import Grothendieck.NumberTheory.Folder140_3ZHatPadic
 public import Grothendieck.NumberTheory.Folder140_4MuTwelve
+public import Grothendieck.NumberTheory.Folder140_4OpenUnits
 public import Grothendieck.NumberTheory.Folder141Kummer
 public import Grothendieck.NumberTheory.Folder145
 public import Grothendieck.NumberTheory.Folder15Arithmetic
@@ -607,6 +613,7 @@ public import Grothendieck.RingTheory.Folder127
 public import Grothendieck.RingTheory.Folder136
 public import Grothendieck.RingTheory.Folder136Prop1
 public import Grothendieck.RingTheory.Folder136Stacks
+public import Grothendieck.RingTheory.Folder140_4LieApproximation
 public import Grothendieck.RingTheory.Folder153
 public import Grothendieck.RingTheory.Folder153Injective
 public import Grothendieck.RingTheory.Folder155
