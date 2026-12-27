@@ -30,7 +30,7 @@ import Mathlib.Tactic.Linarith
 import Grothendieck.Attr
 
 /-!
-# Folder 68: the pairing `|f, g|`, weak majorisation, couples prétassés (pages 18–19)
+# Folder 68: the pairing `|f, g|`, weak majorisation, couples (pré)tassés (pages 18–20)
 
 The first two sections of the arrangements of folder 68 (« (1) `|f, g|` », « (2) `f' ≺ f` »,
 pp. 18–19). Two functions `f, f' : G → ℝ` are equivalent (« éparpillement », `f ∼ f'`) if
@@ -81,6 +81,13 @@ For `G` a group (« 3. Couples prétassés », p. 19), with the convolution `(f 
   translation, prétassé is symmetric (`page20_symm`); margin: invariance under translations
   and under `(f, g) ↦ (ǧ, f̌)` (`page20_margin`).
 
+« 4. Couples tassés » (p. 20): `(f, g)` is tassé (`Tasse`) if `f' ≺ f`, `g' ≺ g` imply
+`f' * g' ≺ f * g`. Prop.: a) tassé, b) the same for `f' ∼ f`, `g' ∼ g`, c) `(f' * g' * h')(0) ≤
+sup_{h' ∼ h} (f * g * h')(0)` and c') its case `h = 1_A` are equivalent, and they imply
+prétassé (`page20_prop`). The step b) ⟹ a) moves `≺` across `⟨f' * g', h⟩ = ⟨f', h * ǧ'⟩ =
+⟨g', f̌' * h⟩` (`inner_conv_left`, `inner_conv_right`, `inner_conv_le`); c) uses
+`sup_{h' ∼ h} (k * h')(0) = |k, h|` (`iSup_conv_one`).
+
 ## Implementation notes
 
 The page writes the proposition of (1) for `f'`, `g'` in the classes of `f`, `g`; by the NB it
@@ -89,12 +96,13 @@ inequality for `n = 0` is needed (`(2, 0)` and `(1, 1)` agree from `n = 1` on) a
 
 ## Not formalised
 
-The variants a'), b') of the Proposition of p. 19 (left incomplete on the page); « couples
-tassés », « condition K » and p. 21.
+The variants a'), b') of the Proposition of p. 19 (left incomplete on the page); the
+parenthesis `= sup_{h' ∼ h} ‖f * g * h'‖_∞` of c), the Cor. of p. 20 (« condition K ») and
+p. 21.
 
 ## References
 
-* A. Grothendieck, folder 68, pp. 18–19; modernised reading `transcripts/68/68.modern.tex`,
+* A. Grothendieck, folder 68, pp. 18–20; modernised reading `transcripts/68/68.modern.tex`,
   section IV
 -/
 
@@ -1315,6 +1323,300 @@ theorem page20_margin {f g : K → ℝ} (a : K) :
     simpa only [Nested, mul_assoc, inv_mul_cancel, mul_one] using h
   · rw [inv_inv]
     exact nested_comm.1 h
+
+/-! ### Couples tassés (page 20) -/
+
+omit [Group K] in
+theorem finsum_comm' {L : Type*} (F : K → L → ℝ)
+    (h : (Function.support fun p : K × L => F p.1 p.2).Finite) :
+    ∑ᶠ a, ∑ᶠ b, F a b = ∑ᶠ b, ∑ᶠ a, F a b := by
+  have h' : (Function.support fun q : L × K => F q.2 q.1).Finite :=
+    (h.preimage (Equiv.prodComm L K).injective.injOn).subset fun _ hq => hq
+  have e1 : ∑ᶠ a, ∑ᶠ b, F a b = ∑ᶠ p : K × L, F p.1 p.2 :=
+    (finsum_curry (fun p : K × L => F p.1 p.2) h).symm
+  have e2 : ∑ᶠ b, ∑ᶠ a, F a b = ∑ᶠ q : L × K, F q.2 q.1 :=
+    (finsum_curry (fun q : L × K => F q.2 q.1) h').symm
+  rw [e1, e2]
+  exact finsum_comp_equiv (Equiv.prodComm K L) (f := fun q : L × K => F q.2 q.1)
+
+omit [Group K] in
+theorem finite_support_mul_left {f : K → ℝ} (φ : K → ℝ) (hf : (Function.support f).Finite) :
+    (Function.support fun i => f i * φ i).Finite :=
+  hf.subset fun i hi h => hi (by simp only [h, zero_mul])
+
+theorem conv_nonneg {f g : K → ℝ} (hf0 : 0 ≤ f) (hg0 : 0 ≤ g) : 0 ≤ conv f g := fun _ =>
+  finsum_nonneg fun t => mul_nonneg (hf0 t) (hg0 _)
+
+theorem finite_support_conv {f g : K → ℝ} (hf : (Function.support f).Finite)
+    (hg : (Function.support g).Finite) : (Function.support (conv f g)).Finite := by
+  refine ((hf.prod hg).image fun p => p.1 * p.2).subset fun s hs => ?_
+  by_contra hc
+  refine hs (finsum_eq_zero_of_forall_eq_zero fun t => ?_)
+  by_contra ht
+  refine hc ⟨(t, t⁻¹ * s), ⟨fun h => ht (by simp only [h, zero_mul]),
+    fun h => ht (by simp only [h, mul_zero])⟩, mul_inv_cancel_left t s⟩
+
+omit [Group K] in
+theorem nonneg_comp {f : K → ℝ} (hf0 : 0 ≤ f) (σ : Perm K) : 0 ≤ f ∘ σ := fun i => hf0 (σ i)
+
+omit [Group K] in
+theorem finite_support_comp {f : K → ℝ} (hf : (Function.support f).Finite) (σ : Perm K) :
+    (Function.support (f ∘ σ)).Finite :=
+  (hf.preimage σ.injective.injOn).subset fun _ hi => hi
+
+theorem finite_support_check {f : K → ℝ} (hf : (Function.support f).Finite) :
+    (Function.support fun x => f x⁻¹).Finite :=
+  finite_support_comp hf (Equiv.inv K)
+
+omit [Group K] in
+theorem prec_of_rearr {f f' : K → ℝ} (h : Rearr f f') : Prec f' f :=
+  ((page19_preorder (f := f) (f' := f')).2.2 h).1
+
+/-- `⟨f * g, h⟩ = ⟨f, h * ǧ⟩`. -/
+theorem inner_conv_left {f g h : K → ℝ} (hf : (Function.support f).Finite)
+    (hh : (Function.support h).Finite) :
+    ∑ᶠ u, conv f g u * h u = ∑ᶠ t, f t * conv h (fun x => g x⁻¹) t := by
+  have e1 : ∀ u, conv f g u * h u = ∑ᶠ t, f t * g (t⁻¹ * u) * h u := fun u =>
+    finsum_mul' _ _ (finite_support_mul_left _ hf)
+  have hfin : (Function.support fun p : K × K => f p.2 * g (p.2⁻¹ * p.1) * h p.1).Finite :=
+    (hh.prod hf).subset fun p hp =>
+      ⟨fun h0 => hp (by simp only [h0, mul_zero]), fun h0 => hp (by simp only [h0, zero_mul])⟩
+  rw [finsum_congr e1, finsum_comm' (fun u t => f t * g (t⁻¹ * u) * h u) hfin]
+  refine finsum_congr fun t => ?_
+  unfold conv
+  rw [mul_finsum' _ _ (finite_support_mul_left _ hh)]
+  refine finsum_congr fun u => ?_
+  change f t * g (t⁻¹ * u) * h u = f t * (h u * g (u⁻¹ * t)⁻¹)
+  rw [mul_inv_rev, inv_inv]
+  ring
+
+/-- `⟨f * g, h⟩ = ⟨g, f̌ * h⟩`. -/
+theorem inner_conv_right {f g h : K → ℝ} (hf : (Function.support f).Finite)
+    (hg : (Function.support g).Finite) (hh : (Function.support h).Finite) :
+    ∑ᶠ u, conv f g u * h u = ∑ᶠ w, g w * conv (fun x => f x⁻¹) h w := by
+  have e1 : ∀ u, conv f g u * h u = ∑ᶠ t, f t * g (t⁻¹ * u) * h u := fun u =>
+    finsum_mul' _ _ (finite_support_mul_left _ hf)
+  have hfin : (Function.support fun p : K × K => f p.2 * g (p.2⁻¹ * p.1) * h p.1).Finite :=
+    (hh.prod hf).subset fun p hp =>
+      ⟨fun h0 => hp (by simp only [h0, mul_zero]), fun h0 => hp (by simp only [h0, zero_mul])⟩
+  have hfin2 : (Function.support fun p : K × K => f p.1 * g p.2 * h (p.1 * p.2)).Finite :=
+    (hf.prod hg).subset fun p hp =>
+      ⟨fun h0 => hp (by simp only [h0, zero_mul]), fun h0 => hp (by simp only [h0, zero_mul,
+        mul_zero])⟩
+  rw [finsum_congr e1, finsum_comm' (fun u t => f t * g (t⁻¹ * u) * h u) hfin]
+  have e2 : ∀ t, ∑ᶠ u, f t * g (t⁻¹ * u) * h u = ∑ᶠ w, f t * g w * h (t * w) := fun t => by
+    rw [← finsum_comp_equiv (Equiv.mulLeft t) (f := fun u => f t * g (t⁻¹ * u) * h u)]
+    simp only [Equiv.coe_mulLeft, inv_mul_cancel_left]
+  rw [finsum_congr e2, finsum_comm' (fun t w => f t * g w * h (t * w)) hfin2]
+  refine finsum_congr fun w => ?_
+  unfold conv
+  rw [← finsum_comp_equiv (Equiv.inv K) (f := fun x => f x⁻¹ * h (x⁻¹ * w))]
+  simp only [Equiv.inv_apply, inv_inv]
+  rw [mul_finsum' _ _ (finite_support_mul_left _ hf)]
+  exact finsum_congr fun t => by ring
+
+/-- `(k * h)(0) ≤ |k, ȟ|`, and `sup_{h' ∼ h} (k * h')(0) = |k, h|`. -/
+theorem iSup_conv_one {k h : K → ℝ} (hk0 : 0 ≤ k) (hh0 : 0 ≤ h)
+    (hk : (Function.support k).Finite) (hh : (Function.support h).Finite) :
+    (∀ ρ : Perm K, conv k (h ∘ ρ) 1 ≤ pairSupp k h) ∧
+      ⨆ ρ : Perm K, conv k (h ∘ ρ) 1 = pairSupp k h := by
+  have e : ∀ ρ : Perm K, conv k (h ∘ ρ) 1 = ∑ᶠ t, k t * h (((Equiv.inv K).trans ρ) t) :=
+    fun ρ => by
+      unfold conv
+      simp only [Function.comp_apply, mul_one, Equiv.trans_apply, Equiv.inv_apply]
+  have hτ := (page18_pair_supp k h).1
+  refine ⟨fun ρ => ?_, ?_⟩
+  · rw [e, hτ]
+    exact le_ciSup (f := fun τ : Perm K => ∑ᶠ i, k i * h (τ i))
+      ⟨pairSupp k h, by
+        rintro _ ⟨τ, rfl⟩
+        rw [hτ]
+        exact le_ciSup (f := fun τ : Perm K => ∑ᶠ i, k i * h (τ i)) (by
+          refine ⟨pairSupp k h, ?_⟩
+          rintro _ ⟨τ', rfl⟩
+          have := finsum_perm k h 1 τ'
+          simp only [Perm.one_apply, one_mul] at this
+          change ∑ᶠ i, k i * h (τ' i) ≤ _
+          rw [this]
+          exact le_pairSupp hk0 hh0 hk hh _) τ⟩ _
+  · rw [hτ]
+    refine iSup_eq_of_forall (fun ρ => ⟨(Equiv.inv K).trans ρ, (e ρ).symm⟩)
+      fun τ => ⟨(Equiv.inv K).trans τ, ?_⟩
+    rw [e]
+    refine finsum_congr fun t => ?_
+    simp only [Equiv.trans_apply, Equiv.inv_apply, inv_inv]
+
+omit [Group K] in
+theorem inner_le_pairSupp {k h : K → ℝ} (hk0 : 0 ≤ k) (hh0 : 0 ≤ h)
+    (hk : (Function.support k).Finite) (hh : (Function.support h).Finite) :
+    ∑ᶠ i, k i * h i ≤ pairSupp k h :=
+  le_pairSupp hk0 hh0 hk hh 1
+
+omit [Group K] in
+/-- `h' ≺ h ⟹ |k, h'| ≤ |k, h|`. -/
+theorem pairSupp_le_of_prec_right {k h h' : K → ℝ} (hk0 : 0 ≤ k)
+    (hk : (Function.support k).Finite) (hp : Prec h' h) : pairSupp k h' ≤ pairSupp k h := by
+  rw [pairSupp_comm, pairSupp_comm k h]
+  exact hp k hk0 hk
+
+omit [Group K] in
+/-- `⟨k ∘ σ, h⟩ = ⟨k, h ∘ σ⁻¹⟩`. -/
+theorem finsum_comp_perm_mul (k h : K → ℝ) (σ : Perm K) :
+    ∑ᶠ i, k (σ i) * h i = ∑ᶠ u, k u * h (σ.symm u) := by
+  have e := finsum_comp_equiv σ (f := fun u => k u * h (σ.symm u))
+  simp only [Equiv.symm_apply_apply] at e
+  exact e
+
+/-- `‖k'‖_∞ ≤ ‖k‖_∞` when `k' ≺ k`. -/
+theorem supNorm_le_of_prec {k k' : K → ℝ} (hk0 : 0 ≤ k) (hk'0 : 0 ≤ k')
+    (hk : (Function.support k).Finite) (hk' : (Function.support k').Finite)
+    (hb : ∀ s, k s ≤ supNorm k) (h : Prec k' k) : supNorm k' ≤ supNorm k := by
+  classical
+  refine ciSup_le fun s => ?_
+  have h1 : k' s ≤ topSum k' ({s} : Finset K).card := by
+    have := le_topSum hk'0 hk' {s} le_rfl
+    rwa [Finset.sum_singleton] at this
+  rw [← pairSupp_indicator hk'0 hk'] at h1
+  refine (h1.trans (h _ (indicator_nonneg' _) (finite_support_indicator _))).trans ?_
+  rw [pairSupp_indicator hk0 hk]
+  refine topSum_le fun B hB => ?_
+  rcases B.eq_empty_or_nonempty with hB0 | ⟨x, hx⟩
+  · rw [hB0, Finset.sum_empty]
+    exact (hk0 s).trans (hb s)
+  · rw [Finset.eq_singleton_iff_unique_mem.2 ⟨hx, fun y hy => Finset.card_le_one.1
+      (hB.trans (Finset.card_singleton s).le) y hy x hx⟩, Finset.sum_singleton]
+    exact hb x
+
+/-- **Page 20, « Couples tassés ».** The couple `(f, g)` is *tassé*: `f' ≺ f`, `g' ≺ g` imply
+`f' * g' ≺ f * g` (condition a) of the Proposition). -/
+@[montpellier "68, 20"]
+def Tasse (f g : K → ℝ) : Prop :=
+  ∀ f' g' : K → ℝ, 0 ≤ f' → 0 ≤ g' → (Function.support f').Finite →
+    (Function.support g').Finite → Prec f' f → Prec g' g → Prec (conv f' g') (conv f g)
+
+/-- The key step of b) ⟹ a): if `(f ∘ σ) * (g ∘ τ) ≺ f * g` for all `σ, τ`, then
+`⟨f' * g', h⟩ ≤ |f * g, h|` for `f' ≺ f`, `g' ≺ g`. -/
+theorem inner_conv_le {f g f' g' h : K → ℝ} (hf0 : 0 ≤ f) (hg0 : 0 ≤ g) (hf'0 : 0 ≤ f')
+    (hg'0 : 0 ≤ g') (hh0 : 0 ≤ h) (hf : (Function.support f).Finite)
+    (hg : (Function.support g).Finite) (hf' : (Function.support f').Finite)
+    (hg' : (Function.support g').Finite) (hh : (Function.support h).Finite)
+    (hb : ∀ σ τ : Perm K, Prec (conv (f ∘ σ) (g ∘ τ)) (conv f g))
+    (hpf : Prec f' f) (hpg : Prec g' g) :
+    ∑ᶠ u, conv f' g' u * h u ≤ pairSupp (conv f g) h := by
+  have hg'c0 : 0 ≤ fun x => g' x⁻¹ := fun x => hg'0 x⁻¹
+  have hg'c := finite_support_check hg'
+  rw [inner_conv_left hf' hh]
+  refine (inner_le_pairSupp hf'0 (conv_nonneg hh0 hg'c0) hf'
+    (finite_support_conv hh hg'c)).trans ((hpf _ (conv_nonneg hh0 hg'c0)
+    (finite_support_conv hh hg'c)).trans (ciSup_le fun σ => ?_))
+  have hf₁0 := nonneg_comp hf0 σ
+  have hf₁ := finite_support_comp hf σ
+  have hf₁c0 : 0 ≤ fun x => (f ∘ σ) x⁻¹ := fun x => hf₁0 x⁻¹
+  have hf₁c := finite_support_check hf₁
+  change ∑ᶠ t, (f ∘ σ) t * conv h (fun x => g' x⁻¹) t ≤ _
+  rw [← inner_conv_left hf₁ hh, inner_conv_right hf₁ hg' hh]
+  refine (inner_le_pairSupp hg'0 (conv_nonneg hf₁c0 hh0) hg'
+    (finite_support_conv hf₁c hh)).trans ((hpg _ (conv_nonneg hf₁c0 hh0)
+    (finite_support_conv hf₁c hh)).trans (ciSup_le fun τ => ?_))
+  change ∑ᶠ w, (g ∘ τ) w * conv (fun x => (f ∘ σ) x⁻¹) h w ≤ _
+  rw [← inner_conv_right hf₁ (finite_support_comp hg τ) hh]
+  exact (inner_le_pairSupp (conv_nonneg hf₁0 (nonneg_comp hg0 τ)) hh0
+    (finite_support_conv hf₁ (finite_support_comp hg τ)) hh).trans (hb σ τ h hh0 hh)
+
+/-- **Page 20, Proposition.** For `G` a group and `f, g ∈ ℝ[G]⁺`, the following are equivalent:
+a) `(f, g)` is tassé; b) `f' ∼ f`, `g' ∼ g` imply `f' * g' ≺ f * g`; c) for every `h ∈ ℝ[G]⁺`,
+`(f' * g' * h')(0) ≤ sup_{h' ∼ h} (f * g * h')(0)` whenever `f' ≺ f`, `g' ≺ g`, `h' ≺ h`;
+c') the same for `h` the indicator of `A ∈ 𝔓_f(G)` and `f' ∼ f`, `g' ∼ g`, `A' ∼ A`.
+« Cela implique que » `(f, g)` is prétassé. The unit of `G` is written `1`, the page's `0`. -/
+@[montpellier "68, 20"]
+theorem page20_prop {f g : K → ℝ} (hf0 : 0 ≤ f) (hg0 : 0 ≤ g)
+    (hf : (Function.support f).Finite) (hg : (Function.support g).Finite) :
+    (Tasse f g ↔ ∀ f' g' : K → ℝ, Rearr f f' → Rearr g g' → Prec (conv f' g') (conv f g)) ∧
+    (Tasse f g ↔ ∀ h f' g' h' : K → ℝ, 0 ≤ h → (Function.support h).Finite →
+      0 ≤ f' → 0 ≤ g' → 0 ≤ h' → (Function.support f').Finite →
+      (Function.support g').Finite → (Function.support h').Finite →
+      Prec f' f → Prec g' g → Prec h' h →
+      conv (conv f' g') h' 1 ≤ ⨆ ρ : Perm K, conv (conv f g) (h ∘ ρ) 1) ∧
+    (Tasse f g ↔ ∀ (A : Finset K) (A' f' g' : K → ℝ), Rearr ((A : Set K).indicator 1) A' →
+      Rearr f f' → Rearr g g' →
+      conv (conv f' g') A' 1 ≤ ⨆ ρ : Perm K, conv (conv f g) ((A : Set K).indicator 1 ∘ ρ) 1) ∧
+    (Tasse f g → Pretasse f g) := by
+  have hF0 := conv_nonneg hf0 hg0
+  have hF := finite_support_conv hf hg
+  -- a ⟹ c
+  have ac : Tasse f g → ∀ h f' g' h' : K → ℝ, 0 ≤ h → (Function.support h).Finite →
+      0 ≤ f' → 0 ≤ g' → 0 ≤ h' → (Function.support f').Finite →
+      (Function.support g').Finite → (Function.support h').Finite →
+      Prec f' f → Prec g' g → Prec h' h →
+      conv (conv f' g') h' 1 ≤ ⨆ ρ : Perm K, conv (conv f g) (h ∘ ρ) 1 := by
+    intro ha h f' g' h' hh0 hh hf'0 hg'0 hh'0 hf' hg' hh' hpf hpg hph
+    rw [(iSup_conv_one hF0 hh0 hF hh).2]
+    have hk0 := conv_nonneg hf'0 hg'0
+    have hk := finite_support_conv hf' hg'
+    exact ((conv_le_pairSupp hk0 hh'0 hk hh' 1).trans
+      (pairSupp_le_of_prec_right hk0 hk hph)).trans
+      (ha f' g' hf'0 hg'0 hf' hg' hpf hpg h hh0 hh)
+  -- c ⟹ a
+  have ca : (∀ h f' g' h' : K → ℝ, 0 ≤ h → (Function.support h).Finite →
+      0 ≤ f' → 0 ≤ g' → 0 ≤ h' → (Function.support f').Finite →
+      (Function.support g').Finite → (Function.support h').Finite →
+      Prec f' f → Prec g' g → Prec h' h →
+      conv (conv f' g') h' 1 ≤ ⨆ ρ : Perm K, conv (conv f g) (h ∘ ρ) 1) → Tasse f g := by
+    intro hc f' g' hf'0 hg'0 hf' hg' hpf hpg h hh0 hh
+    have hk0 := conv_nonneg hf'0 hg'0
+    have hk := finite_support_conv hf' hg'
+    rw [← (iSup_conv_one hk0 hh0 hk hh).2, ← (iSup_conv_one hF0 hh0 hF hh).2]
+    exact ciSup_le fun ρ => hc h f' g' (h ∘ ρ) hh0 hh hf'0 hg'0 (nonneg_comp hh0 ρ) hf' hg'
+      (finite_support_comp hh ρ) hpf hpg (prec_of_rearr ⟨ρ, rfl⟩)
+  -- c ⟹ c'
+  have cc' : (∀ h f' g' h' : K → ℝ, 0 ≤ h → (Function.support h).Finite →
+      0 ≤ f' → 0 ≤ g' → 0 ≤ h' → (Function.support f').Finite →
+      (Function.support g').Finite → (Function.support h').Finite →
+      Prec f' f → Prec g' g → Prec h' h →
+      conv (conv f' g') h' 1 ≤ ⨆ ρ : Perm K, conv (conv f g) (h ∘ ρ) 1) →
+      ∀ (A : Finset K) (A' f' g' : K → ℝ), Rearr ((A : Set K).indicator 1) A' →
+      Rearr f f' → Rearr g g' →
+      conv (conv f' g') A' 1 ≤
+        ⨆ ρ : Perm K, conv (conv f g) ((A : Set K).indicator 1 ∘ ρ) 1 := by
+    rintro hc A A' f' g' ⟨α, rfl⟩ ⟨σ, rfl⟩ ⟨τ, rfl⟩
+    exact hc _ _ _ _ (indicator_nonneg' A) (finite_support_indicator A) (nonneg_comp hf0 σ)
+      (nonneg_comp hg0 τ) (nonneg_comp (indicator_nonneg' A) α) (finite_support_comp hf σ)
+      (finite_support_comp hg τ) (finite_support_comp (finite_support_indicator A) α)
+      (prec_of_rearr ⟨σ, rfl⟩) (prec_of_rearr ⟨τ, rfl⟩) (prec_of_rearr ⟨α, rfl⟩)
+  -- c' ⟹ b
+  have c'b : (∀ (A : Finset K) (A' f' g' : K → ℝ), Rearr ((A : Set K).indicator 1) A' →
+      Rearr f f' → Rearr g g' →
+      conv (conv f' g') A' 1 ≤
+        ⨆ ρ : Perm K, conv (conv f g) ((A : Set K).indicator 1 ∘ ρ) 1) →
+      ∀ f' g' : K → ℝ, Rearr f f' → Rearr g g' → Prec (conv f' g') (conv f g) := by
+    rintro hc' f' g' ⟨σ, rfl⟩ ⟨τ, rfl⟩
+    have hk0 := conv_nonneg (nonneg_comp hf0 σ) (nonneg_comp hg0 τ)
+    have hk := finite_support_conv (finite_support_comp hf σ) (finite_support_comp hg τ)
+    refine (page18_prec_ab hF0 hk0 hF hk).2 fun A => ?_
+    rw [← (iSup_conv_one hk0 (indicator_nonneg' A) hk (finite_support_indicator A)).2,
+      ← (iSup_conv_one hF0 (indicator_nonneg' A) hF (finite_support_indicator A)).2]
+    exact ciSup_le fun ρ => hc' A _ _ _ ⟨ρ, rfl⟩ ⟨σ, rfl⟩ ⟨τ, rfl⟩
+  -- b ⟹ a
+  have ba : (∀ f' g' : K → ℝ, Rearr f f' → Rearr g g' → Prec (conv f' g') (conv f g)) →
+      Tasse f g := by
+    intro hb f' g' hf'0 hg'0 hf' hg' hpf hpg h hh0 hh
+    refine ciSup_le fun σ => ?_
+    rw [finsum_comp_perm_mul]
+    have hh₁0 := nonneg_comp hh0 σ.symm
+    have hh₁ := finite_support_comp hh σ.symm
+    rw [← page18_nb_supp (Rearr.refl (conv f g)) (⟨σ.symm, rfl⟩ : Rearr h (h ∘ σ.symm))]
+    exact inner_conv_le hf0 hg0 hf'0 hg'0 hh₁0 hf hg hf' hg' hh₁
+      (fun σ' τ => hb _ _ ⟨σ', rfl⟩ ⟨τ, rfl⟩) hpf hpg
+  have ab : Tasse f g →
+      ∀ f' g' : K → ℝ, Rearr f f' → Rearr g g' → Prec (conv f' g') (conv f g) := by
+    rintro ha f' g' ⟨σ, rfl⟩ ⟨τ, rfl⟩
+    exact ha _ _ (nonneg_comp hf0 σ) (nonneg_comp hg0 τ) (finite_support_comp hf σ)
+      (finite_support_comp hg τ) (prec_of_rearr ⟨σ, rfl⟩) (prec_of_rearr ⟨τ, rfl⟩)
+  refine ⟨⟨ab, ba⟩, ⟨ac, ca⟩, ⟨fun ha => cc' (ac ha), fun hc' => ba (c'b hc')⟩, fun ha => ?_⟩
+  have P := page19_prop hf0 hg0 hf hg
+  refine P.2.2.2 (P.1.1 fun f' g' hf'0 hg'0 hf' hg' hpf hpg => ?_)
+  exact supNorm_le_of_prec hF0 (conv_nonneg hf'0 hg'0) hF (finite_support_conv hf' hg')
+    (le_supNorm_conv hf0 hg0 hf hg) (ha f' g' hf'0 hg'0 hf' hg' hpf hpg)
 
 end Group
 
