@@ -39,8 +39,7 @@ presentations.
 ## References
 
 * A. Grothendieck, folder 144, pp. 31, 157, 174, transcription `transcripts/144/batch-02.fr.tex`,
-  `batch-08.fr.tex` and `batch-09.fr.tex`. The facsimile was read for pp. 31 and 157; the letters
-  written `ε₀`, `ε₁` here for p. 157 are `ξ₀`, `ξ₁` in the transcription.
+  `batch-08.fr.tex` and `batch-09.fr.tex`. The facsimile was read for pp. 31 and 157.
 -/
 
 @[expose] public noncomputable section
