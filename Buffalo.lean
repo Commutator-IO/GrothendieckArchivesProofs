@@ -48,6 +48,7 @@ public import Buffalo.AlgebraicGeometry.AGPart05c
 public import Buffalo.AlgebraicGeometry.AGPart05d
 public import Buffalo.AlgebraicGeometry.AGPart05f
 public import Buffalo.AlgebraicGeometry.AGPart05g
+public import Buffalo.AlgebraicGeometry.AGPart05h
 public import Buffalo.AlgebraicGeometry.AGPart06
 public import Buffalo.AlgebraicGeometry.AGPart06CohenStacks
 public import Buffalo.AlgebraicGeometry.AGPart06RegularSequenceStacks
