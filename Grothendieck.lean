@@ -261,6 +261,7 @@ public import Grothendieck.NumberTheory.Folder78Flags
 public import Grothendieck.NumberTheory.Folder78Invariants
 public import Grothendieck.NumberTheory.Folder78Polygons
 public import Grothendieck.NumberTheory.Folder78Programme
+public import Grothendieck.NumberTheory.Folder78Psi
 public import Grothendieck.NumberTheory.Folder78Realisations
 public import Grothendieck.Order.Folder156_1
 public import Grothendieck.Order.Folder156_1Orientation
