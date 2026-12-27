@@ -62,18 +62,18 @@ name = "TauCeti"
 git = "https://github.com/mycaule/TauCeti"
 rev = "e328b90707d7f2ed2ed7f5bdcb3f8e3ae8d85c83"
 
-# google-deepmind/formal-papers (Apache-2.0, « The Formal Papers Authors »), its shared library
-# PaperLib, at the release tag v4.36.0 (73c76b4), on Lean v4.36.0 with Mathlib fc4f59e and Tau Ceti
-# v4.36.0; built here against the Mathlib and Tau Ceti above, whose root pins take precedence. Only
-# the modules imported are compiled: `PaperLib.NumberTheory.Modular.FreeProduct`
-# (`(ℤ/2) * (ℤ/3) ≃* PSL(2, ℤ)`), for folder 140-4 (Folder140_4PSL.lean). Its import closure
-# reaches no `megatheorem` (PaperLib's private axioms, which the axiom check would reject) and no
-# Tau Ceti `Elliptic.WeierstrassZeta` (this repository uses lean-pool's). It requires cslib and
-# cslib-frontier, which are fetched but not built.
+# google-deepmind/formal-papers (Apache-2.0, « The Formal Papers Authors »), release v4.36.0
+# (73c76b4), through the fork mycaule/formal-papers, branch v4.36-linter-fixes, reduced to the files
+# our projects import. The only module used here is `PaperLib.NumberTheory.Modular.FreeProduct`
+# (`(ℤ/2) * (ℤ/3) ≃* PSL(2, ℤ)`), unchanged, for folder 140-4 (Folder140_4PSL.lean); it imports
+# Mathlib and the Tau Ceti above, reaches no `megatheorem` (PaperLib's private axioms, which the
+# axiom check would reject) and no Tau Ceti `Elliptic.WeierstrassZeta` (this repository uses
+# lean-pool's). The fork requires Mathlib only: no cslib. To be removed once lean-pool has what is
+# needed.
 [[require]]
 name = "FormalPapers"
-git = "https://github.com/google-deepmind/formal-papers"
-rev = "73c76b4ba5589d4214cc55baeacc7d3984d29c86"
+git = "https://github.com/mycaule/formal-papers"
+rev = "a92efd56825ebcfc3c471e663d008ebe8d3be695"
 
 # Low-dimensional topology and geometry (Beardon's Geometry of Discrete Groups, Imayoshi-Taniguchi),
 # https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), on Lean v4.36.0 with
