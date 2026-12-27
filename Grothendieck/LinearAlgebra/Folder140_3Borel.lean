@@ -9,7 +9,7 @@ public import Grothendieck.LinearAlgebra.Folder140_3
 import Grothendieck.Attr
 
 /-!
-# Folder 140-3, pp. 157, 162, 217–224: the matrix attached to an automorphism
+# Folder 140-3, pp. 150, 157, 162, 217–224: the matrix attached to an automorphism
 
 The « calcul adélique » of *La Longue Marche à travers la théorie de Galois* takes place in
 `GL(2, Ẑ)`. The statements here hold over any commutative ring `R`. The matrices of `σ_∞`, `ρ` and
@@ -22,6 +22,7 @@ The « calcul adélique » of *La Longue Marche à travers la théorie de Galois
   `u = (μ, M; 0, 1)`, formulas (155), (160), (163 bis). `borel_eq_of_rho`: `ξ` determines `u`, even
   up to sign. `borel_mul_transpose`: formula (161).
 * `comm_cocycle`: page 223, the relation (171) of 1-cocycles.
+* `theoreme_p150`: page 150, the multiplier in terms of `ξ` or of `φ`.
 * `theoreme_p157`: page 157, the matrix (75) and its properties (76)–(78). `eq_mat75`: it is the
   only one, page 158.
 * `IsData162.eqs`, `exists_isData162`, `congr_four`, `congr_three`: page 162, the proposition, with
@@ -38,7 +39,7 @@ are ours (the archivists').
 
 ## References
 
-* A. Grothendieck, cote 140-3, pp. 157, 162, 217–224; `docs/review/folder-140-inventory.md`
+* A. Grothendieck, cote 140-3, pp. 149–150, 157, 162, 217–224; `docs/review/folder-140-inventory.md`
 -/
 
 @[expose] public section
@@ -304,6 +305,24 @@ theorem borel_mul_transpose (μ : Rˣ) (M : R) :
   fin_cases i <;> fin_cases j <;>
     simp [-Matrix.coe_units_inv, borel_val, borel_inv_val, sigG_val, sigG_inv_val,
       Matrix.mul_apply, Fin.sum_univ_two] <;> grind
+
+/-! ### Page 150 -/
+
+/-- Page 150, theorem, (58) and (59), over a commutative ring: let `ξ = (A, B; C, D)` satisfy
+`C + D - B = 1` and `φ = (R, S; T, U)` be symmetric, with `ξ = ε l_0^ν φ`, (56). Then `μ D = 1` and
+`μ U = ε`, where `μ = 2 ν + 1`. So `ξ` determines `μ`, and `φ` determines it up to sign. -/
+@[montpellier "140-3, 149–150"]
+theorem theoreme_p150 {X Y : Matrix (Fin 2) (Fin 2) R} {e n : R} (he : e = 1 ∨ e = -1)
+    (h1 : X 1 0 + X 1 1 - X 0 1 = 1) (h2 : Y 0 1 = Y 1 0)
+    (h3 : X = e • ((epsG (2 * n)).val * Y)) :
+    (2 * n + 1) * X 1 1 = 1 ∧ (2 * n + 1) * Y 1 1 = e := by
+  subst h3
+  simp only [epsG_val, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, smul_eq_mul,
+    Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one] at h1 ⊢
+  rcases he with rfl | rfl
+  · constructor <;> linear_combination h1 + h2
+  · exact ⟨by linear_combination h1 - h2, by linear_combination h2 - h1⟩
 
 /-! ### Page 157 -/
 
