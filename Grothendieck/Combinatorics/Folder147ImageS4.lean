@@ -26,8 +26,8 @@ given half-edge of the branch of `d`; so this branch contains no other half-edge
 image contains `𝔄₄`, the four branches are therefore distinct, an automorphism carries any one to
 any other, and one can exchange two branches and leave the two others in place.
 
-The remark « sauf erreur » is the author's own; which of the other subgroups of `𝔖₄` occur is not
-treated here (see `Folder147DimensionOne` for three of them).
+The remark « sauf erreur » is the author's own. All the other subgroups of `𝔖₄` occur: see
+`Folder147ImagesRealised`.
 
 ## References
 
