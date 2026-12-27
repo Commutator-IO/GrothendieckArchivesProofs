@@ -224,8 +224,9 @@ def trivialRectifiers (l : ι → π) : Subgroup (Rectified l) where
   inv_mem' := fun {x} hx i => by rw [inv_g, hx, inv_one, map_one]
 
 /-- P. 36, (15) and (16): for `r = (p', τ, 1, 1, 1)`,
-`int(r)(p, σ, (gᵢ)) = (p, τ σ τ⁻¹, (r(g_{τ⁻¹(i)})))`. Formula (15) is for the `ρ̃` of page 34, and
-(16) for the `σ̃₀'` of the same page, whose automorphism is `σ₀τ₀`. -/
+`int(r)(p, σ, (gᵢ)) = (p, τ σ τ⁻¹, (r(g_{τ⁻¹(i)})))`. Formula (15) is the case of the `ρ̃` of page
+34. We read (16) as the case of the `σ̃₀' = (-1, σ₀, 1, 1, 1)` of the same page, whose automorphism
+is `σ₀τ₀`. -/
 @[montpellier "145, 36"]
 theorem conj_g {r : Rectified l} (hr : r ∈ trivialRectifiers l) (x : Rectified l) :
     (r * x * r⁻¹).p = x.p ∧ (r * x * r⁻¹).σ = r.σ * x.σ * r.σ⁻¹ ∧
@@ -237,7 +238,7 @@ theorem conj_g {r : Rectified l} (hr : r ∈ trivialRectifiers l) (x : Rectified
 
 /-- Pp. 36 and 37, (17) and b): when the `lᵢ` generate `π`, the system `x` commutes with
 `r = (p', τ, 1, 1, 1)` if and only if `σ` commutes with `τ` and `g_{τ(i)} = r(gᵢ)` for every `i`.
-The page has this for `ρ̃`, where it is (17), and for the `σ̃₀` of (16), where it is b). -/
+For `ρ̃` this is (17), and for the `σ̃₀` of (16), read as in `conj_g`, it is b). -/
 @[montpellier "145, 36"]
 theorem commute_iff (hl : Subgroup.closure (Set.range l) = ⊤) {r : Rectified l}
     (hr : r ∈ trivialRectifiers l) (x : Rectified l) :
