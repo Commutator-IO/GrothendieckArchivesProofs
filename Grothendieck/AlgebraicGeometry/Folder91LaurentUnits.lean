@@ -9,7 +9,7 @@ public import Mathlib
 import Grothendieck.Attr
 
 /-!
-# Folder 91, pages 133–134 and 141: the units of `A((t))` as an ind-scheme
+# Folder 91, pages 133–134, 137 and 141: the units of `A((t))` as an ind-scheme
 
 Pages 133–134 of folder 91 (« Greenberg – Néron ») consider the functor
 `Γ : A ↦ A((t))^* = (A[[t]]_t)^*` and its subfunctors `Γ_n`: the units `Σ aᵢ tⁱ` whose inverse
@@ -52,6 +52,9 @@ whose spectrum is connected (a local ring, a field) is a pair `(k, u)`.
   point maps into `𝒢_n^ν`; an open immersion onto `𝒢_n^ν` would be.
 * `page134_transition_not_iso` (page 134, (iii)): for `n' > n` and every `ν` with `|ν| ≤ n`,
   a point of `Γ_{n'}` over the same rings, reducing to `t^ν`, is not in `Γ_n`.
+* `page137`, `page137_powerSeries`, `page137_boxed` (page 137): if `𝔪 ^ (N + 1) = 0`, the value
+  of `f` at a point of `𝔪ⁿ` depends only on `f mod (t₁, …, tₙ)^{N+1}`, and is given by the boxed
+  formula (the terms of total degree `≤ N`).
 * `page141_composition` (page 141): his expansion of the composition of two jets of degree 2.
 
 ## Not formalised
@@ -63,7 +66,7 @@ scheme statements is the standard one recalled in each docstring; it is not form
 
 ## References
 
-* A. Grothendieck, folder 91, pages 133–134, 141 (« Greenberg – Néron »)
+* A. Grothendieck, folder 91, pages 133–134, 137, 141 (« Greenberg – Néron »)
 * Mathlib: `PowerSeries.isUnit_iff_constantCoeff`, `PowerSeries.X_pow_order_mul_divXPowOrder`
 -/
 
@@ -343,5 +346,60 @@ theorem page141_composition {R : Type*} [CommRing R] (a₀ a₁ a₂ b₀ b₁ b
         (b₁ * a₂ + b₂ * a₁ ^ 2 + 2 * b₂ * a₀ * a₂) * t ^ 2 + 2 * b₂ * a₁ * a₂ * t ^ 3 +
           b₂ * a₂ ^ 2 * t ^ 4 := by
   ring
+
+section Page137
+
+variable {σ : Type*} {𝔪 : Ideal A} {N : ℕ}
+
+/-- A monomial in elements of `𝔪` of total degree `d` lies in `𝔪 ^ d`. -/
+theorem prod_pow_mem_pow (l : σ → A) (hl : ∀ i, l i ∈ 𝔪) (p : σ →₀ ℕ) :
+    ∏ i ∈ p.support, l i ^ p i ∈ 𝔪 ^ p.degree := by
+  rw [Finsupp.degree_apply, ← Finset.prod_pow_eq_pow_sum]
+  exact Ideal.prod_mem_prod fun i _ => Ideal.pow_mem_pow (hl i) (p i)
+
+/-- When `𝔪 ^ (N + 1) = 0`, a monomial of total degree `> N` vanishes on `𝔪ⁿ`. -/
+theorem prod_pow_eq_zero (hN : 𝔪 ^ (N + 1) = ⊥) (l : σ → A) (hl : ∀ i, l i ∈ 𝔪)
+    {p : σ →₀ ℕ} (hp : N < p.degree) : ∏ i ∈ p.support, l i ^ p i = 0 := by
+  have h := Ideal.pow_le_pow_right (I := 𝔪) (Nat.succ_le_of_lt hp) (prod_pow_mem_pow l hl p)
+  rwa [hN, Ideal.mem_bot] at h
+
+/-- **Page 137**, the boxed formula: if `A` is of infinitesimal level `N` (`𝔪 ^ (N + 1) = 0`),
+then for `λ ∈ 𝔪ⁿ` the value `f(λ)` is the sum of the terms of total degree `≤ N` of `f`. Stated
+for a polynomial `f` (the page's `f` is a power series, and its value at a point of `𝔪ⁿ` is that
+of any polynomial with the same terms of degree `≤ N`, `page137`). -/
+@[montpellier "91, 137"]
+theorem page137_boxed (hN : 𝔪 ^ (N + 1) = ⊥) (f : MvPolynomial σ A) (l : σ → A)
+    (hl : ∀ i, l i ∈ 𝔪) :
+    MvPolynomial.eval l f = ∑ p ∈ f.support with p.degree ≤ N,
+      f.coeff p * ∏ i ∈ p.support, l i ^ p i := by
+  rw [MvPolynomial.eval_eq, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  split_ifs with hp
+  · rfl
+  · rw [prod_pow_eq_zero hN l hl (not_le.1 hp), mul_zero]
+
+/-- **Page 137.** If `A` is of infinitesimal level `N` (`𝔪 ^ (N + 1) = 0`), the map
+`λ_f : 𝔪ⁿ → 𝔪ⁿ` is known when `f mod (t₁, …, tₙ)^{N+1}` is: two polynomials with the same terms
+of total degree `≤ N` take the same value at every point of `𝔪ⁿ`. -/
+@[montpellier "91, 137"]
+theorem page137 (hN : 𝔪 ^ (N + 1) = ⊥) {f g : MvPolynomial σ A}
+    (hfg : ∀ p : σ →₀ ℕ, p.degree ≤ N → f.coeff p = g.coeff p)
+    (l : σ → A) (hl : ∀ i, l i ∈ 𝔪) : MvPolynomial.eval l f = MvPolynomial.eval l g := by
+  rw [← sub_eq_zero, ← map_sub, page137_boxed hN _ l hl]
+  refine Finset.sum_eq_zero fun p hp => ?_
+  rw [AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, hfg p (Finset.mem_filter.1 hp).2, sub_self,
+    zero_mul]
+
+/-- **Page 137**, for the page's power series: two polynomials with the same terms of total
+degree `≤ N` as a power series `f` take the same value on `𝔪ⁿ`, which is the value `λ_f`. -/
+@[montpellier "91, 137"]
+theorem page137_powerSeries (hN : 𝔪 ^ (N + 1) = ⊥) (f : MvPowerSeries σ A)
+    {g h : MvPolynomial σ A}
+    (hg : ∀ p : σ →₀ ℕ, p.degree ≤ N → g.coeff p = MvPowerSeries.coeff p f)
+    (hh : ∀ p : σ →₀ ℕ, p.degree ≤ N → h.coeff p = MvPowerSeries.coeff p f)
+    (l : σ → A) (hl : ∀ i, l i ∈ 𝔪) : MvPolynomial.eval l g = MvPolynomial.eval l h :=
+  page137 hN (fun p hp => (hg p hp).trans (hh p hp).symm) l hl
+
+end Page137
 
 end Grothendieck.Folder91LaurentUnits

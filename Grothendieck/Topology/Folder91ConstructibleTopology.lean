@@ -9,7 +9,7 @@ public import Mathlib
 import Grothendieck.Attr
 
 /-!
-# Folder 91, pages 81–83 and 103–110: constructible sets and the constructible topology
+# Folder 91, pages 81–83, 103–110 and 121: constructible sets and the constructible topology
 
 Pages 81–83 of folder 91 characterise the constructible subsets of a quasi-compact space with a
 base of retrocompact open sets by a local condition. Pages 103–110 (« Topologie
@@ -76,6 +76,9 @@ define the page's topology (`consTop`) and compare.
   `page109_cor3_iii_compact` (Corollaire 3; (iii) in both directions for `Y` quasi-compact).
 * `page110_cor1` (Corollaire 1, page 110): for a quasi-separated scheme the affine open sets
   satisfy these hypotheses and `X^cons` is locally compact.
+* `page121_i`, `page121_iii`, `page121_scheme` (page 121, (i) and (iii)): a compact scheme
+  (quasi-compact and Hausdorff) is totally disconnected, and its constructible sets are its open
+  and closed sets.
 
 ## Not formalised
 
@@ -83,13 +86,14 @@ The Lemme of page 104 for « localement constructible », and b) for `X` not qua
 (the proof of `page103_iii` uses instead its local form `isConstructible_image_inter`).
 The Exemple of page 81 (schemes, sets locally cut by finitely
 many equations), page 83 (i) ⇒ (ii), Corollaire 3 (iii) of page 109 « ⇐ » for `Y` not
-quasi-compact, and Corollaire 2 (iii)–(iv) of page 110. Page 110,
+quasi-compact, Corollaire 2 (iii)–(iv) of page 110, and page 121 (ii) (a compact scheme is
+affine). Page 110,
 Corollaire 2 asks « quasi-noethérien »; the proof here uses only quasi-compact and
 quasi-separated, which is how the page itself glosses the word.
 
 ## References
 
-* A. Grothendieck, folder 91, pages 81–83 and 103–110 (« Topologie constructible »)
+* A. Grothendieck, folder 91, pages 81–83, 103–110 and 121 (« Topologie constructible »)
 * [EGA] 0_III 9.1; Stacks Project, tags 005I, 0901
 -/
 
@@ -1155,5 +1159,48 @@ theorem page110_cor1 (S : Scheme) [QuasiSeparatedSpace S] :
     (page105_vi hB hBr hBc).2 inferInstance⟩
 
 end Page110
+
+section Page121
+
+variable [CompactSpace X] [T2Space X] [PrespectralSpace X]
+
+/-- **Page 121, (i).** A quasi-compact Hausdorff space with a base of quasi-compact open sets
+(e.g. a compact scheme) has a base of open and closed sets, so is totally separated. -/
+@[montpellier "91, 121"]
+theorem page121_i_totallySeparated : TotallySeparatedSpace X :=
+  haveI : ZeroDimensionalSpace X := ZeroDimensionalSpace.of_isTopologicalBasis
+    (u := {U : Set X | IsOpen U ∧ IsCompact U}) (fun _ h => ⟨h.2.isClosed, h.1⟩)
+    PrespectralSpace.isTopologicalBasis
+  inferInstance
+
+/-- **Page 121, (i).** A compact scheme, and more generally a quasi-compact Hausdorff space with
+a base of quasi-compact open sets, is totally disconnected. -/
+@[montpellier "91, 121"]
+theorem page121_i : TotallyDisconnectedSpace X :=
+  haveI := page121_i_totallySeparated (X := X)
+  inferInstance
+
+omit [PrespectralSpace X] in
+/-- **Page 121, (iii).** In a quasi-compact Hausdorff space the constructible sets are the open
+and closed sets (the base of quasi-compact open sets of the page is not needed). -/
+@[montpellier "91, 121"]
+theorem page121_iii {E : Set X} : IsConstructible E ↔ IsClopen E := by
+  refine ⟨fun h => isConstructible_induction (p := IsClopen) (fun U V hU hUr hV hVr => ?_)
+    (fun _ _ hs ht => hs.union ht) h, fun h => ?_⟩
+  · have hUc : IsCompact U := by simpa using hUr isCompact_univ isOpen_univ
+    have hVc : IsCompact V := by simpa using hVr isCompact_univ isOpen_univ
+    exact IsClopen.diff ⟨hUc.isClosed, hU⟩ ⟨hVc.isClosed, hV⟩
+  · have hr : IsRetrocompact E := fun K hK _ => hK.inter_left h.1
+    exact hr.isConstructible h.2
+
+open AlgebraicGeometry in
+/-- **Page 121**, (i) and (iii) for a compact scheme (quasi-compact, Hausdorff): it is totally
+disconnected, and its constructible sets are its open and closed sets. -/
+@[montpellier "91, 121"]
+theorem page121_scheme (S : Scheme) [CompactSpace S] [T2Space S] :
+    TotallyDisconnectedSpace S ∧ ∀ E : Set S, IsConstructible E ↔ IsClopen E :=
+  ⟨page121_i, fun _ => page121_iii⟩
+
+end Page121
 
 end Grothendieck.Folder91ConstructibleTopology
