@@ -64,6 +64,9 @@ the same in one sentence); `G j` is the set of positions with a winning strategy
   corollary of p. 33 fails as written: the pair `(G, P)` itself need not satisfy condition 1)
   at a terminal position (`page33_cor_fails`); with 1) asked only at non-terminal positions it
   holds (`page33_cor`).
+* (pp. 30–32) the NB of p. 30: `G*`, `P*` (`Gstar`, `Pstar`), the `G(j)` recovered from them
+  and the `G₀(j)`, and `N* = N ∩ (C ∖ C₀)` (`page30_nb`); for an alternating game, `G`, `P`
+  against `G*`, `P*`, `N` and the `Ĉ(j)` (`page31_sets`).
 * (p. 47) the permutation `ρ` of a circular game is unique (`page47`).
 
 ## Implementation notes
@@ -77,7 +80,8 @@ points, as the reflexive-transitive closure of the move relation; infinite parti
 
 ## Not formalised
 
-The reconstruction of the `G(j)` from `G*`, `P*` (p. 30).
+The definitions of pp. 1–2, 23–24, 28 and 47 are set up (`Game`, `Game.Strategy`,
+`Game.Counter`, …) with nothing to prove beyond the theorems above.
 
 ## References
 
@@ -1235,6 +1239,94 @@ theorem exists_ne {j j' : J} (hjj : j ≠ j') (hJ : ∀ k, k = j ∨ k = j') (a 
   rcases hJ a with h | h
   · exact ⟨j', by rw [h]; exact hjj.symm⟩
   · exact ⟨j, by rw [h]; exact hjj⟩
+
+variable (Γ) in
+/-- **Page 30, NB.** `G*`: the non-terminal positions winning for the player who has the
+initiative. -/
+@[montpellier "68, 30"]
+def Gstar : Set C := {x | (Γ.R x).Nonempty ∧ x ∈ Γ.G (Γ.α x)}
+
+variable (Γ) in
+/-- **Page 30, NB.** `P*`: the non-terminal positions winning for the player who has not the
+initiative. -/
+@[montpellier "68, 30"]
+def Pstar : Set C := {x | (Γ.R x).Nonempty ∧ ∃ k ≠ Γ.α x, x ∈ Γ.G k}
+
+/-- With two players, `x` is winning for `a` or for the other player iff it is winning for `j`
+or for `j'`. -/
+theorem mem_G_or_iff {j j' : J} (hJ : ∀ k, k = j ∨ k = j') (a : J) (x : C) :
+    (x ∈ Γ.G a ∨ ∃ k ≠ a, x ∈ Γ.G k) ↔ x ∈ Γ.G j ∨ x ∈ Γ.G j' := by
+  constructor
+  · rintro (h | ⟨k, -, h⟩)
+    · rcases hJ a with rfl | rfl
+      · exact Or.inl h
+      · exact Or.inr h
+    · rcases hJ k with rfl | rfl
+      · exact Or.inl h
+      · exact Or.inr h
+  · rintro (h | h)
+    · by_cases ha : j = a
+      · exact Or.inl (ha ▸ h)
+      · exact Or.inr ⟨j, ha, h⟩
+    · by_cases ha : j' = a
+      · exact Or.inl (ha ▸ h)
+      · exact Or.inr ⟨j', ha, h⟩
+
+/-- **Page 30, NB.** For two players `j ≠ j'`: `G(j) ∩ C(j) = G* ∩ C(j)`, `C̄(j) = C(j')`,
+`G(j) ∩ C(j') = P* ∩ C(j')`, `G(j) ∩ C₀ = G₀(j)`, so the `G(j)` are recovered from `G*`, `P*`
+and the `G₀(j)`; and `N* = (C ∖ C₀) ∖ (G* ∪ P*)` is `N ∩ (C ∖ C₀)`, `N` the positions admissible
+against `j` and against `j'` (Corollary of p. 29). -/
+@[montpellier "68, 30"]
+theorem page30_nb {j j' : J} (hjj : j ≠ j') (hJ : ∀ k, k = j ∨ k = j') :
+    Γ.G j ∩ Γ.own j = Γ.Gstar ∩ Γ.own j ∧ Γ.opp j = Γ.own j' ∧
+    Γ.G j ∩ Γ.own j' = Γ.Pstar ∩ Γ.own j' ∧ Γ.G j ∩ {x | Γ.R x = ∅} = Γ.G₀ j ∧
+    {x | (Γ.R x).Nonempty} \ (Γ.Gstar ∪ Γ.Pstar) =
+      {x | (∃ σ : Γ.Counter j, Γ.Admissible σ x) ∧ ∃ σ : Γ.Counter j', Γ.Admissible σ x} ∩
+        {x | (Γ.R x).Nonempty} := by
+  refine ⟨Set.ext fun x => ⟨fun ⟨h, hx⟩ => ⟨⟨hx.1, by rw [hx.2]; exact h⟩, hx⟩,
+      fun ⟨h, hx⟩ => ⟨by rw [← hx.2]; exact h.2, hx⟩⟩,
+    Set.ext fun x => ⟨fun ⟨hn, ha⟩ => ⟨hn, (hJ _).resolve_left ha⟩,
+      fun ⟨hn, ha⟩ => ⟨hn, by rw [ha]; exact hjj.symm⟩⟩,
+    Set.ext fun x => ⟨fun ⟨h, hx⟩ => ⟨⟨hx.1, j, by rw [hx.2]; exact hjj, h⟩, hx⟩,
+      fun ⟨⟨_, k, hk, h⟩, hx⟩ => ⟨?_, hx⟩⟩, Γ.page2_terminal j, Set.ext fun x => ?_⟩
+  · rw [hx.2] at hk
+    rwa [(hJ k).resolve_right hk] at h
+  · have e := Γ.mem_G_or_iff hJ (Γ.α x) x
+    simp only [Set.mem_sdiff, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_union, Gstar, Pstar,
+      ← page9 (Γ := Γ)]
+    rw [← and_or_left, e, ← not_or]
+    exact ⟨fun ⟨hn, h⟩ => ⟨fun h' => h ⟨hn, h'⟩, hn⟩, fun ⟨h, hn⟩ => ⟨hn, fun h' => h h'.2⟩⟩
+
+/-- **Pages 31–32.** For two players and an alternating extension `α̂` of `α`, with `G`, `P`
+the positions winning for `α̂(x)`, for the other player: `G ∩ (C ∖ C₀) = G*`,
+`P ∩ (C ∖ C₀) = P*`, `C ∖ (G ∪ P) = N`, `G(j) ∩ Ĉ(j) = Ĉ(j) ∩ G` and
+`G(j) ∩ Ĉ(j') = Ĉ(j') ∩ P`, where `Ĉ(j) = {α̂ = j}`. -/
+@[montpellier "68, 31–32"]
+theorem page31_sets {j j' : J} (hjj : j ≠ j') (hJ : ∀ k, k = j ∨ k = j') {β : C → J}
+    (hβ : Γ.IsAlternation β) :
+    Γ.winSet β ∩ {x | (Γ.R x).Nonempty} = Γ.Gstar ∧
+    Γ.loseSet β ∩ {x | (Γ.R x).Nonempty} = Γ.Pstar ∧
+    (Γ.winSet β ∪ Γ.loseSet β)ᶜ =
+      {x | (∃ σ : Γ.Counter j, Γ.Admissible σ x) ∧ ∃ σ : Γ.Counter j', Γ.Admissible σ x} ∧
+    Γ.G j ∩ {x | β x = j} = {x | β x = j} ∩ Γ.winSet β ∧
+    Γ.G j ∩ {x | β x = j'} = {x | β x = j'} ∩ Γ.loseSet β := by
+  refine ⟨Set.ext fun x => ⟨fun ⟨h, hn⟩ => ⟨hn, hβ.1 x hn ▸ h⟩,
+      fun ⟨hn, h⟩ => ⟨show x ∈ Γ.G (β x) by rw [hβ.1 x hn]; exact h, hn⟩⟩,
+    Set.ext fun x => ⟨fun ⟨h, hn⟩ => ⟨hn, hβ.1 x hn ▸ h⟩,
+      fun ⟨hn, h⟩ => ⟨show ∃ k ≠ β x, x ∈ Γ.G k by rw [hβ.1 x hn]; exact h, hn⟩⟩,
+    Set.ext fun x => ?_,
+    Set.ext fun x => ⟨fun ⟨h, hx⟩ => ⟨hx, by
+        change x ∈ Γ.G (β x)
+        rw [hx]
+        exact h⟩, fun ⟨hx, h⟩ => ⟨hx ▸ h, hx⟩⟩,
+    Set.ext fun x => ⟨fun ⟨h, hx⟩ => ⟨hx, j, by rw [show β x = j' from hx]; exact hjj, h⟩,
+      fun ⟨hx, k, hk, h⟩ => ⟨?_, hx⟩⟩⟩
+  · have e := Γ.mem_G_or_iff hJ (β x) x
+    simp only [Set.mem_compl_iff, Set.mem_union, Set.mem_ofPred_eq, winSet, loseSet,
+      ← page9 (Γ := Γ)]
+    rw [e, not_or]
+  · rw [show β x = j' from hx] at hk
+    rwa [(hJ k).resolve_right hk] at h
 
 /-- **Page 32.** For a non-terminal `x`: `x ∈ G ⇔ R(x) ∩ P ≠ ∅` and `x ∈ P ⇔ R(x) ⊆ G`. -/
 @[montpellier "68, 32"]

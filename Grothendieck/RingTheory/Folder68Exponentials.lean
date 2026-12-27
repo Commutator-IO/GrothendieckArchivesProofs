@@ -44,6 +44,9 @@ Statements of « Exponentielles (en car. 0) », folder 68, pp. 35–45.
   every automorphism `u` with `(u − 1)^{n+1} = 0` is `exp Θ` for the derivation `Θ = log u`
   (`page44_prop2_surj`; the Leibniz rule for `log u`, `logOneAdd_leibniz`, comes from
   `page39` on `A ⊗ A`).
+* (p. 45, second Corollary) for a `K`-algebra `A` and a nilpotent derivation `Θ`, `exp Θ` is a
+  `K`-automorphism iff `Θ` is a `K`-derivation (`page45_cor_K`): `Θ` and `exp Θ` commute with
+  the same endomorphisms, `Θ` being `log(exp Θ)`.
 * (p. 45, last Corollary, a)) with `L_K(A, I)` the `K`-derivations `Θ` with `Θ(A) ⊆ I` and
   `I^{N+1} = 0`, the page asserts `Θ^{N+1} = 0` (more generally `Θ^i A ⊆ I^i`). This fails
   as the page defines `L_K(A, I)`: on the dual numbers `ℚ[ε]`, `I = (ε)`, `N = 1`, the
@@ -682,6 +685,63 @@ theorem page44_prop2_surj (n : ℕ) (u : A ≃ₐ[ℚ] A)
   · exact logOneAdd_pow hu
   · change exp (logOneAdd ((u : Module.End ℚ A) - 1)) = u
     rw [exp_logOneAdd ⟨n + 1, hu⟩, add_sub_cancel]
+
+theorem commute_evalTrunc_left {B : Type*} [Ring B] [Algebra ℚ B] {a b : B} (h : Commute a b)
+    (k : ℕ) (f : PowerSeries ℚ) : Commute (evalTrunc k a f) b := by
+  rw [evalTrunc_eq_sum]
+  exact Commute.sum_left _ _ _ fun i _ => (h.pow_left i).smul_left _
+
+open IsNilpotent in
+/-- A nilpotent `Θ` commutes with an endomorphism `L` iff `exp Θ` does. -/
+theorem commute_exp_iff {B : Type*} [Ring B] [Algebra ℚ B] {Θ : B} (hΘ : IsNilpotent Θ)
+    (L : B) : Commute Θ L ↔ Commute (exp Θ) L := by
+  obtain ⟨k, hk⟩ := hΘ
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · rw [← evalTrunc_exp hk]
+    exact commute_evalTrunc_left h k _
+  · rw [← logOneAdd_exp ⟨k, hk⟩, logOneAdd]
+    exact commute_evalTrunc_left (h.sub_left (Commute.one_left L)) _ _
+
+open IsNilpotent in
+/-- **Page 45, second Corollary.** Let `A` be a `K`-algebra and `u = exp Θ` for a nilpotent
+derivation `Θ` of `A`. Then `u` is a `K`-automorphism iff `Θ` is a `K`-derivation. The page
+takes `K` a `ℚ`-algebra; any commutative ring `K` will do. -/
+@[montpellier "68, 45"]
+theorem page45_cor_K {K : Type*} [CommRing K] [Algebra K A] (Θ : Derivation ℚ A A)
+    (hΘ : IsNilpotent (Θ : Module.End ℚ A)) :
+    (∃ σ : A ≃ₐ[K] A, ∀ x, σ x = exp (Θ : Module.End ℚ A) x) ↔
+      ∃ D : Derivation K A A, ∀ x, D x = Θ x := by
+  have key : ∀ a : A, (∀ x, Θ (a * x) = a * Θ x) ↔
+      ∀ x, exp (Θ : Module.End ℚ A) (a * x) = a * exp (Θ : Module.End ℚ A) x := fun a => by
+    have := commute_exp_iff hΘ (LinearMap.mulLeft ℚ a)
+    simp only [Commute, SemiconjBy, LinearMap.ext_iff, mul_apply_eq_comp,
+      LinearMap.mulLeft_apply] at this
+    exact this
+  obtain ⟨k, hk⟩ := hΘ
+  have hk' : (Θ : Module.End ℚ A) ^ (k + 1) = 0 := by rw [_root_.pow_succ, hk, zero_mul]
+  obtain ⟨h1, hmul, hbij, -⟩ := (page44_prop2 (A := A) k).1 Θ hk'
+  refine ⟨fun ⟨σ, hσ⟩ => ?_, fun ⟨D, hD⟩ => ?_⟩
+  · have hc : ∀ (c : K) (x : A), Θ (c • x) = c • Θ x := fun c x => by
+      rw [Algebra.smul_def, Algebra.smul_def]
+      refine (key (algebraMap K A c)).2 (fun y => ?_) x
+      rw [← hσ, ← hσ, ← Algebra.smul_def, map_smul, Algebra.smul_def]
+    refine ⟨Derivation.mk' { toFun := Θ, map_add' := Θ.map_add, map_smul' := hc }
+      fun x y => ?_, fun x => rfl⟩
+    exact Θ.leibniz x y
+  · have hc : ∀ (c : K) (x : A), exp (Θ : Module.End ℚ A) (c • x) =
+        c • exp (Θ : Module.End ℚ A) x := fun c x => by
+      rw [Algebra.smul_def, Algebra.smul_def]
+      refine (key (algebraMap K A c)).1 (fun y => ?_) x
+      rw [← hD, ← hD, ← Algebra.smul_def, D.map_smul, Algebra.smul_def]
+    let f : A →ₐ[K] A :=
+      { toFun := ⇑(exp (Θ : Module.End ℚ A) : Module.End ℚ A)
+        map_one' := h1
+        map_mul' := hmul
+        map_zero' := map_zero _
+        map_add' := fun x y => map_add _ x y
+        commutes' := fun c => by
+          rw [Algebra.algebraMap_eq_smul_one, hc, h1] }
+    exact ⟨AlgEquiv.ofBijective f hbij, fun x => rfl⟩
 
 end Automorphisms
 
