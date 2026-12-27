@@ -36,8 +36,12 @@ Here `E` stands for `M_{/S}`: a category with a final object (`S`) and binary pr
 **Théorème-Scholie 2** (pp. 162–166), for `M_{/S}` with `W` satisfying 1°) (two out of three):
 * I in case A) (a functor `C` on `M_{/S}` and `i_X : X → C(X)` in `W`, `C(X)` in `Fib S`):
   for every full subcategory `F` with `Fib S ⊂ F ⊂ M_{/S}`, the inclusion induces an equivalence
-  `F W_S⁻¹ ≃ (M_{/S}) W_S⁻¹` (`scholie2_I_A`, from the Théorème-emballage `emballage`). Case B)
-  (the functor `γ` built through `lemme_p145`) is not formalised.
+  `F W_S⁻¹ ≃ (M_{/S}) W_S⁻¹` (`scholie2_I_A`, from the Théorème-emballage `emballage`).
+* I in case B) (`Cof₀ ∩ W`, `Fib` factorizations « à la Quillen »), for `F = Fib S`: the functor
+  `γ : M_{/S} → (Fib S) W_S⁻¹` of pp. 145–148 (`gammaB`: `γ(X) = C(X)`, `γ(u)` the class of a
+  lifting, well defined by `cor_p146`) induces a quasi-inverse of `(Fib S) W_S⁻¹ → (M_{/S}) W_S⁻¹`,
+  through the isomorphisms `i_X` of p. 149 (`scholie2_I_B`). The intermediate `F` of case B) are
+  not formalised.
 * II: for a localiser `W_S⁰ ⊂ W_S` with 3°) (`W_S⁰` and `W_S` agree on `Fib S`), `i` is right
   adjoint to `ρ` and fully faithful (`scholie2_II`, `scholie2_II_pleinementFidele`), given in
   addition a common retraction `r : C²(X) → C(X)` of `i_{C(X)}` and `C(i_X)`, as the composition
@@ -134,6 +138,177 @@ theorem lemme_p145 [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange]
     ⟨terminal.hom_ext _ _⟩
   have := hi _ C'.property
   exact ⟨sq.lift, sq.fac_left⟩
+
+/-! ### Théorème-Scholie 2, I, case B) (pp. 163–164, with pp. 145–149) -/
+
+section CasB
+
+variable [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange] [HasBinaryProducts E]
+  (hB : ∀ {X Y : E} (f : X ⟶ Y),
+    ∃ (Z : E) (j : X ⟶ Z) (q : Z ⟶ Y), j ≫ q = f ∧ Fib.llp j ∧ W j ∧ Fib q)
+
+/-- `C(X)`: the middle object of the chosen factorization `X → C(X) → S` of B). -/
+noncomputable def objB (X : E) : E := (hB (terminal.from X)).choose
+
+/-- `i_X : X → C(X)`, in `Cof₀ ∩ W`. -/
+noncomputable def iB (X : E) : X ⟶ objB hB X := (hB (terminal.from X)).choose_spec.choose
+
+omit [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange] [HasBinaryProducts E] in
+lemma iB_llp (X : E) : Fib.llp (iB hB X) :=
+  (hB (terminal.from X)).choose_spec.choose_spec.choose_spec.2.1
+
+omit [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange] [HasBinaryProducts E] in
+lemma iB_mem (X : E) : W (iB hB X) :=
+  (hB (terminal.from X)).choose_spec.choose_spec.choose_spec.2.2.1
+
+omit [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange] [HasBinaryProducts E] in
+lemma fibrant_objB (X : E) : Fibrant Fib (objB hB X) := by
+  have h := (hB (terminal.from X)).choose_spec.choose_spec.choose_spec.2.2.2
+  have e : terminal.from (objB hB X) = (hB (terminal.from X)).choose_spec.choose_spec.choose :=
+    terminal.hom_ext _ _
+  unfold Fibrant
+  rw [e]
+  exact h
+
+/-- `C(X)` as an object of `Fib S`. -/
+noncomputable abbrev objBF (X : E) : (Fibrant Fib).FullSubcategory := ⟨objB hB X, fibrant_objB hB X⟩
+
+omit [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange] [HasBinaryProducts E] in
+lemma exists_relevement {X Y : E} (u : X ⟶ Y) :
+    ∃ v : objB hB X ⟶ objB hB Y, iB hB X ≫ v = u ≫ iB hB Y := by
+  have sq : CommSq (u ≫ iB hB Y) (iB hB X) (terminal.from (objB hB Y))
+      (terminal.from (objB hB X)) := ⟨terminal.hom_ext _ _⟩
+  have := iB_llp hB X _ (fibrant_objB hB Y)
+  exact ⟨sq.lift, sq.fac_left⟩
+
+/-- A chosen `ū : C(X) → C(Y)` with `ū i_X = i_Y u` (p. 145). -/
+noncomputable def relevement {X Y : E} (u : X ⟶ Y) : objB hB X ⟶ objB hB Y :=
+  (exists_relevement hB u).choose
+
+omit [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange] [HasBinaryProducts E] in
+@[reassoc]
+lemma relevement_spec {X Y : E} (u : X ⟶ Y) : iB hB X ≫ relevement hB u = u ≫ iB hB Y :=
+  (exists_relevement hB u).choose_spec
+
+include hB in
+omit [HasTerminal E] [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange]
+  [HasBinaryProducts E] in
+lemma hfactB {X Y : E} (f : X ⟶ Y) : ∃ (Z : E) (j : X ⟶ Z) (q : Z ⟶ Y), j ≫ q = f ∧ W j ∧ Fib q :=
+  let ⟨Z, j, q, h₁, _, h₃, h₄⟩ := hB f
+  ⟨Z, j, q, h₁, h₃, h₄⟩
+
+/-- The functor `γ : M_{/S} → (Fib S) W_S⁻¹` of p. 148: `γ(X) = C(X)`, `γ(u)` the class of `ū`,
+independent of the choice by the Corollaire of p. 146. -/
+noncomputable def gammaB : E ⥤ D where
+  obj X := L.obj (objBF hB X)
+  map u := L.map (ObjectProperty.homMk (relevement hB u))
+  map_id X := by
+    rw [← L.map_id]
+    refine cor_p146 L (fun f => hfactB hB f) (iB hB X) (iB_llp hB X) _ _ ?_
+    change iB hB X ≫ relevement hB (𝟙 X) = iB hB X ≫ 𝟙 _
+    rw [relevement_spec, Category.id_comp, Category.comp_id]
+  map_comp {X Y Z} u u' := by
+    rw [← L.map_comp]
+    refine cor_p146 L (fun f => hfactB hB f) (iB hB X) (iB_llp hB X) _ _ ?_
+    change iB hB X ≫ relevement hB (u ≫ u') = iB hB X ≫ relevement hB u ≫ relevement hB u'
+    rw [relevement_spec, relevement_spec_assoc, relevement_spec, Category.assoc]
+
+variable [W.HasTwoOutOfThreeProperty]
+
+omit [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange] [HasBinaryProducts E] in
+lemma relevement_mem {X Y : E} (u : X ⟶ Y) (hu : W u) :
+    W (relevement hB u) := by
+  have h : W (iB hB X ≫ relevement hB u) := by
+    rw [relevement_spec]
+    exact W.comp_mem _ _ hu (iB_mem hB Y)
+  exact W.of_precomp _ _ (iB_mem hB X) h
+
+lemma gammaB_inverts : W.IsInvertedBy (gammaB L hB) := fun _ _ u hu =>
+  Localization.inverts L (W.inverseImage (Fibrant Fib).ι) _ (relevement_mem hB u hu)
+
+variable {D' : Type*} [Category D'] (L' : E ⥤ D') [L'.IsLocalization W]
+
+/-- `γ̄ : (M_{/S}) W_S⁻¹ → (Fib S) W_S⁻¹`, induced by `γ`. -/
+noncomputable def gammaBar : D' ⥤ D := Localization.lift (gammaB L hB) (gammaB_inverts L hB) L'
+
+noncomputable instance : Localization.Lifting L' W (gammaB L hB) (gammaBar L hB L') :=
+  Localization.liftingLift _ _ _
+
+/-- `δ : (Fib S) W_S⁻¹ → (M_{/S}) W_S⁻¹`, induced by the inclusion. -/
+noncomputable def deltaB : D ⥤ D' :=
+  Localization.lift ((Fibrant Fib).ι ⋙ L')
+    (show (W.inverseImage (Fibrant Fib).ι).IsInvertedBy _ from
+      fun _ _ _ hf => Localization.inverts L' W _ hf) L
+
+noncomputable instance : Localization.Lifting L (W.inverseImage (Fibrant Fib).ι)
+    ((Fibrant Fib).ι ⋙ L') (deltaB (W := W) L L') :=
+  Localization.liftingLift _ _ _
+
+/-- `γ ⋙ δ ≅ L'`, by `L'(i_X)` (p. 149, « du côté de `M_{/S}` »). -/
+noncomputable def isoMS : gammaB L hB ⋙ deltaB (W := W) L L' ≅ L' :=
+  NatIso.ofComponents (fun X =>
+    (Localization.Lifting.iso L (W.inverseImage (Fibrant Fib).ι) ((Fibrant Fib).ι ⋙ L')
+      (deltaB (W := W) L L')).app (objBF hB X) ≪≫
+      (Localization.isoOfHom L' W (iB hB X) (iB_mem hB X)).symm) (fun {X Y} u => by
+    let e := Localization.Lifting.iso L (W.inverseImage (Fibrant Fib).ι)
+      ((Fibrant Fib).ι ⋙ L') (deltaB (W := W) L L')
+    let h : objBF hB X ⟶ objBF hB Y := ObjectProperty.homMk (relevement hB u)
+    have nat : (deltaB (W := W) L L').map (L.map h) ≫ e.hom.app (objBF hB Y) =
+        e.hom.app (objBF hB X) ≫ L'.map (relevement hB u) := e.hom.naturality h
+    change (deltaB (W := W) L L').map (L.map h) ≫ e.hom.app (objBF hB Y) ≫
+        (Localization.isoOfHom L' W (iB hB Y) (iB_mem hB Y)).inv =
+      (e.hom.app (objBF hB X) ≫ (Localization.isoOfHom L' W (iB hB X) (iB_mem hB X)).inv) ≫
+        L'.map u
+    rw [reassoc_of% nat, Category.assoc]
+    congr 1
+    rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp, Localization.isoOfHom_hom,
+      Localization.isoOfHom_hom, ← L'.map_comp, ← L'.map_comp, relevement_spec])
+
+omit [Fib.IsStableUnderComposition] [Fib.IsStableUnderBaseChange] [HasBinaryProducts E]
+  [W.HasTwoOutOfThreeProperty] in
+lemma iB_mem' (X : (Fibrant Fib).FullSubcategory) :
+    W.inverseImage (Fibrant Fib).ι (ObjectProperty.homMk (iB hB X.obj) : X ⟶ objBF hB X.obj) :=
+  iB_mem hB X.obj
+
+/-- `δ ⋙ γ̄`, restricted to `Fib S`, is isomorphic to `L`, by `L(i_X)` (p. 149, « du côté de
+`F` »). -/
+noncomputable def isoFib : (Fibrant Fib).ι ⋙ gammaB L hB ≅ L :=
+  NatIso.ofComponents (fun X =>
+    (Localization.isoOfHom L (W.inverseImage (Fibrant Fib).ι)
+      (ObjectProperty.homMk (iB hB X.obj) : X ⟶ objBF hB X.obj) (iB_mem' hB X)).symm)
+    (fun {X Y} u => by
+      change L.map (ObjectProperty.homMk (relevement hB u.hom) :
+          objBF hB X.obj ⟶ objBF hB Y.obj) ≫
+          (Localization.isoOfHom L (W.inverseImage (Fibrant Fib).ι)
+            (ObjectProperty.homMk (iB hB Y.obj) : Y ⟶ objBF hB Y.obj) (iB_mem' hB Y)).inv =
+        (Localization.isoOfHom L (W.inverseImage (Fibrant Fib).ι)
+          (ObjectProperty.homMk (iB hB X.obj) : X ⟶ objBF hB X.obj) (iB_mem' hB X)).inv ≫
+          L.map u
+      rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp, Localization.isoOfHom_hom,
+        Localization.isoOfHom_hom, ← L.map_comp, ← L.map_comp]
+      congr 1
+      ext
+      exact relevement_spec hB u.hom)
+
+/-- **Théorème-Scholie 2**, I, case B) (pp. 163–164): `δ : (Fib S) W_S⁻¹ → (M_{/S}) W_S⁻¹`,
+induced by the inclusion, is an equivalence, with quasi-inverse `γ̄` induced by the functor `γ`
+of pp. 145–148. -/
+@[montpellier "157-2, 163"]
+theorem scholie2_I_B :
+    Nonempty (deltaB (W := W) L L' ⋙ gammaBar L hB L' ≅ 𝟭 D) ∧
+      Nonempty (gammaBar L hB L' ⋙ deltaB (W := W) L L' ≅ 𝟭 D') := by
+  refine ⟨⟨?_⟩, ⟨?_⟩⟩
+  · have e : L ⋙ deltaB (W := W) L L' ⋙ gammaBar L hB L' ≅ L :=
+      (Functor.associator _ _ _).symm ≪≫
+        Functor.isoWhiskerRight (Localization.Lifting.iso L (W.inverseImage (Fibrant Fib).ι)
+          ((Fibrant Fib).ι ⋙ L') (deltaB (W := W) L L')) _ ≪≫ Functor.associator _ _ _ ≪≫
+        Functor.isoWhiskerLeft (Fibrant Fib).ι
+          (Localization.Lifting.iso L' W (gammaB L hB) (gammaBar L hB L')) ≪≫ isoFib L hB
+    exact Localization.liftNatIso L (W.inverseImage (Fibrant Fib).ι) _ L _ _ e
+  · have e : gammaB L hB ⋙ deltaB (W := W) L L' ≅ L' := isoMS L hB L'
+    exact Localization.liftNatIso L' W _ L' _ _ e
+
+end CasB
 
 /-! ### Théorème-Scholie 2 (pp. 162–166) -/
 

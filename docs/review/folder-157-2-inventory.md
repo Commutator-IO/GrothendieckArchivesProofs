@@ -24,6 +24,7 @@ and `F` is [`Grothendieck/CategoryTheory/Folder157PathFactorisation.lean`](../..
 `S` is [`Grothendieck/CategoryTheory/Folder157EquivalencesSurS.lean`](../../Grothendieck/CategoryTheory/Folder157EquivalencesSurS.lean),
 `Adj` is [`Grothendieck/CategoryTheory/Folder157AdjointC.lean`](../../Grothendieck/CategoryTheory/Folder157AdjointC.lean)
 `Q` is [`Grothendieck/CategoryTheory/Folder157Quillen.lean`](../../Grothendieck/CategoryTheory/Folder157Quillen.lean)
+`I` is [`Grothendieck/CategoryTheory/Folder157ImageDirecte.lean`](../../Grothendieck/CategoryTheory/Folder157ImageDirecte.lean)
 (namespace `Grothendieck.Folder157`). Arrows are named by their source vertex in
 `C`; the page numbers the arrows of `Φ_k` from `1` to `2k`.
 
@@ -95,9 +96,38 @@ l'origine »; KokunoYumeto's transcription does not have it.
 | 145 | **Lemme**: in `M_{/S}`, for `i : X → C` in `Cof₀` (left lifting property with respect to `Fib`) and `C'` in `Fib S`, `v : C → C'` exists; for `C` in `Fib S` (and `i ∈ W`) its class in `(Fib S) W_S⁻¹` does not depend on the choice | facsimile | `Q.lemme_p145` (`M_{/S}` as a category with a final object and binary products; `i ∈ W` is not used) |
 | 146–147 | **Corollaire**: `u₁ i = u₂ i` with `C, C'` in `Fib S`, `i ∈ Cof₀` imply `u₁ = u₂` in `(Fib S) W_S⁻¹`; proof by a factorization of `diag_{C'}` | facsimile | `Q.cor_p146` |
 | 149–151 | **Lemme**: Hyp 1 (`W_S = W_S^L` on `Fib S`) holds if the base change of an arrow of `W` by an arrow of `Fib` is in `W`; proof by factorizing `g = ḡ i`, `i ∈ W`, `ḡ ∈ Fib` | facsimile | `Q.lemme_p149` (for every base change `g`, through `Q.CubeChgt`) |
-| 162–163 | **Théorème-Scholie 2**: `(M, W, Fib)` with 1°), 2°), factorization A) or B); I: `(Fib S) W_S⁻¹ → F W_S⁻¹ → (M_{/S}) W_S⁻¹` are equivalences | facsimile | `Q.scholie2_I_A` (case A), from `E.emballage`); case B) (the functor `γ`) is not formalised |
+| 162–163 | **Théorème-Scholie 2**: `(M, W, Fib)` with 1°), 2°), factorization A) or B); I: `(Fib S) W_S⁻¹ → F W_S⁻¹ → (M_{/S}) W_S⁻¹` are equivalences | facsimile | `Q.scholie2_I_A` (case A), from `E.emballage`); `Q.scholie2_I_B` (case B), for `F = Fib S`: the functor `γ` of pp. 145–148, `Q.gammaB`, and the isomorphisms `i_X` of p. 149); the intermediate `F` in case B) are not formalised |
 | 164–166 | **Théorème-Scholie 2**, II: for `W_S⁰ ⊂ W_S` with 3°), `i` is right adjoint to `ρ`, `Hom_{W_S⁰}(X, C(Y)) ≃ Hom_{W_S}(X, Y)`, and `i` is fully faithful, under B) or A') (path functor `Ch`) | facsimile | `Q.scholie2_II`, `Q.scholie2_II_pleinementFidele` (from `Adj.adjonction_p121`, given the retraction `r` that the composition of paths gives in A')); the construction from `Ch` and case B) are not formalised |
 | 167 | **Corollaire**: for `Y` in `Fib S`, `Hom_{W_S⁰}(X, Y) ≃ Hom_{W_S}(X, Y)` | facsimile | `Q.cor_p167` |
+| 188–190 | **Théorème 1**: for `f : S' → S`, `f_! : Cat_{/S'} → Cat_{/S}` is compatible with `(W_{S'}^d, W_S^d)`, dually with `(W_{S'}^g, W_S^g)`, trivially with `(W_{S'}, W_S)`; **Déf 1**: the induced `f_!` on `HOT_W`, `HOT_W^lc`, `HOT_W°` | facsimile | `I.theoreme1_colocale`, `I.theoreme1_locale` (for `W` fundamental; through `StructuredArrow.preEquivalence` and LC dual instead of the cartesian squares of p. 189); Déf 1 needs `HOT_W(S)` |
+
+### Chapter VI after p. 167: statements not reachable with the current definitions
+
+Located from the transcription; what each one needs, beyond what the repository defines.
+
+| Page | Statement | Needs |
+| --- | --- | --- |
+| 172 | **Prop 1**: for `X` smooth over `S`, `f^* hot_{W,S}(X) ≃ hot_{W,S'}(X ×_S S')` | `HOT_W(S)` and `hot_{W,S}`, `f^*`, base change `X ↦ X ×_S S'` in `Cat` (strict fibre products of categories) |
+| 173 | **Corollaire 1**: the same for `X` Hot-fibred over `S` | as p. 172, with L 6 bis on `W` |
+| 174 | **Corollaire 2**: `f^* hot(X) ≃ hot(Φ(X) ×_S S') ≃ hot(C(X) ×_S S')` | as p. 172, and the functors `Φ` (157-1) and `C` on `Cat_{/S}` |
+| 175 | **Lemme**: `𝔻`-colocal equivalences are stable under `𝔻`-proper base change | a derivator `𝔻` with relative homology `p_!`, Der 4 bis |
+| 176 | **Corollaire 3**: Prop 1 for every `X` when base change preserves colocal `W`-equivalences | as p. 172 |
+| 177–180 | **Proposition 2**: commutation of `ρ_S`, `ρ_{S'}` with `f^*`, ⟸ b), b'), b'') | `HOT_W`, `HOT_W^lc`, `Fib S`, `Fibsc S` in `Cat`, base change in `Cat` |
+| 180 | **Corollaire 1**: for `p` a Hot-fibration, base change sends `W_S` into `W_{S'}` | base change in `Cat`, L 6 bis (157-1 p. 44) |
+| 184 | Der 1, Der 2 for `HOT_W` (discussion) | the prederivator `HOT_W` |
+| 204 | **Théorème 2**: `f_! ⊣ f^*` on `HOT_W`, `HOT_W^lc` | `HOT_W(S)`, `f^*`, `f_!` |
+| 205 | **Proposition 4**: `×_S` on `HOT_W(S)` from `Liss S` | `HOT_W(S)`, fibre products in `Cat` |
+| 206 | **Corollaire 1** (marked « Faux » by the author, counterexample pp. 207–208) | — |
+| 207 | (struck-out Proposition) smooth base change compatible with `W^d` | base change in `Cat` |
+| 208 | **Corollaire 1 rectifié**: `mult_X : Liss S → Cat_{/S}` compatible with `W_S^d` | fibre products in `Cat`, `Liss S` stable under base change |
+| 210 | **Corollaire 2**: `f_! f^*(ξ) ≃ multhot_{S'}(ξ)` | as p. 204 |
+| 216 | **Théorème 4**: base change `p^* f_! → f'_! q^*` | as p. 204, base change in `Cat` |
+| 218 | **Proposition 5**: `f` is a `HOT_W`-equivalence iff `hot_W(f)` is an isomorphism | `HOT_W`, `Hot_W = HOT_W(e)` |
+| 220 | **Corollaire 1** (of Th. 4); **Lemme**: `u ∈ W_S^d` iff `u_+` is an isomorphism (for `W` strongly saturated) | as p. 216, Dér 5' |
+| 222 | (struck-out Corollaire 2) proper base change preserves `W^d` | base change in `Cat`, proper functors of 157-1 |
+| 223 | **Lemme**: a universal `W`-equivalence `g` gives `g^*` compatible with `W_Z`, `W_{Z'}` | base change in `Cat` |
+| 236 | **Corollaire**: for `Y` in `Fib_W S`, `Hom_{W_S^g}(X, Y) ≃ Hom_{W_S}(X, Y) ≃ Hom_{W_S^d}(X, Y)` | `C` on `Cat_{/S}` with its retraction; the abstract form is `Q.cor_p167` |
+| 249 | **Proposition**: under W(4b), `HOT_W^lc(S) → HOT_W^lc!(S)` is an equivalence and `(ρ, i)`, `(σ, j)` are adjoint | `HOT_W^lc!`, axiom W(4b) |
 
 ## Located, not yet checked on the facsimile
 
@@ -105,6 +135,6 @@ Pages with a labelled statement (Proposition, Lemme, Corollaire, Théorème, Dé
 transcription:
 
 - **V**: none left before p. 53.
-- **VI**: 172 (Prop 1); 173 (Corollaire 1); 174 (Corollaire 2); 175 (Lemme); 176 (Corollaire 3); 177 (Proposition 2); 180 (Corollaire 1); 184 (Der); 190 (Déf 1); 204 (Théorème); 205 (Proposition); 206 (Corollaire); 207 (Proposition); 208 (Corollaire 1 rectifié); 210 (Corollaire 2); 216 (Théorème); 218 (Proposition); 220 (Corollaire 1; Lemme); 222 (Corollaire 2); 223 (Lemme); 236 (Corollaire); 249 (Proposition).
+- **VI**: after p. 167, see the table above (not reachable with the current definitions).
 - **VII**: 263 (Proposition 1; Corollaire; Proposition 2); 265 (Proposition 2); 267 (Proposition); 268 (Prop.); 269 (Proposition 4; Proposition); 270 (Corollaire; Définition; Cor.); 273 (Proposition 7); 289 (Propriétés); 290 (Proposition); 291 (Lemme; Prop 7); 292 (Cor 1); 293 (Corollaire 2); 294 (Cor.); 295 (Cor 4; Cor. 5); 296 (Cor 5); 297 (Proposition 8); 298 (Cor. 1); 300 (Corollaire 2); 318 (Remarque); 343 (Lemme 1); 344 (Proposition 1); 354 (Théorème d'homotopie pour les catégories de chemins); 357 (Théorème); 420 (Lemme).
 - **VIII**: 436 (Th); 439 (Théorème); 440 (Théorème ?; Théorème ?); 441 (Corollaire).
