@@ -41,6 +41,7 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 (`F140_3`, namespace `Grothendieck.Folder140_3`),
 [`Grothendieck/GroupTheory/Folder140_2.lean`](../../Grothendieck/GroupTheory/Folder140_2.lean) (`F140_2`) and
 [`Grothendieck/GroupTheory/Folder140_4.lean`](../../Grothendieck/GroupTheory/Folder140_4.lean) (`F140_4`),
+[`Grothendieck/GroupTheory/Folder140_4PSL.lean`](../../Grothendieck/GroupTheory/Folder140_4PSL.lean) (also `F140_4`),
 [`Grothendieck/GroupTheory/Folder140_1Groups.lean`](../../Grothendieck/GroupTheory/Folder140_1Groups.lean) (`F140_1G`),
 [`Grothendieck/GroupTheory/Folder140_2Klein.lean`](../../Grothendieck/GroupTheory/Folder140_2Klein.lean) (also `F140_2`),
 [`Grothendieck/GroupTheory/Folder140_2Orders.lean`](../../Grothendieck/GroupTheory/Folder140_2Orders.lean) (also `F140_2`) and
@@ -172,7 +173,8 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 148 | Proposition and Corollaires: `𝒥⁰ = 𝔾_m^{{0,1,∞}}/𝔾_m`; the unique `𝔖₃`-compatible `ψ : U_{0,3} → 𝒥⁰` | M | — | located via Kokuno, not checked |
 | 173–178 | Fermat via the non-existence of splittings other than those at infinity, through nilpotent approximations of `π₁` | Ét | — | checked (p. 173); recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 183–189 | « ∀ L-groupe » from a finite group acting on a surface; centraliser conditions | R | — | located via Kokuno, not checked |
-| 185 (G. 740) | Lemme: if `Π ⊲ 𝔖⁺_{0,3} = ⟨ρ, σ ∣ ρ³ = σ² = 1⟩` with quotient `𝔖₃`, then `Π = Π_{0,3}`; more precisely every surjection `𝔖⁺_{0,3} → 𝔖₃` is the canonical one up to an automorphism of `𝔖₃` | E | `Monoid.Coprod`, `PresentedGroup` | checked; **done**: `F140_4.lemme_p185` (up to an inner automorphism), `F140_4.ker_eq_of_surjective` |
+| 184 (G. 740) | (4): `𝔖⁺_{0,3} ≃ Sl(2, ℤ)/{±1} ≃ Π₁(U_{0,3}(ℂ), 𝔖₃; −j̄)`; its centre is trivial | E + M | `Monoid.Coprod`, `Matrix.ProjectiveSpecialLinearGroup`; formal-papers' PaperLib | checked; **done** for the first isomorphism and the centre: `F140_4.s03EquivPSL`, `F140_4.center_S03` (Folder140_4PSL.lean, from PaperLib's `ModularGroup.psl2zCoprodEquiv`); the fundamental groupoid not formalised |
+| 185 | Lemme: if `Π ⊲ 𝔖⁺_{0,3} = ⟨ρ, σ ∣ ρ³ = σ² = 1⟩` with quotient `𝔖₃`, then `Π = Π_{0,3}`; more precisely every surjection `𝔖⁺_{0,3} → 𝔖₃` is the canonical one up to an automorphism of `𝔖₃` | E | `Monoid.Coprod`, `PresentedGroup` | checked; **done**: `F140_4.lemme_p185` (up to an inner automorphism), `F140_4.ker_eq_of_surjective` |
 | 193–221 | modular multiplicities over `ℚ` and `ℤ`; axioms of Galois–Teichmüller structures; quasi-unipotent homomorphisms | R | — | located via Kokuno, not checked |
 | 228 | Proposition: `SL(2, ℝ)^∼` is 1-connected, homeomorphic to `ℝ³` | M | no universal cover of `SL(2, ℝ)` | checked |
 | 229–231 | Cor. 1, 2; Proposition: inverse images of `L_ρ ≃ ℤ/6`, `L_σ ≃ ℤ/4` in `GL(2, ℤ)^∼`; Corollaire: lifts with `ρ̃³ = σ̃²` | M | — | checked (p. 231) |
@@ -204,9 +206,9 @@ Located through the edition's transcription and reading `transcripts/141/141.mod
 | 140-1 | 9 | 0 | 0 | 5 | 4 | 18 | 11 |
 | 140-2 | 2 | 2 | 14 | 22 | 5 | 45 | 12 |
 | 140-3 | 7 | 2 | 1 | 14 | 3 | 27 | 8 |
-| 140-4 | 2 | 0 | 2 | 12 | 5 | 21 | 8 |
+| 140-4 | 2 | 1 | 2 | 12 | 5 | 22 | 9 |
 | 141 | 4 | 1 | 1 | 2 | 2 | 10 | 7 |
-| total | 24 | 5 | 18 | 55 | 19 | 121 | 46 |
+| total | 24 | 6 | 18 | 55 | 19 | 122 | 47 |
 
 « E + other » are lines whose statement has an elementary part (E) and a part that needs a missing library or the étale `π₁`. The lines group what a page or a run
 of pages states; a run of pages summarised in one line was located via Kokuno and not read

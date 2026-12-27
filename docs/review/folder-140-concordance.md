@@ -62,7 +62,7 @@ between, his page `p` is on our page `≈ 2p + c`, his rectos being our odd or e
     (Lemme 2), 495 (Théorème 2), 529, 542, 551 (the Klein four-group on `M_{0,4}`), 567
     (`Ker(SL(2, ℤ/4) → SL(2, ℤ/2)) ≃ 𝔰𝔩(2, 𝔽₂)`).
   * 140-3: pp. 74, 118, 211 (the « relation des lacets »), 328, 329, 347, 348, 602.
-  * 140-4: pp. 9, 11, 65, 173, 185, 228, 231, 233.
+  * 140-4: pp. 9, 11, 65, 173, 184, 185, 228, 231, 233.
 * **Grothendieck's pagination**, read on the same facsimile pages: his numbers 249 (140-2,
   our p. 490), 326, 349, 405, 465, 475 and 605 (140-3, our pp. 74, 118, 211, 328, 347, 602) and
   653 (140-4, our p. 11) agree with Kokuno's `\mspage`.
