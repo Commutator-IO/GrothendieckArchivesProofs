@@ -29,8 +29,11 @@ The four pages that carry the formulas used here (114, 115, 116 and 119) were re
 
 * A product is read from right to left, as (13) and (18) require. In Lean the composition `≫` is
   read from left to right, so that every product is written in the reverse order.
-* In (9) the origin of `a^i_r` is written over an earlier reading, and hard to make out. The arc is
-  taken from `R^{i+1,i+2}_r` to `R^{i+2,i+1}_r`, as (18) says for `i = ∞` and as (12) requires.
+* In (9) the end of `a^i_r` is legible as `R^{i+1,i+2}_r`, and the first exponent of the origin,
+  `i+2`, is written over another one: as written, the arc goes from `R^{i+2,i+1}_r` to
+  `R^{i+1,i+2}_r`. It is taken here in the other direction, from `R^{i+1,i+2}_r` to
+  `R^{i+2,i+1}_r`, as (18) says for `i = ∞`, as (12) and (16) require, and as the text of page 114
+  (the contour in the sense of the orientation of `r`) and the first figure of page 105 show.
 * The relation (12) is said to be a loop at `R^{1∞}_r`. Read as above, the product is a loop at
   `R^{01}_r`. The relation does not depend on this point of the triangle.
 * The condition `(τ₀ τ_∞)² = 1`, given up on page 116, is not used.

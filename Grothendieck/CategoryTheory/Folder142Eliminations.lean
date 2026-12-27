@@ -25,7 +25,9 @@ The two pages were read on the facsimile.
 
 * In (16) a first exponent, on the second factor, is struck out twice, over the parenthesis and
   under the brace. The relation is read `Λ'^∞_{τ₁ r} β¹_{τ₁ r} Λ⁰_r (β¹_r)⁻¹ = 1`, with
-  `β¹_r = a⁰_r (λ¹_r)⁻¹ a^∞_r`. Its factors then compose, to a loop at `R^{∞1}_r`.
+  `β¹_r = a⁰_r (λ¹_r)⁻¹ a^∞_r`. Its factors then compose, to a loop at `R^{∞1}_r`. The
+  exponent of the first `a` in `β¹_r` is written over another and looks like `∞`; the ends require
+  `a⁰_r`.
 * In (15) the arrows kept near the vertices of type `∞` are the `Λ'^∞_r`, with a prime, as in (16).
 * In (21) the factor `Λ'¹_r` seems to carry an exponent `-1`, in a formula written over another. The
   product goes from `R^{01}_r` to `R^{01}_{τ₀ r}`, as the page says, with `Λ'¹_r` itself, or with

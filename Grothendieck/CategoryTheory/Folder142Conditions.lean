@@ -17,9 +17,9 @@ A group `Γ` acts on a connected groupoid `C` and fixes the objects.
 * Page 90. Let `Q : C → X` be the passage to a quotient with the same objects (on the page,
   `Π̂₁(C, I) → Π̂₁(X, I)`). The action passes to the quotient if and only if, for *one* object `x₀`,
   the kernel of `π₁(C, x₀) → π₁(X, x₀)` is stable; it is then stable at the other objects.
-* Page 89. For a covering `C` whose points above `I₀` are rational and map onto `I₀`, the page asks
-  that `Θ` lift to an automorphism that fixes the objects. For a covering that is not supposed to
-  have rational points, it asks this only of a power `Θⁿ`, `n ≥ 1`.
+* Page 89. For a covering `C` such that the set `I` of its rational points above `I₀` maps onto
+  `I₀`, the page asks that `Θ` lift to an automorphism that fixes the objects. For a covering that
+  is not supposed to have rational points, it asks this only of a power `Θⁿ`, `n ≥ 1`.
 * Page 100, condition 4). Let `f : D₁ → D₂` be a morphism between two coverings of `C`, which is
   not supposed to be over `C`. The page asks that `f` commute with the lifts of `Θ` to `D₁` and
   `D₂`. For `D₁` connected it is enough to check this on `π₁(D₁, e)` and on one arrow from `e` to

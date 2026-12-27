@@ -176,7 +176,9 @@ def kerEquivThree (h3 : (3 : R) = 0) : LinearMap.ker (loopMap R) ≃ₗ[R] R × 
 
 /-! ## The map with values in `M₀`, pages 60 and 61 -/
 
-/-- (101): `M × M × ℤ → M`, `(α₀, β₀, ν″) ↦ (1 − ρ_M)(α₀ + ν″(λ₁ − λ₀)) + (1 − σ_M)β₀`. -/
+/-- (101): `M × M × ℤ → M`, `(α₀, β₀, ν″) ↦ (1 − ρ_M)(α₀ + ν″(λ₁ − λ₀)) + (1 − σ_M)β₀`. The sign
+before `ν″` is overwritten on the page; (96) and (106) have `−` there and before `(1 − σ_M)`. The
+image is the same. -/
 @[montpellier "140-4, 60"]
 def loopMapNu (α β : ℤ × ℤ) (n : ℤ) : ℤ × ℤ :=
   (α + n • (-1, 1) - rhoM ℤ (α + n • (-1, 1))) + (β - sigmaM ℤ β)
