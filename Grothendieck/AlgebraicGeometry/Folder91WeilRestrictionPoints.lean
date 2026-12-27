@@ -21,7 +21,8 @@ Algebraic steps of folder 91 that the pages argue on rings, proved here on the a
   of `X_U`, so a closed subscheme `Y_T` containing `X_U` is all of `X_T`. On `X_A = Spec B`,
   `Y_A = Spec B/I`: `page4_injective`, `page4_closed_eq`, `page6_closed_eq` for
   `U = D(s)`, and `page6_closed_eq_cover` for a quasi-compact `U = D(s₁) ∪ … ∪ D(sₙ)` (every
-  open of the page's local noetherian `T` is quasi-compact).
+  open of the page's local noetherian `T` is quasi-compact); `page6_immersion` for `Y → X` an
+  immersion that is not closed (the square cartesian, through `F(T₀) ≠ ∅`).
 * **Page 37.** `Res_{T/S}(V̌(F)) = V̌(f_* F)` for `f : T → S` finite locally free, on points
   (`page37_points`), with `V̌(F)` read as the vector bundle whose sheaf of sections is `F` (the
   sign is not defined in the folder; the reading's choice).
@@ -37,8 +38,9 @@ Algebraic steps of folder 91 that the pages argue on rings, proved here on the a
 ## Not formalised
 
 Everything that needs the schemes themselves: representability of the functors, the schematic
-closure for an open `U` that is not quasi-compact, `X_T` not affine, the identification of the points of `Res_{T/S}(X)` with those
-written here (each docstring says which identification is used).
+closure for an open `U` that is not quasi-compact, `X_T` not affine, 7° for a monomorphism
+`Y → X` that is not an immersion (the margin of page 4), the identification of the points of
+`Res_{T/S}(X)` with those written here (each docstring says which identification is used).
 
 ## References
 
@@ -133,6 +135,26 @@ theorem page6_closed_eq_cover [Module.Flat A B] {ι : Type*} [Finite ι]
     (Algebra.TensorProduct.includeRight : B →ₐ[A] Localization.Away (s i) ⊗[A] B) hx
   rw [hI i, Ideal.mem_bot] at hx'
   simpa [Algebra.TensorProduct.includeRight_apply] using hx'
+
+/-- **Page 6, condition 7°**, for `Y → X` an immersion that is not closed (« r.c. », the
+square cartesian: `F(T₀) ≠ ∅` and `F(U) ≠ ∅` give `F(T) ≠ ∅`). On `X_T = Spec B`,
+`Y_T` is the open part `W` of the closed subscheme `Spec B/I`. `F(T₀) ≠ ∅` says that every
+point of `X_{T₀}` (the primes of `B` containing `J B`, `J² = 0`) lies in `Y_T`; since `T₀` and
+`T` have the same points, `Y_T` contains every point of `X_T`, so the immersion is closed and
+the closed case `page6_closed_eq_cover` applies: `I = 0` and `W` is everything, `Y_T = X_T`. -/
+@[montpellier "91, 6"]
+theorem page6_immersion [Module.Flat A B] {ι : Type*} [Finite ι]
+    (s : ι → A) (h : Function.Injective (algebraMap A (∀ i, Localization.Away (s i))))
+    (J : Ideal A) (hJ : J ^ 2 = ⊥) (I : Ideal B) (W : Set (PrimeSpectrum B))
+    (hT₀ : ∀ q : PrimeSpectrum B, J.map (algebraMap A B) ≤ q.asIdeal → q ∈ W ∧ I ≤ q.asIdeal)
+    (hU : ∀ i, I.map (Algebra.TensorProduct.includeRight :
+      B →ₐ[A] Localization.Away (s i) ⊗[A] B) = ⊥) :
+    I = ⊥ ∧ W = Set.univ := by
+  refine ⟨page6_closed_eq_cover s h I hU, Set.eq_univ_of_forall fun q => (hT₀ q ?_).1⟩
+  have h2 : J.map (algebraMap A B) ^ 2 ≤ q.asIdeal := by
+    rw [← Ideal.map_pow, hJ, Ideal.map_bot]
+    exact bot_le
+  exact q.isPrime.le_of_pow_le h2
 
 end Flat
 

@@ -59,8 +59,11 @@ define the page's topology (`consTop`) and compare.
   retrocompact open sets: `Z` is constructible iff it is quasi-compact and locally
   constructible at each of its points; for `Z` locally closed, the local condition reads « `Z ∩ U`
   closed and constructible in `U` », i.e. « `U − Z ∩ U` retrocompact in `U` ».
-* `page83_ii_i` (page 83, (ii) ⇒ (i), without the irreducibility of `T`, which this direction
-  does not use).
+* `page81_example` (page 81, Exemple): for a quasi-compact quasi-separated scheme and `Z` locally
+  closed, `Z` is constructible iff it is quasi-compact and locally, on affine open sets, defined
+  by finitely many equations.
+* `page83_ii_i`, `page83_i_ii`, `page83` (page 83, (i) ⇔ (ii); (i) ⇒ (ii) with the base taken
+  quasi-compact, as in the Lemme of page 104; the irreducibility of `T` is not used).
 * `page105_iv`, `page105_v`, `page105_v'`, `page105_vi`, `page105_vi_compact` (Corollaire 1,
   page 105), `page106_cor2`, `page106_cor2_b`, `page106_local` (Corollaire 2, page 106, also
   without `X` quasi-compact), `page106_cor3`, `page106_cor3_b` (Corollaire 3, pages 106–107)
@@ -84,8 +87,7 @@ define the page's topology (`consTop`) and compare.
 
 The Lemme of page 104 for « localement constructible », and b) for `X` not quasi-compact
 (the proof of `page103_iii` uses instead its local form `isConstructible_image_inter`).
-The Exemple of page 81 (schemes, sets locally cut by finitely
-many equations), page 83 (i) ⇒ (ii), Corollaire 3 (iii) of page 109 « ⇐ » for `Y` not
+Page 83 (i) ⇒ (ii) without a quasi-compact base, Corollaire 3 (iii) of page 109 « ⇐ » for `Y` not
 quasi-compact, Corollaire 2 (iii)–(iv) of page 110, and page 121 (ii) (a compact scheme is
 affine). Page 110,
 Corollaire 2 asks « quasi-noethérien »; the proof here uses only quasi-compact and
@@ -538,6 +540,38 @@ theorem page83_ii_i {B : Set (Set X)} (hB : IsTopologicalBasis B)
   rw [this]
   exact ((retro U hU hUc).isConstructible hU).sdiff
     ((retro _ hTc hUTc).isConstructible hTc)
+
+/-- **Page 83**, (i) ⇒ (ii), with the base of retrocompact open sets taken quasi-compact (as the
+Lemme of page 104 does, « qu'on peut … supposer qu.-cpt »): if a non-empty part `Z` of `T`, open
+in `T`, is constructible in `X`, some quasi-compact open `U` meets `T` with `U − U ∩ T`
+quasi-compact. Neither the irreducibility of `T` nor the retrocompactness of the base is used
+in this direction. -/
+@[montpellier "91, 83"]
+theorem page83_i_ii {B : Set (Set X)} (hB : IsTopologicalBasis B)
+    (hBq : ∀ U ∈ B, IsCompact U) {T Z : Set X}
+    (hZT : Z ⊆ T) (hZo : ∃ O, IsOpen O ∧ Z = O ∩ T) (hZne : Z.Nonempty)
+    (hZc : IsConstructible Z) :
+    ∃ U, IsOpen U ∧ IsCompact U ∧ (U ∩ T).Nonempty ∧ IsCompact (U \ T) := by
+  obtain ⟨O, hO, rfl⟩ := hZo
+  obtain ⟨z, hzO, hzT⟩ := hZne
+  obtain ⟨U, hUB, hzU, hUO⟩ := hB.exists_subset_of_mem_open hzO hO
+  refine ⟨U, hB.isOpen hUB, hBq U hUB, ⟨z, hzU, hzT⟩, ?_⟩
+  have hEq : U \ T = (O ∩ T)ᶜ ∩ U := by
+    ext y
+    exact ⟨fun ⟨hyU, hyT⟩ => ⟨fun h => hyT h.2, hyU⟩,
+      fun ⟨hy, hyU⟩ => ⟨hyU, fun hyT => hy ⟨hUO hyU, hyT⟩⟩⟩
+  rw [hEq]
+  exact isRetrocompact_of_isConstructible hZc.compl (hBq U hUB) (hB.isOpen hUB)
+
+/-- **Page 83**, (i) ⇔ (ii), with the base of retrocompact open sets taken quasi-compact. -/
+@[montpellier "91, 83"]
+theorem page83 {B : Set (Set X)} (hB : IsTopologicalBasis B)
+    (hBr : ∀ U ∈ B, IsRetrocompact U) (hBq : ∀ U ∈ B, IsCompact U) {T : Set X}
+    (hT : IsClosed T) :
+    (∃ Z ⊆ T, (∃ O, IsOpen O ∧ Z = O ∩ T) ∧ Z.Nonempty ∧ IsConstructible Z) ↔
+      ∃ U, IsOpen U ∧ IsCompact U ∧ (U ∩ T).Nonempty ∧ IsCompact (U \ T) :=
+  ⟨fun ⟨_, hZT, hZo, hZne, hZc⟩ => page83_i_ii hB hBq hZT hZo hZne hZc,
+    fun ⟨_, hU, hUc, hUT, hUTc⟩ => page83_ii_i hB hBr hT hU hUc hUT hUTc⟩
 
 section Spectral
 
@@ -1159,6 +1193,98 @@ theorem page110_cor1 (S : Scheme) [QuasiSeparatedSpace S] :
     (page105_vi hB hBr hBc).2 inferInstance⟩
 
 end Page110
+
+section Page81Example
+
+open AlgebraicGeometry
+
+variable (S : Scheme) [QuasiSeparatedSpace S]
+
+omit [QuasiSeparatedSpace S] in
+/-- The affine open sets of a scheme form a base. -/
+theorem affineOpens_isTopologicalBasis : IsTopologicalBasis (SetLike.coe '' S.affineOpens) :=
+  S.isBasis_affineOpens
+
+/-- In a quasi-separated scheme the affine open sets are retrocompact. -/
+theorem affineOpens_isRetrocompact : ∀ U ∈ SetLike.coe '' S.affineOpens, IsRetrocompact U := by
+  rintro _ ⟨V, hV, rfl⟩ K hKc hKo
+  exact QuasiSeparatedSpace.inter_isCompact _ _ V.isOpen hV.isCompact hKo hKc
+
+variable {S}
+
+/-- In an affine open `U` of a quasi-separated scheme, `D(f)` is retrocompact in `U`. -/
+theorem isRetrocompact_basicOpen {U : S.Opens} (hU : IsAffineOpen U) (f : Γ(S, U)) :
+    IsRetrocompact ((U : Set S) ↓∩ (S.basicOpen f : Set S)) := by
+  intro K hKc hKo
+  rw [Subtype.isCompact_iff, Set.image_inter Subtype.val_injective,
+    Set.image_preimage_eq_inter_range, Subtype.range_coe, Set.inter_eq_left.2 (S.basicOpen_le f)]
+  exact QuasiSeparatedSpace.inter_isCompact _ _ (S.basicOpen f).isOpen
+    (hU.basicOpen f).isCompact (U.isOpen.isOpenMap_subtypeVal K hKo)
+    (hKc.image continuous_subtypeVal)
+
+/-- **Page 81, Exemple.** `X` a quasi-compact quasi-separated scheme, `Z` locally closed in `X`:
+`Z` is constructible iff it is quasi-compact and every `x ∈ Z` has an affine open neighbourhood
+`U` such that `Z ∩ U` is defined by finitely many equations (the common zeros in `U` of finitely
+many sections of `𝒪_X` over `U`). -/
+@[montpellier "91, 81"]
+theorem page81_example [CompactSpace S] {Z : Set S} (hZ : IsLocallyClosed Z) :
+    IsConstructible Z ↔ IsCompact Z ∧ ∀ x ∈ Z, ∃ U : S.Opens, IsAffineOpen U ∧ x ∈ U ∧
+      ∃ s : Set Γ(S, U), s.Finite ∧ Z ∩ U = (U : Set S) ∩ S.zeroLocus s := by
+  have hB := affineOpens_isTopologicalBasis S
+  have hBr := affineOpens_isRetrocompact S
+  refine ⟨fun h => ⟨by simpa using isRetrocompact_of_isConstructible h isCompact_univ isOpen_univ,
+    fun x hx => ?_⟩, fun ⟨hc, h⟩ => ?_⟩
+  · obtain ⟨V, C, hVo, hCc, rfl⟩ := hZ
+    obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ := hB.exists_subset_of_mem_open hx.1 hVo
+    let O : S.Opens := ⟨(W : Set S) ∩ Cᶜ, W.isOpen.inter hCc.isOpen_compl⟩
+    have hOeq : (O : Set S) = (W : Set S) \ (V ∩ C) := by
+      ext y
+      exact ⟨fun ⟨hyW, hyC⟩ => ⟨hyW, fun h => hyC h.2⟩,
+        fun ⟨hyW, hy⟩ => ⟨hyW, fun hyC => hy ⟨hWV hyW, hyC⟩⟩⟩
+    have hOc : IsCompact (O : Set S) := by
+      have hcons : IsConstructible (O : Set S) := by
+        rw [hOeq]
+        exact ((hBr _ ⟨W, hW, rfl⟩).isConstructible W.isOpen).sdiff h
+      simpa using isRetrocompact_of_isConstructible hcons isCompact_univ isOpen_univ
+    have hf : ∀ y : O, ∃ f : Γ(S, W), S.basicOpen f ≤ O ∧ (y : S) ∈ S.basicOpen f :=
+      fun y => hW.exists_basicOpen_le y y.property.1
+    choose f hfO hyf using hf
+    obtain ⟨t, ht⟩ := hOc.elim_finite_subcover (fun y : O => (S.basicOpen (f y) : Set S))
+      (fun y => (S.basicOpen (f y)).isOpen) fun y hy => Set.mem_iUnion.2 ⟨⟨y, hy⟩, hyf ⟨y, hy⟩⟩
+    refine ⟨W, hW, hxW, Set.range (fun z : t => f z.val), Set.finite_range _, ?_⟩
+    ext y
+    constructor
+    · rintro ⟨hyZ, hyW⟩
+      refine ⟨hyW, (Scheme.mem_zeroLocus_iff _ _ _).2 ?_⟩
+      rintro _ ⟨z, rfl⟩ hyg
+      have hyO : y ∈ (O : Set S) := hfO z.val hyg
+      rw [hOeq] at hyO
+      exact hyO.2 hyZ
+    · rintro ⟨hyW, hy⟩
+      by_contra hyZ
+      have hyO : y ∈ (O : Set S) := by
+        rw [hOeq]
+        exact ⟨hyW, fun h' => hyZ ⟨h', hyW⟩⟩
+      obtain ⟨z, hzt, hyz⟩ := Set.mem_iUnion₂.1 (ht hyO)
+      exact (Scheme.mem_zeroLocus_iff _ _ _).1 hy _ ⟨⟨z, hzt⟩, rfl⟩ hyz
+  · refine (page81_cor_retrocompact hB hBr hZ).2 ⟨hc, fun x hx => ?_⟩
+    obtain ⟨U, hU, hxU, s, hs, hZU⟩ := h x hx
+    have hpre : (U : Set S) ↓∩ Z = (U : Set S) ↓∩ S.zeroLocus s := by
+      ext y
+      have := congrArg (fun T => (y : S) ∈ T) hZU
+      simp only [Set.mem_inter_iff, eq_iff_iff] at this
+      simpa [y.property] using this
+    refine ⟨U, U.isOpen, hxU, ?_, ?_⟩
+    · rw [hpre]
+      exact (S.zeroLocus_isClosed s).preimage continuous_subtypeVal
+    · have hc : ((U : Set S) ↓∩ Z)ᶜ = ⋃ g ∈ s, (U : Set S) ↓∩ (S.basicOpen g : Set S) := by
+        rw [hpre]
+        ext y
+        simp
+      rw [hc]
+      exact IsRetrocompact.biUnion hs fun g _ => isRetrocompact_basicOpen hU g
+
+end Page81Example
 
 section Page121
 
