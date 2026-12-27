@@ -32,7 +32,7 @@ They are proved here, from the files of folder 62.
 
 The note in the margin of the page, « si `C` a de la multiplication complexe, on a tjrs
 `h ∈ ℚ̄` », is about another number: `h` is the splitting of the de Rham cohomology given by the
-Hodge decomposition, not the ratio of the periods. It is not proved here.
+Hodge decomposition, not the ratio of the periods. It is proved in `Folder18Splitting`.
 
 The transcendence of the periods is not proved: the bounds of Schneider and Chudnovsky for the
 transcendence degree are not in Mathlib.
