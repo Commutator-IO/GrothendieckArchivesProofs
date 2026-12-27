@@ -82,6 +82,8 @@ public import Grothendieck.AlgebraicGeometry.Folder18Coboundary
 public import Grothendieck.AlgebraicGeometry.Folder18Lattices
 public import Grothendieck.AlgebraicGeometry.Folder18Periods
 public import Grothendieck.AlgebraicGeometry.Folder18RealFrobenius
+public import Grothendieck.AlgebraicGeometry.Folder18Splitting
+public import Grothendieck.AlgebraicGeometry.Folder18Taylor
 public import Grothendieck.AlgebraicGeometry.Folder2
 public import Grothendieck.AlgebraicGeometry.Folder27SemicontinuityRanks
 public import Grothendieck.AlgebraicGeometry.Folder29
