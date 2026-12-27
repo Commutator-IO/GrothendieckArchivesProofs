@@ -617,7 +617,8 @@ theorem p94_shifts (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) (hτ : 0 < 
     field_simp
 
 /-- **Page 94**, last formula of the table of the shifts, as read:
-« `dn(u + K'') = ik' sn u/cn u` » (the numerator is overwritten). Under the hypotheses of the
+« `dn(u + K'') = ik' sn u/cn u` » (the numerator is overwritten; the facsimile shows no sign `−`
+before `ik'`, while the neighbouring formulas have one). Under the hypotheses of the
 table (`p94_shifts`) it fails: the sign is `−`. With the page's own formulas,
 `dn(u + K'') = dn((u − K) − iK')` gives `−ik' sn u/cn u`. -/
 @[montpellier "62, 94"]

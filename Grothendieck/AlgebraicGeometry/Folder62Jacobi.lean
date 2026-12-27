@@ -40,10 +40,11 @@ where they are off the poles.
 * p. 71: `cn₁`, `dn₁` (`p71_cn₁_dn₁`, `p71_table`, `p71_zeros_poles`, `p71_residues`).
 * p. 73: the derivatives of `sn₁`, `cn₁`, `dn₁` (`p73_derivatives`).
 
-As written, two lines fail: the residues of p. 71 (`p71_residue_fails`), and `sn(z + 2ω₂) = sn z`
-on p. 72 (`p72_period_fails`; right on pp. 67 and 70, and in the sentence that follows). As read,
-so do two lines of the period table of `cn` on p. 68, whose indices are hard to read
-(`p68_cn_table_fails`; right on p. 71).
+As written, the last expressions of the residues on p. 71 fail (`p71_residue_fails`). Two other
+lemmas are about readings. `p72_period_fails` refutes `sn(z + 2ω₂) = sn z`, the reading without sign
+of a line of p. 72; on the facsimile a short stroke touching the second member may be the sign `−`.
+`p68_cn_table_fails` refutes two lines of the period table of `cn` on p. 68 as an earlier
+transcription had them; the page has these lines right.
 
 ## Further files
 
@@ -1542,7 +1543,7 @@ theorem p70_sn₁ :
 
 /-- **Page 70, (4)**: `sn₁(z + 2ω₁) = sn₁z`, `sn₁(z + 2ω₂) = sn₁(z + 2ω₃) = −sn₁z`, the periods
 `4ω₂`, `4ω₃`, `sn₁` odd, `sn₁(2ω₂ − z) = sn₁(2ω₃ − z) = sn₁z`. Also (7) of p. 67, and (5) of p. 72
-but for its second line (`p72_period_fails`). -/
+where the sign of the second line is not clear (`p72_period_fails`). -/
 @[montpellier "62, 70", montpellier "62, 67", montpellier "62, 72"]
 theorem p70_table (z : ℂ) :
     sn₁ L (z + 2 * hω₁ L) = sn₁ L z ∧ sn₁ L (z + 2 * hω₂ L) = -sn₁ L z ∧
@@ -1721,8 +1722,9 @@ theorem p71_cn₁_dn₁ :
     fun z hz => ⟨T.cnAt_sq hz, T.swap.cnAt_sq hz⟩, cnAt_zero T.ha T.hb, cnAt_zero T.ha T.hc,
     hm T, hp T, hm T.swap, hp T.swap⟩
 
-/-- **Page 71, (7)**: the parity and the periods of `cn₁` and `dn₁`. Also (10) of p. 68, but for the
-lines of `p68_cn_table_fails`. -/
+/-- **Page 71, (7)**: the parity and the periods of `cn₁` and `dn₁`. Also (10) of p. 68;
+in the list of the periods of `dn` at the right of (10), the first index is overwritten and looks
+like `3`, where (10) itself gives `2ω₂`. -/
 @[montpellier "62, 71", montpellier "62, 68"]
 theorem p71_table (z : ℂ) :
     (cn₁ L (-z) = cn₁ L z ∧ cn₁ L (z + 2 * hω₁ L) = -cn₁ L z ∧
@@ -1875,10 +1877,11 @@ that follows (5) on the page. -/
 theorem p72_period_corrected (L : PeriodPair) (z : ℂ) :
     sn₁ L (z + 2 * hω₂ L) = -sn₁ L z := (p70_table L z).2.1
 
-/-- **Page 72, (5)**, second line, as written: « `sn(z + 2ω₂) = sn z` », without the sign that
-the sentence after the table announces (« donne un changement de signe ») and that p. 67, (7) and
-p. 70, (4) have. It fails for every lattice, at `z = ω₂`; the statement with the sign is
-`p72_period_corrected`. -/
+/-- **Page 72, (5)**, second line, read without a sign: « `sn(z + 2ω₂) = sn z` ». It fails for
+every lattice, at `z = ω₂`; the statement with the sign is `p72_period_corrected`, as in the
+sentence after the table (« donne un changement de signe »), p. 67, (7) and p. 70, (4). On the
+facsimile a short horizontal stroke touches the `s` of the second member, unlike in the first line,
+and may be the sign `−`: the lemma is about the reading without sign, not surely about the page. -/
 @[montpellier "62, 72"]
 theorem p72_period_fails (L : PeriodPair) :
     ¬ ∀ z, sn₁ L (z + 2 * hω₂ L) = sn₁ L z := by
@@ -1976,12 +1979,11 @@ theorem p68_cn_dn (h : IsLegendre L) :
     field_simp
     linear_combination -he
 
-/-- **Page 68, (10)**, as read: « `cn(z + 2ω₂) = cn z` » and « `cn(z + 2ω₃) = −cn z` ». With (9) of
-the same page they fail for every lattice, at `z = 0`; so in the list `2ω₂`, `4ω₁`, `4ω₃` of the
-periods of `cn`, the first is not one, while `4ω₁` and `4ω₃` are (`p71_table`). As read, `ω₂` and
-`ω₃` are exchanged; the transcription marks several indices of this table as hard to read. The
-table (7) of p. 71 has them right (`p71_table`). -/
-@[montpellier "62, 68"]
+/-- About the transcription of p. 68, (10), not about the page. An earlier transcription had
+« `cn(z + 2ω₂) = cn z` » and « `cn(z + 2ω₃) = −cn z` », with `ω₂` and `ω₃` exchanged; these two
+lines fail for every lattice, at `z = 0`. On the facsimile the page has `cn(z + 2ω₂) = −cn z`,
+`cn(z + 2ω₃) = cn z` and the periods `2ω₃`, `4ω₁`, `4ω₂` of `cn`, which are right (`p71_table`), as
+in the table (7) of p. 71. -/
 theorem p68_cn_table_fails (L : PeriodPair) :
     (¬ ∀ z, cn₁ L (z + 2 * hω₂ L) = cn₁ L z) ∧ ¬ ∀ z, cn₁ L (z + 2 * hω₃ L) = -cn₁ L z := by
   have h0 : cn₁ L 0 = 1 := (p71_cn₁_dn₁ L).2.2.1
@@ -2136,9 +2138,8 @@ theorem p71_residue_fails :
 
 /-- **Page 68**: « à partir de la relation de définition de `cn z` », `cn'²ω₂ = −sn''ω₂`, and the
 common value is `1 − k²`; in the normalised case `sn ω₂ = 1`, as in `p68_values` (for
-`sn ω₂ = −1` the sign of the second member changes). On the facsimile the second member has a
-second derivative of `sn`; the relation as read in the transcription, « `cn'²ω₂ = −sn'²ω₂` »,
-does not go with `sn'ω₂ = 0`. -/
+`sn ω₂ = −1` the sign of the second member changes). The second member of the page has a
+second derivative of `sn`; an earlier transcription had `sn'²ω₂`, which is `0`. -/
 @[montpellier "62, 68"]
 theorem p68_cn_deriv_sq (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) :
     deriv (cn₁ L) (hω₂ L) ^ 2 = -deriv (deriv (sn₁ L)) (hω₂ L) ∧

@@ -13,7 +13,7 @@ public import Grothendieck.AlgebraicGeometry.Folder62Zeta
 import Grothendieck.Attr
 
 /-!
-# Folder 62, pages 60, 62, 64, 81 and 82: elliptic functions, Hermite's and Jacobi's formulas
+# Folder 62, pages 60, 62, 64, 74, 81 and 82: elliptic functions, Hermite's and Jacobi's formulas
 
 An elliptic function for a lattice is `Folder62Classical.IsEllipticFn`: meromorphic on `ℂ` with the
 two periods. Mathlib's `L.ωᵢ` is the page's `2ωᵢ`. Values of meromorphic functions at isolated
@@ -25,19 +25,23 @@ continuous.
 * `p81_hermite`: Hermite's formula, (12) p. 81, for given poles and principal parts, and the sum of
   the residues is `0`; `p81_hermite_elliptic`: for every elliptic function, with the existence of
   the poles and principal parts.
+* `p81_hermite_rhs_elliptic`: the second member of (12) is elliptic when `Σ A_{i,1} = 0`.
 * `exists_zeroPoleSystem`: a finite fundamental system of zeros and poles.
 * `p60_theorem_III_IV`: as many zeros as poles, and `Σ aᵢ − Σ bⱼ` is a period.
+* `p60_value_count`: an elliptic function takes every value the same number of times.
 * `p60_proportional`, `p60_same_principal_parts`, `p60_two_poles`: the other statements of p. 60.
 * `p82_jacobi`: Jacobi's formula, (17); `p82_jacobi_elliptic`: the second member is elliptic.
 * `p64_jacobi_shift`, `p64_jacobi`: the three forms of p. 64, the third with `−2(n₁η₁ + n₂η₂)z` in
-  the exponent; `p64_jacobi_exponent_fails`: with the sign of the page it fails.
+  the exponent; `p64_jacobi_sign_iff`: with the sign of the page it holds only if
+  `n₁η₁ + n₂η₂ = 0`; `p64_jacobi_exponent_fails`, `p64_jacobi_exponent_fails_simple`: examples where
+  it fails.
 
 No contour integral is used: the sum of the residues and Théorèmes III and IV come from the
 quasi-periods of `ζ` and `σ` and Legendre's relation. Théorème V of p. 60 is not treated.
 
 ## References
 
-* A. Grothendieck, folder 62, pp. 60, 62, 64, 81, 82; transcriptions
+* A. Grothendieck, folder 62, pp. 60, 62, 64, 74, 81, 82; transcriptions
   `transcripts/62/batch-03.fr.tex`, `transcripts/62/batch-04.fr.tex`,
   `transcripts/62/batch-05.fr.tex`; modernised reading `transcripts/62/62.modern.tex`
 -/
@@ -389,9 +393,10 @@ theorem hermite_aux {ι : Type*} [Fintype ι] {f : ℂ → ℂ} (h₁ : f.Period
 `Σ_{1 ≤ j ≤ kᵢ} A_{i,j}/(z − aᵢ)ʲ`, and no other poles up to periods. Then
 `f(z) = C + Σᵢ (A_{i,1}ζ(z − aᵢ) + A_{i,2}℘(z − aᵢ) + ⋯ + ((−1)^{kᵢ}/(kᵢ − 1)!) A_{i,kᵢ}
 ℘^{(kᵢ−2)}(z − aᵢ))` off the poles, and the sum of the residues `Σ A_{i,1}` is `0` (Théorème II,
-p. 60). On p. 81 the order of the last derivative is hard to read; p. 62 has `α − 2`. The page
-integrates round a parallelogram; here `Σ A_{i,1} = 0` comes from Legendre's relation. -/
-@[montpellier "62, 62", montpellier "62, 81", montpellier "62, 60"]
+p. 60; p. 74, a')). On p. 81 the order of the last derivative is hard to read; p. 62 has `α − 2`.
+The page integrates round a parallelogram; here `Σ A_{i,1} = 0` comes from Legendre's relation. -/
+@[montpellier "62, 62", montpellier "62, 81", montpellier "62, 60",
+  montpellier "62, 74"]
 theorem p81_hermite {ι : Type*} [Fintype ι] {f : ℂ → ℂ} (h₁ : f.Periodic L.ω₁)
     (h₂ : f.Periodic L.ω₂) {a : ι → ℂ} {k : ι → ℕ} (hk : ∀ i, 1 ≤ k i) {A : ι → ℕ → ℂ}
     (hdist : ∀ i i', a i - a i' ∈ L.lattice → i = i')
@@ -406,6 +411,87 @@ theorem p81_hermite {ι : Type*} [Fintype ι] {f : ℂ → ℂ} (h₁ : f.Period
   exact (analyticAt_const.add (Finset.analyticAt_fun_sum _ fun i _ =>
     Finset.analyticAt_fun_sum _ fun j hj => analyticAt_const.mul
       (analyticAt_sub (analyticAt_hermiteTerm (Finset.mem_Icc.1 hj).1 (hz i))))).continuousAt
+
+theorem meromorphicAt_hermiteTerm {j : ℕ} (hj : 1 ≤ j) (u : ℂ) :
+    MeromorphicAt (hermiteTerm L j) u := by
+  by_cases hu : u ∈ L.lattice
+  · obtain ⟨g, hg, h⟩ := hermiteTerm_lattice hj hu
+    refine MeromorphicAt.congr (?_ : MeromorphicAt (fun v => 1 / (v - u) ^ j + g v) u) h.symm
+    exact ((MeromorphicAt.const 1 u).div (by fun_prop)).add hg.meromorphicAt
+  · exact (analyticAt_hermiteTerm hj hu).meromorphicAt
+
+/-- **Page 81** (« le deuxième membre est elliptique »): for any `aᵢ` and `A_{i,j}` with
+`Σ A_{i,1} = 0`, the second member of (12) is elliptic. It is stated for the function equal to it
+off the points homologous to the `aᵢ`, and to `0` at these points, where the values of `ζ` and `℘`
+in Lean are arbitrary. -/
+@[montpellier "62, 81"]
+theorem p81_hermite_rhs_elliptic {ι : Type*} [Fintype ι] {a : ι → ℂ} {k : ι → ℕ}
+    (hk : ∀ i, 1 ≤ k i) {A : ι → ℕ → ℂ} (hA : ∑ i, A i 1 = 0) (C : ℂ) :
+    ∃ f, IsEllipticFn L f ∧ (∀ z, (∀ i, z - a i ∉ L.lattice) → AnalyticAt ℂ f z ∧
+      f z = C + ∑ i, ∑ j ∈ Finset.Icc 1 (k i), A i j * hermiteTerm L j (z - a i)) ∧
+      ∀ z, (∃ i, z - a i ∈ L.lattice) → f z = 0 := by
+  classical
+  set R : ℂ → ℂ := fun z =>
+    C + ∑ i, ∑ j ∈ Finset.Icc 1 (k i), A i j * hermiteTerm L j (z - a i) with hR
+  -- the set of the points off the poles is open
+  have hop : ∀ z, (∀ i, z - a i ∉ L.lattice) → ∀ᶠ w in 𝓝 z, ∀ i, w - a i ∉ L.lattice := by
+    intro z hz
+    refine eventually_all.2 fun i => ?_
+    exact (L.isClosed_lattice.isOpen_compl.preimage (continuous_sub_right (a i))).mem_nhds (hz i)
+  have hoff : ∀ z, ∀ᶠ w in 𝓝[≠] z, ∀ i, w - a i ∉ L.lattice := by
+    intro z
+    refine eventually_all.2 fun i => ?_
+    by_cases hi : z - a i ∈ L.lattice
+    · have h0 : ∀ᶠ v in 𝓝[≠] (z + -z), v ∉ L.lattice := by
+        rw [add_neg_cancel]
+        filter_upwards [nhdsWithin_le_nhds (L.compl_lattice_sdiff_singleton_mem_nhds 0),
+          self_mem_nhdsWithin] with u hu hu0 hl using hu ⟨hl, hu0⟩
+      filter_upwards [eventually_add h0] with w hw h
+      exact hw (by simpa [sub_eq_add_neg] using sub_mem h hi)
+    · exact nhdsWithin_le_nhds
+        ((L.isClosed_lattice.isOpen_compl.preimage (continuous_sub_right (a i))).mem_nhds hi)
+  have hRa : ∀ z, (∀ i, z - a i ∉ L.lattice) → AnalyticAt ℂ R z := fun z hz =>
+    analyticAt_const.add (Finset.analyticAt_fun_sum _ fun i _ =>
+      Finset.analyticAt_fun_sum _ fun j hj => analyticAt_const.mul
+        (analyticAt_sub (analyticAt_hermiteTerm (Finset.mem_Icc.1 hj).1 (hz i))))
+  have hRm : Meromorphic R := fun z => by
+    refine (MeromorphicAt.const C z).add (MeromorphicAt.fun_sum fun i _ =>
+      MeromorphicAt.fun_sum fun j hj => (MeromorphicAt.const _ z).mul ?_)
+    exact (meromorphicAt_hermiteTerm (Finset.mem_Icc.1 hj).1 (z - a i)).comp_analyticAt
+      (f := hermiteTerm L j) (g := fun w => w - a i) (by fun_prop)
+  have hRl : ∀ l ∈ L.lattice, ∀ z, (∀ i, z - a i ∉ L.lattice) → R (z + l) = R z := by
+    intro l hl z hz
+    have : ∀ i, ∑ j ∈ Finset.Icc 1 (k i), A i j * hermiteTerm L j (z + l - a i) =
+        ∑ j ∈ Finset.Icc 1 (k i), A i j * hermiteTerm L j (z - a i) +
+          A i 1 * quasiPeriod L l := by
+      intro i
+      rw [Finset.sum_congr rfl fun j _ => by
+        rw [show z + l - a i = z - a i + l by ring, hermiteTerm_add hl (hz i), mul_add],
+        Finset.sum_add_distrib]
+      congr 1
+      rw [Finset.sum_eq_single_of_mem 1 (Finset.mem_Icc.2 ⟨le_rfl, hk i⟩)
+        fun j _ hj => by rw [ite_eq_right hj, mul_zero]]
+      simp
+    simp only [hR]
+    rw [Finset.sum_congr rfl fun i _ => this i, Finset.sum_add_distrib, ← Finset.sum_mul, hA]
+    ring
+  set f : ℂ → ℂ := fun z => if ∀ i, z - a i ∉ L.lattice then R z else 0 with hf
+  have hfR : ∀ z, (∀ i, z - a i ∉ L.lattice) → f z = R z := fun z hz => ite_eq_left hz
+  have hper : ∀ l ∈ L.lattice, f.Periodic l := by
+    intro l hl z
+    have e : (∀ i, z + l - a i ∉ L.lattice) ↔ ∀ i, z - a i ∉ L.lattice :=
+      forall_congr' fun i => not_congr
+        ⟨fun h => by simpa [add_sub_right_comm] using sub_mem h hl,
+          fun h => by simpa [add_sub_right_comm] using add_mem h hl⟩
+    by_cases hz : ∀ i, z - a i ∉ L.lattice
+    · rw [hfR _ (e.2 hz), hfR _ hz, hRl l hl z hz]
+    · simp only [hf]
+      rw [ite_eq_right hz, ite_eq_right fun h => hz (e.1 h)]
+  refine ⟨f, ⟨fun z => (hRm z).congr ((hoff z).mono fun w hw => (hfR w hw).symm),
+    hper _ L.ω₁_mem_lattice, hper _ L.ω₂_mem_lattice⟩, fun z hz => ⟨?_, hfR z hz⟩, ?_⟩
+  · exact (hRa z hz).congr ((hop z hz).mono fun w hw => (hfR w hw).symm)
+  · rintro z ⟨i, hi⟩
+    exact ite_eq_right fun h => h i hi
 
 /-! ### Theorems on zeros and poles (page 60), Jacobi's formula (pages 64 and 82) -/
 
@@ -548,9 +634,10 @@ theorem exists_quotient {ι κ : Type*} [Fintype ι] [Fintype κ] {f : ℂ → �
 multiplicities) and **Théorème IV** (the sum of the zeros is that of the poles « à une période
 près »; also the first formula of p. 64): for a fundamental system of zeros `aᵢ` and of poles `bⱼ`
 of an elliptic function. No condition on the sides of a parallelogram is needed, since the zeros and
-poles are counted up to periods. The last part of Théorème III, on the number of times a value is
-taken, is not stated here. -/
-@[montpellier "62, 60", montpellier "62, 64"]
+poles are counted up to periods. The equality of the numbers of zeros and poles is also in p. 74,
+a'). The last part of Théorème III, on the number of times a value is taken, is
+`p60_value_count`. -/
+@[montpellier "62, 60", montpellier "62, 64", montpellier "62, 74"]
 theorem p60_theorem_III_IV {ι κ : Type*} [Fintype ι] [Fintype κ] {f : ℂ → ℂ}
     (hf : IsEllipticFn L f) {a : ι → ℂ} {b : κ → ℂ} (hs : IsZeroPoleSystem L f a b) :
     Fintype.card ι = Fintype.card κ ∧ ∑ i, a i - ∑ j, b j ∈ L.lattice := by
@@ -805,6 +892,20 @@ theorem p82_jacobi_elliptic {ι κ : Type*} [Fintype ι] [Fintype κ] {a : ι �
   rw [(order_prod_sigma a z).2, (order_prod_sigma b z).2]
   rfl
 
+/-- By Legendre's relation `η₁`, `η₂` are not both zero. -/
+theorem exists_eta_ne_zero (L : PeriodPair) :
+    ∃ m₁ m₂ : ℤ, (m₁ * η L (hω₁ L) + m₂ * η L (hω₂ L) : ℂ) ≠ 0 := by
+  by_contra! h
+  have h1 := h 1 0
+  have h2 := h 0 1
+  obtain ⟨e, he, hleg⟩ := legendre_pm L
+  obtain ⟨q1, q2⟩ := quasiPeriod_eq_η L
+  have he0 : (e : ℂ) ≠ 0 := by rcases he with rfl | rfl <;> norm_num
+  refine mul_ne_zero he0 two_pi_I_ne_zero ?_
+  push_cast at h1 h2
+  rw [← hleg, q1, q2]
+  linear_combination 2 * L.ω₂ * h1 - 2 * L.ω₁ * h2
+
 /-- **Page 64**: the third form of Jacobi's formula fails with the exponent `+2(n₁η₁ + n₂η₂)z` of
 the page, for every lattice; with the opposite sign it holds (`p64_jacobi`). The function is
 `e^{2ηz} σ(z − ω)²/σ(z)²`, a multiple of `℘ − ℘ω`, `ω` one of `ω₁`, `ω₂` with `ζω ≠ 0`. -/
@@ -816,17 +917,7 @@ theorem p64_jacobi_exponent_fails (L : PeriodPair) :
         f z = C * exp (2 * (n₁ * η L (hω₁ L) + n₂ * η L (hω₂ L)) * z) *
           ((∏ i, weierstrassSigma L (z - a i)) / ∏ j, weierstrassSigma L (z - b j)) := by
   -- `(m₁, m₂) = (1, 0)` or `(0, 1)` with `m₁η₁ + m₂η₂ ≠ 0`
-  obtain ⟨m₁, m₂, hm⟩ : ∃ m₁ m₂ : ℤ, (m₁ * η L (hω₁ L) + m₂ * η L (hω₂ L) : ℂ) ≠ 0 := by
-    by_contra! h
-    have h1 := h 1 0
-    have h2 := h 0 1
-    obtain ⟨e, he, hleg⟩ := legendre_pm L
-    obtain ⟨q1, q2⟩ := quasiPeriod_eq_η L
-    have he0 : (e : ℂ) ≠ 0 := by rcases he with rfl | rfl <;> norm_num
-    refine mul_ne_zero he0 two_pi_I_ne_zero ?_
-    push_cast at h1 h2
-    rw [← hleg, q1, q2]
-    linear_combination 2 * L.ω₂ * h1 - 2 * L.ω₁ * h2
+  obtain ⟨m₁, m₂, hm⟩ := exists_eta_ne_zero L
   set D : ℂ := m₁ * η L (hω₁ L) + m₂ * η L (hω₂ L) with hD
   let a : Fin 2 → ℂ := fun _ => m₁ * hω₁ L + m₂ * hω₂ L
   let b : Fin 2 → ℂ := fun _ => 0
@@ -864,6 +955,111 @@ theorem p64_jacobi_exponent_fails (L : PeriodPair) :
     push_cast; field_simp; norm_num, ← ofReal_neg, ← ofReal_exp, ← ofReal_exp, ofReal_inj,
     Real.exp_eq_exp] at k1
   norm_num at k1
+
+/-- **Page 64**: under the hypotheses of `p64_jacobi`, the third form of Jacobi's formula with the
+exponent `+2(n₁η₁ + n₂η₂)z` of the page holds if and only if `n₁η₁ + n₂η₂ = 0`; the quotient of the
+two forms is `e^{4(n₁η₁ + n₂η₂)z}`, up to a constant. -/
+@[montpellier "62, 64"]
+theorem p64_jacobi_sign_iff {ι κ : Type*} [Fintype ι] [Fintype κ] {f : ℂ → ℂ}
+    (hf : IsEllipticFn L f) {a : ι → ℂ} {b : κ → ℂ} (hs : IsZeroPoleSystem L f a b) {n₁ n₂ : ℤ}
+    (hΩ : ∑ j, b j = ∑ i, a i + (2 * n₁ * hω₁ L + 2 * n₂ * hω₂ L)) :
+    (∃ C, ∀ z, ContinuousAt f z → (∀ j, z - b j ∉ L.lattice) →
+      f z = C * exp (2 * (n₁ * η L (hω₁ L) + n₂ * η L (hω₂ L)) * z) *
+        ((∏ i, weierstrassSigma L (z - a i)) / ∏ j, weierstrassSigma L (z - b j))) ↔
+      n₁ * η L (hω₁ L) + n₂ * η L (hω₂ L) = 0 := by
+  obtain ⟨C₀, hC₀, h₀⟩ := p64_jacobi hf hs hΩ
+  set D : ℂ := n₁ * η L (hω₁ L) + n₂ * η L (hω₂ L) with hD
+  constructor
+  · rintro ⟨C, hC⟩
+    by_contra hD0
+    have key : ∀ z, C₀ * exp (-(2 * D * z)) = C * exp (2 * D * z) := by
+      intro z
+      refine eq_of_eventuallyEq_nhdsNE (f := fun z => C₀ * exp (-(2 * D * z)))
+        (g := fun z => C * exp (2 * D * z)) (by fun_prop) (by fun_prop) ?_
+      filter_upwards [prod_sigma_eventually_ne (L := L) a z, prod_sigma_eventually_ne (L := L) b z,
+        (hf.1 z).eventually_analyticAt] with w ha hb hw
+      have hb' : ∀ j, w - b j ∉ L.lattice := fun j h =>
+        Finset.prod_ne_zero_iff.1 hb j (Finset.mem_univ j) ((weierstrassSigma_eq_zero_iff L).2 h)
+      exact mul_right_cancel₀ (div_ne_zero ha hb)
+        ((h₀ w hw.continuousAt hb').symm.trans (hC w hw.continuousAt hb'))
+    have k0 := key 0
+    simp only [mul_zero, neg_zero, exp_zero, mul_one] at k0
+    have k1 := key (1 / (2 * D))
+    rw [← k0, show 2 * D * (1 / (2 * D)) = ((1 : ℝ) : ℂ) by push_cast; field_simp] at k1
+    have k2 := mul_left_cancel₀ hC₀ k1
+    rw [← ofReal_neg, ← ofReal_exp, ← ofReal_exp, ofReal_inj, Real.exp_eq_exp] at k2
+    norm_num at k2
+  · intro h
+    refine ⟨C₀, fun z hz hb => ?_⟩
+    rw [h₀ z hz hb, h]
+    simp
+
+/-- **Page 64**: `p64_jacobi_exponent_fails` with zeros and poles simple and distinct up to periods,
+as the page supposes. The poles are `±2ω₁/3`, the zeros `2ω₂/3` and `−2ω₂/3 − Ω`. -/
+@[montpellier "62, 64"]
+theorem p64_jacobi_exponent_fails_simple (L : PeriodPair) :
+    ∃ (f : ℂ → ℂ) (a b : Fin 2 → ℂ) (n₁ n₂ : ℤ), IsEllipticFn L f ∧ IsZeroPoleSystem L f a b ∧
+      (∀ i i', a i - a i' ∈ L.lattice → i = i') ∧ (∀ j j', b j - b j' ∈ L.lattice → j = j') ∧
+      (∀ i j, a i - b j ∉ L.lattice) ∧
+      ∑ j, b j = ∑ i, a i + (2 * n₁ * hω₁ L + 2 * n₂ * hω₂ L) ∧
+      ¬ ∃ C, ∀ z, ContinuousAt f z → (∀ j, z - b j ∉ L.lattice) →
+        f z = C * exp (2 * (n₁ * η L (hω₁ L) + n₂ * η L (hω₂ L)) * z) *
+          ((∏ i, weierstrassSigma L (z - a i)) / ∏ j, weierstrassSigma L (z - b j)) := by
+  obtain ⟨m₁, m₂, hm⟩ := exists_eta_ne_zero L
+  have hW : 2 * m₁ * hω₁ L + 2 * m₂ * hω₂ L ∈ L.lattice := by
+    rw [PeriodPair.mem_lattice]
+    exact ⟨m₁, m₂, by rw [hω₁, hω₂]; ring⟩
+  -- `αω₁ + βω₂` (Mathlib's periods) is a period only if `α`, `β` are integers
+  have hq : ∀ (α β : ℚ) (x : ℂ), x = α * L.ω₁ + β * L.ω₂ → ¬ (α.den = 1 ∧ β.den = 1) →
+      x ∉ L.lattice := fun α β x hx h hl => h (L.mul_ω₁_add_mul_ω₂_mem_lattice.1 (hx ▸ hl))
+  let a : Fin 2 → ℂ := ![L.ω₂ / 3, -(L.ω₂ / 3) - (2 * m₁ * hω₁ L + 2 * m₂ * hω₂ L)]
+  let b : Fin 2 → ℂ := ![L.ω₁ / 3, -(L.ω₁ / 3)]
+  have hΩ : ∑ j, b j = ∑ i, a i + (2 * m₁ * hω₁ L + 2 * m₂ * hω₂ L) := by
+    simp only [a, b, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+  have n1 : 2 * L.ω₂ / 3 ∉ L.lattice :=
+    hq 0 (2 / 3) _ (by push_cast; ring) (by decide +kernel)
+  have n2 : 2 * L.ω₁ / 3 ∉ L.lattice :=
+    hq (2 / 3) 0 _ (by push_cast; ring) (by decide +kernel)
+  have n3 : L.ω₂ / 3 - L.ω₁ / 3 ∉ L.lattice :=
+    hq (-1 / 3) (1 / 3) _ (by push_cast; ring) (by decide +kernel)
+  have n4 : L.ω₂ / 3 + L.ω₁ / 3 ∉ L.lattice :=
+    hq (1 / 3) (1 / 3) _ (by push_cast; ring) (by decide +kernel)
+  obtain ⟨h1, h2⟩ := p82_jacobi_elliptic (L := L) (a := a) (b := b) rfl hΩ
+  refine ⟨_, a, b, m₁, m₂, h1, h2, ?_, ?_, ?_, hΩ,
+    fun h => hm ((p64_jacobi_sign_iff h1 h2 hΩ).1 h)⟩
+  · intro i i' h
+    fin_cases i <;> fin_cases i' <;> first | rfl | exfalso
+    · refine n1 (?_ : _ ∈ L.lattice)
+      have := sub_mem h hW
+      simp only [a, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one] at this
+      convert this using 1; ring
+    · refine n1 (?_ : _ ∈ L.lattice)
+      have := neg_mem (add_mem h hW)
+      simp only [a, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one] at this
+      convert this using 1; ring
+  · intro i i' h
+    fin_cases i <;> fin_cases i' <;> first | rfl | exfalso
+    · refine n2 (?_ : _ ∈ L.lattice)
+      simp only [b, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one] at h
+      convert h using 1; ring
+    · refine n2 (?_ : _ ∈ L.lattice)
+      have := neg_mem h
+      simp only [b, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one] at this
+      convert this using 1; ring
+  · intro i j h
+    fin_cases i <;> fin_cases j
+    · exact n3 h
+    · refine n4 (?_ : _ ∈ L.lattice)
+      simp only [a, b, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one] at h
+      convert h using 1; ring
+    · refine n4 (?_ : _ ∈ L.lattice)
+      have := neg_mem (add_mem h hW)
+      simp only [a, b, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one] at this
+      convert this using 1; ring
+    · refine n3 (?_ : _ ∈ L.lattice)
+      have := neg_mem (add_mem h hW)
+      simp only [a, b, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one] at this
+      convert this using 1; ring
 
 /-- **Page 60**, theorem whose number is under a blot, first part: two elliptic functions with the
 same periods, the same zeros and the same poles, with multiplicities, are equal « à un facteur
@@ -1049,11 +1245,12 @@ theorem exists_principalPart {p : ℂ} (k : ℕ) : ∀ g : ℂ → ℂ, Analytic
 /-- **Pages 62 and 81**, Hermite's formula for an arbitrary elliptic function: the poles in the
 half-open parallelogram are finite in number, each has a principal part
 `Σ_{1 ≤ j ≤ kᵢ} A_{i,j}/(z − aᵢ)ʲ` with `A_{i,kᵢ} ≠ 0`, and the formula holds, with
-`Σ A_{i,1} = 0` (Théorème II, p. 60). The equality is off isolated points, as for meromorphic
-functions. -/
-@[montpellier "62, 62", montpellier "62, 81", montpellier "62, 60"]
+`Σ A_{i,1} = 0` (Théorème II, p. 60; p. 74, a')). The `aᵢ` are distinct and every pole is homologous
+to one of them. The equality is off isolated points, as for meromorphic functions. -/
+@[montpellier "62, 62", montpellier "62, 81", montpellier "62, 60", montpellier "62, 74"]
 theorem p81_hermite_elliptic {f : ℂ → ℂ} (hf : IsEllipticFn L f) :
     ∃ (n : ℕ) (a : Fin n → ℂ) (k : Fin n → ℕ) (A : Fin n → ℕ → ℂ) (C : ℂ),
+      Function.Injective a ∧ (∀ z, meromorphicOrderAt f z < 0 → ∃ i, z - a i ∈ L.lattice) ∧
       (∀ i, a i ∈ ZSpan.fundamentalDomain L.basis ∧ 1 ≤ k i ∧ A i (k i) ≠ 0 ∧
         meromorphicOrderAt f (a i) = ((-(k i : ℤ) : ℤ) : WithTop ℤ)) ∧
       (∀ i, ∃ g, AnalyticAt ℂ g (a i) ∧
@@ -1090,15 +1287,17 @@ theorem p81_hermite_elliptic {f : ℂ → ℂ} (hf : IsEllipticFn L f) :
     filter_upwards [hfg, hA] with z h1 h2
     rw [h1, ← h2, zpow_neg, zpow_natCast, smul_eq_mul, inv_mul_eq_div]
   choose k A hk hA0 hord hpp using hloc
+  have hpoles : ∀ z, meromorphicOrderAt f z < 0 → ∃ i, z - a i ∈ L.lattice := by
+    intro z hlt
+    obtain ⟨w, hw, hzw⟩ := exists_representative L z
+    rw [order_homologous hf hzw] at hlt
+    exact ⟨e ⟨w, (hPm w).2 ⟨hw, hlt⟩⟩, by simpa [a] using hzw⟩
   obtain ⟨h1, C, h2⟩ := hermite_aux hf.2.1 hf.2.2 hk (a := a) (A := A) (fun i i' h => by
     have := eq_of_mem_fundamentalDomain (ha i).1 (ha i').1 h
     exact e.symm.injective (Subtype.ext this)) hpp fun z hz => by
       have hz0 : 0 ≤ meromorphicOrderAt f z := by
         by_contra! hlt
-        obtain ⟨w, hw, hzw⟩ := exists_representative L z
-        rw [order_homologous hf hzw] at hlt
-        refine hz (e ⟨w, (hPm w).2 ⟨hw, hlt⟩⟩) ?_
-        simpa [a] using hzw
+        exact (hpoles z hlt).elim hz
       by_cases ht : meromorphicOrderAt f z = ⊤
       · exact ⟨0, analyticAt_const, meromorphicOrderAt_eq_top_iff.1 ht⟩
       · obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.1 ht
@@ -1107,7 +1306,8 @@ theorem p81_hermite_elliptic {f : ℂ → ℂ} (hf : IsEllipticFn L f) :
         obtain ⟨g, hg, -, hfg⟩ := (meromorphicOrderAt_eq_int_iff (hf.1 _)).1 hn.symm
         refine ⟨fun w => (w - z) ^ n * g w, by fun_prop, hfg.mono fun w hw => ?_⟩
         rw [hw, zpow_natCast, smul_eq_mul]
-  exact ⟨P.card, a, k, A, C, fun i => ⟨(ha i).1, hk i, hA0 i, hord i⟩, hpp, h1, h2⟩
+  exact ⟨P.card, a, k, A, C, fun i i' h => e.symm.injective (Subtype.ext h), hpoles,
+    fun i => ⟨(ha i).1, hk i, hA0 i, hord i⟩, hpp, h1, h2⟩
 
 /-- **Page 60**, after Théorème II: an elliptic function has « au moins deux pôles » in a
 parallelogram of periods, with multiplicities. The function is supposed not constant (`hne`), and
@@ -1139,5 +1339,76 @@ theorem p60_two_poles {ι κ : Type*} [Finite ι] [Fintype κ] {f : ℂ → ℂ}
     refine hab i j ?_
     rwa [Fintype.sum_eq_single i fun x hx => absurd (hi x) hx,
       Fintype.sum_eq_single j fun x hx => absurd (hj x) hx] at hsum
+
+/-- Families of points with, up to periods, the same points with the same multiplicities have the
+same number of elements. -/
+theorem card_eq_of_homologous {κ κ' : Type*} [Finite κ] [Finite κ'] {b : κ → ℂ} {b' : κ' → ℂ}
+    (h : ∀ z, Nat.card {j // z - b j ∈ L.lattice} = Nat.card {j // z - b' j ∈ L.lattice}) :
+    Nat.card κ = Nat.card κ' := by
+  let p : ℂ → ℂ ⧸ L.lattice := Submodule.Quotient.mk
+  have hp : ∀ x y, p y = p x ↔ x - y ∈ L.lattice := fun x y =>
+    eq_comm.trans (Submodule.Quotient.eq L.lattice)
+  have hq : ∀ q, Nonempty ({j // p (b j) = q} ≃ {j // p (b' j) = q}) := by
+    intro q
+    obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective L.lattice q
+    refine ⟨(Equiv.subtypeEquivRight fun j => hp z (b j)).trans ((Finite.card_eq.1 (h z)).some.trans
+      (Equiv.subtypeEquivRight fun j => (hp z (b' j)).symm))⟩
+  exact Nat.card_congr ((Equiv.sigmaFiberEquiv fun j => p (b j)).symm.trans
+    ((Equiv.sigmaCongrRight fun q => (hq q).some).trans (Equiv.sigmaFiberEquiv fun j => p (b' j))))
+
+/-- In a fundamental system without a zero homologous to a pole, the number of poles homologous to
+`z` is the multiplicity of `z` as a pole. -/
+theorem card_poles_eq {ι κ : Type*} [Finite ι] [Finite κ] {f : ℂ → ℂ} {a : ι → ℂ} {b : κ → ℂ}
+    (hs : IsZeroPoleSystem L f a b) (hab : ∀ i j, a i - b j ∉ L.lattice) (z : ℂ) :
+    Nat.card {j // z - b j ∈ L.lattice} = (-(meromorphicOrderAt f z).untop₀).toNat := by
+  rw [hs z, WithTop.untop₀_coe]
+  have : Nat.card {i // z - a i ∈ L.lattice} = 0 ∨ Nat.card {j // z - b j ∈ L.lattice} = 0 := by
+    by_contra! h
+    obtain ⟨⟨i, hi⟩⟩ := (Nat.card_ne_zero.1 h.1).1
+    obtain ⟨⟨j, hj⟩⟩ := (Nat.card_ne_zero.1 h.2).1
+    exact hab i j (by simpa using sub_mem hj hi)
+  omega
+
+/-- **Page 60**, end of Théorème III: an elliptic function takes every value the same number of
+times. If `aᵢ`, `bⱼ` is a fundamental system of zeros and poles of `f`, and `a'ᵢ`, `b'ⱼ` one of
+`f − c`, both without a zero homologous to a pole, then there are as many `a'ᵢ`, points where `f`
+takes the value `c` with multiplicities, as `aᵢ`, and as poles of `f`. For `f` not equal to `c`
+there is such a system of `f − c` (`exists_zeroPoleSystem`). -/
+@[montpellier "62, 60"]
+theorem p60_value_count {ι κ ι' κ' : Type*} [Fintype ι] [Fintype κ] [Fintype ι'] [Finite κ']
+    {f : ℂ → ℂ} (hf : IsEllipticFn L f) {a : ι → ℂ} {b : κ → ℂ} (hs : IsZeroPoleSystem L f a b)
+    (hab : ∀ i j, a i - b j ∉ L.lattice) {c : ℂ} {a' : ι' → ℂ} {b' : κ' → ℂ}
+    (hs' : IsZeroPoleSystem L (fun z => f z - c) a' b') (hab' : ∀ i j, a' i - b' j ∉ L.lattice) :
+    Fintype.card ι' = Fintype.card κ ∧ Fintype.card ι' = Fintype.card ι := by
+  have hc : IsEllipticFn L (fun z => f z - c) :=
+    ⟨fun z => (hf.1 z).sub (MeromorphicAt.const c z),
+      fun z => by simp only [hf.2.1 z], fun z => by simp only [hf.2.2 z]⟩
+  -- the orders of `f` and `f − c` have the same negative part
+  have ho : ∀ z (g : ℂ → ℂ) (d : ℂ), MeromorphicAt g z → meromorphicOrderAt g z < 0 →
+      meromorphicOrderAt (fun w => g w + d) z = meromorphicOrderAt g z := by
+    intro z g d hg hlt
+    refine meromorphicOrderAt_add_eq_left_of_lt (MeromorphicAt.const d z) (hlt.trans_le ?_)
+    exact (analyticAt_const (v := d)).meromorphicOrderAt_nonneg
+  have hneg : ∀ z, (-(meromorphicOrderAt f z).untop₀).toNat =
+      (-(meromorphicOrderAt (fun z => f z - c) z).untop₀).toNat := by
+    intro z
+    by_cases h1 : meromorphicOrderAt f z < 0
+    · have := ho z f (-c) (hf.1 z) h1
+      simp only [← sub_eq_add_neg] at this
+      rw [this]
+    · by_cases h2 : meromorphicOrderAt (fun z => f z - c) z < 0
+      · have := ho z _ c (hc.1 z) h2
+        simp only [sub_add_cancel] at this
+        rw [this]
+      · have h3 := WithTop.untop₀_nonneg.2 (not_lt.1 h1)
+        have h4 := WithTop.untop₀_nonneg.2 (not_lt.1 h2)
+        omega
+  have hκ : Nat.card κ = Nat.card κ' := card_eq_of_homologous fun z => by
+    rw [card_poles_eq hs hab, card_poles_eq hs' hab', hneg z]
+  have := Fintype.ofFinite κ'
+  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card] at hκ
+  have h1 := (p60_theorem_III_IV hf hs).1
+  have h2 := (p60_theorem_III_IV hc hs').1
+  omega
 
 end Grothendieck.Folder62Elliptic
