@@ -49,7 +49,9 @@ elementary-expansion statement for coherators, by lean-pool's `elementary_expans
 `openai/math`); the homotopy hypothesis itself stays an open `def … : Prop`.
 `Literature/CategoryTheory/Alderliefste2612_06611StrictTest.lean` proves that these coherators are
 strict test categories (Maltsiniotis's conjecture A), for every basic localizer, after
-hexagon:2612.06611 (AI-produced, checked by no person); conjecture B is stated there, not proved.
+hexagon:2612.06611 (AI-produced, checked by no person); of conjecture B,
+`Alderliefste2612_06611WeakEquivalences.lean` proves one direction (a weak equivalence of models
+induces a weak equivalence of categories of elements); the other is not proved.
 
 ## Versions
 

@@ -27,7 +27,8 @@ the definitions of this repository and proves **A for lean-pool's coherators and
 localizer** (`conjectureA`), through Theorem 5.5 (a) (`asphericModelsFor`). The plan is the paper's;
 the step that the paper takes from the cellular resolution of `C/X` (Theorem 4.3) is replaced by a
 combinatorial argument of ours, in `Literature.PursuingStacks.ModelCofibrations` and the files it
-imports. B is not proved. We also observe that B implies A, coherator by coherator.
+imports. One direction of B is proved in `Alderliefste2612_06611WeakEquivalences`; the other is not
+proved. We also observe that B implies A, coherator by coherator.
 
 ## The definitions, against the paper's
 
@@ -78,9 +79,11 @@ imports. B is not proved. We also observe that B implies A, coherator by coherat
 
 ## Not formalised
 
-Conjecture B, the resolution of `C/X` by cells as the paper states it (Lemma 4.1 to Theorem 4.3,
-about classifying spaces), and Theorem 5.5 for theories that are not bounded coherators over the
-globular sums. The failure of Conjecture C (Section 10) is not stated.
+The direction of conjecture B that recovers weak equivalences of models from weak equivalences of
+categories, the resolution of `C/X` by cells as the paper states it (Lemma 4.1 to Theorem 4.3,
+about classifying spaces), and Theorem 5.5 for arities other than the globular sums; for the
+contractible theories over the globular sums, see `Alderliefste2612_06611Theories`. The failure of
+Conjecture C (Section 10) is not stated.
 
 ## References
 
