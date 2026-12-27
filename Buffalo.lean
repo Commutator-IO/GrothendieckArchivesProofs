@@ -175,4 +175,5 @@ public import Buffalo.Topology.GaloisTorsors
 public import Buffalo.Topology.LocallyConstantCoverings
 public import Buffalo.Topology.PrincipalCoverings
 public import Buffalo.Topology.FieldObjects
+public import Buffalo.Topology.FiniteLimitStructures
 @[expose] public section
