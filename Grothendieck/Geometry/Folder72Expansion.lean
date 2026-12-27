@@ -29,6 +29,9 @@ three computations of pages 48–53 left open there. Page numbers are ours (the 
 * `L'`: his halves (pp. 48–50), `Lₖ` for `k` even and `½Lₖ` for `k` odd, defined over any
   commutative ring by the expansion (`two_mul_L'_odd`); `L'_one` (p. 49), the two relations
   `L'_even_rec`, `L'_odd_rec` of p. 51, and the congruence `L'_odd_mod_two` of p. 50.
+* `delta'_even_mod_two`, `delta'_odd_bordered_mod_two`, `delta'_odd_mod_two`,
+  `delta_even_bordered_mod_two`: the four congruences modulo `2` of p. 50 for the halves `δ'`
+  and for `δ_{2m+2}(1, B₀, …)`, two of them squares (`Bf_even_mul`).
 * `fE`: the form `f` of p. 47 on `E` (basis `s₀ = a₋₁, a₀, …, aₙ`); `two_mul_fE`: its polar
   form has the Gram matrix `gramE` of p. 45.
 * `psi_ct`: `ψ(c̃) = −σπ` (p. 52); `fE_ct`: `f(c̃) = −½σρ = −σ'ρ'` (p. 52), over any
@@ -38,10 +41,10 @@ three computations of pages 48–53 left open there. Page numbers are ours (the 
 ## Not formalised
 
 What follows `g` on pp. 53–54 (the cases `n` even and `2` invertible or characteristic `2`, the
-étale double cover `Q_X ∩ D₀`), the smoothness criteria of p. 52 through half-discriminants
-(Mathlib has no half-discriminant), and the halves `δ'ₙ` of the determinants: only the halves of
-the continuants are defined here. The remark « pas de cancellation » of p. 48 (the monomials
-of the expansion are distinct) is not stated.
+étale double cover `Q_X ∩ D₀`), and the smoothness criteria of p. 52 through
+half-discriminants (Mathlib has no half-discriminant). The halves `δ'ₙ` of the determinants are
+not defined: they enter only through the products `B · L'` of p. 50. The remark « pas de
+cancellation » of p. 48 (the monomials of the expansion are distinct) is not stated.
 
 ## References
 
@@ -348,6 +351,84 @@ theorem L'_odd_mod_two (m : ℕ) (B : ℕ → R) :
     rw [show 2 * (m + 1) + 1 = 2 * m + 3 by ring, L'_odd_rec,
       show 2 * m + 2 = 2 * (m + 1) by ring, h₁, h₂, show m + 1 + 1 = m + 2 by ring, hT]
     ring
+
+/-! ### The halves `δ'` modulo `2` (p. 50)
+
+The top of p. 50 writes his halves through the factorisation by `B`:
+`δ'ₙ(B₀, …, B_{n−1}) = B₀ⁿB₁ⁿ⁻¹⋯B_{n−1} L'ₙ(B₁, …, B_{n−1})` and
+`δ'_{n+1}(1, B₀, …, B_{n−1}) = B₀ⁿ⋯B_{n−1} L'_{n+1}(B₀, …, B_{n−1})`, as for `δ` (`Δ_cprod`,
+`Δ_bordered`). The congruences of the page are stated on these products. -/
+
+/-- `B₀^{2m}B₁^{2m−1}⋯B_{2m−1} · B₁B₃⋯B_{2m−1}` is the square of
+`(B₀B₁)^m(B₂B₃)^{m−1}⋯(B_{2m−2}B_{2m−1})`. -/
+lemma Bf_even_mul (m : ℕ) (B : ℕ → R) :
+    Bf (2 * m) B * ∏ j ∈ range m, B (2 * j + 1) =
+      (∏ j ∈ range m, (B (2 * j) * B (2 * j + 1)) ^ (m - j)) ^ 2 := by
+  induction m generalizing B with
+  | zero => simp [Bf]
+  | succ m ih =>
+    have h := ih (sh (sh B))
+    rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, Bf_succ, Bf_succ, prod_range_succ',
+      prod_range_succ']
+    simp only [sh] at h ⊢
+    simp only [Nat.add_sub_add_right, Nat.sub_zero, mul_zero, zero_add]
+    have e2 : ∀ j, 2 * (j + 1) = 2 * j + 1 + 1 := fun j => by ring
+    simp only [e2]
+    rw [mul_pow, ← h]
+    ring
+
+/-- **Page 50.** `δ'_{2m}(B₀, …, B_{2m−1}) ≡ [(B₀B₁)^m(B₂B₃)^{m−1}⋯(B_{2m−2}B_{2m−1})]² mod 2`,
+with `δ'_{2m} = B₀^{2m}⋯B_{2m−1} L'_{2m}(B₁, …, B_{2m−1})`. -/
+@[montpellier "72, 50"]
+theorem delta'_even_mod_two (m : ℕ) (B : ℕ → R) :
+    ∃ c : R, Bf (2 * m) B * L' (2 * m) (sh B) =
+      (∏ j ∈ range m, (B (2 * j) * B (2 * j + 1)) ^ (m - j)) ^ 2 + 2 * c := by
+  obtain ⟨c, hc⟩ := L_even_mod_two m (sh B)
+  refine ⟨Bf (2 * m) B * c, ?_⟩
+  rw [L'_even, hc, ← Bf_even_mul]
+  simp only [sh]
+  ring
+
+/-- **Page 50.** `δ'_{2m+1}(1, B₀, …, B_{2m−1}) = B₀^{2m}⋯B_{2m−1} L'_{2m+1}(B₀, …, B_{2m−1})
+≡ B₀^{2m}⋯B_{2m−1} [B₀B₂⋯B_{2m−2} + B₁B₃⋯B_{2m−1} + Σ_{1 ≤ i ≤ m−1} (B₀B₂⋯B_{2i−2})
+(B_{2i+1}B_{2i+3}⋯B_{2m−1})] mod 2` (the page writes the arguments `(B₀, …, B_{2m−1})`). -/
+@[montpellier "72, 50"]
+theorem delta'_odd_bordered_mod_two (m : ℕ) (B : ℕ → R) :
+    ∃ c : R, Bf (2 * m) B * L' (2 * m + 1) B = Bf (2 * m) B *
+      ∑ i ∈ range (m + 1), (∏ j ∈ range i, B (2 * j)) * ∏ j ∈ Ico i m, B (2 * j + 1) +
+        2 * c := by
+  obtain ⟨c, hc⟩ := L'_odd_mod_two m B
+  exact ⟨Bf (2 * m) B * c, by rw [hc]; ring⟩
+
+/-- **Page 50.** `δ'_{2m+1}(B₀, …, B_{2m}) = B₀^{2m+1}⋯B_{2m} L'_{2m+1}(B₁, …, B_{2m}) ≡
+B₀^{2m+1}⋯B_{2m} [B₂B₄⋯B_{2m} + B₁B₃⋯B_{2m−1} + Σ_{1 ≤ i ≤ m−1} (B₁B₃⋯B_{2i−1})
+(B_{2i+2}B_{2i+4}⋯B_{2m})] mod 2`; the page writes `B_{2i+1}` for the `B_{2i+2}` of its line
+`L'_{2m+1}` above. -/
+@[montpellier "72, 50"]
+theorem delta'_odd_mod_two (m : ℕ) (B : ℕ → R) :
+    ∃ c : R, Bf (2 * m + 1) B * L' (2 * m + 1) (sh B) = Bf (2 * m + 1) B *
+      ∑ i ∈ range (m + 1), (∏ j ∈ range i, B (2 * j + 1)) * ∏ j ∈ Ico i m, B (2 * j + 2) +
+        2 * c := by
+  obtain ⟨c, hc⟩ := L'_odd_mod_two m (sh B)
+  exact ⟨Bf (2 * m + 1) B * c, by rw [hc]; simp only [sh]; ring⟩
+
+/-- **Page 50.** `δ_{2m+2}(1, B₀, …, B_{2m}) ≡ [B₀^{m+1}(B₁B₂)^m⋯(B_{2m−1}B_{2m})]² mod 2`. -/
+@[montpellier "72, 50"]
+theorem delta_even_bordered_mod_two (m : ℕ) (B : ℕ → R) :
+    ∃ c : R, Δ (2 * m + 2) (cprod (cons1 B)) =
+      (B 0 ^ (m + 1) * ∏ j ∈ range m, (B (2 * j + 1) * B (2 * j + 2)) ^ (m - j)) ^ 2 +
+        2 * c := by
+  obtain ⟨c, hc⟩ := L_even_mod_two (m + 1) B
+  refine ⟨Bf (2 * m + 1) B * c, ?_⟩
+  have h := Bf_even_mul m (sh B)
+  simp only [sh] at h
+  rw [Δ_bordered, show 2 * m + 1 + 1 = 2 * (m + 1) by ring, hc, Bf_succ, prod_range_succ']
+  simp only [mul_zero]
+  have e : ∀ j, 2 * (j + 1) = 2 * j + 1 + 1 := fun j => by ring
+  have e' : ∀ j, 2 * j + 2 = 2 * j + 1 + 1 := fun j => by ring
+  simp only [e, e']
+  rw [mul_pow, ← h]
+  ring
 
 /-! ### The centre `c̃` (pp. 52–53) -/
 
