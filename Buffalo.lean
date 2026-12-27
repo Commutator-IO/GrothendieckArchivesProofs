@@ -153,6 +153,7 @@ public import Buffalo.CategoryTheory.Envelope
 public import Buffalo.CategoryTheory.EnvelopeTheorems
 public import Buffalo.CategoryTheory.FinitePresentation
 public import Buffalo.CategoryTheory.FractionLimits
+public import Buffalo.CategoryTheory.GenerationNotions
 public import Buffalo.CategoryTheory.GroupGeneration
 public import Buffalo.CategoryTheory.GroupsMonadic
 public import Buffalo.CategoryTheory.IndCardinal
@@ -162,6 +163,7 @@ public import Buffalo.CategoryTheory.ModelsExact
 public import Buffalo.CategoryTheory.ModelsMonadic
 public import Buffalo.CategoryTheory.ProRepresentable
 public import Buffalo.CategoryTheory.ProductEnvelope
+public import Buffalo.CategoryTheory.SaturatedClasses
 public import Buffalo.CategoryTheory.SheafExtension
 public import Buffalo.CategoryTheory.StrictGeneration
 public import Buffalo.CategoryTheory.SubtheoryGenerators
