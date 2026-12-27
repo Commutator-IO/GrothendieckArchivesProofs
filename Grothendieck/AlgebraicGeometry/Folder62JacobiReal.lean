@@ -12,7 +12,22 @@ public import Grothendieck.AlgebraicGeometry.Folder62Zeta
 import Grothendieck.Attr
 
 /-!
-# HEADER
+# Folder 62, pages 93–95: `K` and `K'` as integrals, the real case
+
+For a rectangular lattice (`ω₂ = K` real, `ω₁ = iK'` purely imaginary in the notation of
+pp. 65–72) with `e₂ − e₁ = 1`:
+
+* p. 93: `0 < k < 1`, `sn K = 1`, and `K`, `K'` are the two integrals of the page (`p93_periods`);
+* p. 94, margin: poles, zeros and periods for `u` real (`p94_real`; « `sn` n'a pas de zéros » fails
+  at `0`, `p94_margin_sn_fails`);
+* p. 95: for `ω₁` real and `ω₂` purely imaginary, the `eᵢ` are real, `e₂ < e₃ < e₁`, and
+  `K = Mω₁`, `iK' = Mω₂` (`p95_real`).
+
+## References
+
+* A. Grothendieck, folder 62, pp. 93–95; transcriptions
+  `transcripts/62/batch-04.fr.tex`, `transcripts/62/batch-05.fr.tex`; modernised reading
+  `transcripts/62/62.modern.tex`
 -/
 
 @[expose] public section

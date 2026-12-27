@@ -13,7 +13,21 @@ public import Grothendieck.AlgebraicGeometry.Folder62Zeta
 import Grothendieck.Attr
 
 /-!
-# HEADER
+# Folder 62, pages 85, 88 and 96: `σ`, `σᵢ`, `sn`, `cn`, `dn` through the functions `Θ`
+
+* p. 85: `σ` through `Θ`, (3) (`p85_sigma_theta`); the zeros of `Θ` are exactly the `m₁ + m₂t`
+  (`p85_theta_eq_zero_iff`);
+* pp. 88–89: `σᵢ` through `Θᵢ`, (13), with the series (14) (`p88_sigma_i_theta`);
+* p. 96: `sn`, `cn`, `dn` through `Θ`, `Θᵢ`, with the determinations of `√k` and `√k'` that make
+  the formulas true (`p96_theta`).
+
+`Θ` and `Θ₂` are those of `Folder62Classical`; `Θ₁`, `Θ₃` are defined here by the series (14).
+
+## References
+
+* A. Grothendieck, folder 62, pp. 85, 88–89, 96; transcriptions
+  `transcripts/62/batch-04.fr.tex`, `transcripts/62/batch-05.fr.tex`; modernised reading
+  `transcripts/62/62.modern.tex`
 -/
 
 @[expose] public section

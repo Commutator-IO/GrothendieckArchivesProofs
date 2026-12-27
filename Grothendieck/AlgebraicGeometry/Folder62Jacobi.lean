@@ -11,7 +11,49 @@ public import Grothendieck.AlgebraicGeometry.Folder62Zeta
 import Grothendieck.Attr
 
 /-!
-# Folder 62, pages 64–73 and 82–84: `σᵢ` and Jacobi's functions `sn`, `cn`, `dn`
+# Folder 62, pages 62–73 and 80–84: `σᵢ` and Jacobi's functions `sn`, `cn`, `dn`
+
+Mathlib has `℘` but neither `σᵢ` nor `sn`, `cn`, `dn`. From GAP's `ζ` and `σ` (`Folder62Zeta`)
+the functions are defined as on the pages, for a lattice `L` with half-periods `ω₁`, `ω₂`,
+`ω₃ = −ω₁ − ω₂` (`hω₁`, `hω₂`, `hω₃`; Mathlib's periods are the page's `2ω₁`, `2ω₂`):
+
+* `sigmaAt L w`: `σ_w(u) = σ(u + w)/σ(w) · e^{−ζ(w)u}` (p. 83, (25));
+* `sn₁ = σ/σ₁`, `cn₁ = σ₂/σ₁`, `dn₁ = σ₃/σ₁`, `k₁ = −e^{η₁ω₁}/σ²ω₁` (pp. 70–71);
+* `sn`, `cn`, `dn`, `k` of pp. 65–69 and 72 are the same functions when `e₂ − e₁ = 1`
+  (`IsLegendre`). On these pages `ω₁` is the pole of `sn`, so `ω₁ = iK'`, `ω₂ = K`.
+
+These are quotients of entire functions; at a pole Lean's value is `0`, and the statements say
+where they are off the poles.
+
+## Main results
+
+* pp. 62, 80: Legendre's relation (`p62_legendre`).
+* pp. 64, 82–84: `℘u − ℘v` through `σ` (`p64_p_sub`); `℘u − eᵢ = (σᵢu/σu)²` (`p83_sigma_i`);
+  (23) (`p83_inverse`); the quasi-periods of `σᵢ`, (26) (`p84_sigma_i`).
+* pp. 65–66, 72: the equation of `sn`, `sn² = 1/(℘ − e₁)`, `sn z sn(z + ω₁) = 1/k` (`p72_sn`);
+  the constant `(℘z − e₁)(℘(z − ω₁) − e₁)` (`p66_identity`).
+* p. 67: values at `ω₂`, `ω₃`, choice of the sign of `ω₂` (`p67_values`, `p67_choice`).
+* pp. 68–69: `cn²`, `dn²` through `℘` (`p68_cn_dn`), residues and values (`p68_values`), the
+  derivatives (`p69_derivatives`).
+* p. 70: `sn₁`, its periods, zeros, poles, residues and values (`p70_sn₁`, `p70_table`,
+  `p70_zeros_poles`, `p70_values`).
+* p. 71: `cn₁`, `dn₁` (`p71_cn₁_dn₁`, `p71_table`, `p71_zeros_poles`, `p71_residues`).
+* p. 73: the derivatives of `sn₁`, `cn₁`, `dn₁` (`p73_derivatives`).
+
+As written, three lines fail: the period table of `cn` on p. 68 (`p68_cn_table_fails`; right on
+p. 71), the residues of p. 71 (`p71_residue_fails`), and `sn(z + 2ω₂) = sn z` on p. 72
+(`p72_period_fails`; right on pp. 67 and 70, and in the sentence that follows).
+
+## Not formalised
+
+That every `k` with `k² ≠ 0, 1` is the `k₁` of some lattice with `e₂ − e₁ = 1` (p. 65, the
+existence of `sn` for given `k`), and formula (1) of p. 65 for the functions.
+
+## References
+
+* A. Grothendieck, folder 62, pp. 62–73, 80–84; transcriptions
+  `transcripts/62/batch-04.fr.tex`, `transcripts/62/batch-05.fr.tex`; modernised reading
+  `transcripts/62/62.modern.tex`
 -/
 
 @[expose] public section

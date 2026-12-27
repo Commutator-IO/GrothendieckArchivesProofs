@@ -26,8 +26,8 @@ series locally uniformly convergent (terms `O(|w|⁻³)`, as for `℘` in Mathli
   with `+ 2iπ`, loses the sign (`p82_sigma_page_false`, `p82_sigma_corrected`).
 
 The periods of Mathlib's `PeriodPair` are the page's `2ω₁`, `2ω₂`: the page's `ηᵢ = ζωᵢ` is
-`ζ(L.ωᵢ/2)`. Legendre's relation `ω₂η₁ − ω₁η₂ = πi/2` needs the integral of `ζ` round a
-parallelogram and is not formalised.
+`ζ(L.ωᵢ/2)`. Legendre's relation `ω₂η₁ − ω₁η₂ = πi/2` is in `Folder62Jacobi`
+(`p62_legendre`).
 
 * A. Grothendieck, folder 62, pp. 61–63, 80–82; folder 63, p. 68; transcriptions
   `transcripts/62/batch-04.fr.tex`, `transcripts/63/batch-04.fr.tex`
@@ -488,7 +488,7 @@ theorem p61_zeta :
 
 /-- **Page 62** (« d'ailleurs `η₁ + η₂ + η₃ = 0` »): with `ω₁ + ω₂ + ω₃ = 0` and `ηᵢ = ζωᵢ`
 (half-periods `L.ω₁/2`, `L.ω₂/2`, `−(L.ω₁ + L.ω₂)/2`). Legendre's relation
-`ω₂η₁ − ω₁η₂ = πi/2`, on the same line, is not formalised. -/
+`ω₂η₁ − ω₁η₂ = πi/2`, on the same line, is `Folder62Jacobi.p62_legendre`. -/
 @[montpellier "62, 62"]
 theorem p62_eta_sum :
     weierstrassZeta L (L.ω₁ / 2) + weierstrassZeta L (L.ω₂ / 2) +

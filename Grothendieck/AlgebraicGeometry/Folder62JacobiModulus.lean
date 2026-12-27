@@ -12,7 +12,26 @@ public import Grothendieck.AlgebraicGeometry.Folder62Zeta
 import Grothendieck.Attr
 
 /-!
-# HEADER
+# Folder 62, pages 65 and 93–96: uniqueness of `sn`, Taylor expansions, addition formulas
+
+With `sn₁`, `cn₁`, `dn₁`, `k₁` of `Folder62Jacobi`, for a lattice with `e₂ − e₁ = 1`:
+
+* p. 65: `sn` is the only solution near `0` of `Z'² = (1 − Z²)(1 − k²Z²)`, `Z(0) = 0`,
+  `Z'(0) = 1` (`p65_unique`);
+* p. 93: `sn` is the inverse of the integral, near `0` (`p93_inverse`); the coefficients of (3)
+  (`p93_taylor_sn`, `p93_taylor_cn`, `p93_taylor_dn`); `k = 0` and `k = 1` (`p93_k_zero`,
+  `p93_k_one`, `p93_degenerate_cn`);
+* p. 94: the shifts by `2K`, `2iK'`, `2K''` (`p94_double_shifts`), by `K`, `iK'`, `K''`
+  (`p94_shifts`), the table of values (`p94_values`), the imaginary transformation
+  (`p94_imaginary`). The sign of `dn(u + K'')` is `−` (`p94_dn_shift_fails`);
+* p. 95: `sn`, `cn`, `dn` through `σ`, `σᵢ` and `℘ = e₂ + M²/sn²(Mu)` (`p95_weierstrass_legendre`);
+* p. 96: the addition formulas (`p96_addition`, `p96_addition_mul`).
+
+## References
+
+* A. Grothendieck, folder 62, pp. 65, 93–96; transcriptions
+  `transcripts/62/batch-04.fr.tex`, `transcripts/62/batch-05.fr.tex`; modernised reading
+  `transcripts/62/62.modern.tex`
 -/
 
 @[expose] public section
