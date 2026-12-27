@@ -48,6 +48,7 @@ opposite half-spaces is used only for existence, through the action of `diag(1, 
 * `PreTheory.card`: the « Cor. » of axiom 1) of page 49 — for the axioms as first written
   (`PreTheory`, `Theory` without `card`), `card Ω(V) = 2` follows from `Ω(0) ≃ {±1}` and the
   bijectivity of the Stokes maps, by induction on the dimension; so `PreTheory.toTheory`.
+* `page49_lemma1`: Lemme 1 of p. 49, a map between two-element sets.
 * `exists_theory`: Th. c), « Existence d'une théorie de l'orientation ? », a question on the
   page — the usual orientations form a theory (`Model.theory`), so the statements above are
   not vacuous. `Ω(V)` is Mathlib's `Orientation ℝ V (Fin (finrank ℝ V))`, `GL` acts by
@@ -131,6 +132,48 @@ theorem fix_all_or_none (hP : Nat.card P = 2) {σ : P → P} (hσ : Function.Inj
   obtain ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ := h
   have hxy : x ≠ y := fun e => hx (e ▸ hy)
   exact hx (two_elem hP (fun e => hxy (hσ (e.trans hy.symm))) hxy)
+
+theorem eq_or_other (hP : Nat.card P = 2) (x y : P) : y = x ∨ y = other x := by
+  by_cases h : y = x
+  · exact Or.inl h
+  · exact Or.inr (eq_other hP h)
+
+theorem injective_iff_ne (hP : Nat.card P = 2) (φ : P → Q) (x : P) :
+    Function.Injective φ ↔ φ (other x) ≠ φ x := by
+  refine ⟨fun h e => other_ne hP x (h e), fun h a b hab => ?_⟩
+  by_contra hne
+  rcases eq_or_other hP x a with ha | ha <;> rcases eq_or_other hP x b with hb | hb <;>
+    rw [ha, hb] at hab hne
+  · exact hne rfl
+  · exact h hab.symm
+  · exact h hab
+  · exact hne rfl
+
+/-- **Page 49, Lemme 1.** For `P`, `Q` of cardinal 2, `x ∈ P`, `x' = a_P x` the other element,
+and `φ : P → Q`, the following are equivalent: a) `φ` bijective, b) injective, c) surjective,
+d) non-constant, e) `φ` commutes with `ℤ/2` (the involutions `a_P`, `a_Q`), f)
+`φ(x') = a_Q φ(x)`. -/
+@[montpellier "68, 49"]
+theorem page49_lemma1 (hP : Nat.card P = 2) (hQ : Nat.card Q = 2) (φ : P → Q) (x : P) :
+    (Function.Bijective φ ↔ Function.Injective φ) ∧
+    (Function.Injective φ ↔ Function.Surjective φ) ∧
+    (Function.Injective φ ↔ ∃ y z, φ y ≠ φ z) ∧
+    (Function.Injective φ ↔ ∀ y, φ (other y) = other (φ y)) ∧
+    (Function.Injective φ ↔ φ (other x) = other (φ x)) := by
+  have : Finite P := Nat.finite_of_card_ne_zero (by omega)
+  have : Finite Q := Nat.finite_of_card_ne_zero (by omega)
+  obtain ⟨e⟩ := Finite.card_eq.1 (hP.trans hQ.symm)
+  have hs := Finite.injective_iff_surjective_of_equiv (f := φ) e
+  have hf : Function.Injective φ ↔ φ (other x) = other (φ x) :=
+    (injective_iff_ne hP φ x).trans ⟨fun h => eq_other hQ h, fun h e => other_ne hQ (φ x) (h ▸ e)⟩
+  refine ⟨⟨fun h => h.1, fun h => ⟨h, hs.1 h⟩⟩, hs,
+    ⟨fun h => ⟨other x, x, (injective_iff_ne hP φ x).1 h⟩, fun ⟨y, z, h⟩ => ?_⟩,
+    ⟨fun h y => eq_other hQ ((injective_iff_ne hP φ y).1 h), fun h => hf.2 (h x)⟩, hf⟩
+  rw [injective_iff_ne hP φ y]
+  intro e
+  rcases eq_or_other hP y z with hz | hz
+  · exact h (hz ▸ rfl)
+  · exact h (by rw [hz, e])
 
 end TwoElements
 
