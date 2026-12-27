@@ -85,6 +85,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientSheaf
 public import Buffalo.AlgebraicGeometry.AGPart09StableOpenStacks
 public import Buffalo.AlgebraicGeometry.AGPart09Topos
+public import Buffalo.AlgebraicGeometry.AGPart09UniversallyEffective
 public import Buffalo.AlgebraicGeometry.AGPart09a
 public import Buffalo.AlgebraicGeometry.AGPart09b
 public import Buffalo.AlgebraicGeometry.AGPart09boards
