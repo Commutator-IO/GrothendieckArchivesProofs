@@ -14,7 +14,7 @@ import Mathlib.Tactic
 import Grothendieck.Attr
 
 /-!
-# Folder 138, pages 97, 98 and 105: pre-maps and co-pinned maps
+# Folder 138, pages 97, 98 and 105: pre-maps and `𝒞₀`-pinned maps
 
 An oriented map is a set of darts with a permutation `s`, whose cycles are the vertices, and an
 involution `a`, whose cycles are the edges; the faces are the cycles of `s * a`. The page attaches
@@ -22,9 +22,9 @@ to it its *pre-map*: the three sets of vertices, edges, faces, with their degree
 
 * P. 97: the functor « pre-map » is conservative: `bijective_of_premap`.
 * P. 98: the condition on the degrees: `sum_degrees`.
-* Pp. 97, 98: the functor is not faithful on isomorphisms, and the category of co-pinned oriented
+* Pp. 97, 98: the functor is not faithful on isomorphisms, and the category of `𝒞₀`-pinned oriented
   maps is not rigid: `p98_rigid_fails` (a map with one vertex, two edges and one face on the torus).
-* P. 98: the number of classes of co-pinned maps is not the number of maps multiplied by the order
+* P. 98: the number of classes of `𝒞₀`-pinned maps is not the number of maps multiplied by the order
   of the group of the pre-map: `p98_count_fails`, for the star with three branches, for which the
   count is `2`, as p. 103 says, and not `6`. One has to divide by the order of the image of the
   automorphisms of the map.
@@ -103,7 +103,7 @@ end Conservative
 
 section Rigid
 
-/-- Pp. 97, 98: the category of co-pinned oriented maps is not rigid, and « pre-map » is not
+/-- Pp. 97, 98: the category of `𝒞₀`-pinned oriented maps is not rigid, and « pre-map » is not
 faithful on isomorphisms: there is a connected oriented map, with four darts, one vertex, two edges
 and one face, and an automorphism `t ≠ 1` which fixes the vertex, each edge and the face. -/
 @[montpellier "138, 98"]
@@ -118,7 +118,7 @@ end Rigid
 
 section Count
 
-/-- P. 97: a map with darts in `D`, co-pinned by a pre-map with sets `S`, `A`, `F`: the vertices,
+/-- P. 97: a map with darts in `D`, `𝒞₀`-pinned by a pre-map with sets `S`, `A`, `F`: the vertices,
 edges and faces are identified with `S`, `A`, `F`. -/
 @[montpellier "138, 97"]
 structure Pinned (D S A F : Type*) where
@@ -142,7 +142,7 @@ structure Pinned (D S A F : Type*) where
 
 variable {D S A F : Type*}
 
-/-- P. 97: the isomorphisms of co-pinned maps are the isomorphisms of maps compatible with the
+/-- P. 97: the isomorphisms of `𝒞₀`-pinned maps are the isomorphisms of maps compatible with the
 identifications. -/
 @[montpellier "138, 97"]
 instance Pinned.setoid : Setoid (Pinned D S A F) where
@@ -167,7 +167,7 @@ instance Pinned.setoid : Setoid (Pinned D S A F) where
         · rw [Perm.mul_apply, h4', h4]
         · rw [Perm.mul_apply, h5', h5] }
 
-/-- For the pre-map with one vertex, one face and as many edges as darts, a co-pinned map is a
+/-- For the pre-map with one vertex, one face and as many edges as darts, a `𝒞₀`-pinned map is a
 cyclic permutation of the set of edges. -/
 noncomputable def starEquiv [Finite D] :
     Quotient (Pinned.setoid (D := D) (S := Unit) (A := D) (F := Unit)) ≃
@@ -211,7 +211,7 @@ noncomputable def starEquiv [Finite D] :
 /-- P. 98: the formula « number of classes of maps of the given type, times the order of the group
 of the pre-map » fails for the star with three branches: there is one map of this type
 (`star_unique`), the group of the pre-map is the group of permutations of the three edges, of order
-`6`, and there are `2` classes of co-pinned maps. On p. 103, (3*), the page itself finds `2`. -/
+`6`, and there are `2` classes of `𝒞₀`-pinned maps. On p. 103, (3*), the page itself finds `2`. -/
 @[montpellier "138, 98"]
 theorem p98_count_fails :
     Nat.card (Quotient (Pinned.setoid (D := Fin 3) (S := Unit) (A := Fin 3) (F := Unit))) = 2 ∧
