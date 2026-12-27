@@ -1123,6 +1123,158 @@ theorem p62_legendre (L : PeriodPair) (h : 0 < (L.ω₂ / L.ω₁).im) :
 
 end Legendre
 
+/-! ### Homothety and choice of the periods -/
+
+section Homothety
+
+variable {L L' : PeriodPair} {t : ℂ}
+
+/-- `L'` has the lattice `t·L`. -/
+def IsScaled (t : ℂ) (L L' : PeriodPair) : Prop := ∀ x, t * x ∈ L'.lattice ↔ x ∈ L.lattice
+
+/-- Multiplication by `t` from the lattice of `L` to that of `L'`. -/
+noncomputable def scaleLattice (ht : t ≠ 0) (h : IsScaled t L L') : L.lattice ≃ L'.lattice where
+  toFun x := ⟨t * x, (h x).2 x.property⟩
+  invFun y := ⟨t⁻¹ * y, (h _).1 (by rw [mul_inv_cancel_left₀ ht]; exact y.property)⟩
+  left_inv x := Subtype.ext (inv_mul_cancel_left₀ ht _)
+  right_inv y := Subtype.ext (mul_inv_cancel_left₀ ht _)
+
+theorem sigmaFactor_scale (ht : t ≠ 0) {l : L.lattice} {l' : L'.lattice}
+    (hl : (l' : ℂ) = t * l) (z : ℂ) : sigmaFactor L' l' (t * z) = sigmaFactor L l z := by
+  by_cases h : (l : ℂ) = 0
+  · rw [sigmaFactor, sigmaFactor, ite_eq_left h, ite_eq_left (by rw [hl, h, mul_zero])]
+    rfl
+  · rw [sigmaFactor, sigmaFactor, ite_eq_right h, ite_eq_right (by rw [hl]; exact mul_ne_zero ht h),
+      hl]
+    rw [mul_div_mul_left _ _ ht]
+
+theorem zetaSummand_scale (ht : t ≠ 0) {l : L.lattice} {l' : L'.lattice}
+    (hl : (l' : ℂ) = t * l) (z : ℂ) :
+    zetaSummand L' l' (t * z) = t⁻¹ * zetaSummand L l z := by
+  by_cases h : (l : ℂ) = 0
+  · rw [zetaSummand, zetaSummand, ite_eq_left h, ite_eq_left (by rw [hl, h, mul_zero])]
+    simp
+  · rw [zetaSummand, zetaSummand, ite_eq_right h, ite_eq_right (by rw [hl]; exact mul_ne_zero ht h),
+      hl]
+    rw [← mul_sub, one_div, one_div, one_div, one_div, mul_inv, mul_inv, mul_pow, mul_add,
+      mul_add]
+    congr 1
+    field_simp
+
+theorem sigma_scale (ht : t ≠ 0) (h : IsScaled t L L') (z : ℂ) :
+    weierstrassSigma L' (t * z) = t * weierstrassSigma L z := by
+  rw [weierstrassSigma, weierstrassSigma, ← (scaleLattice ht h).tprod_eq, mul_assoc]
+  congr 2
+  exact tprod_congr fun l => sigmaFactor_scale ht rfl z
+
+theorem zeta_scale (ht : t ≠ 0) (h : IsScaled t L L') (z : ℂ) :
+    weierstrassZeta L' (t * z) = t⁻¹ * weierstrassZeta L z := by
+  rw [weierstrassZeta, weierstrassZeta, zetaExcept, zetaExcept,
+    ← (scaleLattice ht h).tsum_eq, mul_add, ← tsum_mul_left]
+  congr 1
+  · rw [one_div, one_div, mul_inv]
+  exact tsum_congr fun l => zetaSummand_scale ht rfl z
+
+theorem weierstrassP_scale (ht : t ≠ 0) (h : IsScaled t L L') {z : ℂ} (hz : z ∉ L.lattice) :
+    ℘[L'] (t * z) = t⁻¹ ^ 2 * ℘[L] z := by
+  have h1 := hasDerivAt_weierstrassZeta L' (z := t * z) (by rwa [h z])
+  have h2 := h1.comp z ((hasDerivAt_id z).const_mul t)
+  have h3 := (hasDerivAt_weierstrassZeta L hz).const_mul t⁻¹
+  have h4 := h2.unique (h3.congr_of_eventuallyEq (.of_forall fun u => zeta_scale ht h u))
+  have h5 : t * ℘[L'] (t * z) = t * (t⁻¹ ^ 2 * ℘[L] z) := by
+    rw [show t * (t⁻¹ ^ 2 * ℘[L] z) = t * t⁻¹ * (t⁻¹ * ℘[L] z) by ring, mul_inv_cancel₀ ht]
+    linear_combination -h4
+  exact mul_left_cancel₀ ht h5
+
+theorem sigmaAt_scale (ht : t ≠ 0) (h : IsScaled t L L') (w z : ℂ) :
+    sigmaAt L' (t * w) (t * z) = sigmaAt L w z := by
+  rw [sigmaAt_eq, sigmaAt_eq, ← mul_add, sigma_scale ht h, sigma_scale ht h, zeta_scale ht h,
+    mul_assoc t, mul_div_mul_left _ _ ht]
+  congr 3
+  field_simp
+
+theorem snAt_scale (ht : t ≠ 0) (h : IsScaled t L L') (a z : ℂ) :
+    snAt L' (t * a) (t * z) = t * snAt L a z := by
+  rw [snAt, snAt, sigma_scale ht h, sigmaAt_scale ht h, mul_div_assoc]
+
+theorem cnAt_scale (ht : t ≠ 0) (h : IsScaled t L L') (a b z : ℂ) :
+    cnAt L' (t * a) (t * b) (t * z) = cnAt L a b z := by
+  rw [cnAt, cnAt, sigmaAt_scale ht h, sigmaAt_scale ht h]
+
+theorem kAt_scale (ht : t ≠ 0) (h : IsScaled t L L') (a : ℂ) :
+    kAt L' (t * a) = t⁻¹ ^ 2 * kAt L a := by
+  rw [kAt, kAt, sigma_scale ht h, zeta_scale ht h, mul_mul_mul_comm, inv_mul_cancel₀ ht,
+    one_mul, mul_pow, inv_pow]
+  field_simp
+
+/-- `σ_{−w} = σ_w`. -/
+theorem IsHalf.sigmaAt_neg_left {w : ℂ} (h : IsHalf L w) (z : ℂ) :
+    sigmaAt L (-w) z = sigmaAt L w z := by
+  rw [← h.sigmaAt_neg z, sigmaAt_eq, sigmaAt_eq, weierstrassSigma_neg, weierstrassZeta_neg,
+    show z + -w = -(-z + w) by ring, weierstrassSigma_neg, neg_mul, neg_div_neg_eq]
+  ring_nf
+
+/-- The pair of periods `s·L.ω₂`, `t·L.ω₁`, with the two periods exchanged (`s`, `t ≠ 0`,
+`s = ±t`). -/
+theorem isScaled_swap {s : ℂ} (hs : s = t ∨ s = -t) (ht : t ≠ 0) (h₁ : L'.ω₁ = s * L.ω₂)
+    (h₂ : L'.ω₂ = t * L.ω₁) : IsScaled t L L' := by
+  intro x
+  rw [PeriodPair.mem_lattice, PeriodPair.mem_lattice, h₁, h₂]
+  rcases hs with rfl | rfl
+  · constructor
+    · rintro ⟨m, n, h⟩
+      exact ⟨n, m, mul_left_cancel₀ ht (by linear_combination h)⟩
+    · rintro ⟨m, n, h⟩
+      exact ⟨n, m, by linear_combination s * h⟩
+  · constructor
+    · rintro ⟨m, n, h⟩
+      exact ⟨n, -m, mul_left_cancel₀ ht (by push_cast; linear_combination h)⟩
+    · rintro ⟨m, n, h⟩
+      exact ⟨-n, m, by push_cast; linear_combination t * h⟩
+
+/-- The pair `(s·L.ω₂, t·L.ω₁)`. -/
+noncomputable def swapPair (L : PeriodPair) (s t : ℂ) (hs : s = t ∨ s = -t) (ht : t ≠ 0) :
+    PeriodPair where
+  ω₁ := s * L.ω₂
+  ω₂ := t * L.ω₁
+  indep := by
+    have h := L.indep
+    rw [LinearIndependent.pair_iff] at h ⊢
+    intro x y hxy
+    simp only [Complex.real_smul] at hxy
+    rcases hs with rfl | rfl
+    · have := h y x (by
+        simp only [Complex.real_smul]
+        exact mul_left_cancel₀ ht (by linear_combination hxy))
+      exact ⟨this.2, this.1⟩
+    · have := h y (-x) (by
+        simp only [Complex.real_smul]
+        push_cast
+        exact mul_left_cancel₀ ht (by linear_combination hxy))
+      exact ⟨neg_eq_zero.1 this.2, this.1⟩
+
+/-- The pair `(L.ω₁, −L.ω₂)`. -/
+noncomputable def negPair (L : PeriodPair) : PeriodPair where
+  ω₁ := L.ω₁
+  ω₂ := -L.ω₂
+  indep := by
+    have h := L.indep
+    rw [LinearIndependent.pair_iff] at h ⊢
+    intro x y hxy
+    have := h x (-y) (by rw [← hxy]; simp)
+    exact ⟨this.1, neg_eq_zero.1 this.2⟩
+
+theorem isScaled_negPair (L : PeriodPair) : IsScaled 1 L (negPair L) := by
+  intro x
+  rw [one_mul, PeriodPair.mem_lattice, PeriodPair.mem_lattice]
+  constructor
+  · rintro ⟨m, n, h⟩
+    exact ⟨m, -n, by rw [← h, negPair]; push_cast; ring⟩
+  · rintro ⟨m, n, h⟩
+    exact ⟨m, -n, by rw [← h, negPair]; push_cast; ring⟩
+
+end Homothety
+
 /-! ### The functions of the pages: the half-periods `ω₁`, `ω₂`, `ω₃ = −ω₁ − ω₂` -/
 
 section Pages
@@ -1565,6 +1717,333 @@ theorem p73_derivatives {z : ℂ} (hz : z + hω₁ L ∉ L.lattice) :
   obtain ⟨h2, h3⟩ := (p71_cn₁_dn₁ L).1 z hz
   exact ⟨h1, T.hasDerivAt_cnAt hz, T.swap.hasDerivAt_cnAt hz, by
     rw [h1.deriv, mul_pow, h2, h3]⟩
+
+/-! #### Pages 65–69 and 72: the normalised case `e₂ − e₁ = 1` -/
+
+section Normalised
+
+variable {L : PeriodPair}
+
+theorem IsLegendre.k_sq (h : IsLegendre L) : e₃ L - e₁ L = k₁ L ^ 2 := by
+  rw [(p70_sn₁ L).2.2.2.2.2.2.2, h, mul_one]
+
+/-- **Page 66** (« Les deux formules impliquent une identité »), for every lattice:
+`(℘z − e₁)(℘(z − ω₁) − e₁)` is the constant `k₁² = e^{2η₁ω₁}/σ⁴ω₁ = 3e₁² − g₂/4`, for `z` and
+`z − ω₁` not periods. -/
+@[montpellier "62, 66"]
+theorem p66_identity (L : PeriodPair) :
+    (∀ z ∉ L.lattice, z - hω₁ L ∉ L.lattice →
+      (℘[L] z - e₁ L) * (℘[L] (z - hω₁ L) - e₁ L) = k₁ L ^ 2) ∧
+      k₁ L ^ 2 = exp (2 * η L (hω₁ L) * hω₁ L) / weierstrassSigma L (hω₁ L) ^ 4 ∧
+      k₁ L ^ 2 = 3 * e₁ L ^ 2 - L.g₂ / 4 := by
+  have T := triple L
+  obtain ⟨h1, -, -, -, -, h2, h3, h4⟩ := p70_sn₁ L
+  have hk : k₁ L ≠ 0 := T.ha.kAt_ne_zero
+  refine ⟨fun z hz hz1 => ?_, ?_, ?_⟩
+  · have h5 := h1 z hz
+    have h6 := h2 z hz1
+    have h7 : ℘[L] z - e₁ L ≠ 0 := by
+      rw [e₁, T.ha.weierstrassP_sub_e hz]
+      exact pow_ne_zero 2 (div_ne_zero
+        (fun h => hz1 (T.ha.sub_mem_iff.2 (T.ha.sigmaAt_eq_zero_iff.1 h)))
+        (weierstrassSigma_ne_zero L hz))
+    rw [h5] at h6
+    field_simp at h6
+    linear_combination -h6
+  · rw [h3, div_pow, neg_sq, ← exp_natCast_mul, ← pow_mul]
+    ring_nf
+  · obtain ⟨h5, h6, -⟩ := T.e_sum
+    rw [h4, h6, e₁, e₂, e₃]
+    linear_combination -℘[L] (hω₁ L) * 1 * h5 * 2
+
+/-- **Page 72, (1), (2)**, **page 65** (the definition of `sn`) and **page 66, (2)–(5)**: for a
+lattice with `e₂ − e₁ = 1`, put `k = k₁`. Then `e₃ − e₁ = k²`, `e₁ = −(1 + k²)/3`,
+`e₂ = (2 − k²)/3`, `e₃ = (2k² − 1)/3`; `sn = sn₁` satisfies `sn'² = (1 − sn²)(1 − k²sn²)` off the
+poles, `sn 0 = 0`, `sn' 0 = 1`; `sn²z = 1/(℘z − e₁)` off the periods,
+`sn²z = (1/k²)(℘(z − ω₁) − e₁)` off the poles, and `sn z · sn(z + ω₁) = 1/k`. Page 72 writes `z`
+for `sn z` on the right of (1). The page starts from `k`; that every `k` with `k² ≠ 0, 1` comes
+from such a lattice is the inversion problem, not proved here. -/
+@[montpellier "62, 72", montpellier "62, 65", montpellier "62, 66"]
+theorem p72_sn (h : IsLegendre L) :
+    (e₃ L - e₁ L = k₁ L ^ 2 ∧ e₁ L = -(1 + k₁ L ^ 2) / 3 ∧ e₂ L = (2 - k₁ L ^ 2) / 3 ∧
+      e₃ L = (2 * k₁ L ^ 2 - 1) / 3) ∧
+      (∀ z, z + hω₁ L ∉ L.lattice → DifferentiableAt ℂ (sn₁ L) z ∧
+        deriv (sn₁ L) z ^ 2 = (1 - sn₁ L z ^ 2) * (1 - k₁ L ^ 2 * sn₁ L z ^ 2)) ∧
+      sn₁ L 0 = 0 ∧ HasDerivAt (sn₁ L) 1 0 ∧
+      (∀ z ∉ L.lattice, sn₁ L z ^ 2 = 1 / (℘[L] z - e₁ L)) ∧
+      (∀ z, z - hω₁ L ∉ L.lattice →
+        sn₁ L z ^ 2 = 1 / k₁ L ^ 2 * (℘[L] (z - hω₁ L) - e₁ L)) ∧
+      ∀ z ∉ L.lattice, z + hω₁ L ∉ L.lattice → sn₁ L z * sn₁ L (z + hω₁ L) = 1 / k₁ L := by
+  have T := triple L
+  have hk := h.k_sq
+  obtain ⟨h1, h2, -, -, h5, h6, -, -⟩ := p70_sn₁ L
+  have hs : e₁ L + e₂ L + e₃ L = 0 := T.e_sum.1
+  have he : e₂ L - e₁ L = 1 := h
+  refine ⟨⟨hk, ?_, ?_, ?_⟩, fun z hz => ?_, snAt_zero _, h2, h1, h6, h5⟩
+  · linear_combination (hs - he - hk) / 3
+  · linear_combination (hs + 2 * he - hk) / 3
+  · linear_combination (hs - he + 2 * hk) / 3
+  · obtain ⟨h7, -, -, h8⟩ := p73_derivatives L hz
+    exact ⟨h7.differentiableAt, by rw [h8, he, hk, one_mul]⟩
+
+/-- **Page 72, (5)**: `sn(z + 2ω₂) = −sn z`, as on p. 67, (7), p. 70, (4), and in the sentence
+that follows (5) on the page. -/
+theorem p72_period_corrected (L : PeriodPair) (z : ℂ) :
+    sn₁ L (z + 2 * hω₂ L) = -sn₁ L z := (p70_table L z).2.1
+
+/-- **Page 72, (5)**, second line, as written: « `sn(z + 2ω₂) = sn z` », without the sign that
+the sentence after the table announces (« donne un changement de signe ») and that p. 67, (7) and
+p. 70, (4) have. It fails for every lattice, at `z = ω₂`; the statement with the sign is
+`p72_period_corrected`. -/
+@[montpellier "62, 72"]
+theorem p72_period_fails (L : PeriodPair) :
+    ¬ ∀ z, sn₁ L (z + 2 * hω₂ L) = sn₁ L z := by
+  intro h
+  have h1 := h (hω₂ L)
+  rw [p72_period_corrected] at h1
+  exact (triple L).snAt_ne_zero (CharZero.neg_eq_self_iff.1 h1)
+
+/-- **Page 67**: in the normalised case, `sn'` vanishes at `ω₂` and `ω₃`, `sn²ω₂ = 1`; if
+`sn ω₂ = 1` then `sn(−ω₂) = −1`, `sn(ω₁ + ω₂) = 1/k` and `sn ω₃ = −1/k` (also p. 72, end). -/
+@[montpellier "62, 67", montpellier "62, 72"]
+theorem p67_values (h : IsLegendre L) :
+    sn₁ L (hω₂ L) ^ 2 = 1 ∧ HasDerivAt (sn₁ L) 0 (hω₂ L) ∧ HasDerivAt (sn₁ L) 0 (hω₃ L) ∧
+      (sn₁ L (hω₂ L) = 1 → sn₁ L (-hω₂ L) = -1 ∧ HasDerivAt (sn₁ L) 0 (-hω₂ L) ∧
+        sn₁ L (hω₁ L + hω₂ L) = 1 / k₁ L ∧ sn₁ L (hω₃ L) = -1 / k₁ L) := by
+  have T := triple L
+  obtain ⟨-, -, h3, -, h5, h6⟩ := p70_values L
+  refine ⟨by rw [h3, h, div_one], h5, h6, fun h1 => ?_⟩
+  have h2 : sn₁ L (hω₁ L + hω₂ L) = 1 / k₁ L := by
+    have := T.ha.snAt_add_self (hω₂ L)
+    rw [show snAt L (hω₁ L) (hω₂ L) = 1 from h1, mul_one, add_comm] at this
+    exact this
+  refine ⟨by rw [sn₁, T.ha.snAt_neg]; exact congrArg _ h1, ?_, h2, ?_⟩
+  · have h7 := HasDerivAt.scomp (-hω₂ L) (g₁ := sn₁ L) (h := fun z => -z) (h' := -1) (g₁' := 0)
+      (by rw [neg_neg]; exact h5) (hasDerivAt_neg _)
+    rw [smul_zero] at h7
+    have h8 := h7.neg
+    rw [neg_zero] at h8
+    refine h8.congr_of_eventuallyEq (.of_forall fun z => ?_)
+    simp only [Pi.neg_apply, Function.comp_apply]
+    rw [sn₁, sn₁, T.ha.snAt_neg, neg_neg]
+  · rw [show hω₃ L = -(hω₁ L + hω₂ L) by rw [hω₁, hω₂, hω₃]; ring, sn₁, T.ha.snAt_neg]
+    rw [sn₁] at h2
+    rw [h2, neg_div]
+
+/-- **Page 67** (« en choisissant convenablement le signe de `ω₂`, on aura `sn ω₂ = 1` ») and
+p. 72: replacing `ω₂` by `−ω₂` changes neither the lattice nor `sn`, and one of the two choices
+gives `sn ω₂ = 1`. -/
+@[montpellier "62, 67"]
+theorem p67_choice (h : IsLegendre L) : ∃ L' : PeriodPair, L'.ω₁ = L.ω₁ ∧
+    (L'.ω₂ = L.ω₂ ∨ L'.ω₂ = -L.ω₂) ∧ L'.lattice = L.lattice ∧ sn₁ L' = sn₁ L ∧
+      IsLegendre L' ∧ sn₁ L' (hω₂ L') = 1 := by
+  rcases mul_self_eq_one_iff.1 ((sq _).symm.trans (p67_values h).1) with h1 | h1
+  · exact ⟨L, rfl, Or.inl rfl, rfl, rfl, h, h1⟩
+  · have hs := isScaled_negPair L
+    have hsn : sn₁ (negPair L) = sn₁ L := by
+      funext z
+      have := snAt_scale one_ne_zero hs (hω₁ L) z
+      simp only [one_mul] at this
+      exact this
+    have hP : ∀ {z}, z ∉ L.lattice → ℘[negPair L] z = ℘[L] z := by
+      intro z hz
+      have := weierstrassP_scale one_ne_zero hs hz
+      simpa using this
+    have hω : hω₂ (negPair L) = -hω₂ L := by rw [hω₂, hω₂, negPair, neg_div]
+    refine ⟨negPair L, rfl, Or.inr rfl, ?_, hsn, ?_, ?_⟩
+    · ext z
+      have := hs z
+      rwa [one_mul] at this
+    · rw [IsLegendre, e₁, e₂, hω, PeriodPair.weierstrassP_neg,
+        show hω₁ (negPair L) = hω₁ L from rfl, hP (triple L).hb.notMem, hP (triple L).ha.notMem]
+      exact h
+    · rw [hsn, hω, sn₁, (triple L).ha.snAt_neg]
+      rw [sn₁] at h1
+      rw [h1, neg_neg]
+
+/-- **Page 68, (8)**: `cn²z = 1 − sn²z = (℘z − e₂)/(℘z − e₁) = −(1/k²)(℘(z − ω₁) − e₃)` and
+`dn²z = 1 − k²sn²z = (℘z − e₃)/(℘z − e₁) = −(℘(z − ω₁) − e₂)`, `cn 0 = dn 0 = 1`; the first
+members off the poles, the others where they make sense. -/
+@[montpellier "62, 68"]
+theorem p68_cn_dn (h : IsLegendre L) :
+    (∀ z, z + hω₁ L ∉ L.lattice →
+      cn₁ L z ^ 2 = 1 - sn₁ L z ^ 2 ∧ dn₁ L z ^ 2 = 1 - k₁ L ^ 2 * sn₁ L z ^ 2 ∧
+      cn₁ L z ^ 2 = -(1 / k₁ L ^ 2) * (℘[L] (z - hω₁ L) - e₃ L) ∧
+      dn₁ L z ^ 2 = -(℘[L] (z - hω₁ L) - e₂ L)) ∧
+    (∀ z ∉ L.lattice, cn₁ L z ^ 2 = (℘[L] z - e₂ L) / (℘[L] z - e₁ L) ∧
+      dn₁ L z ^ 2 = (℘[L] z - e₃ L) / (℘[L] z - e₁ L)) ∧
+    cn₁ L 0 = 1 ∧ dn₁ L 0 = 1 := by
+  obtain ⟨h1, h2, h3, h4, -⟩ := p71_cn₁_dn₁ L
+  have hk := h.k_sq
+  have he : e₂ L - e₁ L = 1 := h
+  have hk0 : k₁ L ≠ 0 := (triple L).ha.kAt_ne_zero
+  refine ⟨fun z hz => ?_, h2, h3, h4⟩
+  obtain ⟨h5, h6⟩ := h1 z hz
+  have h7 := (p72_sn h).2.2.2.2.2.1 z fun h => hz ((triple L).ha.sub_mem_iff.1 h)
+  rw [he, one_mul] at h5
+  rw [hk] at h6
+  refine ⟨h5, h6, ?_, ?_⟩
+  · rw [h5, h7]
+    field_simp
+    linear_combination -hk
+  · rw [h6, h7]
+    field_simp
+    linear_combination -he
+
+/-- **Page 68, (10)**, as read: « `cn(z + 2ω₂) = cn z` », « `cn(z + 2ω₃) = −cn z` » and the
+periods `2ω₂`, `4ω₁`, `4ω₃` of `cn`. With (9) of the same page they fail for every lattice, at
+`z = 0`: `ω₂` and `ω₃` are exchanged there, and the transcription marks several of these indices as
+hard to read. The table (7) of p. 71 has them right (`p71_table`). -/
+@[montpellier "62, 68"]
+theorem p68_cn_table_fails (L : PeriodPair) :
+    (¬ ∀ z, cn₁ L (z + 2 * hω₂ L) = cn₁ L z) ∧ ¬ ∀ z, cn₁ L (z + 2 * hω₃ L) = -cn₁ L z := by
+  have h0 : cn₁ L 0 = 1 := (p71_cn₁_dn₁ L).2.2.1
+  obtain ⟨-, -, h1, h2, -⟩ := (p71_table L 0).1
+  constructor
+  · intro h
+    have := h 0
+    rw [h1, h0] at this
+    norm_num at this
+  · intro h
+    have := h 0
+    rw [h2, h0] at this
+    norm_num at this
+
+/-- **Page 69, (11)–(13)**: the derivatives of `sn`, `cn`, `dn` off the poles, the three quadratic
+relations, and the equations of `cn` and `dn`. -/
+@[montpellier "62, 69"]
+theorem p69_derivatives (h : IsLegendre L) {z : ℂ} (hz : z + hω₁ L ∉ L.lattice) :
+    (HasDerivAt (sn₁ L) (cn₁ L z * dn₁ L z) z ∧ HasDerivAt (cn₁ L) (-sn₁ L z * dn₁ L z) z ∧
+      HasDerivAt (dn₁ L) (-k₁ L ^ 2 * sn₁ L z * cn₁ L z) z) ∧
+    (cn₁ L z ^ 2 + sn₁ L z ^ 2 = 1 ∧ dn₁ L z ^ 2 + k₁ L ^ 2 * sn₁ L z ^ 2 = 1 ∧
+      dn₁ L z ^ 2 - k₁ L ^ 2 * cn₁ L z ^ 2 = 1 - k₁ L ^ 2) ∧
+    deriv (cn₁ L) z ^ 2 = (1 - cn₁ L z ^ 2) * (1 - k₁ L ^ 2 + k₁ L ^ 2 * cn₁ L z ^ 2) ∧
+      deriv (dn₁ L) z ^ 2 = (1 - dn₁ L z ^ 2) * (dn₁ L z ^ 2 - (1 - k₁ L ^ 2)) := by
+  obtain ⟨h1, h2, h3, -⟩ := p73_derivatives L hz
+  obtain ⟨h4, h5, -⟩ := (p68_cn_dn h).1 z hz
+  have he : e₂ L - e₁ L = 1 := h
+  rw [he, neg_one_mul] at h2
+  rw [h.k_sq] at h3
+  have h6 : cn₁ L z ^ 2 + sn₁ L z ^ 2 = 1 := by rw [h4]; ring
+  have h7 : dn₁ L z ^ 2 + k₁ L ^ 2 * sn₁ L z ^ 2 = 1 := by rw [h5]; ring
+  obtain ⟨h8, h9, h10, -⟩ := Folder62Classical.p69_thirteen h1.deriv h2.deriv h3.deriv h6 h7
+  exact ⟨⟨h1, h2, h3⟩, ⟨h6, h7, h10⟩, h8, h9⟩
+
+/-- `ε = e^{η₁ω₂ − η₂ω₁}` is `i` when `(ω₁, ω₂)` is direct, by Legendre's relation. -/
+theorem epsAt_eq_I (L : PeriodPair) (h : 0 < (L.ω₂ / L.ω₁).im) :
+    epsAt L (hω₁ L) (hω₂ L) (hω₃ L) = I := by
+  have h1 := p62_legendre L h
+  rw [(triple L).epsAt_eq, show weierstrassZeta L (hω₁ L) * hω₂ L -
+    weierstrassZeta L (hω₂ L) * hω₁ L = π / 2 * I by
+      rw [hω₁, hω₂]; linear_combination h1, exp_mul_I, ← ofReal_ofNat, ← ofReal_div,
+    ← ofReal_cos, ← ofReal_sin, Real.cos_pi_div_two, Real.sin_pi_div_two]
+  simp
+
+/-- `ε = −i` when `(ω₂, ω₁)` is direct. -/
+theorem epsAt_eq_neg_I (L : PeriodPair) (h : 0 < (L.ω₁ / L.ω₂).im) :
+    epsAt L (hω₁ L) (hω₂ L) (hω₃ L) = -I := by
+  have T := triple L
+  let L' : PeriodPair := swapPair L 1 1 (Or.inl rfl) one_ne_zero
+  have hs : IsScaled 1 L L' := isScaled_swap (Or.inl rfl) one_ne_zero rfl rfl
+  have h1 := p62_legendre L' (by simpa [L', swapPair] using h)
+  have h2 := zeta_scale one_ne_zero hs (hω₁ L)
+  have h3 := zeta_scale one_ne_zero hs (hω₂ L)
+  rw [show L'.ω₁ = L.ω₂ from one_mul _, show L'.ω₂ = L.ω₁ from one_mul _] at h1
+  simp only [one_mul, inv_one, hω₁, hω₂] at h2 h3
+  rw [h2, h3] at h1
+  rw [T.epsAt_eq, show weierstrassZeta L (hω₁ L) * hω₂ L -
+    weierstrassZeta L (hω₂ L) * hω₁ L = -(π / 2 * I) by
+      rw [hω₁, hω₂]; linear_combination -h1, exp_neg, exp_mul_I, ← ofReal_ofNat, ← ofReal_div,
+    ← ofReal_cos, ← ofReal_sin, Real.cos_pi_div_two, Real.sin_pi_div_two]
+  simp
+
+/-- **Page 71**, the residues at `ω₁` (« Si la disposition des vecteurs `ω₁`, `ω₂` est
+directe »): `i/(k₁sn₁ω₂)` for `cn₁`, `−i/(k₁sn₁ω₃)` for `dn₁`. Their squares are `−1/(e₃ − e₁)`
+and `−1/(e₂ − e₁)`, so they are `±i/√(e₃ − e₁)`, `±i/√(e₂ − e₁)`; the page's second members have
+the root in the numerator (`p71_residue_fails`). -/
+@[montpellier "62, 71"]
+theorem p71_residues (L : PeriodPair) (h : 0 < (L.ω₂ / L.ω₁).im) :
+    Tendsto (fun z => (z - hω₁ L) * cn₁ L z) (𝓝[≠] hω₁ L)
+        (𝓝 (I / (k₁ L * sn₁ L (hω₂ L)))) ∧
+      Tendsto (fun z => (z - hω₁ L) * dn₁ L z) (𝓝[≠] hω₁ L)
+        (𝓝 (-I / (k₁ L * sn₁ L (hω₃ L)))) ∧
+      (I / (k₁ L * sn₁ L (hω₂ L))) ^ 2 = -1 / (e₃ L - e₁ L) ∧
+      (-I / (k₁ L * sn₁ L (hω₃ L))) ^ 2 = -1 / (e₂ L - e₁ L) := by
+  have T := triple L
+  have h1 := T.resAt_eq
+  have h2 := T.swap.resAt_eq
+  rw [T.epsAt_swap, epsAt_eq_I L h] at h2
+  rw [epsAt_eq_I L h] at h1
+  have h3 := T.tendsto_cnAt
+  have h4 := T.swap.tendsto_cnAt
+  have h5 := T.resAt_sq
+  have h6 := T.swap.resAt_sq
+  rw [h1] at h3 h5
+  rw [h2] at h4 h6
+  exact ⟨h3, h4, h5, h6⟩
+
+/-- **Pages 68–69**, poles and special values, in the normalised case with `sn ω₂ = 1` and
+`(ω₁, ω₂)` direct: the residues at `ω₁` (the transcription reads « `ω₂` ») are `i/k` for `cn` and
+`i` for `dn`, opposite at `−ω₁`; `cn'ω₂ = −dn ω₂`, `dn²ω₂ = 1 − k²`, `dn'ω₂ = 0`;
+`cn ω₃ = −(i/k)cn'ω₂`, `cn'ω₃ = 0`; `dn'ω₃ = k cn ω₃ = −i cn'ω₂`. -/
+@[montpellier "62, 68", montpellier "62, 69"]
+theorem p68_values (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) (h : 0 < (L.ω₂ / L.ω₁).im) :
+    (Tendsto (fun z => (z - hω₁ L) * cn₁ L z) (𝓝[≠] hω₁ L) (𝓝 (I / k₁ L)) ∧
+      Tendsto (fun z => (z - hω₁ L) * dn₁ L z) (𝓝[≠] hω₁ L) (𝓝 I) ∧
+      Tendsto (fun z => (z - -hω₁ L) * cn₁ L z) (𝓝[≠] (-hω₁ L)) (𝓝 (-(I / k₁ L))) ∧
+      Tendsto (fun z => (z - -hω₁ L) * dn₁ L z) (𝓝[≠] (-hω₁ L)) (𝓝 (-I))) ∧
+    (HasDerivAt (cn₁ L) (-dn₁ L (hω₂ L)) (hω₂ L) ∧ dn₁ L (hω₂ L) ^ 2 = 1 - k₁ L ^ 2 ∧
+      HasDerivAt (dn₁ L) 0 (hω₂ L)) ∧
+    (cn₁ L (hω₃ L) = I / k₁ L * dn₁ L (hω₂ L) ∧ HasDerivAt (cn₁ L) 0 (hω₃ L)) ∧
+    HasDerivAt (dn₁ L) (k₁ L * cn₁ L (hω₃ L)) (hω₃ L) ∧
+      k₁ L * cn₁ L (hω₃ L) = I * dn₁ L (hω₂ L) := by
+  have T := triple L
+  have hk0 : k₁ L ≠ 0 := T.ha.kAt_ne_zero
+  obtain ⟨-, -, -, h2⟩ := p67_values hL
+  have h3 := (h2 h1).2.2.2
+  obtain ⟨r1, r2, -, -⟩ := p71_residues L h
+  rw [h1, mul_one] at r1
+  rw [h3, show -I / (k₁ L * (-1 / k₁ L)) = I by field_simp] at r2
+  have hb : hω₂ L + hω₁ L ∉ L.lattice := by rw [add_comm]; exact T.add_notMem
+  have hc : hω₃ L + hω₁ L ∉ L.lattice := by rw [add_comm]; exact T.swap.add_notMem
+  have hneg : ∀ {f : ℂ → ℂ} {r : ℂ}, (∀ z, f (-z) = f z) →
+      Tendsto (fun z => (z - hω₁ L) * f z) (𝓝[≠] hω₁ L) (𝓝 r) →
+      Tendsto (fun z => (z - -hω₁ L) * f z) (𝓝[≠] (-hω₁ L)) (𝓝 (-r)) := by
+    intro f r hf hr
+    have hm : Tendsto (fun z : ℂ => -z) (𝓝[≠] (-hω₁ L)) (𝓝[≠] hω₁ L) := by
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+      · have := (continuous_neg (G := ℂ)).tendsto (-hω₁ L)
+        rw [neg_neg] at this
+        exact this.mono_left nhdsWithin_le_nhds
+      · filter_upwards [self_mem_nhdsWithin] with z hz hz'
+        exact hz (by rw [Set.mem_singleton_iff] at hz' ⊢; rw [← hz', neg_neg])
+    refine ((hr.comp hm).neg).congr fun z => ?_
+    simp only [Function.comp_apply, hf]
+    ring
+  obtain ⟨⟨-, d2, d3⟩, -⟩ := p69_derivatives hL hb
+  obtain ⟨⟨-, d5, d6⟩, -⟩ := p69_derivatives hL hc
+  have cb : cn₁ L (hω₂ L) = 0 := by
+    rw [cn₁, cnAt, T.hb.sigmaAt_eq_zero_iff.2 T.hb.add_self_mem, zero_div]
+  have dc : dn₁ L (hω₃ L) = 0 := by
+    rw [dn₁, cnAt, T.hc.sigmaAt_eq_zero_iff.2 T.hc.add_self_mem, zero_div]
+  have hv : cn₁ L (hω₃ L) = I / k₁ L * dn₁ L (hω₂ L) := by
+    have h4 := T.cnAt_add_left hb
+    rw [show hω₂ L + hω₁ L = -hω₃ L by linear_combination T.sum, cnAt_neg T.ha T.hb,
+      show snAt L (hω₁ L) (hω₂ L) = 1 from h1, div_one, T.resAt_eq,
+      epsAt_eq_I L h, show snAt L (hω₁ L) (hω₂ L) = 1 from h1, mul_one] at h4
+    exact h4
+  rw [h1, neg_one_mul] at d2
+  rw [cb, mul_zero] at d3
+  rw [dc, mul_zero] at d5
+  rw [h3, show -k₁ L ^ 2 * (-1 / k₁ L) * cn₁ L (hω₃ L) = k₁ L * cn₁ L (hω₃ L) by
+    field_simp] at d6
+  refine ⟨⟨r1, r2, hneg (cnAt_neg T.ha T.hb) r1, hneg (cnAt_neg T.ha T.hc) r2⟩, ⟨d2, ?_, d3⟩,
+    ⟨hv, d5⟩, d6, ?_⟩
+  · have := ((p68_cn_dn hL).1 _ hb).2.1
+    rw [this, h1]; ring
+  · rw [hv]; field_simp
+
+end Normalised
 
 end Pages
 
