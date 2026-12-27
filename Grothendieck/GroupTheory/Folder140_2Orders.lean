@@ -13,8 +13,9 @@ import Grothendieck.Attr
 
 * **Page 214**, « Théorème bien connu », condition a): for `(g, ν) ∈ ℕ × ℕ`, `2g + ν ≥ 3` iff
   `(g, ν)` is none of the four exceptional cases `(1, 0)`, `(0, 0)`, `(0, 1)`, `(0, 2)`
-  (`two_g_add_nu_iff`). The equivalence with the non-commutativity of `π₁(U_{g,ν})` and the
-  contractibility of the Teichmüller spaces are not formalised.
+  (`two_g_add_nu_iff`). The equivalence with the non-commutativity of `π₁(U_{g,ν})` is, on the
+  presentation of this group, in `Folder140_2Surface`; the conditions on the automorphism groups
+  `A_{g,ν}` are not formalised.
 * **Page 542**, Proposition: the two critical orbits of `Γ_n` on `M_{1,1}[n]` (`n ≠ 1, 2`) have
   stabilisers `ℤ/4` and `ℤ/6`, and in `Γ′_n = Γ_n/{±1}` (16) `ℤ/2` and `ℤ/3`. Their generators
   are the images of `S = (0 −1; 1 0)` and `ST = (0 −1; 1 1)`; here: in `SL(2, ℤ/n)`, `n ≥ 3`,

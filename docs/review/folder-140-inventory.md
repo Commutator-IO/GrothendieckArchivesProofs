@@ -49,6 +49,8 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 [`Grothendieck/GroupTheory/Folder140_2Klein.lean`](../../Grothendieck/GroupTheory/Folder140_2Klein.lean) (also `F140_2`),
 [`Grothendieck/GroupTheory/Folder140_2Orders.lean`](../../Grothendieck/GroupTheory/Folder140_2Orders.lean) (also `F140_2`),
 [`Grothendieck/GroupTheory/Folder140_2Profinite.lean`](../../Grothendieck/GroupTheory/Folder140_2Profinite.lean) (also `F140_2`),
+[`Grothendieck/GroupTheory/Folder140_2Surface.lean`](../../Grothendieck/GroupTheory/Folder140_2Surface.lean) (also `F140_2`),
+[`Grothendieck/GroupTheory/Folder140_4Tower.lean`](../../Grothendieck/GroupTheory/Folder140_4Tower.lean) (`F140_4T`),
 [`Grothendieck/GroupTheory/Folder141.lean`](../../Grothendieck/GroupTheory/Folder141.lean) (`F141`) and
 [`Grothendieck/GroupTheory/Folder141Schreier.lean`](../../Grothendieck/GroupTheory/Folder141Schreier.lean) (also `F141`),
 [`Grothendieck/GroupTheory/Folder141Cartographic.lean`](../../Grothendieck/GroupTheory/Folder141Cartographic.lean) (`F141.Carto`), and for the neighbouring folders of the
@@ -96,7 +98,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 139–149 | Théorème, « Lemme fondamental », Théorème, Corollaire-Scholie: a finite group acting faithfully on a surface; fixed points ↔ conjugacy classes of splittings of `1 → π → ℰ → Γ → 1` | M | — | located via Kokuno, not checked |
 | 193, 197 | a direct automorphism of finite order normalising a loop subgroup is the identity; the normaliser of a finite subgroup of `Aut_lac(π)⁰` is its centraliser | M | — | located via Kokuno, not checked |
 | 212 | `Ũ_{g,ν}` simply connected; `B_{g,ν}/B°_{g,ν} ≃ Π_{g,ν}` | M | — | located via Kokuno, not checked |
-| 214 | « Théorème bien connu »: `2g + ν ≥ 3` ⇔ `(g, ν)` is not `(1,0), (0,0), (0,1), (0,2)` ⇔ `π₁(U_{g,ν})` non-abelian | E + M | — | checked; the arithmetic equivalence **done**: `F140_2.two_g_add_nu_iff`; the `π₁` one M |
+| 214 | « Théorème bien connu »: `2g + ν ≥ 3` ⇔ `(g, ν)` is not `(1,0), (0,0), (0,1), (0,2)` ⇔ `π₁(U_{g,ν})` non-abelian | E + M | Tau Ceti's `SurfaceGroup.Orientable` | checked; the arithmetic equivalence **done**: `F140_2.two_g_add_nu_iff`; the `π₁` one **done** for the group of the classical presentation: `F140_2.nonabelian_iff`, `F140_2.abelian_iff` (Folder140_2Surface.lean). Not proved: that `π₁(U_{g,ν})` has this presentation; the conditions c), d) of the page on `A_{g,ν}` |
 | 220 | « Théorème bien connu »: `Γ_{g,ν} ≃ Autext_lac(Π_{g,ν})` in the anabelian case (Dehn–Nielsen–Baer); Corollaire p. 221 | M | — | checked |
 | 226, 227 | `Γ⁺_{0,3} ≃ 𝔖₃`, `Γ_{0,3} ≃ 𝔖₃ × {±1}`, `Γ_{0,1} ≃ {±1}` | M | — | located via Kokuno, not checked |
 | 229 | the isotopy category of surfaces of type `(g, ν)` is equivalent to that of exterior loop groups of that type | M | — | located via Kokuno, not checked |
@@ -170,8 +172,8 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 13, 15 | Proposition and Corollaire: `S₀ = V(n)`, extension of `𝔼¹_U → G_U` | M | — | located via Kokuno, not checked |
 | 31 | Théorème: schematic envelope of a metabelian discrete group | M | — | located via Kokuno, not checked |
 | 56 | Proposition: the functions `ν₂`, `ν₃`, `ε₃` on `𝕆_{12}^*` | M | — | located via Kokuno, not checked |
-| 65 | Proposition: the tower `SL(2, ℤ) ⊃ Π[2] ⊃ Π₀ ⊃ Π₀₀` (indices 6, 2, 3); `SL(2, ℤ/12) ≃ SL(2, ℤ/4) × SL(2, ℤ/3)`, of order `48 × 24`, and the tower of orders `8 × 24`, `4 × 24`, `4 × 8`; (117 a) `𝔰𝔩(2, 𝔽₂) ≃ Ker(SL(2, ℤ/4) → SL(2, ℤ/2))` | E | `Matrix.SpecialLinearGroup`, CRT | checked; **done** for `SL(2, ℤ/12)`: `F140_4.sl12Equiv`, `F140_4.card_sl4`, `F140_4.card_sl3`, `F140_4.card_sl12`; (117 a) is `F140_2.sGammaEquiv`; the towers not formalised |
-| 66 | Corollaire: `GL(2, ℤ) → GL(2, ℤ/12)/…` | R | — | located via Kokuno, not checked |
+| 65 | Proposition: the tower `SL(2, ℤ) ⊃ Π[2] ⊃ Π₀ ⊃ Π₀₀` (indices 6, 2, 3); `SL(2, ℤ/12) ≃ SL(2, ℤ/4) × SL(2, ℤ/3)`, of order `48 × 24`, and the tower of orders `8 × 24`, `4 × 24`, `4 × 8`; (117 a) `𝔰𝔩(2, 𝔽₂) ≃ Ker(SL(2, ℤ/4) → SL(2, ℤ/2))` | E | `Matrix.SpecialLinearGroup`, CRT | checked; **done** for `SL(2, ℤ/12)`: `F140_4.sl12Equiv`, `F140_4.card_sl4`, `F140_4.card_sl3`, `F140_4.card_sl12`; (117 a) is `F140_2.sGammaEquiv`; the towers (Folder140_4Tower.lean): `F140_4T.index_tower`, `F140_4T.index_Pi00`, `F140_4T.commutator_le`, `F140_4T.normal_GL`, `F140_4T.quotGammaEquiv`; `F140_4T.card_tower`, `F140_4T.index_towerB`; (117 b, c): `F140_4T.sl2F2'_supplement`, `F140_4T.mem_V_iff_lam`, `F140_4T.sylow_eq`, `F140_4T.ker_eq_syl`. Under `Syl₂` the page writes `≃ D₄`; the group is the quaternion group of order 8 (`F140_4T.sylEquiv`, ours) |
+| 66 | the tower of p. 65 in `SL(2, ℤ)` is the inverse image of the finite one; Corollaire: `GL(2, ℤ) → GL(2, ℤ/12)/Π₀₀^•` factors through `GL(2, ℤ)/[Π₀, Π₀]`, and the inverse image of `Π₀₀^•` is `Π₀₀` | E | — | checked; **done** (Folder140_4Tower.lean): `F140_4T.comap_PiB`, `F140_4T.comap_Pi0B`, `F140_4T.comap_Pi00B`, `F140_4T.corollaire_p66`, `F140_4T.commutator_not_le` (margin) |
 | 80, 81 | Proposition and Corollaires 1–4 on `G^♮_{ρ,σ}`, `N_ρ`, exact sequence (172) | M | — | located via Kokuno, not checked |
 | 108–117 | extensions `𝔖⁺/μ` of `𝔖₃` by `M`: split, splittings a torsor under `M`; `G_{ρ,σ}` of `𝕆_{12}^* × H⁺` by `M` not split | M | — | located via Kokuno, not checked |
 | 129, 132 | Proposition (topos with a geometric point, discrete or profinite context); Corollaire: `M^Γ = H¹(Γ̃, M) = 0` | M | — | located via Kokuno, not checked |
