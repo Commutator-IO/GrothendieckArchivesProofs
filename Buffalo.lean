@@ -67,6 +67,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08c
 public import Buffalo.AlgebraicGeometry.AGPart09
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09EffectiveDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart09FiniteExtension
 public import Buffalo.AlgebraicGeometry.AGPart09a
 public import Buffalo.AlgebraicGeometry.AGPart09b
 public import Buffalo.AlgebraicGeometry.AGPart09boards
