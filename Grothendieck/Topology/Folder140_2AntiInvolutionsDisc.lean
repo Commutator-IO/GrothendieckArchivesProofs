@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
 module
 
 public import TauCeti.Analysis.Complex.Conformal.UnitDisc.Automorphism.Group
@@ -32,6 +37,11 @@ with `|u| = 1`. The involution then has the fixed point `a'/(1 + √(1 - |a'|²)
 and an automorphism brings this point to `0`; an antiholomorphic involution which fixes `0` is
 `z ↦ v z̄`, and a rotation brings it to `z ↦ z̄`. The classification comes from the library
 Tau Ceti; no file on the Weierstrass functions is used.
+
+## References
+
+* A. Grothendieck, folder 140-2 (*La Longue Marche à travers la théorie de Galois*),
+  p. 439, facsimile
 -/
 
 @[expose] public noncomputable section

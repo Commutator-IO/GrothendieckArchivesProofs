@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -14,6 +19,11 @@ of `U` defines (page 439), and the set `Sc(ℰ, ℤ/2)` of its splittings up to 
 The first part, which is ours, is a statement on the line: a nontrivial group which acts on `ℝ`
 without fixed points, with orbits that are discrete and closed, is infinite cyclic, and the
 quotient is a circle.
+
+## References
+
+* A. Grothendieck, folder 140-2 (*La Longue Marche à travers la théorie de Galois*),
+  pp. 439–441, facsimile
 -/
 
 @[expose] public noncomputable section

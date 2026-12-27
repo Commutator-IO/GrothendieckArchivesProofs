@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
 module
 
 public import Grothendieck.AlgebraicGeometry.Folder140_2Legendre
@@ -28,6 +33,11 @@ when `s₁`, `s₂`, `s₃` are sent to `0`, `1`, `∞`. With `℘` as the coord
 
 The proof uses folder 62: the lattice is determined by `g₂` and `g₃` (page 92), these take all the
 values with `g₂³ ≠ 27g₃²` (page 91), and the `e_i` are the roots of `4z³ - g₂z - g₃` (page 90).
+
+## References
+
+* A. Grothendieck, folder 140-2 (*La Longue Marche à travers la théorie de Galois*),
+  pp. 548–555, 560–562, facsimile
 -/
 
 @[expose] public noncomputable section

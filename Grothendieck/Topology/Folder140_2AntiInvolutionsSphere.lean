@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Star
@@ -27,6 +32,11 @@ pole at infinity, so `|f z| = O(|z|)`, and Liouville's theorem applies to `(f z 
 involution fixes `∞`, this describes it on `ℂ`. If not, let `q = σ ∞`: then `1/(conj (σ z) - q̄)`
 is entire with an entire inverse, so `σ (q + t) = q + r/t̄`, with `r` real because `σ² = 1`. The
 two classes are the two signs of `r`.
+
+## References
+
+* A. Grothendieck, folder 140-2 (*La Longue Marche à travers la théorie de Galois*),
+  pp. 438, 439, facsimile
 -/
 
 @[expose] public noncomputable section

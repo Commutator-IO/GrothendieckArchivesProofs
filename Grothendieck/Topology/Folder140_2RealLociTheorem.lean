@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
 module
 
 public import Grothendieck.Topology.Folder140_2RealLoci
@@ -33,6 +38,11 @@ surface with boundary permute the components of the boundary transitively. That 
 automorphisms of `Π_g` is the one of the surface. The page identifies `g` with the class of the
 circle in `π₁(U)`; here `g` is a generator of `π^s`. The corollaire 3, page 447, is struck out on
 the page.
+
+## References
+
+* A. Grothendieck, folder 140-2 (*La Longue Marche à travers la théorie de Galois*),
+  pp. 439–447, facsimile
 -/
 
 @[expose] public noncomputable section

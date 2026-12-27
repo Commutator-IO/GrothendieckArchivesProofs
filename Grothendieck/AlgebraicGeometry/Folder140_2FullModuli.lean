@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
 module
 
 public import Grothendieck.AlgebraicGeometry.Folder140_2Teichmuller
@@ -25,6 +30,11 @@ that of the page is not proved.
   the quotient is the plane (`coarseHomeo`).
 * `psl_proper`: `PSL(2, ℤ)` operates properly on the half-plane. This is ours; for `SL(2, ℤ)` it is
   `Folder88HalfPlane.modular_proper`.
+
+## References
+
+* A. Grothendieck, folder 140-2 (*La Longue Marche à travers la théorie de Galois*),
+  pp. 254–256, facsimile
 -/
 
 @[expose] public noncomputable section

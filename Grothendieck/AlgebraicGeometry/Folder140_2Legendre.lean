@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
 module
 
 public import Grothendieck.AlgebraicGeometry.Folder62Modular
@@ -23,6 +28,11 @@ In `Fin 3`, the indices `0`, `1`, `2` stand for `0`, `1`, `∞`.
 Over a ring where `2` is invertible, the invariant `j` of the curve `y² = x (x - 1) (x - t)` and
 its invariance by the six substitutions are in `Folder64Legendre` and `Folder64LegendreQuotient`
 (folder 64). The cross-ratio of four points and page 551 are in `Folder140_2Klein`.
+
+## References
+
+* A. Grothendieck, folder 140-2 (*La Longue Marche à travers la théorie de Galois*),
+  pp. 554, 555, 562, 563, facsimile
 -/
 
 @[expose] public noncomputable section
