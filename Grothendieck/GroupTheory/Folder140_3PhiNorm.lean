@@ -37,8 +37,10 @@ write `(α, β, f)`: `ξ = α ρ(α)⁻¹` determines `α` (`existsUnique_alpha`
 
 ## What is not proved
 
-Whether `2 ν + 1` being a unit is enough for `u` to be bijective; a margin of page 233 adds the
-« condition liminaire » (page 210), and `bijective_iff` is the criterion. The question of a margin
+Whether (14) and (15) imply that `u` is bijective; a margin of page 233 adds the « condition
+liminaire » (page 210), and `bijective_iff` is the criterion. The condition of the page that
+`2 ν + 1` be a unit follows from (14) and (15) (`IsXi.exists_isCouple` in `Folder140_3Couples`).
+The question of a margin
 of page 231, whether this normalisation is that of his pages 411' and 413, stated without `φ̂`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
@@ -330,9 +332,10 @@ theorem existsUnique_isNormalised (hφ : IsPhi h φ) (hE : IsModularBasis σ ρ)
   exact Prod.ext h4 (Prod.ext h5 h6)
 
 /-- Page 233, the conditions (14) and (15) of corollary 2 on `ξ ∈ Π̂_{0,3}`. Here `c = l_0^ν`, so
-that `σ(c) = l_1^ν`. The page also asks that `2 ν + 1` be a unit, and a margin adds the « condition
-liminaire », which we read, as on page 210, as the condition b) of page 74 that the images of the
-generators generate; see `bijective_iff`. -/
+that `σ(c) = l_1^ν`. The page also asks that `2 ν + 1` be a unit, which follows
+(`IsXi.exists_isCouple` in `Folder140_3Couples`), and a margin adds the « condition liminaire »,
+which we read, as on page 210, as the condition b) of page 74 that the images of the generators
+generate; see `bijective_iff`. -/
 structure IsXi (σ ρ : E) (θ : E →* Perm (ZMod 3)) (φ : θ.ker →ₜ* E) (ξ : θ.ker) : Prop where
   /-- formula (14) -/
   cube : (ξ : E) * (ρ * ξ * ρ⁻¹) * (ρ ^ 2 * ξ * (ρ ^ 2)⁻¹) = 1
@@ -384,8 +387,8 @@ theorem IsNormalised.isXi (hE : IsModularBasis σ ρ) {u : E →ₜ* E} {f β : 
 `f ∈ Π̂_{0,3}`, there is one and only one continuous endomorphism `u` of `E` that has a normalised
 triple `(f, β, ξ)`. It induces the identity on `𝔖₃` and commutes with `φ̂` up to an inner
 automorphism, and `β = φ̂(ξ) σ^i`, formula (16). By `bijective_iff`, `u` is bijective if and only if
-`u(σ)` and `u(ρ)` generate `E` topologically; the page asks that `2 ν + 1` be a unit, which is
-necessary, and we do not know whether it is sufficient. -/
+`u(σ)` and `u(ρ)` generate `E` topologically; we do not know whether this follows from (14) and
+(15). -/
 @[montpellier "140-3, 233"]
 theorem IsXi.existsUnique_hom (hφ : IsPhi h φ) (hE : IsModularBasis σ ρ) {ξ : θ.ker}
     (hξ : IsXi σ ρ θ φ ξ) {f : E} (hf : θ f = 1) :

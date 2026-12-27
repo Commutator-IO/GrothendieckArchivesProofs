@@ -7,6 +7,7 @@ module
 
 public import Grothendieck.GroupTheory.Folder140_3GL2
 public import Grothendieck.GroupTheory.Folder140_3Datum
+public import Grothendieck.GroupTheory.Folder140_3PhiNorm
 import Grothendieck.Attr
 
 /-!
@@ -22,8 +23,9 @@ travers la théorie de Galois*, `θ : E → 𝔖₃` its projection and `Π̂_{0
 * `exists_isCouple`, `IsCouple.existsUnique_hom`, `IsCouple.existsUnique_mem`: pages 214 and 215,
   the theorem. The `u` in `ℳ^{!∼}_{0,3}[0]` correspond to the couples `(ξ, η)` with (133), (134)
   and the « condition liminaire », that `η σ_∞` and `ξ ρ` generate `E`.
-* `IsCouple.closedZpowers_eq`: the margin of page 215 and page 219. For every couple `2 ν + 1` is a
-  unit. `IsCouple.unique`: `ξ` determines `ν` and `η`.
+* `IsCouple.closedZpowers_eq`: the margin of page 215 and page 219. For every couple `2 ν + 1` is
+  a unit. `IsXi.exists_isCouple`: the same for the `ξ` of page 233. `IsCouple.unique`: `ξ`
+  determines `ν` and `η`.
 * `couple_mul`, `exists_isCouple_conj`, `couple_eq_iff`, `IsCouple.exists_iff`: page 216, (138) to
   (145).
 * `exists_class_rho`, `existsUnique_class_rho`, `class_rho_eq_iff`: page 78, the corollary, with the
@@ -33,9 +35,9 @@ travers la théorie de Galois*, `θ : E → 𝔖₃` its projection and `Π̂_{0
 
 ## What is not proved
 
-Whether (133) and (134) imply the « condition liminaire ». Page 215 asks whether the condition that
-`2 ν + 1` is a unit implies it; since every couple satisfies this condition, the two questions are
-the same.
+Whether (133) and (134) imply the « condition liminaire ». Page 215 suggests that perhaps the
+condition that `2 ν + 1` is a unit implies it; since every couple satisfies this condition, the
+two questions are the same.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
@@ -231,7 +233,7 @@ omit [TopologicalSpace E] [IsTopologicalGroup E] [CompactSpace E] [TotallyDiscon
 lemma sigma_conj_eq (hσ : σ ^ 2 = 1) {d : E} (hd : Commute d (σ * ρ)) :
     σ * d * σ⁻¹ = ρ * d * ρ⁻¹ := by
   have h1 : σ⁻¹ = σ := inv_eq_of_mul_eq_one_right (by rw [← sq, hσ])
-  calc σ * d * σ⁻¹ = σ⁻¹ * (d * (σ * ρ)) * ρ⁻¹ := by rw [h1]; group; rw [h1]
+  calc σ * d * σ⁻¹ = σ⁻¹ * (d * (σ * ρ)) * ρ⁻¹ := by rw [h1]; group
     _ = _ := by rw [hd.eq]; group
 
 /-- Pages 215–216, (136), (137) and (144): two couples `(ξ, η)` and `(ξ', η')`, with `f` and `f'`
@@ -277,6 +279,26 @@ theorem IsCouple.unique (hE : IsModularBasis σ ρ) (hp : IsProj σ ρ θ) {η' 
     ((exists_iff hE.sq hp h.left h'.mem).1 ⟨η', h'⟩).2
   subst h1
   exact ⟨rfl, mul_right_cancel (h.loop.symm.trans h'.loop)⟩
+
+/-- Page 233: a `ξ` with (14) and (15) belongs to a couple, with `η = φ̂(ξ) σ(φ̂(ξ))⁻¹`. So the
+condition of page 233 that `2 ν + 1` be a unit follows from (14) and (15), by
+`IsCouple.closedZpowers_eq`. -/
+@[montpellier "140-3, 233"]
+theorem IsXi.exists_isCouple (hE : IsModularBasis σ ρ) (hp : IsProj σ ρ θ) {φ : θ.ker →ₜ* E}
+    {ξ : θ.ker} (h : IsXi σ ρ θ φ ξ) : ∃ c, IsCouple σ ρ θ ξ (φ ξ * (σ * φ ξ * σ⁻¹)⁻¹) c ∧
+      closedZpowers (c ^ 2 * (σ * ρ) ^ 2) = closedZpowers ((σ * ρ) ^ 2) := by
+  obtain ⟨c, hc, h1⟩ := h.loop
+  have hσ : σ * σ = 1 := by rw [← sq, hE.sq]
+  have h2 : IsCouple σ ρ θ ξ (φ ξ * (σ * φ ξ * σ⁻¹)⁻¹) c := by
+    refine ⟨ξ.property, ?_, hc, ?_, h.cube, h1⟩
+    · have h3 := congr_arg θ h1
+      rw [show θ (ξ : E) = 1 from ξ.property, map_mul] at h3
+      rw [map_mul θ (σ * c), map_mul θ σ c, theta_eq_one hp hc, map_inv, mul_one, mul_inv_cancel,
+        mul_one] at h3
+      exact h3.symm
+    · calc _ = φ ξ * (σ * σ) * (φ ξ)⁻¹ * (σ * σ)⁻¹ := by group
+        _ = 1 := by rw [hσ]; group
+  exact ⟨c, h2, h2.closedZpowers_eq hE hp⟩
 
 /-! ### Page 78: the `u` that do not change the class of `ρ` -/
 

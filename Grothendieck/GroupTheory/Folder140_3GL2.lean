@@ -9,7 +9,7 @@ public import Grothendieck.GroupTheory.Folder140_3Adelic
 import Grothendieck.Attr
 
 /-!
-# Folder 140-3, pp. 157–158, 214, 222–227: the homomorphism to `GL(2, Ẑ)`
+# Folder 140-3, pp. 157–158, 170–171, 214, 222–227: the homomorphism to `GL(2, Ẑ)`
 
 `E` is the profinite group presented by `σ² = ρ³ = 1`, the `𝔊̂⁺_{0,3}` of *La Longue Marche à
 travers la théorie de Galois*, `θ : E → 𝔖₃` its projection and `Π̂_{0,3}` the kernel of `θ`, with
@@ -25,6 +25,8 @@ from `E` to `GL(2, Ẑ)/{±1}` of `Folder140_3Adelic`, with image in `SL(2, Ẑ)
 * `IsAdelic.existsUnique_extendedHom`: page 223, the corollary (172), the homomorphism from
   `ℳ^{!∼}_{0,3}[0] · 𝔊̂⁺_{0,3}` to `GL(2, Ẑ)/{±1}`. `IsAdelic.matrixHom_conj` is the verification
   that a margin of the page asks for.
+* `IsAdelic.extendedHom_eq`: pages 170–171, the theorem, for the matrix (5) of the `u` that fix
+  `σ_∞`.
 * `IsAdelic.existsUnique_torus`: pages 225–227, the splitting by the torus `T_0`.
 * `IsAdelic.exists_conj_matrix`, `IsAdelic.exists_mat75`: pages 157–158, the action of `u` on the
   image of `E` is the conjugation by a matrix of determinant `μ`, and the matrix (75).
@@ -43,7 +45,7 @@ are ours (the archivists').
 
 ## References
 
-* A. Grothendieck, cote 140-3, pp. 157–158, 214–227; `docs/review/folder-140-inventory.md`
+* A. Grothendieck, cote 140-3, pp. 157–158, 170–171, 214–227; `docs/review/folder-140-inventory.md`
 -/
 
 @[expose] public section
@@ -350,6 +352,16 @@ theorem existsUnique_extendedHom :
       E →* MulAut E).range : Subgroup (MulAut E))) = u from Subtype.ext (hva u).symm] at h1
     exact h1
 
+/-- The homomorphism (172) of page 223. -/
+noncomputable def extendedHom : (normLoop σ ρ θ ⊔ (MulAut.conj : E →* MulAut E).range :
+    Subgroup (MulAut E)) →* GLpm := (h.existsUnique_extendedHom hE hp).choose
+
+lemma extendedHom_apply (v : normLoop σ ρ θ) (a : E) :
+    h.extendedHom hE hp ⟨v.val * MulAut.conj a,
+      mul_mem (Subgroup.mem_sup_left v.property) (Subgroup.mem_sup_right ⟨a, rfl⟩)⟩ =
+        toPm (h.matrixHom hE hp v) * π a :=
+  (h.existsUnique_extendedHom hE hp).choose_spec.1 v a
+
 /-! ### Pages 225–227: the splitting by `T_0` -/
 
 /-- Page 225: the maximal torus `T_0` of the matrices `(μ, 0; 0, 1)`. -/
@@ -458,11 +470,13 @@ Then `u` acts by the matrix `μ (u, ε₂ t; -t, ε₂ u)`, with `ε₂ = ±1` a
 theorem exists_mat75 {u : MulAut E} (hσ : u σ = σ) {f : E}
     (hf : MulAut.conj f * u ∈ normLoop σ ρ θ) {F : GL (Fin 2) ZHat} (hF : F.val.det = 1)
     (hfF : π f = toPm F) :
-    ∃ (X : GL (Fin 2) ZHat) (μ : ZHatˣ) (e : ZHat), (e = 1 ∨ e = -1) ∧
+    ∃ (X : GL (Fin 2) ZHat) (μ : ZHatˣ) (e : ZHat), X = F⁻¹ * h.matrixHom hE hp ⟨_, hf⟩ ∧
+      (e = 1 ∨ e = -1) ∧
       (μ : ZHat) * (F.val 1 0 ^ 2 + F.val 1 1 ^ 2) = e ∧
       X.val = mat75 (μ : ZHat) e (F.val 1 0) (F.val 1 1) ∧
       ∀ x, π (u x) = toPm X * π x * (toPm X)⁻¹ := by
   obtain ⟨μ, M, n, -, -, h4⟩ := h.exists_matrix hE hp hf
+  have h10 := h.matrixHom_eq hE hp (u := ⟨_, hf⟩) h4
   have h5 (x : E) : π (u x) = toPm (F⁻¹ * borel μ (2 * M)) * π x *
       (toPm (F⁻¹ * borel μ (2 * M)))⁻¹ := by
     have h7 := h4 x
@@ -480,7 +494,32 @@ theorem exists_mat75 {u : MulAut E} (hσ : u σ = σ) {f : E}
     · refine ⟨-1, .inr rfl, ?_⟩
       rw [neg_smul, one_smul, ← Units.val_mul, ← Units.val_mul, h6, Units.val_neg, neg_neg]
   obtain ⟨h8, h9⟩ := eq_mat75 hF (by rw [sq]; exact sign_sq he) h7
-  exact ⟨_, μ, e, he, h9, h8, h5⟩
+  exact ⟨_, μ, e, by rw [h10], he, h9, h8, h5⟩
+
+/-- Pages 170 and 171, theorem: the map `φ'` of (6) and (7), given on `𝔊̂⁺_{0,3}` by `π` and on
+the `u` that fix `σ_∞` by the matrix `μ (u, ε t; -t, ε u)` of (5), is a homomorphism of groups.
+Here it is the homomorphism (172) of page 223, and the statement is that its value at `u` is the
+matrix (5), for a matrix `(r, s; t, u)` of determinant `1` in the class of an `f` such that
+`int(f) u` normalises `L_0`. -/
+@[montpellier "140-3, 170–171"]
+theorem extendedHom_eq {u : MulAut E} (hσ : u σ = σ) {f : E}
+    (hf : MulAut.conj f * u ∈ normLoop σ ρ θ) {F : GL (Fin 2) ZHat} (hF : F.val.det = 1)
+    (hfF : π f = toPm F)
+    (hu : u ∈ (normLoop σ ρ θ ⊔ (MulAut.conj : E →* MulAut E).range : Subgroup (MulAut E))) :
+    ∃ (X : GL (Fin 2) ZHat) (μ : ZHatˣ) (e : ZHat), h.extendedHom hE hp ⟨u, hu⟩ = toPm X ∧
+      (e = 1 ∨ e = -1) ∧ (μ : ZHat) * (F.val 1 0 ^ 2 + F.val 1 1 ^ 2) = e ∧
+      X.val = mat75 (μ : ZHat) e (F.val 1 0) (F.val 1 1) := by
+  obtain ⟨X, μ, e, h1, h2, h3, h4, -⟩ := h.exists_mat75 hE hp hσ hf hF hfF
+  refine ⟨X, μ, e, ?_, h2, h3, h4⟩
+  have h5 := h.extendedHom_apply hE hp ⟨_, hf⟩ 1
+  have h6 := h.extendedHom_apply hE hp 1 f
+  rw [map_one π, mul_one] at h5
+  rw [map_one (h.matrixHom hE hp), map_one, one_mul, hfF] at h6
+  rw [h1, map_mul, map_inv, ← h5, ← h6, eq_inv_mul_iff_mul_eq, ← map_mul]
+  congr 1
+  refine Subtype.ext ?_
+  change 1 * MulAut.conj f * u = MulAut.conj f * u * MulAut.conj 1
+  rw [one_mul, map_one, mul_one]
 
 end IsAdelic
 
