@@ -184,4 +184,5 @@ public import Buffalo.Topology.AbelianSheaves
 public import Buffalo.Topology.ClosedSubspace
 public import Buffalo.Topology.ExtensionByZero
 public import Buffalo.Topology.NoProjectives
+public import Buffalo.CategoryTheory.PresheafCohomology
 @[expose] public section
