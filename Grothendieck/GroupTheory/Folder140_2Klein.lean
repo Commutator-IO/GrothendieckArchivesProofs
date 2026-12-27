@@ -32,7 +32,8 @@ no person) and read on the Montpellier facsimile; page numbers are ours.
 
 ## Not formalised
 
-`M^!_{0,I}` itself as a scheme (or stack) with its `𝔖_I`-action; the points at infinity.
+`M^!_{0,I}` itself as a scheme (or stack) with its `𝔖_I`-action. The points at infinity are
+treated in `Folder140_2CrossRatio`.
 
 ## References
 

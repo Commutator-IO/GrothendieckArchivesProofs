@@ -81,8 +81,8 @@ with an action of the cartographic group, is in `Folder88Maps` (`Aut(C_{p,q}) �
 universal property, maps as quotients), `Folder88MapOrders` (the orders in `Γ_{p,q}`, the types
 attained) and `Folder88Trichotomy` (`Γ_{p,q}` finite, infinite and solvable, or containing free
 subgroups). The realisation of `C_{p,q}` by a triangle on the sphere, the plane or the half-plane,
-and the action of `Γ_{p,q}` on these surfaces, are in `Folder88Geodesic`. `Folder88Hyperbolic` proves
-that the triangle with angles `π/2`, `π/p`, `π/q` exists in the hyperbolic plane exactly when
+and the action of `Γ_{p,q}` on these surfaces, are in `Folder88Geodesic`. `Folder88Hyperbolic`
+proves that the triangle with angles `π/2`, `π/p`, `π/q` exists in the hyperbolic plane exactly when
 `2(p + q) < pq`.
 
 ## References

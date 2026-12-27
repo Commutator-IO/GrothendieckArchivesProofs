@@ -48,6 +48,7 @@ public import Grothendieck.AlgebraicGeometry.Folder13Connections
 public import Grothendieck.AlgebraicGeometry.Folder13DoubleLattices
 public import Grothendieck.AlgebraicGeometry.Folder13Hodge
 public import Grothendieck.AlgebraicGeometry.Folder140_1
+public import Grothendieck.AlgebraicGeometry.Folder140_2CrossRatio
 public import Grothendieck.AlgebraicGeometry.Folder140_2FullModuli
 public import Grothendieck.AlgebraicGeometry.Folder140_2Legendre
 public import Grothendieck.AlgebraicGeometry.Folder140_2LegendreModuli

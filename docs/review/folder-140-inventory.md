@@ -55,6 +55,7 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 [`Grothendieck/GroupTheory/Folder140_4Lifts.lean`](../../Grothendieck/GroupTheory/Folder140_4Lifts.lean) (`F140_4L`),
 [`Grothendieck/AlgebraicGeometry/Folder140_2Teichmuller.lean`](../../Grothendieck/AlgebraicGeometry/Folder140_2Teichmuller.lean) (`F140_2M`),
 [`Grothendieck/AlgebraicGeometry/Folder140_2FullModuli.lean`](../../Grothendieck/AlgebraicGeometry/Folder140_2FullModuli.lean) (also `F140_2M`),
+[`Grothendieck/AlgebraicGeometry/Folder140_2CrossRatio.lean`](../../Grothendieck/AlgebraicGeometry/Folder140_2CrossRatio.lean) (`F140_2X`, namespace `Grothendieck.Folder140_2CrossRatio`),
 [`Grothendieck/AlgebraicGeometry/Folder140_2LegendreModuli.lean`](../../Grothendieck/AlgebraicGeometry/Folder140_2LegendreModuli.lean) (`F140_2L`, namespace `Grothendieck.Folder140_2Legendre`),
 [`Grothendieck/Topology/Folder140_2AntiInvolutionsDisc.lean`](../../Grothendieck/Topology/Folder140_2AntiInvolutionsDisc.lean) (`F140_2A`, namespace `Grothendieck.Folder140_2AntiInvolutions`),
 [`Grothendieck/Topology/Folder140_2RealLociTheorem.lean`](../../Grothendieck/Topology/Folder140_2RealLociTheorem.lean) (`F140_2R`, namespace `Grothendieck.Folder140_2RealLoci`),
@@ -187,11 +188,15 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 532, 533 | Proposition and Corollaire: `Π₁(X, G; x) ≃ Π₁((Y, d), y)` for a discrete group acting properly on a surface | M | — | checked (pp. 532–535); **partly done**: p. 534, the exact sequence (3) with the group `ℰ` of the liftings in place of `Π₁((Y, d), y)`, `F140_2S.exact_sequence`; p. 534, the table (4) of the example `(U_{0,3}, 𝔖₃)`, the orders 2, 2, 3 of the stabilisers (Folder140_2Signature.lean), `F140_2L.stab_two`, `F140_2L.stab_rot`, `F140_2L.stab_other`, `F140_2L.cusp_stab`, `F140_2L.f_value`. Not done: the Proposition and the Corollaire themselves |
 | 542, 543 | Proposition: exactly two critical orbits of `Γ_n` on `M_{1,1}[n]`, stabilisers `ℤ/4` and `ℤ/6`; Corollaire: in `Γ′_n`, `ℤ/2` and `ℤ/3` (margin restricts `n`) | E + Ét | `ModularGroup` | checked (p. 542); the orders of `S` and `ST` **done**: `F140_2.orderOf_S` (4), `F140_2.orderOf_ST` (6), `F140_2.orderOf_mk_S` (2), `F140_2.orderOf_mk_ST` (3), `n ≥ 3`; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 550, 551, 553 | for `card I = 4` and `Ĩ` the set of its partitions of type `(2, 2)`: `𝔖_I → 𝔖_Ĩ` (32) is surjective with kernel `V(I)`; `I` is a `V(I)`-torsor and has one structure of affine plane over `𝔽₂`, for which every permutation is affine; `Ĩ ≃ V(I) ∖ {0}` (33); `I ∖ {i} ≃ Ĩ` (34), `𝔖_{I ∖ {i}} ≃ 𝔖_Ĩ` (35), (36); the transitive system `I ∖ {i} ≃ I ∖ {j}` (37) | E | `Folder140_2Klein` | checked; **done** for `I = {0, 1, 2, 3}`: `F140_2V.toThree_surjective`, `F140_2V.mem_ker_toThree`, `F140_2V.existsUnique_inV`, `F140_2V.exists_affineEquiv`, `F140_2V.affine_unique`, `F140_2V.exists_dbl`, `F140_2V.toThree_dbl`, `F140_2V.existsUnique_label`, `F140_2V.label_toThree`, `F140_2V.existsUnique_stabilizer`, `F140_2V.label_eq_label` |
-| 551 | Proposition: the Klein four-group `V(I) ⊂ 𝔖_I` acts trivially on `M^!_{0,I}`, `card I = 4` (the cross-ratio is invariant under the double transpositions); Corollaire | E | no cross-ratio | checked; **done** on affine coordinates: `F140_2.inV_iff`, `F140_2.crossRatio_comp_of_inV`, `F140_2.corollaire_p551` |
+| 549, 552 | (29), (30) `M^!_{0,n} ≃ Mon(I_{n−3}, U_{0,3})`; p. 552, the two operations of `𝔖₃` on `U_{0,3}` | E + M | `OnePoint` with the action of `GL(2, K)` | checked; **partly done**, on the points over a field (`F140_2X` = Folder140_2CrossRatio.lean): `F140_2X.exists_smul_iff`, `F140_2X.lam_mem`, `F140_2X.exists_family`; the scheme and the functor (29) not formalised. P. 552, « qui fixe les trois premiers éléments » should be « qui permute » |
+| 551 | Proposition: the Klein four-group `V(I) ⊂ 𝔖_I` acts trivially on `M^!_{0,I}`, `card I = 4` (the cross-ratio is invariant under the double transpositions); Corollaire | E | no cross-ratio | checked; **done** on affine coordinates: `F140_2.inV_iff`, `F140_2.crossRatio_comp_of_inV`, `F140_2.corollaire_p551`; for four distinct points of `ℙ¹(K)`, infinity included, `F140_2X.exists_smul_of_inV` (Folder140_2CrossRatio.lean) |
 | 554, 555 | Corollaire: `φ : U_{0,3} ≃ M_{1,1}[2]′` over `ℤ[1/2]` (Legendre), compatible with `𝔖₃` by (40) `φ(u.x) = (σ₁uσ₁⁻¹)φ(x)` | M | `℘` of folder 62 | checked; **partly done**, for the complex points only, as a bijection of sets (`F140_2L` = Folder140_2Legendre.lean, Folder140_2LegendreModuli.lean): `F140_2L.φ`, `F140_2L.φ_smul`, `F140_2L.act_homography`, `F140_2L.Rig.toU_eq_iff`, `F140_2L.Rig.toU_surjective`, `F140_2L.Rig.legendre_equation`; nothing over `ℤ[1/2]` |
+| 555 | Corollaire: for four sections of a projective line and a permutation of type `(2, 2)` of the indices, a unique automorphism of the line induces it; the disjointness of `s₃`, `s₄` is not needed | E | `OnePoint` | checked; **done** over a field: `F140_2X.existsUnique_involution`, `F140_2X.exists_involution`; not over a base |
 | 556 | `π₁(M_{1,1})` is a central extension of `π₁(M′_{1,1})` by `{±1}` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 562 | (54) unique isomorphism `M̃_{1,1} ≃ 𝔼¹_ℤ` (the `j`-line, coarse moduli) for which the curves with group of automorphisms `ℤ/6`, `ℤ/4` at `0`, `2^a·3^b` | M | `J` of folder 62 | checked; **partly done**, for the complex points only: `F140_2M.coarseHomeo`, `F140_2M.moduliEquiv`, `F140_2M.torusEquiv_mk`, `F140_2M.j_special` (`a = 6`; `b = 3` is in a margin of the page and proved p. 563); and through `λ`, p. 560, (53), p. 562, (56), p. 563, (57)–(59): `F140_2L.homothetic_iff`, `F140_2L.quotEquiv`, `F140_2L.Rig.j_eq`, `F140_2L.j_eq_iff`, `F140_2L.j_values`, `F140_2L.j_eq_f`; neither the uniqueness nor anything over `ℤ` |
+| 565 | (62), (63) `f₁(λ) = λ²(λ − 1)²/(λ² − λ + 1)³`, `f₁(−1) = 2²/3³` | E | — | checked; the page has the exponent 2 in the denominator of (62), a slip: (58) and (63) need 3, `F140_2X.f_one_neg_one` |
 | 567 | Proposition: `Ker(SL(2, ℤ/4) → SL(2, ℤ/2)) ≃ 𝔰𝔩(2, 𝔽₂)` (trace-zero matrices), with the action of `SL(2, 𝔽₂)`; `±1` ↔ scalars; the quotient `SΓ′_{4,2}`, of order 4, is `𝔽₂²` | E | `Matrix.SpecialLinearGroup` | checked; **done**: `F140_2.sGammaEquiv` (`A ↦ 1 + 2Ã`), `F140_2.card_sGamma42`, `F140_2.liftM_conj`, `F140_2.liftM_eq_pm_one_iff`, `F140_2.quotEquiv`, `F140_2.card_quot` |
+| 573, 574 | (77)–(80): the cross-ratio `λ(x₁, …, x₄)`, its formula, its characterisation by a) and b), and the homomorphism `𝔖₄ → 𝔖₃ → GP(1)`, `σ ↦ φ_σ` | E | `OnePoint` | checked; **done** over a field: `F140_2X.lam_coe`, `F140_2X.smul_eq_lam`, `F140_2X.lam_smul`, `F140_2X.eq_lam`, `F140_2X.exists_phi` |
 
 ## Folder 140-3 (G. 293–650, part II, « Variations sur l'équation des lacets »)
 
@@ -299,11 +304,11 @@ Located through the edition's transcription and reading `transcripts/141/141.mod
 | Folder | E | E + other | Ét | M | R | lines | checked on the facsimile |
 |---|---|---|---|---|---|---|---|
 | 140-1 | 11 | 0 | 0 | 4 | 3 | 18 | 12 |
-| 140-2 | 4 | 2 | 14 | 22 | 5 | 47 | 35 |
+| 140-2 | 7 | 3 | 14 | 22 | 5 | 51 | 39 |
 | 140-3 | 12 | 4 | 1 | 17 | 1 | 35 | 29 |
 | 140-4 | 5 | 10 | 2 | 19 | 3 | 39 | 31 |
 | 141 | 5 | 0 | 1 | 2 | 2 | 10 | 7 |
-| total | 37 | 16 | 18 | 64 | 14 | 149 | 114 |
+| total | 40 | 17 | 18 | 64 | 14 | 153 | 118 |
 
 « E + other » are lines whose statement has an elementary part (E) and a part that needs a missing library or the étale `π₁`; « checked » counts the lines read at least in part. The lines group what a page or a run
 of pages states; a run of pages summarised in one line was located via Kokuno and not read
