@@ -10,9 +10,10 @@ public import TauCeti.Data.List.CommonPrefix
 import TauCeti.GroupTheory.FreeGroup.CyclicallyReduced
 
 /-!
-# Folder 140-4, page 238: every automorphism of `Π_{1,1}` is in `Aut_lac` (Nielsen)
+# Folder 140-4, pages 238 and 239: every automorphism of `Π_{1,1}` is in `Aut_lac` (Nielsen)
 
-Page 238 of folder 140-4 has `𝒯_{1,1} ≃ Autext_lac(Π_{1,1})` (39). `Folder140_4PuncturedTorus`
+Page 238 of folder 140-4 has `𝒯_{1,1} ≃ Autext_lac(Π_{1,1})` (39), and page 239 the group
+`Aut_lac(Π_{1,1})` in (41). `Folder140_4PuncturedTorus`
 proves `Autext_lac(Π_{1,1}) ≃ GL(2, ℤ)`. Here `Aut_lac(Π_{1,1})` is shown to be the whole group of
 automorphisms of the free group `Π_{1,1}` on two generators, so that the index `lac` can be omitted.
 
@@ -41,7 +42,7 @@ lexicographic order is ours.
 
 * J. Nielsen, *Die Isomorphismen der allgemeinen, unendlichen Gruppe mit zwei Erzeugenden*,
   Math. Ann. 78 (1917), 385–397
-* A. Grothendieck, cote 140-4, p. 238; `docs/review/folder-140-inventory.md`
+* A. Grothendieck, cote 140-4, pp. 238, 239; `docs/review/folder-140-inventory.md`
 -/
 
 @[expose] public noncomputable section

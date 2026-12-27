@@ -640,9 +640,9 @@ theorem normal_GL :
 
 /-- The Corollaire of page 66, second part: the inverse image of `Π₀₀^•` by
 `GL(2, ℤ) → GL(2, ℤ/12)` is `Π₀₀`. The page says: is `M₀`, the subgroup of `Π₀/[Π₀, Π₀]` of (108),
-page 62, to which `Π₀₀` corresponds; (108) is not formalised. For the first part, the
-factorisation through `GL(2, ℤ)/[Π₀, Π₀]`, `commutator_le` gives `[Π₀, Π₀] ⊂ Π₀₀`; that `Π₀₀^•` is
-normal in `GL(2, ℤ/12)` is not proved. -/
+page 62, to which `Π₀₀` corresponds; (108) and the correspondence are in `Folder140_4Splitting`
+(`M0_eq`, `mem_Pi00_iff`). For the first part, the factorisation through `GL(2, ℤ)/[Π₀, Π₀]`,
+`commutator_le` gives `[Π₀, Π₀] ⊂ Π₀₀`; that `Π₀₀^•` is normal in `GL(2, ℤ/12)` is not proved. -/
 @[montpellier "140-4, 66"]
 theorem corollaire_p66 (g : GL (Fin 2) ℤ) :
     (∃ h : SL(2, ZMod 12), Folder140_4.sl12Equiv h ∈ Pi00B ∧
