@@ -213,6 +213,7 @@ public import Grothendieck.Combinatorics.Folder147Factorisation
 public import Grothendieck.Combinatorics.Folder147StableGraphs
 public import Grothendieck.Combinatorics.Folder148
 public import Grothendieck.Combinatorics.Folder148Chart
+public import Grothendieck.Combinatorics.Folder148Elliptic
 public import Grothendieck.Combinatorics.Folder152
 public import Grothendieck.Combinatorics.Folder152Catalan
 public import Grothendieck.Combinatorics.Folder152Criterion

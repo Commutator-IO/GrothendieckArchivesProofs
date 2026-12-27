@@ -148,23 +148,23 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 |---|---|---|---|---|
 | 1–2 | groups `SRT(X)`, extensions with toric boundary structure (p. 2: torsor passage illegible) | M | — | opening read |
 | 3 | multi-marked version | M | — | opening read |
-| 4, 6 | square curve: fixed set `{e, η_S}`, cells 1, 2, 1 and 4, 8, 4 | E | `decide` on `ZMod 4 × ZMod 4` | checked; easy |
-| 8, 10 | hexagonal curve; `₂X ∖ 0` a torsor under `ℤ/3` | E | `ZMod` | checked; easy |
-| 12, 14 | cells 4, 12, 8; tetrahedron with its `ℤ/3` | E | — | checked; easy |
+| 4, 6 | square curve: fixed set `{e, η_S}`, cells 1, 2, 1 and 4, 8, 4 | E | `decide` on `ZMod 4 × ZMod 4` | checked; **done**: `Folder148Elliptic` (`square_fixed`, `square_torsion_fixed`, `square_cells`, `square_quotient_cells`); the subdivision is a combinatorial map, not identified with the topological one |
+| 8, 10 | hexagonal curve; `₂X ∖ 0` a torsor under `ℤ/3` | E | `ZMod` | checked; **done**: `Folder148Elliptic` (`hexagon_torsor`, `hexagon_fixed_sq`) |
+| 12, 14 | cells 4, 12, 8; tetrahedron with its `ℤ/3` | E | — | checked; **done**: `Folder148Elliptic` (`hexagon_fixed`, `hexagon_cells`, `hexagon_quotient_cells`, `tetrahedron_adjacent`, `tetrahedronStabilizer_equiv`), same remark |
 | 17 | counts for subdivided tetrahedra | E | — | opening read |
 | 19 | `0 → V(J) → 𝔖_I → 𝔖_J → 1`, `ρ³ = σ² = 1`, and a pencilled diagram with `𝒯_{0,4}`, `𝒯_{1,1} ≃ SL₂(ℤ)`, `𝔖̃₃ ≃ SL₂(ℤ/4)/±` (last row partly uncertain) | E + M | Klein kernel: `alternatingGroup`, `Folder140_2Klein` | checked; the freeness of the kernel comes from B2 and is medium to hard |
 | 25 | maps with vertices of order 1 or 3 ↔ oriented triangulated maps | M | — | opening read |
 | 26–27 | counts on glued spheres | E | — | opening read (p. 26) |
 | 30–32 | nine special structures on five points; 542 and 1620 | E | — | **done**: `Folder148Chart` |
 | 33–35 | five points with an automorphism of order `ν`; real structures `card K^σ ∈ {5, 3, 1}` (characteristic 0) | E | `Folder71Hurwitz`, `Matrix` | checked; medium to hard |
-| 36–38 | `λ = (ξ+η)²/ξη`, `λ ≠ 4`, `μ ↦ ζ²μ` | E | `field_simp` | checked; easy |
+| 36–38 | `λ = (ξ+η)²/ξη`, `λ ≠ 4`, `μ ↦ ζ²μ` | E | `field_simp` | checked; **done**: `Folder148Elliptic` (`lambda_eq_iff`, `lambda_ne_four_iff`, `mu_roots`, `marked_points`, `mu_change`); the modular multiplicity of p. 38 is left |
 | 40 | scheme of flags and arrows of a graph | E | — | opening read |
 | 45, 47 | functor from cut surfaces to weighted graphs (no word « Proposition ») | M | — | checked |
 | 48 | surface connected iff graph connected; `g = Σ g_s + h¹` (margin) | E + M | A1 | checked |
 | 49–55, 58 | graphs with frames, marking operations | E + R | — | **done** for 49, 55–58 in part: `Folder148`; opening read |
 | 59–60 | list of the elementary operations 0° to 7° | R | — | opening read (p. 60) |
 | 61–64 | « petit théorème de dévissage », not stated completely | R | — | opening read (p. 61) |
-| 66 | weighted trousers ↔ triangles: `(b+c, c+a, a+b)`, even sum and triangle inequalities | E | `omega` | checked (sketch sheet), numerics; easy |
+| 66 | weighted trousers ↔ triangles: `(b+c, c+a, a+b)`, even sum and triangle inequalities | E | `omega` | checked (sketch sheet, facsimile read), numerics; **done**: `Folder148Elliptic` (`exists_int_iff`, `existsUnique_nat_iff`, `faces_count`); the correspondence with subdivided trousers is left |
 | 71 | drawing of a decomposition into trousers | R | — | opening read |
 
 ## Folder 145 (37 pages)
@@ -347,7 +347,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 |---|---|---|---|---|---|---|---|---|---|
 | 147 | 10 | 8 | 0 | 12 | 3 | 33 | 12 | 18 | 9 |
 | 146 | 14 | 1 | 1 | 4 | 4 | 24 | 2 | 10 | 12 |
-| 148 | 10 | 3 | 0 | 4 | 3 | 20 | 2 | 9 | 10 |
+| 148 | 10 | 3 | 0 | 4 | 3 | 20 | 7 | 9 | 10 |
 | 145 | 11 | 3 | 0 | 1 | 4 | 19 | 1 | 9 | 8 |
 | 144 | 13 | 4 | 2 | 8 | 4 | 31 | 0 | 16 | 15 |
 | 143 | 3 | 1 | 3 | 0 | 2 | 9 | 0 | 5 | 4 |
@@ -356,7 +356,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 132 | 3 | 5 | 0 | 1 | 3 | 12 | 0 | 9 | 3 |
 | 67 | 4 | 1 | 1 | 3 | 3 | 12 | 1 | 2 | 6 |
 | 159 | 1 | 1 | 0 | 6 | 0 | 8 | 0 | 2 | 4 |
-| total | 89 | 34 | 12 | 45 | 31 | 211 | 19 | 94 | 96 |
+| total | 89 | 34 | 12 | 45 | 31 | 211 | 24 | 94 | 96 |
 
 Every line is counted in one class. « Done » lines are counted by class too, and appear in « checked » only when their status
 says so. The remaining lines were located through the reading only. Lines group what a page or a run of pages states.
