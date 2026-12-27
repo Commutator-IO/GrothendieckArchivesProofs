@@ -471,6 +471,28 @@ theorem ofLocalization_der2
   dsimp only [MorphismProperty.LeftFraction.map]
   infer_instance
 
+/-- **Der 2** for `𝔻_{ℳ,Σ}`, the dual case: `Σ` saturated and every `Σ_I` admitting a right
+calculus of fractions. -/
+@[montpellier "157-1, 36"]
+theorem ofLocalization_der2_right
+    (hsat : ∀ ⦃X Y : M⦄ (g : X ⟶ Y), IsIso (W.Q.map g) → W g)
+    (hcalc : ∀ (I : Type u) [SmallCategory I], (sigmaI W I).HasRightCalculusOfFractions) :
+    (ofLocalization (M := M) W : Prederivator.{_, _, u}).Der2 := by
+  intro I _ F G φ h
+  have := hcalc I
+  obtain ⟨ψ, rfl⟩ := CategoryTheory.Localization.exists_rightFraction (sigmaI W I).Q
+    (sigmaI W I) (X := F.as.obj) (Y := G.as.obj) φ
+  have hf : sigmaI W I ψ.f := by
+    refine sigmaI_of_isIso_fibre W hsat ψ.f fun i => ?_
+    rw [← MorphismProperty.RightFraction.map_s_comp_map (hL := Localization.inverts _ _),
+      Functor.map_comp]
+    exact IsIso.comp_isIso' (Functor.map_isIso _ _) (h i)
+  have : IsIso ((sigmaI W I).Q.map ψ.f) := MorphismProperty.Q_inverts _ _ hf
+  change IsIso (C := (sigmaI W I).Localization)
+    (ψ.map (sigmaI W I).Q (Localization.inverts _ _))
+  dsimp only [MorphismProperty.RightFraction.map]
+  infer_instance
+
 end OfLocalizationDer2
 
 end Prederivator
