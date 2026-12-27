@@ -51,11 +51,15 @@ loop has no automorphism exchanging its ends (on p. 54 the loop with one marked 
 `ℤ/2`). `Quiver` with an involution of the arrows can express loops with two directions, but its
 arrows are families of types indexed by the ends, on which counting is awkward.
 Tau Ceti's `SerreGraph` is exactly the graph `(S, Ã, σ)` without the marked points and the genera;
-its reversal has no fixed point, so the marked points need a second type, it bundles its types,
-and it has no Betti number as a rank. Here `S` and `H` are parameters, so that finite
-sums over them and `decide` on `Fin n` are direct. Connectedness, which sees neither loops, nor
-multiplicities, nor marked points, is Mathlib's, for the simple graph `WeightedGraph.toSimple`
-of adjacent vertices.
+its reversal has no fixed point, so the marked points need a second type, and it bundles its
+types. Tau Ceti also has the Euler–Poincaré formula for a Serre graph with a chosen orientation
+(`SerreGraph.finrank_ker_incidenceBoundary_add_card`); to use it for a graph with marked points one
+would have to restrict to the arcs, orient them, and import Tau Ceti, for a proof which is short.
+Our chains are the odd functions on the half-edges, without orientation.
+
+Here `S` and `H` are parameters, so that finite sums over them and `decide` on `Fin n` are direct.
+Connectedness, which sees neither loops, nor multiplicities, nor marked points, is Mathlib's, for
+the simple graph `WeightedGraph.toSimple` of adjacent vertices.
 
 ## References
 

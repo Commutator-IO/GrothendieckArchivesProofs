@@ -113,6 +113,7 @@ end DimZero
 
 /-- An isomorphism of weighted graphs: bijections on vertices and on half-edges, compatible with the
 origins, the reversals and the genera. -/
+@[ext]
 structure Iso (G : WeightedGraph S H) (K : WeightedGraph S' H') where
   /-- The bijection on vertices. -/
   vert : S ≃ S'
