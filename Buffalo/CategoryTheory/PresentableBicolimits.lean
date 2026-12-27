@@ -11,15 +11,16 @@ import Grothendieck.Attr
 /-!
 # Buffalo, topos theory: 2-colimits of cocomplete accessible categories
 
-Let `Ψ` be a functor from a small category `K` to categories. We prove, in the terms of
-`Buffalo/CategoryTheory/RelativeLimits.lean`:
+Let `Ψ` be a functor from a small category `K` to categories. This file translates the diagrams and
+pseudo-cocones of `Buffalo.CategoryTheory.PresentableColimits` into those of
+`Buffalo.CategoryTheory.RelativeLimits`, which are functors on the Grothendieck construction of `Ψ`.
 
-* `exists_isBicolimitD_colimits`, `isLocallyPresentable_of_isBicolimitD`: if the `Ψ k` are locally
-  presentable (accessible with small colimits) and the transition functors commute with small
-  colimits, the 2-colimit of `Ψ` in the 2-category of the categories with small colimits exists,
-  and is locally presentable. This is entry 4gynb9uTEE4-5320 of `docs/buffalo-topos/index.tex`;
-* `exists_isBicolimitD_limits`, `isCoaccessible_of_isBicolimitD`: the same for the categories whose
-  opposites are locally presentable and for small limits.
+* `psOf`, `Diag.PsCocone.functor`: the translation for `Ψ`;
+* `coc_functor_isBicolimitD`: if the `Ψ k` are locally presentable (accessible with small colimits)
+  and the transition functors commute with small colimits, the 2-limit along the right adjoints is
+  the 2-colimit of `Ψ` in the 2-category of the categories with small colimits;
+* `psOfOp`, `Diag.PsCocone.functorOp`: the translation for the opposites of the `Ψ k`, used in
+  `Buffalo.CategoryTheory.OppositePresentable` for small limits.
 
 ## References
 
