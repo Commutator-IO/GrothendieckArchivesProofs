@@ -379,8 +379,8 @@ theorem riccati_coeffs {d : Derivation ℤ A A} {c g : A⟦X⟧} {t : A × A × 
   linear_combination -f2
 
 /-- P. 33, first case, and p. 29, Cor.: the uniqueness, when `ϖ₀` is not a zero divisor.
-A connection `C` and a class `α` modulo `J⁴` give at most one automorphism `g` and one connection `ĉ` coming
-from `P` which correspond. -/
+A connection `C` and a class `α` modulo `J⁴` give at most one automorphism `g` and one
+connection `ĉ` coming from `P` which correspond. -/
 @[montpellier "159, 33"]
 theorem rigidity_unique [Algebra ℚ A] {d : Derivation ℤ A A} {c g h : A⟦X⟧} {s t : A × A × A}
     {α : A} (hc : coeff 0 c ∈ nonZeroDivisors A) (hg : IsPseudo α g) (hh : IsPseudo α h)
@@ -477,8 +477,7 @@ theorem rigidity [Algebra ℚ A] (d : Derivation ℤ A A) {c : A⟦X⟧} (hc : I
         · simp only [conn_apply, coeffDeriv, riccati, map_add, coeff_mk, coeff_mul, pow_two,
             coeff_C, Finset.Nat.antidiagonal_succ, Finset.Nat.antidiagonal_zero, Finset.sum_cons,
             Finset.map_singleton, Finset.sum_singleton, Finset.map_cons, coeff_derivative]
-          simp [hps.zero, hps.one, hps.two, hps.three, ht]
-          try ring
+          simp [hps.zero, hps.one, hps.two, hps.three, ht, mul_comm α, two_add_one_eq_three]
       exact hcoef n rfl
     · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' h
       have e := coeff_conn_sub d c t (k + 3) (g := g) (h := p (k + 1))
