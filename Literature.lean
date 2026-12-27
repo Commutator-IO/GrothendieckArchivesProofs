@@ -42,6 +42,7 @@ public import Literature.CategoryTheory.Alderliefste2612_06611Theories
 public import Literature.CategoryTheory.Alderliefste2612_06611WeakEquivalences
 public import Literature.CategoryTheory.Hessler2612_07760PresheafTopoi
 public import Literature.CategoryTheory.Hessler2612_07760Subtopoi
+public import Literature.CategoryTheory.UniversalMonoid
 public import Literature.Combinatorics.Alderliefste2612_00009Distance
 public import Literature.Combinatorics.Alderliefste2612_00009Flags
 public import Literature.Combinatorics.Alderliefste2612_00009PSL13
@@ -66,6 +67,7 @@ public import Literature.Geometry.Alderliefste2612_00011IncidenceF5
 public import Literature.Geometry.Alderliefste2612_00011ParameterRings
 public import Literature.Geometry.Alderliefste2612_00011RotationOrders
 public import Literature.Geometry.Alderliefste2612_00011v4SupportPlanes
+public import Literature.GroupTheory.Alderliefste2612_01507ExteriorSquare
 public import Literature.GroupTheory.Alderliefste2612_01511Automorphisms
 public import Literature.GroupTheory.Alderliefste2612_01511ClassTwo
 public import Literature.GroupTheory.Alderliefste2612_01511Main
@@ -77,6 +79,7 @@ public import Literature.GroupTheory.Alderliefste2612_01511StrictImage
 public import Literature.GroupTheory.Alderliefste2612_01511Theorem2
 public import Literature.GroupTheory.Alderliefste2612_01511Words
 public import Literature.GroupTheory.Drinfeld1990LongueMarche
+public import Literature.LinearAlgebra.Alderliefste2612_01508FermatLattice
 public import Literature.NumberTheory.Alderliefste2612_00023LubinTateLattices
 public import Literature.NumberTheory.Alderliefste2612_00260DegreeTwo
 public import Literature.Order.Alderliefste2612_00411IntervalLogic
@@ -93,6 +96,7 @@ public import Literature.PursuingStacks.ContractibleModels
 public import Literature.PursuingStacks.DiskContractible
 public import Literature.PursuingStacks.DiskRealization
 public import Literature.PursuingStacks.DiskShapes
+public import Literature.PursuingStacks.EndomorphismMonoid
 public import Literature.PursuingStacks.ExactBoundaries
 public import Literature.PursuingStacks.Expansions
 public import Literature.PursuingStacks.FreeExtension
@@ -101,6 +105,7 @@ public import Literature.PursuingStacks.LocalizerSieves
 public import Literature.PursuingStacks.Localizers
 public import Literature.PursuingStacks.LowOperations
 public import Literature.PursuingStacks.ModelCofibrations
+public import Literature.PursuingStacks.Necklaces
 public import Literature.PursuingStacks.TestCategories
 public import Literature.PursuingStacks.TotallyAspheric
 public import Literature.PursuingStacks.UniqueDecomposition
@@ -118,4 +123,5 @@ public import Literature.RingTheory.Alderliefste2612_02944NilpotentExponent
 public import Literature.RingTheory.Alderliefste2612_02944TheoremE
 public import Literature.RingTheory.Alderliefste2612_04459SplitExact
 public import Literature.RingTheory.Alderliefste2612_06340Parity
+public import Literature.RingTheory.PentagonDegreeFour
 public import Literature.Topology.Alderliefste2612_00412MembershipNerves
