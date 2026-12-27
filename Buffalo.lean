@@ -174,4 +174,5 @@ public import Buffalo.Topology.TorsorObjects
 public import Buffalo.Topology.GaloisTorsors
 public import Buffalo.Topology.LocallyConstantCoverings
 public import Buffalo.Topology.PrincipalCoverings
+public import Buffalo.Topology.FieldObjects
 @[expose] public section
