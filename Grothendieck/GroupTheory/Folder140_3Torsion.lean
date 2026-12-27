@@ -26,7 +26,7 @@ is proved here for the subgroup `𝔊̂⁺_{0,3}`, the profinite group presented
 
 The result is a case of a theorem of Herfort and Ribes on free profinite products; the proof here is
 ours and uses finite permutation representations only. The orientation-reversing elements of finite
-order of `𝔊̂_{0,3}` are not treated.
+order of `𝔊̂_{0,3}` are in `Folder140_3Reflections`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
