@@ -51,6 +51,9 @@ opposite half-spaces is used only for existence, through the action of `diag(1, 
 * `page49_lemma1`: Lemme 1 of p. 49, a map between two-element sets.
 * `page49_lemma2`: Lemme 2 of p. 49, `φ : P × Q → R` factors through a bijection
   `P ∧ Q ≃ R` iff `φ(x, ·)` is bijective and `φ(x', ·) = a_R ∘ φ(x, ·)`.
+* `page49_axiomes_equivalents`: the « Axiomes équivalents » of p. 49 — for Stokes maps between
+  sets of cardinal 2, axioms 1), 2) hold iff `(H, ω) ↦ St_H ω` factors through a bijection
+  `Dem_{W,V} ∧ Ω(V) ≃ Ω(W)`; `Dem_{W,V}` has two elements, `H` and `-H` (`card_Dem`).
 * `exists_theory`: Th. c), « Existence d'une théorie de l'orientation ? », a question on the
   page — the usual orientations form a theory (`Model.theory`), so the statements above are
   not vacuous. `Ω(V)` is Mathlib's `Orientation ℝ V (Fin (finrank ℝ V))`, `GL` acts by
@@ -259,6 +262,132 @@ theorem IsHalfSpace.neg {V : Type*} [AddCommGroup V] [Module ℝ V] {W : Submodu
   refine ⟨-f, by rw [LinearMap.ker_neg, hk], neg_ne_zero.2 hf, ?_⟩
   ext v
   simp
+
+/-- Two closed half-spaces bounded by the same hyperplane are equal or opposite. -/
+theorem IsHalfSpace.eq_or_neg {V : Type*} [AddCommGroup V] [Module ℝ V] {W : Submodule ℝ V}
+    {H H' : Set V} (h : IsHalfSpace W H) (h' : IsHalfSpace W H') : H' = H ∨ H' = -H := by
+  obtain ⟨f, hk, hf, rfl⟩ := h
+  obtain ⟨g, hk', -, rfl⟩ := h'
+  obtain ⟨v, hv⟩ : ∃ v, f v ≠ 0 := by
+    by_contra hc
+    exact hf (LinearMap.ext fun v => not_not.1 fun h => hc ⟨v, h⟩)
+  have hg : ∀ u, g u = (g v / f v) * f u := fun u => by
+    have hu : u - (f u / f v) • v ∈ LinearMap.ker g := by
+      rw [hk', ← hk, LinearMap.mem_ker, map_sub, map_smul, smul_eq_mul, div_mul_cancel₀ _ hv,
+        sub_self]
+    rw [LinearMap.mem_ker, map_sub, map_smul, smul_eq_mul, sub_eq_zero] at hu
+    rw [hu]
+    field_simp
+  have hgv : g v ≠ 0 := fun h0 => by
+    have hvk : v ∈ LinearMap.ker g := h0
+    rw [hk', ← hk, LinearMap.mem_ker] at hvk
+    exact hv hvk
+  obtain ⟨c, hc0, hg⟩ : ∃ c : ℝ, c ≠ 0 ∧ ∀ u, g u = c * f u :=
+    ⟨g v / f v, div_ne_zero hgv hv, hg⟩
+  rcases hc0.lt_or_gt with hc | hc
+  · refine Or.inr (Set.ext fun u => ?_)
+    simp only [Set.mem_neg, Set.mem_ofPred_eq, hg, map_neg]
+    constructor
+    · intro h
+      nlinarith
+    · intro h
+      nlinarith
+  · refine Or.inl (Set.ext fun u => ?_)
+    simp only [Set.mem_ofPred_eq, hg]
+    constructor
+    · intro h
+      nlinarith
+    · intro h
+      nlinarith
+
+theorem IsHalfSpace.neg_ne {V : Type*} [AddCommGroup V] [Module ℝ V] {W : Submodule ℝ V}
+    {H : Set V} (h : IsHalfSpace W H) : -H ≠ H := by
+  obtain ⟨f, -, hf, rfl⟩ := h
+  obtain ⟨v, hv⟩ : ∃ v, f v ≠ 0 := by
+    by_contra hc
+    exact hf (LinearMap.ext fun v => not_not.1 fun h => hc ⟨v, h⟩)
+  intro he
+  rcases hv.lt_or_gt with hlt | hlt
+  · have h1 : -v ∈ {u | 0 ≤ f u} := by
+      change 0 ≤ f (-v)
+      rw [map_neg]
+      linarith
+    rw [← he, Set.mem_neg, neg_neg] at h1
+    exact absurd h1 (not_le.2 hlt)
+  · have h1 : v ∈ {u | 0 ≤ f u} := hlt.le
+    rw [← he, Set.mem_neg] at h1
+    change 0 ≤ f (-v) at h1
+    rw [map_neg] at h1
+    linarith
+
+variable (W) in
+/-- `Dem_{W,V}`: the closed half-spaces of `V` bounded by the hyperplane `W` (p. 49). -/
+@[montpellier "68, 49"]
+abbrev Dem {V : Type*} [AddCommGroup V] [Module ℝ V] (W : Submodule ℝ V) : Type _ :=
+  {H : Set V // IsHalfSpace W H}
+
+theorem card_Dem {V : Type*} [AddCommGroup V] [Module ℝ V] {W : Submodule ℝ V} {H₀ : Set V}
+    (h₀ : IsHalfSpace W H₀) : Nat.card (Dem W) = 2 := by
+  rw [Nat.card_eq_two_iff]
+  refine ⟨⟨H₀, h₀⟩, ⟨-H₀, h₀.neg⟩, fun h => h₀.neg_ne (congrArg Subtype.val h).symm, ?_⟩
+  ext ⟨H, hH⟩
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
+  rcases h₀.eq_or_neg hH with rfl | rfl
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+/-- **Page 49, Axiomes équivalents.** For a hyperplane `W` of `V` and Stokes maps
+`St_H : Ω(V) → Ω(W)`, `H ∈ Dem_{W,V}`, between sets of cardinal 2: the axioms 1) `St_H`
+bijective and 2) `St_{-H} = a ∘ St_H` hold iff `(H, ω) ↦ St_H ω` factors through a bijection
+`Dem_{W,V} ∧ Ω(V) ≃ Ω(W)`. With `card Ω(V) = 2` (`PreTheory.card`), the two sets of axioms
+are equivalent. The functoriality in `(V, W)` is not formalised here. -/
+@[montpellier "68, 49"]
+theorem page49_axiomes_equivalents {V : Type*} [AddCommGroup V] [Module ℝ V]
+    {W : Submodule ℝ V} {H₀ : Set V} (h₀ : IsHalfSpace W H₀) {ΩV ΩW : Type*}
+    (hV : Nat.card ΩV = 2) (hW : Nat.card ΩW = 2)
+    (St : ∀ H : Set V, IsHalfSpace W H → ΩV → ΩW) :
+    ((∀ H hH, Function.Bijective (St H hH)) ∧
+        ∀ H hH (hH' : IsHalfSpace W (-H)) ω, St (-H) hH' ω ≠ St H hH ω) ↔
+      ∃ ψ : Quot (wedgeRel (P := Dem W) (Q := ΩV)) → ΩW, Function.Bijective ψ ∧
+        ∀ (H : Dem W) ω, St H H.prop ω = ψ (Quot.mk _ (H, ω)) := by
+  have hD := card_Dem h₀
+  have key : ∀ H₁ H₂ (h₁ : IsHalfSpace W H₁) (h₂ : IsHalfSpace W H₂), H₁ = H₂ →
+      St H₁ h₁ = St H₂ h₂ := by
+    rintro _ _ _ _ rfl
+    rfl
+  let x : Dem W := ⟨H₀, h₀⟩
+  have hx : other x = ⟨-H₀, h₀.neg⟩ :=
+    (eq_other hD fun h => h₀.neg_ne (congrArg Subtype.val h)).symm
+  have hx' : St ((other x : Dem W) : Set V) (other x).prop = St (-H₀) h₀.neg :=
+    key _ _ _ _ (by rw [hx])
+  have h2 := page49_lemma2 hD hV hW (fun p => St p.1 p.1.prop p.2) x
+  have hR : (∃ ψ : Quot (wedgeRel (P := Dem W) (Q := ΩV)) → ΩW, Function.Bijective ψ ∧
+        ∀ (H : Dem W) ω, St H H.prop ω = ψ (Quot.mk _ (H, ω))) ↔
+      ∃ ψ : Quot (wedgeRel (P := Dem W) (Q := ΩV)) → ΩW, Function.Bijective ψ ∧
+        ∀ p : Dem W × ΩV, St p.1 p.1.prop p.2 = ψ (Quot.mk _ p) :=
+    exists_congr fun ψ => and_congr_right fun _ =>
+      ⟨fun h p => h p.1 p.2, fun h H ω => h (H, ω)⟩
+  rw [hR, h2]
+  change _ ↔ Function.Bijective (St H₀ h₀) ∧
+    ∀ y, St ((other x : Dem W) : Set V) (other x).prop y = other (St H₀ h₀ y)
+  rw [hx']
+  have hinv : Function.Bijective (other : ΩW → ΩW) :=
+    Function.Involutive.bijective (other_other hW)
+  constructor
+  · rintro ⟨hb, hn⟩
+    exact ⟨hb H₀ h₀, fun y => eq_other hW (hn H₀ h₀ h₀.neg y)⟩
+  · rintro ⟨hb, he⟩
+    have hneg : St (-H₀) h₀.neg = other ∘ St H₀ h₀ := funext he
+    refine ⟨fun H hH => ?_, fun H hH hH' ω => ?_⟩
+    · rcases h₀.eq_or_neg hH with rfl | rfl
+      · exact hb
+      · rw [key _ _ hH h₀.neg rfl, hneg]
+        exact hinv.comp hb
+    · rcases h₀.eq_or_neg hH with rfl | rfl
+      · rw [key _ _ hH' h₀.neg rfl, key _ _ hH h₀ rfl, he]
+        exact other_ne hW _
+      · rw [key _ _ hH' h₀ (neg_neg H₀), key _ _ hH h₀.neg rfl, he]
+        exact (other_ne hW _).symm
 
 /-- A *theory of orientation* (page 49): a functor `Ω` from the groupoid of finite-dimensional
 real vector spaces (in `Type`) and their linear isomorphisms to two-element sets (a), an
