@@ -41,8 +41,9 @@ side is the identity, `fix_all`), and both groups have order `72` (`Folder74Orde
 
 ## Not formalised
 
-The bracketed sentence of β) that `𝔖_F` and `𝔖_Q` are simply transitive on each orbit; the
-order of `G̃°`; the structure `(𝔖₃ × 𝔖₃ × 𝔖₃) · 𝔖₂` of the stabiliser of a pavé (p. 25).
+Nothing of pp. 25 and 50 beyond what `Folder74Stabilisers` adds: the order of `G̃°`, the simple
+transitivity of `𝔖_F` and `𝔖_Q` on each orbit (bracket of β)), and the structure
+`(𝔖₃ × 𝔖₃ × 𝔖₃) · 𝔖₂` of the stabiliser of a pavé.
 
 ## References
 

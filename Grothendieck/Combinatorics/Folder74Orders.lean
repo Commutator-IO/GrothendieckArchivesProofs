@@ -37,8 +37,8 @@ first edge. `G = G°` because a transposition of two letters is the product of t
 
 ## Not formalised
 
-The structure of the stabiliser of a pavé of p. 25 (only its order; that of a triad is
-`Folder74Groups.page25_triad_struct`); the order of `G°` for `c = 4`, which
+The structures of the stabilisers of p. 25 are in `Folder74Groups.page25_triad_struct` and
+`Folder74Stabilisers.page25_pave_struct`; the order of `G°` for `c = 4`, which
 the pages do not state (`25920`, by machine outside Lean).
 
 ## References
@@ -736,7 +736,7 @@ theorem page25_triad {τ : Finset (Fin 27)} (hτ : τ ∈ triads) :
   omega
 
 /-- **Page 25, margin.** The stabiliser of a pavé has order `6³ · 2 = 432`
-(`(𝔖₃ × 𝔖₃ × 𝔖₃) · 𝔖₂` on the page; the order only is proved). -/
+(`(𝔖₃ × 𝔖₃ × 𝔖₃) · 𝔖₂` on the page, `Folder74Stabilisers.page25_pave_struct`). -/
 @[montpellier "74, 25"]
 theorem page25_pave {X : Finset (Fin 27)} (hX : X ∈ paves) :
     Nat.card {g : C ≃g C // X.image g = X} = 432 := by
