@@ -42,6 +42,7 @@ public import Literature.CategoryTheory.Alderliefste2612_06611Theories
 public import Literature.CategoryTheory.Alderliefste2612_06611WeakEquivalences
 public import Literature.CategoryTheory.Hessler2612_07760PresheafTopoi
 public import Literature.CategoryTheory.Hessler2612_07760Subtopoi
+public import Literature.CategoryTheory.UniversalMonoid
 public import Literature.Combinatorics.Alderliefste2612_00009Distance
 public import Literature.Combinatorics.Alderliefste2612_00009Flags
 public import Literature.Combinatorics.Alderliefste2612_00009PSL13
