@@ -51,12 +51,14 @@ rev = "107e1d58ff1c5c5275a41816e2765f057641bc4d"
 # modules lean-pool's toolkits import; and, at efbabc5, two one-line fixes against Mathlib 6c9a0a0
 # (Data/Sym/Basic: `Sym.map_congr`; LinearAlgebra/Matrix/SpecialLinearGroup/ModularGroup:
 # `S_mul_S_eq`), the second needed by formal-papers' PaperLib (below).
+# At e328b90, GroupTheory/FreeGroup/Schreier and its imports, for folder 141: Mathlib's
+# `FreeAbelianGroup` is now `FreeAddCommGroup`.
 # Its root requirement takes precedence over the ones lean-pool and formal-papers bring. Back to
 # TauCetiProject at the move to Lean v4.37.
 [[require]]
 name = "TauCeti"
 git = "https://github.com/mycaule/TauCeti"
-rev = "efbabc5a9b690f1e20d778231d3dd471d04573fb"
+rev = "e328b90707d7f2ed2ed7f5bdcb3f8e3ae8d85c83"
 
 # google-deepmind/formal-papers (Apache-2.0, « The Formal Papers Authors »), its shared library
 # PaperLib, at the release tag v4.36.0 (73c76b4), on Lean v4.36.0 with Mathlib fc4f59e and Tau Ceti
