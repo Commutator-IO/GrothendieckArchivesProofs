@@ -154,8 +154,11 @@ theorem finTensorInj_tensorCocone (c : Limits.Cofan fun i => CommAlgCat.of k (A 
 
 /-- 51wmmpHand0-11119 (3:05:19) [prop] The sum of an arbitrary family `(A_i)` of `k`-algebras is
 the filtered inductive limit of the tensor products `⨂_{i ∈ I'} A_i`, `I'` ranging over the finite
-subsets of the index set. -/
-@[buffalo "51wmmpHand0-11119"]
+subsets of the index set.
+
+thSz9ZHDK9o-36210 (10:03:30) [rem] The same statement: the sum of a family of commutative algebras
+is a possibly infinite tensor product, the filtered inductive limit of the finite ones. -/
+@[buffalo "51wmmpHand0-11119", buffalo "thSz9ZHDK9o-36210"]
 def prop_11119 {c : Limits.Cofan fun i => CommAlgCat.of k (A i)} (hc : Limits.IsColimit c) :
     Limits.IsColimit (tensorCocone k A c) where
   desc s := Limits.Cofan.IsColimit.desc hc fun i =>
@@ -237,8 +240,11 @@ def VFib (A B C : Type u) [CommRing A] [Algebra k A] [CommRing B] [Algebra k B] 
     simp only [AlgHom.comp_assoc, p.property]⟩
 
 /-- 51wmmpHand0-12165 (3:22:45) [prop] If `S`, `X`, `Y` are represented by the `k`-algebras `A`,
-`B`, `C`, the fibre product `X ×_S Y` is represented by `B ⊗_A C`. -/
-@[buffalo "51wmmpHand0-12165"]
+`B`, `C`, the fibre product `X ×_S Y` is represented by `B ⊗_A C`.
+
+51wmmpHand0-19491 (5:24:51) [prop] The fibre products of affine spaces correspond to the tensor
+products `B ⊗_A C` (products over the base: `prop_10867`; projective limits: `prop_11436`). -/
+@[buffalo "51wmmpHand0-12165", buffalo "51wmmpHand0-19491"]
 def prop_12165_algebra (A B C : Type u) [CommRing A] [Algebra k A] [CommRing B] [Algebra k B]
     [CommRing C] [Algebra k C] [Algebra A B] [Algebra A C] [IsScalarTower k A B]
     [IsScalarTower k A C] :
