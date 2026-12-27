@@ -51,6 +51,7 @@ public import Literature.Geometry.Alderliefste2612_00011IncidenceF5
 public import Literature.Geometry.Alderliefste2612_00011ParameterRings
 public import Literature.Geometry.Alderliefste2612_00011RotationOrders
 public import Literature.Geometry.Alderliefste2612_00011v4SupportPlanes
+public import Literature.GroupTheory.Drinfeld1990LongueMarche
 public import Literature.NumberTheory.Alderliefste2612_00023LubinTateLattices
 public import Literature.NumberTheory.Alderliefste2612_00260DegreeTwo
 public import Literature.Order.Alderliefste2612_00411IntervalLogic
