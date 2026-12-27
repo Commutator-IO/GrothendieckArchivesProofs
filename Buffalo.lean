@@ -81,6 +81,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09FiniteExtension
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientSheaf
+public import Buffalo.AlgebraicGeometry.AGPart09StableOpenStacks
 public import Buffalo.AlgebraicGeometry.AGPart09Topos
 public import Buffalo.AlgebraicGeometry.AGPart09a
 public import Buffalo.AlgebraicGeometry.AGPart09b
