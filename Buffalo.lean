@@ -200,4 +200,5 @@ public import Buffalo.CategoryTheory.FpqcAffine
 public import Buffalo.CategoryTheory.ToposPresheafTwoFunctor
 public import Buffalo.Topology.InternalTopology
 public import Buffalo.CategoryTheory.ToposGiraudExact
+public import Buffalo.Topology.DescentEquivalenceRelation
 @[expose] public section
