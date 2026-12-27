@@ -16,7 +16,8 @@ Pages 49–60 of folder 148 (transcription `transcripts/148/batch-03.fr.tex`, mo
 groupoid: each cutting circle `a` carries `r(a)` marked points forming a torsor `R_a` under
 `ℤ/r(a)`, and two circles `a`, `a'` with `r(a) = r(a')` are glued along an orientation-reversing
 homeomorphism once an anti-isomorphism of torsors `R_a → R_{a'}` is given. The page states that the
-gluing is then « bien déterminé »; the reading justifies it: the orientation-reversing
+operation is then « bien déterminée dans la catégorie isotopique », where the morphisms are taken up
+to isotopy; the reading justifies it: the orientation-reversing
 homeomorphisms realising a given anti-isomorphism form a non-empty contractible space.
 
 ## Main results

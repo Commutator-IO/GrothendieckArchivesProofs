@@ -29,7 +29,9 @@ of the four loops, up to a common inversion. This file states the consequences f
 Page 179 of folder 144 writes `SL(2, ℤ)/±1` and its subgroup `Π_{0,3}` under `𝒯^{!+}_{0,4}`. The two
 groups of the last two points are of this form. If `!` means that the four classes are fixed, the
 group `𝒯^{!+}_{0,4}` should correspond to `pure4`, and `SL(2, ℤ)/±1` to `stabPlus`. We do not settle
-the meaning of the sign on that page, and we do not tag these statements with it.
+the meaning of the sign on that page, and we do not tag these statements with it. Page 19 of folder
+148 writes `𝒯^!_{0,4}`, isomorphic to `π_{0,3}`, for the kernel of `𝒯_{0,4} → 𝔖₄`: there `!` means
+that the four classes are fixed.
 
 The Teichmüller groups themselves are not formalised.
 
@@ -123,7 +125,8 @@ def pure4Equiv : FreeGroup Bool ≃* pure4 :=
 /-! ## The orientation -/
 
 /-- The exterior automorphisms of `Π_{0,4}` that permute the classes of the four loops and fix that
-of `lᵢ`: they respect the orientation. Page 94 of folder 140-3 has this subgroup of `𝒯′_{0,4}`. -/
+of `lᵢ`: they respect the orientation. Page 94 of folder 140-3 has this subgroup of `𝒯′_{0,4}`, for
+the fourth loop; here `i` is any index. -/
 @[montpellier "140-3, 94"]
 def stabPlus (i : Fin 4) : Subgroup (MulAut F3 ⧸ (MulAut.conj (G := F3)).range) where
   carrier := {a | ∃ ψ σ, IsLac ψ (σ, 1) ∧ σ i = i ∧ QuotientGroup.mk ψ = a}

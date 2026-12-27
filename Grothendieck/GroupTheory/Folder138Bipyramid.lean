@@ -25,7 +25,7 @@ import Grothendieck.Attr
 ## References
 
 * A. Grothendieck, folder 138, pp. 43, 63, transcriptions `transcripts/138/batch-03.fr.tex` and
-  `batch-04.fr.tex`.
+  `batch-04.fr.tex`. The facsimile was read.
 -/
 
 @[expose] public noncomputable section

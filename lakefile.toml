@@ -57,12 +57,14 @@ rev = "b3398b64a8042b00b918d91b5af19e2435284a25"
 # `FreeAbelianGroup` is now `FreeAddCommGroup`.
 # At 9e6b0fe, the profinite groups and ZHat, for folders 140-3 and 140-4: `continuous_subtypeVal`
 # and `IsOpen.isOpenMap_subtypeVal` in place of the deprecated names.
+# At bf06284, the universal covering and Topology/Covering/Pullback, for the germs of folder 140-4:
+# the same two names.
 # Its root requirement takes precedence over the ones lean-pool and formal-papers bring. Back to
 # TauCetiProject at the move to Lean v4.37.
 [[require]]
 name = "TauCeti"
 git = "https://github.com/mycaule/TauCeti"
-rev = "9e6b0feedb9ca3ae8561837a2f13b617a9d3e80a"
+rev = "bf062844fe6e97ece2075097f485fcd5f8741eef"
 
 # google-deepmind/formal-papers (Apache-2.0, « The Formal Papers Authors »), release v4.36.0
 # (73c76b4), through the fork mycaule/formal-papers, branch v4.36-linter-fixes, reduced to the files

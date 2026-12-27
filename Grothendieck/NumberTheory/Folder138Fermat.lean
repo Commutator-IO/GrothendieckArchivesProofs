@@ -29,7 +29,7 @@ The sketches of Kummer theory of pp. 19 to 22 and the diagrams of pp. 52, 53 are
 ## References
 
 * A. Grothendieck, folder 138, transcriptions `transcripts/138/batch-01.fr.tex`, `batch-02.fr.tex`,
-  `batch-03.fr.tex`.
+  `batch-03.fr.tex`. The facsimile was read for the pages of the tagged statements.
 -/
 
 @[expose] public noncomputable section

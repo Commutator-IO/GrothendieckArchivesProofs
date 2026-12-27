@@ -31,7 +31,8 @@ The angular brackets `⟨ρ₁²⟩` of the page are read as normal subgroups ge
 ## References
 
 * A. Grothendieck, folder 144, pp. 51, 57, 58, 81 to 84, 90, 91, transcriptions
-  `transcripts/144/batch-03.fr.tex` and `batch-05.fr.tex`. The facsimile was read for p. 84.
+  `transcripts/144/batch-03.fr.tex` and `batch-05.fr.tex`. The facsimile was read
+  for pp. 57, 58, 81, 83, 84, 90 and 91.
 -/
 
 @[expose] public noncomputable section
@@ -499,7 +500,8 @@ theorem rhoP_eq (ht : t ^ 2 = 1) (hts : t * s * t⁻¹ = s) (htr : t * r * t⁻�
 
 end Polygon
 
-/-- P. 84, (84), (86): `Π_P^{𝔻,τ} = Π_P^𝔻 · {1, σ̃}`, the semidirect product of `Π_P^𝔻 = ℤ/n * ℤ/2`
+/-- P. 84, (84), (86): `Π_P^{𝔻,τ} = Π_P^𝔻 · {1, σ̃}` (the page writes (84) with `{1, τ_{a₀}}`, and
+(86) with `{1, σ̃_{a₀}}`), the semidirect product of `Π_P^𝔻 = ℤ/n * ℤ/2`
 (77), with generators `ρ` and `σ`, by the involution `σ̃(ρ) = ρ⁻¹`, `σ̃(σ) = σ`. The equality of
 these groups with the fundamental groups of the page is not proved: they are taken as
 definitions. -/

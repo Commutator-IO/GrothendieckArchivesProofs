@@ -32,7 +32,7 @@ Not treated: the sum `ℤ/6 *_{ℤ/2} ℤ/4` for `SL(2, ℤ)` (p. 30), and the p
 ## References
 
 * A. Grothendieck, folder 144, pp. 29, 30, 33, 34, transcription `transcripts/144/batch-02.fr.tex`.
-  The facsimile was read for pp. 29, 30 and 34.
+  The facsimile was read.
 -/
 
 @[expose] public noncomputable section

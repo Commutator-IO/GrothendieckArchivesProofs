@@ -421,6 +421,8 @@ public import Grothendieck.GroupTheory.GTGroup
 public import Grothendieck.GroupTheory.GTInvertibility
 public import Grothendieck.GroupTheory.GTPentagon
 public import Grothendieck.GroupTheory.GTPentagonGroup
+public import Grothendieck.GroupTheory.GTPentagonK4
+public import Grothendieck.GroupTheory.GTPentagonProjection
 public import Grothendieck.GroupTheory.LoopGroupEndomorphisms
 public import Grothendieck.GroupTheory.DiscreteLoopEndomorphisms
 public import Grothendieck.LinearAlgebra.Folder1
@@ -623,7 +625,10 @@ public import Grothendieck.Topology.Folder140_2RealLociTheorem
 public import Grothendieck.Topology.Folder140_4Arcs
 public import Grothendieck.Topology.Folder140_4ArcsCircle
 public import Grothendieck.Topology.Folder140_4GermCoverings
+public import Grothendieck.Topology.Folder140_4GermOneConnected
 public import Grothendieck.Topology.Folder140_4GermPiOne
+public import Grothendieck.Topology.Folder140_4GermPullback
+public import Grothendieck.Topology.Folder140_4GermPunctured
 public import Grothendieck.Topology.Folder140_4Germs
 public import Grothendieck.Topology.Folder140_2SplittingsCovering
 public import Grothendieck.Topology.Folder140_2SplittingsSurfaces

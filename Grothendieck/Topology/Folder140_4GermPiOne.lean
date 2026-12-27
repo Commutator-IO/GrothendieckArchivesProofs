@@ -14,10 +14,11 @@ import Grothendieck.Attr
 
 Page 243 defines `π₁(𝒮, T)`, for a morphism of germs `T → 𝒮` with `T` `1`-connected, as the group of
 the automorphisms of the fibre functor `Rev(𝒮) → Rev(T) ≃ (Ens)`, the inverse image of coverings.
-We do not formalise the inverse images, and take for fibre of a covering `E` of `𝒮` the set
+This file does not use the inverse images, and takes for fibre of a covering `E` of `𝒮` the set
 `Hom_𝒮(T, E)` of the sections of its inverse image on `T`, as page 249 does to describe the
-homomorphism (60). This functor is `fibre T`, defined for every germ `T` over `𝒮`; that it is
-isomorphic to the functor of page 243 when `T` is `1`-connected is not proved.
+homomorphism (60). This functor is `fibre T`, defined for every germ `T` over `𝒮`; it is
+isomorphic to the functor of page 243 when `T` is `1`-connected, by `Cov.fibreIso` in
+`Folder140_4GermPullback`.
 
 ## Main results
 
@@ -37,9 +38,9 @@ isomorphic to the functor of page 243 when `T` is `1`-connected is not proved.
 The groups of automorphisms are those of Mathlib, where the product `a * b` is « first `b`, then
 `a` ». An automorphism `a` of `T` acts on `Hom_𝒮(T, E)` by the composition with `a⁻¹`.
 
-Not formalised: that the coverings of `D_x*` have the group `ℤ` ((56), page 247), and the groupoids
-of the germs of arcs ((66) to (81)). The groupoid of the arcs of a circle, (82) to (86bis), is in
-`Folder140_4Arcs` and `Folder140_4ArcsCircle`.
+That the group of `D_x*` is isomorphic to `ℤ` ((56), page 247) is in `Folder140_4GermPunctured`.
+Not formalised: the groupoids of the germs of arcs ((66) to (81)). The groupoid of the arcs of a
+circle, (82) to (86bis), is in `Folder140_4Arcs` and `Folder140_4ArcsCircle`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
