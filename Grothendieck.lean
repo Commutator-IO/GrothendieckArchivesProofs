@@ -48,6 +48,7 @@ public import Grothendieck.AlgebraicGeometry.Folder13Connections
 public import Grothendieck.AlgebraicGeometry.Folder13DoubleLattices
 public import Grothendieck.AlgebraicGeometry.Folder13Hodge
 public import Grothendieck.AlgebraicGeometry.Folder140_1
+public import Grothendieck.AlgebraicGeometry.Folder140_2CrossRatio
 public import Grothendieck.AlgebraicGeometry.Folder140_2FullModuli
 public import Grothendieck.AlgebraicGeometry.Folder140_2Legendre
 public import Grothendieck.AlgebraicGeometry.Folder140_2LegendreModuli
@@ -304,9 +305,13 @@ public import Grothendieck.Combinatorics.Folder81
 public import Grothendieck.Combinatorics.Folder81Trees
 public import Grothendieck.Combinatorics.Folder83Icosahedron
 public import Grothendieck.Combinatorics.Folder88
+public import Grothendieck.Combinatorics.Folder88Epinglage
+public import Grothendieck.Combinatorics.Folder88Geodesic
+public import Grothendieck.Combinatorics.Folder88Geometries
 public import Grothendieck.Combinatorics.Folder88Hyperbolic
 public import Grothendieck.Combinatorics.Folder88MapOrders
 public import Grothendieck.Combinatorics.Folder88Maps
+public import Grothendieck.Combinatorics.Folder88Mirrors
 public import Grothendieck.Combinatorics.Folder88PingPong
 public import Grothendieck.Combinatorics.Folder88Trichotomy
 public import Grothendieck.Combinatorics.Folder89

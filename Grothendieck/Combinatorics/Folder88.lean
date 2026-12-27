@@ -61,8 +61,8 @@ the `π` it computes with is confirmed (`sigmaAvant_mul_sigmaDernier`). The rela
 The arithmetic the reading uses to sort the cases is checked for
 finite types `(p, q)`, `p, q ≥ 1`, excluding the types `(1, p)`, `(p, 1)`,
 `p ≠ 2`, which (2) says are not attained (`spherique_iff`, `euclidien_iff`,
-`hyperbolique_iff`). It holds as the reading states it — including its
-corrected form of the page's `(c₂)`.
+`hyperbolique_iff`). It holds as the page states it; for `(c₂)`, « infini
+et non résoluble » on the facsimile, see `Folder88Trichotomy`.
 
 ## Implementation notes
 
@@ -80,10 +80,10 @@ and speak of maps on surfaces, which mathlib lacks. Their combinatorial side, a 
 with an action of the cartographic group, is in `Folder88Maps` (`Aut(C_{p,q}) ≃ Γ_{p,q}`, the
 universal property, maps as quotients), `Folder88MapOrders` (the orders in `Γ_{p,q}`, the types
 attained) and `Folder88Trichotomy` (`Γ_{p,q}` finite, infinite and solvable, or containing free
-subgroups). The geometric content of (6) (which surface carries `C_{p,q}`) is out of reach; in the
-hyperbolic case, `Folder88Hyperbolic` proves that the triangle with angles `π/2`, `π/p`, `π/q`
-exists in the hyperbolic plane exactly when `2(p + q) < pq`, and that its reflection group is
-discrete.
+subgroups). The realisation of `C_{p,q}` by a triangle on the sphere, the plane or the half-plane,
+and the action of `Γ_{p,q}` on these surfaces, are in `Folder88Geodesic`. `Folder88Hyperbolic`
+proves that the triangle with angles `π/2`, `π/p`, `π/q` exists in the hyperbolic plane exactly when
+`2(p + q) < pq`.
 
 ## References
 

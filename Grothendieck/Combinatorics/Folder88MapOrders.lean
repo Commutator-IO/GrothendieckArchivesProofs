@@ -47,8 +47,7 @@ This is ours, the leaf speaks of cellular maps on surfaces.
 ## Not formalised
 
 That these reflections of `ℝ³` are, on the sphere, the plane or the hyperbolic plane, the
-reflections in the sides of a triangle: `Folder88Hyperbolic` has the triangle and its discrete
-reflection group in `ℍ`, without the identification with `Γ_{p,q}`.
+reflections in the sides of a triangle: this is in `Folder88Geodesic`.
 
 ## References
 
