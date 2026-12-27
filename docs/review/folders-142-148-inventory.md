@@ -351,15 +351,15 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 147 | 10 | 8 | 0 | 12 | 3 | 33 | 12 | 18 | 9 |
 | 146 | 14 | 2 | 1 | 4 | 3 | 24 | 8 | 12 | 10 |
 | 148 | 10 | 3 | 0 | 4 | 3 | 20 | 8 | 9 | 10 |
-| 145 | 11 | 3 | 0 | 1 | 4 | 19 | 8 | 12 | 5 |
+| 145 | 11 | 3 | 0 | 1 | 4 | 19 | 11 | 14 | 3 |
 | 144 | 13 | 4 | 2 | 8 | 4 | 31 | 1 | 17 | 14 |
-| 143 | 3 | 1 | 3 | 0 | 2 | 9 | 1 | 5 | 4 |
-| 142 | 11 | 4 | 2 | 3 | 2 | 22 | 7 | 12 | 10 |
+| 143 | 3 | 2 | 3 | 0 | 1 | 9 | 5 | 7 | 2 |
+| 142 | 11 | 4 | 2 | 3 | 2 | 22 | 9 | 13 | 9 |
 | 138 | 11 | 4 | 2 | 3 | 3 | 23 | 2 | 4 | 15 |
 | 132 | 3 | 5 | 0 | 1 | 3 | 12 | 3 | 9 | 3 |
 | 67 | 4 | 1 | 1 | 3 | 3 | 12 | 1 | 2 | 6 |
 | 159 | 1 | 1 | 0 | 6 | 0 | 8 | 0 | 2 | 4 |
-| total | 91 | 35 | 11 | 45 | 31 | 213 | 48 | 100 | 92 |
+| total | 91 | 37 | 11 | 45 | 29 | 213 | 60 | 107 | 85 |
 
 Every line is counted in one class. « Done » lines are counted by class too, and appear in « checked » only when their status
 says so. The remaining lines were located through the reading only. Lines group what a page or a run of pages states.

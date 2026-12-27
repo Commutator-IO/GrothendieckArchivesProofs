@@ -342,6 +342,7 @@ public import Grothendieck.GroupTheory.Folder140_3Epsilon
 public import Grothendieck.GroupTheory.Folder140_3EpsilonGL
 public import Grothendieck.GroupTheory.Folder140_3Extension
 public import Grothendieck.GroupTheory.Folder140_3GL2
+public import Grothendieck.GroupTheory.Folder140_3Generation
 public import Grothendieck.GroupTheory.Folder140_3Hopf
 public import Grothendieck.GroupTheory.Folder140_3Lacets
 public import Grothendieck.GroupTheory.Folder140_3Lift
@@ -384,6 +385,7 @@ public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids
 public import Grothendieck.GroupTheory.Folder83SL2
 public import Grothendieck.GroupTheory.Folder88HalfPlane
+public import Grothendieck.GroupTheory.GTInvertibility
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder140_3Borel
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity

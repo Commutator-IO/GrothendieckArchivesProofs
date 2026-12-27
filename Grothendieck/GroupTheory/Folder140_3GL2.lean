@@ -24,7 +24,7 @@ from `E` to `GL(2, Ẑ)/{±1}` of `Folder140_3Adelic`, with image in `SL(2, Ẑ)
   multiplier.
 * `IsAdelic.existsUnique_extendedHom`: page 223, the corollary (172), the homomorphism from
   `ℳ^{!∼}_{0,3}[0] · 𝔊̂⁺_{0,3}` to `GL(2, Ẑ)/{±1}`. `IsAdelic.matrixHom_conj` is the verification
-  that a margin of the page asks for.
+  that a margin of page 223 asks for and that page 224 makes.
 * `IsAdelic.extendedHom_eq`: pages 170–171, the theorem, for the matrix (5) of the `u` that fix
   `σ_∞`.
 * `IsAdelic.existsUnique_torus`: pages 225–227, the splitting by the torus `T_0`.
@@ -36,8 +36,9 @@ characterised by the action (166), and the multiplicativity follows.
 
 ## What is not proved
 
-The remark of page 227 on the choice of a uniformiser at `0`, which is a question. We do not
-identify the image of `π` with `SL(2, Ẑ)/{±1}`: the statements are on the image.
+The remark of page 227 on the choice of a uniformiser at `0`, which is a question. The
+continuity of `φ'`, which page 170 mentions, and (181), page 227, are not stated. We do not identify
+the image of `π` with `SL(2, Ẑ)/{±1}`: the statements are on the image.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
@@ -287,8 +288,8 @@ theorem matrixHom_form (u : normLoop σ ρ θ) :
   obtain ⟨μ, M, n, h1, h2, h3⟩ := h.exists_matrix hE hp u.property
   exact ⟨μ, M, n, h.matrixHom_eq hE hp h3, h1, h2⟩
 
-/-- Pages 223 and 224, (176): the inner automorphism of `l_0^n` has the matrix of `l_0^n`. The page
-asks for this verification. -/
+/-- Pages 223 and 224, (176): the inner automorphism of `l_0^n` has the matrix of `l_0^n`. A margin
+of page 223 asks for this verification, and page 224 makes it, (175) and (176). -/
 @[montpellier "140-3, 223", montpellier "140-3, 224"]
 theorem matrixHom_conj {d : E} (hd : MulAut.conj d ∈ normLoop σ ρ θ) {n : ZHat}
     (hn : π d = toPm (epsG n)) : h.matrixHom hE hp ⟨_, hd⟩ = epsG n :=

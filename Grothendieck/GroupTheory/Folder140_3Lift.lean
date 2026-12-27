@@ -44,9 +44,8 @@ and `u(σ) = β σ β⁻¹`; (118) has `α` and `β` exchanged.
 The « u » of these pages are the automorphisms of `𝔊̂⁺_{0,3}` that respect the loops and induce the
 identity on `𝔖₃`, the group `ℳ^{!∼}_{0,3}` of (1), (5) and (8), pages 181 and 182.
 
-## What is not proved
-
-That the endomorphism of a solution is bijective. A margin of page 210 leaves aside the « condition
+That the endomorphism of a solution is bijective is proved in `Folder140_3Generation`
+(`IsSolution.bijective`). A margin of page 210 leaves aside the « condition
 liminaire » on the generating relations; page 74, b) asks that `σ_∞` and `g ρ` generate `𝔊̂⁺_{0,3}`
 topologically. `Folder140_3Hopf` proves that this is a criterion, and `Folder140_3Datum` has the
 parametrisation of page 74 by an element of `Π̂_{0,3}/L_0` and a multiplier.

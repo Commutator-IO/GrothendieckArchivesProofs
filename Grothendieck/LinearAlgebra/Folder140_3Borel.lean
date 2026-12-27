@@ -458,7 +458,8 @@ lemma rel162_iff (α f : GL (Fin 2) R) (e₂ n : R) :
 
 /-- Page 162, proposition, the necessity, and (86): for data as above with `μ = 2 ν + 1`,
 `μ (t² + u²) = ε₂` and `μ (c² + c d + d²) = ε₃`. So `c² + c d + d²` is `±(t² + u²)` and is a unit,
-(85), and `ε₂` determines `ε₃` and `μ`. -/
+(85), and `ε₂` determines `ε₃` and `μ`. In (86) the page writes `u²` for `d²`, a slip: (85) has
+`d²`. -/
 @[montpellier "140-3, 162"]
 theorem IsData162.eqs {α f : GL (Fin 2) R} {e₂ e₃ n : R} (h : IsData162 α f e₂ e₃ n) :
     (2 * n + 1) * (f.val 1 0 ^ 2 + f.val 1 1 ^ 2) = e₂ ∧

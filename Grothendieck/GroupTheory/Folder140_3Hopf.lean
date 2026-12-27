@@ -28,10 +28,8 @@ travers la théorie de Galois*, `θ : E → 𝔖₃` its projection and `Π̂_{0
   nilpotent quotients of `Π̂_{0,3}`.
 * `existsUnique_half`: page 73, « NB », `(p - 1) / 2` is in `Ẑ` for a unit `p` of `Ẑ`.
 
-## What is not proved
-
-Whether `u` is bijective as soon as `μ` is a unit. The conjugates of generators may generate a
-proper subgroup of a finite group that is not nilpotent, so the argument here does not extend.
+That `u` is bijective as soon as `μ` is a unit is proved in `Folder140_3Generation`
+(`bijective_of_loop`), by another argument.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
@@ -248,8 +246,8 @@ lemma conj_mem_closedZpowers {x y : E} (g : E) (h : y ∈ closedZpowers x) :
 
 /-- A partial converse: let `u` be an endomorphism of `E` that induces the identity on `𝔖₃` and maps
 `ε_0` to a conjugate of `c ε_0`, `c = l_0^ν`. If `μ = 2 ν + 1` is a unit of `Ẑ`, then `u` maps
-`Π̂_{0,3}` onto each of its finite nilpotent quotients. We do not know whether `u` is then
-bijective. -/
+`Π̂_{0,3}` onto each of its finite nilpotent quotients. In fact `u` is then bijective,
+`bijective_of_loop` in `Folder140_3Generation`. -/
 theorem surjective_nilpotent (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) (u : E →ₜ* E)
     (hu : ∀ e, θ (u e) = θ e) {a c : E} (ha : θ a = 1)
     (hac : u (σ * ρ) = a * (c * (σ * ρ)) * a⁻¹) (hc : c ∈ closedZpowers ((σ * ρ) ^ 2))
