@@ -39,7 +39,7 @@ import Grothendieck.Attr
 * `coordinate`, `coordinate_le_iff`, `coordinate_up` (pp. 188, 189): for the coordinate hyperplanes
   of `ℂⁿ`, the strata whose closure contains a given stratum form the ordered set of the subsets of
   a finite set.
-* `tripod`, `tripod_card`, `tripod_not_powerset` (p. 189): for three half lines of the plane with
+* `tripodStratification`, `tripod_card` (p. 189): for three half lines of the plane with
   the same origin, there are 7 of them, which is not a power of two.
 
 The local stratifications, the sheaf of p. 181, and the comparison with the spaces attached to a
@@ -511,7 +511,7 @@ theorem closure_tripodStratum {A : Finset (Fin 3)} (hA : A.Nonempty) :
 origin, the three half lines and the three sectors, see `tripod_strata`. The strata are indexed by
 the non-empty parts of a set with three elements. -/
 @[montpellier "147, 189"]
-def tripod : Stratification (ℝ × ℝ) {A : Finset (Fin 3) // A.Nonempty} where
+def tripodStratification : Stratification (ℝ × ℝ) {A : Finset (Fin 3) // A.Nonempty} where
   stratum A := tripodStratum A.val
   nonempty A := by
     classical
@@ -563,16 +563,16 @@ closure is 7, the origin included; it is not a power of two, and these strata ar
 with the parts of a finite set. -/
 @[montpellier "147, 189"]
 theorem tripod_card :
-    {B | (0 : ℝ × ℝ) ∈ closure (tripod.stratum B)}.ncard = 7 ∧ (∀ k : ℕ, 7 ≠ 2 ^ k) ∧
+    {B | (0 : ℝ × ℝ) ∈ closure (tripodStratification.stratum B)}.ncard = 7 ∧ (∀ k : ℕ, 7 ≠ 2 ^ k) ∧
       ∀ T : Type, Finite T →
-        IsEmpty ({B | (0 : ℝ × ℝ) ∈ closure (tripod.stratum B)} ≃ Set T) := by
-  have h : {B | (0 : ℝ × ℝ) ∈ closure (tripod.stratum B)} = univ := by
+        IsEmpty ({B | (0 : ℝ × ℝ) ∈ closure (tripodStratification.stratum B)} ≃ Set T) := by
+  have h : {B | (0 : ℝ × ℝ) ∈ closure (tripodStratification.stratum B)} = univ := by
     refine eq_univ_of_forall fun B => ?_
     change (0 : ℝ × ℝ) ∈ closure (tripodStratum B.val)
     rw [closure_tripodStratum B.property]
     intro i _ j
     fin_cases i <;> fin_cases j <;> simp [form]
-  have h1 : {B | (0 : ℝ × ℝ) ∈ closure (tripod.stratum B)}.ncard = 7 := by
+  have h1 : {B | (0 : ℝ × ℝ) ∈ closure (tripodStratification.stratum B)}.ncard = 7 := by
     rw [h, ncard_univ, Nat.card_eq_fintype_card]
     rfl
   have h2 : ∀ k : ℕ, 7 ≠ 2 ^ k := fun k e => by
