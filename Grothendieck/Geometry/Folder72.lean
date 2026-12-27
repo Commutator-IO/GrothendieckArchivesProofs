@@ -705,6 +705,8 @@ coordinates above (any `μᵢ`, characteristic 2 allowed), with `Z'ᵢ = H₀ �
 * `Zs_le_Zp_iff`: `Z*ᵢ ⊂ Z'ᵢ` iff `βᵢ = 0` (with the « ∈ » of the margin of
   page 79, not the « ∉ » of page 81); `page81_fails`: the « ∉ » form, refuted.
 * `invariant_iff_of_ne_zero`: if all `βᵢ ≠ 0`, only the four.
+* `Zs_invariant_iff`, `Zp_invariant_iff` (the margin of page 81): for `i < n`, `Z*ᵢ`,
+  resp. `Z'ᵢ`, is invariant iff `βᵢ = 0`, over any commutative ring.
 -/
 
 section Invariant
@@ -773,6 +775,34 @@ theorem Zs_invariant {i : ℕ} (hβ : β i = 0) : Invariant n μ β (Zs n i) := 
   · refine (Zs n i).add_mem hw ((Zs n i).smul_mem _ ?_)
     intro k hk
     exact co_e_ne (by omega)
+
+/-- The margin of p. 81, b) ⇔ d): for `i < n`, `Z*ᵢ` is invariant iff `βᵢ = 0` (any
+commutative ring). -/
+@[montpellier "72, 81"]
+theorem Zs_invariant_iff {i : ℕ} (hi : i < n) : Invariant n μ β (Zs n i) ↔ β i = 0 := by
+  refine ⟨fun h => ?_, Zs_invariant⟩
+  have hmem : (e n (i + 2) : Fin (n + 2) → R) ∈ Zs n i := fun k hk =>
+    co_e_ne (show k ≠ i + 2 by omega)
+  have := h i (by omega) _ hmem (i + 1) le_rfl
+  rw [τ_apply, map_add, map_smul, co_e_ne (show i + 1 ≠ i + 2 by omega),
+    co_e_self _ (by omega), F_e_succ_succ] at this
+  simp only [show i + 2 < n + 2 by omega, ↓reduceIte, smul_eq_mul, mul_one, zero_add] at this
+  exact this
+
+/-- The margin of p. 81, c) ⇔ d): for `i < n`, `Z'ᵢ` is invariant iff `βᵢ = 0` (any
+commutative ring). -/
+@[montpellier "72, 81"]
+theorem Zp_invariant_iff {i : ℕ} (hi : i < n) : Invariant n μ β (Zp n μ β i) ↔ β i = 0 := by
+  refine ⟨fun h => ?_, Zp_invariant hi⟩
+  have hmem : vec μ β (i + 1) ∈ Zp n μ β i := fun k hk => F_vec (by omega) (by omega)
+  have h1 : F n μ β (i + 1) (vec μ β (i + 1)) = 1 := by
+    rw [F_apply, co_vec (by omega), co_vec (by omega), co_vec (by omega), y_top,
+      y_of_lt (by omega), y_of_lt (by omega)]
+    ring
+  have := h (i + 1) (by omega) _ hmem i le_rfl
+  rw [τ_apply, map_add, map_smul, F_vec (by omega) (by omega), h1, F_e_succ_succ] at this
+  simp only [show i + 2 < n + 2 by omega, ↓reduceIte, one_smul, zero_add] at this
+  exact this
 
 @[montpellier "72, 79, 81"]
 theorem Zs_le_Zp_iff {i : ℕ} (hi : i < n) : Zs n i ≤ Zp n μ β i ↔ β i = 0 := by
