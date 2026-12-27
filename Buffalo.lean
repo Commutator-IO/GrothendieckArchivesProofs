@@ -185,4 +185,5 @@ public import Buffalo.Topology.ClosedSubspace
 public import Buffalo.Topology.ExtensionByZero
 public import Buffalo.Topology.NoProjectives
 public import Buffalo.CategoryTheory.PresheafCohomology
+public import Buffalo.Topology.EquivariantOpens
 @[expose] public section
