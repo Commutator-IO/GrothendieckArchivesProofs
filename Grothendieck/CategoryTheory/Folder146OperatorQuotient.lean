@@ -19,10 +19,11 @@ composition. We write it as an arrow `θ(e, x)` from `p(e) x` to `x`, for `e ∈
 which page 95 looks for, to pass from a fibre to another, is here the naturality of `θ(e, x)` in
 `x`; this is our formulation, and it holds in the example of the torsors.
 
-Pages 95 to 97 build from `C'` the groupoid `C₀` of the torsor `P/μ`. We treat the inverse image
-of `C₀` on the objects of `C'`: its arrows from `x` to `y` are the pairs of an operator `α` and of
-an arrow `α x → y`. **The passage to the quotient set `E/μ` of the objects is not treated**, and
-neither is the comparison with `Π₁(P/μ)`. The pages are read on the facsimile.
+Pages 95 to 97 build from `C'` the groupoid `C₀` of the torsor `P/μ`. We build first the inverse
+image of `C₀` on the objects of `C'`: its arrows from `x` to `y` are the pairs of an operator `α`
+and of an arrow `α x → y`. Then we pass to the quotient set of the objects by a choice of
+representatives. **The comparison of the result with `Π₁(P/μ)` is not treated.** The pages are read
+on the facsimile.
 
 ## Main results
 
@@ -30,11 +31,13 @@ neither is the comparison with `Π₁(P/μ)`. The pages are read on the facsimil
   to the extension of the fibre; `ExtStructure.toMixed_injective`;
 * `PathExtension`, `pathStructure`: page 91, the extension (13) of a homomorphism `μ → U`, and its
   operation on `Π₁(P)`; `pathExtension_commute`: it is commutative if the image of `μ` is central;
-* `OrbitGroupoid`: page 96, the groupoid described above;
+* `OrbitGroupoid`: page 96, the inverse image of `C₀` on the objects of `C'`;
 * `smash_surjective`, `smash_eq_iff`: page 96, its arrows are those of the contracted product of
   `C'` and `𝓔` over `π`;
 * `ExtStructure.act`, `ExtStructure.act_natural`: page 96, (21), the operation of `𝓔` on `C₀`;
 * `orbitFibration`: `C₀ → C` is an `𝓔`-fibration, if `C' → C` is a `π`-fibration;
+* `QuotientGroupoid`, `isEquivalence_quotient`, `quotientFibration`: page 97, the same on the
+  quotient set of the objects;
 * `torsorFibration`: the same for a torsor, `C' = Π₁(P)` and `C = Π₁(T)`;
 * `exact_ker`: page 98, the exact sequence `1 → π → Ker φ → G → 1`.
 -/
@@ -548,6 +551,51 @@ def orbitFibration (hc : ∀ e e' : 𝓔, e * e' = e' * e) (hp : Function.Surjec
         exact h3.symm
       have h5 : q' = 1 := congrArg Subtype.val (F.act_injective _ h4)
       rw [h2, h5, mul_one]
+
+variable (T) in
+/-- P. 97: the groupoid `C₀` on the quotient set of the objects of `C'` by `μ`. We choose an object
+in each class; the page takes the quotient by `μ`, which operates freely on the objects. -/
+@[montpellier "146, 97"]
+abbrev QuotientGroupoid : Type _ :=
+  InducedCategory (OrbitGroupoid T) fun ξ : MulAction.orbitRel.Quotient μ C' => ⟨ξ.out⟩
+
+omit [Groupoid.{v'} C'] in
+theorem mk_out (x : C') : ∃ α : μ,
+    α • (Quotient.mk'' x : MulAction.orbitRel.Quotient μ C').out = x :=
+  MulAction.orbitRel_apply.1 (Quotient.exact' (Quotient.out_eq' _).symm)
+
+/-- P. 97: the groupoid on the quotient set is equivalent to the groupoid on the objects of `C'`. -/
+@[montpellier "146, 97"]
+instance isEquivalence_quotient : (inducedFunctor
+    fun ξ : MulAction.orbitRel.Quotient μ C' => (⟨ξ.out⟩ : OrbitGroupoid T)).IsEquivalence where
+  essSurj := ⟨fun x => by
+    obtain ⟨α, hα⟩ := mk_out (μ := μ) x.pt
+    exact ⟨Quotient.mk'' x.pt, ⟨isoSmul α _ ≪≫ eqToIso (congrArg OrbitGroupoid.mk hα)⟩⟩⟩
+
+/-- P. 97: with the hypotheses of `orbitFibration`, the groupoid on the quotient set is an
+`𝓔`-fibration over `C`. -/
+@[montpellier "146, 97"]
+def quotientFibration (hf : IsInvariant T f) (F : PiFibration (orbitFunctor hf) 𝓔) :
+    PiFibration (inducedFunctor (fun ξ : MulAction.orbitRel.Quotient μ C' =>
+      (⟨ξ.out⟩ : OrbitGroupoid T)) ⋙ orbitFunctor hf) 𝓔 :=
+  .ofExact (fun t => by
+      obtain ⟨x, hx⟩ := F.surj_obj t
+      obtain ⟨α, hα⟩ := mk_out (μ := μ) x.pt
+      refine ⟨Quotient.mk'' x.pt, Eq.trans ?_ hx⟩
+      exact (hf.obj α _).symm.trans (congrArg f.obj hα))
+    (fun e x => InducedCategory.homMk (F.act e _))
+    (fun x => InducedCategory.hom_ext (F.act_one _))
+    (fun e e' x => InducedCategory.hom_ext (F.act_mul e e' _))
+    (fun e {_ _} g => InducedCategory.hom_ext (F.act_comm e g.hom))
+    (fun x _ _ h => F.act_injective _ (congrArg InducedCategory.Hom.hom h))
+    (fun g => ((F.exact _).2.1 g.hom).trans ⟨fun ⟨e, he⟩ => ⟨e, InducedCategory.hom_ext he⟩,
+      fun ⟨e, he⟩ => ⟨e, congrArg InducedCategory.Hom.hom he⟩⟩)
+    (fun x u => by
+      obtain ⟨g, hg⟩ := F.map_surjective u
+      exact ⟨InducedCategory.homMk g, hg⟩)
+    fun x y ⟨u⟩ => by
+      obtain ⟨g, -⟩ := F.map_surjective u
+      exact ⟨InducedCategory.homMk g⟩
 
 /-- If `f : C' → C` is full and surjective on the objects, with an operation of `μ` on `C'` above
 `C` and arrows `θ(e, x)` above the identities of `C`, and if the kernel of `𝓔 → μ` is at each `x`
