@@ -28,9 +28,11 @@ trihexagon `T0` on the triads (`Folder74Orbits.page60_orbits`).
 Read with p. 61 (« deux triades de type I et une de type II, ou de triades de type III ») and the
 first sentence of p. 60 b), this gives type I = `orb 3` (324 triads), type II = `orb 1` (162),
 type III = `orb 2` (216, the triads meeting each `X_α` in one line, as the bitriangles of type III
-of p. 63 meet each `X_α` in a triangle); the attribution is ours. With it, a hexagon of triads
-through a triad of type I is of type `(I, II, I, I, II, I)`, not `(I, II, II, I, II, II)` as the
-page writes.
+of p. 63 meet each `X_α` in a triangle). This attribution is a reading, not a Lean statement; it
+is the only one under which the sentence of p. 60 b) on contiguous triads holds. Under it, a
+hexagon of triads through a triad of type I is of type `(I, II, I, I, II, I)`, which differs from
+the drawing of p. 60 as read, `(I, II, II, I, II, II)`; the hexagon drawn on p. 61 has four I
+and two II.
 
 The counts are computed on one triad of each orbit and moved by the group: `nbr_image`.
 
