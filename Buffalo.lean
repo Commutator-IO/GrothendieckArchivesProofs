@@ -141,6 +141,7 @@ public import Buffalo.CategoryTheory.ToposPart07c
 public import Buffalo.CategoryTheory.AbelianGroupGeneration
 public import Buffalo.CategoryTheory.AccessibleExtension
 public import Buffalo.CategoryTheory.Birkhoff
+public import Buffalo.CategoryTheory.BirkhoffMonadic
 public import Buffalo.CategoryTheory.BirkhoffSorts
 public import Buffalo.CategoryTheory.CardinalFiltration
 public import Buffalo.CategoryTheory.CocontinuousExtension
