@@ -284,6 +284,7 @@ public import Grothendieck.GroupTheory.Folder140_1Groups
 public import Grothendieck.GroupTheory.Folder140_2
 public import Grothendieck.GroupTheory.Folder140_2Klein
 public import Grothendieck.GroupTheory.Folder140_2Orders
+public import Grothendieck.GroupTheory.Folder140_2Profinite
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder141
