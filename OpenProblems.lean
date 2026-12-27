@@ -16,6 +16,7 @@ public import OpenProblems.TopoiStacksNoncoh
 public import OpenProblems.TopoiStacksCoherence
 public import OpenProblems.ProblemsAssumedData
 public import OpenProblems.ModuliGalois
+public import OpenProblems.LongueMarche
 public import OpenProblems.Pseudolines
 public import OpenProblems.Tangent
 public import OpenProblems.PCurvature
