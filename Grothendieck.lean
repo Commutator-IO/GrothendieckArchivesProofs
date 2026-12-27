@@ -48,6 +48,9 @@ public import Grothendieck.AlgebraicGeometry.Folder13Connections
 public import Grothendieck.AlgebraicGeometry.Folder13DoubleLattices
 public import Grothendieck.AlgebraicGeometry.Folder13Hodge
 public import Grothendieck.AlgebraicGeometry.Folder140_1
+public import Grothendieck.AlgebraicGeometry.Folder140_2FullModuli
+public import Grothendieck.AlgebraicGeometry.Folder140_2Legendre
+public import Grothendieck.AlgebraicGeometry.Folder140_2LegendreModuli
 public import Grothendieck.AlgebraicGeometry.Folder140_2Teichmuller
 public import Grothendieck.AlgebraicGeometry.Folder140_2Tori
 public import Grothendieck.AlgebraicGeometry.Folder146
@@ -571,6 +574,11 @@ public import Grothendieck.RingTheory.Folder94Matlis
 public import Grothendieck.RingTheory.RegularFormallyReal
 public import Grothendieck.Topology.Folder120
 public import Grothendieck.Topology.Folder121
+public import Grothendieck.Topology.Folder140_2AntiInvolutionsDisc
+public import Grothendieck.Topology.Folder140_2AntiInvolutionsSphere
+public import Grothendieck.Topology.Folder140_2RealLoci
+public import Grothendieck.Topology.Folder140_2RealLociSurfaces
+public import Grothendieck.Topology.Folder140_2RealLociTheorem
 public import Grothendieck.Topology.Folder150
 public import Grothendieck.Topology.Folder151
 public import Grothendieck.Topology.Folder42
