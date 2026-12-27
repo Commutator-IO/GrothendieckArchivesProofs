@@ -249,6 +249,56 @@ theorem lexEnvelope_universal (F : Type u₃) [Category.{v₃} F] [HasFiniteLimi
   rw [← e]
   exact h
 
+instance : EssentiallySmall.{u} (LexEnvelope I) := inferInstance
+
+/-- A small category equivalent to the envelope `Ĩ` of `I` under finite limits. -/
+abbrev SmallLexEnvelope : Type u := SmallModel.{u} (LexEnvelope I)
+
+instance : HasFiniteLimits (SmallLexEnvelope I) :=
+  ⟨fun _ _ _ => Adjunction.hasLimitsOfShape_of_equivalence
+    (equivSmallModel (LexEnvelope I)).inverse⟩
+
+/-- The functor `I ⥤ Ĩ`. -/
+abbrev toSmallLexEnvelope : I ⥤ SmallLexEnvelope I :=
+  toCardEnvelope I Cardinal.aleph0.{u} ⋙ (equivSmallModel (LexEnvelope I)).functor
+
+theorem smallLexEnvelope_universal (F : Type u₃) [Category.{v₃} F] [HasFiniteLimits F] :
+    (restrictAll (toSmallLexEnvelope I) (Lex (SmallLexEnvelope I) F)).IsEquivalence := by
+  let e := equivSmallModel (LexEnvelope I)
+  let r : (Lex (SmallLexEnvelope I) F).FullSubcategory ⥤ (Lex (LexEnvelope I) F).FullSubcategory :=
+    restrict e.functor _ _ (fun G hG => by
+      have : PreservesFiniteLimits G := hG
+      exact comp_preservesFiniteLimits e.functor G)
+  have hr : r.IsEquivalence :=
+    { faithful := ⟨fun {G H f g} h => ObjectProperty.hom_ext _
+        (((whiskeringLeft _ _ F).obj e.functor).map_injective
+          (congrArg (fun t => t.hom) h))⟩
+      full := ⟨fun {G H} f => by
+        obtain ⟨g, hg⟩ := ((whiskeringLeft _ _ F).obj e.functor).map_surjective f.hom
+        exact ⟨ObjectProperty.homMk g, ObjectProperty.hom_ext _ hg⟩⟩
+      essSurj := ⟨fun G => by
+        have : PreservesFiniteLimits G.obj := G.property
+        exact ⟨⟨e.inverse ⋙ G.obj, comp_preservesFiniteLimits e.inverse G.obj⟩,
+          ⟨ObjectProperty.isoMk _ (e.funInvIdAssoc G.obj)⟩⟩⟩ }
+  have := lexEnvelope_universal I F
+  exact Functor.isEquivalence_trans r
+    (restrictAll (toCardEnvelope I Cardinal.aleph0.{u}) (Lex (LexEnvelope I) F))
+
+/-- ORG14LNb5gE-454 (0:07:34) [def] The enveloping topos of the small category `I` is the topos of
+presheaves on `Ĩ`: for every topos `𝓔` (of sheaves on a small site), the category of the morphisms
+of topoi from `𝓔` to it is anti-equivalent to `Hom(I, 𝓔)`, by restriction of the inverse images
+to `I`. -/
+@[buffalo "ORG14LNb5gE-454"]
+theorem envelopingTopos_universal {D : Type u} [SmallCategory D] (K : GrothendieckTopology D) :
+    ((invFunctor (Sheaf K (Type u)) ((SmallLexEnvelope I)ᵒᵖ ⥤ Type u) ⋙
+      restrict yoneda _ (Lex (SmallLexEnvelope I) (Sheaf K (Type u)))
+        (lex_of_isInverseImage (SmallLexEnvelope I) K)) ⋙
+      restrictAll (toSmallLexEnvelope I)
+        (Lex (SmallLexEnvelope I) (Sheaf K (Type u)))).IsEquivalence :=
+  have := topMor_presheaf_equiv (SmallLexEnvelope I) K
+  have := smallLexEnvelope_universal I (Sheaf K (Type u))
+  Functor.isEquivalence_trans _ _
+
 end Enveloping
 
 end
