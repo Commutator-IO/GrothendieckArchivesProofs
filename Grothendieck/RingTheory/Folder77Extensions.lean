@@ -30,9 +30,14 @@ gluing over `S` are not formalised.
 * (33), p. 28: `σᵢ(x₁ + τ, …, xₙ + τ) = Σ_{p+q=i} C(n - p, q) τ^q σ_p(x)` (`esymm_map_add`).
 * Theorem of pp. 39–40, a) ⇔ d), with a basis: the norm of `t² = bt - c` is the form
   `λ² + bλμ + cμ²`, and it determines `(b, c)` (`norm_eq_form`, `norm_determines`).
+* (74)–(75), p. 42: in `R[T]/(f)`, `f` monic of degree `n`, `N(u + vt) = (-v)ⁿ f(-u/v)` for `v`
+  a unit (`norm_root_add`) and `N(t) = (-1)ⁿ f(0)` (`norm_root`), through the characteristic
+  polynomial of the companion matrix (`charpoly_leftMulMatrix_root`).
 * Pp. 45–46: `(id + a ⊗ e)² = id + (2 + a(e)) a ⊗ e` (`pseudo_refl_sq`); the canonical
   involution is the identity iff `b = 0` and `2 = 0` (`star_eq_self_iff`).
-* Pp. 47–48, `2` invertible: `t - b/2` has trace `0` and square `𝔇/4` (`two_inv_splitting`).
+* Pp. 47–48, `2` invertible: `t - b/2` has trace `0` and square `𝔇/4` (`two_inv_splitting`);
+  p. 49: (94) `σt = b - t` (`page49_star_omega`), and `σ(t - b/2) = -(t - b/2)`
+  (`page49_star_half`).
 * Pp. 50–51, `2 = 0`: `𝔇 = b²`, the trace does not depend on the splitting, the involution is a
   translation (`char_two_disc`, `char_two_star`); p. 55, a square root in a reduced ring of
   characteristic `2` is unique (`sq_inj_char_two`).
@@ -185,6 +190,62 @@ theorem norm_determines {b c b' c' : R}
   rw [norm_eq_form, norm_eq_form] at h01 h11
   refine ⟨by linear_combination h11 - h01, by linear_combination h01⟩
 
+/-! ## Pages 41–42: the norm of `u + vt` in rank `n` -/
+
+/-- The matrix of multiplication by `t` in the basis `1, t, …, tⁿ⁻¹` of `R[T]/(f)`, `f` monic,
+has characteristic polynomial `f` (the companion matrix of page 42). -/
+theorem charpoly_leftMulMatrix_root {f : R[X]} (hf : f.Monic) :
+    (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hf).basis
+      (AdjoinRoot.root f)).charpoly = f := by
+  nontriviality R
+  set M := Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hf).basis (AdjoinRoot.root f)
+  have h1 : aeval (AdjoinRoot.root f) (M.charpoly - f) = 0 := by
+    rw [map_sub, Algebra.aeval_charpoly_leftMulMatrix, AdjoinRoot.aeval_eq, AdjoinRoot.mk_self,
+      sub_zero]
+  rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_eq_zero] at h1
+  have hM : M.charpoly.Monic := M.charpoly_monic
+  have hn : M.charpoly.natDegree = f.natDegree := by
+    rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin, AdjoinRoot.powerBasis'_dim]
+  have hdeg : (M.charpoly - f).degree < f.degree := by
+    refine degree_sub_lt_right ?_ hf.ne_zero (by rw [hM.leadingCoeff, hf.leadingCoeff])
+    rw [degree_eq_natDegree hM.ne_zero, degree_eq_natDegree hf.ne_zero, hn]
+  have := (modByMonic_eq_self_iff hf).2 hdeg
+  rw [(modByMonic_eq_zero_iff_dvd hf).2 h1] at this
+  exact (sub_eq_zero.mp this.symm)
+
+/-- **Page 42, (74).** In `C = R[T]/(f)`, `f` monic of degree `n`, for `v` a unit,
+`N_{C/R}(u + vt) = (-v)ⁿ f(-u/v)`, over any commutative ring. -/
+@[montpellier "77, 42"]
+theorem norm_root_add {f : R[X]} (hf : f.Monic) (u : R) (v : Rˣ) :
+    Algebra.norm R (algebraMap R (AdjoinRoot f) u + (v : R) • AdjoinRoot.root f) =
+      (-(v : R)) ^ f.natDegree * f.eval (-u * ((v⁻¹ : Rˣ) : R)) := by
+  set b := (AdjoinRoot.powerBasis' hf).basis
+  set M := Algebra.leftMulMatrix b (AdjoinRoot.root f)
+  rw [Algebra.norm_eq_matrix_det b, map_add, map_smul, AlgHom.commutes]
+  have he : ∀ t, f.eval t = (Matrix.scalar _ t - M).det := fun t => by
+    rw [← Matrix.eval_charpoly, charpoly_leftMulMatrix_root hf]
+  have hcard : f.natDegree = Fintype.card (Fin (AdjoinRoot.powerBasis' hf).dim) := by
+    rw [Fintype.card_fin, AdjoinRoot.powerBasis'_dim]
+  rw [he, hcard, ← Matrix.det_smul]
+  congr 1
+  ext i j
+  rw [Matrix.add_apply, Matrix.smul_apply, Matrix.smul_apply, Matrix.sub_apply,
+    Matrix.algebraMap_matrix_apply, Matrix.scalar_apply, Matrix.diagonal_apply]
+  split_ifs
+  · simp only [smul_eq_mul]
+    linear_combination (-u) * Units.mul_inv v
+  · simp only [smul_eq_mul]
+    ring
+
+/-- **Page 42, (75).** `N_{C/R}(t) = (-1)ⁿ aₙ`, `aₙ = f(0)` the constant term. -/
+@[montpellier "77, 42"]
+theorem norm_root {f : R[X]} (hf : f.Monic) :
+    Algebra.norm R (AdjoinRoot.root f) = (-1) ^ f.natDegree * f.coeff 0 := by
+  have h := norm_root_add hf 0 1
+  rw [map_zero, zero_add, Units.val_one, one_smul, neg_zero, zero_mul, ← coeff_zero_eq_eval_zero]
+    at h
+  exact h
+
 /-! ## Pages 45–46: the canonical involution -/
 
 /-- **Pages 45–46.** For a linear form `a` and a vector `e`, the pseudo-reflection
@@ -232,6 +293,28 @@ theorem two_inv_splitting [Invertible (2 : R)] (b c : R) :
       linear_combination (c * (2 * ⅟2 + 1)) * h2
     · simp [pow_two, omega]
       linear_combination (-b) * h2
+
+/-- **Page 49, (94).** The canonical involution sends the root `t` of `t² = bt - c` to `b - t`;
+`σx = b - x`. -/
+@[montpellier "77, 49"]
+theorem page49_star_omega (b c : R) :
+    star (omega : QuadraticAlgebra R (-c) b) = algebraMap R _ b - omega := by
+  ext <;> simp [omega]
+
+/-- **Page 49, Corollary.** With `2` invertible, in the canonical splitting `y = t - b/2` the
+canonical involution is `y ↦ -y`, the action of `μ₂`. -/
+@[montpellier "77, 49"]
+theorem page49_star_half [Invertible (2 : R)] (b c : R) :
+    star ((omega : QuadraticAlgebra R (-c) b) - algebraMap R _ (⅟2 * b)) =
+      -((omega : QuadraticAlgebra R (-c) b) - algebraMap R _ (⅟2 * b)) := by
+  have h2 : (2 : R) * ⅟2 = 1 := mul_invOf_self 2
+  rw [← sub_eq_zero]
+  ext
+  · simp only [omega, map_mul, star_sub, star_mk, mul_one, zero_add, star_mul', neg_sub, re_sub,
+      re_mul, re_star, algebraMap_re, algebraMap_im, mul_zero, add_zero, im_star, neg_zero,
+      sub_zero, re_zero]
+    linear_combination (-b) * h2
+  · simp [omega]
 
 /-- **Page 50, (97)–(99).** If `2 = 0`, then `𝔇 = b²` (98), and the trace `b` is the same for
 every splitting (`b + 2τ = b`, (99)). -/
