@@ -20,7 +20,7 @@ Let `K/k` be a Galois extension, finite or not, with group `Γ`, and `X`, `Y` sc
 * `Buffalo.AG.exists_algebraMap_eq_of_invariant`: the invariants of `A ⊗[k] K` are `A`.
 * `Buffalo.AG.existsUnique_of_galois_invariant`: a morphism `X_K ⟶ Y` invariant under `Γ` comes from
   a unique morphism `X ⟶ Y`.
-* `Buffalo.AG.existsUnique_of_galois_equivariant`: a `K`-morphism `X_K ⟶ Y_K` which commutes with
+* `Buffalo.AG.galois_equivariant_iff_existsUnique`: a `K`-morphism `X_K ⟶ Y_K` which commutes with
   `Γ` comes from a unique `k`-morphism `X ⟶ Y`.
 
 ## Implementation notes
