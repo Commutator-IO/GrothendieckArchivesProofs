@@ -185,6 +185,42 @@ equivalence, of `i`-arrows from the `(i−1)`-fold identity of `x` to itself, st
 `1`-arrows `x → x` for `π₁`: Ara's indexing, so lean-pool's `HomotopyGroup … n` is Grothendieck's
 `π_{n+1}` as well.
 
+## 4. A coherator exists (step 5)
+
+Step 5 of issue #412 asked whether the hypotheses of the homotopy-hypothesis statement
+(`OpenProblems/HomotopyHypothesis.lean`: a coherator `C`, a proof `hC : C.IsCoherator`, a disk
+realisation `R : DiskRealization C`) can be met at all. The first two can; the third is open here.
+
+* [`FreeExtension.lean`](FreeExtension.lean): for every lean-pool globular theory `C` and every
+  family of admissible pairs, the free extension `C[h_A]` of Ara 2.9 exists and satisfies
+  lean-pool's `IsFreeExtension` (`FreeExt.isFreeExtension`). Arrows are classes of terms (arrows of
+  `C`, fillers, composites, copairings out of attached shapes) under the smallest congruence that
+  makes the attachment squares pushouts and the fillers fill; the universal property comes from a
+  partial interpretation of terms. The tower `canonicalStage` (`Θ₀`, then each stage extended by
+  all its admissible pairs) is Ara's canonical coherator tower (2.12, first example).
+* [`CanonicalCoherator.lean`](CanonicalCoherator.lean): the sequential colimit of any tower of
+  globular theories exists and has lean-pool's universal property (`Colim.colim`,
+  `Colim.isColimit`); `canonicalPresentation` is a `CellularPresentation` of the colimit
+  `canonicalCoherator`, which is contractible because an admissible pair of the colimit is already
+  parallel at some stage and is filled at the next one (Ara's remark before 2.12).
+  `canonicalCoherator_isCoherator` and `exists_isCoherator : ∃ C : GlobularTheory.{v},
+  C.IsCoherator` hold in every universe, with only the three standard axioms.
+
+So the quantification over coherators in lean-pool's `elementaryExpansion` and in
+`HomotopyHypothesis` is not over an empty type. What remains for the full non-vacuity of
+`HomotopyHypothesis`:
+
+1. *A disk realisation.* Ara obtains one from the contractibility of the globular extension of
+   disks in spaces and 2.14 (a free extension maps to every contractible one). In Lean the route
+   is: the globular theory of finite gluings of disks `D_S` in `TopCat` (pushouts of disks along
+   hemispheres); its contractibility (each `D_S` is contractible, so a map from the boundary sphere
+   of `D^{n+1}` extends to the disk); then a morphism from each `canonicalStage r` by
+   `IsFreeExtension`, glued by `Colim.isColimit`, and the face conditions of `DiskRealization`.
+   None of the topology is done.
+2. *The table reversal.* Stage 0 is read in opposite orders by Ara and lean-pool (section 1); the
+   isomorphism of the two categories is not formalised. It is not needed for the results above,
+   which are stated in lean-pool's convention throughout.
+
 ## Summary
 
 | Point | lean-pool vs Ara | Proved in Lean | Remaining difference |
@@ -192,3 +228,4 @@ equivalence, of `i`-arrows from the `(i−1)`-fold identity of `x` to itself, st
 | stage 0 = `Θ₀` | agree | `theta0_initial`, `exists_iso_theta0_of_initial`, `CellularPresentation.stage_zero_base_bijective` | table read in opposite order (isomorphic categories); Grothendieck's `C₀` seems larger |
 | free extensions, colimit | agree for sets of pairs | `IsFreeExtension.exists_iso`, `CellularPresentation.ext` | lean-pool allows repeated pairs; no height bound in Grothendieck; faithfulness of `C_n → C_{n+1}` |
 | homotopy quotients | agree | `unit_fills`, `joined_equivalence`, `components_mk_eq_iff`, `homotopyGroup_mk_eq_iff`, `homotopyGroup_eq_hom` | index shifted by one; sets versus groups (equivalent) |
+| a coherator exists | agree (canonical coherator, Ara 2.12) | `FreeExt.isFreeExtension`, `Colim.isColimit`, `canonicalPresentation`, `canonicalCoherator_isCoherator`, `exists_isCoherator` | no disk realisation yet; table reversal not formalised |
