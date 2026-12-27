@@ -35,7 +35,7 @@ MD-graph, as the same sentence says, and these arcs are counted.
 ## References
 
 * A. Grothendieck, folder 147, pp. 31–33, 37–40, 48, 52, transcriptions
-  `transcripts/147/batch-02.fr.tex` and `batch-03.fr.tex` (the facsimile was not read).
+  `transcripts/147/batch-02.fr.tex` and `batch-03.fr.tex` (the facsimile was read).
 -/
 
 @[expose] public noncomputable section

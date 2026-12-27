@@ -32,6 +32,9 @@ written here on `𝕌 × ℝ` and `ℝ × ℝ`; they multiply the second coordin
 ## References
 
 * A. Grothendieck, folder 144, pp. 143 to 149, transcription `transcripts/144/batch-08.fr.tex`.
+  The page numbers are those of the edition; from p. 117 on,
+  the pencilled number is one more. The facsimile was read for
+  pp. 144 to 149.
 -/
 
 @[expose] public noncomputable section
@@ -393,7 +396,8 @@ def fZ : Multiplicative ℤ →* Twist ℚ ℚ where
   map_mul' m n := by simp [f, mul_def]
 
 /-- P. 146, (31): the exact sequence `1 → ℤ → G~ → G → 1`, `n ↦ f_{0,n}`,
-`(ε, ε').f_{a,b} ↦ (ε, ε').g_{a,exp(2iπb)}`. -/
+`(ε, ε').f_{a,b} ↦ (ε, ε').g_{a,exp(2iπb)}`. On the page the first index of `f_{0,n}` is badly
+formed and looks like a `1`; the kernel is given by the index `0`. -/
 @[montpellier "144, 146"]
 theorem exact31 : Function.Injective fZ ∧ fZ.range = (map eQ : Twist ℚ ℚ →* _).ker ∧
     Function.Surjective (map eQ : Twist ℚ ℚ →* Twist ℚ (Additive MuInf)) := by

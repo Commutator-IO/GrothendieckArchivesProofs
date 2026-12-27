@@ -34,8 +34,8 @@ here.
   locally connected. The page says that this is always so; `not_full_const` is an example of a
   space, the one-point compactification of `ℕ`, for which `const` is not full.
 
-Not formalised: the criterion 2°) of page 242, and the coverings of a germ as a multigaloisian
-category.
+The criterion 2°) of page 242 is in `Folder140_4GermOneConnected`. Not formalised: the coverings of
+a germ as a multigaloisian category.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
