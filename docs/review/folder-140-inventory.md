@@ -40,7 +40,10 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 [`Grothendieck/LinearAlgebra/Folder140_3.lean`](../../Grothendieck/LinearAlgebra/Folder140_3.lean)
 (`F140_3`, namespace `Grothendieck.Folder140_3`),
 [`Grothendieck/GroupTheory/Folder140_2.lean`](../../Grothendieck/GroupTheory/Folder140_2.lean) (`F140_2`) and
-[`Grothendieck/GroupTheory/Folder140_4.lean`](../../Grothendieck/GroupTheory/Folder140_4.lean) (`F140_4`), and for the neighbouring folders of the
+[`Grothendieck/GroupTheory/Folder140_4.lean`](../../Grothendieck/GroupTheory/Folder140_4.lean) (`F140_4`),
+[`Grothendieck/GroupTheory/Folder140_1Groups.lean`](../../Grothendieck/GroupTheory/Folder140_1Groups.lean) (`F140_1G`),
+[`Grothendieck/GroupTheory/Folder140_2Klein.lean`](../../Grothendieck/GroupTheory/Folder140_2Klein.lean) (also `F140_2`) and
+[`Grothendieck/GroupTheory/Folder141.lean`](../../Grothendieck/GroupTheory/Folder141.lean) (`F141`), and for the neighbouring folders of the
 same group the open problems of `OpenProblems/ModuliGalois.lean` (folder 143, `Out°_lac`).
 
 ## Folder 140-1 (draft, 36 pages)
@@ -49,16 +52,16 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 
 | Page | Statement (in our words) | Class | Mathlib / GAP | Status |
 |---|---|---|---|---|
-| 1 | for `α`, `u`, `ρ` 2 × 2 with `ρ` non-scalar: `α⁻¹u` commutes with `ρ` ⇒ it is `xρ + y`; `det(xρ + y) = x² det ρ + xy Tr ρ + y²` | E | Cayley–Hamilton | to formalise; not checked |
-| 3 | in `⟨ρ̃, σ̃ ∣ ρ̃ⁿ = σ̃²⟩`, with `ρ̃₀ = σ̃ρ̃σ̃⁻¹ρ̃`, `ρ̃ᵢ = ρ̃ⁱρ̃₀ρ̃⁻ⁱ`: `ρ̃_{n−1} ⋯ ρ̃₀ = ω̃₀²`, `ω̃₀ = ρ̃ⁿ` central | E | — | checked; to formalise |
-| 3 | `Π̃ₙ` is the amalgamated sum of `Π̃°ₙ` and `ℤω̃₀` along `ϖ ↦ ω̃₀²`; `Π̃°ₙ` of index 2 | E | `PresentedGroup` | checked; to formalise (presentations) |
+| 1 | for `α`, `u`, `ρ` 2 × 2 with `ρ` non-scalar: `α⁻¹u` commutes with `ρ` ⇒ it is `xρ + y`; `det(xρ + y) = x² det ρ + xy Tr ρ + y²` | E | Cayley–Hamilton | checked (transcription: the page writes `α⁻¹u = c₀ρ + d₀` and the determinant); **done**: `F140_1G.det_smul_add`, `F140_1G.eq_smul_add_of_commute` (over a field) |
+| 3 | in `⟨ρ̃, σ̃ ∣ ρ̃ⁿ = σ̃²⟩`, with `ρ̃₀ = σ̃ρ̃σ̃⁻¹ρ̃`, `ρ̃ᵢ = ρ̃ⁱρ̃₀ρ̃⁻ⁱ`: `ρ̃_{n−1} ⋯ ρ̃₀ = ω̃₀²`, `ω̃₀ = ρ̃ⁿ` central | E | — | checked; **done**: `F140_1G.prod_rhoI`, `F140_1G.rho_pow_commute_sigma` |
+| 3 | `Π̃ₙ` is the amalgamated sum of `Π̃°ₙ` and `ℤω̃₀` along `ϖ ↦ ω̃₀²`; `Π̃°ₙ` of index 2 | E | `PresentedGroup` | checked; not formalised (needs amalgamated products of presented groups; Mathlib has `Monoid.PushoutI` but not the identification with the presentation) |
 | 5 | `σ̃` fixes `Π̃°ₙ`: the page computes `ν₀ = ν₁ = 0` and stops; the reading settles `n` odd | R | — | not checked; the general case is open in the folder |
-| 7 | `𝔻′₃ = ⟨ρ, σ ∣ ρ³ = σ², σ⁴ = 1, σρσ⁻¹ = ρ⁻¹⟩` has order 12 (dicyclic), and `1 → ℤ/2 → 𝔻′₃ → 𝔻₃ → 1` does not split | E | `QuaternionGroup 3` | checked; to formalise |
-| 7 | the marginal reason, « the lifts of `ρ` have order 6, not 3 », is inexact: `ρω = ρ⁴` has order 3 | E | `QuaternionGroup 3` | checked; to formalise (neutral name) |
+| 7 | `𝔻′₃ = ⟨ρ, σ ∣ ρ³ = σ², σ⁴ = 1, σρσ⁻¹ = ρ⁻¹⟩` has order 12 (dicyclic), and `1 → ℤ/2 → 𝔻′₃ → 𝔻₃ → 1` does not split | E | `QuaternionGroup 3` | checked; **done**: `F140_1G.dicyclic_relations`, `F140_1G.closure_rho_sigma`, `F140_1G.card_D3'`, `F140_1G.omega_mem_center`, `F140_1G.eq_omega_of_orderOf_eq_two`, `F140_1G.not_split` |
+| 7 | the marginal reason, « the lifts of `ρ` have order 6, not 3 », is inexact: `ρω = ρ⁴` has order 3 | E | `QuaternionGroup 3` | checked; **done**: `F140_1G.orderOf_rho` (6), `F140_1G.orderOf_rho_mul_omega` (3) |
 | 7 | `1 → ℤ/2 × Π_{0,3} → SL(2, ℤ) → 𝔻₃ → 1` (reduction mod 2, kernel `Γ(2) = ±1 × Π_{0,3}`), and the `GL(2, ℤ)`, `PGL(2, ℤ)` versions | M | `CongruenceSubgroup.Gamma`; no freeness of `Γ(2)/±1` | checked; the reduction `SL(2, ℤ) → SL(2, 𝔽₂) ≃ 𝔖₃` is E |
 | 9 | `Π^𝔻_{0,3}/Π′_{0,3}` has order 18 and is `ℤ/6 ×_{ℤ/2} 𝔻₃`; `ℰ` of order 36; « `SL′(2, ℤ/6)` », order « à déterminer » | R | — | checked; the identification is the reading's (`ℰ ≃ 𝔻₃ ×_{ℤ/2} ℤ/12`), needs `SL(2, ℤ)_ab ≃ ℤ/12` |
-| 11, 13 | Proposition (`n` odd): normalised lifts `ρ̃, σ̃` in `Π^𝔻ₙ ×_{ℤ/2n} ℤ` with `ρ̃ⁿ = σ̃² = ω̃^ν`, `ν ≡ (n² + 1)/2 mod 2n`, the unique odd element of `{−(n − 1)/2, (n + 1)/2}` | E | — | checked; to formalise |
-| 14 | `SL(2, ℤ/6)/{±1} ≃ (SL(2, ℤ/2) × SL(2, ℤ/3))/{±1}`, of order 72 | E | `Matrix.SpecialLinearGroup` | checked; to formalise |
+| 11, 13 | Proposition (`n` odd): normalised lifts `ρ̃, σ̃` in `Π^𝔻ₙ ×_{ℤ/2n} ℤ` with `ρ̃ⁿ = σ̃² = ω̃^ν`, `ν ≡ (n² + 1)/2 mod 2n`, the unique odd element of `{−(n − 1)/2, (n + 1)/2}` | E | — | checked; **done** in its arithmetic: `F140_1G.lift_rho`, `F140_1G.lift_sigma`, `F140_1G.lift_pow`, `F140_1G.solutions`, `F140_1G.nu_mod_even`, `F140_1G.nu_mod_odd`, `F140_1G.odd_nu`; the group itself not built |
+| 14 | `SL(2, ℤ/6)/{±1} ≃ (SL(2, ℤ/2) × SL(2, ℤ/3))/{±1}`, of order 72 | E | `Matrix.SpecialLinearGroup` | checked; **done**: `F140_1G.card_sl6_quot` |
 | 15–19 | `M_{1,1} ≃ (U_{0,3}, 𝔻′₃)`, `𝒯_{1,1} ≃ SL(2, ℤ)`, `S𝒯_{1,1}` the inverse image of `ℤ → ℤ/12` | M | — | not checked |
 | 16, 29, 31 | maps as `(A, σ, ρ)`: vertices, edges, faces, flags; change of orientation | R | — | not checked; axioms refer to pages outside the folder |
 | 20 | exact sequence `S𝒯 → 𝒯` with the boundary twists, for a surface with boundary | M | — | not checked |
@@ -112,7 +115,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 529 | Théorème: `Γ_ℚ` acts faithfully on `𝒯̂⁺_{1,1} = SL(2, ℤ)^` and on `𝒯̂⁺_{1,1}/±1`; Corollaire: `Γ_ℚ → Γ_{1,ν}` injective, hence isomorphisms | Ét | — | checked |
 | 532, 533 | Proposition and Corollaire: `Π₁(X, G; x) ≃ Π₁((Y, d), y)` for a discrete group acting properly on a surface | M | — | located via Kokuno, not checked |
 | 542, 543 | Proposition: exactly two critical orbits of `Γ_n` on `M_{1,1}[n]`, stabilisers `ℤ/4` and `ℤ/6`; Corollaire: in `Γ′_n`, `ℤ/2` and `ℤ/3` (margin restricts `n`) | E + Ét | `ModularGroup` | checked (p. 542); the orders of `S` and `ST` in `SL(2, ℤ/n)/±1` are E |
-| 551 | Proposition: the Klein four-group `V(I) ⊂ 𝔖_I` acts trivially on `M^!_{0,I}`, `card I = 4` (the cross-ratio is invariant under the double transpositions); Corollaire | E | no cross-ratio | checked; to formalise |
+| 551 | Proposition: the Klein four-group `V(I) ⊂ 𝔖_I` acts trivially on `M^!_{0,I}`, `card I = 4` (the cross-ratio is invariant under the double transpositions); Corollaire | E | no cross-ratio | checked; **done** on affine coordinates: `F140_2.inV_iff`, `F140_2.crossRatio_comp_of_inV`, `F140_2.corollaire_p551` |
 | 554, 555 | `U_{0,3} ≃ M_{1,1}[2]′` over `ℤ[1/2]` (Legendre), compatible with `𝔖₃` | M | — | located via Kokuno, not checked |
 | 556 | `π₁(M_{1,1})` is a central extension of `π₁(M′_{1,1})` by `{±1}` | Ét | — | located via Kokuno, not checked |
 | 562 | `M̃_{1,1} ≃ 𝔼¹_ℤ` (the `j`-line) | M | — | located via Kokuno, not checked |
@@ -188,7 +191,7 @@ Located through the edition's transcription and reading `transcripts/141/141.mod
 | 9 | the cartographic group `⟨σ₀, σ₁, σ₂ ∣ σᵢ² = (σ₀σ₂)² = 1⟩`; its even subgroup `≃ ℤ * ℤ/2`; `Γ⁰_{∞,3} ≃ ℤ/2 * ℤ/3 ≃ PSL(2, ℤ)` | E (the first two) + M | `PresentedGroup`, `Monoid.Coprod` | checked |
 | 10 | maps with holes | R | — | not checked |
 | 11 | Schreier: a subgroup of index `n` of a free group of rank `d` is free of rank `n(d − 1) + 1` | E | Nielsen–Schreier, no rank formula | checked; to formalise |
-| 11 | complex conjugation on `π⁺ = ⟨ρ₀, ρ₁, ρ_∞ ∣ ρ_∞ρ₁ρ₀ = 1⟩`: `ρ₀ ↦ ρ₀⁻¹`, `ρ_∞ ↦ ρ_∞⁻¹`, `ρ₁ ↦ ρ_∞ρ₀`, an involution | E | `FreeGroup` | checked; to formalise |
+| 11 | complex conjugation on `π⁺ = ⟨ρ₀, ρ₁, ρ_∞ ∣ ρ_∞ρ₁ρ₀ = 1⟩`: `ρ₀ ↦ ρ₀⁻¹`, `ρ_∞ ↦ ρ_∞⁻¹`, `ρ₁ ↦ ρ_∞ρ₀`, an involution | E | `FreeGroup` | checked; **done**: `F141.conj`, `F141.conj_rho1`, `F141.conj_relation`, `F141.conj_conj`, `F141.conjEquiv` |
 | 11, 12 | colimit-preserving functors between `π`-sets and `π′`-sets ↔ bisets | E | `MulAction` | not checked |
 | 13, 14 | involutive bitorsors and extensions by `ℤ/2`; the involution on a fundamental groupoid, `π₁(X, Γ, a)` | R | — | checked (p. 13) |
 | 15 | the classes of `(π′, π)`-bitorsors are `Isomext(π′, π)`; the automorphisms of a bitorsor are `Z(π)` | E | `MulAction` | checked; to formalise |
