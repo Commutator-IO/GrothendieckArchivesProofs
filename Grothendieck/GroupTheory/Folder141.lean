@@ -33,7 +33,8 @@ automorphism.
 ## Not formalised
 
 On page 15, the surjectivity of `π₀(Bit(π′, π)) → Isomext(π′, π)` (the bitorsor attached to an
-isomorphism) and the composition `F_Y ∘ F_X = F_{Y ∧ X}` of the functors `Ens(π) → Ens(π′)`.
+isomorphism) and the composition `F_Y ∘ F_X = F_{Y ∧ X}` of the functors `Ens(π) → Ens(π′)` are in
+`Folder141Bitorsors` (`isomextEquiv`, `tensComp`).
 
 The identification of `π⁺` with the topological fundamental group of `ℙ¹(ℂ) ∖ {0, 1, ∞}` and of
 the substitution with the action of complex conjugation. The index formula `d′ − 1 = n(d − 1)`

@@ -25,10 +25,9 @@ homomorphisms `φᵢ : Aut(aᵢ) → Aut(f₀(aᵢ))` that it induces.
 ## Main results
 
 * `nonempty_functorOver_iff`: Proposition a);
-* `BasePoints.functorOverEquiv`: Proposition b). The page takes the product of the
-  `Isom(f₀(a_{i(x)}), f₀(x))` over all objects `x`; the factor of `x = aᵢ` is superfluous, since
-  `f(u_{aᵢ})` is `φᵢ(u_{aᵢ})`, and the product here is over the `x` that are not base points, as in
-  the last formula of page 61;
+* `BasePoints.functorOverEquiv`: Proposition b). As on the page, the product of the
+  `Isom(f₀(a_{i(x)}), f₀(x))` is over the `x` that are not base points; `f(u_{aᵢ})` is
+  `φᵢ(u_{aᵢ})`. The last formula of page 61 has the same index;
 * `BasePoints.faithful_iff`, `BasePoints.full_and_faithful_iff`, `BasePoints.isEquivalence_iff`,
   `BasePoints.isIso_iff`: Proposition c) and what follows it on page 58;
 * `BasePoints.isIso_iff_of_groupoid`, `BasePoints.isEquivalence_iff_of_groupoid`,
