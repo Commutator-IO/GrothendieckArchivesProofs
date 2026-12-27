@@ -113,7 +113,9 @@ public import Grothendieck.AlgebraicGeometry.Folder62JacobiModulus
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiReal
 public import Grothendieck.AlgebraicGeometry.Folder62JacobiTheta
 public import Grothendieck.AlgebraicGeometry.Folder62Modular
+public import Grothendieck.AlgebraicGeometry.Folder62PeriodGroup
 public import Grothendieck.AlgebraicGeometry.Folder62Rational
+public import Grothendieck.AlgebraicGeometry.Folder62SigmaFourier
 public import Grothendieck.AlgebraicGeometry.Folder62ThetaComplements
 public import Grothendieck.AlgebraicGeometry.Folder62ThetaNull
 public import Grothendieck.AlgebraicGeometry.Folder62Zeta
@@ -301,11 +303,13 @@ public import Grothendieck.GroupTheory.Folder132Surfaces
 public import Grothendieck.GroupTheory.Folder132Teichmuller
 public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.GroupTheory.Folder133Groups
+public import Grothendieck.GroupTheory.Folder140_1Extensions
 public import Grothendieck.GroupTheory.Folder140_1GammaTwo
 public import Grothendieck.GroupTheory.Folder140_1Groups
 public import Grothendieck.GroupTheory.Folder140_1Modular
 public import Grothendieck.GroupTheory.Folder140_2
 public import Grothendieck.GroupTheory.Folder140_2AutLac
+public import Grothendieck.GroupTheory.Folder140_2DiscreteLac
 public import Grothendieck.GroupTheory.Folder140_2Klein
 public import Grothendieck.GroupTheory.Folder140_2Loops
 public import Grothendieck.GroupTheory.Folder140_2Orders
@@ -317,6 +321,7 @@ public import Grothendieck.GroupTheory.Folder140_3Lift
 public import Grothendieck.GroupTheory.Folder140_3PiHat
 public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
+public import Grothendieck.GroupTheory.Folder140_4Covering
 public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder140_4Tower
 public import Grothendieck.GroupTheory.Folder141

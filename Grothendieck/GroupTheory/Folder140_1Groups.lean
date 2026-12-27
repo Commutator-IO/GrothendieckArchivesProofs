@@ -46,9 +46,9 @@ edition's transcription `transcripts/140-1/`.
 
 ## Not formalised
 
-The groups `Π̃^𝔻_n`, `Π^𝔻_n ×_{ℤ/2n} ℤ` themselves (only their arithmetic is) and the amalgamated
-sum of page 3. The exact sequences of page 7 are in `Folder140_1GammaTwo`, the groups of page 9 in
-`Folder140_1Modular`.
+The group `Π^𝔻_n ×_{ℤ/2n} ℤ` itself (only its arithmetic is). The groups `Π̃^𝔻_n`, `Π̃_n` and the
+amalgamated sum of page 3 are in `Folder140_1Extensions`, the exact sequences of page 7 in
+`Folder140_1GammaTwo`, the groups of page 9 in `Folder140_1Modular`.
 
 ## References
 
