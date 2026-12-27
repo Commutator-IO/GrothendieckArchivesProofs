@@ -453,6 +453,7 @@ public import Grothendieck.GroupTheory.Folder144Dihedral
 public import Grothendieck.GroupTheory.Folder144DoubleCover
 public import Grothendieck.GroupTheory.Folder144Formulary
 public import Grothendieck.GroupTheory.Folder144Lifts
+public import Grothendieck.GroupTheory.Folder144Maps
 public import Grothendieck.GroupTheory.Folder144PointedExtension
 public import Grothendieck.GroupTheory.Folder144Polygon
 public import Grothendieck.GroupTheory.Folder144PuncturedTorus
