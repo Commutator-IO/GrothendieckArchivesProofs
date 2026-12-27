@@ -360,8 +360,9 @@ theorem gamma_unique (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) {ξ c c' 
 
 /-- Pages 78 to 80: let `ξ ∈ Π̂_{0,3}` and `c = l_0^γ`. There is `g_0 ∈ Π̂_{0,3}` with
 `ξ = l_0^γ h_0⁻¹`, `h_0 = σ(g_0)⁻¹ g_0`, if and only if `σ(ξ) = l_1^γ ξ⁻¹ l_0^γ`, formulas (60) and
-(C); this `g_0` is unique. So the data `(g_0, γ)` of page 74 correspond to the couples `(ξ, γ)` that
-satisfy (A), (C) and the condition b) on `g`. -/
+(C); this `g_0` is unique. So the data of page 74 correspond to the couples `(ξ, γ)` that satisfy
+(A), (C) and the condition b). Pages 78 to 80 ask only that `2 γ + 1` be a unit; b) implies it, and
+we do not know the converse. -/
 @[montpellier "140-3, 78–80"]
 theorem existsUnique_g₀ (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) {ξ c : E} (hξ : θ ξ = 1)
     (hc : c ∈ closedZpowers ((σ * ρ) ^ 2)) :
@@ -403,9 +404,10 @@ theorem existsUnique_g₀ (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) {ξ 
     exact mul_inv_eq_one.1 (eq_one_of_commute_sigma hE h
       (by rw [map_mul, map_inv, hg, hg', inv_one, one_mul]) h3)
 
-/-- Page 80, a margin (« À éclaircir ! ») asks to check that `g_0` does not determine `γ`. It does
-not: for `g_0 = 1`, both `γ = 0` and `γ = -1` satisfy the conditions a) and b) of page 74. The
-automorphisms are the identity and the action of `τ_∞`, with multipliers `1` and `-1`. -/
+/-- Page 80, a margin (« A élucider ! ») asks to check that `g_0` does not determine `γ`, that is,
+that the `γ` for which `ξ = l_0^γ h_0⁻¹` satisfies (A) is not unique. For `g_0 = 1`, both `γ = 0`
+and `γ = -1` satisfy the conditions a) and b) of page 74. The automorphisms are the identity and
+the action of `τ_∞`, with multipliers `1` and `-1`. -/
 @[montpellier "140-3, 80"]
 theorem isDatum_one (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) :
     IsDatum σ ρ θ 1 1 ∧ IsDatum σ ρ θ 1 ((σ * ρ) ^ 2)⁻¹ ∧ ((σ * ρ) ^ 2)⁻¹ ≠ 1 := by
