@@ -667,4 +667,340 @@ theorem p94_values (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) (hτ : 0 < 
 
 end Shifts
 
+/-! ### The addition formulas (page 96) -/
+
+section Addition
+
+variable {L : PeriodPair}
+
+/-- The three addition formulas in product form, for `u`, `v` and `u + v` not poles. Put
+`c = u + v`; for `z` near `0`, the quotient `N(z, c − z)/D(z, c − z)` has derivative `0`, so it is
+its value at `0`, `sn c` (`cn c`, `dn c`); then `N − D·sn c` vanishes near `0`, hence off the
+poles of `sn z` and `sn(c − z)`, whose complement is connected. -/
+theorem addition_aux (h : IsLegendre L) {N : ℂ → ℂ → ℂ → ℂ → ℂ → ℂ → ℂ} {f : ℂ → ℂ}
+    (hN0 : ∀ z, N 0 1 1 (sn₁ L z) (cn₁ L z) (dn₁ L z) = f z)
+    {c : ℂ} (hc : c + hω₁ L ∉ L.lattice)
+    (hd : ∀ z, z + hω₁ L ∉ L.lattice → c - z + hω₁ L ∉ L.lattice →
+      ∃ N', HasDerivAt (fun z => N (sn₁ L z) (cn₁ L z) (dn₁ L z) (sn₁ L (c - z)) (cn₁ L (c - z))
+        (dn₁ L (c - z))) N' z ∧
+        N' * (1 - k₁ L ^ 2 * sn₁ L z ^ 2 * sn₁ L (c - z) ^ 2) -
+          N (sn₁ L z) (cn₁ L z) (dn₁ L z) (sn₁ L (c - z)) (cn₁ L (c - z)) (dn₁ L (c - z)) *
+          (2 * k₁ L ^ 2 * sn₁ L z * sn₁ L (c - z) * (cn₁ L (c - z) * dn₁ L (c - z) * sn₁ L z -
+            cn₁ L z * dn₁ L z * sn₁ L (c - z))) = 0)
+    {u : ℂ} (hu : u + hω₁ L ∉ L.lattice) (hv : c - u + hω₁ L ∉ L.lattice) :
+    (1 - k₁ L ^ 2 * sn₁ L u ^ 2 * sn₁ L (c - u) ^ 2) * f c =
+      N (sn₁ L u) (cn₁ L u) (dn₁ L u) (sn₁ L (c - u)) (cn₁ L (c - u)) (dn₁ L (c - u)) := by
+  have T := triple L
+  set U : Set ℂ := {z | z + hω₁ L ∉ L.lattice} ∩ {z | c - z + hω₁ L ∉ L.lattice} with hU
+  have hUo : IsOpen U := T.ha.isOpen_domain.inter
+    (T.ha.isOpen_domain.preimage (continuous_const.sub continuous_id))
+  have hUc : IsPreconnected U := by
+    have hcl : (L.lattice : Set ℂ).Countable :=
+      countable_of_Lindelof_of_discrete (X := L.lattice)
+    have h1 : U = (((fun z => z - hω₁ L) '' (L.lattice : Set ℂ)) ∪
+        ((fun z => c + hω₁ L - z) '' (L.lattice : Set ℂ)))ᶜ := by
+      ext z
+      simp only [hU, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_compl_iff, Set.mem_union,
+        Set.mem_image, not_or, not_exists, not_and]
+      refine and_congr ⟨fun h1 x hx h2 => h1 ?_, fun h1 h2 => h1 _ h2 (by ring)⟩
+        ⟨fun h1 x hx h2 => h1 ?_, fun h1 h2 => h1 _ h2 (by ring)⟩
+      · rw [← h2, sub_add_cancel]; exact hx
+      · rw [← h2, show c - (c + hω₁ L - x) + hω₁ L = x by ring]; exact hx
+    rw [h1]
+    exact (Set.Countable.isConnected_compl_of_one_lt_rank (by simp)
+      ((hcl.image _).union (hcl.image _))).2
+  have h0U : (0 : ℂ) ∈ U := ⟨T.ha.zero_mem_domain, by simpa using hc⟩
+  set M : ℂ → ℂ := fun z => N (sn₁ L z) (cn₁ L z) (dn₁ L z) (sn₁ L (c - z)) (cn₁ L (c - z))
+    (dn₁ L (c - z)) with hM
+  set D : ℂ → ℂ := fun z => 1 - k₁ L ^ 2 * sn₁ L z ^ 2 * sn₁ L (c - z) ^ 2 with hD
+  have hsn0 : sn₁ L 0 = 0 := snAt_zero _
+  have hM0 : M 0 = f c := by
+    simp only [hM, sub_zero, hsn0, (p71_cn₁_dn₁ L).2.2.1, (p71_cn₁_dn₁ L).2.2.2.1, hN0]
+  have hD0 : D 0 = 1 := by simp [hD, hsn0]
+  have hDd : ∀ z ∈ U, HasDerivAt D (2 * k₁ L ^ 2 * sn₁ L z * sn₁ L (c - z) *
+      (cn₁ L (c - z) * dn₁ L (c - z) * sn₁ L z - cn₁ L z * dn₁ L z * sn₁ L (c - z))) z := by
+    intro z hz
+    have h1 := (p69_derivatives h hz.1).1.1
+    have h2 := (p69_derivatives h hz.2).1.1.comp z ((hasDerivAt_id z).const_sub c)
+    have h3 := (((h1.pow 2).const_mul (k₁ L ^ 2)).mul (h2.pow 2)).const_sub 1
+    refine h3.congr_deriv ?_
+    simp only [Function.comp_apply, Pi.pow_apply]
+    push_cast
+    ring
+  have hMd : ∀ z ∈ U, DifferentiableAt ℂ M z := fun z hz =>
+    (hd z hz.1 hz.2).choose_spec.1.differentiableAt
+  -- near `0` the quotient is constant
+  have hev : ∀ᶠ z in 𝓝 0, D z * f c - M z = 0 := by
+    have h1 : ∀ᶠ z in 𝓝 0, z ∈ U ∧ D z ≠ 0 :=
+      (show ∀ᶠ z in 𝓝 0, z ∈ U from hUo.mem_nhds h0U).and
+        ((hDd 0 h0U).continuousAt.eventually_ne (by
+        rw [hD0]; exact one_ne_zero))
+    obtain ⟨r, hr, hrs⟩ := Metric.eventually_nhds_iff_ball.1 h1
+    have h2 : ∀ z ∈ Metric.ball (0 : ℂ) r, HasDerivAt (fun z => M z / D z) 0 z := by
+      intro z hz
+      obtain ⟨hzU, hzD⟩ := hrs z hz
+      obtain ⟨N', h3, h4⟩ := hd z hzU.1 hzU.2
+      refine (h3.div (hDd z hzU) hzD).congr_deriv ?_
+      rw [div_eq_zero_iff]
+      exact Or.inl h4
+    filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hr] with z hz
+    have h3 := Metric.isOpen_ball.is_const_of_deriv_eq_zero
+      (convex_ball (0 : ℂ) r).isPreconnected
+      (fun w hw => (h2 w hw).differentiableAt.differentiableWithinAt)
+      (fun w hw => (h2 w hw).deriv) hz (Metric.mem_ball_self hr)
+    simp only [hM0, hD0, div_one] at h3
+    rw [div_eq_iff (hrs z hz).2] at h3
+    rw [h3]; ring
+  have han : AnalyticOnNhd ℂ (fun z => D z * f c - M z) U :=
+    DifferentiableOn.analyticOnNhd (fun z hz => (((hDd z hz).differentiableAt.mul_const _).sub
+      (hMd z hz)).differentiableWithinAt) hUo
+  have := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero hUc h0U hev
+    (show u ∈ U from ⟨hu, hv⟩)
+  exact sub_eq_zero.1 this
+
+/-- **Page 96**, « Formules d'addition », multiplied by the denominator
+`1 − k²sn²u sn²v`: for a lattice with `e₂ − e₁ = 1`, `k = k₁`, and `u`, `v`, `u + v` not
+poles. -/
+@[montpellier "62, 96"]
+theorem p96_addition_mul (h : IsLegendre L) {u v : ℂ} (hu : u + hω₁ L ∉ L.lattice)
+    (hv : v + hω₁ L ∉ L.lattice) (huv : u + v + hω₁ L ∉ L.lattice) :
+    (1 - k₁ L ^ 2 * sn₁ L u ^ 2 * sn₁ L v ^ 2) * sn₁ L (u + v) =
+        sn₁ L u * cn₁ L v * dn₁ L v + sn₁ L v * cn₁ L u * dn₁ L u ∧
+      (1 - k₁ L ^ 2 * sn₁ L u ^ 2 * sn₁ L v ^ 2) * cn₁ L (u + v) =
+        cn₁ L u * cn₁ L v - sn₁ L u * sn₁ L v * dn₁ L u * dn₁ L v ∧
+      (1 - k₁ L ^ 2 * sn₁ L u ^ 2 * sn₁ L v ^ 2) * dn₁ L (u + v) =
+        dn₁ L u * dn₁ L v - k₁ L ^ 2 * sn₁ L u * sn₁ L v * cn₁ L u * cn₁ L v := by
+  have hv' : u + v - u + hω₁ L ∉ L.lattice := by rwa [add_sub_cancel_left]
+  refine ⟨?_, ?_, ?_⟩
+  · have := addition_aux h (f := sn₁ L) (c := u + v)
+      (N := fun s₁ c₁ d₁ s₂ c₂ d₂ => s₁ * c₂ * d₂ + s₂ * c₁ * d₁) (fun z => by ring) huv
+      (fun z hz hz' => ?_) hu hv'
+    · simpa only [add_sub_cancel_left] using this
+    · obtain ⟨⟨a1, a2, a3⟩, ⟨a4, a5, -⟩, -⟩ := p69_derivatives h hz
+      obtain ⟨⟨b1, b2, b3⟩, ⟨b4, b5, -⟩, -⟩ := p69_derivatives h hz'
+      have hc := (hasDerivAt_id z).const_sub (u + v)
+      refine ⟨_, ((a1.mul (b2.comp z hc)).mul (b3.comp z hc)).add
+        (((b1.comp z hc).mul a2).mul a3), ?_⟩
+      simp only [Function.comp_apply, Pi.mul_apply]
+      generalize sn₁ L z = s₁, cn₁ L z = c₁, dn₁ L z = d₁, sn₁ L (u + v - z) = s₂,
+        cn₁ L (u + v - z) = c₂, dn₁ L (u + v - z) = d₂ at a4 a5 b4 b5 ⊢
+      generalize k₁ L = k at a5 b5 ⊢
+      linear_combination
+        (k ^ 2 * s₁ * s₂ * (2 * d₁ ^ 2 * s₂ ^ 2 + k ^ 2 * s₁ ^ 2 * s₂ ^ 2 - 1)) * a4 -
+        s₁ * s₂ * (k ^ 2 * s₁ ^ 2 * s₂ ^ 2 - 2 * k ^ 2 * s₂ ^ 2 + 1) * a5 -
+        k ^ 2 * s₁ * s₂ * (2 * d₂ ^ 2 * s₁ ^ 2 + k ^ 2 * s₁ ^ 2 * s₂ ^ 2 - 1) * b4 +
+        s₁ * s₂ * (k ^ 2 * s₁ ^ 2 * s₂ ^ 2 - 2 * k ^ 2 * s₁ ^ 2 + 1) * b5
+  · have := addition_aux h (f := cn₁ L) (c := u + v)
+      (N := fun s₁ c₁ d₁ s₂ c₂ d₂ => c₁ * c₂ - s₁ * s₂ * d₁ * d₂) (fun z => by ring) huv
+      (fun z hz hz' => ?_) hu hv'
+    · simpa only [add_sub_cancel_left] using this
+    · obtain ⟨⟨a1, a2, a3⟩, ⟨a4, a5, -⟩, -⟩ := p69_derivatives h hz
+      obtain ⟨⟨b1, b2, b3⟩, ⟨b4, b5, -⟩, -⟩ := p69_derivatives h hz'
+      have hc := (hasDerivAt_id z).const_sub (u + v)
+      refine ⟨_, (a2.mul (b2.comp z hc)).sub
+        (((a1.mul (b1.comp z hc)).mul a3).mul (b3.comp z hc)), ?_⟩
+      simp only [Function.comp_apply, Pi.mul_apply]
+      generalize sn₁ L z = s₁, cn₁ L z = c₁, dn₁ L z = d₁, sn₁ L (u + v - z) = s₂,
+        cn₁ L (u + v - z) = c₂, dn₁ L (u + v - z) = d₂ at a4 a5 b4 b5 ⊢
+      generalize k₁ L = k at a5 b5 ⊢
+      linear_combination (2 * c₂ * d₁ * k ^ 2 * s₁ * s₂ ^ 2) * a4 -
+        c₁ * d₂ * s₂ * (k ^ 2 * s₁ ^ 2 * s₂ ^ 2 + 1) * a5 -
+        2 * c₁ * d₂ * k ^ 2 * s₁ ^ 2 * s₂ * b4 +
+        c₂ * d₁ * s₁ * (k ^ 2 * s₁ ^ 2 * s₂ ^ 2 + 1) * b5
+  · have := addition_aux h (f := dn₁ L) (c := u + v)
+      (N := fun s₁ c₁ d₁ s₂ c₂ d₂ => d₁ * d₂ - k₁ L ^ 2 * s₁ * s₂ * c₁ * c₂)
+      (fun z => by ring) huv (fun z hz hz' => ?_) hu hv'
+    · simpa only [add_sub_cancel_left] using this
+    · obtain ⟨⟨a1, a2, a3⟩, ⟨a4, a5, -⟩, -⟩ := p69_derivatives h hz
+      obtain ⟨⟨b1, b2, b3⟩, ⟨b4, b5, -⟩, -⟩ := p69_derivatives h hz'
+      have hc := (hasDerivAt_id z).const_sub (u + v)
+      refine ⟨_, (a3.mul (b3.comp z hc)).sub
+        ((((a1.const_mul (k₁ L ^ 2)).mul (b1.comp z hc)).mul a2).mul (b2.comp z hc)), ?_⟩
+      simp only [Function.comp_apply, Pi.mul_apply]
+      generalize sn₁ L z = s₁, cn₁ L z = c₁, dn₁ L z = d₁, sn₁ L (u + v - z) = s₂,
+        cn₁ L (u + v - z) = c₂, dn₁ L (u + v - z) = d₂ at a4 a5 b4 b5 ⊢
+      generalize k₁ L = k at a5 b5 ⊢
+      linear_combination (-c₂ * d₁ * k ^ 2 * s₂ * (k ^ 2 * s₁ ^ 2 * s₂ ^ 2 + 1)) * a4 +
+        2 * c₁ * d₂ * k ^ 2 * s₁ * s₂ ^ 2 * a5 +
+        c₁ * d₂ * k ^ 2 * s₁ * (k ^ 2 * s₁ ^ 2 * s₂ ^ 2 + 1) * b4 -
+        2 * c₂ * d₁ * k ^ 2 * s₁ ^ 2 * s₂ * b5
+
+/-- **Page 96**, « Formules d'addition »: `sn(u + v)`, `cn(u + v)`, `dn(u + v)`, for `u`, `v`,
+`u + v` not poles and `1 − k²sn²u sn²v ≠ 0` (the page leaves both conditions out; where the
+denominator vanishes the numerators vanish too, `p96_addition_mul`). -/
+@[montpellier "62, 96"]
+theorem p96_addition (h : IsLegendre L) {u v : ℂ} (hu : u + hω₁ L ∉ L.lattice)
+    (hv : v + hω₁ L ∉ L.lattice) (huv : u + v + hω₁ L ∉ L.lattice)
+    (hD : 1 - k₁ L ^ 2 * sn₁ L u ^ 2 * sn₁ L v ^ 2 ≠ 0) :
+    sn₁ L (u + v) = (sn₁ L u * cn₁ L v * dn₁ L v + sn₁ L v * cn₁ L u * dn₁ L u) /
+        (1 - k₁ L ^ 2 * sn₁ L u ^ 2 * sn₁ L v ^ 2) ∧
+      cn₁ L (u + v) = (cn₁ L u * cn₁ L v - sn₁ L u * sn₁ L v * dn₁ L u * dn₁ L v) /
+        (1 - k₁ L ^ 2 * sn₁ L u ^ 2 * sn₁ L v ^ 2) ∧
+      dn₁ L (u + v) = (dn₁ L u * dn₁ L v - k₁ L ^ 2 * sn₁ L u * sn₁ L v * cn₁ L u * cn₁ L v) /
+        (1 - k₁ L ^ 2 * sn₁ L u ^ 2 * sn₁ L v ^ 2) := by
+  obtain ⟨h1, h2, h3⟩ := p96_addition_mul h hu hv huv
+  exact ⟨eq_div_of_mul_eq hD (by rw [mul_comm, h1]), eq_div_of_mul_eq hD (by rw [mul_comm, h2]),
+    eq_div_of_mul_eq hD (by rw [mul_comm, h3])⟩
+
+end Addition
+
+/-! ### Weierstrass and Legendre (page 95) -/
+
+/-- **Page 95**: for any lattice, `M² = e₁ − e₂`: the lattice `M·Λ`, with `iK' = Mω₂`,
+`K = Mω₁`, is normalised (`e₂ − e₁ = 1` in the notation of p. 72, where the first half-period is
+the pole), its `k` has `k² = (e₃ − e₂)/(e₁ − e₂)`, and `sn(u|k) = Mσ(u/M)/σ₂(u/M)`,
+`cn(u|k) = σ₁(u/M)/σ₂(u/M)`, `dn(u|k) = σ₃(u/M)/σ₂(u/M)` (the index of this last denominator is
+hard to read), `℘u = e₂ + M²/sn²(Mu)` off the periods, `sn²K = 1`, and with `k'² = 1 − k²`,
+`3e₁ = (1 + k'²)M²`, `3e₂ = (−2 + k'²)M²` (first term overwritten on the page),
+`3e₃ = (1 − 2k'²)M²`. The page supposes `ω₁` real and `ω₂` purely imaginary; the formulas do not
+need it. In particular every lattice is homothetic to a normalised one. -/
+@[montpellier "62, 95"]
+theorem p95_weierstrass_legendre (L : PeriodPair) {M : ℂ} (hM : M ^ 2 = e₁ L - e₂ L) :
+    ∃ L' : PeriodPair, hω₁ L' = M * hω₂ L ∧ hω₂ L' = M * hω₁ L ∧ hω₃ L' = M * hω₃ L ∧
+      IsScaled M L L' ∧ IsLegendre L' ∧ k₁ L' ^ 2 = (e₃ L - e₂ L) / (e₁ L - e₂ L) ∧
+      (∀ u, sn₁ L' u = M * (weierstrassSigma L (u / M) / sigmaAt L (hω₂ L) (u / M)) ∧
+        cn₁ L' u = sigmaAt L (hω₁ L) (u / M) / sigmaAt L (hω₂ L) (u / M) ∧
+        dn₁ L' u = sigmaAt L (hω₃ L) (u / M) / sigmaAt L (hω₂ L) (u / M)) ∧
+      (∀ u ∉ L.lattice, ℘[L] u = e₂ L + M ^ 2 / sn₁ L' (M * u) ^ 2) ∧
+      sn₁ L' (M * hω₁ L) ^ 2 = 1 ∧
+      ∀ k'2 : ℂ, k'2 = 1 - k₁ L' ^ 2 → 3 * e₁ L = (1 + k'2) * M ^ 2 ∧
+        3 * e₂ L = (-2 + k'2) * M ^ 2 ∧ 3 * e₃ L = (1 - 2 * k'2) * M ^ 2 := by
+  have T := triple L
+  have hne : e₁ L - e₂ L ≠ 0 := sub_ne_zero.2 fun h => T.e_ne (by
+    rw [show ℘[L] (hω₂ L) = ℘[L] (hω₁ L) from h.symm, sub_self])
+  have hM0 : M ≠ 0 := by rintro rfl; exact hne (by rw [← hM]; ring)
+  let L' : PeriodPair := swapPair L M M (Or.inl rfl) hM0
+  have hs : IsScaled M L L' := isScaled_swap (Or.inl rfl) hM0 rfl rfl
+  have w1 : hω₁ L' = M * hω₂ L := by rw [hω₁, hω₂]; exact mul_div_assoc _ _ _
+  have w2 : hω₂ L' = M * hω₁ L := by rw [hω₁, hω₂]; exact mul_div_assoc _ _ _
+  have w3 : hω₃ L' = M * hω₃ L := by
+    rw [hω₃, hω₃, show L'.ω₁ = M * L.ω₂ from rfl, show L'.ω₂ = M * L.ω₁ from rfl]; ring
+  have p1 : e₁ L' = M⁻¹ ^ 2 * e₂ L := by
+    rw [e₁, w1, weierstrassP_scale hM0 hs T.hb.notMem, e₂]
+  have p2 : e₂ L' = M⁻¹ ^ 2 * e₁ L := by
+    rw [e₂, w2, weierstrassP_scale hM0 hs T.ha.notMem, e₁]
+  have p3 : e₃ L' = M⁻¹ ^ 2 * e₃ L := by
+    rw [e₃, w3, weierstrassP_scale hM0 hs T.hc.notMem, e₃]
+  have hleg : IsLegendre L' := by
+    rw [IsLegendre, p1, p2, ← mul_sub, ← hM, inv_pow, inv_mul_cancel₀ (pow_ne_zero 2 hM0)]
+  have hk : k₁ L' ^ 2 = (e₃ L - e₂ L) / (e₁ L - e₂ L) := by
+    rw [← hleg.k_sq, p1, p3, ← hM]; field_simp
+  have hf : ∀ u, sn₁ L' u = M * (weierstrassSigma L (u / M) / sigmaAt L (hω₂ L) (u / M)) ∧
+        cn₁ L' u = sigmaAt L (hω₁ L) (u / M) / sigmaAt L (hω₂ L) (u / M) ∧
+        dn₁ L' u = sigmaAt L (hω₃ L) (u / M) / sigmaAt L (hω₂ L) (u / M) := by
+    intro u
+    obtain ⟨z, rfl⟩ : ∃ z, u = M * z := ⟨u / M, by field_simp⟩
+    rw [mul_div_cancel_left₀ _ hM0, sn₁, cn₁, dn₁, w1, w2, w3, snAt_scale hM0 hs,
+      cnAt_scale hM0 hs, cnAt_scale hM0 hs]
+    exact ⟨rfl, rfl, rfl⟩
+  refine ⟨L', w1, w2, w3, hs, hleg, hk, hf, fun u hu => ?_, ?_, fun k'2 hk' => ?_⟩
+  · have h1 := (p72_sn hleg).2.2.2.2.1 (M * u) (fun h => hu ((hs u).1 h))
+    rw [h1, p1, weierstrassP_scale hM0 hs hu]
+    field_simp
+    ring
+  · rw [← w2]; exact (p67_values hleg).1
+  · have h1 : e₁ L + e₂ L + e₃ L = 0 := T.e_sum.1
+    have h2 : k₁ L' ^ 2 * M ^ 2 = e₃ L - e₂ L := by rw [hk, hM, div_mul_cancel₀ _ hne]
+    subst hk'
+    refine ⟨?_, ?_, ?_⟩
+    · linear_combination h1 + h2 - 2 * hM
+    · linear_combination h1 + h2 + hM
+    · linear_combination h1 - 2 * h2 + hM
+
+/-! ### The imaginary transformation (page 94) -/
+
+/-- `σ_w` depends on the half-period `w` modulo the lattice only. -/
+theorem sigmaAt_add_period {L : PeriodPair} {w a : ℂ} (hw : IsHalf L w) (ha : IsHalf L a)
+    (z : ℂ) : sigmaAt L (w + 2 * a) z = sigmaAt L w z := by
+  have h1 : weierstrassZeta L (w + 2 * a) = weierstrassZeta L w + 2 * weierstrassZeta L a := by
+    rw [weierstrassZeta_add L ha.two_mem hw.notMem, ha.quasiPeriod]
+  have h2 := hw.sigma_ne_zero
+  have h3 := Complex.exp_ne_zero (2 * weierstrassZeta L a * (w + a))
+  rw [sigmaAt_eq, sigmaAt_eq, h1, ← add_assoc, ha.sigma_add, ha.sigma_add,
+    div_eq_div_iff (mul_ne_zero (neg_ne_zero.2 h3) h2) h2]
+  have e : exp (2 * weierstrassZeta L a * (z + w + a)) *
+      exp (-(weierstrassZeta L w + 2 * weierstrassZeta L a) * z) =
+      exp (2 * weierstrassZeta L a * (w + a)) * exp (-weierstrassZeta L w * z) := by
+    rw [← exp_add, ← exp_add]; ring_nf
+  linear_combination -weierstrassSigma L (z + w) * weierstrassSigma L w * e
+
+/-- `sn` for the pole `b` at the half-period `a`: the quotient by `sn_a(b)` is `ε`. -/
+theorem IsTriple.snAt_div_snAt {L : PeriodPair} {a b c : ℂ} (T : IsTriple L a b c) :
+    snAt L a b = epsAt L a b c * snAt L b a := by
+  have T' : IsTriple L b a c := T.rot.swap
+  rw [T.snAt_eq, T'.snAt_eq, T.epsAt_eq, sub_eq_add_neg, exp_add, exp_neg]
+  have := Complex.exp_ne_zero (weierstrassZeta L b * a)
+  field_simp
+
+/-- **Page 94**, the imaginary transformation: for the lattice `Λ` of `k` with `sn K = 1`,
+`Im(iK'/K) > 0`, the lattice `iΛ`, with `iK'₁ = iK` and `K₁ = K' = −i·(iK')`, is normalised, has
+`k₁² = k'² = 1 − k²`, `sn K₁ = 1` and the same orientation, and
+`sn(iu|k) = i sn(u|k')/cn(u|k')`, `cn(iu|k) = 1/cn(u|k')`, `dn(iu|k) = dn(u|k')/cn(u|k')` for `u`
+not a pole of `sn(·|k')`. -/
+@[montpellier "62, 94"]
+theorem p94_imaginary {L : PeriodPair} (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1)
+    (hτ : 0 < (L.ω₁ / L.ω₂).im) :
+    ∃ L' : PeriodPair, hω₁ L' = I * hω₂ L ∧ hω₂ L' = -I * hω₁ L ∧ IsLegendre L' ∧
+      k₁ L' ^ 2 = 1 - k₁ L ^ 2 ∧ sn₁ L' (hω₂ L') = 1 ∧ 0 < (L'.ω₁ / L'.ω₂).im ∧
+      ∀ u, u + hω₁ L' ∉ L'.lattice → sn₁ L (I * u) = I * (sn₁ L' u / cn₁ L' u) ∧
+        cn₁ L (I * u) = 1 / cn₁ L' u ∧ dn₁ L (I * u) = dn₁ L' u / cn₁ L' u := by
+  have T := triple L
+  have hI : -I ≠ 0 := neg_ne_zero.2 I_ne_zero
+  have hII : I = - -I := (neg_neg I).symm
+  let L' : PeriodPair := swapPair L I (-I) (Or.inr hII) hI
+  have hs : IsScaled (-I) L L' := isScaled_swap (Or.inr hII) hI rfl rfl
+  have w1 : hω₁ L' = -I * -hω₂ L := by
+    rw [hω₁, hω₂, show L'.ω₁ = I * L.ω₂ from rfl]; ring
+  have w2 : hω₂ L' = -I * hω₁ L := by
+    rw [hω₁, hω₂, show L'.ω₂ = -I * L.ω₁ from rfl]; ring
+  have w3 : hω₃ L' = -I * (hω₃ L + 2 * hω₂ L) := by
+    rw [hω₃, hω₃, hω₂, show L'.ω₁ = I * L.ω₂ from rfl, show L'.ω₂ = -I * L.ω₁ from rfl]; ring
+  have hi2 : (-I)⁻¹ ^ 2 = (-1 : ℂ) := by rw [inv_pow, neg_sq, I_sq]; norm_num
+  have p1 : e₁ L' = -e₂ L := by
+    rw [e₁, w1, weierstrassP_scale hI hs T.hb.neg.notMem, hi2, L.weierstrassP_neg, e₂]; ring
+  have p2 : e₂ L' = -e₁ L := by
+    rw [e₂, w2, weierstrassP_scale hI hs T.ha.notMem, hi2, e₁]; ring
+  have hleg : IsLegendre L' := by
+    have : e₂ L - e₁ L = 1 := hL
+    rw [IsLegendre, p1, p2]; linear_combination this
+  have hk : k₁ L' ^ 2 = 1 - k₁ L ^ 2 := by
+    have a1 := (p72_sn hL).1.2.1
+    have a2 := (p72_sn hleg).1.2.1
+    have a3 := (p72_sn hL).1.2.2.1
+    rw [p1] at a2
+    linear_combination 3 * a2 + 3 * a3
+  have hf : ∀ z, sn₁ L' (-I * z) = -I * snAt L (hω₂ L) z ∧
+      cn₁ L' (-I * z) = cnAt L (hω₂ L) (hω₁ L) z ∧
+      dn₁ L' (-I * z) = cnAt L (hω₂ L) (hω₃ L) z := by
+    intro z
+    rw [sn₁, cn₁, dn₁, w1, w2, w3, snAt_scale hI hs, cnAt_scale hI hs, cnAt_scale hI hs]
+    simp only [snAt, cnAt, T.hb.sigmaAt_neg_left, sigmaAt_add_period T.hc T.hb, and_self]
+  refine ⟨L', by rw [w1]; ring, w2, hleg, hk, ?_, ?_, fun u hu => ?_⟩
+  · have h2 := T.snAt_div_snAt
+    rw [show snAt L (hω₁ L) (hω₂ L) = 1 from h1, epsAt_eq_neg_I L hτ] at h2
+    rw [w2, (hf _).1, h2]
+  · have h2 : L'.ω₁ / L'.ω₂ = -(L.ω₁ / L.ω₂)⁻¹ := by
+      rw [show L'.ω₁ = I * L.ω₂ from rfl, show L'.ω₂ = -I * L.ω₁ from rfl, inv_div]
+      field_simp
+    have h3 : L.ω₁ / L.ω₂ ≠ 0 := by rintro h; rw [h] at hτ; simp at hτ
+    rw [h2, neg_im, inv_im, neg_div, neg_neg]
+    exact div_pos hτ (normSq_pos.2 h3)
+  · obtain ⟨f1, f2, f3⟩ := hf (I * u)
+    rw [show -I * (I * u) = u by linear_combination -u * I_sq] at f1 f2 f3
+    have hσ : sigmaAt L (hω₂ L) (I * u) ≠ 0 := by
+      intro h
+      apply hu
+      have h4 := T.hb.sigmaAt_eq_zero_iff.1 h
+      have h5 := (hs _).2 (sub_mem h4 T.hb.two_mem)
+      rw [w1]
+      convert! h5 using 1
+      linear_combination u * I_sq
+    rw [f1, f2, f3, sn₁, cn₁, dn₁]
+    simp only [snAt, cnAt]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [mul_div_assoc, div_div_div_cancel_right₀ hσ, ← mul_assoc,
+        show I * -I = 1 by linear_combination -I_sq, one_mul]
+    · rw [one_div_div]
+    · rw [div_div_div_cancel_right₀ hσ]
+
 end Grothendieck.Folder62Jacobi
