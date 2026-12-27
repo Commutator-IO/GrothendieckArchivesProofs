@@ -288,6 +288,8 @@ public import Grothendieck.Geometry.Folder85
 public import Grothendieck.Geometry.Folder85Factorisation
 public import Grothendieck.Geometry.Folder85Order
 public import Grothendieck.Geometry.Folder86
+public import Grothendieck.GroupTheory.Folder132Surfaces
+public import Grothendieck.GroupTheory.Folder132Teichmuller
 public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.GroupTheory.Folder133Groups
 public import Grothendieck.GroupTheory.Folder140_1GammaTwo
@@ -302,6 +304,8 @@ public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder141
 public import Grothendieck.GroupTheory.Folder141Cartographic
 public import Grothendieck.GroupTheory.Folder141Schreier
+public import Grothendieck.GroupTheory.Folder144Dihedral
+public import Grothendieck.GroupTheory.Folder146Extension
 public import Grothendieck.GroupTheory.Folder71Hurwitz
 public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids
