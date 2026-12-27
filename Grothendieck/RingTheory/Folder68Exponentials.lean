@@ -44,6 +44,9 @@ Statements of « Exponentielles (en car. 0) », folder 68, pp. 35–45.
   every automorphism `u` with `(u − 1)^{n+1} = 0` is `exp Θ` for the derivation `Θ = log u`
   (`page44_prop2_surj`; the Leibniz rule for `log u`, `logOneAdd_leibniz`, comes from
   `page39` on `A ⊗ A`).
+* (p. 35, Remarques) for `L` a subspace of nilpotent elements stable under products, `1 + L`
+  is a subgroup of `𝔸^*`, and the law `log(exp x exp y)` transported to `L` is commutative iff
+  `L` is, and is then the addition (`page35_remarques`).
 * (p. 45, second Corollary) for a `K`-algebra `A` and a nilpotent derivation `Θ`, `exp Θ` is a
   `K`-automorphism iff `Θ` is a `K`-derivation (`page45_cor_K`): `Θ` and `exp Θ` commute with
   the same endomorphisms, `Θ` being `log(exp Θ)`.
@@ -701,6 +704,63 @@ theorem commute_exp_iff {B : Type*} [Ring B] [Algebra ℚ B] {Θ : B} (hΘ : IsN
     exact commute_evalTrunc_left h k _
   · rw [← logOneAdd_exp ⟨k, hk⟩, logOneAdd]
     exact commute_evalTrunc_left (h.sub_left (Commute.one_left L)) _ _
+
+open IsNilpotent in
+/-- **Page 35, Remarques.** Let `L ⊂ 𝔸` be a `ℚ`-subspace of nilpotent elements, stable under
+products. Then `1 + L` is a subgroup of `𝔸^*` (closed under products, each `u ∈ 1 + L` has an
+inverse in `1 + L`); transported by `exp : L ≃ 1 + L`, the law `x ⋆ y = log(exp x exp y)` is
+a law on `L` with `exp (x ⋆ y) = exp x exp y`; it is commutative iff `L` is commutative, and
+then it is the addition of `L`. The margin « réciproque ? » is not formalised. -/
+@[montpellier "68, 35"]
+theorem page35_remarques {B : Type*} [Ring B] [Algebra ℚ B] (L : Submodule ℚ B)
+    (hN : ∀ x ∈ L, IsNilpotent x) (hmul : ∀ x ∈ L, ∀ y ∈ L, x * y ∈ L) :
+    (∀ u v : B, u - 1 ∈ L → v - 1 ∈ L → u * v - 1 ∈ L) ∧
+    (∀ u : B, u - 1 ∈ L → ∃ w : B, w - 1 ∈ L ∧ u * w = 1 ∧ w * u = 1) ∧
+    (∀ x ∈ L, ∀ y ∈ L, logOneAdd (exp x * exp y - 1) ∈ L ∧
+      exp (logOneAdd (exp x * exp y - 1)) = exp x * exp y) ∧
+    ((∀ x ∈ L, ∀ y ∈ L, logOneAdd (exp x * exp y - 1) = logOneAdd (exp y * exp x - 1)) ↔
+      ∀ x ∈ L, ∀ y ∈ L, x * y = y * x) ∧
+    (∀ x ∈ L, ∀ y ∈ L, x * y = y * x → logOneAdd (exp x * exp y - 1) = x + y) := by
+  have hp : ∀ x ∈ L, ∀ n, 1 ≤ n → x ^ n ∈ L := fun x hx n hn => by
+    induction n with
+    | zero => omega
+    | succ n ih =>
+      rcases Nat.eq_zero_or_pos n with rfl | h
+      · rwa [zero_add, pow_one]
+      · rw [_root_.pow_succ]
+        exact hmul _ (ih h) _ hx
+  have hB := page35_subspace L hN hp
+  have hprod : ∀ u v : B, u - 1 ∈ L → v - 1 ∈ L → u * v - 1 ∈ L := fun u v hu hv => by
+    have e : u * v - 1 = (u - 1) + (v - 1) + (u - 1) * (v - 1) := by
+      simp only [sub_mul, mul_sub, one_mul, mul_one]
+      abel
+    rw [e]
+    exact L.add_mem (L.add_mem hu hv) (hmul _ hu _ hv)
+  have hexp : ∀ x ∈ L, exp x - 1 ∈ L := fun x hx => hB.1 hx
+  have hlog : ∀ x ∈ L, ∀ y ∈ L, logOneAdd (exp x * exp y - 1) ∈ L ∧
+      exp (logOneAdd (exp x * exp y - 1)) = exp x * exp y := fun x hx y hy => by
+    have hu := hprod _ _ (hexp x hx) (hexp y hy)
+    obtain ⟨z, hz, hez⟩ := hB.2.2 hu
+    refine ⟨?_, page35_bijective.2.2 _ (hN _ hu)⟩
+    rw [← hez, logOneAdd_exp (hN z hz)]
+    exact hz
+  have hadd : ∀ x ∈ L, ∀ y ∈ L, x * y = y * x → logOneAdd (exp x * exp y - 1) = x + y :=
+    fun x hx y hy h => by
+      have hc : Commute x y := h
+      rw [← exp_add_of_commute hc (hN x hx) (hN y hy),
+        logOneAdd_exp (hc.isNilpotent_add (hN x hx) (hN y hy))]
+  refine ⟨hprod, fun u hu => ?_, hlog, ⟨fun h x hx y hy => ?_, fun h x hx y hy => ?_⟩, hadd⟩
+  · obtain ⟨x, hx, rfl⟩ := hB.2.2 hu
+    have hc : Commute x (-x) := (Commute.refl x).neg_right
+    refine ⟨exp (-x), hexp _ (L.neg_mem hx), ?_, ?_⟩
+    · rw [← exp_add_of_commute hc (hN x hx) (hN _ (L.neg_mem hx)), add_neg_cancel, exp_zero]
+    · rw [← exp_add_of_commute hc.symm (hN _ (L.neg_mem hx)) (hN x hx), neg_add_cancel,
+        exp_zero]
+  · have he : exp x * exp y = exp y * exp x := by
+      rw [← (hlog x hx y hy).2, ← (hlog y hy x hx).2, h x hx y hy]
+    have h1 : Commute x (exp y) := (commute_exp_iff (hN x hx) (exp y)).2 he
+    exact ((commute_exp_iff (hN y hy) x).2 h1.symm).eq.symm
+  · rw [hadd x hx y hy (h x hx y hy), hadd y hy x hx (h y hy x hx), add_comm]
 
 open IsNilpotent in
 /-- **Page 45, second Corollary.** Let `A` be a `K`-algebra and `u = exp Θ` for a nilpotent
