@@ -48,7 +48,7 @@ attained types only `(1, 2)` and `(2, 1)` are left out.
 
 ## The page
 
-Read on the facsimile. Four readings settle doubts of the transcription
+Read on the facsimile. Four readings, now in the transcription
 (`transcripts/88/batch-01.fr.tex`):
 
 * page 14, `(c₂)`: the overwritten words are « `Γ_{p,q}` infini et non résoluble ». This is the

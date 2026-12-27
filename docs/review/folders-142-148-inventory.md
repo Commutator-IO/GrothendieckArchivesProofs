@@ -289,7 +289,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 82, 84–87 | three questions on the profinite groups | R | — | reading only |
 | 92–95 | twisting by a torsor | E | `MulAction` | checked on the facsimile; **done**: `Folder138Torsors` (`twist_smul`, `range_twist_eq`, `twist_eq_iff`) |
 | 97–98 | pre-maps and count by automorphisms | E | `MulAction` | checked on the facsimile; **done**: `Folder138Premaps` (`image_cycle`, `bijective_of_premap`, `sum_degrees`, `star_unique`); the rigidity and the count of p. 98 do not hold as written (`p98_rigid_fails`, `p98_count_fails`) |
-| 99–102 | co-pinned coverings in families | Ét | — | opening read (p. 99) |
+| 99–102 | `𝒞₀`-pinned coverings in families | Ét | — | opening read (p. 99) |
 | 103–104 | explicit functions | E | `ring` | checked on the facsimile; **done**: `Folder138Belyi` (`deg_two_edge`, `deg_two_loop`, `deg_three_loop`, `deg_three_edge`, `deg_three_dual`, `barycentric_curve`) |
 | 105–111 | tree of degree 6 (the polynomial is not written out) | R | — | checked on the facsimile; **done**: `Folder138Premaps` (`tree_classification`, `tree_distinct`), `Folder138Belyi` (`tree_derivative`, `cubic_good`, `delta_dvd_P`, `tree_solution`, `delta_roots`); the roots written on p. 110 are not those of `δ` (`p110_root_fails`) |
 | 113–119 | census of maps | E | — | **done**: `Folder138` |
