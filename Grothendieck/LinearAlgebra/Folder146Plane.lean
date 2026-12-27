@@ -9,7 +9,7 @@ public import Mathlib
 import Grothendieck.Attr
 
 /-!
-# Folder 146, pages 37 to 39 and 46 to 53: the complexification of an oriented plane
+# Folder 146, pages 35 to 39 and 46 to 54: the complexification of an oriented plane
 
 On the pages `V` is a real plane, and an orientation `ω` of `V` gives the rotation `u_ω` by a right
 angle, with `u_ω² = -1`, so a structure `V_(ω)` of complex vector space on `V`. Here we start with
@@ -25,11 +25,14 @@ that are linear for the conjugation of `ℂ`.
 * `ker_projBar`, `ker_proj`: (19), the subspaces `V_ℂ^ω` and `V_ℂ^ω'`, and the marginal note;
 * `eigenvector_iff`: page 46, the lines of `V_ℂ` stable by a rotation that is not `±1` are in one of
   the two subspaces;
-* `homotopy_avoids`, `halfCircle_avoids`, `rotation_avoids`: Lemmas 2, 3 and 4 of pages 37 and 39;
+* `segment_avoids`: Lemma 1 of page 35; `homotopy_avoids`, `halfCircle_avoids`, `rotation_avoids`:
+  Lemmas 2, 3 and 4 of pages 37 and 39;
 * `toMu`, `card_ker_toMu`, `mem_range_toMu_iff`, `index_range_toMu`: page 53, (34) and (35);
 * `mem_range_toUnits_iff`: page 54, (36) and (37).
 
-Lemma 1 of page 35, which is struck in large part, is not treated.
+The pages are read on the facsimile. In the homotopy of page 37 the page omits the factor `s` of the
+second term, which is in the homotopy of page 35. In the second diagram of page 39 the page writes
+`L_{-x,φ_ω(x)}` for the segment from `-φ_ω(x)` to `-x`.
 -/
 
 @[expose] public section
@@ -296,6 +299,113 @@ theorem re_halfCircle (y x : V) (t : ℝ) : re V (halfCircle y x t) =
     (re_tmul _ _).2, Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im, Complex.one_re,
     Complex.one_im, one_smul, zero_smul, zero_add]
   exact ⟨rfl, rfl⟩
+
+theorem im_phi (x : V) : im V (phi V x) = -(Complex.I • x) := by
+  rw [phi_apply, map_sub, (re_tmul _ _).2, (re_tmul _ _).2]
+  simp
+
+omit [Module ℂ V] [IsScalarTower ℝ ℂ V] in
+theorem aux1 (C : ℝ) (x y : V) : (2⁻¹ : ℝ) • (x + y) + C • (2⁻¹ : ℝ) • (x - y) =
+    (2⁻¹ + C * 2⁻¹) • x + (2⁻¹ - C * 2⁻¹) • y := by module
+
+omit [Module ℂ V] [IsScalarTower ℝ ℂ V] in
+theorem aux2 (s S : ℝ) (z x y : V) : (-(1 - s)) • z + (s * S * 2⁻¹) • (x - y) =
+    (1 - s) • -z + s • S • (2⁻¹ : ℝ) • (x - y) := by module
+
+theorem aux3 (a b : ℝ) (q w : ℂ) (x : V) :
+    ((a : ℂ) * q + (b : ℂ) * w) • x = a • q • x + b • w • x := by
+  rw [add_smul, mul_smul, mul_smul]
+  exact congrArg₂ _ (algebraMap_smul ℂ a _) (algebraMap_smul ℂ b _)
+
+/-- P. 35, Lemma 1. Let `[x, y]` be a segment whose line does not contain the origin, oriented as
+the boundary of the half plane that contains the origin, for the orientation `ω`: this is the
+condition `y = c x` with `Im c > 0`. If the line `Δ` through the origin contains neither `x` nor
+`y`, the homotopy `f(s, t) = (1 - s) φ_ω(Re ℓ_{y,x}(t)) + s ℓ_{y,x}(t)` does not meet `Δ_ℂ`. -/
+@[montpellier "146, 35"]
+theorem segment_avoids {x : V} {c : ℂ} (hc : 0 < c.im) (D : Submodule ℝ V) (hx : x ∉ D)
+    (hy : c • x ∉ D) {s t : ℝ} (hs : 0 ≤ s) (hs' : s ≤ 1) (ht : 0 ≤ t) (ht' : t ≤ 1) :
+    (1 - s) • phi V (re V (halfCircle (c • x) x t)) + s • halfCircle (c • x) x t ∉
+      complexify D.toAffineSubspace := by
+  rintro ⟨h1, h2⟩
+  have hS : 0 ≤ Real.sin (Real.pi * t) :=
+    Real.sin_nonneg_of_nonneg_of_le_pi (by positivity) (by nlinarith [Real.pi_pos])
+  set C := Real.cos (Real.pi * t) with hC
+  set S := Real.sin (Real.pi * t) with hS'
+  -- the real and the imaginary parts are `q x` and `w x`
+  let q : ℂ := ⟨(1 + c.re) / 2 + C * (1 - c.re) / 2, c.im / 2 - C * c.im / 2⟩
+  let w : ℂ := ⟨(1 - s) * q.im + s * S * (1 - c.re) / 2, -(1 - s) * q.re - s * S * c.im / 2⟩
+  have hq : q = ((2⁻¹ + C * 2⁻¹ : ℝ) : ℂ) + ((2⁻¹ - C * 2⁻¹ : ℝ) : ℂ) * c := by
+    apply Complex.ext <;> simp [q] <;> ring
+  have hw : w = ((-(1 - s) : ℝ) : ℂ) * (Complex.I * q) + ((s * S * 2⁻¹ : ℝ) : ℂ) * (1 - c) := by
+    apply Complex.ext <;> simp [w] <;> ring
+  have e1 : re V (halfCircle (c • x) x t) = q • x := by
+    rw [(re_halfCircle _ x t).1, hq, ← mul_one ((2⁻¹ + C * 2⁻¹ : ℝ) : ℂ), aux3, one_smul]
+    exact aux1 C x (c • x)
+  have e2 : im V (halfCircle (c • x) x t) = S • (2⁻¹ : ℝ) • (x - c • x) := (re_halfCircle _ x t).2
+  have h1 : q • x ∈ D := by
+    change re V _ ∈ D at h1
+    rw [map_add, map_smul, map_smul, re_phi, e1, ← add_smul, sub_add_cancel, one_smul] at h1
+    exact h1
+  have h2 : w • x ∈ D := by
+    rw [Submodule.toAffineSubspace_direction] at h2
+    rw [map_add, map_smul, map_smul, im_phi, e1, e2] at h2
+    convert h2 using 1
+    rw [hw, aux3, sub_smul, one_smul, mul_smul]
+    exact aux2 s S _ x (c • x)
+  have hd : q.re * w.im - q.im * w.re = 0 := by
+    by_contra hd
+    refine hx ?_
+    have h3 := D.add_mem (D.smul_mem (w.im / (q.re * w.im - q.im * w.re)) h1)
+      (D.smul_mem (-q.im / (q.re * w.im - q.im * w.re)) h2)
+    convert h3 using 1
+    rw [← aux3]
+    conv_lhs => rw [← one_smul ℂ x]
+    congr 1
+    apply Complex.ext
+    · rw [Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul, Complex.one_re,
+        div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, eq_div_iff hd]
+      ring
+    · rw [Complex.add_im, Complex.im_ofReal_mul, Complex.im_ofReal_mul, Complex.one_im]
+      ring
+  have hd' : (1 - s) * (q.re ^ 2 + q.im ^ 2) + s * S * c.im / 2 = 0 := by
+    have : q.re * w.im - q.im * w.re =
+        -((1 - s) * (q.re ^ 2 + q.im ^ 2) + s * S * c.im / 2) := by
+      simp only [w, q]
+      ring
+    linarith
+  have hq0 : 0 < q.re ^ 2 + q.im ^ 2 := by
+    obtain h | h := eq_or_ne q.im 0
+    · have h3 : C = 1 := by
+        have : c.im * (1 - C) = 0 := by
+          simp only [q] at h
+          linarith
+        linarith [(mul_eq_zero.1 this).resolve_left hc.ne']
+      have h4 : q.re = 1 := by
+        simp only [q, h3]
+        ring
+      rw [h4]
+      positivity
+    · positivity
+  have h5 : 0 ≤ s * S * c.im / 2 := by positivity
+  have h6 : 0 ≤ (1 - s) * (q.re ^ 2 + q.im ^ 2) := mul_nonneg (by linarith) hq0.le
+  have h7 : s = 1 := by
+    have := (mul_eq_zero.1 (show (1 - s) * (q.re ^ 2 + q.im ^ 2) = 0 by linarith)).resolve_right
+      hq0.ne'
+    linarith
+  have h8 : S = 0 := by
+    have h9 : S * c.im = 0 := by
+      rw [h7] at hd'
+      linarith
+    exact (mul_eq_zero.1 h9).resolve_right hc.ne'
+  obtain h9 | h9 := Real.sin_eq_zero_iff_cos_eq.1 h8
+  · refine hx ?_
+    rw [hq, hC, h9] at h1
+    norm_num at h1
+    exact h1
+  · refine hy ?_
+    rw [hq, hC, h9] at h1
+    norm_num at h1
+    exact h1
 
 omit [Module ℂ V] [IsScalarTower ℝ ℂ V] in
 /-- P. 37, Lemma 3: the path `ℓ_{y,x}` does not meet `Δ_ℂ` if the line `Δ` contains neither `x` nor

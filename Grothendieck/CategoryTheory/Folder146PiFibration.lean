@@ -11,12 +11,15 @@ import Grothendieck.Attr
 /-!
 # Folder 146, pages 88 to 90: the `π`-fibrations of groupoids
 
-Page 88 considers a functor `f : C' → C` of groupoids, surjective on the objects and on the arrows,
-whose fibres are connected groupoids with fundamental group `π`. Several words of the definition
-are illegible, and we take the following one, `PiFibration`: `f` is surjective on the objects and
-on the arrows; two objects of the same fibre are joined by an arrow over the identity; there is a
-homomorphism (2) from `π` to the automorphisms of the identity functor of `C'`, which for every `x`
-is a bijection of `π` onto the automorphisms of `x` over the identity.
+Let `π` be an abelian group. Page 88 calls a functor `f : C' → C` of groupoids a `π`-fibration
+(resp. a strict one) if it is essentially surjective (resp. surjective) on the objects, surjective
+on the arrows, and if its fibres, which are connected, have the structure of `π`-groupoids: the
+fundamental group is commutative and an isomorphism of it with `π` is given. Our `PiFibration` is
+the strict case: `f` is surjective on the objects and on the arrows; two objects of the same fibre
+are joined by an arrow over the identity; there is a homomorphism (2) from `π` to the automorphisms
+of the identity functor of `C'`, which for every `x` is a bijection of `π` onto the automorphisms of
+`x` over the identity. The pages are read on the facsimile. In (3) the page writes `C` and `C'` for
+`C'` and `C`.
 
 ## Main results
 
@@ -25,15 +28,15 @@ is a bijection of `π` onto the automorphisms of `x` over the identity.
 * `PiFibration.bijective_isoClasses`: (3), `f` is bijective on the classes of objects;
 * `PiFibration.ofFull`: the converse, (1) and (2) with `f` full and surjective on the objects are
   enough;
-* `PiFibration.comm`: `π` is commutative (ours: page 88 adds « non nécessairement » before
-  « abélien », with a doubt in the reading, and notes in the margin that the extension is central);
+* `PiFibration.comm`: `π` is commutative, which page 88 supposes and which follows from the action
+  (ours); the page notes in the margin that the extension is central;
 * `PiFibration.induced`: pages 89 and 90, (8), (10) and (11): for maps `E → Ob C'`, `E₀ → Ob C`
   compatible with a surjection `E → E₀`, the induced groupoids form a `π`-fibration;
 * `isEquivalence_inducedFunctor`: the margin of page 90, the horizontal arrows of (11) are
   equivalences if `E` meets every class of objects.
 
-The example of the fundamental groupoids of a torsor, (4) and (5), and the action of `μ` are not
-treated here; for the latter see `Folder146OperatorGroupoid`.
+The example of the fundamental groupoids of a torsor, (4) and (5), and the action of `μ` are in
+`Folder146FundamentalGroupoid`; see also `Folder146OperatorGroupoid`.
 -/
 
 @[expose] public section
