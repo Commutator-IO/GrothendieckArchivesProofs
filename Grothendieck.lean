@@ -270,8 +270,11 @@ public import Grothendieck.Geometry.Folder85Order
 public import Grothendieck.Geometry.Folder86
 public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.GroupTheory.Folder133Groups
+public import Grothendieck.GroupTheory.Folder140_1Groups
 public import Grothendieck.GroupTheory.Folder140_2
+public import Grothendieck.GroupTheory.Folder140_2Klein
 public import Grothendieck.GroupTheory.Folder140_4
+public import Grothendieck.GroupTheory.Folder141
 public import Grothendieck.GroupTheory.Folder71Hurwitz
 public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids
