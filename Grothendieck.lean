@@ -338,6 +338,7 @@ public import Grothendieck.GroupTheory.Folder140_2Orders
 public import Grothendieck.GroupTheory.Folder140_2Profinite
 public import Grothendieck.GroupTheory.Folder140_2Surface
 public import Grothendieck.GroupTheory.Folder140_3Adelic
+public import Grothendieck.GroupTheory.Folder140_3Centre
 public import Grothendieck.GroupTheory.Folder140_3Commutant
 public import Grothendieck.GroupTheory.Folder140_3Couples
 public import Grothendieck.GroupTheory.Folder140_3Datum
@@ -395,8 +396,10 @@ public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder133Witt
 public import Grothendieck.LinearAlgebra.Folder140_3
 public import Grothendieck.LinearAlgebra.Folder140_3Congruence
+public import Grothendieck.LinearAlgebra.Folder140_3LoopGroup
 public import Grothendieck.LinearAlgebra.Folder140_3LoopParam
 public import Grothendieck.LinearAlgebra.Folder140_3Pairs
+public import Grothendieck.LinearAlgebra.Folder140_4LoopGroups
 public import Grothendieck.LinearAlgebra.Folder140_4LoopModule
 public import Grothendieck.LinearAlgebra.Folder75
 public import Grothendieck.LinearAlgebra.Folder77Biregular

@@ -21,7 +21,7 @@ import Grothendieck.Attr
 * `loopMap_apply`: (60) and (61), in coordinates, over any commutative ring;
 * `range_loopMap`: (62), the image over `ℤ` is `M₀` (`Folder140_4Splitting.M0`);
 * `loopMap_surjective_iff`: over a ring `R` the map is surjective if and only if 3 is invertible;
-  the margin of page 47 observes that it is not surjective in characteristic 3;
+  pages 47 (margin) and 48 observe that it is not surjective in characteristic 3;
 * `kerEquiv`, `kerEquivThree`: (59), `P` is free of rank 2 if 3 is not a zero divisor; if `3 = 0`
   the kernel is free of rank 3 (margin of page 48);
 * `loopMapNu_mem`, `loopMapNu_surjective`: (101) of page 60;
@@ -29,7 +29,7 @@ import Grothendieck.Attr
   `M × M → M₀` is surjective after any base change, and its kernel stays free of rank 2; this is
   what the page expresses by « épi lisse ».
 
-The schemes in groups `Z̃_{ρ,σ}` and `N_{ρ,σ}` of these pages are not formalised.
+The groups `Z̃_{ρ,σ}` and `N_{ρ,σ}` of these pages are in `Folder140_4LoopGroups`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page
@@ -105,9 +105,9 @@ theorem range_loopMap : (LinearMap.range (loopMap ℤ)).toAddSubgroup = M0 := by
     rw [loopMap_apply]
     exact Prod.ext (by simp) (by simp; linear_combination -hk)
 
-/-- Over `R` the map is surjective if and only if 3 is invertible in `R`. The margin of page 47
-observes that it is not an epimorphism in characteristic 3. -/
-@[montpellier "140-4, 47"]
+/-- Over `R` the map is surjective if and only if 3 is invertible in `R`. Pages 47
+(margin) and 48 observe that it is not surjective in characteristic 3. -/
+@[montpellier "140-4, 47", montpellier "140-4, 48"]
 theorem loopMap_surjective_iff : Function.Surjective (loopMap R) ↔ IsUnit (3 : R) := by
   constructor
   · intro h

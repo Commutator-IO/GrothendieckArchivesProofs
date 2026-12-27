@@ -9,7 +9,7 @@ public import Mathlib
 import Grothendieck.Attr
 
 /-!
-# Folder 140-3, pages 367–374: the solutions of `[α, ρ] = ε [β, σ] ε₁(ν)`
+# Folder 140-3, pages 367–372: the solutions of `[α, ρ] = ε [β, σ] ε₁(ν)`
 
 Section VIII, « Récapitulation sur l'équation (1) », describes the solutions `(α, β, ν)` in
 `G × G × 𝔾_a`, with `G = GL(2)`, of the equation `[α, ρ] = [β, σ] ε₁(ν)`, by the group
@@ -18,11 +18,13 @@ centralisers of `ρ` and `σ`: to `(u, a, b)` corresponds `(u a⁻¹, u b⁻¹, 
 
 ## Setting
 
-Conditions (8) of page 369 say that `σ⁻¹ρ` is unipotent up to sign, in a Borel subgroup `B₀` in
-general position with `ρ(B₀)`. In the pinning of page 353 (`Folder140_3Pairs`, `eps_normal_form`)
-they give `ρ = (0 u; v w)`, `σ = (0 −u; −v u−w)`, with `u`, `v` invertible, and
-`ε₁(ν) = (1 0; ν 1)`. This normal form is the hypothesis of the file. The base is a commutative ring
-`R`; the page has schemes, not formalised here. The commutator is `[α, ρ] = αρα⁻¹ρ⁻¹` (page 367).
+Conditions (8) of page 369 say that `σ⁻¹ρ` is in the unipotent part of a Borel subgroup `B₀` in
+general position with `ρ(B₀)`; page 370 writes `ε₀ = −σ⁻¹ρ`, with the sign overwritten, and it
+is `−σ⁻¹ρ` that is unipotent in the normal form used here. In the pinning of page 353
+(`Folder140_3Pairs`, `eps_normal_form`) the conditions give `ρ = (0 u; v w)`,
+`σ = (0 −u; −v u−w)`, with `u`, `v` invertible, and `ε₁(ν) = (1 0; ν 1)`. This normal form is the
+hypothesis of the file. The base is a commutative ring `R`; the page has schemes, not
+formalised here. The commutator is `[α, ρ] = αρα⁻¹ρ⁻¹` (page 367).
 
 ## Results
 
@@ -32,10 +34,11 @@ they give `ρ = (0 u; v w)`, `σ = (0 −u; −v u−w)`, with `u`, `v` invertib
   the condition (5) of the page;
 * `solutionsStar_iff` (page 370): (10), the solutions of `[α, ρ] = ε [β, σ] ε₁(ν)`, `ε² = 1`, with
   the group `N'_σ` of the `b` such that `bσb⁻¹ = εσ`, if `Tr σ = 0`;
-* `two_mul_trace`, `neg_one_mem` (page 371): the role of the condition `Tr σ = 0`;
+* `two_mul_trace` (page 371): `ε = −1` requires `2 Tr σ = 0`; `neg_one_mem`: a converse (ours);
 * `sq_eq_one_of_eq` (page 372): the margin of (19).
 
-The group structures and the exact sequences of pages 371–376, (16)–(27), are not treated.
+The group structures and the exact sequences of pages 371–377, (16)–(29), are in
+`Folder140_3LoopGroup`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page
@@ -377,7 +380,8 @@ theorem solutionsStar_iff (u v : Rˣ) (w n : R) (hs : (sigma u v w).val.trace = 
   rw [sigma, trace_rho] at hs
   exact solutions_iff_aux u v w n α β he (by rw [hs, mul_zero])
 
-/-- Page 371: `ε = −1` is a value of `ε(b)` only if `2 Tr σ = 0`. -/
+/-- Page 371: `ε = −1` is a value of `ε(b)` only if `2 Tr σ = 0`, that is `Tr σ = 0` when 2 is
+invertible, as the page supposes. -/
 @[montpellier "140-3, 371"]
 theorem two_mul_trace {s b : GL (Fin 2) R} (h : (b, -1) ∈ N s) : 2 * s.val.trace = 0 := by
   have h1 := congrArg (fun g : GL (Fin 2) R => g.val.trace) h.2
@@ -385,8 +389,8 @@ theorem two_mul_trace {s b : GL (Fin 2) R} (h : (b, -1) ∈ N s) : 2 * s.val.tra
   push_cast at h1
   linear_combination h1
 
-/-- Page 371: if `Tr σ = 0`, then `ε = −1` is the value of `ε(b)` for `b = diag(−1, 1)`. -/
-@[montpellier "140-3, 371"]
+/-- Ours: conversely, if `Tr σ = 0`, then `ε = −1` is the value of `ε(b)` for `b = diag(−1, 1)`.
+Page 371 states the necessity, `two_mul_trace`. -/
 theorem neg_one_mem (u v : Rˣ) (w : R) (hs : (sigma u v w).val.trace = 0) :
     (bor (-1) 0, -1) ∈ N (sigma u v w) := by
   rw [sigma, trace_rho] at hs
