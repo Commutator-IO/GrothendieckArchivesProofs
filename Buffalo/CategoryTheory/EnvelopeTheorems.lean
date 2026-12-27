@@ -230,6 +230,157 @@ theorem limEnvelope_universal [∀ a, HasColimitsOfShape (K a)ᵒᵖ (Type v₁)
 
 end Free
 
+/-! ## All small limits: `Hom(I, Set)ᵒᵖ` -/
+
+section AllLimits
+
+variable (I : Type u) [SmallCategory I]
+
+instance : (coyoneda (C := I)).IsDense := ⟨fun P => ⟨denseAtCoyoneda P⟩⟩
+
+/-- The canonical cocone of the corepresentable functors over `P`. -/
+def denseCocone (P : I ⥤ Type u) : Cocone (CostructuredArrow.proj coyoneda P ⋙ coyoneda) :=
+  (LeftExtension.mk _ (rightUnitor coyoneda).inv).coconeAt P
+
+/-- It is a colimit cocone. -/
+def denseCoconeIsColimit (P : I ⥤ Type u) : IsColimit (denseCocone I P) := denseAtCoyoneda P
+
+/-- 4gynb9uTEE4-11699 (3:14:59) [prop] Problem one for `Δ` = categories with small limits: the
+envelope of a small `I` is `Hom(I, Set)ᵒᵖ`, with the Yoneda embedding ... -/
+@[buffalo "4gynb9uTEE4-11699"]
+theorem isLimEnvelope_coyonedaOp :
+    IsLimEnvelope (coyonedaOp I) (fun K : Cat.{u, u} => (K : Type u)) where
+  full := inferInstance
+  faithful := inferInstance
+  copresentable X K := coyonedaOp_copresentable I X K
+  cogenerates := by
+    rintro ⟨P⟩
+    exact .of_limitPresentation (a := Cat.of (CostructuredArrow coyoneda P)ᵒᵖ)
+      { diag := (CostructuredArrow.proj coyoneda P ⋙ coyoneda).op
+        π := NatTrans.op (denseCocone I P).ι
+        isLimit := (denseCoconeIsColimit I P).op }
+      (fun j => .of_mem _ (ObjectProperty.ofObj_apply _ j.unop.left.unop))
+
+/-- ... for every category `C` with small limits, restriction to `I` is an equivalence
+`Hom_Δ(Hom(I, Set)ᵒᵖ, C) ≃ Hom(I, C)`. -/
+@[buffalo "4gynb9uTEE4-11699"]
+theorem coyonedaOp_universal (C : Type u₃) [Category.{v₃} C] [HasLimitsOfSize.{u, u} C] :
+    (restrictAll (coyonedaOp I)
+      (fun G : _ ⥤ C => PreservesLimitsOfSize.{u, u} G)).IsEquivalence :=
+  (isLimEnvelope_coyonedaOp I).isEquivalence C _
+    (fun _ => ⟨fun _ _ => inferInstance, fun h => ⟨fun {K} _ => h (Cat.of K)⟩⟩)
+
+/-- 4gynb9uTEE4-321 (0:05:21) [prop] `I` is strictly cogenerating in its envelope `Hom(I, Set)ᵒᵖ`
+under small limits: every object is the canonical limit of the objects of `I` under it. -/
+@[buffalo "4gynb9uTEE4-321"]
+theorem coyonedaOp_isDense_op : (coyonedaOp I).op.IsDense := (isLimEnvelope_coyonedaOp I).isDense_op
+
+end AllLimits
+
+/-! ## From envelopes under colimits to envelopes under limits -/
+
+section RightOp
+
+variable {I : Type u₁} [Category.{v₁} I] {E : Type u₂} [Category.{v₂} E] {j : Iᵒᵖ ⥤ E}
+  {α : Type t} {J : α → Type w} [∀ a, Category.{w'} (J a)]
+
+/-- An envelope `Iᵒᵖ ⥤ E` under colimits gives an envelope `I ⥤ Eᵒᵖ` under limits. -/
+theorem IsColimEnvelope.rightOp (h : IsColimEnvelope j J) :
+    IsLimEnvelope j.rightOp (fun a => (J a)ᵒᵖ) where
+  full := have := h.full; inferInstance
+  faithful := have := h.faithful; inferInstance
+  copresentable X a := by
+    have := h.presentable (op X) a
+    have : PreservesColimitsOfShape (J a)ᵒᵖᵒᵖ (coyoneda.obj (op (j.obj (op X)))) :=
+      preservesColimitsOfShape_of_equiv (opOpEquivalence (J a)).symm _
+    exact preservesColimitsOfShape_of_natIso
+      (F := unopUnop E ⋙ coyoneda.obj (op (j.obj (op X))))
+      (NatIso.ofComponents (fun Y => Equiv.toIso (opEquiv Y.unop (op (j.obj (op X)))).symm)
+        (fun _ => rfl))
+  cogenerates := by
+    rintro ⟨Y⟩
+    induction h.generates Y with
+    | of_mem X hX => obtain ⟨Y⟩ := hX; exact .of_mem _ (ObjectProperty.ofObj_apply _ Y.unop)
+    | of_isoClosure e hX hX' => exact .of_isoClosure e.symm.op hX'
+    | of_colimitPresentation pres hX hX' =>
+      exact .of_limitPresentation
+        { diag := pres.diag.op
+          π := NatTrans.op pres.ι
+          isLimit := pres.isColimit.op } (fun j => hX' j.unop)
+
+/-- `isColimEnvelope_closure`, for a class of objects equal to the closure. -/
+theorem isColimEnvelope_of_eq {C : Type u₁} [Category.{v₁} C] (i : C ⥤ E) [i.Full] [i.Faithful]
+    [∀ a, HasColimitsOfShape (J a) E]
+    (h : ∀ (X : C) (a : α), PreservesColimitsOfShape (J a) (coyoneda.obj (op (i.obj X))))
+    (P : ObjectProperty E) (hP : P = (ObjectProperty.ofObj i.obj).colimitsClosure J)
+    (hi : ∀ X, P (i.obj X)) : IsColimEnvelope (P.lift i hi) J := by
+  subst hP
+  exact isColimEnvelope_closure i J h
+
+end RightOp
+
+/-! ## Finite limits, and limits of size `< κ` -/
+
+section CardinalLimits
+
+variable (I : Type u) [SmallCategory I] (κ : Cardinal.{u}) [Fact κ.IsRegular]
+
+/-- `Hom(Hom(X, -), P) = P(X)`, as functors of `P` (Yoneda). -/
+def coyonedaHomIso (X : Iᵒᵖ) :
+    coyoneda.obj (op (coyoneda.obj X)) ≅ (evaluation I (Type u)).obj X.unop :=
+  NatIso.ofComponents (fun _ => Equiv.toIso (coyonedaEquiv (X := X.unop)))
+    (fun _ => by ext g; exact coyonedaEquiv_comp _ _)
+
+theorem coyoneda_preservesColimitsOfShape (X : Iᵒᵖ) (J : Type w) [Category.{w'} J]
+    [HasColimitsOfShape J (Type u)] :
+    PreservesColimitsOfShape J (coyoneda.obj (op (coyoneda.obj X))) :=
+  preservesColimitsOfShape_of_natIso (coyonedaHomIso I X).symm
+
+theorem coyoneda_isCardinalPresentable (X : Iᵒᵖ) :
+    IsCardinalPresentable (coyoneda.obj X) κ where
+  preservesColimitOfShape J _ _ := coyoneda_preservesColimitsOfShape I X J
+
+/-- The functors `I ⥤ Set` which are `κ`-presentable are the iterated colimits of size `< κ` of
+corepresentable functors. -/
+theorem isCardinalPresentable_eq_closure : isCardinalPresentable (I ⥤ Type u) κ =
+    (ObjectProperty.ofObj (coyoneda (C := I)).obj).colimitsClosure
+      (SmallCategoryCardinalLT.categoryFamily κ) :=
+  IsStrongGenerator.colimitsCardinalClosure_eq_isCardinalPresentable
+    (Functor.isStrongGenerator_of_isDense coyoneda)
+    (by rintro _ ⟨X⟩; exact coyoneda_isCardinalPresentable I κ X)
+
+/-- The envelope of a small `I` under limits of size `< κ`: the opposite of the category of
+`κ`-presentable functors `I ⥤ Set`. -/
+abbrev CardEnvelope := (isCardinalPresentable (I ⥤ Type u) κ).FullSubcategoryᵒᵖ
+
+/-- The functor `X ↦ Hom(X, -)` from `I` to this envelope. -/
+abbrev toCardEnvelope : I ⥤ CardEnvelope I κ :=
+  ((isCardinalPresentable (I ⥤ Type u) κ).lift coyoneda
+    (coyoneda_isCardinalPresentable I κ)).rightOp
+
+theorem isLimEnvelope_toCardEnvelope : IsLimEnvelope (toCardEnvelope I κ)
+    (fun S => (SmallCategoryCardinalLT.categoryFamily κ S)ᵒᵖ) :=
+  (isColimEnvelope_of_eq coyoneda (fun X _ => coyoneda_preservesColimitsOfShape I X _) _
+    (isCardinalPresentable_eq_closure I κ) _).rightOp
+
+/-- `F ↦ F|_I` is an equivalence from the functors on the envelope commuting with limits of size
+`< κ` to all functors `I ⥤ F`, for `F` with limits of size `< κ`. -/
+theorem toCardEnvelope_universal (F : Type u₃) [Category.{v₃} F]
+    (hF : ∀ (K : Type u) [SmallCategory K], HasCardinalLT (Arrow K) κ → HasLimitsOfShape K F) :
+    (restrictAll (toCardEnvelope I κ) (fun G : _ ⥤ F => ∀ (K : Type u) [SmallCategory K],
+      HasCardinalLT (Arrow K) κ → PreservesLimitsOfShape K G)).IsEquivalence := by
+  have (S : SmallCategoryCardinalLT κ) :
+      HasLimitsOfShape (SmallCategoryCardinalLT.categoryFamily κ S)ᵒᵖ F :=
+    hF _ ((hasCardinalLT_arrow_op_iff _ κ).2 S.hasCardinalLT)
+  refine (isLimEnvelope_toCardEnvelope I κ).isEquivalence F _ (fun G => ⟨fun h S => ?_, ?_⟩)
+  · exact h _ ((hasCardinalLT_arrow_op_iff _ κ).2 S.hasCardinalLT)
+  · intro h K _ hK
+    obtain ⟨S, ⟨e⟩⟩ := SmallCategoryCardinalLT.exists_equivalence κ Kᵒᵖ
+      ((hasCardinalLT_arrow_op_iff _ κ).2 hK)
+    exact preservesLimitsOfShape_of_equiv (e.op.trans (opOpEquivalence K)) G
+
+end CardinalLimits
+
 end
 
 end Buffalo.Topos.Envelope
