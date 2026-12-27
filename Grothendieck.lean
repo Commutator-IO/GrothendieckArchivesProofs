@@ -200,6 +200,7 @@ public import Grothendieck.Combinatorics.Folder74Shadows
 public import Grothendieck.Combinatorics.Folder74Stabilisers
 public import Grothendieck.Combinatorics.Folder74Symmetries
 public import Grothendieck.Combinatorics.Folder74Transitive
+public import Grothendieck.Combinatorics.Folder74Trihexagon
 public import Grothendieck.Combinatorics.Folder76
 public import Grothendieck.Combinatorics.Folder76Characterisations
 public import Grothendieck.Combinatorics.Folder76CubeAutomorphisms
