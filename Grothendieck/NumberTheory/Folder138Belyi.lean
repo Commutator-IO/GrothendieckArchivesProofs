@@ -5,6 +5,7 @@ Authors: Michel Hua
 -/
 module
 
+public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Basic.Complex.Basic
@@ -26,6 +27,7 @@ import Grothendieck.Attr
   the cofactor `25c³ - 12c² - 24c - 16` (`tree_solution`, `cubic_good`, `eval_eq_iff_cubic`).
   The roots of `δ` on p. 110 have imaginary part `±12/25`, not `±24/25`: `delta_roots`,
   `p110_root_fails`.
+* P. 126: `involution_iff`, `involution_fixed`, `folding`.
 * Pp. 129, 130: the maps `z ↦ az`, `a > 0`, preserve the « orange » with any number of quarters, so
   the uniqueness asserted on p. 130 for `n ≥ 2` fails: `p130_orange_fails`; and the group of
   p. 129 fixing `0`, `∞` is the group of these maps: `fixing_two_iff`.
@@ -555,5 +557,61 @@ theorem p130_orange_fails {n : ℕ} (hn : n ≠ 0) {a : ℝ} (ha : 0 < a) (ha1 :
     exact ha1 ((pow_eq_one_iff_of_nonneg ha.le hn).mp h2)
 
 end Orange
+
+/-! ### Page 126: an involution of the line, and the folding of the segment -/
+
+section Page126
+
+variable {K : Type*} [Field K]
+
+/-- P. 126: `z ↦ z/(cz + 1 - c)` fixes `0` and `1`; the square of its matrix is
+`(1 0; 2c - c² (1-c)²)`, and it is the identity up to a scalar if and only if `c = 0` or `c = 2`. -/
+@[montpellier "138, 126"]
+theorem involution_iff (c : K) :
+    !![1, 0; c, 1 - c] * !![1, 0; c, 1 - c] = !![1, 0; 2 * c - c ^ 2, (1 - c) ^ 2] ∧
+      ((∃ l : K, !![1, 0; 2 * c - c ^ 2, (1 - c) ^ 2] = !![l, 0; 0, l]) ↔ c = 0 ∨ c = 2) := by
+  constructor
+  · rw [Matrix.mul_fin_two]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp <;> ring
+  · constructor
+    · rintro ⟨l, h⟩
+      have h10 : 2 * c - c ^ 2 = 0 := by simpa using congrFun₂ h 1 0
+      rcases mul_eq_zero.mp (by linear_combination -h10 : c * (c - 2) = 0) with h | h
+      · exact Or.inl h
+      · exact Or.inr (sub_eq_zero.mp h)
+    · rintro (rfl | rfl)
+      · exact ⟨1, by norm_num⟩
+      · exact ⟨1, by norm_num⟩
+
+/-- P. 126: the fixed points of `z ↦ z/(2z - 1)` are `0` and `1`. -/
+@[montpellier "138, 126"]
+theorem involution_fixed (h2 : (2 : K) ≠ 0) {z : K} (hz : 2 * z - 1 ≠ 0) :
+    z = z / (2 * z - 1) ↔ z = 0 ∨ z = 1 := by
+  rw [eq_div_iff hz]
+  constructor
+  · intro h
+    have : 2 * z * (z - 1) = 0 := by linear_combination h
+    rcases mul_eq_zero.mp this with h | h
+    · exact Or.inl ((mul_eq_zero.mp h).resolve_left h2)
+    · exact Or.inr (sub_eq_zero.mp h)
+  · rintro (rfl | rfl) <;> ring
+
+/-- P. 126: `g = (2f - 1)²` is `0` where `f = 1/2` and `1` where `f` is `0` or `1`. -/
+@[montpellier "138, 126"]
+theorem folding (h2 : (2 : K) ≠ 0) (f : K) :
+    ((2 * f - 1) ^ 2 = 0 ↔ f = 1 / 2) ∧ ((2 * f - 1) ^ 2 = 1 ↔ f = 0 ∨ f = 1) := by
+  constructor
+  · rw [pow_eq_zero_iff two_ne_zero, sub_eq_zero, eq_div_iff h2, mul_comm]
+  · constructor
+    · intro h
+      have : 2 * (2 * (f * (f - 1))) = 0 := by linear_combination h
+      rcases mul_eq_zero.mp ((mul_eq_zero.mp ((mul_eq_zero.mp this).resolve_left h2)).resolve_left
+        h2) with h | h
+      · exact Or.inl h
+      · exact Or.inr (sub_eq_zero.mp h)
+    · rintro (rfl | rfl) <;> ring
+
+end Page126
 
 end Grothendieck.Folder138
