@@ -64,14 +64,17 @@ transcriptions read page 1 (ours with doubt); the modernised reading drops the w
   `lemmeP6Page_false`, with `Z = ℚ`, `Z' = Z'' = {0}` (`not_hasConeNbhd_rat`). `lemme_p6`: with
   `Z = Z' ∪ Z''` (the reading's addition, as the lemma is used), `c` has a conical neighbourhood
   in `Z` iff it has one in `Z'` and in `Z''`, both directions.
-* **Page 2, NB (1) — proved, with a separation hypothesis.** `regImm_local`: for a neighbourhood
-  `X'` of `A` in `X`, `A` is regularly immersed in `X` iff it is in `X'`, when `X/A` is Hausdorff.
-  From `X` to an open `X'` no hypothesis is needed (`regImm_of_relOpen`); the converse uses that a
-  compact part of `X/A` is closed there (`regImm_of_relOpen'`), and some separation is needed.
+* **Page 2, NB (1) — proved, with a separation hypothesis; false without.** `regImm_local`: for a
+  neighbourhood `X'` of `A` in `X`, `A` is regularly immersed in `X` iff it is in `X'`, when `X/A`
+  is Hausdorff. From `X` down to any `Y ⊆ X` containing an open neighbourhood of `A` no hypothesis
+  is needed (`regImm_of_relOpen`, `regImm_of_relOpen_subset`); the converse uses that a compact
+  part of `X/A` is closed there (`regImm_of_relOpen'`), and fails without separation
+  (`regImm_local_false`: in the Sierpiński space `Prop`, `A = X' = {True}`, `X = univ`).
 * **2.3, page 7 — proved.** `lemme_p7`: for lieux `C ≠ D` of `F` distinct from the ends, `D` is a
   lieu of `F_{B,C}` iff `C` is a lieu of `F_{A,D}`, and the same with `A`, `B` exchanged — for the
-  lieux of page 4. `lemme_p7_reg`: the same for the lieux of page 6, when `X/C` and `X/D` are
-  Hausdorff (the regular immersion of `C` in `X_{A,D}` is the locality of page 2, NB (1)).
+  lieux of page 4. `lemme_p7_reg`: the same for the lieux of page 6, with no separation
+  hypothesis (the regular immersion of `C` in `X_{A,D}` is the downward locality,
+  `regImm_of_relOpen_subset`).
 * **2.4, page 9 — b), b′), c) false.** `PropP9Page` is the conclusion for one faille, with
   the order axioms (reflexivity, antisymmetry, transitivity) and a), b), b′), c); `PropP9` is the
   statement with its hypothesis, `∀ X A B, Faille X A B → PropP9Page X A B`. Proved: `≤` is
@@ -79,8 +82,8 @@ transcriptions read page 1 (ours with doubt); the modernised reading drops the w
   transitivity (`lieuLe_refl`, `lieuLe_antisymm`, `lieuLe_trans`, `prop_p9_a`), the explicit
   form `lieuLe_iff` (`C ≤ D` iff `C = A`, `D = B`, `C = D`, or `C ⊆ U_{A,D}` and
   `U_{A,C} ⊆ U_{A,D}`), and NB (1) of page 9, « disjoint iff `x < y` or `y < x` » (`nb1_p9`).
-  For the lieux of page 6, transitivity when the `X/C` are Hausdorff (`lieuLeReg_trans`), so the
-  order axioms and a) of `PropP9Page` (`prop_p9_order_a`). **b) and b′) are false** in a frame
+  For the lieux of page 6, transitivity (`lieuLeReg_trans`), so the order axioms and a) of
+  `PropP9Page` hold for every faille (`prop_p9_order_a`). **b) and b′) are false** in a frame
   with a tail: for the lieux of page 4, `not_filtrantP9b_box`, `not_filtrantP9b'_box`; for the
   lieux of page 6, which are those of the page, `propP9Page_box_false` (b)),
   `propP9Page_box_swap_false` (b′)) and `propP9_false`, the regular immersion of the finite sets
@@ -177,13 +180,16 @@ of `X/S_t`; with no separation hypothesis the topologies of `X/A` and `X/S_t` ar
 band by hand, the fold of the band being a continuous left inverse of the cone map on the open
 band. It is then regularly immersed in every `Y ⊆ X` containing an open neighbourhood of it in
 `X`, such as `X_{A,y}` (`regImm_of_relOpen_subset`, no separation either: the small cone found in
-the open part is closed in `X/S_t`). (3) For the transitivity of `≤` on the lieux of page 6, the
-locality of regular
-immersion (page 2, NB (1)), which again rests on the `V_t`. (3) is formalised as `regImm_local`
-with `X/A` Hausdorff, which the page does not state: `IsConeNbhd` asks the neighbourhood closed in
-`X/A`, and a conical neighbourhood in `X'/A`, compact, is closed in `X/A` once `X/A` is
-Hausdorff. Without separation the passage from `X'` to `X` can fail (an end of a segment doubled
-by a point, see `regImm_local`; not formalised). For `x` interior the reading's sketch fails
+the open part is closed in `X/S_t`). (3) The locality of regular immersion (page 2, NB (1)),
+which again rests on the `V_t`. Downwards, from `X` to a `Y ⊆ X` containing an open
+neighbourhood, it holds with no hypothesis (`regImm_of_relOpen_subset`), and this is all that 2.3
+and the transitivity of `≤` on the lieux of page 6 use (`lemme_p7_reg`, `lieuLeReg_trans`,
+`prop_p9_order_a`, no separation). Upwards, from an open `X'` to `X`, it is formalised as
+`regImm_local` with `X/A` Hausdorff, which the page does not state: `IsConeNbhd` asks the
+neighbourhood closed in `X/A`, and a conical neighbourhood in `X'/A`, compact, is closed in `X/A`
+once `X/A` is Hausdorff. Without separation it fails (`regImm_local_false`, the Sierpiński space,
+with `A` open; for `A` not open, an end of a segment doubled by a point, see `regImm_local`, not
+formalised). For `x` interior the reading's sketch fails
 (the frame, the cross). Book V does not cite folder
 156-2; no proof is taken from it.
 
@@ -1762,10 +1768,10 @@ theorem regImm_of_relOpen' [T2Space (Contract X A)] (h : X' ⊆ X) (hA : A ⊆ X
 `X`, `A` is regularly immersed in `X` iff it is in `X'`, when `X/A` is Hausdorff. The page states
 no separation hypothesis; it is used once, to see that a conical neighbourhood in `X'/A` stays
 closed in `X/A` (from `X` to an open `X'` none is needed, `regImm_of_relOpen`). Some separation is
-needed: in a segment whose end `1 = A` is doubled by a point `p` (neighbourhoods of `p`: `p` with
-some `]1 - ε, 1[`), `A` is regularly immersed in `X' = ]1/2, 1]`, but every closed neighbourhood
-of `1` in `X` contains `p`, which a cone would separate from its vertex (not formalised). For `X'`
-not open, `X'/A` is reached through the open `X' ∩ O`. -/
+needed: without it the passage from `X'` to `X` fails (`regImm_local_false`, the Sierpiński space;
+likewise, not formalised, in a segment whose end `1 = A` is doubled by a point `p`, where `A` is
+regularly immersed in `X' = ]1/2, 1]` but every closed neighbourhood of `1` in `X` contains `p`).
+For `X'` not open, `X'/A` is reached through the open `X' ∩ O`. -/
 @[montpellier "156-2, 2"]
 theorem regImm_local [T2Space (Contract X A)] (h : X' ⊆ X) (hA : A ⊆ X')
     (hN : ∃ O, IsOpen O ∧ A ⊆ O ∧ X ∩ O ⊆ X') : RegImm X A ↔ RegImm X' A := by
@@ -1780,6 +1786,7 @@ theorem regImm_local [T2Space (Contract X A)] (h : X' ⊆ X) (hA : A ⊆ X')
     T2Space.of_injective_continuous (Contract.incl_injective h) (Contract.continuous_incl h)
   exact ⟨fun hR => regImm_of_relOpen' hOX' hA1 hr' (regImm_of_relOpen h1 hA1 hr hR),
     fun hR => regImm_of_relOpen' h1 hA1 hr (regImm_of_relOpen hOX' hA1 hr' hR)⟩
+
 
 end LocalityContract
 
@@ -2143,10 +2150,10 @@ variable (α) in
 /-- **Proposition (page 9), as on the page, with its hypothesis**: for every faille `(X, {A, B})`
 oriented from `A` to `B`, its lieux (page 6) form an ordered set satisfying a), b), b′), c)
 (`PropP9Page`). The order axioms and a) are `prop_p9_refl_antisymm_a` except transitivity, which
-is proved for the lieux of page 4 (`lieuLe_trans`) and, for those of page 6, when the `X/C` are
-Hausdorff (`prop_p9_order_a`). b) and b′) fail: for the lieux of page 4 `not_filtrantP9b_box`;
-for this statement `propP9_false` (the frame with a tail, a finite graph). c) fails as well
-(`propP9Page_cross_false`, a cross). -/
+is proved for the lieux of page 4 (`lieuLe_trans`) and of page 6 (`prop_p9_order_a`). b) and b′)
+fail: for the lieux of page 4 `not_filtrantP9b_box`; for this statement `propP9_false` (the frame
+with a tail, a finite graph). c) fails as well (`propP9Page_cross_false`, a cross); b) and b′)
+hold at the ends (`filtrantP9b_left_reg`, `filtrantP9b'_right_reg`). -/
 @[montpellier "156-2, 9"]
 def PropP9 : Prop := ∀ X A B : Set α, Faille X A B → PropP9Page X A B
 
@@ -2159,8 +2166,7 @@ theorem lieuLeReg_lieuLe (h : LieuLeReg X A B C D) : LieuLe X A B C D := by
   · exact h.1
 
 /-- **Page 9, the part proved**: `≤` is reflexive and antisymmetric on the lieux of page 6, and a)
-holds. Transitivity is proved for the lieux of page 4 (`lieuLe_trans`); for those of page 6 it
-needs the locality of regular immersion (page 2, NB (1)), proved with `X/C` Hausdorff
+holds. Transitivity is proved for the lieux of page 4 (`lieuLe_trans`) and of page 6
 (`lieuLeReg_trans`, `prop_p9_order_a`). -/
 @[montpellier "156-2, 9"]
 theorem prop_p9_refl_antisymm_a (hF : Faille X A B) :
@@ -2189,34 +2195,31 @@ theorem prop_p9_refl_antisymm_a (hF : Faille X A B) :
 
 /-! ### The lieux of page 6 in the component failles (page 2, NB (1)) -/
 
-/-- A part `C ⊆ U_{A,D}` regularly immersed in `X` is regularly immersed in `X_{A,D}`, a
-neighbourhood of `C` in `X` (locality, `regImm_local`; `X/C` Hausdorff). -/
+/-- A part `C ⊆ U_{A,D}` regularly immersed in `X` is regularly immersed in `X_{A,D}`, which
+contains the open neighbourhood `U_{A,D}` of `C` in `X` (downward locality,
+`regImm_of_relOpen_subset`; no separation hypothesis). -/
 theorem IsLieuInt.regImm_xSide (hD : IsLieuInt X A B D) (hC : C ⊆ side X D A)
-    [T2Space (Contract X C)] (hR : RegImm X C) : RegImm (xSide X D A) C := by
-  obtain ⟨O, hO, hOX⟩ := hD.relOpen_side_left
+    (hR : RegImm X C) : RegImm (xSide X D A) C := by
   have hs : side X D A ⊆ xSide X D A := by
     rw [hD.xSide_eq]
     exact subset_union_left
-  refine (regImm_local hD.xSide_sub (hC.trans hs) ⟨O, hO, fun x hx => ?_,
-    fun x hx => hs ((hOX x hx.1).1 hx.2)⟩).1 hR
-  exact (hOX x (hD.side_left_sub (hC hx)).1).2 (hC hx)
+  exact regImm_of_relOpen_subset hD.xSide_sub hD.relOpen_side_left hC hs hR
 
 /-- For lieux `C ≠ D` of `F` distinct from the ends, `C` regularly immersed in `X`, `C` is a lieu
-of `F_{A,D}` in the sense of page 6 iff it is one in the sense of page 4 (`X/C` Hausdorff). -/
+of `F_{A,D}` in the sense of page 6 iff it is one in the sense of page 4. -/
 theorem isLieuReg_xSide_iff (hF : FailleABC X A B) (hC : IsLieuInt X A B C)
-    (hD : IsLieuInt X A B D) (hCD : C ≠ D) [T2Space (Contract X C)] (hR : RegImm X C) :
+    (hD : IsLieuInt X A B D) (hCD : C ≠ D) (hR : RegImm X C) :
     IsLieuReg (xSide X D A) A D C ↔ IsLieu (xSide X D A) A D C :=
   ⟨fun h => h.1, fun h =>
     ⟨h, Or.inr (Or.inr (hD.regImm_xSide ((lieu_xSide_iff hF hC hD hCD).1 h).1 hR))⟩⟩
 
 /-- **Lemme (page 7) for the lieux of page 6.** For `C ≠ D` lieux of page 6 of `F` distinct from
 the ends, `D` is a lieu of `F_{B,C}` iff `C` is a lieu of `F_{A,D}`, and the same with `A`, `B`
-exchanged, all in the sense of page 6. The page asks no separation; here `X/C` and `X/D` are
-Hausdorff, for the locality of regular immersion (`regImm_local`). -/
+exchanged, all in the sense of page 6. No separation hypothesis: the regular immersion of `C`
+in `X_{A,D}` comes down from `X` (`regImm_of_relOpen_subset`). -/
 @[montpellier "156-2, 7"]
 theorem lemme_p7_reg (hF : FailleABC X A B) (hC : IsLieuInt X A B C) (hD : IsLieuInt X A B D)
-    (hCD : C ≠ D) (hRC : RegImm X C) (hRD : RegImm X D) [T2Space (Contract X C)]
-    [T2Space (Contract X D)] :
+    (hCD : C ≠ D) (hRC : RegImm X C) (hRD : RegImm X D) :
     (IsLieuReg (xSide X C B) B C D ↔ IsLieuReg (xSide X D A) A D C) ∧
       (IsLieuReg (xSide X C A) A C D ↔ IsLieuReg (xSide X D B) B D C) := by
   rw [isLieuReg_xSide_iff hF.symm hD.symm hC.symm hCD.symm hRD,
@@ -2224,10 +2227,9 @@ theorem lemme_p7_reg (hF : FailleABC X A B) (hC : IsLieuInt X A B C) (hD : IsLie
     isLieuReg_xSide_iff hF.symm hC.symm hD.symm hCD hRC]
   exact lemme_p7 hF hC hD hCD
 
-/-- On the lieux of page 6, the order of page 8 is that of the lieux of page 4 (`X/C` Hausdorff,
-for the locality of regular immersion). -/
-theorem lieuLeReg_iff (hF : FailleABC X A B) (hC : IsLieuReg X A B C) (hD : IsLieuReg X A B D)
-    [T2Space (Contract X C)] : LieuLeReg X A B C D ↔ LieuLe X A B C D := by
+/-- On the lieux of page 6, the order of page 8 is that of the lieux of page 4. -/
+theorem lieuLeReg_iff (hF : FailleABC X A B) (hC : IsLieuReg X A B C) (hD : IsLieuReg X A B D) :
+    LieuLeReg X A B C D ↔ LieuLe X A B C D := by
   refine ⟨lieuLeReg_lieuLe, fun h => ?_⟩
   unfold LieuLe lieuxF at h
   unfold LieuLeReg lieuxFReg
@@ -2250,20 +2252,17 @@ theorem lieuLeReg_iff (hF : FailleABC X A B) (hC : IsLieuReg X A B C) (hD : IsLi
     have hR : RegImm X C := (hC.2.resolve_left hCA).resolve_left hCB
     exact Or.inr (Or.inr (hD'.regImm_xSide ((lieu_xSide_iff hF hC' hD' hCD).1 h).1 hR))
 
-/-- **Transitivity of `≤` on the lieux of page 6** (`X/C` Hausdorff). -/
+/-- **Transitivity of `≤` on the lieux of page 6.** -/
 theorem lieuLeReg_trans (hF : FailleABC X A B) (hC : IsLieuReg X A B C)
-    (hD : IsLieuReg X A B D) (hE : IsLieuReg X A B E) [T2Space (Contract X C)]
+    (hD : IsLieuReg X A B D) (hE : IsLieuReg X A B E)
     (h1 : LieuLeReg X A B C D) (h2 : LieuLeReg X A B D E) : LieuLeReg X A B C E :=
   (lieuLeReg_iff hF hC hE).2
     (lieuLe_trans hF hC.1 hD.1 hE.1 (lieuLeReg_lieuLe h1) (lieuLeReg_lieuLe h2))
 
-/-- **Page 9, the order and a)**: for a faille whose quotients `X/C` by its lieux of page 6 are
-Hausdorff, `≤` is an order on the lieux of page 6 and a) holds — the first two parts of
-`PropP9Page`. The separation is not on the page; it enters through the locality of regular
-immersion (page 2, NB (1), `regImm_local`). -/
+/-- **Page 9, the order and a)**: for a faille, `≤` is an order on the lieux of page 6 and a)
+holds — the first two parts of `PropP9Page`. No separation hypothesis. -/
 @[montpellier "156-2, 9"]
-theorem prop_p9_order_a (hF : Faille X A B)
-    (hT : ∀ C, IsLieuReg X A B C → T2Space (Contract X C)) :
+theorem prop_p9_order_a (hF : Faille X A B) :
     let L := {C | IsLieuReg X A B C}
     let le := LieuLeReg X A B
     ((∀ C ∈ L, le C C) ∧ (∀ C ∈ L, ∀ D ∈ L, le C D → le D C → C = D) ∧
@@ -2271,7 +2270,6 @@ theorem prop_p9_order_a (hF : Faille X A B)
     (A ∈ L ∧ B ∈ L ∧ A ≠ B ∧ ∀ C ∈ L, le A C ∧ le C B) := by
   obtain ⟨hrefl, hanti, ha⟩ := prop_p9_refl_antisymm_a hF
   refine ⟨⟨hrefl, fun C hC D hD => hanti C D hC hD, fun C hC D hD E hE h1 h2 => ?_⟩, ha⟩
-  have := hT C hC
   exact lieuLeReg_trans hF.toFailleABC hC hD hE h1 h2
 
 end Lieux
@@ -4922,6 +4920,94 @@ theorem Cone.exists_unfold {t : ℝ} (ht0 : 0 < t) {c : Cone S}
       rw [hv, projIcc_val]
     · rw [projIcc_of_mem _ hm]
       exact (div_lt_one (by positivity)).2 (by change (u : ℝ) < 3 * t / 2 at h4; linarith)
+
+
+/-- In the Sierpiński space `Prop`, an open part of `univ` containing `False` contains `True`. -/
+theorem sierpinski_true_mem {P : Set (univ : Set Prop)} (hP : IsOpen P)
+    (hF : (⟨False, trivial⟩ : (univ : Set Prop)) ∈ P) :
+    (⟨True, trivial⟩ : (univ : Set Prop)) ∈ P := by
+  obtain ⟨U, hU, rfl⟩ := isOpen_induced_iff.1 hP
+  have : U ∈ 𝓝 False := hU.mem_nhds hF
+  rw [nhds_false, Filter.mem_top] at this
+  change True ∈ U
+  rw [this]
+  trivial
+
+/-- **The locality of regular immersion (page 2, NB (1)) fails without separation.** In the
+Sierpiński space `Prop` (open parts `∅`, `{True}`, `univ`), `A = {True}` is regularly immersed in
+its open neighbourhood `X' = A` (`X'/A` is a point, the cone on the empty space), but not in
+`X = univ`: every closed neighbourhood of the point `a` of `X/A` contains the point `False`, every
+neighbourhood of which contains `a`, while in a cone the vertex and any other point have disjoint
+neighbourhoods (the level). Here `X/A` is not Hausdorff and `A` is open in `X`. -/
+@[montpellier "156-2, 2"]
+theorem regImm_local_false : ¬ ∀ X X' A : Set Prop, X' ⊆ X → A ⊆ X' →
+    (∃ O, IsOpen O ∧ A ⊆ O ∧ X ∩ O ⊆ X') → (RegImm X A ↔ RegImm X' A) := by
+  intro h
+  have hiff := h univ {True} {True} (subset_univ _) subset_rfl
+    ⟨{True}, isOpen_singleton_true, subset_rfl, inter_subset_right⟩
+  -- `A` is regularly immersed in `X' = A`
+  have hR' : RegImm ({True} : Set Prop) {True} := by
+    have hsub : Subsingleton (Contract ({True} : Set Prop) {True}) := ⟨fun p q => by
+      induction p using Quot.ind with
+      | mk p =>
+      induction q using Quot.ind with
+      | mk q =>
+      exact Quot.sound (Or.inr ⟨p.property, q.property⟩)⟩
+    have hsubc : Subsingleton (Cone (PEmpty : Type)) := ⟨fun p q => by
+      rcases Cone.cases p with rfl | ⟨s, -, -⟩
+      · rcases Cone.cases q with rfl | ⟨s, -, -⟩
+        · rfl
+        · exact s.elim
+      · exact s.elim⟩
+    let a : ({True} : Set Prop) := ⟨True, rfl⟩
+    refine ⟨a, rfl, hasConeNbhd_univ_iff.2 ⟨PEmpty, inferInstance, inferInstance,
+      fun _ => Quot.mk _ a, IsEmbedding.of_subsingleton _, ?_, ?_, rfl, ?_⟩⟩
+    · rw [(range_nonempty _).eq_univ]
+      exact isClosed_univ
+    · rw [(range_nonempty _).eq_univ]
+      exact univ_mem
+    · have hu : ((fun _ => Quot.mk _ a) '' Cone.baseᶜ :
+          Set (Contract ({True} : Set Prop) {True})) = univ :=
+        Set.Nonempty.eq_univ ⟨_, (Cone.apex : Cone (PEmpty : Type)), Cone.apex_notMem_base, rfl⟩
+      rw [hu]
+      exact isOpen_univ
+  -- but not in `X = univ`
+  obtain ⟨a, ha, hc⟩ := hiff.2 hR'
+  obtain ⟨S, _, _, φ, hφ, hcl, hn, hφa, -⟩ := hasConeNbhd_univ_iff.1 hc
+  have haT : a = ⟨True, trivial⟩ := Subtype.ext ha
+  -- an open part of `X/A` containing the point `False` contains `a`
+  have key : ∀ G : Set (Contract (univ : Set Prop) {True}), IsOpen G →
+      Quot.mk _ ⟨False, trivial⟩ ∈ G → Quot.mk _ a ∈ G := by
+    intro G hG hFG
+    rw [haT]
+    exact sierpinski_true_mem (P := Quot.mk _ ⁻¹' G) (hG.preimage continuous_quot_mk) hFG
+  have hFr : Quot.mk _ ⟨False, trivial⟩ ∈ range φ := by
+    by_contra hF
+    exact key _ hcl.isOpen_compl hF ⟨Cone.apex, hφa⟩
+  obtain ⟨c, hc'⟩ := hFr
+  have hc0 : 0 < Cone.lev c := by
+    by_contra hle
+    have := Cone.eq_apex_of_lev (not_lt.1 hle)
+    rw [this, hφa] at hc'
+    rcases Contract.mk_eq_mk.1 hc' with e | ⟨-, e⟩
+    · have h1 : (a : Prop) = False := congrArg Subtype.val e
+      have h2 : (a : Prop) = True := ha
+      exact (h1.symm.trans h2).mpr trivial
+    · exact (e : False = True).mpr trivial
+  obtain ⟨G, hG, hGφ⟩ := hφ.isInducing.isOpen_iff.1
+    (isOpen_lt continuous_const Cone.continuous_lev :
+      IsOpen {d : Cone S | Cone.lev c / 2 < Cone.lev d})
+  have hcG : φ c ∈ G := by
+    change c ∈ φ ⁻¹' G
+    rw [hGφ]
+    change Cone.lev c / 2 < Cone.lev c
+    linarith
+  have haG := key G hG (hc' ▸ hcG)
+  rw [← hφa] at haG
+  have : Cone.apex ∈ φ ⁻¹' G := haG
+  rw [hGφ] at this
+  change Cone.lev c / 2 < 0 at this
+  linarith
 
 variable {Z : Type u} [TopologicalSpace Z]
 
