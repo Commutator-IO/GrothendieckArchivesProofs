@@ -74,6 +74,8 @@ public import Buffalo.AlgebraicGeometry.GroupesPart01boards
 public import Buffalo.AlgebraicGeometry.GroupesPart01c
 public import Buffalo.AlgebraicGeometry.GroupesPart01d
 public import Buffalo.AlgebraicGeometry.GroupesPart01e
+public import Buffalo.AlgebraicGeometry.GroupesPart01f
+public import Buffalo.AlgebraicGeometry.GroupesPart01g
 public import Buffalo.AlgebraicGeometry.GroupesPart02
 public import Buffalo.AlgebraicGeometry.GroupesPart02a
 public import Buffalo.AlgebraicGeometry.GroupesPart02b
@@ -83,6 +85,8 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02d
 public import Buffalo.AlgebraicGeometry.GroupesPart02e
 public import Buffalo.AlgebraicGeometry.GroupesPart02f
 public import Buffalo.AlgebraicGeometry.GroupesPart02g
+public import Buffalo.AlgebraicGeometry.GroupesPart02h
+public import Buffalo.AlgebraicGeometry.GroupesPart02i
 public import Buffalo.AlgebraicGeometry.GroupesPart03
 public import Buffalo.AlgebraicGeometry.GroupesPart03a
 public import Buffalo.AlgebraicGeometry.GroupesPart03b
