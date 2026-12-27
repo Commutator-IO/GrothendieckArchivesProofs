@@ -41,11 +41,14 @@ attained types only `(1, 2)` and `(2, 1)` are left out.
 * `stabiliser_cases` (NB of page 15): the stabilisers in `Γ_{p,q}` of the points of the surface.
 * `free_iff`, `free_iff_hasType` ((7), pages 14 and 15): the subgroups of `Γ_{p,q}` acting freely on
   the surface; for `p`, `q` finite they are those whose quotient map has type exactly `(p, q)`.
+* `mixed_fundamental_group` (page 11, second half of (4)): the automorphisms of `C_{p,q}` lifting an
+  automorphism of the regular map `C_{p,q}/π` form `Γ_{p,q}`, an extension of `Aut(C_{p,q}/π)` by
+  `π`.
 * `new_vertices` (margin of page 15): for `p` infinite this is false, as the page warns.
 
 ## The page
 
-Read on the facsimile. Three readings settle doubts of the transcription
+Read on the facsimile. Four readings settle doubts of the transcription
 (`transcripts/88/batch-01.fr.tex`):
 
 * page 14, `(c₂)`: the overwritten words are « `Γ_{p,q}` infini et non résoluble ». This is the
@@ -53,6 +56,8 @@ Read on the facsimile. Three readings settle doubts of the transcription
   correct on the page.
 * page 13, b): the isomorphism is to be « une similitude », hence an isometry in the spherical and
   hyperbolic normalised cases.
+* page 11, (4): « `G` le groupe de ses automorphismes, alors le groupe fondamental mixte de
+  `(X, G)` s'identifie à `Γ_{p,q}` ».
 * page 15, margin: « attention au cas où `p` ou `q` est infini », passing to the quotient may create
   new combinatorial vertices of finite order.
 
@@ -834,5 +839,49 @@ theorem new_vertices (hp0 : p = 0) (n : ℕ) :
       exact Int.natCast_dvd_natCast.1 ⟨k, h2.symm⟩
 
 end GeodesicMap
+
+/-! ### The mixed fundamental group of page 11 -/
+
+section Mixed
+
+variable (P : Subgroup (GammaPQ p q)) [P.Normal]
+
+/-- **(4), second half (page 11).** Let `C = C_{p,q}/π` be a regular map with a base bi-flag, and
+`G` the group of its automorphisms. The page says that « le groupe fondamental mixte de `(X, G)` »
+is `Γ_{p,q}`. In terms of bi-flags the mixed fundamental group is the group of the automorphisms of
+the covering `C_{p,q}` which lift an automorphism of `C`; every automorphism of `C_{p,q}` lifts
+exactly one (first part), every automorphism of `C` has a lift (second part), and the lifts of the
+identity form `π` (third part). -/
+@[montpellier "88, 11"]
+theorem mixed_fundamental_group :
+    (∀ a, ∃! g, g ∈ Aut (QuotientMap P) ∧ ∀ x, g (QuotientMap.mk P x) =
+        QuotientMap.mk P ((autEquiv p q a : Equiv.Perm (GammaPQ p q)) x)) ∧
+      (∀ g ∈ Aut (QuotientMap P), ∃ a, ∀ x, g (QuotientMap.mk P x) =
+        QuotientMap.mk P ((autEquiv p q a : Equiv.Perm (GammaPQ p q)) x)) ∧
+      ∀ a, (∀ x, QuotientMap.mk P x =
+        QuotientMap.mk P ((autEquiv p q a : Equiv.Perm (GammaPQ p q)) x)) ↔ a ∈ P := by
+  have hmk : ∀ x y, QuotientMap.mk P x = QuotientMap.mk P y ↔ x⁻¹ * y ∈ P := fun x y =>
+    QuotientGroup.eq
+  have hauto : ∀ a : GammaPQ p q, ∃ g ∈ Aut (QuotientMap P), ∀ x, g (QuotientMap.mk P x) =
+      QuotientMap.mk P ((autEquiv p q a : Equiv.Perm (GammaPQ p q)) x) := fun a =>
+    ⟨(autQuotientEquiv P (QuotientGroup.mk a)).val,
+      (autQuotientEquiv P (QuotientGroup.mk a)).property, fun _ => rfl⟩
+  refine ⟨fun a => ?_, fun g hg => ?_, fun a => ⟨fun h => ?_, fun h x => ?_⟩⟩
+  · obtain ⟨g, hg, hx⟩ := hauto a
+    refine ⟨g, ⟨hg, hx⟩, fun g' ⟨_, hx'⟩ => Equiv.ext fun z => ?_⟩
+    obtain ⟨z, rfl⟩ := QuotientMap.mk_surjective P z
+    rw [hx, hx']
+  · obtain ⟨a, ha⟩ := (autQuotientEquiv P).surjective ⟨g, hg⟩
+    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
+    refine ⟨a, fun x => ?_⟩
+    rw [show g = (autQuotientEquiv P (QuotientGroup.mk a)).val by rw [ha]]
+    rfl
+  · have h1 := (hmk _ _).1 (h 1)
+    rw [autEquiv_apply, inv_one, one_mul, one_mul] at h1
+    exact inv_mem_iff.1 h1
+  · rw [hmk, autEquiv_apply, inv_mul_cancel_left]
+    exact inv_mem h
+
+end Mixed
 
 end Grothendieck.Folder88.Maps

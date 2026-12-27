@@ -299,6 +299,7 @@ public import Grothendieck.Combinatorics.Folder81
 public import Grothendieck.Combinatorics.Folder81Trees
 public import Grothendieck.Combinatorics.Folder83Icosahedron
 public import Grothendieck.Combinatorics.Folder88
+public import Grothendieck.Combinatorics.Folder88Epinglage
 public import Grothendieck.Combinatorics.Folder88Geodesic
 public import Grothendieck.Combinatorics.Folder88Geometries
 public import Grothendieck.Combinatorics.Folder88Hyperbolic

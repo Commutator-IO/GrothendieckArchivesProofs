@@ -61,8 +61,8 @@ the `π` it computes with is confirmed (`sigmaAvant_mul_sigmaDernier`). The rela
 The arithmetic the reading uses to sort the cases is checked for
 finite types `(p, q)`, `p, q ≥ 1`, excluding the types `(1, p)`, `(p, 1)`,
 `p ≠ 2`, which (2) says are not attained (`spherique_iff`, `euclidien_iff`,
-`hyperbolique_iff`). It holds as the reading states it — including its
-corrected form of the page's `(c₂)`.
+`hyperbolique_iff`). It holds as the page states it; for `(c₂)`, « infini
+et non résoluble » on the facsimile, see `Folder88Trichotomy`.
 
 ## Implementation notes
 
