@@ -201,12 +201,14 @@ public import Grothendieck.Combinatorics.Folder74Bands
 public import Grothendieck.Combinatorics.Folder74Categories
 public import Grothendieck.Combinatorics.Folder74Counts
 public import Grothendieck.Combinatorics.Folder74Couples
+public import Grothendieck.Combinatorics.Folder74Coverings
 public import Grothendieck.Combinatorics.Folder74Groups
 public import Grothendieck.Combinatorics.Folder74Hexagons
 public import Grothendieck.Combinatorics.Folder74Labels
 public import Grothendieck.Combinatorics.Folder74Lines
 public import Grothendieck.Combinatorics.Folder74Loops
 public import Grothendieck.Combinatorics.Folder74OppPairs
+public import Grothendieck.Combinatorics.Folder74Opposite
 public import Grothendieck.Combinatorics.Folder74Orbits
 public import Grothendieck.Combinatorics.Folder74Orders
 public import Grothendieck.Combinatorics.Folder74Positions

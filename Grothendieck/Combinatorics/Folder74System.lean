@@ -10,7 +10,7 @@ public import Grothendieck.Combinatorics.Folder74Symmetries
 import Grothendieck.Attr
 
 /-!
-# Folder 74: the bitriangles of type III as transitive systems of isomorphisms (page 63)
+# Folder 74: triangles as bijections, bitriangles of type III as transitive systems (pp. 56, 63)
 
 The lines are labelled by the model of p. 52 (`Folder74.page52`): the line `x` is the pair
 `pair52 x = (p, q)` of a nine-set `I = I₀ ⊔ I₁ ⊔ I₂` (`i ∈ I_{i / 3}`), with `p`, `q` in different
@@ -22,6 +22,7 @@ is a bijection `I₀ → I₁`, of `Xm 0` a bijection `I₁ → I₂`, of `Xm 1`
 
 * `page63_system`: `sysSet u v w` is a pavé iff the system is transitive, `w = v ∘ u`.
 * `page63_typeIII_sys`: a pavé meeting each `Xm α` in a triangle is of this form.
+* `page56_triangles`: the triangles of `Xm α` are the graphs of the bijections `I_β → I_γ`.
 
 Six of them meet `Xm α` in a given triangle (`Folder74Positions.page63_triangle`): `v` is free.
 
@@ -32,7 +33,7 @@ kernel, comparing with the list `pv` of the 120 pavés.
 
 ## References
 
-* A. Grothendieck, folder 74, pp. 52, 63; modernised reading `transcripts/74/74.modern.tex`
+* A. Grothendieck, folder 74, pp. 52, 56, 63; modernised reading `transcripts/74/74.modern.tex`
 -/
 
 @[expose] public section
@@ -125,5 +126,63 @@ theorem page63_typeIII_sys {Y : Finset (Fin 27)} (hY : Y ∈ paves)
   refine ⟨Equiv.ofBijective _ (hp a), Equiv.ofBijective _ (hp b), Finset.ext fun x => ?_⟩
   rw [hab x]
   rfl
+
+/-! ## Page 56: the triangles of `X_α` are the bijections `I_β → I_γ` -/
+
+/-- The fibres `β < γ` other than `α = k`. -/
+def be : Fin 3 → ℕ := ![1, 0, 0]
+
+/-- The fibres `β < γ` other than `α = k`. -/
+def ga : Fin 3 → ℕ := ![2, 2, 1]
+
+/-- The graph `{x_β, φ(x_β)}` of a bijection `φ : I_β → I_γ`, as lines of `Xm k`. -/
+def graphT (k : Fin 3) (φ : Fin 3 → Fin 3) : Finset (Fin 27) :=
+  Finset.univ.filter fun x =>
+    let q := pair52 x
+    q.1 / 3 = be k ∧ q.2 / 3 = ga k ∧ q.2 = 3 * ga k + (φ (Fin.ofNat 3 q.1)).val
+
+set_option synthInstance.maxSize 1024 in
+theorem tri_core : ∀ k, ∀ a ∈ Xm k, ∀ b ∈ Xm k, ∀ c ∈ Xm k,
+    ({a, b, c} : Finset (Fin 27)).card = 3 →
+    (∀ x ∈ ({a, b, c} : Finset (Fin 27)), ∀ y ∈ ({a, b, c} : Finset (Fin 27)), x ≠ y →
+      mt x y = true) → ∃ m, ({a, b, c} : Finset (Fin 27)) = graphT k (pm m) := by
+  decide +kernel
+
+theorem graphT_tri : ∀ k m, (graphT k (pm m)).card = 3 ∧ graphT k (pm m) ⊆ Xm k ∧
+    ∀ x ∈ graphT k (pm m), ∀ y ∈ graphT k (pm m), x ≠ y → mt x y = true := by
+  decide +kernel
+
+theorem graphT_inj : ∀ k m m', graphT k (pm m) = graphT k (pm m') → m = m' := by
+  decide +kernel
+
+/-- **Page 56, (15).** The triangles of `X_α` correspond to the bijections `φ : I_β → I_γ`
+(`Λ = {α, β, γ}`), by `φ ↦ {x_β, φ(x_β)}`. -/
+@[montpellier "74, 56"]
+theorem page56_triangles (k : Fin 3) : Bijective fun φ : Equiv.Perm (Fin 3) =>
+    (⟨graphT k φ, by
+      obtain ⟨m, hm⟩ := pm_all φ
+      rw [show (φ : Fin 3 → Fin 3) = pm m from funext hm]
+      obtain ⟨h3, hs, ha⟩ := graphT_tri k m
+      exact ⟨mem_triangles_iff.2 ⟨h3, fun x hx y hy hxy => (adj_iff x y).2 (ha x hx y hy hxy)⟩,
+        hs⟩⟩ : {t // t ∈ triangles ∧ t ⊆ Xm k}) := by
+  refine ⟨fun φ ψ e => ?_, fun t => ?_⟩
+  · obtain ⟨m, hm⟩ := pm_all φ
+    obtain ⟨m', hm'⟩ := pm_all ψ
+    have e' := congrArg Subtype.val e
+    simp only at e'
+    rw [show (φ : Fin 3 → Fin 3) = pm m from funext hm,
+      show (ψ : Fin 3 → Fin 3) = pm m' from funext hm'] at e'
+    obtain rfl := graphT_inj k m m' e'
+    exact Equiv.ext fun i => (hm i).trans (hm' i).symm
+  · obtain ⟨t, ht, hs⟩ := t
+    obtain ⟨h3, hadj⟩ := mem_triangles_iff.1 ht
+    obtain ⟨a, b, c, -, -, -, rfl⟩ := Finset.card_eq_three.1 h3
+    have mem : ∀ x ∈ ({a, b, c} : Finset (Fin 27)), x ∈ Xm k := fun x hx => hs hx
+    obtain ⟨m, e⟩ := tri_core k a (mem a (Finset.mem_insert_self _ _))
+      b (mem b (by simp only [Finset.mem_insert, Finset.mem_singleton, true_or, or_true]))
+      c (mem c (by simp only [Finset.mem_insert, Finset.mem_singleton, or_true])) h3
+      fun x hx y hy hxy => (adj_iff x y).1 (hadj x hx y hy hxy)
+    have hp : ∀ k : Fin 6, Bijective (pm k) := by decide
+    exact ⟨Equiv.ofBijective _ (hp m), Subtype.ext e.symm⟩
 
 end Grothendieck.Folder74System
