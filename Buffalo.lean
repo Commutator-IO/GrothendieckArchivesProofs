@@ -193,4 +193,5 @@ public import Buffalo.CategoryTheory.ToposDominating
 public import Buffalo.CategoryTheory.ToposProObjects
 public import Buffalo.CategoryTheory.FreeFiniteColimits
 public import Buffalo.CategoryTheory.ToposSketches
+public import Buffalo.CategoryTheory.GrothendieckTwoColimit
 @[expose] public section
