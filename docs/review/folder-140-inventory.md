@@ -36,7 +36,9 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 `QuaternionGroup n` (the dicyclic group of order `4n`) and `DihedralGroup n`; Cayley–Hamilton
 (`Matrix.aeval_self_charpoly`). This repository has, for these folders,
 [`Grothendieck/AlgebraicGeometry/Folder140_1.lean`](../../Grothendieck/AlgebraicGeometry/Folder140_1.lean)
-(`F140_1` below, namespace `Grothendieck.Folder140_1`), and for the neighbouring folders of the
+(`F140_1` below, namespace `Grothendieck.Folder140_1`) and, from step 3,
+[`Grothendieck/LinearAlgebra/Folder140_3.lean`](../../Grothendieck/LinearAlgebra/Folder140_3.lean)
+(`F140_3`, namespace `Grothendieck.Folder140_3`), and for the neighbouring folders of the
 same group the open problems of `OpenProblems/ModuliGalois.lean` (folder 143, `Out°_lac`).
 
 ## Folder 140-1 (draft, 36 pages)
@@ -130,12 +132,12 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 251 | the commutant of `τ` in `𝒩^{!∼}_{0,3}` | M | — | located via Kokuno, not checked |
 | 256, 257 | Proposition: `G` a form of `SL(2)`, `GL(2)` over `S`, `ρ` nowhere central: when `[α, ρ] = ξ` is solvable; Corollaire: the solutions form a `T_ρ`-torsor | E (over a field) + M | — | located via Kokuno, not checked |
 | 265–285 | the schemes of solutions of the loop equations: smooth of relative dimension 2; `𝒳_{ρ,σ}` a group (Scholie p. 283); Th. p. 285 | M | no group schemes | located via Kokuno, not checked |
-| 326–328 | (22): `σ² = −1` ⇔ `σ̃² = ρ̃³ = 1` ⇔ `ρ = (0 1; −1 1)` ⇔ `Tr ρ = det ρ = 1`; Lemme p. 328: for `ρ = (0 1; v w)`, `ρ³` scalar ⇔ `v = −w²`, then `ρ³ = −w³`, and `ρ³ = −1` ⇔ `v = −w²`, `w³ = 1` | E | Cayley–Hamilton | checked (p. 328); to formalise |
-| 329 | Corollaire 1: of `det ρ = 1`, `Tr ρ = 1`, `ρ³ = −1`, any two imply the third and the conditions (22); the struck alternative proof (margin « faux ») claims `ρ³ = −1` ⇔ `ρ² − ρ + 1 = 0` | E | Cayley–Hamilton | checked; to formalise, with a neutral `…_fails` for the struck claim |
+| 326–328 | (22): `σ² = −1` ⇔ `σ̃² = ρ̃³ = 1` ⇔ `ρ = (0 1; −1 1)` ⇔ `Tr ρ = det ρ = 1`; Lemme p. 328: for `ρ = (0 1; v w)`, `ρ³` scalar ⇔ `v = −w²`, then `ρ³ = −w³`, and `ρ³ = −1` ⇔ `v = −w²`, `w³ = 1` | E | Cayley–Hamilton | checked (p. 328); **done** for `ρ`: `F140_3.rho_cube`, `F140_3.rho_cube_scalar_iff`, `F140_3.rho_cube_of_scalar`, `F140_3.rho_cube_eq_neg_one_iff`; the conditions on `σ` depend on the section's notations (7) |
+| 329 | Corollaire 1: of `det ρ = 1`, `Tr ρ = 1`, `ρ³ = −1`, any two imply the third and the conditions (22); the struck alternative proof (margin « faux ») claims `ρ³ = −1` ⇔ `ρ² − ρ + 1 = 0` | E | Cayley–Hamilton | checked; **done**: `F140_3.corollaire1`; the struck claim: `F140_3.rho_cube_of_quadratic` (one direction holds) and `F140_3.rho_cube_iff_quadratic_fails` (the other fails over `𝔽₇`) |
 | 331–334 | Théorème, « Théorème d'épinglage modulaire », « Théorème d'épinglage » for forms of `GL(2)`, `SL(2)`, `PGL(2)` over `S` | M | — | located via Kokuno, not checked |
 | 343–346 | Proposition: `ρ` regular (nowhere scalar) equivalences; Corollaires 1–3: conjugacy of regular sections, solving `[α, ρ] = ζ`, indeterminacy `α ↦ αt`, `t ∈ 𝒜_ρ^*` | E (over a field) | — | located via Kokuno, not checked |
-| 347 (G. 475) | Proposition: `ε = 1 + N`: `det ε = 1`, `Tr ε = 2` ⇔ `det N = Tr N = 0` (and `ε` regular ⇔ `N` regular); Définition of unipotent sections | E | Cayley–Hamilton | checked; to formalise |
-| 348 | Proposition: `P` regular with `P² = P` ⇔ `det P = 0`, `Tr P = 1` (« projecteurs élémentaires »); Remarque: `(Tr ρ)² − 4 det ρ` invertible ⇒ `ρ` regular; Corollaire: elementary projectors ↔ Killing pairs `(B, T)` | E (first two) + M | Cayley–Hamilton | checked; to formalise over a field |
+| 347 (G. 475) | Proposition: `ε = 1 + N`: `det ε = 1`, `Tr ε = 2` ⇔ `det N = Tr N = 0` (and `ε` regular ⇔ `N` regular); Définition of unipotent sections | E | Cayley–Hamilton | checked; **done**: `F140_3.det_one_add`, `F140_3.trace_one_add`, `F140_3.unipotent_iff`, `F140_3.sq_eq_zero_of_unipotent` |
+| 348 | Proposition: `P` regular with `P² = P` ⇔ `det P = 0`, `Tr P = 1` (« projecteurs élémentaires »); Remarque: `(Tr ρ)² − 4 det ρ` invertible ⇒ `ρ` regular; Corollaire: elementary projectors ↔ Killing pairs `(B, T)` | E (first two) + M | Cayley–Hamilton | checked; **done**: `F140_3.projector_iff` (over a field), `F140_3.idempotent_of_det_trace`, `F140_3.not_scalar_of_det_trace`, `F140_3.not_scalar_of_isUnit_discr` (over a ring); the Killing pairs not formalised |
 | 351–356 | conjugacy of sections of `PG`; Proposition p. 354 and Corollaire p. 356: `1, N₀, N₁, P` a basis of `M` | E (over a field) | — | located via Kokuno, not checked |
 | 377–474 | the group `ℳ_{ρ,σ}`: Théorème p. 400, centre `ℛ°_{ρ,σ}` (p. 424), Théorème p. 473 | M | no group schemes | located via Kokuno, not checked |
 | 508–539 | `Z_{ρ,σ}`, `δ_ρ`, effective `ψ` (Définition p. 516, Théorème p. 517); Lemme p. 533 `u(σ)² = −1`; Corollaire 1 p. 537 (quotient `SL(2, ℤ/3)′`) | M | — | located via Kokuno, not checked |
