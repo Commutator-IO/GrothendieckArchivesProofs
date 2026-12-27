@@ -207,6 +207,7 @@ public import Grothendieck.Combinatorics.Folder147BoundaryConnected
 public import Grothendieck.Combinatorics.Folder147BoundaryM05
 public import Grothendieck.Combinatorics.Folder147Contraction
 public import Grothendieck.Combinatorics.Folder147DimensionZero
+public import Grothendieck.Combinatorics.Folder147Factorisation
 public import Grothendieck.Combinatorics.Folder147StableGraphs
 public import Grothendieck.Combinatorics.Folder148
 public import Grothendieck.Combinatorics.Folder148Chart
