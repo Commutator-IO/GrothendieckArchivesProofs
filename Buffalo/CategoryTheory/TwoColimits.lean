@@ -24,7 +24,11 @@ with values in `Cat_D` and transition functors in `Cat_D`.
   represents the 2-limit of the theories;
 * `IsBicolimitD.isTwoColimit`: for a strict diagram, the 2-colimits of
   `Buffalo.CategoryTheory.RelativeLimits`, defined by functors on the Grothendieck construction,
-  have this property.
+  have this property;
+* `exists_isTwoColimit_limits`: for the small limits, the 2-colimit of a small diagram of algebraic
+  categories exists and is algebraic;
+* `amalgamatedSum_isTwoColimit`: the amalgamated sum in `Cat_D` represents the 2-fibre product of
+  the theories.
 
 ## References
 

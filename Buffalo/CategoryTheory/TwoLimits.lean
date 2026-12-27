@@ -25,9 +25,9 @@ with values in `Cat_D` and transition functors in `Cat_D`; its 2-limit is the ca
 * `homPseudo`: the pseudofunctor `j ↦ Hom_D(R, C(j))`;
 * `representable_commutes`: the theory represented by `R` commutes with the 2-limits:
   `Hom_D(R, 2-lim C) ≌ 2-lim Hom_D(R, C(j))`;
-* `faithful_of_eval`, `fullyFaithful_of_eval`, `isEquivalence_of_eval`: the exactness properties
+* `faithful_of_eval`, `full_of_eval`, `isEquivalence_of_eval`: the exactness properties
   given by a `D`-functor `H : R ⥤ R'` (the restriction `Hom_D(R', C) ⥤ Hom_D(R, C)` is faithful,
-  fully faithful, or an equivalence) are stable under 2-limits.
+  full, or an equivalence) are stable under 2-limits.
 
 ## References
 

@@ -387,7 +387,7 @@ end Bicolimit
 
 /-- 4gynb9uTEE4-5320 (1:28:40) [th] The 2-colimit of a small diagram of cocomplete accessible
 categories and cocontinuous functors, in the 2-category of the cocomplete categories, exists: it is
-the opposite, for the arrows of the diagram, of the 2-limit along the right adjoints. It is
+the 2-limit along the right adjoints. It is
 accessible. -/
 @[buffalo "4gynb9uTEE4-5320"]
 theorem exists_isBicolimitD_colimits {K : Type v} [SmallCategory K] (Ψ : K ⥤ Cat.{v, v + 1})

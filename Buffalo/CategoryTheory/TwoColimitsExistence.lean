@@ -252,8 +252,11 @@ theorem exists_isTwoColimit_of_small {D : ShapeClass.{v, t}} (hD : D.IsSmall)
 /-- 4gynb9uTEE4-7050 (1:57:30) [prop] The case of a common base `I`, for a small class `D` and under
 (H): if the transition functors `Φ(k) ⥤ Φ(l)` are compatible with the bases `i k : I → Φ(k)` and if
 the diagram is connected, then `I → X` satisfies condition (G) in the 2-colimit `X`, which is
-algebraic. (That `I` itself is a base of `X` is not proved here.) -/
-@[buffalo "4gynb9uTEE4-7050"]
+algebraic. (That `I` itself is a base of `X` is not proved here.)
+
+It is also 4gynb9uTEE4-451 (0:07:31) [prop, partial], if « strictly cogenerating » is read as
+condition (G), generation under iterated limits. -/
+@[buffalo "4gynb9uTEE4-7050", buffalo "4gynb9uTEE4-451"]
 theorem conditionG_common_base {D : ShapeClass.{w, t}} {K : Type u₁} [Category.{v₁} K]
     [IsConnected K] {Ψ : K ⥤ Cat.{v, u}} {X : Type u} [Category.{v} X] {G : Grothendieck Ψ ⥤ X}
     (h : IsBicolimitD D Ψ X G) {I : Type w} (i : ∀ k, I → Ψ.obj k) (hi : ∀ k, ConditionG D (i k))

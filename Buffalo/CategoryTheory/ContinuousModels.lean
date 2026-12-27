@@ -494,8 +494,10 @@ theorem indCard_eq_models (κ : Cardinal.{u}) [Fact κ.IsRegular] (C : Type u) [
 /-- 4gynb9uTEE4-3986 (1:06:26) and 4gynb9uTEE4-15016 (4:10:16) [prop, partial] The categories
 `S = T(Set)` attached to the theories defined by a small category `R₀ = Cᵒᵖ` with limits of small
 types are exactly the accessible categories with small colimits. (By `modelsOp_universal`, `Sᵒᵖ`
-is the envelope of `R₀` under small limits.) Not formalised: that the theories obtained by the
-rules of the lectures, by transfinite recursion, are these theories. -/
+is the envelope of `R₀` under small limits.) That the theories obtained by the
+rules of the lectures, by transfinite recursion, are these theories is
+`Buffalo.RelativeLimits.isDAlgebraic_limits_iff`
+(`Buffalo/CategoryTheory/OppositeAlgebraic.lean`). -/
 @[buffalo "4gynb9uTEE4-3986", buffalo "4gynb9uTEE4-15016"]
 theorem isLocallyPresentable_iff_models :
     (IsAccessibleCategory.{u} S ∧ HasColimitsOfSize.{u, u} S) ↔
