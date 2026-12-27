@@ -52,28 +52,15 @@ rev = "b3398b64a8042b00b918d91b5af19e2435284a25"
 # numeric-projection and unused-simp-argument style linters turned off, for the other Tau Ceti
 # modules lean-pool's toolkits import; and, at efbabc5, two one-line fixes against Mathlib 6c9a0a0
 # (Data/Sym/Basic: `Sym.map_congr`; LinearAlgebra/Matrix/SpecialLinearGroup/ModularGroup:
-# `S_mul_S_eq`), the second needed by formal-papers' PaperLib (below).
+# `S_mul_S_eq`).
 # At e328b90, GroupTheory/FreeGroup/Schreier and its imports, for folder 141: Mathlib's
 # `FreeAbelianGroup` is now `FreeAddCommGroup`.
-# Its root requirement takes precedence over the ones lean-pool and formal-papers bring. Back to
-# TauCetiProject at the move to Lean v4.37.
+# Its root requirement takes precedence over the one lean-pool brings. Back to TauCetiProject at the
+# move to Lean v4.37.
 [[require]]
 name = "TauCeti"
 git = "https://github.com/mycaule/TauCeti"
 rev = "e328b90707d7f2ed2ed7f5bdcb3f8e3ae8d85c83"
-
-# google-deepmind/formal-papers (Apache-2.0, « The Formal Papers Authors »), its shared library
-# PaperLib, at the release tag v4.36.0 (73c76b4), on Lean v4.36.0 with Mathlib fc4f59e and Tau Ceti
-# v4.36.0; built here against the Mathlib and Tau Ceti above, whose root pins take precedence. Only
-# the modules imported are compiled: `PaperLib.NumberTheory.Modular.FreeProduct`
-# (`(ℤ/2) * (ℤ/3) ≃* PSL(2, ℤ)`), for folder 140-4 (Folder140_4PSL.lean). Its import closure
-# reaches no `megatheorem` (PaperLib's private axioms, which the axiom check would reject) and no
-# Tau Ceti `Elliptic.WeierstrassZeta` (this repository uses lean-pool's). It requires cslib and
-# cslib-frontier, which are fetched but not built.
-[[require]]
-name = "FormalPapers"
-git = "https://github.com/google-deepmind/formal-papers"
-rev = "73c76b4ba5589d4214cc55baeacc7d3984d29c86"
 
 # Low-dimensional topology and geometry (Beardon's Geometry of Discrete Groups, Imayoshi-Taniguchi),
 # https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), on Lean v4.36.0 with
