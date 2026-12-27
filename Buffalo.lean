@@ -99,6 +99,7 @@ public import Buffalo.AlgebraicGeometry.QcohDescentData
 public import Buffalo.CategoryTheory.SemigroupObjects
 public import Buffalo.CategoryTheory.ClassifyingSpaceNerve
 public import Buffalo.AlgebraicGeometry.GroupSchemeApproximation
+public import Buffalo.AlgebraicGeometry.SchemeDescent
 public import Buffalo.CategoryTheory.ExactnessSequents
 public import Buffalo.CategoryTheory.ToposPart01
 public import Buffalo.CategoryTheory.ToposPart01a
