@@ -169,4 +169,5 @@ public import Buffalo.Topology.EquivariantPoints
 public import Buffalo.Topology.EquivariantInverseImage
 public import Buffalo.Topology.SoberTopos
 public import Buffalo.Topology.SoberSheaves
+public import Buffalo.Topology.CoveringMonodromy
 @[expose] public section
