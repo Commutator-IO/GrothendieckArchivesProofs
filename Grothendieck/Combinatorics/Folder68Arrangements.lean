@@ -21,11 +21,15 @@ public import Mathlib.Order.ConditionallyCompleteLattice.Finset
 public import Mathlib.Basic.Real.Pointwise
 public import Mathlib.Algebra.Group.Support
 public import Mathlib.Basic.Finite.Prod
+public import Mathlib.Algebra.Group.Equiv.Basic
+public import Mathlib.Algebra.Group.Units.Equiv
+public import Mathlib.Data.Set.Card
+import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 import Grothendieck.Attr
 
 /-!
-# Folder 68: the pairing `|f, g|` and weak majorisation (pages 18–19)
+# Folder 68: the pairing `|f, g|`, weak majorisation, couples prétassés (pages 18–19)
 
 The first two sections of the arrangements of folder 68 (« (1) `|f, g|` », « (2) `f' ≺ f` »,
 pp. 18–19). Two functions `f, f' : G → ℝ` are equivalent (« éparpillement », `f ∼ f'`) if
@@ -60,6 +64,16 @@ supremum of finite sums `∑ᶠ`):
   `f' ∼ f` (`page19_nb`); Cor: `f' ≺ f` iff `|f', g'| ≤ |f, g|` whenever `g' ≺ g`
   (`page19_cor`).
 
+For `G` a group (« 3. Couples prétassés », p. 19), with the convolution `(f * g)(s) =
+Σ_t f(t) g(t⁻¹ s)` (`conv`) and `‖h‖_∞ = sup h` (`supNorm`):
+
+* Prop.: a) `‖f' * g'‖_∞ ≤ ‖f * g‖_∞` for `f' ≺ f`, `g' ≺ g`, b) `(f' * g')(0) ≤ ‖f * g‖_∞`,
+  c) `|f, g| = ‖f * g‖_∞` and d) « prétassé » (`Pretasse`: the level sets of `f` and of
+  `ε_s * ǧ` are nested for some `s`) are equivalent (`page19_prop`), because
+  `(f * g)(s) = ⟨f, ε_s * ǧ⟩` and `ε_s * ǧ ∼ g`;
+* Cor.: `(f, f)` is prétassé iff `f̌ = ε_s * f` for some `s`, iff `f̌ = f * ε_s`
+  (`page19_cor_pretasse`).
+
 ## Implementation notes
 
 The page writes the proposition of (1) for `f'`, `g'` in the classes of `f`, `g`; by the NB it
@@ -68,8 +82,9 @@ inequality for `n = 0` is needed (`(2, 0)` and `(1, 1)` agree from `n = 1` on) a
 
 ## Not formalised
 
-The third form of `f ∼ f'` (same image measure); the convolution conditions « prétassé »,
-« tassé » and « condition K » on a group (pp. 19–21).
+The third form of `f ∼ f'` (same image measure); the variants a'), b') of the Proposition of
+p. 19 (left incomplete on the page), the NB e) and the symmetry remarks of pp. 19–20; « couples
+tassés », « condition K » and p. 21.
 
 ## References
 
@@ -397,11 +412,11 @@ theorem page18_nb_supp {f f' g g' : H → ℝ} (hf : Rearr f f') (hg : Rearr g g
     simp only [mul_assoc, mul_inv_cancel, mul_one, mul_inv_cancel_left]] at h
   exact h
 
-/-- `|f, g|` is attained (`f, g ∈ ℝ[G]⁺`): the sums `⟨f ∘ σ, g⟩` take finitely many values. -/
-theorem exists_eq_pairSupp {f g : H → ℝ} (hf : (Function.support f).Finite)
-    (hg : (Function.support g).Finite) : ∃ σ : Perm H, ∑ᶠ i, f (σ i) * g i = pairSupp f g := by
+/-- The sums `⟨f ∘ σ, g⟩` take finitely many values (`f`, `g` finitely supported). -/
+theorem finite_range_pair {f g : H → ℝ} (hf : (Function.support f).Finite)
+    (hg : (Function.support g).Finite) :
+    (Set.range fun σ : Perm H => ∑ᶠ i, f (σ i) * g i).Finite := by
   classical
-  let F : Perm H → ℝ := fun σ => ∑ᶠ i, f (σ i) * g i
   have hr : (Set.range f).Finite := ((hf.image f).union (Set.finite_singleton 0)).subset (by
     rintro _ ⟨i, rfl⟩
     by_cases h : f i = 0
@@ -409,14 +424,17 @@ theorem exists_eq_pairSupp {f g : H → ℝ} (hf : (Function.support f).Finite)
     · exact Or.inl ⟨i, h, rfl⟩)
   have : Finite (Set.range f) := hr.to_subtype
   let Φ : (hg.toFinset → Set.range f) → ℝ := fun φ => ∑ i : hg.toFinset, (φ i : ℝ) * g i
-  have hfin : (Set.range F).Finite := (Set.finite_range Φ).subset (by
-    rintro _ ⟨σ, rfl⟩
-    refine ⟨fun i => ⟨f (σ i), Set.mem_range_self _⟩, ?_⟩
-    change ∑ i : hg.toFinset, f (σ i) * g i = ∑ᶠ i, f (σ i) * g i
-    rw [Finset.sum_coe_sort hg.toFinset (fun i => f (σ i) * g i),
-      finsum_eq_sum_of_support_subset _ (support_mul_subset (fun i => f (σ i)) hg)])
-  obtain ⟨σ, hσ⟩ := Set.Nonempty.csSup_mem (Set.range_nonempty F) hfin
-  exact ⟨σ, hσ⟩
+  refine (Set.finite_range Φ).subset ?_
+  rintro _ ⟨σ, rfl⟩
+  refine ⟨fun i => ⟨f (σ i), Set.mem_range_self _⟩, ?_⟩
+  change ∑ i : hg.toFinset, f (σ i) * g i = ∑ᶠ i, f (σ i) * g i
+  rw [Finset.sum_coe_sort hg.toFinset (fun i => f (σ i) * g i),
+    finsum_eq_sum_of_support_subset _ (support_mul_subset (fun i => f (σ i)) hg)]
+
+/-- `|f, g|` is attained (`f, g ∈ ℝ[G]⁺`): the sums `⟨f ∘ σ, g⟩` take finitely many values. -/
+theorem exists_eq_pairSupp {f g : H → ℝ} (hf : (Function.support f).Finite)
+    (hg : (Function.support g).Finite) : ∃ σ : Perm H, ∑ᶠ i, f (σ i) * g i = pairSupp f g :=
+  Set.Nonempty.csSup_mem (Set.range_nonempty _) (finite_range_pair hf hg)
 
 /-- If `f ∘ σ` and `g` vary together, `⟨f ∘ σ, g⟩ = |f, g|`. -/
 theorem pairSupp_eq_of_monovary {f g : H → ℝ} (hf0 : 0 ≤ f) (hg0 : 0 ≤ g)
@@ -971,5 +989,187 @@ theorem page19_equiv {f f' : H → ℝ} (hf0 : 0 ≤ f) (hf'0 : 0 ≤ f')
     (page19_preorder (f := f) (f' := f')).2.2⟩
 
 end Supp
+
+/-! ### Couples prétassés (page 19) -/
+
+section Group
+
+variable {K : Type*} [Group K]
+
+/-- The convolution `(f * g)(s) = Σ_t f(t) g(t⁻¹ s)` on `ℝ[G]`, `G` a group. -/
+noncomputable def conv (f g : K → ℝ) (s : K) : ℝ := ∑ᶠ t, f t * g (t⁻¹ * s)
+
+/-- `‖h‖_∞ = sup_s h(s)` (for `h ≥ 0`). -/
+noncomputable def supNorm (h : K → ℝ) : ℝ := ⨆ s, h s
+
+/-- The permutation `t ↦ t⁻¹ s`: `(f * g)(s) = ⟨f, g ∘ ρ_s⟩`, and `g ∘ ρ_s = ε_s * ǧ`. -/
+def rho (s : K) : Perm K := (Equiv.inv K).trans (Equiv.mulRight s)
+
+theorem conv_eq (f g : K → ℝ) (s : K) : conv f g s = ∑ᶠ t, f ((rho s)⁻¹ t) * g t := by
+  have := finsum_perm f g 1 (rho s)
+  simp only [Perm.one_apply, one_mul] at this
+  exact this
+
+theorem conv_le_pairSupp {f g : K → ℝ} (hf0 : 0 ≤ f) (hg0 : 0 ≤ g)
+    (hf : (Function.support f).Finite) (hg : (Function.support g).Finite) (s : K) :
+    conv f g s ≤ pairSupp f g := by
+  rw [conv_eq]
+  exact le_pairSupp hf0 hg0 hf hg _
+
+theorem supNorm_conv_le {f g : K → ℝ} (hf0 : 0 ≤ f) (hg0 : 0 ≤ g)
+    (hf : (Function.support f).Finite) (hg : (Function.support g).Finite) :
+    supNorm (conv f g) ≤ pairSupp f g :=
+  ciSup_le (conv_le_pairSupp hf0 hg0 hf hg)
+
+theorem le_supNorm_conv {f g : K → ℝ} (hf0 : 0 ≤ f) (hg0 : 0 ≤ g)
+    (hf : (Function.support f).Finite) (hg : (Function.support g).Finite) (s : K) :
+    conv f g s ≤ supNorm (conv f g) :=
+  le_ciSup ⟨pairSupp f g, by rintro _ ⟨t, rfl⟩; exact conv_le_pairSupp hf0 hg0 hf hg t⟩ s
+
+theorem exists_eq_supNorm_conv {f g : K → ℝ} (hf : (Function.support f).Finite)
+    (hg : (Function.support g).Finite) : ∃ s, conv f g s = supNorm (conv f g) :=
+  Set.Nonempty.csSup_mem (Set.range_nonempty _) ((finite_range_pair hf hg).subset (by
+    rintro _ ⟨s, rfl⟩
+    exact ⟨(rho s)⁻¹, (conv_eq f g s).symm⟩))
+
+/-- **Page 19, Déf.** The couple `(f, g)` is *prétassé*: for some `s ∈ G`, the level sets of `f`
+and of `ε_s * ǧ : t ↦ g(t⁻¹ s)` are totally ordered by inclusion (condition d) of the
+Proposition). -/
+@[montpellier "68, 19"]
+def Pretasse (f g : K → ℝ) : Prop :=
+  ∃ s : K, ∀ α β : ℝ, 0 < α → 0 < β →
+    E α f ⊆ E β (fun t => g (t⁻¹ * s)) ∨ E β (fun t => g (t⁻¹ * s)) ⊆ E α f
+
+/-- **Page 19, Proposition.** For `G` a group and `f, g ∈ ℝ[G]⁺`, the following are equivalent:
+a) `‖f' * g'‖_∞ ≤ ‖f * g‖_∞` whenever `f' ≺ f`, `g' ≺ g`; b) `(f' * g')(0) ≤ sup_s (f * g)(s)`
+whenever `f' ≺ f`, `g' ≺ g`; c) `|f, g| = ‖f * g‖_∞`; d) `(f, g)` is prétassé. -/
+@[montpellier "68, 19"]
+theorem page19_prop {f g : K → ℝ} (hf0 : 0 ≤ f) (hg0 : 0 ≤ g)
+    (hf : (Function.support f).Finite) (hg : (Function.support g).Finite) :
+    ((∀ f' g' : K → ℝ, 0 ≤ f' → 0 ≤ g' → (Function.support f').Finite →
+        (Function.support g').Finite → Prec f' f → Prec g' g →
+        supNorm (conv f' g') ≤ supNorm (conv f g)) ↔ pairSupp f g = supNorm (conv f g)) ∧
+    ((∀ f' g' : K → ℝ, 0 ≤ f' → 0 ≤ g' → (Function.support f').Finite →
+        (Function.support g').Finite → Prec f' f → Prec g' g →
+        conv f' g' 1 ≤ supNorm (conv f g)) ↔ pairSupp f g = supNorm (conv f g)) ∧
+    (Pretasse f g ↔ pairSupp f g = supNorm (conv f g)) := by
+  have hb : (∀ f' g' : K → ℝ, 0 ≤ f' → 0 ≤ g' → (Function.support f').Finite →
+      (Function.support g').Finite → Prec f' f → Prec g' g →
+      conv f' g' 1 ≤ supNorm (conv f g)) → pairSupp f g = supNorm (conv f g) := by
+    intro h
+    obtain ⟨σ, hσ⟩ := exists_eq_pairSupp hf hg
+    refine le_antisymm ?_ (supNorm_conv_le hf0 hg0 hf hg)
+    have := h (f ∘ σ) (fun t => g t⁻¹) (fun i => hf0 (σ i)) (fun t => hg0 t⁻¹)
+      ((hf.preimage σ.injective.injOn).subset fun i hi => hi)
+      ((hg.preimage inv_injective.injOn).subset fun i hi => hi)
+      ((page19_preorder (f := f) (f' := f ∘ σ)).2.2 ⟨σ, rfl⟩).1
+      ((page19_preorder (f := g) (f' := fun t => g t⁻¹)).2.2 ⟨Equiv.inv K, rfl⟩).1
+    have e : conv (f ∘ σ) (fun t => g t⁻¹) 1 = ∑ᶠ i, f (σ i) * g i := by
+      unfold conv
+      simp only [Function.comp_apply, mul_one, inv_inv]
+    rw [← hσ, ← e]
+    exact this
+  have hc : pairSupp f g = supNorm (conv f g) → ∀ f' g' : K → ℝ, 0 ≤ f' → 0 ≤ g' →
+      (Function.support f').Finite → (Function.support g').Finite → Prec f' f → Prec g' g →
+      supNorm (conv f' g') ≤ supNorm (conv f g) := by
+    intro h f' g' hf'0 hg'0 hf' hg' hpf hpg
+    rw [← h]
+    exact (supNorm_conv_le hf'0 hg'0 hf' hg').trans
+      ((page19_cor hf0 hf).1 hpf g g' hg'0 hg' hpg)
+  have ha : (∀ f' g' : K → ℝ, 0 ≤ f' → 0 ≤ g' → (Function.support f').Finite →
+      (Function.support g').Finite → Prec f' f → Prec g' g →
+      supNorm (conv f' g') ≤ supNorm (conv f g)) → ∀ f' g' : K → ℝ, 0 ≤ f' → 0 ≤ g' →
+      (Function.support f').Finite → (Function.support g').Finite → Prec f' f → Prec g' g →
+      conv f' g' 1 ≤ supNorm (conv f g) := fun h f' g' hf'0 hg'0 hf' hg' hpf hpg =>
+    (le_supNorm_conv hf'0 hg'0 hf' hg' 1).trans (h f' g' hf'0 hg'0 hf' hg' hpf hpg)
+  have key : ∀ s : K, conv f g s = pairSupp f g ↔ ∀ α β : ℝ, 0 < α → 0 < β →
+      E α f ⊆ E β (fun t => g (t⁻¹ * s)) ∨ E β (fun t => g (t⁻¹ * s)) ⊆ E α f := fun s => by
+    have hh0 : 0 ≤ fun t => g (t⁻¹ * s) := fun t => hg0 (t⁻¹ * s)
+    have hh : (Function.support fun t => g (t⁻¹ * s)).Finite :=
+      (hg.preimage (rho s).injective.injOn).subset fun i hi => hi
+    have hp : pairSupp f (fun t => g (t⁻¹ * s)) = pairSupp f g :=
+      page18_nb_supp (Rearr.refl f) ⟨rho s, rfl⟩
+    rw [← hp]
+    exact (page18_prop_supp hf0 hh0 hf hh).1
+  refine ⟨⟨fun h => hb (ha h), hc⟩, ⟨hb, fun h => ha (hc h)⟩, ⟨?_, fun h => ?_⟩⟩
+  · rintro ⟨s, hs⟩
+    have e := (key s).2 hs
+    exact le_antisymm (e ▸ le_supNorm_conv hf0 hg0 hf hg s) (supNorm_conv_le hf0 hg0 hf hg)
+  · obtain ⟨s, hs⟩ := exists_eq_supNorm_conv hf hg
+    exact ⟨s, (key s).1 (hs.trans h.symm)⟩
+
+omit [Group K] in
+/-- Two functions of `ℝ[G]⁺` that are rearrangements of each other and whose level sets are
+nested are equal. -/
+theorem eq_of_rearr_of_nested {f h : K → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite)
+    (σ : Perm K) (hh : h = f ∘ σ)
+    (hn : ∀ α : ℝ, 0 < α → E α f ⊆ E α h ∨ E α h ⊆ E α f) : f = h := by
+  have hfin : ∀ α : ℝ, 0 < α → (E α f).Finite := fun α hα =>
+    hf.subset fun x hx => (lt_of_lt_of_le hα hx).ne'
+  have hpre : ∀ α, E α h = σ ⁻¹' E α f := fun α => by rw [hh]; rfl
+  have hcard : ∀ α, (E α h).ncard = (E α f).ncard := fun α => by
+    rw [hpre]
+    exact Set.ncard_preimage_of_injective_subset_range σ.injective
+      fun x _ => ⟨σ.symm x, σ.apply_symm_apply x⟩
+  have hfinh : ∀ α : ℝ, 0 < α → (E α h).Finite := fun α hα => by
+    rw [hpre]
+    exact (hfin α hα).preimage σ.injective.injOn
+  have heq : ∀ α : ℝ, 0 < α → E α f = E α h := fun α hα => by
+    rcases hn α hα with h1 | h1
+    · exact Set.eq_of_subset_of_ncard_le h1 (hcard α).le (hfinh α hα)
+    · exact (Set.eq_of_subset_of_ncard_le h1 (hcard α).ge (hfin α hα)).symm
+  have hh0 : 0 ≤ h := fun t => by rw [hh]; exact hf0 (σ t)
+  funext t
+  rcases lt_trichotomy (f t) (h t) with hlt | heq' | hgt
+  · have hα : 0 < h t := lt_of_le_of_lt (hf0 t) hlt
+    have : t ∈ E (h t) f := (heq _ hα).symm ▸ (show h t ≤ h t from le_rfl)
+    exact absurd this (not_le.2 hlt)
+  · exact heq'
+  · have hα : 0 < f t := lt_of_le_of_lt (hh0 t) hgt
+    have : t ∈ E (f t) h := heq _ hα ▸ (show f t ≤ f t from le_rfl)
+    exact absurd this (not_le.2 hgt)
+
+/-- **Page 19, Cor.** For `f ∈ ℝ[G]⁺`, `(f, f)` is prétassé iff `f̌ = ε_s * f` for some `s`
+(`(ε_s * f)(t) = f(s⁻¹ t)`, so: `f(t⁻¹) = f(s t)` for all `t`, for some `s`), iff
+`f̌ = f * ε_s` for some `s` (`f(t⁻¹) = f(t s)`). -/
+@[montpellier "68, 19"]
+theorem page19_cor_pretasse {f : K → ℝ} (hf0 : 0 ≤ f) (hf : (Function.support f).Finite) :
+    (Pretasse f f ↔ ∃ s : K, ∀ t, f t⁻¹ = f (s * t)) ∧
+      ((∃ s : K, ∀ t, f t⁻¹ = f (s * t)) ↔ ∃ s : K, ∀ t, f t⁻¹ = f (t * s)) := by
+  -- `Q s`: `f = ε_s * f̌`, i.e. `f t = f (t⁻¹ s)`
+  have hQ : Pretasse f f ↔ ∃ s : K, ∀ t, f t = f (t⁻¹ * s) := by
+    constructor
+    · rintro ⟨s, hs⟩
+      have := eq_of_rearr_of_nested hf0 hf (rho s) rfl fun α hα => hs α α hα hα
+      exact ⟨s, fun t => congrFun this t⟩
+    · rintro ⟨s, hs⟩
+      have e : (fun t => f (t⁻¹ * s)) = f := funext fun t => (hs t).symm
+      refine ⟨s, fun α β _ _ => ?_⟩
+      rw [e]
+      rcases le_total α β with hab | hab
+      · exact Or.inr fun x hx => le_trans hab hx
+      · exact Or.inl fun x hx => le_trans hab hx
+  have hRQ : (∃ s : K, ∀ t, f t = f (t⁻¹ * s)) ↔ ∃ s : K, ∀ t, f t⁻¹ = f (t * s) :=
+    ⟨fun ⟨s, hs⟩ => ⟨s, fun t => by rw [hs t⁻¹, inv_inv]⟩,
+      fun ⟨s, hs⟩ => ⟨s, fun t => by rw [← hs t⁻¹, inv_inv]⟩⟩
+  have hLR : (∃ s : K, ∀ t, f t⁻¹ = f (s * t)) ↔ ∃ s : K, ∀ t, f t⁻¹ = f (t * s) := by
+    constructor
+    · rintro ⟨s, hs⟩
+      have hc : ∀ y, f y = f (s * y * s⁻¹) := fun y => by
+        have h1 := hs y⁻¹
+        have h2 := hs (s * y⁻¹)⁻¹
+        rw [inv_inv] at h1 h2
+        rw [h1, h2, show s * (s * y⁻¹)⁻¹ = s * y * s⁻¹ by group]
+      exact ⟨s, fun t => by rw [hs t, hc (t * s), show s * (t * s) * s⁻¹ = s * t by group]⟩
+    · rintro ⟨s, hs⟩
+      have hc : ∀ y, f y = f (s⁻¹ * y * s) := fun y => by
+        have h1 := hs y⁻¹
+        have h2 := hs (y⁻¹ * s)⁻¹
+        rw [inv_inv] at h1 h2
+        rw [h1, h2, show (y⁻¹ * s)⁻¹ * s = s⁻¹ * y * s by group]
+      exact ⟨s, fun t => by rw [hs t, hc (s * t), show s⁻¹ * (s * t) * s = t * s by group]⟩
+  exact ⟨hQ.trans (hRQ.trans hLR.symm), hLR⟩
+
+end Group
 
 end Grothendieck.Folder68Arrangements
