@@ -257,6 +257,7 @@ public import Grothendieck.Geometry.Folder70Group
 public import Grothendieck.Geometry.Folder72
 public import Grothendieck.Geometry.Folder72Continuants
 public import Grothendieck.Geometry.Folder72Expansion
+public import Grothendieck.Geometry.Folder72Antipode
 public import Grothendieck.Geometry.Folder73
 public import Grothendieck.Geometry.Folder76Projective
 public import Grothendieck.Geometry.Folder85
