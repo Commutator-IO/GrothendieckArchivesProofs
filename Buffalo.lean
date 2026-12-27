@@ -148,4 +148,5 @@ public import Buffalo.Topology.EquivariantEtale
 public import Buffalo.Topology.EquivariantLocalization
 public import Buffalo.Topology.FibreFunctors
 public import Buffalo.Topology.EquivariantPoints
+public import Buffalo.Topology.EquivariantInverseImage
 @[expose] public section
