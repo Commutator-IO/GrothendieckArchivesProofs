@@ -84,10 +84,10 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 12 | `g = Σ g_α + h₁`, `h₁ = 1 − card S + card A` | E + M | definition A1; Euler formula elementary | checked; **done** for the graph: `Folder147StableGraphs` (`WeightedGraph.h1` as the rank of the group of cycles, `h1_add_card`, `Connected.totalGenus_add_card`); the cohomology of the curve not treated |
 | 13–14 | equivalent forms of stability; « NB »: an MD-graph is a connected maquette other than one vertex of genus 1 and weight 0, with total weight `≥ 3` at genus 0 | E + M | — | checked; **done** for the numerical form b) and the NB: `Folder147StableGraphs` (`stable_iff`, `isMD_iff`); a), c), d) concern the curve |
 | 15 | Prop.: the type of an MD-graph is anabelian, `2g + ν ≥ 3` (page much corrected, order of the text conjectural) | E | — | checked; target A1; **done**: `Folder147StableGraphs` (`IsMD.three_le`), by another proof (sum of the stability conditions) |
-| 17–21 | `M_G ≃ ∏ M_{g_α, Î_α}` and the mixed multiplicity `(M_G, Aut G)` | M | — | opening read (p. 20) |
+| 17–21 | `M_G ≃ ∏ M_{g_α, Î_α}` and the mixed multiplicity `(M_G, Aut G)` | M | — | checked; the multiplicities need stacks |
 | 23 | Mumford–Deligne compactification | M | — | checked |
 | 26–28 | modular dimension `Σ(3(g_α−1)+ν̂_α) = 3(g−1)+ν−s₁`; codimension `s₁`; `0` iff one vertex and no edge | E | — | checked; target A2; **done**: `Folder147StableGraphs` (`modularDim_eq_sum`, `modularDim_eq`, `modularDim_eq_ambientDim_iff_unique`) |
-| 28–30 | gluing morphism `M̂_{[G]} → M̂_{g,ν}`, closed immersion of multiplicities | M | — | opening read (p. 30) |
+| 28–30 | gluing morphism `M̂_{[G]} → M̂_{g,ν}`, closed immersion of multiplicities | M | — | checked; same remark |
 | 31–40 | specialisation morphisms of MD-graphs, functoriality | E + M | — | checked; **done** in part: the substitution of a family of MD-graphs in `G`, (39)–(40) of pp. 31–33, and the two definitions of a generisation, (45)–(48) of pp. 39–40: `Folder147Fibres` (`substituteGenerisation`, `IsMD.substitute`, `GraphMor.isGenerisation_iff_criterion`, `GraphMor.isGenerisation_iff_exists`); the functoriality of the multiplicities is left |
 | 46–47 | Prop.: contraction of a set of edges, unique up to unique isomorphism; stability through the fibres (p. 47 changes the letter of the set) | E | `SerreGraph.collapse` | checked; target A5; **done**: `Folder147Contraction` (`contract`, `pi0Equiv`, `contract_connected_iff`, `contract_totalGenus`, `stable_iff_component_stable`, `IsMD.contract`, `Generisation.ofContract`, `Generisation.existsUnique_iso`) |
 | 48 | generisations are the subsets of edges; `δ!` factorisations | E | — | checked; target A5; **done** for the `2 ^ s₁` generisations and the « écart » (p. 48): `Folder147Contraction` (`Generisation.equivalent_iff`, `Generisation.exists_list`, `Generisation.exists_iso_of_contracted_eq_empty`); the order between generisations, the composition and the `δ!` factorisations (p. 49): `Folder147Factorisation` (`Generisation.generalisationsEquiv`, `Generisation.IsComp.card_contracted`, `Generisation.Factorisation.exists_list`); the « écart » takes every value from `0` to `s₁` (p. 48): `Folder147Fibres` (`Generisation.exists_card_contracted_iff`) |
@@ -102,17 +102,17 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 68 | transitivity on the 10 divisors and 15 points | E | — | checked; target A6; **done** on the pairs of labels: `Folder147BoundaryM05` (`exists_perm_pair`, `exists_perm_disjoint`) |
 | 69–71 | strata of `M̂_{1,2}`; the page gives up the end of (88) | R | — | checked |
 | 71–74 | Prop.: in dimension `≥ 2` the boundary is connected (the page writes `g′+g″=0` where `g` is needed) | E + M | — | checked; combinatorial form A7; **done** for the combinatorial version and a graph with one vertex: `Folder147BoundaryConnected` (`BoundaryDivisor.joined`, `BoundaryStratum.joined`); for every MD-graph `G`: `Folder147BoundaryVertices` (`Specialisation.Divisor.joined`, `Specialisation.Stratum.joined`); pp. 73–74 in genus 0, by chains: `Folder147GenusZero` (`exists_chain_specialises`, `exists_common_generisation`); the passage to the strata is left |
-| 75–88 | tubular neighbourhoods, multinormal bundles `S_C`, equivariant factorisations | M | — | opening read (p. 86) |
-| 89–94 | normalisation morphisms of MD-graphs | E | — | opening read (p. 94) |
-| 95–100 | Prop.: strict normalisations give isomorphisms of multiplicities; `M_G` contravariant | M | — | opening read (p. 100) |
-| 101–104 | operations on graphs, unfinished | R | — | reading only |
-| 105–120 | unfolding of a normal crossings divisor | M | — | opening read (p. 105) |
+| 75–88 | tubular neighbourhoods, multinormal bundles `S_C`, equivariant factorisations | M | — | checked, pp. 86–88 on the facsimile; the functors of graphs of pp. 86–87 are in `Folder147Factorisation` (`generalisationsEquivKept`, `existsUnique_isComp_iff`); the tubular neighbourhoods and `S_C` are left |
+| 89–94 | normalisation morphisms of MD-graphs | E | — | checked, on the facsimile; **done**: `Folder147Normalisation` (`Normalisation`, `strict_iff`, `Strict.exists_iso_cut`, `exists_cut_to_cut_iff`, `cut_injective`, `Strict.exists_iso_glue`) |
+| 95–100 | Prop.: strict normalisations give isomorphisms of multiplicities; `M_G` contravariant | E + M | — | checked, on the facsimile; **done** for the graphs: `Folder147Normalisation` (`exists_factorisation`, `Strict.stable_iff`, `point_isMD`, `exists_iso_of_generisation_normalisation`); the proposition of p. 100, on the multiplicities, is left |
+| 101–104 | operations on graphs, unfinished | R | — | checked; unfinished |
+| 105–120 | unfolding of a normal crossings divisor | E + M | — | checked, on the facsimile; **done** for the combinatorics of the branches at a point: `Folder147NormalCrossings` (`Emb`, `restrict_smul`, `flagEquiv`, `card_branches`, `twistEquiv`) and for the axioms of p. 115 in categories in sets (`Unfolding.codim_le`, `Unfolding.existsUnique_comp`); `page106_fails` (the inequality of (151) is to be reversed), `arrows_not_determined` (p. 115); the smooth coverings and the sites are left |
 | 121–142 | fundamental groupoids of the pieces, exact sequences | M | — | reading only |
 | 143, 149–151 | van Kampen type theorem; the page corrects « topos equivalence » to homotopy equivalence; Cor. 2 (p. 150) and Cor. 4 (p. 151) struck | M | — | checked |
 | 145 | `ℤ` acting on the plane `E²` by `(1 1; 0 1)`; the extension of bundles along the line `E¹` does not split (matrix partly overwritten) | E | `LinearMap` | checked, on the facsimile; **done** fibre by fibre: `Folder147Shear` (`shear_trivial`, `not_exists_splitting`); the multiplicities are not defined |
 | 154, 176 | description of `Π₁` by the strata | M | `GraphOfGroups` for the one-edge case | checked |
-| 161–178 | pieces `𝒱`, redundancies of flags, `K(π,1)` strata | M | — | opening read (pp. 161, 178) |
-| 180–189 | stratified spaces, flags, first-vertex map; example with 7 strata | M + E | — | opening read (pp. 180, 188) |
+| 161–178 | pieces `𝒱`, redundancies of flags, `K(π,1)` strata | M | — | checked; the pieces are multiplicities, the flags alone are those of pp. 180–189 |
+| 180–189 | stratified spaces, flags, first-vertex map; example with 7 strata | M + E | — | checked, on the facsimile; **done** for the global stratifications: `Folder147Stratification` (`Stratification`, `finite_up`, `locallyCompact`, `proj_local_embedding`, `segal`, `first_isCoveringMap`, `coordinate_up`, `tripod_card`); the local stratifications, the sheaf of p. 181 and the comparison with normal crossings (p. 185) are left |
 
 ## Folder 146 (132 pages)
 
@@ -147,26 +147,26 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 
 | Page | Statement (in our words) | Class | Mathlib / GAP | Status |
 |---|---|---|---|---|
-| 1–2 | groups `SRT(X)`, extensions with toric boundary structure (p. 2: torsor passage illegible) | M | — | opening read |
-| 3 | multi-marked version | M | — | opening read |
+| 1–2 | groups `SRT(X)`, extensions with toric boundary structure (p. 2: torsor passage illegible) | E + M | — | checked, on the facsimile; **done** for the subgroups given by a marking, `SRT(X)` being a datum: `Folder148Extensions` (`marked_mul`, `marked_inf`, `marked_mul_eq_iff`, `marked_conj`); the definition of `SRT(X)` is left |
+| 3 | multi-marked version | E + M | — | checked, on the facsimile; **done** in the same setting: `Folder148Extensions` (`multimarked_iff`: the product is a subgroup if and only if the orders `n_i` are constant on the orbits; the page does not say it) |
 | 4, 6 | square curve: fixed set `{e, η_S}`, cells 1, 2, 1 and 4, 8, 4 | E | `decide` on `ZMod 4 × ZMod 4` | checked; **done**: `Folder148Elliptic` (`square_fixed`, `square_torsion_fixed`, `square_cells`, `square_quotient_cells`); the subdivision is a combinatorial map, not identified with the topological one |
 | 8, 10 | hexagonal curve; `₂X ∖ 0` a torsor under `ℤ/3` | E | `ZMod` | checked; **done**: `Folder148Elliptic` (`hexagon_torsor`, `hexagon_fixed_sq`, `middle_bijective`) |
 | 12, 14 | cells 4, 12, 8; tetrahedron with its `ℤ/3` | E | — | checked; **done**: `Folder148Elliptic` (`hexagon_fixed`, `hexagon_cells`, `hexagon_quotient_cells`, `tetrahedron_adjacent`, `tetrahedronStabilizer_equiv`), same remark |
-| 17 | counts for subdivided tetrahedra | E | — | opening read |
+| 17 | counts for subdivided tetrahedra | E | — | checked, on the facsimile; **done**: `Folder148Cells` (`tetra_faces`, `tetra_hexagon`, `square_structures`, `frame_orientation`) |
 | 19 | `0 → V(J) → 𝔖_I → 𝔖_J → 1`, `ρ³ = σ² = 1`, and a pencilled diagram with `𝒯_{0,4}`, `𝒯_{1,1} ≃ SL₂(ℤ)`, `𝔖̃₃ ≃ SL₂(ℤ/4)/±` (last row partly uncertain) | E + M | Klein kernel: `alternatingGroup`, `Folder140_2Klein` | checked; the first sequence is **done**: `Folder140_2AffinePlane.toThree_surjective`, `mem_ker_toThree`, and `sign_toThree` for `ω_I ≃ ω_J`; the first two rows of the diagram and their square are **partly done** (Folder148FourPoints.lean), with a group `T04 = Aut(Π_{1,1})/Π_{0,4}` and `PGL(2, ℤ)` in place of `𝒯_{0,4}` and `𝒯′_{0,4}`, and with the elements that reverse the orientation: `toPerm_surjective`, `kerToPermEquiv` (the kernel is free on two generators), `toPGL_surjective`, `kerToPGLEquiv`, `square`; `T04` acts faithfully on `Π_{0,4}` by exterior automorphisms, `out_injective`; every automorphism « à lacets » of `Π_{0,4}` comes from `Aut(Π_{1,1})`, so that `T04 ≃ Autext_lac(Π_{0,4})` (`Folder140_3FourPoints.mem_range_act`, `t04Equiv`); for `Autext_lac(Π_{0,4})` itself (Folder140_3FourPointsExtension.lean), the extension of `PGL(2, ℤ)` by the Klein group, `kerToPGL4Equiv`, which splits, `toPGL4_section4` (ours), and the free subgroup, `pure4Equiv`. Not done: the Teichmüller groups, and the last row |
-| 25 | maps with vertices of order 1 or 3 ↔ oriented triangulated maps | M | — | opening read |
-| 26–27 | counts on glued spheres | E | — | opening read (p. 26) |
+| 25 | maps with vertices of order 1 or 3 ↔ oriented triangulated maps | E + M | — | checked, on the facsimile; **done** for the orders 1 or 3 of a vertex: `Folder148Cells` (`order_three_or_one`); the correspondence of the maps on surfaces is left |
+| 26–27 | counts on glued spheres | E | — | checked, on the facsimile; **done** for the numbers of cells: `Folder148Cells` (`torus_quotient`, `trousers_cells`, `glued_cells`, `honeycomb_cells`) |
 | 30–32 | nine special structures on five points; 542 and 1620 | E | — | **done**: `Folder148Chart` |
-| 33–35 | five points with an automorphism of order `ν`; real structures `card K^σ ∈ {5, 3, 1}` (characteristic 0) | E | `Folder71Hurwitz`, `Matrix` | checked, pp. 33, 34 on the facsimile; **done** for the classification of pp. 33–34: `Folder148FivePoints` (`exists_two_fixed_points`, `five_points_classification`); `antiautomorphism_fixed_point_fails` on a sentence of p. 34; the groups `𝔻₅`, `ℤ/4`, `𝔻₃` of p. 33: `Folder148FivePointGroups` (`automorphisms_five`, `automorphisms_four`, `automorphisms_three`, `five_points_groups`); the real structures are left |
+| 33–35 | five points with an automorphism of order `ν`; real structures `card K^σ ∈ {5, 3, 1}` (characteristic 0) | E | `Folder71Hurwitz`, `Matrix` | checked, on the facsimile; **done** for the classification of pp. 33–34: `Folder148FivePoints` (`exists_two_fixed_points`, `five_points_classification`); `antiautomorphism_fixed_point_fails` on a sentence of p. 34; the groups `𝔻₅`, `ℤ/4`, `𝔻₃` of p. 33: `Folder148FivePointGroups` (`automorphisms_five`, `automorphisms_four`, `automorphisms_three`, `five_points_groups`); the real structures of pp. 34–35: `Folder148RealStructures` (`antiaut_involutive`, `card_fixed`, `real_structures`), with a fixed point in `K` as a hypothesis, needed by `antiautomorphism_order_six`; the moduli of the real curves are left |
 | 36–38 | `λ = (ξ+η)²/ξη`, `λ ≠ 4`, `μ ↦ ζ²μ` | E | `field_simp` | checked; **done**: `Folder148Elliptic` (`lambda_eq_iff`, `lambda_ne_four_iff`, `mu_roots`, `marked_points`, `mu_change`), `Folder148FivePoints` (`marked_points_sqrt`, `mu_zero_five_points`); the modular multiplicity of p. 38 is left |
-| 40 | scheme of flags and arrows of a graph | E | — | opening read |
+| 40 | scheme of flags and arrows of a graph | E | — | checked, on the facsimile; **done** for the condition on the types: `Folder148Cells` (`anabelian_iff`, `anabelian_exception`); the scheme itself is a definition |
 | 45, 47 | functor from cut surfaces to weighted graphs (no word « Proposition ») | M | — | checked |
-| 48 | surface connected iff graph connected; `g = Σ g_s + h¹` (margin) | E + M | A1 | checked |
-| 49–55, 58 | graphs with frames, marking operations | E + R | — | **done** for 49, 55–58 in part: `Folder148`; opening read |
-| 59–60 | list of the elementary operations 0° to 7° | R | — | opening read (p. 60) |
-| 61–64 | « petit théorème de dévissage », not stated completely | R | — | opening read (p. 61) |
+| 48 | surface connected iff graph connected; `g = Σ g_s + h¹` (margin) | E + M | A1 | checked, on the facsimile; **done** for the graphs: `Folder148Operations` (`isolated_iff`, `isolated_type`, `isolated_exists`), with `Folder147StableGraphs` (`Connected.totalGenus_add_card`) for the margin; the surfaces are left |
+| 49–55, 58 | graphs with frames, marking operations | E + M | — | checked, on the facsimile; **done** for the graphs with frames and the operations on them: `Folder148`, `Folder148Operations` (`exists_torsor`, `card_antiIso`, `frame_stable_part`, `over_isCirc`, `card_over`, `cap_type`, `cut_glue`); the groupoids of surfaces are left |
+| 59–60 | list of the elementary operations 0° to 7° | E + M | — | checked, on the facsimile; **done** in part: `Folder148Operations` (`card_antiIso`, `partial_erasing`); the list of the operations is a definition |
+| 61–64 | « petit théorème de dévissage », not stated completely | R | — | checked; not stated completely |
 | 66 | weighted trousers ↔ triangles: `(b+c, c+a, a+b)`, even sum and triangle inequalities | E | `omega` | checked (sketch sheet, facsimile read), numerics; **done**: `Folder148Elliptic` (`exists_int_iff`, `existsUnique_nat_iff`, `faces_count`, `bigons_count_fails`); the correspondence with subdivided trousers is left |
-| 71 | drawing of a decomposition into trousers | R | — | opening read |
+| 71 | drawing of a decomposition into trousers | R | — | checked; a drawing |
 
 ## Folder 145 (37 pages)
 
@@ -197,30 +197,30 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | Page | Statement (in our words) | Class | Mathlib / GAP | Status |
 |---|---|---|---|---|
 | 12 | diagram of `M_{g,ν}` over `ℚ` | Ét | — | checked |
-| 14–27 | points, Galois action, discretifications (« D-structures ») | Ét | — | opening read (pp. 14, 26) |
+| 14–27 | points, Galois action, discretifications (« D-structures ») | Ét + E | — | checked, pp. 15, 19, 23, 24, 26, 27 on the facsimile; **done** for the formal part: `Folder144Discretifications` (`exists_unique_transport`, `contracted_iff`, `map_conjAut_eq`, `torsor_automorphisms`, `kerEquiv`, `sectionsEquiv`, `page27`: condition b) follows from a)); the fundamental groups, the discretifications and the conjectures of pp. 17, 24, 27 are left |
 | 29–30 | formulary of `GL₂(ℤ)`: `ρ³ = σ² = −1` | E | `Matrix`, `decide` | checked, on the facsimile; **done**: `Folder144Formulary` (`rho_relations` to `closure_lam`; `eps_eq_sig_same_index_fails`, `Gam_infty_sigma_fails`); p. 30, `SL(2, ℤ)` as an amalgam of `ℤ/6` and `ℤ/4`: `Folder144Amalgam` (`amalgSL`) |
 | 31 | `SL₂(ℤ)~` on `(ρ̃, σ̃)` and on two braid generators; `GL₂(ℤ)~` (one exponent doubtful) | E | `Folder83Braids` | checked, on the facsimile; **done**: `Folder144Universal` (`equivBraid`, `ker_slProj`, `ker_glProj`, `conj_kGL`, `equivGLEps`, `equivGLR`, `formulary`, `formulary_prod`) |
 | 32 | action on `⟨ũ, ṽ⟩` (one formula ambiguous) | E | `FreeGroup` | checked, on the facsimile; **done**: `Folder144Lifts` (`bijOn_lifts_tau'`, `bijOn_lifts_tau`, `rhoF_apply` to `epsF₁_apply`, `actF`); the ambiguous formula is read as a conjugation |
-| 33 | formulary 1981, profinite | M | — | opening read |
+| 33 | formulary 1981, profinite | E + M | — | checked, on the facsimile; **done** for the matrices over `ℤ`: `Folder144Formulary`, and `Folder144PeriodPairs` (`page33_tau_fails`: the signs of the matrices written for `τ₀`, `τ₁`); the profinite completions are left |
 | 34 | `[ℓ₀, ℓ₁] = (σ_∞(ρ)ρ⁻¹)³` | E | — | checked, on the facsimile; **done**: `Folder144Formulary` (`page34`, `page34_iff`, `commutator_central`) |
 | 35–39 | presentations of the braid group on four pairs; the « équation abracadabrante » alone is not enough | E | mostly **done** in `Folder83Braids` | checked, p. 37 on the facsimile; **done** for the « équation abracadabrante »: `Folder144Complements` (`abracadabra_iff`, `boxed_implies`, `abracadabra_not_sufficient`) |
-| 41–46 | `P𝒟`, `M_{1,1}`, fundamental domain | M | `ModularGroup` | opening read (pp. 41, 46) |
-| 51–61 | retrospective on maps; triangulated weighted maps ↔ coverings of `ℙ¹` | M | — | opening read (pp. 51, 58, 59, 61) |
+| 41–46 | `P𝒟`, `M_{1,1}`, fundamental domain | E + M | `ModularGroup` | checked, on the facsimile; **done** for the half plane: `Folder144PeriodPairs` (`act_mem`, `act_conj_mem`, `bracketEquiv`, `act_bracket`, `exists_fixed_iff`, `page42_root`, `page42_root_fails`, `page44_rho`, `page46`); the multiplicities `M_{1,1}`, `PM_{1,1}` are left |
+| 51–61 | retrospective on maps; triangulated weighted maps ↔ coverings of `ℙ¹` | E + M | — | checked, pp. 53, 54, 57–60 on the facsimile; **done** for the sets with operators: `Folder144Maps` (`involutionsEquiv`, `positive_isEquivalence`, `page60_18`, `page53_8`, `ten_frames`, `nine_frames`, `card_vertex`, `page53_fails`); the equivalences with the categories of maps on surfaces are left |
 | 58 | `𝔊₂ ≃ π̃_{0,3}/⟨ρ₁²⟩` | E | `PresentedGroup`, `TriangleGroup` | checked; **done** for the presented groups: `Folder144Cartographic` (`cartoEquivT`, `cartoEquivO`) |
-| 67–72 | passage to the quotient by conjugation; homomorphisms (41), (42) | E + M | — | opening read (pp. 67, 72) |
+| 67–72 | passage to the quotient by conjugation; homomorphisms (41), (42) | E + M | — | checked, on the facsimile; **done** for the groups given by generators and relations: `Folder144Signature` (`sigIncl_range`, `sigPar_surjective`, `cyclotomic`, `caseI` to `caseIII`, `page72_41` to `page72_44`); the identification with the fundamental groups with signature, (33), (35)–(39), is left |
 | 73–76 | obstruction to a weighting, class in `H¹(X, ℤ/3)`; (many illegible words) | M | holonomy version elementary | checked (p. 76) |
-| 77–82 | polygons, groups `𝔻_P`, `Π_P` | E + M | `DihedralGroup` | opening read (pp. 77, 80, 81) |
+| 77–82 | polygons, groups `𝔻_P`, `Π_P` | E + M | `DihedralGroup` | checked, on the facsimile; **done**: `Folder144Polygon` (`polAutEquiv`, `exact46`, `prod_rhoPol`, `equiv60`, `page82_72` to `page83_81`, `equivDT`, `amalg87`); the isotopy groups of the polygons are left |
 | 84, 90 | `Π_n^𝔻 ≃ Π_{0,3}/⟨ρ₁², ρ_∞ⁿ⟩ ≃ ℤ/n ∗ ℤ/2` | E + M | `TriangleGroup`, `Monoid.Coprod` | checked, p. 84 on the facsimile; **done** for the groups given by generators and relations: `Folder144Cartographic` (`page84_tau`, `page84_rho`, `equiv98`, `equiv99`) |
-| 86, 91 | the map `zⁿ` and image of a path | M | — | opening read |
+| 86, 91 | the map `zⁿ` and image of a path | E + M | — | checked, on the facsimile; **done**: `Folder144CyclotomicMap` (`gMap_eq_iff`, `gMap_bijOn`, `gN_eq_iff`, `gMap_eq_moebius_fails` on p. 64) and `Folder144Maps` (`page91`); the images of the paths in the fundamental groups are left |
 | 95–98 | `𝔻_{2n} → 𝔻_n` splits iff `n` is odd | E | `DihedralGroup` | checked, numerics (n = 2 to 9); target C3; **done**: `Folder144Dihedral` (`nonempty_dihedral_splitting_iff`, `card_dihedral_splitting`), on Mathlib's dihedral groups |
 | 100 | stops | R | — | checked |
-| 102–114 | tables of matrices and of images in `ℤ/4` | E + R | — | opening read (pp. 102, 110) |
-| 125–139 | diagrams of multiplicities, indices, cubes | R | — | opening read (pp. 125, 128, 130, 133, 139) |
-| 130 | `ρ̃³ = ω̃₀`, `σ̃² = ω̃₀⁻¹`, `[ũ, ṽ] = l₀⁻¹` | E | — | checked, on the facsimile; **done** for the formulas on `ũ`, `ṽ`: `Folder144Lifts` and `Folder144Complements` (`gamF_commutator`, `gamF_one_mul_two`), and for the boxed presentation: `Folder144Universal` (`equivGLR`); the two presentations of the whole group are left, their signs do not agree with the first lines of the page |
-| 141–145 | cylinder and its extended special Teichmüller group | M | — | opening read (p. 141) |
+| 102–114 | tables of matrices and of images in `ℤ/4` | E + R | — | checked, on the facsimile; **done**: `Folder144DoubleCover` (`page102_roots`, `coverEquiv`, `page106_surjective`, `page108_1`, `page108_2`, `page110_ker`, `page112`, `page112_fails`, `page114`, `page114_first_fails`), for the discrete groups in place of the profinite ones |
+| 125–139 | diagrams of multiplicities, indices, cubes | R + E | — | checked, pp. 125, 130, 133 on the facsimile; **done** for the orders: `Folder144Sketches` (`page125`, `card133Plus`, `card133`); the diagrams of subgroups are left |
+| 130 | `ρ̃³ = ω̃₀`, `σ̃² = ω̃₀⁻¹`, `[ũ, ṽ] = l₀⁻¹` | E | — | checked, on the facsimile; **done**: `Folder144Lifts`, `Folder144Complements` (`gamF_commutator`, `gamF_one_mul_two`), `Folder144Universal` (`equivGLR`), and for the two presentations of the whole group `Folder144PuncturedTorus` (`equivAut`, `page130_signs`, `first_presentation_fails`, `second_presentation_fails`): their signs do not agree with the first lines of the page (the leaf bears the number 131 in pencil) |
+| 141–145 | cylinder and its extended special Teichmüller group | M | — | checked; (28)–(31) are in the next line |
 | 146–149 | action of `(a, …)` on the cylinder (32), (33); identity on the boundary iff `a ∈ ℤ` (part struck) | E | `AddCircle` | checked; **done**, with (28)–(31) of pp. 143–146: `Folder144Cylinder` (`cover_smul`, `strip_faithful`, `finite_order_iff`, `exact31`, `twist_boundary_iff`); the invariant of p. 149 for the twists only (`boundary_invariant`) |
 | 153 | is `𝒯_{1,2}` an amalgam `GL₂(ℤ) ∗_{D_∞} GL₂(ℤ)`? | R | — | checked (a question) |
-| 155, 159, 165 | drawings with relations | R | — | opening read |
+| 155, 159, 165 | drawings with relations | R + E | — | checked, pp. 159, 165 on the facsimile; **done** for the relations: `Folder144Sketches` (`page159`, `page165`); the drawings are left |
 | 157 | presentations of `SL₂(ℤ)` (two) and of `GL₂(ℤ)` (three); exponents overwritten | E | `s03EquivPSL` | checked, on the facsimile; **done**: `Folder144Universal` (`pres157SL`, `pres157SLeps`, `pres157GL`, `pres157GLr`, `pres157GLeps`) |
 | 172 | composition of pairs (automorphism, path) | E | — | checked; **done**: `Folder144PointedExtension` (`extEquiv`, `Loop.exact`, `Loop.splitEquiv`); foot of p. 172 and p. 173: `Folder144CentralLifts` (`commutator_lifts`, `conj_lift_sigma_six`, `u_eps`) |
 | 174 | `ρ̃ ↦ ρ₀·z(−2)`, `σ̃ ↦ σ₀·z(3)`, `l ↦ z(12)` | E | — | checked; **done**: `Folder144CentralLifts` (`lift_relations`) and `Folder144Universal` (`toGExt`, `toGExt_om`; `toGExt_injective`, not on the page) |
@@ -348,18 +348,18 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 
 | Folder | E | E + other | Ét | M | R | lines | done (all or part) | checked (at least one page) | opening read only |
 |---|---|---|---|---|---|---|---|---|---|
-| 147 | 10 | 8 | 0 | 12 | 3 | 33 | 16 | 21 | 8 |
+| 147 | 10 | 10 | 0 | 10 | 3 | 33 | 20 | 30 | 0 |
 | 146 | 15 | 2 | 1 | 4 | 2 | 24 | 14 | 15 | 7 |
-| 148 | 10 | 3 | 0 | 4 | 3 | 20 | 9 | 9 | 10 |
+| 148 | 10 | 7 | 0 | 1 | 2 | 20 | 17 | 19 | 0 |
 | 145 | 11 | 3 | 0 | 1 | 4 | 19 | 13 | 15 | 2 |
-| 144 | 13 | 4 | 2 | 8 | 4 | 31 | 15 | 20 | 11 |
+| 144 | 13 | 11 | 1 | 4 | 2 | 31 | 25 | 31 | 0 |
 | 143 | 3 | 2 | 3 | 0 | 1 | 9 | 5 | 7 | 2 |
 | 142 | 11 | 4 | 2 | 3 | 2 | 22 | 15 | 20 | 2 |
 | 138 | 11 | 4 | 2 | 3 | 3 | 23 | 18 | 19 | 2 |
 | 132 | 3 | 5 | 0 | 1 | 3 | 12 | 7 | 10 | 2 |
 | 67 | 4 | 1 | 1 | 3 | 3 | 12 | 5 | 4 | 4 |
 | 159 | 1 | 1 | 0 | 6 | 0 | 8 | 4 | 4 | 3 |
-| total | 92 | 37 | 11 | 45 | 28 | 213 | 121 | 144 | 53 |
+| total | 92 | 50 | 10 | 36 | 25 | 213 | 143 | 174 | 24 |
 
 Every line is counted in one class. « Done » lines are counted by class too, and appear in « checked » only when their status
 says so. The remaining lines were located through the reading only. Lines group what a page or a run of pages states.
