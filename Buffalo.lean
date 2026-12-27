@@ -39,6 +39,7 @@ public import Buffalo.AlgebraicGeometry.AGPart04d
 public import Buffalo.AlgebraicGeometry.AGPart04e
 public import Buffalo.AlgebraicGeometry.AGPart04f
 public import Buffalo.AlgebraicGeometry.AGPart04h
+public import Buffalo.AlgebraicGeometry.AGPart04i
 public import Buffalo.AlgebraicGeometry.AGPart05
 public import Buffalo.AlgebraicGeometry.AGPart05Stacks
 public import Buffalo.AlgebraicGeometry.AGPart05a
