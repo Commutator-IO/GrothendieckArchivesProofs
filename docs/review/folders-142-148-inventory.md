@@ -247,16 +247,16 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | Page | Statement (in our words) | Class | Mathlib / GAP | Status |
 |---|---|---|---|---|
 | 3–8 | Prop. 1, 2, Cor. 1 to 3, Scholie: finite étale maps up to isotopy, Teichmüller torsors | M | — | checked |
-| 9–11 | category with profinite automorphism groups and its completion | E + M | `ProfiniteGrp` | opening read (pp. 9, 10); medium |
+| 9–11 | category with profinite automorphism groups and its completion | E + M | `ProfiniteGrp` | checked, pp. 9, 10 on the facsimile; (14), (15) **done** in part: `Folder142Profinite` (`isOpen_arrowImage_iff`, `continuous_middle`, `continuous_comp`), for compact Hausdorff groups, a closed stabiliser and a finite index; left: the completion of p. 11 |
 | 12–20 | compactified isotopy category, inclusions and hole filling | M | — | opening read (pp. 12, 14, 17) |
-| 23–24 | groupoid `I_J` and its automorphisms | E + M | `FreeGroupoid` | opening read |
-| 25, 30, 34 | equations (13)–(14), (38)–(39), (56) | E | any group with `σ² = ρ³ = 1` | checked; easy, conventions to be fixed |
-| 26–29 | (26), (27): `α̃ ρ⁻¹(α̃) ρ⁻²(α̃) = 1` | E | — | opening read (pp. 27, 28, 29) |
-| 31–32 | groupoids free on graphs | E | `FreeGroupoid` | opening read |
-| 35–36 | (60), (63), equivalent to (56) (exponents overwritten; margins very uncertain) | E | — | opening read; easy |
-| 43 | conformal sphere with three points | M | — | opening read |
-| 53–59 | frames, isomorphisms `ψ_r`, change of frame (38), (39) | E | `Groupoid` | checked (p. 53), opening read (pp. 56, 57); medium |
-| 66–69 | Galois action on `Π̂₁` | Ét | — | opening read (p. 66) |
+| 23–24 | groupoid `I_J` and its automorphisms | E + M | `FreeGroupoid` | checked on the facsimile; the relations and the twisting equations **done**: `Folder142Equations` (`edge_relation_iff`, `triangle_relation_iff`, `p24_equations`); the values of p. 23 agree with `l₀l₁l_∞ = 1`, not with the relation `l_∞l₁l₀ = 1` of the page (`p23_fails`, `p23_other_order`); the groupoid of the surface is left |
+| 25, 30, 34 | equations (13)–(14), (38)–(39), (56) | E | any group with `σ² = ρ³ = 1` | checked, on the facsimile; **done**: `Folder142Equations` (`isSol_twist_iff`, `isSol_rho_iff`, `isSol_coboundary`, `isSol_of_commute`) |
+| 26–29 | (26), (27): `α̃ ρ⁻¹(α̃) ρ⁻²(α̃) = 1` | E | — | checked on the facsimile; **done**: `Folder142Equations` (`alpha_eq`, `beta_mul_sigma`, `isSol_alpha_iff`, `loop_image`, `isSol_reflect`, `spoke_relation_iff`) |
+| 31–32 | groupoids free on graphs | E | `FreeGroupoid` | checked on the facsimile |
+| 35–36 | (60), (63), equivalent to (56) (exponents overwritten; margins very uncertain) | E | — | checked on the facsimile, where the exponent of the second `ρ` is struck; **done**: `Folder142Equations` (`equation_iff`, `equation_conj`, `equation_translate`) |
+| 43 | conformal sphere with three points | M | — | checked on the facsimile; needs uniformisation |
+| 53–59 | frames, isomorphisms `ψ_r`, change of frame (38), (39) | E | `Groupoid` | checked on the facsimile; **done** for the group: `Folder142Equations` (`p54_formulas`, `p54_reflections`, `frame_bijective`, `frame_rho`, `frame_sigma`); the isomorphisms `ψ_r` of groupoids are left |
+| 66–69 | Galois action on `Π̂₁` | Ét | — | checked, pp. 68, 69 on the facsimile; (8), (9) are in `Folder142Cocycles` |
 | 70–77 | cocycle rules (10), (11), (18) (an apostrophe of (11) uncertain; paragraphs struck on 71 and 75) | E | `Groupoid` | checked; target C4; **done**: `Folder142Cocycles` (`g_comp`, `f_comp`, `g_sequence`, `gT_mul`, `gT_comp`, `g_mul`, `f_mul`), for any group acting on a groupoid and fixing its objects; pp. 69–70 and 74–76, `Folder142Generators` (`eq_of_g_eq`, `generated_star`, `eq_of_gT_eq`): that the arrows of the covering generate, a topological statement, is a hypothesis |
 | 78–82 | change of cocycle, torsor; a point is determined by its class | Ét + E | — | checked; **done** for the algebraic part: `Folder142Cocycles` (`f_comp_right`, `g_comp_left`), `Folder142Classes` (`fClass_eq`, `gClass_eq_fClass`, `fClassAb`, `fClass_tfae`); left: a rational point is determined by its class (Mordell–Weil) |
 | 82–89 | functoriality, reduction to `U_{0,3}` | Ét | — | checked; (40) of p. 83 **done**: `Folder142Classes` (`functor_f`, `functor_g`); pp. 87–89, `Folder142Conditions` (`action_eq_of_faithful`; `exists_pow_lift`, ours, on the powers `Θⁿ` of p. 89) |
@@ -274,28 +274,28 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | Page | Statement (in our words) | Class | Mathlib / GAP | Status |
 |---|---|---|---|---|
 | 4–13 | descent data as splittings; `𝒢′ → 𝒢` surjective iff `N` normal | Ét + E | `Subgroup.Normal` | checked, p. 10 on the facsimile; **done** for the groups: `Folder138Descent` (`normalizer_surjective_iff`, `surjective_iff`, `centralizes_of_normal`, `normal_of_center_eq_bot`, `centralizing_exists_iff`); the equivalence of p. 10 needs a trivial centre (`centralizes_not_normal`) |
-| 14–17 | maximal abelian covering of the line minus `S` | Ét | — | opening read (p. 14) |
+| 14–17 | maximal abelian covering of the line minus `S` | Ét | — | checked on the facsimile; **done** for the groups: `Folder138Torsors` (`act_mul`, `mem_ker_powerHom`, `powerHom_surjective`, `coordinate_values`, `coordinateField_eq`); left: the covering itself |
 | 18–22 | `4(z²−z+1)³ − 27z²(z−1)² = ((z+1)(2z−1)(z−2))²` | E | `ring` | checked; **done**: `Folder138Fermat` (`g_identity`, `gFun_eq_one_iff`, `mem_E_iff`, `adjoin_E_union_R`, `fibre_torsor`, `wedge`); the sketches of pp. 19–22 are left |
-| 24–41 | Fermat tower; fibres as torsors | Ét + E | `rootsOfUnity` | opening read (pp. 24, 33) |
+| 24–41 | Fermat tower; fibres as torsors | Ét + E | `rootsOfUnity` | checked on the facsimile, except pp. 25–27, 36, 37, 41; **done** in part: `Folder138Tower` (`line_coordinate`, `ratio_mem_fibre_iff`, `piTwo_existsUnique`, `over_alpha_iff`, `cyclic_fixed_iff`, `smul_mem_cone_iff`, `invariant_line`, `over_half_iff`, `rho_sum`, `affine_action`); three formulas do not hold as written: p. 29 (`p29_quotient_fails`; the margin has another version), p. 40 (`p40_fails`), and the answer to the question of p. 35 is no (`p35_not_surjective`); left: the limits and the schemes |
 | 43 | genus `(n−1)(n−2)/2`; octahedron; `𝔖₄ ≃ 𝔖₃ ⋉ (ℤ/2)²` | E + M | `SemidirectProduct` | checked; **done** in part: `Folder138Bipyramid` (`perm4_semidirect`), `Folder138Fermat` (`fermat_genus`, the arithmetic); the octahedron is left |
-| 45–46 | dihedral tower | E | `DihedralGroup` | reading only |
+| 45–46 | dihedral tower | E | `DihedralGroup` | checked, p. 46 on the facsimile; **done** for p. 46: `Folder138Belyi` (`dihedral_values`, `dihedral_eq_iff`, `dihedral_pow_eq_iff`) |
 | 48–54 | explicit maps preserving the conic (signs written fast; one sign of p. 54 is overwritten, read on the facsimile) | E | `ring` | checked; **done** for pp. 48, 50, 54: `Folder138Fermat` (`cubic_conic`, `critical_iff`, `conic_param`, `cayley`, `conic_square`, `conic_power`, `conic_question`); the diagrams of pp. 52–53 are left |
 | 57–61 | Prop. a), b), c), corollaries: functors of groupoids and automorphisms fixing a point (p. 57 takes the product over all points) | E | `Groupoid` | checked; target C6; **done**: `Folder138Groupoids` (`nonempty_functorOver_iff`, `BasePoints.functorOverEquiv`, `BasePoints.exists_isIso_iff`, `exists_isIso_of_perm`, `ObjAut.familyEquiv`); the product of b) is taken over the objects that are not base points |
 | 63 | `ρ₂⁺ρ₁⁺ρ₀⁺ = id`; `Sᵢ ≃ E⁺/ρᵢ` | E | `Equiv.Perm`, Tau Ceti `PermutationTriple` | checked; **done**: `Folder138Bipyramid` (`rho_prod`, `quotEquiv`, `quotSymm`) |
-| 64–67 | Riemann–Hurwitz numerics and spherical types (p. 66 not transcribed) | E | `Folder88` (`spherique_iff`) | opening read (p. 65, with its formulas); new part: orders `2p, 12, 24, 60`; easy |
+| 64–67 | Riemann–Hurwitz numerics and spherical types (p. 66 not transcribed) | E | `Folder88` (`spherique_iff`) | checked, p. 65 on the facsimile (p. 67 is struck); **done**: `Folder138Belyi` (`hurwitz_formula`, `card_two`, `card_three`, `card_ge_four`) |
 | 69–74 | oriented surfaces, topological side | M | — | opening read (p. 70) |
-| 76 | flags of a map | E | — | opening read |
-| 79–90 | groups `L_ν = ⟨λ₀…λ_ν ∣ λ₀⋯λ_ν = 1⟩`, their loop automorphisms, variant with orders | E + M | `SurfaceGroup.Orientable 0` | checked (pp. 79, 88), opening read (pp. 81, 83, 89, 90); discrete part medium |
+| 76 | flags of a map | E | — | checked on the facsimile, a sketch |
+| 79–90 | groups `L_ν = ⟨λ₀…λ_ν ∣ λ₀⋯λ_ν = 1⟩`, their loop automorphisms, variant with orders | E + M | `SurfaceGroup.Orientable 0` | checked, pp. 81, 83, 84, 89, 90 on the facsimile; the reversal of p. 84 **done**: `Folder138Torsors` (`partialProd_reversal`, `prod_reversal`, `reversal_reversal`, `reversal_not_involutive`); discrete part medium |
 | 82, 84–87 | three questions on the profinite groups | R | — | reading only |
-| 92–95 | twisting by a torsor | E | `MulAction` | opening read (p. 93); easy |
-| 97–98 | pre-maps and count by automorphisms | E | `MulAction` | opening read (p. 97); medium |
+| 92–95 | twisting by a torsor | E | `MulAction` | checked on the facsimile; **done**: `Folder138Torsors` (`twist_smul`, `range_twist_eq`, `twist_eq_iff`) |
+| 97–98 | pre-maps and count by automorphisms | E | `MulAction` | checked on the facsimile; **done**: `Folder138Premaps` (`image_cycle`, `bijective_of_premap`, `sum_degrees`, `star_unique`); the rigidity and the count of p. 98 do not hold as written (`p98_rigid_fails`, `p98_count_fails`) |
 | 99–102 | co-pinned coverings in families | Ét | — | opening read (p. 99) |
-| 103–104 | explicit functions | E | `ring` | reading only; easy |
-| 105–111 | tree of degree 6 (the polynomial is not written out) | R | — | opening read (p. 105) |
+| 103–104 | explicit functions | E | `ring` | checked on the facsimile; **done**: `Folder138Belyi` (`deg_two_edge`, `deg_two_loop`, `deg_three_loop`, `deg_three_edge`, `deg_three_dual`, `barycentric_curve`) |
+| 105–111 | tree of degree 6 (the polynomial is not written out) | R | — | checked on the facsimile; **done**: `Folder138Premaps` (`tree_classification`, `tree_distinct`), `Folder138Belyi` (`tree_derivative`, `cubic_good`, `delta_dvd_P`, `tree_solution`, `delta_roots`); the roots written on p. 110 are not those of `δ` (`p110_root_fails`) |
 | 113–119 | census of maps | E | — | **done**: `Folder138` |
-| 121–127 | operations on maps (p. 127 stops) | M | — | opening read (pp. 122, 123) |
+| 121–127 | operations on maps (p. 127 stops) | M | — | checked, p. 126 on the facsimile; the computations of p. 126 **done**: `Folder138Belyi` (`involution_iff`, `involution_fixed`, `folding`); the operations themselves are left |
 | 125 | Théorème (partly uncertain, proof stops) | M | — | checked |
-| 128–131 | holomorphic maps and operations; the claim on « oranges » fails for `n ≥ 2` | R | — | opening read (pp. 128, 131) |
+| 128–131 | holomorphic maps and operations; the claim on « oranges » fails for `n ≥ 2` | R | — | checked, pp. 129, 130 on the facsimile; **done** in part: `Folder138Belyi` (`fixing_two_iff`, `half_line_iff`, `p130_orange_fails`) |
 
 ## Folder 132 (31 pages, 1 to 23 manuscript)
 
@@ -325,24 +325,24 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 52–60 | conformal surgery | M | — | opening read (pp. 53, 57) |
 | 61–81 | boundary discs, admissibility | M | — | opening read (p. 65) |
 | 65–69 | conjecture and questions on admissible discs | R | — | opening read (p. 65) |
-| 83–85 | Klein group on the sphere, its 6 fixed points as an octahedron, `Γ(V) ≃ 𝔖_{I(V)}` | E | `Folder140_2Klein` | checked (pp. 83, 84), opening read (p. 85); medium |
+| 83–85 | Klein group on the sphere, its 6 fixed points as an octahedron, `Γ(V) ≃ 𝔖_{I(V)}` | E | `Folder140_2Klein` | checked on the facsimile; **done**: `Folder67Octahedral` (`page85_ac`, `page85_ab`, and `page85_fails` in characteristic 5), `Folder67Klein` (`exists_conj_standard`, `faces`, `octahedron_symmetric`) |
 | 90 | modules with a 2-regular involution ↔ triples (p. 91 is a draft) | E | — | **done**: `Folder67` |
-| 92 | two classes of `(Π, σ)` for lattices of rank 2 | E | corollary of `Folder67` | checked; easy to medium |
-| 93–97 | real structures of an elliptic curve and reflections of the lattice | E + M | `DihedralGroup` | opening read (p. 93) |
-| 98–100 | components of `X(ℝ)` in the two cases | E | `AddCircle` | opening read (pp. 98, 100); medium |
+| 92 | two classes of `(Π, σ)` for lattices of rank 2 | E | corollary of `Folder67` | checked on the facsimile, with p. 99; **done**: `Folder67Real` (`involution_classification`, `involution_distinct`, `involution_int`, `automorphism_eq`) |
+| 93–97 | real structures of an elliptic curve and reflections of the lattice | E + M | `DihedralGroup` | checked on the facsimile; **done** for the lattices: `Folder67Real` (`two_orbits`, `neg_conj_iff`, `invariant_neg`, `square_case`, `hexagon_case`); p. 97 writes `√3` for the invariant `3` of the hexagonal case (`p97_fails`) |
+| 98–100 | components of `X(ℝ)` in the two cases | E | `AddCircle` | checked on the facsimile; **done**: `Folder67Real` (`lattice_E`, `lattice_E'`, `real_points_E`, `real_points_E'`, `cohomology_E`, `cohomology_E'`) |
 
 ## Folder 159 (33 pages)
 
 | Page | Statement (in our words) | Class | Mathlib / GAP | Status |
 |---|---|---|---|---|
-| 1–6 | projective bundles with section ↔ extensions `0 → Ω → E → 𝒪 → 0` | M | the ring case elementary | opening read (pp. 1, 3) |
+| 1–6 | projective bundles with section ↔ extensions `0 → Ω → E → 𝒪 → 0` | M | the ring case elementary | checked, pp. 1–6 on the facsimile; the split case over a ring **done**: `Folder159Riccati` (`quotient_shift`, `shift_shift`, `algebra_action`, `twisted_action`, `projection_equivariant`, `graded_action`) |
 | 7–9 | definition of a projective connection | M | — | opening read (p. 7) |
-| 10–11 | consequences for curves | M | — | reading only |
-| 12 | `g(g+1)/2 − (3g−3) = (g−2)(g−3)/2` | E | `ring` | checked; easy |
+| 10–11 | consequences for curves | M | — | checked, p. 10 on the facsimile; the change of splitting of p. 10 **done**: `Folder159Riccati` (`splitting_change`) |
+| 12 | `g(g+1)/2 − (3g−3) = (g−2)(g−3)/2` | E | `ring` | checked on the facsimile; **done**: `Folder159Riccati` (`dimension_identity`) |
 | 14–18 | rigidified moduli and de Rham dimensions (p. 15 writes a relative dimension `6g−6` where `3g−3` is expected; p. 18 partly hatched) | M | — | opening read (pp. 14, 15, 17) |
 | 19–20 | period map, continued | M | — | reading only |
 | 21–22 | no reduction; Zariski-dense monodromy | M | — | opening read |
-| 24–33 | Th. p. 25 (characteristic 0): formal rigidity; prolongations form a torsor under `Γ(Ω^{⊗2})`; Prop. p. 33 | M + E | `PowerSeries` for the case of `k[[t]]` | checked (p. 29), opening read (pp. 25, 26, 33); hard |
+| 24–33 | Th. p. 25 (characteristic 0): formal rigidity; prolongations form a torsor under `Γ(Ω^{⊗2})`; Prop. p. 33 | M + E | `PowerSeries` | checked on the facsimile; **done** for an affine `X` with a coordinate over a `ℚ`-algebra: `Folder159Riccati` (`rigidity`, `rigidity_unique`, `stabilizer_trivial`, `conn_unique`, `group_lemma`, `quotient_lemma`); left: the sheaves |
 
 ## Counts
 
@@ -354,12 +354,12 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 145 | 11 | 3 | 0 | 1 | 4 | 19 | 13 | 15 | 2 |
 | 144 | 13 | 11 | 1 | 4 | 2 | 31 | 25 | 31 | 0 |
 | 143 | 3 | 2 | 3 | 0 | 1 | 9 | 5 | 7 | 2 |
-| 142 | 11 | 4 | 2 | 3 | 2 | 22 | 9 | 13 | 9 |
-| 138 | 11 | 4 | 2 | 3 | 3 | 23 | 7 | 8 | 11 |
+| 142 | 11 | 4 | 2 | 3 | 2 | 22 | 15 | 20 | 2 |
+| 138 | 11 | 4 | 2 | 3 | 3 | 23 | 18 | 19 | 2 |
 | 132 | 3 | 5 | 0 | 1 | 3 | 12 | 7 | 10 | 2 |
-| 67 | 4 | 1 | 1 | 3 | 3 | 12 | 1 | 2 | 6 |
-| 159 | 1 | 1 | 0 | 6 | 0 | 8 | 0 | 2 | 4 |
-| total | 92 | 50 | 10 | 36 | 25 | 213 | 118 | 152 | 43 |
+| 67 | 4 | 1 | 1 | 3 | 3 | 12 | 5 | 4 | 4 |
+| 159 | 1 | 1 | 0 | 6 | 0 | 8 | 4 | 4 | 3 |
+| total | 92 | 50 | 10 | 36 | 25 | 213 | 143 | 174 | 24 |
 
 Every line is counted in one class. « Done » lines are counted by class too, and appear in « checked » only when their status
 says so. The remaining lines were located through the reading only. Lines group what a page or a run of pages states.

@@ -64,6 +64,7 @@ public import Grothendieck.AlgebraicGeometry.Folder14Cones
 public import Grothendieck.AlgebraicGeometry.Folder14Cycles
 public import Grothendieck.AlgebraicGeometry.Folder14Effectivity
 public import Grothendieck.AlgebraicGeometry.Folder14Exterior
+public import Grothendieck.AlgebraicGeometry.Folder159Riccati
 public import Grothendieck.AlgebraicGeometry.Folder16
 public import Grothendieck.AlgebraicGeometry.Folder16ConditionA
 public import Grothendieck.AlgebraicGeometry.Folder16DoublePrime
@@ -186,6 +187,7 @@ public import Grothendieck.CategoryTheory.Folder142Generators
 public import Grothendieck.CategoryTheory.Folder142Lifting
 public import Grothendieck.CategoryTheory.Folder142Orbits
 public import Grothendieck.CategoryTheory.Folder142Presentations
+public import Grothendieck.CategoryTheory.Folder142Profinite
 public import Grothendieck.CategoryTheory.Folder143ActionGroupoid
 public import Grothendieck.CategoryTheory.Folder143Categories
 public import Grothendieck.CategoryTheory.Folder143Equivalence
@@ -241,6 +243,7 @@ public import Grothendieck.CategoryTheory.IhesSGA6_2_5
 public import Grothendieck.Combinatorics.Folder133FiniteSets
 public import Grothendieck.Combinatorics.Folder133Go
 public import Grothendieck.Combinatorics.Folder138
+public import Grothendieck.Combinatorics.Folder138Premaps
 public import Grothendieck.Combinatorics.Folder147AutomorphismGroups
 public import Grothendieck.Combinatorics.Folder147BoundaryConnected
 public import Grothendieck.Combinatorics.Folder147BoundaryM05
@@ -323,7 +326,10 @@ public import Grothendieck.Combinatorics.Folder81
 public import Grothendieck.Combinatorics.Folder81Trees
 public import Grothendieck.Combinatorics.Folder83Icosahedron
 public import Grothendieck.Combinatorics.Folder88
+public import Grothendieck.Combinatorics.Folder88Cells
+public import Grothendieck.Combinatorics.Folder88Degenerate
 public import Grothendieck.Combinatorics.Folder88Epinglage
+public import Grothendieck.Combinatorics.Folder88Forget
 public import Grothendieck.Combinatorics.Folder88Geodesic
 public import Grothendieck.Combinatorics.Folder88Geometries
 public import Grothendieck.Combinatorics.Folder88Hyperbolic
@@ -331,6 +337,9 @@ public import Grothendieck.Combinatorics.Folder88MapOrders
 public import Grothendieck.Combinatorics.Folder88Maps
 public import Grothendieck.Combinatorics.Folder88Mirrors
 public import Grothendieck.Combinatorics.Folder88PingPong
+public import Grothendieck.Combinatorics.Folder88Quotient
+public import Grothendieck.Combinatorics.Folder88Rigidity
+public import Grothendieck.Combinatorics.Folder88Stars
 public import Grothendieck.Combinatorics.Folder88Trichotomy
 public import Grothendieck.Combinatorics.Folder89
 public import Grothendieck.Combinatorics.Folder89Polygons
@@ -368,6 +377,7 @@ public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.GroupTheory.Folder133Groups
 public import Grothendieck.GroupTheory.Folder138Bipyramid
 public import Grothendieck.GroupTheory.Folder138Descent
+public import Grothendieck.GroupTheory.Folder138Torsors
 public import Grothendieck.GroupTheory.Folder140_1DehnTwists
 public import Grothendieck.GroupTheory.Folder140_1ExtClass
 public import Grothendieck.GroupTheory.Folder140_1Extensions
@@ -444,6 +454,7 @@ public import Grothendieck.GroupTheory.Folder141Bisets
 public import Grothendieck.GroupTheory.Folder141Bitorsors
 public import Grothendieck.GroupTheory.Folder141Cartographic
 public import Grothendieck.GroupTheory.Folder141Schreier
+public import Grothendieck.GroupTheory.Folder142Equations
 public import Grothendieck.GroupTheory.Folder143Extension
 public import Grothendieck.GroupTheory.Folder144Amalgam
 public import Grothendieck.GroupTheory.Folder144Cartographic
@@ -476,6 +487,7 @@ public import Grothendieck.GroupTheory.Folder146Extension
 public import Grothendieck.GroupTheory.Folder146Presentation
 public import Grothendieck.GroupTheory.Folder148Extensions
 public import Grothendieck.GroupTheory.Folder148FourPoints
+public import Grothendieck.GroupTheory.Folder67Klein
 public import Grothendieck.GroupTheory.Folder71Hurwitz
 public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids
@@ -519,6 +531,8 @@ public import Grothendieck.LinearAlgebra.Folder75
 public import Grothendieck.LinearAlgebra.Folder77Biregular
 public import Grothendieck.LinearAlgebra.Folder77Conics
 public import Grothendieck.LinearAlgebra.Folder77Orthogonal
+public import Grothendieck.NumberTheory.Folder138Belyi
+public import Grothendieck.NumberTheory.Folder138Tower
 public import Grothendieck.NumberTheory.Folder140_3Cocycles
 public import Grothendieck.NumberTheory.Folder138Fermat
 public import Grothendieck.NumberTheory.Folder140_3CocyclesZHat
@@ -533,6 +547,7 @@ public import Grothendieck.NumberTheory.Folder145
 public import Grothendieck.NumberTheory.Folder15Arithmetic
 public import Grothendieck.NumberTheory.Folder15WeilNumbers
 public import Grothendieck.NumberTheory.Folder6
+public import Grothendieck.NumberTheory.Folder67Real
 public import Grothendieck.NumberTheory.Folder6WeilPolynomial
 public import Grothendieck.NumberTheory.Folder78
 public import Grothendieck.NumberTheory.Folder78Admissible
