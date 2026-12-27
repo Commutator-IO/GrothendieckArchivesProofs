@@ -43,8 +43,8 @@ on the Montpellier facsimile; page numbers are ours (the archivists').
 
 The towers (114) and (116) of page 65 are in `Folder140_4Tower`. That the kernel of `canonical` is
 free of rank 2 is `Folder140_1GammaTwo.freeEquivKer`. The identification of `𝔖⁺_{0,3}` with
-`PSL(2, ℤ)`, (4) of page 184, is in `Folder140_4PSL` (`s03EquivPSL`), from formal-papers'
-PaperLib.
+`PSL(2, ℤ)`, (4) of page 184, is in `Folder140_4PSL` (`s03EquivPSL`), from folder 79
+(`Folder79Matrices.pslEquiv`).
 
 ## References
 

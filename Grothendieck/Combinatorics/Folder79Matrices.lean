@@ -7,6 +7,7 @@ module
 
 public import Mathlib
 import Grothendieck.Attr
+import LeanPool.FLTEichlerShimura.Theorems.Thm_ModularGroup_exists_mulEquiv_freeProduct_quotient_center
 
 /-!
 # Folder 79: the triangles of a free module of rank two, and the matrices of the flags
@@ -36,7 +37,7 @@ the order of the pages. Page numbers are ours (the archive's).
   pp. 32–34 are `r₀, −r₁, −r_∞`, of determinant `−1`, with products `λ₀, −λ₁, −λ_∞`, and
   `(−λ_∞)³ = 1` (the choice (88)).
 * `page36_presentation`, `pslEquiv` (pp. 27, 36): `SL(2, ℤ)' ≃ {λ̇₁, λ̇_∞ ∣ λ̇₁² = λ̇_∞³ = 1}`,
-  i.e. `PSL(2, ℤ) ≃ ℤ/2 * ℤ/3`, by ping-pong on the upper half-plane.
+  i.e. `PSL(2, ℤ) ≃ ℤ/2 * ℤ/3`, from lean-pool's ping-pong on the irrationals.
 * `page36_presentation_GL`, `pglEquiv` (pp. 27, 36): `GL(2, ℤ)' ≃ 𝔊_{3,∞} =
   {ṙ₀, ṙ₁, ṙ_∞ ∣ ṙᵢ² = (ṙ₀ṙ_∞)² = (ṙ₁ṙ₀)³ = 1}`, deduced from the oriented case.
 * `page24_card_SL'`, `page24_card_mStar`, `page24_card_mStar_div` (p. 24, (55 b), (57)), for
@@ -767,51 +768,6 @@ theorem cartGen_one (a : ZMod 3) :
 /-- The ping-pong sets: `Re z < 0` for `ℤ/2`, `Re z > 0` for `ℤ/3`. -/
 def pingPongSets : Fin 2 → Set ℍ := ![{z | z.re < 0}, {z | 0 < z.re}]
 
-/-- No relation beyond `λ̇₁² = λ̇_∞³ = 1`: ping-pong on the upper half-plane. -/
-theorem cartGen_injective : Function.Injective (Monoid.CoprodI.lift cartGen) := by
-  let := pslAction
-  refine Monoid.CoprodI.lift_injective_of_ping_pong cartGen (Or.inr ⟨1, ?_⟩) pingPongSets ?_ ?_ ?_
-  · rw [Cardinal.mk_fintype]
-    exact le_of_eq (by norm_num)
-  · intro i
-    fin_cases i
-    · exact ⟨⟨-1 + Complex.I, by simp⟩, show (-1 + Complex.I).re < 0 by simp⟩
-    · exact ⟨⟨1 + Complex.I, by simp⟩, show 0 < (1 + Complex.I).re by simp⟩
-  · intro i j hij
-    fin_cases i <;> fin_cases j
-    · exact absurd rfl hij
-    · exact Set.disjoint_left.2 fun z (h0 : z.re < 0) (h1 : 0 < z.re) => lt_asymm h0 h1
-    · exact Set.disjoint_left.2 fun z (h1 : 0 < z.re) (h0 : z.re < 0) => lt_asymm h0 h1
-    · exact absurd rfl hij
-  · intro i j hij h hh
-    fin_cases i <;> fin_cases j
-    · exact absurd rfl hij
-    · obtain ⟨a, rfl⟩ : ∃ a, Multiplicative.ofAdd a = h := ⟨h.toAdd, rfl⟩
-      have ha : a = 1 := by
-        revert hh
-        revert a
-        decide
-      subst ha
-      rw [Set.smul_set_subset_iff]
-      intro z (hz : 0 < z.re)
-      change (cartGen 0 (Multiplicative.ofAdd 1) • z).re < 0
-      rw [cartGen_zero, ZMod.val_one, pow_one]
-      exact lam1_re hz
-    · obtain ⟨a, rfl⟩ : ∃ a, Multiplicative.ofAdd a = h := ⟨h.toAdd, rfl⟩
-      have ha : a = 1 ∨ a = 2 := by
-        revert hh
-        revert a
-        decide
-      rw [Set.smul_set_subset_iff]
-      intro z (hz : z.re < 0)
-      change 0 < (cartGen 1 (Multiplicative.ofAdd a) • z).re
-      rcases ha with rfl | rfl
-      · rw [cartGen_one, ZMod.val_one, pow_one]
-        exact lamInf_re hz
-      · rw [cartGen_one, show (2 : ZMod 3).val = 2 from rfl, ← QuotientGroup.mk_pow]
-        exact lamInf_sq_re hz
-    · exact absurd rfl hij
-
 theorem S_eq_neg_lam1 : ModularGroup.S = -1 * lam1SL := by
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
@@ -820,39 +776,50 @@ theorem T_eq_lamInf_lam1 : ModularGroup.T = lamInfSL * lam1SL := by
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
-/-- `λ̇₁` and `λ̇_∞` generate `SL(2, ℤ)'`, since `S = −λ₁` and `T = λ_∞λ₁` generate
-`SL(2, ℤ)` (`SpecialLinearGroup.SL2Z_generators`). -/
+/-- `S·(ST)·S⁻¹ = TS = λ_∞` in `SL(2, ℤ)`. -/
+theorem S_mul_ST_mul_S_inv :
+    ModularGroup.S * (ModularGroup.S * ModularGroup.T) * ModularGroup.S⁻¹ = lamInfSL := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+/-- `lift cartGen` is `e` followed by the conjugation by `Ṡ`, where `e : ℤ/2 * ℤ/3 ≃ SL(2, ℤ)'`,
+`1 ↦ Ṡ`, `1 ↦ (ST)˙`, is lean-pool's `ModularGroup.exists_mulEquiv_freeProduct_quotient_center`
+(ping-pong on the irrationals): `Ṡ = λ̇₁` since `S = −λ₁`, and `Ṡ(ST)˙Ṡ⁻¹ = λ̇_∞`. -/
+theorem exists_mulEquiv_lift_cartGen :
+    ∃ e : Monoid.CoprodI CartFactor ≃* PSL(2, ℤ), Monoid.CoprodI.lift cartGen = e.toMonoidHom := by
+  obtain ⟨e, h0, h1⟩ := ModularGroup.exists_mulEquiv_freeProduct_quotient_center
+  have key (i : Fin 2) (f g : CartFactor i →* PSL(2, ℤ))
+      (h : f (Multiplicative.ofAdd 1) = g (Multiplicative.ofAdd 1)) : f = g := by
+    refine MonoidHom.ext fun x => ?_
+    obtain ⟨a, rfl⟩ : ∃ a : ZMod (i.val + 2), Multiplicative.ofAdd a = x := ⟨x.toAdd, rfl⟩
+    rw [← ZMod.natCast_zmod_val a, ← nsmul_one, ofAdd_nsmul, map_pow, map_pow, h]
+  refine ⟨e.trans (MulAut.conj (pslClass ModularGroup.S)),
+    Monoid.CoprodI.ext_hom _ _ (Fin.forall_fin_two.2 ⟨key 0 _ _ ?_, key 1 _ _ ?_⟩)⟩
+  · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, Monoid.CoprodI.lift_of, cartGen_zero,
+      ZMod.val_one, pow_one, MulEquiv.coe_toMonoidHom, MulEquiv.trans_apply, h0,
+      MulAut.conj_apply, mul_inv_cancel_right, S_eq_neg_lam1]
+    exact ((congrArg (· * pslClass lam1SL) pslClass_neg_one).trans (one_mul _)).symm
+  · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, Monoid.CoprodI.lift_of, cartGen_one,
+      ZMod.val_one, pow_one, MulEquiv.coe_toMonoidHom, MulEquiv.trans_apply, h1,
+      MulAut.conj_apply, ← S_mul_ST_mul_S_inv]
+    rfl
+
+/-- No relation beyond `λ̇₁² = λ̇_∞³ = 1` (`exists_mulEquiv_lift_cartGen`). -/
+theorem cartGen_injective : Function.Injective (Monoid.CoprodI.lift cartGen) := by
+  obtain ⟨e, he⟩ := exists_mulEquiv_lift_cartGen
+  rw [he]
+  exact e.injective
+
+/-- `λ̇₁` and `λ̇_∞` generate `SL(2, ℤ)'` (`exists_mulEquiv_lift_cartGen`). -/
 theorem cartGen_surjective : Function.Surjective (Monoid.CoprodI.lift cartGen) := by
-  have h0 : pslClass lam1SL ∈ (Monoid.CoprodI.lift cartGen).range :=
-    ⟨Monoid.CoprodI.of (i := 0) (Multiplicative.ofAdd 1), by
-      rw [Monoid.CoprodI.lift_of, cartGen_zero, ZMod.val_one, pow_one]⟩
-  have h1 : pslClass lamInfSL ∈ (Monoid.CoprodI.lift cartGen).range :=
-    ⟨Monoid.CoprodI.of (i := 1) (Multiplicative.ofAdd 1), by
-      rw [Monoid.CoprodI.lift_of, cartGen_one, ZMod.val_one, pow_one]⟩
-  intro y
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective y
-  have hg : g ∈ Subgroup.closure {ModularGroup.S, ModularGroup.T} :=
-    SpecialLinearGroup.SL2Z_generators ▸ Subgroup.mem_top g
-  suffices pslClass g ∈ (Monoid.CoprodI.lift cartGen).range from this
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · rw [S_eq_neg_lam1, pslClass, QuotientGroup.mk_mul, ← pslClass, pslClass_neg_one, one_mul]
-      exact h0
-    · rw [T_eq_lamInf_lam1, pslClass, QuotientGroup.mk_mul]
-      exact mul_mem h1 h0
-  | one => exact one_mem _
-  | mul x y _ _ hx hy =>
-    rw [pslClass, QuotientGroup.mk_mul]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    rw [pslClass, QuotientGroup.mk_inv]
-    exact inv_mem hx
+  obtain ⟨e, he⟩ := exists_mulEquiv_lift_cartGen
+  rw [he]
+  exact e.surjective
 
 /-- **Pages 27 and 36, (67)–(69).** `φ : 𝔊°_{3,∞} → SL(2, ℤ)'`, `ρ₁ ↦ λ̇₁`, `ρ_∞ ↦ λ̇_∞`,
 is an isomorphism: `SL(2, ℤ)' ≃ {λ̇₁, λ̇_∞ ∣ λ̇₁² = λ̇_∞³ = 1}`, the free product `ℤ/2 * ℤ/3`
 (`ρ₀ = (ρ_∞ρ₁)⁻¹` is eliminated by `ρ_∞ρ₁ρ₀ = 1`). The page knows no « démonstration par voie
-purement algébrique »; this one is the classical ping-pong on `ℍ`. -/
+purement algébrique »; this one is lean-pool's ping-pong on the irrationals. -/
 @[montpellier "79, 27, 36"]
 theorem page36_presentation : Function.Bijective (Monoid.CoprodI.lift cartGen) :=
   ⟨cartGen_injective, cartGen_surjective⟩
