@@ -22,9 +22,11 @@ computations for the relation (III).
 * `isSphereBraid_deform`: if (III) holds, the elements `c_i s_i^λ c_i⁻¹` satisfy the same relations,
   where the `c_i` are the partial products of the pentagon.
 
-That `ĜT` acts on such groups is known (Lochak–Schneps, Invent. Math. 127, page 572, with references
-to the appendix of Ihara–Matsumoto); the computations here were not taken from there. The
-consequences for `ĜT` are in `GTPentagonGroup`.
+That `ĜT` acts on such groups is known: Lochak–Schneps, *The Grothendieck–Teichmüller group and
+automorphisms of braid groups*, LMS Lecture Note Ser. 200 (1994), Lemma 7, pages 17–18, for the
+completion of `M(0, 5)` and an invertible pair with (I) and (II); see also Invent. Math. 127, page
+572, with references to the appendix of Ihara–Matsumoto. The computations here were not taken from
+there. The consequences for `ĜT` are in `GTPentagonGroup`.
 
 The proofs were produced by an AI and are checked by Lean; no person has reviewed them. No claim of
 novelty is made.

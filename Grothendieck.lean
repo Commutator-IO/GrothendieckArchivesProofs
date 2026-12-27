@@ -420,6 +420,8 @@ public import Grothendieck.GroupTheory.GTGroup
 public import Grothendieck.GroupTheory.GTInvertibility
 public import Grothendieck.GroupTheory.GTPentagon
 public import Grothendieck.GroupTheory.GTPentagonGroup
+public import Grothendieck.GroupTheory.GTPentagonK4
+public import Grothendieck.GroupTheory.GTPentagonProjection
 public import Grothendieck.GroupTheory.LoopGroupEndomorphisms
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder140_3Borel
