@@ -32,8 +32,9 @@ This file takes for universal covering of the punctured germ of `ℂ` at `0` the
 * `exists_piOne_surface`: for a point `x` of a surface, `D_x*` has a `1`-connected germ `T` over it
   such that `π₁(D_x*, T) ≃ ℤ`.
 
-Not formalised: the module of orientation `T_x`, the canonical isomorphism with it, and the
-equivalence of the category of the coverings with that of the sets with an action of the group.
+The equivalence of the category of the coverings with that of the sets with an action of the group
+is in `Folder140_4GermSurface`. Not formalised: the module of orientation `T_x` and the canonical
+isomorphism with it.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
