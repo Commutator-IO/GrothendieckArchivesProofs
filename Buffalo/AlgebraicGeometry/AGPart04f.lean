@@ -636,7 +636,7 @@ theorem prop_22295_representable {ι : Type*} (X : Over S) (U : ι → X.left.Op
 /-! ### Disjoint sums -/
 
 /-- The Zariski sheaf with one section over the empty scheme and none over the others. -/
-def emptySheaf (S : Scheme.{u}) : Sheaf (zariskiOver S) (Type u) :=
+def emptySheafOver (S : Scheme.{u}) : Sheaf (zariskiOver S) (Type u) :=
   ⟨{ obj := fun X => ULift.{u} (PLift (IsEmpty X.unop.left))
      map := fun p => ↾fun h => ⟨⟨⟨fun z => h.down.down.false (p.unop.left z)⟩⟩⟩
      map_id := fun _ => by ext; subsingleton
@@ -665,7 +665,7 @@ theorem isEmpty_of_isInitial {F E E' : Sheaf (zariskiOver S) (Type u)} (φ : E �
     rw [GrothendieckTopology.yonedaEquiv_apply]
     change φ.hom.app _ (a.hom.app _ (𝟙 X)) = ψ.hom.app _ (b.hom.app _ (𝟙 X))
     rw [ha, hb, h]
-  exact ((pullback.lift a b hab ≫ hI.to (emptySheaf S)).hom.app (op X) (𝟙 X)).down.down
+  exact ((pullback.lift a b hab ≫ hI.to (emptySheafOver S)).hom.app (op X) (𝟙 X)).down.down
 
 /-- thSz9ZHDK9o-17192 (4:46:32) [prop] A family of monomorphisms `F_i ⟶ F` of Zariski sheaves on
 schemes over `S` makes `F` the sum of the `F_i` as soon as `F_i ×_F F_j` is initial for `i ≠ j` and

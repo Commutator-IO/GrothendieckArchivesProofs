@@ -40,20 +40,20 @@ variable {S : Scheme.{u}}
 
 /-- The functor of points of schemes over `S`, on affine schemes over `S`:
 `X ↦ (R ↦ Hom_S(Spec R, X))`. -/
-def ptsOver (S : Scheme.{u}) : Over S ⥤ (AffineOver S)ᵒᵖ ⥤ Type u :=
+def ptsOverBase (S : Scheme.{u}) : Over S ⥤ (AffineOver S)ᵒᵖ ⥤ Type u :=
   (zariskiOver S).yoneda ⋙ (affineToOver S).sheafPushforwardContinuous (Type u) (zariskiAffine S)
     (zariskiOver S) ⋙ sheafToPresheaf _ _
 
-theorem ptsOver_obj (X : Over S) (T : AffineOver S) :
-    ((ptsOver S).obj X).obj (op T) = ((affineToOver S).obj T ⟶ X) :=
+theorem ptsOverBase_obj (X : Over S) (T : AffineOver S) :
+    ((ptsOverBase S).obj X).obj (op T) = ((affineToOver S).obj T ⟶ X) :=
   rfl
 
-instance : (ptsOver S).Full := by
-  dsimp only [ptsOver]
+instance : (ptsOverBase S).Full := by
+  dsimp only [ptsOverBase]
   infer_instance
 
-instance : (ptsOver S).Faithful := by
-  dsimp only [ptsOver]
+instance : (ptsOverBase S).Faithful := by
+  dsimp only [ptsOverBase]
   infer_instance
 
 section Algebras
@@ -108,7 +108,7 @@ instance : (specAlg k).IsEquivalence where
 /-- The functor of points of the schemes over `k`, on `k`-algebras:
 `X ↦ (A ↦ X(A) = Hom_k(Spec A, X))`. -/
 def ptsAlg : Over (Spec (.of k)) ⥤ CommAlgCat.{u} k ⥤ Type u :=
-  ptsOver (Spec (.of k)) ⋙ (Functor.whiskeringLeft _ _ _).obj (specAlg k)
+  ptsOverBase (Spec (.of k)) ⋙ (Functor.whiskeringLeft _ _ _).obj (specAlg k)
 
 theorem ptsAlg_obj (X : Over (Spec (.of k))) (A : CommAlgCat.{u} k) :
     ((ptsAlg k).obj X).obj A =
