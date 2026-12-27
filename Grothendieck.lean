@@ -268,6 +268,7 @@ public import Grothendieck.NumberTheory.Folder15WeilNumbers
 public import Grothendieck.NumberTheory.Folder6
 public import Grothendieck.NumberTheory.Folder6WeilPolynomial
 public import Grothendieck.NumberTheory.Folder78
+public import Grothendieck.NumberTheory.Folder78Complements
 public import Grothendieck.NumberTheory.Folder78Contours
 public import Grothendieck.NumberTheory.Folder78ContourCat
 public import Grothendieck.NumberTheory.Folder78Cyclotomic
