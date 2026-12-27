@@ -59,7 +59,7 @@ local notation "Ẑ" => GTInvertibility.ZHat
 /-- The conjugate `k z k⁻¹` of an element `z` of `Π̂_{0,3}`. -/
 def conjKer (k : E) (z : θ.ker) : θ.ker := ⟨k * z * k⁻¹, θ.normal_ker.conj_mem _ z.property k⟩
 
-/-- Page 58: `h_0 = σ_∞(g_0)⁻¹ g_0`, as an element of `Π̂_{0,3}`. -/
+/-- Page 57, (8): `h_0 = σ_∞(g_0)⁻¹ g_0`, as an element of `Π̂_{0,3}`. -/
 def hZero (σ : E) (g₀ : θ.ker) : θ.ker := (conjKer σ g₀)⁻¹ * g₀
 
 /-- Pages 58 and 62, (11) and (29): `g_∞ = g_0 l_0^{-γ} ρ⁻¹(h_0)`. -/

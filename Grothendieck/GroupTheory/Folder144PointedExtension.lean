@@ -30,7 +30,8 @@ need not be identified in the types; `ArrowGroupoid.Act` is an action of `G` by 
 
 ## References
 
-* A. Grothendieck, folder 144, p. 172, transcription `transcripts/144/batch-09.fr.tex`.
+* A. Grothendieck, folder 144, p. 172, transcription `transcripts/144/batch-09.fr.tex`. The page
+  number is that of the edition; the pencilled number is one more. The facsimile was read.
 -/
 
 @[expose] public section

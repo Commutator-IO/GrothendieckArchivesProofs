@@ -46,7 +46,7 @@ tetrahedra, and the real structures.
 ## References
 
 * A. Grothendieck, folder 148, pp. 33–34, 36, 38, transcription `transcripts/148/batch-02.fr.tex`.
-  The facsimile was read for pp. 34 and 38.
+  The facsimile was read.
 -/
 
 @[expose] public section
@@ -414,9 +414,10 @@ variable [IsAlgClosed k] [CharZero k]
 * `ν = 3` and `K` is `μ₃` with the two poles;
 * `ν = 2` and `K` is `{0, ± 1, ± √λ}`, with `λ ≠ 0, 1`.
 
-The pole of the second case is `0`; the page takes `∞` on p. 33 and `0` on p. 34. The page takes `g`
-of maximal order, which is not needed. The first three cases give one system up to isomorphism. The
-groups of automorphisms, `𝔻₅`, `ℤ/4` and `𝔻₃`, are not computed. -/
+The pole of the second case is `0`; on p. 33 the sign for it is written over
+another and cannot be read for certain, `∞` or `0`; p. 34 has `0` for the case `ν = 2`. The page
+takes `g` of maximal order, which is not needed. The first three cases give one system up to
+isomorphism. The groups of automorphisms, `𝔻₅`, `ℤ/4` and `𝔻₃`, are not computed. -/
 @[montpellier "148, 33–34"]
 theorem five_points_classification (hV : finrank k V = 2) (g : LinearMap.GeneralLinearGroup k V)
     (hg : ∃ x : ℙ k V, g • x ≠ x) (K : Finset (ℙ k V)) (hK : K.card = 5)

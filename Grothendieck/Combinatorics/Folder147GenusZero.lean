@@ -36,7 +36,7 @@ What is not proved: that these types are those of the strata of the multiplicity
 ## References
 
 * A. Grothendieck, folder 147, pp. 60–61, 73–74, transcriptions `transcripts/147/batch-03.fr.tex`
-  and `batch-04.fr.tex` (the facsimile was not read).
+  and `batch-04.fr.tex` (the facsimile was read).
 -/
 
 @[expose] public noncomputable section

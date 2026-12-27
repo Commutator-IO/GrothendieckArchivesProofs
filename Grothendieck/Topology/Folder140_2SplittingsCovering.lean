@@ -15,7 +15,7 @@ import Grothendieck.Attr
 A group `Γ` operates by homeomorphisms on a space `U`, and `q : Ũ → U` is a covering with `Ũ`
 simply connected and locally path connected. We construct the extension `1 → π → ℰ → Γ → 1` of
 page 139, and prove that it satisfies the formal hypotheses of `Folder140_2Splittings`; so the
-« Théorème » of pages 139 and 140 holds for it (`theoreme`).
+statement of pages 139 and 140 holds for it (`theoreme`); its title « Théorème » is struck out.
 
 * `Lifts q Γ` is the group `ℰ`: the pairs of a homeomorphism `e` of `Ũ` and of a `γ` in `Γ` such
   that `e` lifts the operation of `γ`. The page says that `ℰ` operates faithfully on `Ũ`. It has
@@ -125,8 +125,8 @@ theorem isExtAction (hq : IsCoveringMap q) (hs : Surjective q) :
     have h2 := lift_unique hq n.val.fst.continuous continuous_id h1 (e := x) hx
     exact Subtype.ext (Prod.ext (Homeomorph.ext (congrFun h2)) hn)
 
-/-- **Pages 139–140**, « Théorème »: the map `(*)` from `U^Γ` to the classes of `π`-conjugation of
-splittings of `ℰ → Γ`; the points with the class of `Γ'` are the images of those of `Ũ^{Γ'}`, and
+/-- **Pages 139–140**, first statement: the map `(*)` from `U^Γ` to the classes of `π`-conjugation
+of splittings of `ℰ → Γ`; the points with the class of `Γ'` are the images of those of `Ũ^{Γ'}`, and
 the class is in the image if and only if `Ũ^{Γ'} ≠ ∅`; and the equivalence of the conditions a)
 and b) of page 140. -/
 @[montpellier "140-2, 140"]

@@ -155,7 +155,9 @@ lemma exists_second_form {R : Type*} [CommRing R] : ∃ m : GL (Fin 2) R, m.val.
   group
 
 /-- Page 110, the question 3° over `Ẑ`, with the two forms of the page: `ξ` of determinant `1` is
-`λ ρ(λ)⁻¹` or `λ (-l_0⁻¹) ρ(λ)⁻¹`, with `λ ∈ SL(2, Ẑ)`, if and only if `C + D - B = 1`. -/
+`λ ρ(λ)⁻¹` or `λ (-l_0⁻¹) ρ(λ)⁻¹`, with `λ ∈ SL(2, Ẑ)`, if and only if `C + D - B = 1`. On the page
+the index of `l` is written over and may be `1`; since `ρ(l_0) = l_1`, the change of `λ` into
+`λ l_0` passes from `-l_1⁻¹` to `-l_0⁻¹`, so that the statement is the same. -/
 @[montpellier "140-3, 110"]
 theorem exists_form_zHat {A B C D : ZHat} (h1 : A * D - B * C = 1) :
     C + D - B = 1 ↔ ∃ l : GL (Fin 2) ZHat, l.val.det = 1 ∧

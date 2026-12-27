@@ -97,7 +97,8 @@ lemma isCocycle_iff_coeff (g : GL (Fin 2) R) {a b c d δ t : R} (hg : g.val = !!
 
 /-- Page 109, the proposition, over an integral domain: `g ρ(g) ρ²(g) = 1` if and only if `δ³ = 1`
 and one of two cases holds, 1° `c + d - b = 1/δ`, 2° `g = -δ' ρ⁻¹`, where `δ' = 1/δ = δ²`. In 1° the
-page writes `1` for `1/δ`; see the header. -/
+page writes `1` for `1/δ`; see the header. In 2° the page also writes out the matrix of `ρ⁻¹`, with
+the opposite signs in its first row; the formula `-δ' ρ⁻¹` is the right one. -/
 @[montpellier "140-3, 109"]
 theorem isCocycle_iff [IsDomain R] (g : GL (Fin 2) R) {a b c d δ : R} (hg : g.val = !![a, b; c, d])
     (hδ : a * d - b * c = δ) :

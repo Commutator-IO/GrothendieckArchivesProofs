@@ -23,7 +23,7 @@ form `Cover Z`, the groupoid with set of objects `Z` and one arrow between two o
 
 The page defines `β` and does not write the proof that `𝓔 → G` is surjective, which is the lifting
 of the automorphisms of `Π` to `Π̃` (`exists_lift`). The proofs are ours. The equivalence is proved
-on the objects of the two categories; their morphisms are not treated.
+here on the objects of the two categories; their morphisms are in `Folder143Categories`.
 
 ## Main results
 
