@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Algebra.Bilinear
 public import Mathlib.RingTheory.Nilpotent.Lemmas
 public import Mathlib.RingTheory.PowerSeries.Log
 public import Mathlib.RingTheory.PowerSeries.Trunc
+public import Mathlib.LinearAlgebra.TensorProduct.Quotient
 import Grothendieck.Attr
 
 /-!
@@ -50,6 +51,8 @@ Statements of « Exponentielles (en car. 0) », folder 68, pp. 35–45.
 * (p. 35, Exemples 1, 2) `J𝔸`, `J` a nil ideal of `K`, satisfies the conditions of the
   Remarques and is the kernel of `𝔸 → 𝔸 / J𝔸` (`page35_ex1`); for `J` nilpotent and `M` a
   `K`-module, `exp` maps `{u ∣ u(M) ⊂ JM}` onto `{u ∣ (u − 1)(M) ⊂ JM}` (`page35_ex2`).
+* (p. 35, Exemple 2) `u ⊗_K K/J = 0` iff `u(M) ⊂ JM`, and `u ⊗_K K/J = id` iff
+  `(u − 1)(M) ⊂ JM` (`page35_ex2_tensor`).
 * (p. 45, second Corollary) for a `K`-algebra `A` and a nilpotent derivation `Θ`, `exp Θ` is a
   `K`-automorphism iff `Θ` is a `K`-derivation (`page45_cor_K`): `Θ` and `exp Θ` commute with
   the same endomorphisms, `Θ` being `log(exp Θ)`.
@@ -355,7 +358,7 @@ end Modules
 open IsNilpotent in
 /-- **Page 35, Th. 1, 1), injectivity.** `exp : N(𝔸) → 1 + N(𝔸)` is injective. Through the left
 multiplications, from `exp_injective_end`; the surjectivity, which the page obtains from the
-logarithm `log(1 + y) = Σ (−1)ⁿ⁺¹ yⁿ/n`, is not formalised. -/
+logarithm `log(1 + y) = Σ (−1)ⁿ⁺¹ yⁿ/n`, is `page35_bijective` (through `logOneAdd`). -/
 @[montpellier "68, 35"]
 theorem page35_injective {A : Type*} [Ring A] [Algebra ℚ A] {x y : A} (hx : IsNilpotent x)
     (hy : IsNilpotent y) (h : exp x = exp y) : x = y := by
@@ -613,7 +616,7 @@ open IsNilpotent in
 /-- **Page 44, Proposition, 2), in part.** For a derivation `Θ` of `A` with `Θ^{n+1} = 0`,
 `exp Θ` is an automorphism of the algebra `A` with `(exp Θ − id)^{n+1} = 0`; and `Θ ↦ exp Θ` is
 injective on nilpotent derivations. The surjectivity onto the automorphisms `u` with
-`(u − id)^{n+1} = 0` needs the logarithm, and is not formalised. -/
+`(u − id)^{n+1} = 0`, through the logarithm, is `page44_prop2_surj`. -/
 @[montpellier "68, 44"]
 theorem page44_prop2 (n : ℕ) :
     (∀ Θ : Derivation ℚ A A, (Θ : Module.End ℚ A) ^ (n + 1) = 0 →
@@ -892,6 +895,37 @@ theorem page35_ex2 {M : Type*} [Algebra ℚ K] [AddCommGroup M] [Module K M] [Mo
     rw [_root_.pow_succ', mul_apply_eq_comp]
     exact hu _
   exact ⟨hN, page35_subspace L hN hp⟩
+
+open TensorProduct in
+/-- **Page 35, Exemple 2, the descriptions through `K₀ = K/J`.** For `u ∈ End_K(M)`:
+`u ⊗_K K₀ = 0` iff `u(M) ⊂ JM`, and `u ⊗_K K₀ = id_{M₀}` iff `(u − 1)(M) ⊂ JM`; so
+`L = {u ∣ u ⊗_K K₀ = 0} = {u ∣ u(M) ⊂ JM}` and `1 + L = {u ∣ u ⊗_K K₀ = id}`. -/
+@[montpellier "68, 35"]
+theorem page35_ex2_tensor {M : Type*} [AddCommGroup M] [Module K M] (J : Ideal K)
+    (u : Module.End K M) :
+    (u.rTensor (K ⧸ J) = 0 ↔ ∀ m, u m ∈ J • (⊤ : Submodule K M)) ∧
+    (u.rTensor (K ⧸ J) = LinearMap.id ↔ ∀ m, (u - 1) m ∈ J • (⊤ : Submodule K M)) := by
+  have key : ∀ v : Module.End K M,
+      v.rTensor (K ⧸ J) = 0 ↔ ∀ m, v m ∈ J • (⊤ : Submodule K M) := fun v => by
+    let e := tensorQuotEquivQuotSMul M J
+    constructor
+    · intro h m
+      have h1 := LinearMap.congr_fun h (m ⊗ₜ Ideal.Quotient.mk J 1)
+      rw [LinearMap.rTensor_tmul, LinearMap.zero_apply] at h1
+      have h2 := congrArg e h1
+      rw [tensorQuotEquivQuotSMul_tmul_mk, map_zero, one_smul] at h2
+      exact (Submodule.Quotient.mk_eq_zero _).1 h2
+    · intro h
+      refine TensorProduct.ext' fun m c => ?_
+      obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective c
+      rw [LinearMap.rTensor_tmul, LinearMap.zero_apply]
+      refine e.injective ?_
+      rw [tensorQuotEquivQuotSMul_tmul_mk, map_zero]
+      exact (Submodule.Quotient.mk_eq_zero _).2 (Submodule.smul_mem _ r (h m))
+  refine ⟨key u, ?_⟩
+  rw [← key, LinearMap.rTensor_sub, sub_eq_zero]
+  change _ ↔ _ = (LinearMap.id : Module.End K M).rTensor (K ⧸ J)
+  rw [LinearMap.rTensor_id]
 
 end Examples
 
