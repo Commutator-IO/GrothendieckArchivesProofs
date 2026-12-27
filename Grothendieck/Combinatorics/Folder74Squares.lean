@@ -9,7 +9,7 @@ public import Grothendieck.Combinatorics.Folder74Positions
 import Grothendieck.Attr
 
 /-!
-# Folder 74: squares in a pavé (pages 81–82)
+# Folder 74: squares in a pavé (pages 81–85)
 
 `X` is a pavé (a grid `3 × 3`) of the cubic graph `Folder69.C`. A *square* of `X` is an induced
 4-cycle: four vertices each linked to exactly two of the others.
@@ -20,6 +20,9 @@ import Grothendieck.Attr
   columns), and `page81_centre`: `a` is the *centre* of its square, the only vertex of `X` outside
   it linked to none of its vertices; so squares and vertices correspond.
 * `page81_triad`: two non-linked vertices of `X` lie in a unique triad of `X`.
+* `page84_antisquares`, `page85_four`, `page85_square`: the anti-squares (sums of two segments)
+  of `X` are the `star X a ∖ {a}`, so `C ↦ X ∖ (C ∪ {centre})` is a bijection from the squares
+  onto the anti-squares; an anti-square lies in exactly four pavés, a square in only one.
 * `page82_sides`, `page82_opp`: the four vertices of `Y = X ∖ (C ∪ {a})` (`C` the square of
   centre `a`) are linked to `a` and each to exactly two vertices of `C`, which form a side; two
   vertices of `Y` are linked if and only if their sides are opposite (disjoint).
@@ -30,11 +33,12 @@ The kernel computes on `X₀`; the general statements are moved by automorphisms
 
 ## Not formalised
 
-The isomorphisms `Car_d ≃ tria pt`, `Car_s ≃ tria ép` and the diagram of the sets of hexagons.
+The isomorphisms `Car_d ≃ tria pt`, `Car_s ≃ tria ép` and the diagram of the sets of hexagons;
+the universal property `Pl(Pav(C), 𝒳) ≃ Pl(C, 𝒳)` and `Pav(C)° ≃ Pav(C*)` of p. 84.
 
 ## References
 
-* A. Grothendieck, folder 74, pp. 81–82; modernised reading `transcripts/74/74.modern.tex`
+* A. Grothendieck, folder 74, pp. 81–85; modernised reading `transcripts/74/74.modern.tex`
 -/
 
 @[expose] public section
@@ -193,5 +197,101 @@ theorem page82_opp {X : Finset (Fin 27)} (hX : X ∈ paves) {a : Fin 27} (ha : a
   simp only [Finset.forall_mem_image, fimg, Finset.disjoint_image h.injective, h.map_adj_iff,
     h.injective.ne_iff]
   exact opp_X₀ a ha'
+
+/-! ## Anti-squares (pages 84–85) -/
+
+/-- An anti-square: four vertices, each linked to exactly one of the others (a sum of two
+segments). -/
+def IsAntiSquare (S : Finset (Fin 27)) : Prop :=
+  S.card = 4 ∧ ∀ x ∈ S, (S.filter (C.Adj x)).card = 1
+
+instance : DecidablePred IsAntiSquare := fun _ => inferInstanceAs (Decidable (_ ∧ _))
+
+theorem isAntiSquare_image (h : C ≃g C) (S : Finset (Fin 27)) :
+    IsAntiSquare (S.image h) ↔ IsAntiSquare S := by
+  rw [IsAntiSquare, IsAntiSquare, Finset.card_image_of_injective _ h.injective,
+    Finset.forall_mem_image]
+  simp only [fimg, Finset.card_image_of_injective _ h.injective]
+
+theorem anti_X₀ : ∀ p ∈ X₀, ∀ q ∈ X₀, ∀ r ∈ X₀, ∀ s ∈ X₀,
+    (insert p {q, r, s} : Finset (Fin 27)).card = 4 →
+    (∀ x ∈ (insert p {q, r, s} : Finset (Fin 27)),
+      ((insert p {q, r, s} : Finset (Fin 27)).filter (C.Adj x)).card = 1) →
+    ∃ a ∈ X₀, (insert p {q, r, s} : Finset (Fin 27)) = (star X₀ a).erase a := by
+  decide +kernel
+
+theorem anti_star_X₀ : ∀ a ∈ X₀, IsAntiSquare ((star X₀ a).erase a) := by
+  decide +kernel
+
+theorem antiSq_X₀ {S : Finset (Fin 27)} (hS : S ⊆ X₀) :
+    IsAntiSquare S ↔ ∃ a ∈ X₀, S = (star X₀ a).erase a := by
+  constructor
+  · rintro ⟨h4, h1⟩
+    obtain ⟨p, hp⟩ : S.Nonempty := Finset.card_pos.1 (by omega)
+    have h3 : (S.erase p).card = 3 := by
+      rw [Finset.card_erase_of_mem hp, h4]
+    obtain ⟨q, r, s, -, -, -, e⟩ := Finset.card_eq_three.1 h3
+    have eS : S = insert p {q, r, s} := by
+      rw [← e, Finset.insert_erase hp]
+    have mem : ∀ x ∈ S.erase p, x ∈ X₀ := fun x hx => hS (Finset.mem_of_mem_erase hx)
+    rw [e] at mem
+    rw [eS] at h4 h1 ⊢
+    exact anti_X₀ p (hS hp) q (mem q (by simp only [Finset.mem_insert, true_or]))
+      r (mem r (by simp only [Finset.mem_insert, Finset.mem_singleton, true_or, or_true]))
+      s (mem s (by simp only [Finset.mem_insert, Finset.mem_singleton, or_true])) h4 h1
+  · rintro ⟨a, ha, rfl⟩
+    exact anti_star_X₀ a ha
+
+/-- **Pages 84–85.** The anti-squares of a pavé `X` are the sets `Y = star X a ∖ {a}`, `a ∈ X`;
+with `page81_squares`, `C ↦ X ∖ (C ∪ {centre})` is a bijection from the squares of `X` onto its
+anti-squares. -/
+@[montpellier "74, 84"]
+theorem page84_antisquares {X : Finset (Fin 27)} (hX : X ∈ paves) {S : Finset (Fin 27)}
+    (hS : S ⊆ X) : IsAntiSquare S ↔ ∃ a ∈ X, S = (star X a).erase a := by
+  obtain ⟨h, rfl⟩ := pave_transitive hX
+  have hS' : S = (S.image h.symm).image h := (symm_image h S).symm
+  have hsub : S.image h.symm ⊆ X₀ := fun x hx => by
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.1 hx
+    obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 (hS hy)
+    rwa [h.symm_apply_apply]
+  rw [hS', isAntiSquare_image, antiSq_X₀ hsub]
+  constructor
+  · rintro ⟨a, ha, e⟩
+    exact ⟨h a, Finset.mem_image_of_mem _ ha, by rw [e, y_img]⟩
+  · rintro ⟨b, hb, e⟩
+    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hb
+    rw [y_img] at e
+    exact ⟨a, ha, Finset.image_injective h.injective e⟩
+
+theorem four_X₀ : ∀ a ∈ X₀,
+    (Finset.univ.filter fun i => (star X₀ a).erase a ⊆ pv i).card = 4 := by
+  decide +kernel
+
+theorem one_X₀ : ∀ a ∈ X₀, (Finset.univ.filter fun i => X₀ \ star X₀ a ⊆ pv i).card = 1 := by
+  decide +kernel
+
+theorem sub_image (h : C ≃g C) (S Y : Finset (Fin 27)) : S.image h ⊆ Y.image h ↔ S ⊆ Y :=
+  Finset.image_subset_image_iff h.injective
+
+/-- **Page 85.** An anti-square of a pavé lies in exactly four pavés (« NB »). -/
+@[montpellier "74, 85"]
+theorem page85_four {X : Finset (Fin 27)} (hX : X ∈ paves) {a : Fin 27} (ha : a ∈ X) :
+    (paves.filter ((star X a).erase a ⊆ ·)).card = 4 := by
+  obtain ⟨h, rfl⟩ := pave_transitive hX
+  obtain ⟨a, ha', rfl⟩ := Finset.mem_image.1 ha
+  rw [y_img, card_transport h _ (((star X₀ a).erase a) ⊆ ·) fun Y => sub_image h _ Y,
+    card_filter_paves]
+  exact four_X₀ a ha'
+
+/-- **Page 85.** A square of a pavé lies in no other pavé: the pavé it generates is unique, and a
+square determines the pointed pavé `(X, centre)`. -/
+@[montpellier "74, 85"]
+theorem page85_square {X : Finset (Fin 27)} (hX : X ∈ paves) {a : Fin 27} (ha : a ∈ X) :
+    (paves.filter (X \ star X a ⊆ ·)).card = 1 := by
+  obtain ⟨h, rfl⟩ := pave_transitive hX
+  obtain ⟨a, ha', rfl⟩ := Finset.mem_image.1 ha
+  rw [sq_img, card_transport h _ ((X₀ \ star X₀ a) ⊆ ·) fun Y => sub_image h _ Y,
+    card_filter_paves]
+  exact one_X₀ a ha'
 
 end Grothendieck.Folder74Squares
