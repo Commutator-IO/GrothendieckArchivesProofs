@@ -11,6 +11,9 @@ public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.GroupWithZero.Units.Fintype
+public import Mathlib.LinearAlgebra.Orientation
+public import Mathlib.LinearAlgebra.Basis.Fin
+public import Mathlib.LinearAlgebra.Alternating.Curry
 import Grothendieck.Attr
 
 /-!
@@ -45,6 +48,12 @@ opposite half-spaces is used only for existence, through the action of `diag(1, 
 * `PreTheory.card`: the « Cor. » of axiom 1) of page 49 — for the axioms as first written
   (`PreTheory`, `Theory` without `card`), `card Ω(V) = 2` follows from `Ω(0) ≃ {±1}` and the
   bijectivity of the Stokes maps, by induction on the dimension; so `PreTheory.toTheory`.
+* `exists_theory`: Th. c), « Existence d'une théorie de l'orientation ? », a question on the
+  page — the usual orientations form a theory (`Model.theory`), so the statements above are
+  not vacuous. `Ω(V)` is Mathlib's `Orientation ℝ V (Fin (finrank ℝ V))`, `GL` acts by
+  transport, and `St_H [n, b] = [b]` for `n` pointing out of `H` and `b` a basis of `W`
+  (« outward normal first »); the axioms are checked on bases, through
+  `det_{(n, b)} (n', b') = (f n' / f n) det_b b'` (`Model.det_cons`).
 
 ## Implementation notes
 
@@ -69,7 +78,7 @@ transported to every `V` by a chart (`phi_eq`: independent of the chart).
 
 ## Not formalised
 
-Existence of a theory, c), is not part of the claim and is not proved.
+The reformulation of p. 51 in terms of `(Ω_n)`, `ε_n : GL(n, ℝ) → ℤ/2` and `ω_n ≃ ω_{n−1}`.
 
 ## References
 
@@ -914,5 +923,320 @@ def toTheory : Theory where
   St_neg := T.St_neg
 
 end PreTheory
+
+/-! ## A model: the usual orientations (page 49, Th. c)) -/
+
+namespace Model
+
+variable {V V₂ : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
+  [AddCommGroup V₂] [Module ℝ V₂] [FiniteDimensional ℝ V₂]
+
+/-- `Ω(V)`: the usual orientations of `V`, rays of nonzero alternating forms of top degree. -/
+abbrev Om (V : Type) [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V] : Type :=
+  Orientation ℝ V (Fin (finrank ℝ V))
+
+/-- The action of a linear isomorphism on orientations. -/
+noncomputable def mapO (e : V ≃ₗ[ℝ] V₂) (ω : Om V) : Om V₂ :=
+  Orientation.reindex ℝ V₂ (finCongr e.finrank_eq) (Orientation.map _ e ω)
+
+theorem mapO_orientation (e : V ≃ₗ[ℝ] V₂) (b : Basis (Fin (finrank ℝ V)) ℝ V) :
+    mapO e b.orientation = ((b.map e).reindex (finCongr e.finrank_eq)).orientation := by
+  rw [mapO, Basis.orientation_reindex, Basis.orientation_map]
+
+theorem mapO_neg (e : V ≃ₗ[ℝ] V₂) (ω : Om V) : mapO e (-ω) = -mapO e ω := by
+  rw [mapO, mapO, Orientation.map_neg, Orientation.reindex_neg]
+
+theorem eq_or_neg (ω : Om V) :
+    ω = (Module.finBasis ℝ V).orientation ∨ ω = -(Module.finBasis ℝ V).orientation :=
+  (Module.finBasis ℝ V).orientation_eq_or_eq_neg ω
+
+/-- A property of orientations stable under `-` holds if it holds for one basis. -/
+theorem induction {P : Om V → Prop} (b : Basis (Fin (finrank ℝ V)) ℝ V)
+    (h₁ : P b.orientation) (h₂ : ∀ ω, P ω → P (-ω)) (ω : Om V) : P ω := by
+  rcases b.orientation_eq_or_eq_neg ω with rfl | rfl
+  · exact h₁
+  · exact h₂ _ h₁
+
+theorem mapO_refl (ω : Om V) : mapO (LinearEquiv.refl ℝ V) ω = ω := by
+  refine induction (P := fun ω => mapO (LinearEquiv.refl ℝ V) ω = ω) (Module.finBasis ℝ V) ?_
+    (fun ω h => by rw [mapO_neg, h]) ω
+  rw [mapO_orientation]
+  congr 1
+  exact Basis.eq_of_apply_eq fun i => by simp [Basis.map_apply]
+
+theorem mapO_trans {V₃ : Type} [AddCommGroup V₃] [Module ℝ V₃] [FiniteDimensional ℝ V₃]
+    (e₁ : V ≃ₗ[ℝ] V₂) (e₂ : V₂ ≃ₗ[ℝ] V₃) (ω : Om V) :
+    mapO (e₁.trans e₂) ω = mapO e₂ (mapO e₁ ω) := by
+  refine induction (P := fun ω => mapO (e₁.trans e₂) ω = mapO e₂ (mapO e₁ ω))
+    (Module.finBasis ℝ V) ?_ (fun ω h => by rw [mapO_neg, mapO_neg, mapO_neg, h]) ω
+  rw [mapO_orientation, mapO_orientation, mapO_orientation]
+  congr 1
+  exact Basis.eq_of_apply_eq fun i => by simp [Basis.reindex_apply, Basis.map_apply]
+
+theorem card_Om (V : Type) [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V] :
+    Nat.card (Om V) = 2 :=
+  Nat.card_eq_two_iff.2 ⟨_, _, Module.Ray.ne_neg_self (Module.finBasis ℝ V).orientation,
+    Set.eq_univ_of_forall fun ω => (eq_or_neg ω).elim (fun h => Or.inl h) fun h => Or.inr h⟩
+
+open scoped Classical in
+/-- `Ω(0) ≃ {±1}`. -/
+noncomputable def zeroO : Om (Fin 0 → ℝ) ≃ ℤˣ where
+  toFun ω := if ω = (Module.finBasis ℝ (Fin 0 → ℝ)).orientation then 1 else -1
+  invFun u := if u = 1 then (Module.finBasis ℝ (Fin 0 → ℝ)).orientation
+    else -(Module.finBasis ℝ (Fin 0 → ℝ)).orientation
+  left_inv ω := by
+    have hne := Module.Ray.ne_neg_self (Module.finBasis ℝ (Fin 0 → ℝ)).orientation
+    rcases eq_or_neg ω with h | h <;> dsimp only <;> split_ifs <;> simp_all
+  right_inv u := by
+    have hne := Module.Ray.ne_neg_self (Module.finBasis ℝ (Fin 0 → ℝ)).orientation
+    have h1 : (-1 : ℤˣ) ≠ 1 := by decide
+    rcases Int.units_eq_one_or u with h | h <;> dsimp only <;> split_ifs <;> simp_all
+
+/-! ### Stokes maps: the outward vector first -/
+
+omit [FiniteDimensional ℝ V] in
+theorem cons_hli {W : Submodule ℝ V} {f : V →ₗ[ℝ] ℝ} (hk : LinearMap.ker f = W) {v : V}
+    (hv : f v ≠ 0) : ∀ c : ℝ, ∀ x ∈ W, c • v + x = 0 → c = 0 := fun c x hx h => by
+  rw [← hk, LinearMap.mem_ker] at hx
+  have := congrArg f h
+  rw [map_add, map_smul, hx, map_zero, add_zero, smul_eq_mul] at this
+  exact (mul_eq_zero.1 this).resolve_right hv
+
+omit [FiniteDimensional ℝ V] in
+theorem cons_hsp {W : Submodule ℝ V} {f : V →ₗ[ℝ] ℝ} (hk : LinearMap.ker f = W) {v : V}
+    (hv : f v ≠ 0) : ∀ z : V, ∃ c : ℝ, z + c • v ∈ W := fun z =>
+  ⟨-(f z / f v), by
+    rw [← hk, LinearMap.mem_ker, map_add, map_smul, smul_eq_mul, neg_mul, div_mul_cancel₀ _ hv,
+      add_neg_cancel]⟩
+
+/-- The basis `(v, b)` of `V`, for `b` a basis of the hyperplane `W = ker f` and `f v ≠ 0`. -/
+noncomputable def cons {W : Submodule ℝ V} {f : V →ₗ[ℝ] ℝ} (hk : LinearMap.ker f = W) {v : V}
+    (hv : f v ≠ 0) {k : ℕ} (b : Basis (Fin k) ℝ W) : Basis (Fin (k + 1)) ℝ V :=
+  Basis.mkFinCons v b (cons_hli hk hv) (cons_hsp hk hv)
+
+omit [FiniteDimensional ℝ V] in
+theorem coe_cons {W : Submodule ℝ V} {f : V →ₗ[ℝ] ℝ} (hk : LinearMap.ker f = W) {v : V}
+    (hv : f v ≠ 0) {k : ℕ} (b : Basis (Fin k) ℝ W) :
+    (cons hk hv b : Fin (k + 1) → V) = Fin.cons v ((↑) ∘ b) :=
+  Basis.coe_mkFinCons _ _ _ _
+
+omit [FiniteDimensional ℝ V] in
+theorem cons_congr {W : Submodule ℝ V} {f f' : V →ₗ[ℝ] ℝ} (hk : LinearMap.ker f = W)
+    (hk' : LinearMap.ker f' = W) {v : V} (hv : f v ≠ 0) (hv' : f' v ≠ 0) {k : ℕ}
+    (b : Basis (Fin k) ℝ W) : cons hk hv b = cons hk' hv' b :=
+  Basis.eq_of_apply_eq fun i => by rw [coe_cons, coe_cons]
+
+theorem finrank_eq {W : Submodule ℝ V} {f : V →ₗ[ℝ] ℝ} (hk : LinearMap.ker f = W) {v : V}
+    (hv : f v ≠ 0) : finrank ℝ W + 1 = finrank ℝ V :=
+  ((finrank_eq_card_basis (cons hk hv (Module.finBasis ℝ W))).trans (Fintype.card_fin _)).symm
+
+/-- `det_{(v, b)} (v', b') = (f v' / f v) det_b b'`. -/
+theorem det_cons {W : Submodule ℝ V} {f : V →ₗ[ℝ] ℝ} (hk : LinearMap.ker f = W) {v v' : V}
+    (hv : f v ≠ 0) (hv' : f v' ≠ 0) {k : ℕ} (b b' : Basis (Fin k) ℝ W) :
+    (cons hk hv b).det (cons hk hv' b') = f v' / f v * b.det b' := by
+  have hw : v' - (f v' / f v) • v ∈ W := by
+    rw [← hk, LinearMap.mem_ker, map_sub, map_smul, smul_eq_mul, div_mul_cancel₀ _ hv, sub_self]
+  have hv'eq : v' = (f v' / f v) • v + (v' - (f v' / f v) • v) := by abel
+  have hk' : finrank ℝ W = k := (finrank_eq_card_basis b).trans (Fintype.card_fin k)
+  set Q := cons hk hv b
+  rw [coe_cons]
+  change Q.det.curryLeft v' ((↑) ∘ b') = _
+  have hc : Q.det.curryLeft v' = Q.det.curryLeft ((f v' / f v) • v + (v' - (f v' / f v) • v)) :=
+    congrArg _ hv'eq
+  rw [hc, map_add, map_smul, add_apply, smul_apply, smul_eq_mul]
+  have h0 : Q.det.curryLeft (v' - (f v' / f v) • v) ((↑) ∘ b') = 0 := by
+    change Q.det (Matrix.vecCons (v' - (f v' / f v) • v) ((↑) ∘ b')) = 0
+    refine AlternatingMap.map_linearDependent _ _ fun hli => ?_
+    have e : (Matrix.vecCons (v' - (f v' / f v) • v) ((↑) ∘ b') : Fin (k + 1) → V) =
+        W.subtype ∘ Fin.cons ⟨_, hw⟩ b' := funext fun i => by
+      refine Fin.cases rfl (fun j => rfl) i
+    rw [e] at hli
+    have := (hli.of_comp W.subtype).fintype_card_le_finrank
+    rw [Fintype.card_fin, hk'] at this
+    omega
+  have h1 : Q.det.curryLeft v ((↑) ∘ b') = b.det b' := by
+    have hφ := (Q.det.curryLeft v).compLinearMap W.subtype |>.eq_smul_basis_det b
+    have hb : ((Q.det.curryLeft v).compLinearMap W.subtype) b = 1 := by
+      rw [AlternatingMap.compLinearMap_apply]
+      change Q.det (Fin.cons v ((↑) ∘ b)) = 1
+      rw [← coe_cons hk hv b]
+      exact Q.det_self
+    have := congrArg (fun φ : W [⋀^Fin k]→ₗ[ℝ] ℝ => φ b') hφ
+    simp only [hb, one_smul] at this
+    exact this
+  rw [h0, h1, add_zero]
+
+variable {W : Submodule ℝ V} {H : Set V}
+
+/-- The form chosen for a half-space. -/
+noncomputable def form (hH : IsHalfSpace W H) : V →ₗ[ℝ] ℝ := hH.choose
+
+omit [FiniteDimensional ℝ V] in
+theorem form_ker (hH : IsHalfSpace W H) : LinearMap.ker (form hH) = W := hH.choose_spec.1
+
+omit [FiniteDimensional ℝ V] in
+theorem mem_iff (hH : IsHalfSpace W H) (v : V) : v ∈ H ↔ 0 ≤ form hH v :=
+  Set.ext_iff.1 hH.choose_spec.2.2 v
+
+omit [FiniteDimensional ℝ V] in
+theorem form_ne (hH : IsHalfSpace W H) {v : V} (hv : v ∉ H) : form hH v ≠ 0 :=
+  (not_le.1 fun h => hv ((mem_iff hH v).2 h)).ne
+
+omit [FiniteDimensional ℝ V] in
+theorem exists_out (hH : IsHalfSpace W H) : ∃ v, v ∉ H := by
+  obtain ⟨x, hx⟩ : ∃ x, form hH x ≠ 0 := by
+    by_contra h
+    exact hH.choose_spec.2.1 (LinearMap.ext fun x => not_not.1 fun hx => h ⟨x, hx⟩)
+  rcases hx.lt_or_gt with h | h
+  · exact ⟨x, fun hm => not_le.2 h ((mem_iff hH x).1 hm)⟩
+  · refine ⟨-x, fun hm => ?_⟩
+    rw [mem_iff hH, map_neg, neg_nonneg] at hm
+    exact not_le.2 h hm
+
+/-- The outward vector chosen for a half-space. -/
+noncomputable def out (hH : IsHalfSpace W H) : V := (exists_out hH).choose
+
+omit [FiniteDimensional ℝ V] in
+theorem out_notMem (hH : IsHalfSpace W H) : out hH ∉ H := (exists_out hH).choose_spec
+
+/-- The reference basis `(n, b_W)` of `V`, `n` the outward vector. -/
+noncomputable def refBasis (hH : IsHalfSpace W H) : Basis (Fin (finrank ℝ V)) ℝ V :=
+  (cons (form_ker hH) (form_ne hH (out_notMem hH)) (Module.finBasis ℝ W)).reindex
+    (finCongr (finrank_eq (form_ker hH) (form_ne hH (out_notMem hH))))
+
+open scoped Classical in
+/-- The Stokes map, « outward normal first »: `St_H [n, b] = [b]` for `n` pointing out of `H`
+and `b` a basis of `W`. -/
+noncomputable def St (hH : IsHalfSpace W H) (ω : Om V) : Om W :=
+  if ω = (refBasis hH).orientation then (Module.finBasis ℝ W).orientation
+  else -(Module.finBasis ℝ W).orientation
+
+theorem St_neg_arg (hH : IsHalfSpace W H) (ω : Om V) : St hH (-ω) = -St hH ω := by
+  have hne := Module.Ray.ne_neg_self (refBasis hH).orientation
+  rcases (refBasis hH).orientation_eq_or_eq_neg ω with rfl | rfl
+  · simp only [St]
+    split_ifs <;> simp_all
+  · simp only [St, neg_neg]
+    split_ifs <;> simp_all
+
+/-- `St_H [v', b'] = [b']` for every outward `v'` and every basis `b'` of `W`. -/
+theorem St_cons (hH : IsHalfSpace W H) {v' : V} (hv' : v' ∉ H) {k : ℕ} (b' : Basis (Fin k) ℝ W)
+    (hk : k = finrank ℝ W) (h : k + 1 = finrank ℝ V) :
+    St hH ((cons (form_ker hH) (form_ne hH hv') b').reindex (finCongr h)).orientation =
+      (b'.reindex (finCongr hk)).orientation := by
+  subst hk
+  have hr : b'.reindex (finCongr rfl) = b' :=
+    Basis.eq_of_apply_eq fun i => by simp
+  rw [hr]
+  have hv := form_ne hH (out_notMem hH)
+  have key : ((cons (form_ker hH) (form_ne hH hv') b').reindex (finCongr h)).orientation =
+      (refBasis hH).orientation ↔ b'.orientation = (Module.finBasis ℝ W).orientation := by
+    rw [refBasis, Basis.orientation_reindex, Basis.orientation_reindex,
+      (Orientation.reindex ℝ V _).injective.eq_iff, Basis.orientation_eq_iff_det_pos,
+      Basis.orientation_eq_iff_det_pos, det_cons]
+    have hpos : 0 < form hH (out hH) / form hH v' :=
+      div_pos_of_neg_of_neg (not_le.1 fun h => out_notMem hH ((mem_iff hH _).2 h))
+        (not_le.1 fun h => hv' ((mem_iff hH _).2 h))
+    exact mul_pos_iff_of_pos_left hpos
+  rw [St]
+  split_ifs with hc
+  · exact (key.1 hc).symm
+  · exact ((Module.finBasis ℝ W).orientation_ne_iff_eq_neg _).1 (mt key.2 hc) |>.symm
+
+theorem St_ref (hH : IsHalfSpace W H) :
+    St hH (refBasis hH).orientation = (Module.finBasis ℝ W).orientation := by
+  simp [St]
+
+theorem St_bijective (hH : IsHalfSpace W H) : Function.Bijective (St hH) := by
+  have hne := Module.Ray.ne_neg_self (Module.finBasis ℝ W).orientation
+  have hm : St hH (-(refBasis hH).orientation) = -(Module.finBasis ℝ W).orientation := by
+    rw [St_neg_arg, St_ref]
+  refine ⟨fun ω₁ ω₂ h => ?_, fun x => ?_⟩
+  · rcases (refBasis hH).orientation_eq_or_eq_neg ω₁ with rfl | rfl <;>
+      rcases (refBasis hH).orientation_eq_or_eq_neg ω₂ with rfl | rfl
+    · rfl
+    · rw [St_ref, hm] at h
+      exact absurd h hne
+    · rw [St_ref, hm] at h
+      exact absurd h.symm hne
+    · rfl
+  · rcases eq_or_neg x with rfl | rfl
+    · exact ⟨_, St_ref hH⟩
+    · exact ⟨_, hm⟩
+
+theorem St_neg (hH : IsHalfSpace W H) (hH' : IsHalfSpace W (-H)) (ω : Om V) :
+    St hH' ω ≠ St hH ω := by
+  have hne := Module.Ray.ne_neg_self (Module.finBasis ℝ W).orientation
+  have hv := out_notMem hH
+  have hv' : -out hH ∉ -H := by
+    rw [Set.mem_neg, neg_neg]
+    exact hv
+  have hf := form_ne hH hv
+  have hf' := form_ne hH' hv'
+  have hfn : form hH (-out hH) ≠ 0 := by rwa [map_neg, neg_ne_zero]
+  have e1 := St_cons hH' hv' (Module.finBasis ℝ W) rfl (finrank_eq (form_ker hH) hf)
+  have hr : (Module.finBasis ℝ W).reindex (finCongr rfl) = Module.finBasis ℝ W :=
+    Basis.eq_of_apply_eq fun i => by simp
+  rw [hr] at e1
+  have hop : (refBasis hH).orientation = -((cons (form_ker hH') hf' (Module.finBasis ℝ W)).reindex
+      (finCongr (finrank_eq (form_ker hH) hf))).orientation := by
+    rw [← Basis.orientation_ne_iff_eq_neg, refBasis, Basis.orientation_reindex,
+      Basis.orientation_reindex, Ne, (Orientation.reindex ℝ V _).injective.eq_iff,
+      cons_congr (form_ker hH') (form_ker hH) hf' hfn, Basis.orientation_eq_iff_det_pos,
+      det_cons, Basis.det_self, mul_one, map_neg, neg_div, div_self hf]
+    norm_num
+  have h1 : St hH' (refBasis hH).orientation = -(Module.finBasis ℝ W).orientation := by
+    rw [hop, St_neg_arg, e1]
+  refine induction (P := fun ω => St hH' ω ≠ St hH ω) (refBasis hH) ?_ (fun ω h => ?_) ω
+  · rw [h1, St_ref]
+    exact hne.symm
+  · rw [St_neg_arg, St_neg_arg]
+    exact fun h' => h (neg_injective h')
+
+theorem St_natural (e : V ≃ₗ[ℝ] V₂) (W₂ : Submodule ℝ V₂) {H₂ : Set V₂}
+    (hH : IsHalfSpace W H) (hH₂ : IsHalfSpace W₂ H₂) (hW : W.map (e : V →ₗ[ℝ] V₂) = W₂)
+    (hHe : e '' H = H₂) (ω : Om V) :
+    St hH₂ (mapO e ω) = mapO (e.ofSubmodules W W₂ hW) (St hH ω) := by
+  refine induction (P := fun ω => St hH₂ (mapO e ω) = mapO (e.ofSubmodules W W₂ hW) (St hH ω))
+    (refBasis hH) ?_ (fun ω h => by rw [mapO_neg, St_neg_arg, St_neg_arg, mapO_neg, h]) ω
+  have hv := out_notMem hH
+  have hv₂ : e (out hH) ∉ H₂ := fun hm => by
+    rw [← hHe] at hm
+    obtain ⟨y, hy, hyv⟩ := hm
+    rw [e.injective hyv] at hy
+    exact hv hy
+  have hW₂ : finrank ℝ W = finrank ℝ W₂ := (e.ofSubmodules W W₂ hW).finrank_eq
+  have hb : ((refBasis hH).map e).reindex (finCongr e.finrank_eq) =
+      (cons (form_ker hH₂) (form_ne hH₂ hv₂) ((Module.finBasis ℝ W).map
+        (e.ofSubmodules W W₂ hW))).reindex
+        (finCongr ((finrank_eq (form_ker hH) (form_ne hH hv)).trans e.finrank_eq)) := by
+    refine Basis.eq_of_apply_eq fun i => ?_
+    simp only [refBasis, Basis.reindex_apply, Basis.map_apply, finCongr_symm, finCongr_apply,
+      coe_cons]
+    refine Fin.cases ?_ (fun j => ?_) (Fin.cast _ i)
+    · rfl
+    · simp [Fin.cons_succ, LinearEquiv.ofSubmodules_apply]
+  rw [mapO_orientation, hb, St_cons hH₂ hv₂ _ hW₂, St_ref, mapO_orientation]
+
+end Model
+
+/-- The usual orientations, with Stokes maps « outward normal first », form a theory of
+orientation. -/
+noncomputable def Model.theory : Theory where
+  Ω := fun V => Model.Om V
+  map := fun e ω => Model.mapO e ω
+  map_refl := fun ω => Model.mapO_refl ω
+  map_trans := fun e₁ e₂ ω => Model.mapO_trans e₁ e₂ ω
+  card := fun V => Model.card_Om V
+  zero := Model.zeroO
+  St := fun _ _ hH ω => Model.St hH ω
+  St_natural := fun e _ W₂ _ _ hH hH₂ hW hHe ω => Model.St_natural e W₂ hH hH₂ hW hHe ω
+  St_bijective := fun _ _ hH => Model.St_bijective hH
+  St_neg := fun _ _ hH hH' ω => Model.St_neg hH hH' ω
+
+/-- **Page 49, Th. c)**, « Existence d'une théorie de l'orientation ? » (with a question mark on
+the page): a theory of orientation exists, the usual orientations (`Model.theory`). -/
+@[montpellier "68, 49"]
+theorem exists_theory : Nonempty Theory := ⟨Model.theory⟩
 
 end Grothendieck.Folder68
