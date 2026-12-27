@@ -41,11 +41,15 @@ As on pages 209–211, the couples `(α, β)` describe only the `u` that normali
 that respects the loops contains one. The convention is that of (116) and (117), `u(ρ) = α ρ α⁻¹`
 and `u(σ) = β σ β⁻¹`; (118) has `α` and `β` exchanged.
 
+The « u » of these pages are the automorphisms of `𝔊̂⁺_{0,3}` that respect the loops and induce the
+identity on `𝔖₃`, the group `ℳ^{!∼}_{0,3}` of (1), (5) and (8), pages 181 and 182.
+
 ## What is not proved
 
-A criterion for the endomorphism of a solution to be bijective: a margin of page 210 leaves the
-condition on the defining relations aside, page 74, b) asks for it. The parametrisation on page 74
-by an element of `Π̂_{0,3}/L_0` and a multiplier.
+A criterion for the endomorphism of a solution to be bijective. A margin of page 210 leaves aside
+the « condition liminaire » on the generating relations; page 74, b) asks that `σ_∞` and `g ρ`
+generate `𝔊̂⁺_{0,3}` topologically. The parametrisation on page 74 by an element of `Π̂_{0,3}/L_0`
+and a multiplier.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
@@ -53,7 +57,8 @@ are ours (the archivists').
 
 ## References
 
-* A. Grothendieck, cote 140-3, pp. 74, 128–130, 209–211; `docs/review/folder-140-inventory.md`
+* A. Grothendieck, cote 140-3, pp. 74, 128–130, 181–182, 209–211;
+  `docs/review/folder-140-inventory.md`
 -/
 
 @[expose] public section
@@ -70,9 +75,9 @@ variable {E : Type u} [Group E] [TopologicalSpace E] [IsTopologicalGroup E] [Com
 /-! ### Solutions of `h σ(h) = 1` and centralisers -/
 
 /-- Page 130, formula (38): an element of `Π̂_{0,3}` that commutes with `σ` is `1`. The page
-admits it as the extension to `Π̂_{0,3}` of the statement on `Π_{0,3}` made just before. Of
-formula (38) itself only the group `Π̂_{0,3}` is legible; the statement is read from the sentence
-around it. -/
+admits it, as the extension to `Π̂_{0,3}` of the statement `Π_{0,3}^{σ_∞} = {1}` made just before.
+Formula (38) itself is left unfinished: only `Π̂_{0,3}` is written, without exponent or right-hand
+side. The statement is read from the sentence that introduces it. -/
 @[montpellier "140-3, 130"]
 theorem eq_one_of_commute_sigma (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) {n : E}
     (hn : θ n = 1) (hc : Commute n σ) : n = 1 :=
@@ -111,7 +116,7 @@ lemma not_conj_inv (hE : IsModularBasis σ ρ) (g : E) : g * ρ⁻¹ * g⁻¹ �
 `h ∈ Π̂_{0,3}` with `h σ(h) = 1` is `β σ(β)⁻¹` for one and only one `β ∈ Π̂_{0,3}`. The statement is
 for `e = h σ`: an element `e` with `e² = 1` that lies over the image of `σ` in `𝔖₃` is
 `β σ β⁻¹`. -/
-@[montpellier "140-3, 129"]
+@[montpellier "140-3, 129", montpellier "140-3, 130"]
 theorem existsUnique_conj_sigma (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) {e : E}
     (he : e ^ 2 = 1) (heθ : θ e = θ σ) : ∃! β, θ β = 1 ∧ e = β * σ * β⁻¹ := by
   have h1 : e ≠ 1 := by
@@ -548,8 +553,9 @@ theorem existsUnique_solution (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) 
 
 /-- Pages 209–210, the converse: a solution `(α, β)` describes one and only one continuous
 endomorphism `u` of `E`. It induces the identity on `𝔖₃`, and if it is bijective it maps `L_0` onto
-itself. The pages leave aside, in a margin, the condition on the defining relations; page 74, b)
-asks for it. -/
+itself. The proposition states a bijection with all the solutions, but a margin of page 210 says
+that the « condition liminaire » on the generating relations is left aside; page 74, b) asks that
+`σ_∞` and `u(ρ)` generate topologically. -/
 @[montpellier "140-3, 209–210"]
 theorem IsSolution.existsUnique_hom (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ)
     (ht : IsTau σ ρ j τ) {α : F} {β : E} (hs : IsSolution σ ρ θ j τ α β) :

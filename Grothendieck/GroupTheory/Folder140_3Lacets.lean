@@ -41,8 +41,8 @@ The existence in the theorem of page 74, the correspondence of page 211 between 
 solutions, and the case `α ∈ Π̂_{0,3} τ_∞` are not in this file; they are in `Folder140_3Lift`. Here
 `Π̂_{0,3} ⊂ E`, with `l_0 = (σ ρ)²`, is a hypothesis; `Folder140_3PiHat` proves it for `E` presented
 by `σ² = ρ³ = 1`. The relation alone does not say that the `u` defined by `(α, β)` is bijective:
-page 74, b) asks for it, and a margin of page 210 says that the condition on the defining relations
-is left aside there.
+page 74, b) asks that `σ_∞` and `g ρ = u(ρ)` generate topologically, and a margin of page 210 says
+that the « condition liminaire » on the generating relations is left aside there.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
