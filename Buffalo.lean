@@ -187,4 +187,5 @@ public import Buffalo.Topology.NoProjectives
 public import Buffalo.CategoryTheory.PresheafCohomology
 public import Buffalo.Topology.EquivariantOpens
 public import Buffalo.Topology.GluingSpaces
+public import Buffalo.CategoryTheory.ToposLocalization
 @[expose] public section
