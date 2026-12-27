@@ -178,4 +178,5 @@ public import Buffalo.Topology.FieldObjects
 public import Buffalo.Topology.FiniteLimitStructures
 public import Buffalo.Topology.SheafExamples
 public import Buffalo.Topology.SoberExamples
+public import Buffalo.Topology.EtaleSubobjects
 @[expose] public section
