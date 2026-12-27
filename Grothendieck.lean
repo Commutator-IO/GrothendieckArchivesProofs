@@ -210,11 +210,15 @@ public import Grothendieck.Combinatorics.Folder138
 public import Grothendieck.Combinatorics.Folder147AutomorphismGroups
 public import Grothendieck.Combinatorics.Folder147BoundaryConnected
 public import Grothendieck.Combinatorics.Folder147BoundaryM05
+public import Grothendieck.Combinatorics.Folder147BoundaryVertices
 public import Grothendieck.Combinatorics.Folder147Contraction
+public import Grothendieck.Combinatorics.Folder147DimensionOne
 public import Grothendieck.Combinatorics.Folder147DimensionZero
+public import Grothendieck.Combinatorics.Folder147Factorisation
 public import Grothendieck.Combinatorics.Folder147StableGraphs
 public import Grothendieck.Combinatorics.Folder148
 public import Grothendieck.Combinatorics.Folder148Chart
+public import Grothendieck.Combinatorics.Folder148Elliptic
 public import Grothendieck.Combinatorics.Folder152
 public import Grothendieck.Combinatorics.Folder152Catalan
 public import Grothendieck.Combinatorics.Folder152Criterion

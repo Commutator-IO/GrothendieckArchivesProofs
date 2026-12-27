@@ -29,8 +29,8 @@ refers to the case of dimension two, treated before; here all the cases are trea
 
 What is not proved: that these combinatorial types are those of the strata of the multiplicity
 `M̂_{g,I}` over `Spec ℤ`, and that the strata are themselves connected, which are the facts by which
-the page passes from graphs to `M^∞`; and the case of a graph `G` with several vertices, which the
-page reduces to products (p. 72).
+the page passes from graphs to `M^∞`. The case of a graph `G` with several vertices (p. 72) is in
+`Folder147BoundaryVertices`.
 
 In (90) b) the transcription reads `g' + g'' = 0`, with a note that `g` is probably meant; here the
 sum of the genera of a graph with two vertices and one edge is `g`, by the genus formula.

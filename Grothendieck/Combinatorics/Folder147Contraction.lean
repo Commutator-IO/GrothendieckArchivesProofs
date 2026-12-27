@@ -29,9 +29,9 @@ component, in the sense of `Folder147StableGraphs` (sum of the genera and first 
   `IsMD.modularDim_eq_zero_iff_maximal` is the equivalence of a) and c) on p. 51.
 
 What is ours: the definition of the fibres as components of `keep C` with an involution having more
-fixed points, and the criterion `Generisation.ofOneEdge`. What the pages also have and is not done
-here: the order between generisations (p. 48) and the factorisations of a morphism into morphisms
-of « écart » 1 (p. 49).
+fixed points, and the criterion `Generisation.ofOneEdge`. The order between generisations (p. 48)
+and the factorisations of a morphism into morphisms of « écart » 1 (p. 49) are in
+`Folder147Factorisation`.
 
 ## References
 
