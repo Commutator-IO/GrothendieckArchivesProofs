@@ -94,7 +94,8 @@ automorphisms of the genus-0 tower `π̂₁(M_{0,n})`.
 
 ## Not formalised
 
-`GT̂` itself (Mathlib has no free profinite group), the relation (III), Ihara's embedding, and the
+`GT̂` itself (free profinite groups are in `Grothendieck/GroupTheory/Folder140_2Profinite.lean`; the
+group of the pairs `(λ, f)` is not defined), the relation (III), Ihara's embedding, and the
 identification of `(−1, 1)` with the image of complex conjugation (it needs the comparison of the
 étale and topological `π₁`).
 -/

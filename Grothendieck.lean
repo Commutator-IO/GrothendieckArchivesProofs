@@ -156,7 +156,10 @@ public import Grothendieck.CategoryTheory.Folder115
 public import Grothendieck.CategoryTheory.Folder118
 public import Grothendieck.CategoryTheory.Folder137
 public import Grothendieck.CategoryTheory.Folder138Groupoids
+public import Grothendieck.CategoryTheory.Folder142Classes
 public import Grothendieck.CategoryTheory.Folder142Cocycles
+public import Grothendieck.CategoryTheory.Folder142Covering
+public import Grothendieck.CategoryTheory.Folder142Generators
 public import Grothendieck.CategoryTheory.Folder142Lifting
 public import Grothendieck.CategoryTheory.Folder157Derivateurs
 public import Grothendieck.CategoryTheory.Folder157DerivateursAxioms
@@ -309,11 +312,16 @@ public import Grothendieck.GroupTheory.Folder140_2Klein
 public import Grothendieck.GroupTheory.Folder140_2Loops
 public import Grothendieck.GroupTheory.Folder140_2Orders
 public import Grothendieck.GroupTheory.Folder140_2Profinite
+public import Grothendieck.GroupTheory.Folder140_2Surface
 public import Grothendieck.GroupTheory.Folder140_3Extension
 public import Grothendieck.GroupTheory.Folder140_3Lacets
+public import Grothendieck.GroupTheory.Folder140_3Lift
+public import Grothendieck.GroupTheory.Folder140_3PiHat
+public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Covering
 public import Grothendieck.GroupTheory.Folder140_4PSL
+public import Grothendieck.GroupTheory.Folder140_4Tower
 public import Grothendieck.GroupTheory.Folder141
 public import Grothendieck.GroupTheory.Folder141Cartographic
 public import Grothendieck.GroupTheory.Folder141Schreier

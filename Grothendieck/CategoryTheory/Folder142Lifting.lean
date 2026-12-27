@@ -18,8 +18,8 @@ decides when `Θ` lifts to `D`, and to a full subgroupoid of `D`.
 
 On the page the lemma starts from a functor `C' → C` of connected groupoids that is injective on the
 `π₁` and identifies `C'` with a full subgroupoid of a covering `C̃` of `C`. We start from the
-covering; that a functor injective on the `π₁` factors through one is not proved here. A covering is
-a functor that is one for the underlying quivers, in the sense of Mathlib: it is bijective on the
+covering; `Folder142Covering` constructs `C̃` and deduces the lemma for `C'`. A covering is a
+functor that is one for the underlying quivers, in the sense of Mathlib: it is bijective on the
 arrows with a given source, and on those with a given target.
 
 The page asks that the subgroup `Π₀'` of `Π₀ = π₁(C, x₀)`, image of `π₁(D, x₀')`, be *stable* by
