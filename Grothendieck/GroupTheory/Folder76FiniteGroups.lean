@@ -40,8 +40,9 @@ the points of linear groups over `𝔽_q` through the Bruhat cells of `G/B`:
 ## Not formalised
 
 Chevalley groups, their Bruhat cells and the formula for a general `G`; `GP(2, 𝔽_q)` as a group
-(Mathlib has no projective general linear group); the affine groups `Aff(n, 𝔽_q)`, whose rows of
-the table are checked as values of the page's formulas only.
+(Mathlib has the projective general linear group, `Matrix.ProjGenLinGroup`, but it is not used
+here); the affine groups `Aff(n, 𝔽_q)`, whose rows of the table are checked as values of the
+page's formulas only.
 
 ## References
 

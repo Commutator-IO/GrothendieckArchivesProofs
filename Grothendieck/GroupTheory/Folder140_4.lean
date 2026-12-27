@@ -18,7 +18,8 @@ Folder 140-4 continues *La Longue Marche à travers la théorie de Galois* (his 
   `SL(2, ℤ)/Π[12] = SL(2, ℤ/12)` is `SL(2, ℤ/4) × SL(2, ℤ/3)`, of order `48 × 24`, and
   (117 a) `𝔰𝔩(2, 𝔽₂) ≃ Ker(SL(2, ℤ/4) → SL(2, ℤ/2))`, which is the Proposition of folder 140-2,
   page 567 (`Grothendieck.Folder140_2.sGammaEquiv`).
-* **Page 185** (his page 740), Lemme: in `𝔖⁺_{0,3} = ⟨ρ, σ ∣ ρ³ = σ² = 1⟩`, a normal subgroup
+* **Page 185** (after his page 740, on page 184), Lemme: in
+  `𝔖⁺_{0,3} = ⟨ρ, σ ∣ ρ³ = σ² = 1⟩`, a normal subgroup
   with quotient `𝔖₃` is `Π_{0,3}`; more precisely every surjective homomorphism
   `𝔖⁺_{0,3} → 𝔖₃` is conjugate to the canonical one. His proof uses the presentation: a
   homomorphism whose image has order `≥ 4` sends `ρ`, `σ` to elements of orders 3 and 2, and all
@@ -41,12 +42,13 @@ on the Montpellier facsimile; page numbers are ours (the archivists').
 ## Not formalised
 
 The rest of the tower (116) (`Π^•_0`, `Π^•_{00}` and the Sylow 2-subgroup of `SL(2, ℤ/3)`, whose
-reading is uncertain), the tower (114) inside `SL(2, ℤ)`, and the identification of `𝔖⁺_{0,3}`
-with `PSL(2, ℤ)` and of the kernel of `canonical` with the free group `Π_{0,3}`.
+reading is uncertain), the tower (114) inside `SL(2, ℤ)`, and the identification of the kernel
+of `canonical` with the free group `Π_{0,3}`. The identification of `𝔖⁺_{0,3}` with `PSL(2, ℤ)`,
+(4) of page 184, is in `Folder140_4PSL` (`s03EquivPSL`), from formal-papers' PaperLib.
 
 ## References
 
-* A. Grothendieck, cote 140-4, p. 65 (Proposition, (114)–(117)) and p. 185 (his p. 740,
+* A. Grothendieck, cote 140-4, p. 65 (Proposition, (114)–(117)) and p. 185 (after his p. 740,
   Lemme); located via KokunoYumeto/grothendieck-longue-marche, edition 18;
   `docs/review/folder-140-inventory.md`
 -/
