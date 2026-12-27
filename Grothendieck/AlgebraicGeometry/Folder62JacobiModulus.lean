@@ -133,7 +133,8 @@ theorem eventually_sn₁ {L : PeriodPair} (h : IsLegendre L) : ∀ᶠ z in 𝓝 
 /-- **Page 65** (« L'unicité de cette solution se montre de diverses façons »): `sn` is the only
 solution, near `0`, of `Z'² = (1 − Z²)(1 − k²Z²)` with `Z(0) = 0`, `Z'(0) = 1`, among analytic
 functions. So near `0` the function of the pages does not depend on the lattice chosen for `k`; this
-is a statement about germs, and the equality everywhere is not stated here. -/
+is a statement about germs; that two lattices with the same `k²` give the same function everywhere
+is `Folder62JacobiComplements.p65_independent`. -/
 @[montpellier "62, 65"]
 theorem p65_unique {L : PeriodPair} (h : IsLegendre L) {Z : ℂ → ℂ} (hZ : AnalyticAt ℂ Z 0)
     (Z0 : Z 0 = 0) (Z1 : HasDerivAt Z 1 0) (hZP : ∀ᶠ z in 𝓝 0,

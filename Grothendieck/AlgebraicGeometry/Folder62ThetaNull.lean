@@ -753,6 +753,55 @@ theorem p89_e₃_half_fails : ∃ L : PeriodPair, 0 < (hω₂ L / hω₁ L).im �
   have h3 := tendsto_nhds_unique h2 (a3.pow 4)
   norm_num at h3
 
+/-- **Page 89, (15)**, third line, whose last index is not legible: with « ½ » before `e₃`, as the
+page reads, the line fails for some direct lattice whichever of `Θ₁`, `Θ₂`, `Θ₃` is read in the
+second term (`Θ₂`: `p89_e₃_half_fails`; with `⅓` and `Θ₂` it holds, `p89_e_fourth_powers`). -/
+@[montpellier "62, 89"]
+theorem p89_e₃_half_fails_all : ∀ Θ ∈ [Θ₁, Θ₂, Θ₃], ∃ L : PeriodPair, 0 < (hω₂ L / hω₁ L).im ∧
+    ℘[L] (hω₃ L) ≠ 1 / 2 * (π / (2 * hω₁ L)) ^ 2 *
+      (Θ₁ 0 (hω₂ L / hω₁ L) ^ 4 - Θ 0 (hω₂ L / hω₁ L) ^ 4) := by
+  intro Θ hΘ
+  by_contra! hall
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
+  have key : ∀ T : ℝ, 0 < T →
+      2 * (Θ₁ 0 (T * I) ^ 4 - Θ₂ 0 (T * I) ^ 4) = 3 * (Θ₁ 0 (T * I) ^ 4 - Θ 0 (T * I) ^ 4) := by
+    intro T hT
+    have ht : 0 < (T * I : ℂ).im := by simpa using hT
+    let L : PeriodPair := directPair 1 (T * I) (by rwa [div_one])
+    have w1 : hω₁ L = 1 / 2 := by rw [hω₁, show L.ω₁ = 1 from rfl]
+    have w3 : hω₂ L = T * I / 2 := by rw [hω₂, show L.ω₂ = T * I from rfl]
+    have w2 : hω₂ L / hω₁ L = T * I := by rw [w1, w3]; field_simp
+    have hd : 0 < (hω₂ L / hω₁ L).im := by rwa [w2]
+    have h1 := hall L hd
+    rw [(p89_e_fourth_powers L hd).2.2, w2, w1] at h1
+    refine sub_eq_zero.1 ((mul_eq_zero.1 (?_ : (π : ℂ) ^ 2 * _ = 0)).resolve_left
+      (pow_ne_zero 2 hπ))
+    linear_combination 6 * h1
+  obtain ⟨-, a2, a3, a4⟩ := tendsto_theta_null
+  have hE : Tendsto (fun T : ℝ => exp (-(π * (1 / 4 : ℝ) * T : ℂ))) atTop (𝓝 0) := by
+    have h2 : Tendsto (fun T : ℝ => Real.exp (-(π * (1 / 4)) * T)) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp ((tendsto_const_mul_atBot_of_neg
+        (neg_lt_zero.2 (by positivity))).2 tendsto_id)
+    refine ((continuous_ofReal.tendsto 0).comp h2).congr fun T => ?_
+    simp only [Function.comp_apply, ofReal_exp]
+    push_cast
+    ring_nf
+  have h1 : Tendsto (fun T : ℝ => Θ₁ 0 (T * I)) atTop (𝓝 0) := by
+    have h := (hE.mul a2).congr fun T => by
+      rw [← mul_assoc, ← exp_add, neg_add_cancel, exp_zero, one_mul]
+    rwa [zero_mul] at h
+  -- at `T → ∞`: `2(0 − 1) = 3(0 − c)`, `c` the limit of `Θ`, `0` or `1`
+  have hlim : ∀ c : ℂ, Tendsto (fun T : ℝ => Θ 0 (T * I)) atTop (𝓝 c) →
+      2 * ((0 : ℂ) ^ 4 - 1 ^ 4) = 3 * (0 ^ 4 - c ^ 4) := fun c hc =>
+    tendsto_nhds_unique (((h1.pow 4).sub (a3.pow 4)).const_mul 2)
+      ((((h1.pow 4).sub (hc.pow 4)).const_mul 3).congr' (by
+        filter_upwards [eventually_gt_atTop 0] with T hT using (key T hT).symm))
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hΘ
+  rcases hΘ with rfl | rfl | rfl
+  · have := hlim 0 h1; norm_num at this
+  · have := hlim 1 a3; norm_num at this
+  · have := hlim 1 a4; norm_num at this
+
 end Lattice
 
 end Grothendieck.Folder62ThetaNull

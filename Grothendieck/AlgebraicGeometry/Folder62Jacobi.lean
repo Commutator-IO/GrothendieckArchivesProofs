@@ -462,8 +462,17 @@ theorem IsTriple.e_sum (T : IsTriple L a b c) : ℘[L] a + ℘[L] b + ℘[L] c =
   · rw [q1, hc]; ring
   · rw [hc]; linear_combination -ra - ℘[L] a * q1
 
-/-- **Page 79**, second boxed formula, also p. 90: `℘'² = 4(℘ − e₁)(℘ − e₂)(℘ − e₃)`, off the
-periods. -/
+/-- **Page 90**: `4z³ − g₂z − g₃ = 4(z − e₁)(z − e₂)(z − e₃)`, for every `z`. -/
+@[montpellier "62, 90"]
+theorem IsTriple.p90_cubic (T : IsTriple L a b c) (z : ℂ) :
+    4 * z ^ 3 - L.g₂ * z - L.g₃ = 4 * (z - ℘[L] a) * (z - ℘[L] b) * (z - ℘[L] c) := by
+  obtain ⟨h1, h2, h3⟩ := T.e_sum
+  rw [h2, h3]
+  linear_combination 4 * z ^ 2 * h1
+
+/-- **Page 79**, second boxed formula: `℘'² = 4(℘ − e₁)(℘ − e₂)(℘ − e₃)`, off the periods. Page 90
+has the identity between polynomials, `4z³ − g₂z − g₃ = 4(z − e₁)(z − e₂)(z − e₃)`
+(`IsTriple.p90_cubic`), of which this is the value at `z = ℘`, by the differential equation. -/
 @[montpellier "62, 79", montpellier "62, 90"]
 theorem IsTriple.derivWeierstrassP_sq (T : IsTriple L a b c) {z : ℂ} (hz : z ∉ L.lattice) :
     ℘'[L] z ^ 2 = 4 * (℘[L] z - ℘[L] a) * (℘[L] z - ℘[L] b) * (℘[L] z - ℘[L] c) := by
@@ -2125,11 +2134,40 @@ theorem p71_residue_fails :
       rw [tendsto_nhds_unique hr a2, a4] at h0
       exact h0
 
+/-- **Page 68**: « à partir de la relation de définition de `cn z` », `cn'²ω₂ = −sn''ω₂`, and the
+common value is `1 − k²`; in the normalised case `sn ω₂ = 1`, as in `p68_values` (for
+`sn ω₂ = −1` the sign of the second member changes). On the facsimile the second member has a
+second derivative of `sn`; the relation as read in the transcription, « `cn'²ω₂ = −sn'²ω₂` »,
+does not go with `sn'ω₂ = 0`. -/
+@[montpellier "62, 68"]
+theorem p68_cn_deriv_sq (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) :
+    deriv (cn₁ L) (hω₂ L) ^ 2 = -deriv (deriv (sn₁ L)) (hω₂ L) ∧
+      deriv (cn₁ L) (hω₂ L) ^ 2 = 1 - k₁ L ^ 2 ∧ deriv (sn₁ L) (hω₂ L) = 0 := by
+  have T := triple L
+  have hb : hω₂ L + hω₁ L ∉ L.lattice := by rw [add_comm]; exact T.add_notMem
+  obtain ⟨⟨d1, d2, d3⟩, ⟨-, q2, -⟩, -⟩ := p69_derivatives hL hb
+  have hc : cn₁ L (hω₂ L) = 0 := by
+    have h := T.cnAt_sq T.hb.notMem
+    rw [sub_self, zero_div] at h
+    exact pow_eq_zero_iff two_ne_zero |>.1 h
+  have hev : deriv (sn₁ L) =ᶠ[𝓝 (hω₂ L)] fun z => cn₁ L z * dn₁ L z := by
+    have ho : IsOpen {z | z + hω₁ L ∉ L.lattice} :=
+      L.isClosed_lattice.isOpen_compl.preimage (continuous_add_const (hω₁ L))
+    filter_upwards [ho.mem_nhds hb] with z hz using (p69_derivatives hL hz).1.1.deriv
+  have d4 : HasDerivAt (fun z => cn₁ L z * dn₁ L z) _ (hω₂ L) := d2.mul d3
+  rw [h1] at q2
+  refine ⟨?_, ?_, by rw [d1.deriv, hc, zero_mul]⟩
+  · rw [hev.deriv_eq, d4.deriv, d2.deriv, hc, h1]
+    ring
+  · rw [d2.deriv, h1]
+    linear_combination q2
+
 /-- **Pages 68–69**, poles and special values, in the normalised case with `sn ω₂ = 1` and
 `(ω₁, ω₂)` direct: the residues at `ω₁` (the transcription reads « `ω₂` ») are `i/k` for `cn` and
 `i` for `dn`, opposite at `−ω₁`; `cn'ω₂ = −dn ω₂`, `dn²ω₂ = 1 − k²`, `dn'ω₂ = 0`;
 `cn ω₃ = −(i/k)cn'ω₂`, `cn'ω₃ = 0`; `dn'ω₃ = k cn ω₃ = −i cn'ω₂`. The expressions through `σ` are in
-`Folder62JacobiComplements.p68_sigma_values`. -/
+`Folder62JacobiComplements.p68_sigma_values`, the relation between `cn'²ω₂` and `sn''ω₂` in
+`p68_cn_deriv_sq`. -/
 @[montpellier "62, 68", montpellier "62, 69"]
 theorem p68_values (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1) (h : 0 < (L.ω₂ / L.ω₁).im) :
     (Tendsto (fun z => (z - hω₁ L) * cn₁ L z) (𝓝[≠] hω₁ L) (𝓝 (I / k₁ L)) ∧

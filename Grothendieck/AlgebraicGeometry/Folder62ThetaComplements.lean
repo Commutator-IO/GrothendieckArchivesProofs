@@ -18,6 +18,7 @@ import Grothendieck.Attr
 ## Main results
 
 * `p81_sigma_simple`: the zeros of `σ` are simple.
+* `p81_sigma_integral`: `σz = z exp ∫₀ᶻ (ζu − 1/u) du` along the segment, (14).
 * `p81_sigma_expansion`: `σu = u − (c₁/12)u⁵ − (c₂/30)u⁷ + O(u⁹)`, (15).
 * `p85_theta_characterisation`: an entire function with the relations (4) of `Θ(·|t)`, `Im t > 0`,
   is a constant multiple of `Θ(·|t)`. The proof goes through `σ`: an entire function with the
@@ -73,6 +74,28 @@ theorem p81_sigma_simple {l : ℂ} (hl : l ∈ L.lattice) : deriv (weierstrassSi
   rw [zero_add] at d2
   rw [d2.unique d1]
   exact hF0 0
+
+/-- `S' = (ζ − 1/u)S` for `S = σu/u`, at `0` also. -/
+theorem hasDerivAt_sigmaProd_except (L : PeriodPair) {z : ℂ} (hz : z ∈ L.lattice → z = 0) :
+    HasDerivAt (sigmaProd L) (zetaExcept L z * sigmaProd L z) z := by
+  by_cases h : z ∈ L.lattice
+  · obtain rfl := hz h
+    have hE : ContinuousAt (zetaExcept L) 0 := ((differentiableOn_zetaExcept L).analyticAt
+      (L.compl_lattice_sdiff_singleton_mem_nhds 0)).continuousAt
+    have hS := differentiable_sigmaProd L
+    have h1 : ∀ᶠ z in 𝓝[≠] (0 : ℂ), deriv (sigmaProd L) z = zetaExcept L z * sigmaProd L z := by
+      have h2 : ∀ᶠ z in 𝓝[≠] (0 : ℂ), z ∈ (L.lattice \ {0} : Set ℂ)ᶜ :=
+        mem_nhdsWithin_of_mem_nhds (L.compl_lattice_sdiff_singleton_mem_nhds 0)
+      filter_upwards [h2, self_mem_nhdsWithin] with z h3 h4
+      exact (hasDerivAt_sigmaProd L fun h5 => h3 ⟨h5, h4⟩).deriv
+    have h2 : deriv (sigmaProd L) 0 = zetaExcept L 0 * sigmaProd L 0 :=
+      tendsto_nhds_unique (((hS.contDiff (n := 2)).continuous_deriv (by norm_num)).continuousAt
+        |>.tendsto.mono_left nhdsWithin_le_nhds)
+        (((hE.mul hS.continuous.continuousAt).tendsto.mono_left nhdsWithin_le_nhds).congr'
+          (h1.mono fun z hz => hz.symm))
+    rw [← h2]
+    exact (hS 0).hasDerivAt
+  · exact hasDerivAt_sigmaProd L h
 
 /-- The derivatives at `0`, up to order 7, of the product `S = σu/u`, from `S' = (ζ − 1/u)S`. -/
 theorem sigmaProd_derivatives (L : PeriodPair) :
@@ -145,6 +168,63 @@ theorem sigmaProd_derivatives (L : PeriodPair) :
     simp [Finset.sum_range_succ, E0, hE1, E2, E4, E6, S1, S3, -iteratedDeriv_zero,
       -iteratedDeriv_one]
   exact ⟨S0, S1, S2, S3, S4, S5, S6, S7⟩
+
+/-- **Page 81, (14)**, second form: `σz = z exp ∫₀ᶻ (ζu − 1/u) du`, the integral taken along the
+segment `[0, z]`, for `z` such that this segment contains no period other than `0`. The page does
+not say the path; here the domain is the plane without the half-lines `{sω : s ≥ 1}`, `ω ≠ 0` a
+period, which is star-shaped about `0`, and contains a disc of centre `0`. -/
+@[montpellier "62, 81"]
+theorem p81_sigma_integral (L : PeriodPair) {z : ℂ}
+    (hz : ∀ s ∈ Set.Icc (0 : ℝ) 1, (s : ℂ) * z ∈ L.lattice → (s : ℂ) * z = 0) :
+    weierstrassSigma L z =
+      z * exp (∫ s in (0 : ℝ)..1, (weierstrassZeta L (s * z) - 1 / (s * z)) * z) := by
+  have hd : ∀ s ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt (fun s : ℝ => sigmaProd L (s * z))
+      (zetaExcept L (s * z) * z * sigmaProd L (s * z)) s := by
+    intro s hs
+    rw [Set.uIcc_of_le zero_le_one] at hs
+    have h1 : HasDerivAt (fun s : ℝ => (s : ℂ) * z) z s := by
+      simpa using (ofRealCLM.hasDerivAt (x := s)).mul_const z
+    have h2 : HasDerivAt (fun s : ℝ => sigmaProd L (s * z)) _ s :=
+      HasDerivAt.comp (h₂ := sigmaProd L) (h := fun s : ℝ => (s : ℂ) * z) s
+        (hasDerivAt_sigmaProd_except L (hz s hs)) h1
+    exact h2.congr_deriv (by ring)
+  have hc : ContinuousOn (fun s : ℝ => zetaExcept L (s * z) * z) (Set.uIcc 0 1) := by
+    refine ContinuousOn.mul ?_ continuousOn_const
+    refine (differentiableOn_zetaExcept L).continuousOn.comp (by fun_prop) fun s hs h => ?_
+    rw [Set.uIcc_of_le zero_le_one] at hs
+    exact h.2 (hz s hs h.1)
+  rw [Set.uIcc_of_le zero_le_one] at hd hc
+  -- `G` extends the integrand to a continuous function on `ℝ`
+  set G : ℝ → ℂ := Set.IccExtend zero_le_one
+    ((Set.Icc (0 : ℝ) 1).domRestrict fun s : ℝ => zetaExcept L (s * z) * z) with hG
+  have hGc : Continuous G := hc.domRestrict.Icc_extend'
+  have hGe : ∀ s ∈ Set.Icc (0 : ℝ) 1, G s = zetaExcept L (s * z) * z := fun s hs => by
+    rw [hG, Set.IccExtend_of_mem _ _ hs, Set.domRestrict_apply]
+  have hF : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasDerivAt
+      (fun s : ℝ => sigmaProd L (s * z) * exp (-∫ t in (0 : ℝ)..s, G t)) 0 s := by
+    intro s hs
+    have h1 := (hGc.integral_hasStrictDerivAt 0 s).hasDerivAt
+    refine ((hd s hs).mul h1.neg.cexp).congr_deriv ?_
+    rw [hGe s hs]
+    ring
+  have h1 := constant_of_has_deriv_right_zero
+    (fun s hs => (hF s hs).continuousAt.continuousWithinAt)
+    (fun s hs => (hF s ⟨hs.1, hs.2.le⟩).hasDerivWithinAt) 1 (Set.right_mem_Icc.2 zero_le_one)
+  have h2 : sigmaProd L 0 = 1 := by simpa using (sigmaProd_derivatives L).1
+  simp only [ofReal_one, one_mul, ofReal_zero, zero_mul, h2, intervalIntegral.integral_same,
+    neg_zero, exp_zero, mul_one] at h1
+  have h3 : ∫ s in (0 : ℝ)..1, (weierstrassZeta L (s * z) - 1 / (s * z)) * z =
+      ∫ s in (0 : ℝ)..1, G s := by
+    refine intervalIntegral.integral_congr fun s hs => ?_
+    rw [Set.uIcc_of_le zero_le_one] at hs
+    simp only [hGe s hs, weierstrassZeta]
+    ring
+  have h4 : sigmaProd L z = exp (∫ s in (0 : ℝ)..1, G s) := by
+    rw [exp_neg] at h1
+    field_simp at h1
+    exact h1
+  rw [h3, ← h4]
+  rfl
 
 /-- **Page 81, (15)**: `σu = u − (c₁/12)u⁵ − (c₂/30)u⁷ + O(u⁹)` at `0`, with the coefficients
 `c₁ = 3G₄`, `c₂ = 5G₆` of `℘` (p. 78). The page writes the three terms and stops. -/
