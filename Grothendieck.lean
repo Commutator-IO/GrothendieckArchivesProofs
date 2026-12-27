@@ -335,6 +335,7 @@ public import Grothendieck.Combinatorics.Folder88Trichotomy
 public import Grothendieck.Combinatorics.Folder89
 public import Grothendieck.Combinatorics.Folder89Polygons
 public import Grothendieck.Geometry.Folder144CyclotomicMap
+public import Grothendieck.Geometry.Folder144PeriodPairs
 public import Grothendieck.Geometry.Folder161_6
 public import Grothendieck.Geometry.Folder161_6Group
 public import Grothendieck.Geometry.Folder161_6Gamma
