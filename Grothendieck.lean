@@ -155,6 +155,7 @@ public import Grothendieck.CategoryTheory.Folder157LocalObjects
 public import Grothendieck.CategoryTheory.Folder157LocalizedEquivalence
 public import Grothendieck.CategoryTheory.Folder157PathConnected
 public import Grothendieck.CategoryTheory.Folder157PathFactorisation
+public import Grothendieck.CategoryTheory.Folder157Quillen
 public import Grothendieck.CategoryTheory.Folder158
 public import Grothendieck.CategoryTheory.Folder158Inventory
 public import Grothendieck.CategoryTheory.Folder158Fibred
