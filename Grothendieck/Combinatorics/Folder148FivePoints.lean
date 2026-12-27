@@ -39,9 +39,9 @@ points are distinct.
 
 ## Not formalised
 
-The groups of automorphisms of the systems (`𝔻₅`, `ℤ/4`, `𝔻₃`), the equivalences of categories
-with the oriented squares and the sets of three elements, the remarks of p. 34 on squares and
-tetrahedra, and the real structures.
+The equivalences of categories with the oriented squares and the sets of three elements, the remarks
+of p. 34 on squares and tetrahedra, and the real structures. The groups of automorphisms of the
+systems (`𝔻₅`, `ℤ/4`, `𝔻₃`) are in `Folder148FivePointGroups`.
 
 ## References
 

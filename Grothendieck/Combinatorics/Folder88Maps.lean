@@ -51,9 +51,9 @@ the quotient has type exactly `(p, q)`, those which « opèrent librement ».
 
 ## Not formalised
 
-The surfaces: that `C_{p,q}` is carried by the sphere, the plane or the hyperbolic plane, the
-fundamental group of (4) and (7) (`π` is only the stabiliser of a bi-flag here), and the geodesic
-maps of (5).
+The surfaces and the fundamental group of (4) and (7) (`π` is only the stabiliser of a bi-flag
+here). The action of `Γ_{p,q}` on the sphere, the plane or the hyperbolic plane, and the geodesic
+maps of (5), are in `Folder88Geodesic`.
 
 ## References
 

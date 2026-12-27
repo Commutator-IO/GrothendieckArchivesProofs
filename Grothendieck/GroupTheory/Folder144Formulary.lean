@@ -27,7 +27,8 @@ they are written here `0, 1, 2 : Fin 3`.
   from `Folder140_1Modular`; the method for `GL(2, ℤ)` is that of `Folder140_4Covering`.
 * Page 34: `page34`, `page34_iff`: the commutators `[ℓ₀, ℓ₁]` and `[σ_∞, ℓ_∞]`.
 
-Not treated: the sum `ℤ/6 *_{ℤ/2} ℤ/4` for `SL(2, ℤ)` (p. 30), and the profinite groups of p. 33.
+The sum `ℤ/6 *_{ℤ/2} ℤ/4` for `SL(2, ℤ)` (p. 30) is in `Folder144Amalgam`. Not treated: the
+profinite groups of p. 33.
 
 ## References
 
