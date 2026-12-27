@@ -54,6 +54,8 @@ opposite half-spaces is used only for existence, through the action of `diag(1, 
 * `page49_axiomes_equivalents`: the « Axiomes équivalents » of p. 49 — for Stokes maps between
   sets of cardinal 2, axioms 1), 2) hold iff `(H, ω) ↦ St_H ω` factors through a bijection
   `Dem_{W,V} ∧ Ω(V) ≃ Ω(W)`; `Dem_{W,V}` has two elements, `H` and `-H` (`card_Dem`).
+* `page49_axiomes_equivalents_natural`: the bijections `Dem_{W,V} ∧ Ω(V) ≃ Ω(W)` are natural
+  in `(V, W)` (`wedgeMap`, from `St_natural`).
 * `exists_theory`: Th. c), « Existence d'une théorie de l'orientation ? », a question on the
   page — the usual orientations form a theory (`Model.theory`), so the statements above are
   not vacuous. `Ω(V)` is Mathlib's `Orientation ℝ V (Fin (finrank ℝ V))`, `GL` acts by
@@ -340,7 +342,7 @@ theorem card_Dem {V : Type*} [AddCommGroup V] [Module ℝ V] {W : Submodule ℝ 
 `St_H : Ω(V) → Ω(W)`, `H ∈ Dem_{W,V}`, between sets of cardinal 2: the axioms 1) `St_H`
 bijective and 2) `St_{-H} = a ∘ St_H` hold iff `(H, ω) ↦ St_H ω` factors through a bijection
 `Dem_{W,V} ∧ Ω(V) ≃ Ω(W)`. With `card Ω(V) = 2` (`PreTheory.card`), the two sets of axioms
-are equivalent. The functoriality in `(V, W)` is not formalised here. -/
+are equivalent. The functoriality in `(V, W)`: `page49_axiomes_equivalents_natural`. -/
 @[montpellier "68, 49"]
 theorem page49_axiomes_equivalents {V : Type*} [AddCommGroup V] [Module ℝ V]
     {W : Submodule ℝ V} {H₀ : Set V} (h₀ : IsHalfSpace W H₀) {ΩV ΩW : Type*}
@@ -1477,5 +1479,84 @@ noncomputable def Model.theory : Theory where
 the page): a theory of orientation exists, the usual orientations (`Model.theory`). -/
 @[montpellier "68, 49"]
 theorem exists_theory : Nonempty Theory := ⟨Model.theory⟩
+
+/-! ## The functoriality of the « Axiomes équivalents » (page 49) -/
+
+section Functoriality
+
+variable {V V₂ : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
+  [AddCommGroup V₂] [Module ℝ V₂] [FiniteDimensional ℝ V₂]
+
+omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ V₂] in
+theorem IsHalfSpace.image (e : V ≃ₗ[ℝ] V₂) {W : Submodule ℝ V} {H : Set V}
+    (h : IsHalfSpace W H) : IsHalfSpace (W.map (e : V →ₗ[ℝ] V₂)) (e '' H) := by
+  obtain ⟨f, hk, hf, rfl⟩ := h
+  refine ⟨f ∘ₗ (e.symm : V₂ →ₗ[ℝ] V), ?_, fun h0 => hf (LinearMap.ext fun v => ?_), ?_⟩
+  · rw [LinearMap.ker_comp, hk, Submodule.map_equiv_eq_comap_symm]
+  · have := LinearMap.congr_fun h0 (e v)
+    simpa using this
+  · ext w
+    simp only [LinearEquiv.image_eq_preimage_symm, Set.mem_preimage, Set.mem_ofPred_eq,
+      LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply]
+
+omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ V₂] in
+theorem image_neg (e : V ≃ₗ[ℝ] V₂) (H : Set V) : e '' (-H) = -(e '' H) := by
+  ext w
+  simp only [LinearEquiv.image_eq_preimage_symm, Set.mem_preimage, Set.mem_neg, map_neg]
+
+/-- The action of `e : V ≃ V₂` on half-spaces: `Dem_{W,V} → Dem_{e W, V₂}`. -/
+def demMap (e : V ≃ₗ[ℝ] V₂) {W : Submodule ℝ V} (H : Dem W) :
+    Dem (W.map (e : V →ₗ[ℝ] V₂)) :=
+  ⟨e '' (H : Set V), H.prop.image e⟩
+
+omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ V₂] in
+theorem demMap_injective (e : V ≃ₗ[ℝ] V₂) {W : Submodule ℝ V} :
+    Function.Injective (demMap e (W := W)) := fun _ _ h =>
+  Subtype.ext ((Set.image_injective.2 e.injective) (congrArg Subtype.val h))
+
+/-- Two-element sets: an injection commutes with `other`. -/
+theorem map_other {P Q : Type*} (hP : Nat.card P = 2) (hQ : Nat.card Q = 2) {φ : P → Q}
+    (hφ : Function.Injective φ) (x : P) : φ (other x) = other (φ x) :=
+  (page49_lemma1 hP hQ φ x).2.2.2.1.1 hφ x
+
+variable (T : Theory)
+
+/-- The map `Dem_{W,V} ∧ Ω(V) → Dem_{e W, V₂} ∧ Ω(V₂)` induced by `e : V ≃ V₂`. -/
+noncomputable def wedgeMap (e : V ≃ₗ[ℝ] V₂) (W : Submodule ℝ V) :
+    Quot (wedgeRel (P := Dem W) (Q := T.Ω V)) →
+      Quot (wedgeRel (P := Dem (W.map (e : V →ₗ[ℝ] V₂))) (Q := T.Ω V₂)) :=
+  Quot.map (Prod.map (demMap e) (T.map e)) fun p q h => by
+    obtain ⟨h1, h2⟩ := h
+    have hD := card_Dem p.1.prop
+    have hD₂ := card_Dem (demMap e p.1).prop
+    refine ⟨?_, ?_⟩
+    · change demMap e q.1 = other (demMap e p.1)
+      rw [h1]
+      exact map_other hD hD₂ (demMap_injective e) p.1
+    · change T.map e q.2 = other (T.map e p.2)
+      rw [h2]
+      exact map_other (T.card V) (T.card V₂) (T.map_injective e) p.2
+
+/-- **Page 49, Axiomes équivalents, 2), « fonctorielle en `(V, W)` ».** The bijections
+`ψ : Dem_{W,V} ∧ Ω(V) ≃ Ω(W)` through which the Stokes maps factor (`page49_axiomes_equivalents`)
+are natural: for `e : V ≃ V₂`, `ψ_{eW} ∘ (e ∧ Ω(e)) = Ω(e|_W) ∘ ψ_W`. -/
+@[montpellier "68, 49"]
+theorem page49_axiomes_equivalents_natural (e : V ≃ₗ[ℝ] V₂) (W : Submodule ℝ V)
+    (ψ : Quot (wedgeRel (P := Dem W) (Q := T.Ω V)) → T.Ω W)
+    (hψ : ∀ (H : Dem W) ω, T.St W H H.prop ω = ψ (Quot.mk _ (H, ω)))
+    (ψ₂ : Quot (wedgeRel (P := Dem (W.map (e : V →ₗ[ℝ] V₂))) (Q := T.Ω V₂)) →
+      T.Ω (W.map (e : V →ₗ[ℝ] V₂)))
+    (hψ₂ : ∀ (H : Dem (W.map (e : V →ₗ[ℝ] V₂))) ω,
+      T.St (W.map (e : V →ₗ[ℝ] V₂)) H H.prop ω = ψ₂ (Quot.mk _ (H, ω)))
+    (q : Quot (wedgeRel (P := Dem W) (Q := T.Ω V))) :
+    ψ₂ (wedgeMap T e W q) = T.map (e.ofSubmodules W (W.map (e : V →ₗ[ℝ] V₂)) rfl) (ψ q) := by
+  induction q using Quot.ind with
+  | mk p =>
+    obtain ⟨H, ω⟩ := p
+    change ψ₂ (Quot.mk _ (demMap e H, T.map e ω)) = _
+    rw [← hψ₂, ← hψ]
+    exact T.St_natural e W _ H (e '' (H : Set V)) H.prop (H.prop.image e) rfl rfl ω
+
+end Functoriality
 
 end Grothendieck.Folder68
