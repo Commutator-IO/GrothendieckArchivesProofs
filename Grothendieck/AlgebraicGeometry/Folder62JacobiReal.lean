@@ -341,7 +341,8 @@ theorem IsRect.integral (h : IsRect L K K') (hL : IsLegendre L) {k : ℝ} (hk : 
 /-- **Page 93**, « Périodes et valeurs remarquables »: when the lattice of `sn` (`e₂ − e₁ = 1`)
 has `ω₂ = K` real and `ω₁ = iK'` purely imaginary, then `sn K = 1`, `0 < k < 1`,
 `K = ∫₀¹ dx/√((1 − x²)(1 − k²x²))` and `K' = ∫₀¹ dx/√((1 − x²)(1 − k'²x²))`, `k'² = 1 − k²`. The
-page starts from `k`; here one starts from the lattice. -/
+page starts from `k`; here one starts from the lattice (`Folder62Inversion.p93_exists_lattice`
+starts from `k`). -/
 @[montpellier "62, 93"]
 theorem p93_periods (h : IsRect L K K') (hL : IsLegendre L) :
     sn₁ L K = 1 ∧ ∃ k : ℝ, 0 < k ∧ k < 1 ∧ k₁ L = k ∧
