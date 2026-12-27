@@ -142,6 +142,7 @@ public import Buffalo.CategoryTheory.ToposRepresentability
 public import Buffalo.CategoryTheory.ToposPresheafPoints
 public import Buffalo.CategoryTheory.ToposSum
 public import Buffalo.CategoryTheory.BicategoryYoneda
+public import Buffalo.CategoryTheory.ToposTheories
 public import Buffalo.CategoryTheory.ToposExactness
 public import Buffalo.CategoryTheory.ToposGiraud
 public import Buffalo.CategoryTheory.ToposInduced
