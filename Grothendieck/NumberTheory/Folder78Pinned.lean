@@ -601,6 +601,49 @@ theorem parallelogram_isRegular (hV : Module.finrank k V = 2) {a b d : P}
       aff_mul_apply, hU, hU, hU]
     norm_num
 
+/-! ## The square in characteristic `2` (p. 3, p. 86) -/
+
+/-- **Page 3.** Unimodularity is not equivalent to « `σ_a` is an (affine) reflection » for the
+square over `𝔽₂`. The square `(0,0), (1,0), (1,1), (0,1)` of `𝔽₂²` is a regular polygon and is
+unimodular, since every determinant is `1` in `𝔽₂`. Yet every affinity extending the symmetry in
+the side `{s₀, s₁}` (`s₀ ↔ s₁`, `s₃ ↔ s₂`) has no fixed point, so it is not a reflection
+(`Folder78Programme.IsReflection`). This is the case `p = 2`, `α = 0` of (iv''') on p. 86. -/
+@[montpellier "78, 3"]
+theorem page3_char_two :
+    ∃ φ : ZMod 4 → ZMod 2 × ZMod 2, IsRegular (ZMod 2) φ (Equiv.addRight 1) ∧
+      IsUnimodular (ZMod 2) φ (Equiv.addRight 1) ∧
+      ∀ σa : (ZMod 2 × ZMod 2) ≃ᵃ[ZMod 2] (ZMod 2 × ZMod 2), σa (φ 0) = φ 1 → σa (φ 1) = φ 0 →
+        σa (φ 2) = φ 3 → σa (φ 3) = φ 2 →
+        (∀ x, σa x ≠ x) ∧ ¬ Folder78Programme.IsReflection σa := by
+  have hV : Module.finrank (ZMod 2) (ZMod 2 × ZMod 2) = 2 := by
+    rw [Module.finrank_prod, Module.finrank_self]
+  have hnc : ¬ Collinear (ZMod 2) ({(0, 0), (1, 0), (0, 1)} : Set (ZMod 2 × ZMod 2)) := by
+    rw [collinear_iff_of_mem (p₀ := ((0, 0) : ZMod 2 × ZMod 2)) (Set.mem_insert _ _)]
+    rintro ⟨v, hv⟩
+    obtain ⟨r1, h1⟩ := hv (1, 0) (by simp)
+    obtain ⟨r2, h2⟩ := hv (0, 1) (by simp)
+    revert h1 h2 r1 r2 v
+    decide
+  obtain ⟨φ, hP, h0, h1, h2, h3⟩ := parallelogram_isRegular hV hnc
+  refine ⟨φ, hP, fun a _ => ?_, fun σa e0 e1 e2 e3 => ?_⟩
+  · have hu := LinearEquiv.isUnit_det' a.linear
+    generalize LinearMap.det (a.linear : (ZMod 2 × ZMod 2) →ₗ[ZMod 2] _) = d at hu ⊢
+    fin_cases d
+    · exact absurd hu not_isUnit_zero
+    · rfl
+  · have hfix : ∀ x, σa x ≠ x := by
+      intro x
+      have hx : x = φ 0 ∨ x = φ 1 ∨ x = φ 2 ∨ x = φ 3 := by
+        rw [h0, h1, h2, h3]
+        revert x
+        decide
+      rcases hx with rfl | rfl | rfl | rfl
+      · rw [e0, h0, h1]; decide
+      · rw [e1, h0, h1]; decide
+      · rw [e2, h2, h3]; decide
+      · rw [e3, h2, h3]; decide
+    refine ⟨hfix, fun ⟨p, v, _, hp⟩ => hfix p ((hp p).2 ⟨0, by rw [zero_smul, zero_vadd]⟩)⟩
+
 end Model
 
 end Grothendieck.Folder78Pinned
