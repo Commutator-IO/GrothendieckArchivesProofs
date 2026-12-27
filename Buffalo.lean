@@ -191,4 +191,5 @@ public import Buffalo.CategoryTheory.ToposLocalization
 public import Buffalo.CategoryTheory.ToposBicategory
 public import Buffalo.CategoryTheory.ToposDominating
 public import Buffalo.CategoryTheory.ToposProObjects
+public import Buffalo.CategoryTheory.FreeFiniteColimits
 @[expose] public section
