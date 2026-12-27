@@ -25,10 +25,15 @@ Third start (`Depart3`).
 
 * 4.2, `Depart3.prop_p38`: `F` is a sub-figure of a figure `G` iff `F` refines `G` and is
   compatible with it (Proposition, page 38), by the page's argument (Cont 1 and Fig 2).
-* 4.3, `Depart3.prop_p41_ab`, `Depart3.prop_p41_bc`: of the three conditions of the
-  Proposition of page 41, a) ⇒ b) by the page's argument (with `F' ∪ F_X` where the page
-  writes `F ∪ F_X`), and b) ⇒ c), « tautologique ». The converse c) ⇒ a) is the step the page
-  marks « à vérifier » and for which it introduces Cont 7; it is not formalised.
+* 4.3, `Depart3.prop_p41`: the three conditions of the Proposition of page 41 are equivalent.
+  a) ⇒ b) by the page's argument (`Depart3.prop_p41_ab`, with `F' ∪ F_X` where the page writes
+  `F ∪ F_X`), b) ⇒ c), « tautologique » (`Depart3.prop_p41_bc`), and c) ⇒ a), the step the page
+  marks « à vérifier » (`Depart3.prop_p41_ca`), under Cont 4 (page 35), Cont 6 (page 39), the
+  Cont 7 that the page introduces for it, and the covering of the shadows by the open shadows,
+  which follows from Cont′3 (`Depart3.coverOmb_of_cont3'`).
+* 4.4, `Depart3.cor_p44`: the Corollaire of page 44 (the open shadow of an element of a
+  refinement `F'` of `F` lies in the open shadow of a unique element of `F`), from Cont 8 through
+  the Corollaire of page 43 (`Depart3.cor_p43`), with Cont 1, Cont′3 and Cont 4, as on the page.
 
 Fourth start (`Depart4`).
 
@@ -61,14 +66,15 @@ Fifth start (`Depart5`).
 
 ## Not formalised
 
-4.1 (pages 5–6, the topological model; the page's induction on dimension stops), 4.4 (page 44,
-which rests on Cont 8 and the open shadows of the third start; the page itself says on page 42
-« il semblerait qu'il manque quelque chose »), c) ⇒ a) of 4.3.
+4.1 (pages 5–6, the topological model; the page's induction on dimension stops).
 
 ## The two transcriptions
 
 The second transcription (Book V) and ours agree on the statements used here. On page 41 both
-read `F ∪ F_X` in the proof of a) ⇒ b), where `F' ∪ F_X` is meant.
+read `F ∪ F_X` in the proof of a) ⇒ b), where `F' ∪ F_X` is meant. Page 39: ours reads Cont 6
+« (F. cellulaire ?) », Book V « (Facultatif ?) »; the statement is the same. Page 43: Book V
+reads « `Y' ≪ X` » in the definition of `R_{X'}`, as the facsimile has it, ours `Y' ≪ X'`,
+which the diagram and the sequel (« raffinant `X'` ») need; `X'` is used.
 
 ## References
 
@@ -165,6 +171,211 @@ theorem prop_p41_bc {F F' : Set M}
   refine hb x fun y hy => ?_
   rw [hx y hy.1]
   exact hxF
+
+/-! ### Pages 35–44: shadows, Cont 1, Cont′3, Cont 4, Cont 6 to Cont 8 -/
+
+/-- `X < Y`: `X ≤ Y` and `X ≠ Y`. -/
+def Lt (X Y : M) : Prop := Le raff R X Y ∧ X ≠ Y
+
+/-- The shadow `𝓛_X` of `X` (page 35): the lieux `x ≪ X`. -/
+def omb (X : M) : Set M := {x | IsLieu raff x ∧ raff x X}
+
+/-- The open shadow `𝓛°_X = 𝓛_X ∖ ⋃_{Y < X} 𝓛_Y` (page 35). -/
+def ombO (X : M) : Set M := {x | x ∈ omb raff X ∧ ∀ Y, Lt raff R Y X → x ∉ omb raff Y}
+
+/-- Two multistrates are disjoint (page 38) when their elementary figures `F_X`, `F_Y` are:
+compatible, with no common `Z ≤ X, Y`. -/
+def DisjM (X Y : M) : Prop := DisjF R {Z | Le raff R Z X} {Z | Le raff R Z Y}
+
+/-- **Cont 1** (page 33): `X ≤ Y` (`X ≪ Y` and `X` compatible with `Y`) is an order. -/
+@[montpellier "156-4, 33"]
+def Cont1 : Prop :=
+  (∀ X, Le raff R X X) ∧ (∀ X Y Z, Le raff R X Y → Le raff R Y Z → Le raff R X Z) ∧
+    ∀ X Y, Le raff R X Y → Le raff R Y X → X = Y
+
+/-- **Cont′3** (page 35): for every `X`, `𝓜_{≤X}` is finite. -/
+@[montpellier "156-4, 35"]
+def Cont3' : Prop := ∀ X, {Y | Le raff R Y X}.Finite
+
+/-- **Cont 4** (page 35): a) the open shadows are non-empty; b) those of two distinct compatible
+multistrates are disjoint. -/
+@[montpellier "156-4, 35"]
+def Cont4 : Prop :=
+  (∀ X, (ombO raff R X).Nonempty) ∧
+    ∀ X Y, R X Y → X ≠ Y → ombO raff R X ∩ ombO raff R Y = ∅
+
+/-- **Cont 6** (page 39): if `𝓛_X ∩ 𝓛_Y = ∅` and every lieu of `𝓛_X` is compatible with every
+lieu of `𝓛_Y`, then `X` and `Y` are disjoint. -/
+@[montpellier "156-4, 39"]
+def Cont6 : Prop :=
+  ∀ X Y, omb raff X ∩ omb raff Y = ∅ → (∀ x ∈ omb raff X, ∀ y ∈ omb raff Y, R x y) →
+    DisjM raff R X Y
+
+/-- **Cont 7** (page 41): if `X ≠ Y` are compatible, every lieu of `𝓛°_X` is disjoint from
+every lieu of `𝓛°_Y`. -/
+@[montpellier "156-4, 41"]
+def Cont7 : Prop :=
+  ∀ X Y, R X Y → X ≠ Y → ∀ x ∈ ombO raff R X, ∀ y ∈ ombO raff R Y, DisjM raff R x y
+
+/-- **Cont 8** (page 43), « axiome du raffinement induit »: for `Y ≪ X` and `X' < X`, the
+`Y' ≤ Y` refining `X'` form a figure `R_{X'}` (« le raffinement de `X'` induit par `Y` »), and
+every common refinement `Z` of `Y` and `X'` refines one of them. The page writes « `Y' ≪ X` »
+in the definition of `R_{X'}` (so Book V; ours reads `Y' ≪ X'`); the diagram (`Y' ≪ X'`) and the
+sequel (« raffinant `X'` ») need `X'`, and with `X` every `Y' ≤ Y` would qualify. -/
+@[montpellier "156-4, 43"]
+def Cont8 : Prop :=
+  ∀ X Y X', raff Y X → Lt raff R X' X →
+    {Y' | Le raff R Y' Y ∧ raff Y' X'} ∈ fig ∧
+      ∀ Z, raff Z Y → raff Z X' → ∃ Y', Le raff R Y' Y ∧ raff Y' X' ∧ raff Z Y'
+
+/-- The open shadows of the `X' ≤ X` cover the shadow of `X` (pages 21 and 36, Scholie b)): every
+lieu of `𝓛_X` is in some `𝓛°_{X'}`, `X' ≤ X`. The page takes it for granted; it follows from
+Cont′3 (`coverOmb_of_cont3'`). -/
+def CoverOmb : Prop := ∀ X, ∀ x ∈ omb raff X, ∃ X', Le raff R X' X ∧ x ∈ ombO raff R X'
+
+section Axioms
+
+variable {raff R fig}
+
+/-- Under Cont 1 and Cont′3, a property holding at `X₀` holds at some `X ≤ X₀` minimal for it. -/
+theorem exists_minimal_le (h1 : Cont1 raff R) (h3 : Cont3' raff R) (P : M → Prop) {X₀ : M}
+    (hX₀ : P X₀) : ∃ X, Le raff R X X₀ ∧ P X ∧ ∀ Y, Lt raff R Y X → ¬ P Y := by
+  classical
+  suffices H : ∀ n, ∀ X₀, (h3 X₀).toFinset.card = n → P X₀ →
+      ∃ X, Le raff R X X₀ ∧ P X ∧ ∀ Y, Lt raff R Y X → ¬ P Y from H _ X₀ rfl hX₀
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro X₀ hn hX₀
+    by_cases hmin : ∀ Y, Lt raff R Y X₀ → ¬ P Y
+    · exact ⟨X₀, h1.1 X₀, hX₀, hmin⟩
+    · push Not at hmin
+      obtain ⟨Y, hY, hPY⟩ := hmin
+      have hsub : {Z | Le raff R Z Y} ⊂ {Z | Le raff R Z X₀} :=
+        ⟨fun Z hZ => h1.2.1 _ _ _ hZ hY.1, fun hs => hY.2 (h1.2.2 _ _ hY.1 (hs (h1.1 X₀)))⟩
+      have hlt : (h3 Y).toFinset.card < n :=
+        hn ▸ Finset.card_lt_card (Set.Finite.toFinset_ssubset_toFinset.2 hsub)
+      obtain ⟨X, hXY, hPX, hm⟩ := ih _ hlt Y rfl hPY
+      exact ⟨X, h1.2.1 _ _ _ hXY hY.1, hPX, hm⟩
+
+/-- Cont′3 gives the covering of the shadows by the open shadows: for `x ∈ 𝓛_X`, a minimal
+`X' ≤ X` with `x ∈ 𝓛_{X'}` has `x ∈ 𝓛°_{X'}` (page 21). -/
+theorem coverOmb_of_cont3' (h1 : Cont1 raff R) (h3 : Cont3' raff R) : CoverOmb raff R := by
+  intro X x hx
+  obtain ⟨X', hX'X, hxX', hm⟩ := exists_minimal_le h1 h3 (fun Y => x ∈ omb raff Y) hx
+  exact ⟨X', hX'X, hxX', hm⟩
+
+/-- **Proposition** (page 41), c) ⇒ a) (4.3), the step the page marks « à vérifier »: under
+Cont 4, Cont 6, Cont 7 and the covering of the shadows by the open shadows, a figure `F'`
+refining `F` such that no lieu of the shadow of `F` is disjoint from `F'` is a subdivision of
+`F`. As on the page: for `F' ⊊ G ≪ F`, `X ∈ G ∖ F'` and `x ∈ 𝓛°_X` (Cont 4 a)), `x` is in the
+shadow of `F`; it is disjoint from `F'` by Cont 7 and Cont 6, as the modernised reading says
+(`x ∉ 𝓛_Y` for `Y ∈ F'` by Cont 4 b) and the covering). `≪` is taken transitive (page 32). -/
+@[montpellier "156-4, 41"]
+theorem prop_p41_ca (h1 : Cont1 raff R) (htrans : ∀ X Y Z, raff X Y → raff Y Z → raff X Z)
+    (h2 : Fig2 raff R fig) (h4 : Cont4 raff R) (h6 : Cont6 raff R) (h7 : Cont7 raff R)
+    (hcov : CoverOmb raff R) {F F' : Set M} (hF' : F' ∈ fig) (hF'F : RaffF raff F' F)
+    (hc : ∀ x, IsLieu raff x → (∃ Y ∈ F, raff x Y) → ¬ DisjF R {Y | Le raff R Y x} F') :
+    IsSubdiv raff fig F' F := by
+  refine ⟨hF', hF'F, fun G hG hGF hF'G => ?_⟩
+  by_contra hne
+  obtain ⟨X, hXG, hXF'⟩ : ∃ X ∈ G, X ∉ F' := by
+    by_contra h
+    push Not at h
+    exact hne (Set.Subset.antisymm h hF'G)
+  obtain ⟨x, hx⟩ := h4.1 X
+  have hxl : IsLieu raff x := hx.1.1
+  have hxX : raff x X := hx.1.2
+  have hFx : ∀ a, Le raff R a x → a = x := fun a ha => hxl a ha.1
+  have hnot : ∀ Y ∈ F', x ∉ omb raff Y := by
+    intro Y hY hxY
+    obtain ⟨Y', hY'Y, hxY'⟩ := hcov Y x hxY
+    have hY'G : Y' ∈ G := (h2 G hG).2 Y (hF'G hY) Y' hY'Y
+    by_cases e : X = Y'
+    · exact hXF' ((h2 F' hF').2 Y hY X (e ▸ hY'Y))
+    · have h0 := h4.2 X Y' ((h2 G hG).1 X hXG Y' hY'G) e
+      exact (Set.eq_empty_iff_forall_notMem.1 h0) x ⟨hx, hxY'⟩
+  have hR : ∀ Y ∈ F', R x Y := by
+    intro Y hY
+    have hd : DisjM raff R x Y := by
+      refine h6 x Y (Set.eq_empty_iff_forall_notMem.2 fun z hz => ?_) fun a ha y hy => ?_
+      · have hzx : z = x := hxl z hz.1.2
+        exact hnot Y hY (hzx ▸ hz.2)
+      · have hax : a = x := hxl a ha.2
+        obtain ⟨Y', hY'Y, hyY'⟩ := hcov Y y hy
+        have hY'F' : Y' ∈ F' := (h2 F' hF').2 Y hY Y' hY'Y
+        have hne' : X ≠ Y' := fun e => hXF' (e ▸ hY'F')
+        have hd' := h7 X Y' ((h2 G hG).1 X hXG Y' (hF'G hY'F')) hne' x hx y hyY'
+        exact hax ▸ hd'.1 x (h1.1 x) y (h1.1 y)
+    exact hd.1 x (h1.1 x) Y (h1.1 Y)
+  have hxF' : x ∉ F' := by
+    intro hxF'
+    have hle : Le raff R x X := ⟨hxX, (h2 G hG).1 x (hF'G hxF') X hXG⟩
+    have hne' : x ≠ X := fun e => hXF' (e ▸ hxF')
+    exact hx.2 x ⟨hle, hne'⟩ ⟨hxl, (h1.1 x).1⟩
+  obtain ⟨Z, hZ, hXZ⟩ := hGF X hXG
+  refine hc x hxl ⟨Z, hZ, htrans _ _ _ hxX hXZ⟩ ⟨fun a ha Y hY => ?_, ?_⟩
+  · exact (hFx a ha) ▸ hR Y hY
+  · refine Set.eq_empty_iff_forall_notMem.2 fun a ha => hxF' ?_
+    exact hFx a ha.1 ▸ ha.2
+
+/-- **Proposition** (page 41) (4.3): under Cont 1, Fig 1, Fig 2, Fig 4, Cont 4, Cont 6, Cont 7
+and the covering of the shadows (here from Cont′3), for a figure `F'` refining `F`, the three
+conditions a) `F'` is a subdivision of `F`, b) no `X` refining `F` is disjoint from `F'`, c) no
+lieu of the shadow of `F` is disjoint from `F'`, are equivalent. -/
+@[montpellier "156-4, 41"]
+theorem prop_p41 (h1 : Cont1 raff R) (htrans : ∀ X Y Z, raff X Y → raff Y Z → raff X Z)
+    (hf1 : Fig1 raff R fig) (h2 : Fig2 raff R fig) (hf4 : Fig4 R fig) (h3 : Cont3' raff R)
+    (h4 : Cont4 raff R) (h6 : Cont6 raff R) (h7 : Cont7 raff R) {F F' : Set M}
+    (hF' : F' ∈ fig) (hF'F : RaffF raff F' F) :
+    (IsSubdiv raff fig F' F ↔
+      ∀ X, RaffF raff {Y | Le raff R Y X} F → ¬ DisjF R {Y | Le raff R Y X} F') ∧
+    ((∀ X, RaffF raff {Y | Le raff R Y X} F → ¬ DisjF R {Y | Le raff R Y X} F') ↔
+      ∀ x, IsLieu raff x → (∃ Y ∈ F, raff x Y) → ¬ DisjF R {Y | Le raff R Y x} F') := by
+  have ab : IsSubdiv raff fig F' F →
+      ∀ X, RaffF raff {Y | Le raff R Y X} F → ¬ DisjF R {Y | Le raff R Y X} F' :=
+    fun ha X hX => prop_p41_ab raff R fig (fun X => (h1.1 X).1) (fun X => (h1.1 X).2) hf1 hf4
+      ha X hX
+  have ca := prop_p41_ca h1 htrans h2 h4 h6 h7 (coverOmb_of_cont3' h1 h3) hF' hF'F
+  exact ⟨⟨ab, fun hb => ca (prop_p41_bc raff R hb)⟩,
+    ⟨fun hb => prop_p41_bc raff R hb, fun hc => ab (ca hc)⟩⟩
+
+/-- **Corollaire** (page 43): under Cont 8, if `Y ≪ X` and no `X₁` has `Y ≪ X₁ < X`, then
+`𝓛°_Y ⊂ 𝓛°_X`. As on the page: a lieu `x ∈ 𝓛°_Y` in `𝓛_{X'}`, `X' < X`, would refine a
+`Y' ∈ R_{X'}` (Cont 8), so `Y' = Y` by the definition of `𝓛°_Y`, and `Y ≪ X' < X`. -/
+@[montpellier "156-4, 43"]
+theorem cor_p43 (htrans : ∀ X Y Z, raff X Y → raff Y Z → raff X Z) (h8 : Cont8 raff R fig)
+    {X Y : M} (hYX : raff Y X) (hmin : ¬ ∃ X₁, raff Y X₁ ∧ Lt raff R X₁ X) :
+    ombO raff R Y ⊆ ombO raff R X := by
+  rintro x ⟨⟨hxl, hxY⟩, hxo⟩
+  refine ⟨⟨hxl, htrans _ _ _ hxY hYX⟩, fun X' hX' hxX' => ?_⟩
+  obtain ⟨Y', hY'Y, hY'X', hxY'⟩ := (h8 X Y X' hYX hX').2 x hxY hxX'.2
+  by_cases e : Y' = Y
+  · exact hmin ⟨X', e ▸ hY'X', hX'⟩
+  · exact hxo Y' ⟨hY'Y, e⟩ ⟨hxl, hxY'⟩
+
+/-- **Corollaire** (page 44) (4.4): if `F'` refines the figure `F`, the open shadow of every
+element `Y` of `F'` is contained in the open shadow of a unique element of `F`. As on the page:
+take for `X` a minimal element of `F` refined by `Y` (Cont′3) and apply the Corollaire of page 43;
+uniqueness by Cont 4. -/
+@[montpellier "156-4, 44"]
+theorem cor_p44 (h1 : Cont1 raff R) (h3 : Cont3' raff R)
+    (htrans : ∀ X Y Z, raff X Y → raff Y Z → raff X Z) (h2 : Fig2 raff R fig)
+    (h4 : Cont4 raff R) (h8 : Cont8 raff R fig) {F F' : Set M} (hF : F ∈ fig)
+    (hF'F : RaffF raff F' F) {Y : M} (hY : Y ∈ F') :
+    ∃! X, X ∈ F ∧ ombO raff R Y ⊆ ombO raff R X := by
+  obtain ⟨X₀, hX₀F, hYX₀⟩ := hF'F Y hY
+  obtain ⟨X, -, ⟨hXF, hYX⟩, hm⟩ :=
+    exists_minimal_le h1 h3 (fun X => X ∈ F ∧ raff Y X) ⟨hX₀F, hYX₀⟩
+  have hsub : ombO raff R Y ⊆ ombO raff R X := cor_p43 htrans h8 hYX fun ⟨X₁, hYX₁, hX₁⟩ =>
+    hm X₁ hX₁ ⟨(h2 F hF).2 X hXF X₁ hX₁.1, hYX₁⟩
+  refine ⟨X, ⟨hXF, hsub⟩, fun X₁ hX₁ => ?_⟩
+  by_contra e
+  obtain ⟨y, hy⟩ := h4.1 Y
+  have h0 := h4.2 X₁ X ((h2 F hF).1 X₁ hX₁.1 X hXF) e
+  exact (Set.eq_empty_iff_forall_notMem.1 h0) y ⟨hX₁.2 hy, hsub hy⟩
+
+end Axioms
 
 end Depart3
 
