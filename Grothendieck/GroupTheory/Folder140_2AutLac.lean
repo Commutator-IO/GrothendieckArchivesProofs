@@ -220,6 +220,80 @@ theorem IsLoopBasis.existsUnique_perm (h : IsLoopBasis x y l) (ha : 3 ≤ 2 * g 
 
 end Perm
 
+/-! ### The stabiliser of one loop subgroup -/
+
+section Stabiliser
+
+open scoped Pointwise
+
+omit [TopologicalSpace π] [IsTopologicalGroup π] in
+lemma mul_conj_eq (u : MulAut π) (a : π) : u * MulAut.conj a = MulAut.conj (u a) * u := by
+  ext z
+  change u (a * z * a⁻¹) = u a * u z * (u a)⁻¹
+  rw [map_mul, map_mul, map_inv]
+
+/-- `Aut_lac^!(π)`: the elements of `Aut_lac(π)` that fix every class `[L_i]`. Here `u • H` is the
+image `u(H)`. -/
+def autLacFix {ν : ℕ} (l : Fin ν → π) : Subgroup (MulAut π) where
+  carrier := {u | u ∈ autLac l ∧
+    ∀ i, ∃ a : π, u • closedZpowers (l i) = MulAut.conj a • closedZpowers (l i)}
+  one_mem' := ⟨one_mem _, fun i => ⟨1, by rw [map_one]⟩⟩
+  mul_mem' {u v} hu hv := ⟨mul_mem hu.1 hv.1, fun i => by
+    obtain ⟨a, ha⟩ := hu.2 i
+    obtain ⟨b, hb⟩ := hv.2 i
+    exact ⟨u b * a, by rw [mul_smul, hb, ← mul_smul, mul_conj_eq, mul_smul, ha, ← mul_smul,
+      ← map_mul]⟩⟩
+  inv_mem' {u} hu := ⟨inv_mem hu.1, fun i => by
+    obtain ⟨a, ha⟩ := hu.2 i
+    refine ⟨u⁻¹ a⁻¹, ?_⟩
+    rw [inv_smul_eq_iff, ← mul_smul, mul_conj_eq, MulAut.apply_inv_self, mul_smul, ha, ← mul_smul,
+      ← map_mul, inv_mul_cancel, map_one, one_smul]⟩
+
+lemma conj_mem_autLacFix {ν : ℕ} (l : Fin ν → π) (a : π) : MulAut.conj a ∈ autLacFix l :=
+  ⟨conj_mem_autLac l a, fun _ => ⟨a, rfl⟩⟩
+
+variable [CompactSpace π] [TotallyDisconnectedSpace π] {g n : ℕ} {x y : Fin g → π}
+  {l : Fin (n + 1) → π}
+
+/-- The inner automorphism by `a` maps the loop subgroup `L_i` to itself if and only if `a ∈ L_i`.
+This is formula (119) of page 210, `M[0] ∩ Π̂ = L_0`, for the loop groups of type `(g, ν)`, `ν ≥ 1`,
+`2g + ν ≥ 3`; the page has `(g, ν) = (0, 3)`. -/
+@[montpellier "140-3, 210"]
+theorem IsLoopBasis.conj_smul_eq_iff (h : IsLoopBasis x y l) (ha : 3 ≤ 2 * g + (n + 1))
+    (i : Fin (n + 1)) (a : π) :
+    MulAut.conj a • closedZpowers (l i) = closedZpowers (l i) ↔ a ∈ closedZpowers (l i) := by
+  refine ⟨fun h1 => ?_, fun h1 => Subgroup.conj_smul_eq_self_of_mem h1⟩
+  refine h.mem_of_conj_mem ha i (h.loop_ne_one ha i) (mem_closedZpowers _) ?_
+  have h2 := Subgroup.smul_mem_pointwise_smul _ (MulAut.conj a) _ (mem_closedZpowers (l i))
+  rwa [h1] at h2
+
+/-- Page 211, the isomorphism `M[0]/L_0 ≃ N` that precedes the corollary. Let `M` be a group of
+automorphisms of `π` that contains the inner ones and whose elements fix the class of `L_i`, and let
+`M[i]` be the stabiliser of `L_i` in `M`. Then every element of `M` is the product of an inner
+automorphism and an element of `M[i]`; and two elements of `M[i]` differ by an inner automorphism if
+and only if they differ by the inner automorphism of an element of `L_i`.
+
+The page has `(g, ν) = (0, 3)`, and for `M` the automorphisms that also commute, up to inner
+automorphisms, with `𝔖₃`; the group `autLacFix l` is another example. -/
+@[montpellier "140-3, 211"]
+theorem IsLoopBasis.stabiliser_quotient (h : IsLoopBasis x y l) (ha : 3 ≤ 2 * g + (n + 1))
+    (i : Fin (n + 1)) (M : Subgroup (MulAut π)) (hinn : ∀ a, MulAut.conj a ∈ M)
+    (hM : ∀ u ∈ M, ∃ a : π, u • closedZpowers (l i) = MulAut.conj a • closedZpowers (l i)) :
+    (∀ u ∈ M, ∃ a : π, ∃ v ∈ M, v • closedZpowers (l i) = closedZpowers (l i) ∧
+      u = MulAut.conj a * v) ∧
+    ∀ v ∈ M, ∀ v' ∈ M, v • closedZpowers (l i) = closedZpowers (l i) →
+      v' • closedZpowers (l i) = closedZpowers (l i) → ∀ a, v' = MulAut.conj a * v →
+        a ∈ closedZpowers (l i) := by
+  refine ⟨fun u hu => ?_, fun v _ v' _ hv hv' a hva => ?_⟩
+  · obtain ⟨a, h1⟩ := hM u hu
+    refine ⟨a, (MulAut.conj a)⁻¹ * u, mul_mem (inv_mem (hinn a)) hu, ?_, by group⟩
+    rw [mul_smul, h1, inv_smul_smul]
+  · refine (h.conj_smul_eq_iff ha i a).1 ?_
+    rw [hva, mul_smul, hv] at hv'
+    exact hv'
+
+end Stabiliser
+
 /-! ### The multiplier -/
 
 section Multiplier
@@ -279,6 +353,69 @@ lemma exists_powHat [CompactSpace Z] [TotallyDisconnectedSpace Z] {x c : π}
   rw [powHat_self] at h1
   obtain ⟨k, -, hk⟩ := h1.ge hc
   exact ⟨k, hk⟩
+
+variable [CompactSpace Z] [TotallyDisconnectedSpace Z] {g n : ℕ} {x y : Fin g → π}
+  {l : Fin (n + 1) → π}
+
+include hz in
+/-- An element of `Aut_lac(π)` has one multiplier: if `u(l_i) = a_i l_{s(i)}^{μ_i} a_i⁻¹` for a
+permutation `s`, the exponents `μ_i ∈ Ẑ` are all equal. The common value is the multiplier of `u`;
+it is the character that page 183 of 140-3 uses for `(g, ν) = (0, 3)`. -/
+theorem IsLoopBasis.multiplier_eq (h : IsLoopBasis x y l) (u : π →ₜ* π)
+    (s : Equiv.Perm (Fin (n + 1))) (a : Fin (n + 1) → π) (μ : Fin (n + 1) → Z)
+    (hu : ∀ i, u (l i) = a i * powHat hz (l (s i)) (μ i) * (a i)⁻¹) (i j : Fin (n + 1)) :
+    μ i = μ j := by
+  by_cases hij : i = j
+  · rw [hij]
+  have hcomm (c d : Z) : c * d = d * c :=
+    commute_of_mem (x := z) (by rw [closedZpowers_generator hz]; trivial)
+      (by rw [closedZpowers_generator hz]; trivial)
+  let _ : CommGroup Z := { (inferInstance : Group Z) with mul_comm := hcomm }
+  -- the homomorphism to `Ẑ` that sends `l_{s(i)}` to `1`, `l_{s(j)}` to `-1`, the rest to `0`
+  let f : Fin (n + 1) → Z := Pi.mulSingle (s i) z * Pi.mulSingle (s j) z⁻¹
+  have hrel {G : Type u} [CommGroup G] (x' y' : Fin g → G) (l' : Fin (n + 1) → G) :
+      loopWord x' y' l' = ∏ k, l' k := by
+    rw [loopWord, List.prod_ofFn, List.prod_ofFn]
+    simp [commutatorElement_def]
+  obtain ⟨χ, ⟨-, -, hχ⟩, -⟩ := h.lift Z 1 1 f (by
+    rw [hrel]
+    simp only [f, Pi.mul_apply, Finset.prod_mul_distrib, Finset.prod_pi_mulSingle', Finset.mem_univ,
+      ite_true, mul_inv_cancel])
+  have hsum := congr_arg (fun c => χ (u c)) h.rel
+  simp only [map_one] at hsum
+  rw [map_loopWord, map_loopWord, hrel] at hsum
+  have hk (k : Fin (n + 1)) :
+      χ (u (l k)) = Pi.mulSingle (M := fun _ => Z) i (μ i) k *
+        Pi.mulSingle (M := fun _ => Z) j (μ j)⁻¹ k := by
+    rw [hu, map_mul, map_mul, map_inv, mul_inv_cancel_comm, map_powHat, hχ]
+    by_cases h1 : k = i
+    · subst h1
+      have h2 : f (s k) = z := by
+        simp only [f, Pi.mul_apply, Pi.mulSingle_eq_same]
+        rw [Pi.mulSingle_eq_of_ne (s.injective.ne hij), mul_one]
+      rw [h2, powHat_generator, Pi.mulSingle_eq_same, Pi.mulSingle_eq_of_ne hij, mul_one]
+    by_cases h2 : k = j
+    · subst h2
+      have h3 : f (s k) = z⁻¹ := by
+        simp only [f, Pi.mul_apply, Pi.mulSingle_eq_same]
+        rw [Pi.mulSingle_eq_of_ne (s.injective.ne h1), one_mul]
+      have h4 : powHat hz z⁻¹ = ⟨invMonoidHom, continuous_inv⟩ := hz.hom_ext fun _ => by
+        rw [powHat_self]
+        rfl
+      rw [h3, Pi.mulSingle_eq_same, Pi.mulSingle_eq_of_ne h1, one_mul]
+      exact congr($h4 (μ k))
+    · have h3 : f (s k) = 1 := by
+        simp only [f, Pi.mul_apply]
+        rw [Pi.mulSingle_eq_of_ne (s.injective.ne h1), Pi.mulSingle_eq_of_ne (s.injective.ne h2),
+          one_mul]
+      have h4 : powHat hz (1 : Z) = ⟨1, continuous_const⟩ := hz.hom_ext fun _ => by
+        rw [powHat_self]
+        rfl
+      rw [h3, Pi.mulSingle_eq_of_ne h1, Pi.mulSingle_eq_of_ne h2, one_mul]
+      exact congr($h4 (μ k))
+  simp only [Function.comp_apply, hk, Finset.prod_mul_distrib, Finset.prod_pi_mulSingle',
+    Finset.mem_univ, ite_true] at hsum
+  exact mul_inv_eq_one.1 hsum
 
 end Multiplier
 
