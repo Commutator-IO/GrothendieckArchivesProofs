@@ -35,10 +35,11 @@ quasi-periods `η₁, η₂` are algebraically independent over `ℚ`. It is ope
 * `HasCM`: some `α ∈ ℂ ∖ ℤ` maps the lattice into itself.
 * `EllipticPeriodConjecture`: the statement. A `Prop`, not an axiom; nothing depends on it.
 
+That the sum defining `weierstrassZeta` converges, that `ζ' = -℘` and that `ζ(z + ωᵢ) - ζ(z)` is
+`ηᵢ` for every `z` is proved in `Folder18Periods`, with Legendre's relation.
+
 ## Not formalised
 
-* That the sum defining `weierstrassZeta` converges, that `ζ' = -℘` and that `ζ(z + l) - ζ(z)`
-  is independent of `z` are classical and not proved here.
 * With complex multiplication the transcendence degree is `2` (Chudnovsky, 1976); in general
   it is at least `2` (Chudnovsky). Neither is proved here.
 

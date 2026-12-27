@@ -80,6 +80,7 @@ public import Grothendieck.AlgebraicGeometry.Folder16Proposition49
 public import Grothendieck.AlgebraicGeometry.Folder18
 public import Grothendieck.AlgebraicGeometry.Folder18Coboundary
 public import Grothendieck.AlgebraicGeometry.Folder18Lattices
+public import Grothendieck.AlgebraicGeometry.Folder18Periods
 public import Grothendieck.AlgebraicGeometry.Folder18RealFrobenius
 public import Grothendieck.AlgebraicGeometry.Folder2
 public import Grothendieck.AlgebraicGeometry.Folder27SemicontinuityRanks
