@@ -221,8 +221,8 @@ theorem rel_exponents {q r : ℤ} (h : g * l1 ^ q * sInf g = l0 ^ r) : r = -q :=
   lia
 
 /-- P. 9, margin, and p. 11: the condition is `σ_∞(g⁻¹) = l₀^β g l₁^β` for some `β`; here
-`β = q = -r`. The page writes `q, r ∈ ℤ̂*`; but `q = r = 0` for `g = 1`, the case of the
-identity. -/
+`β = q = -r`. On the page `q, r ∈ ℤ̂` (a star after `ℤ̂` is blotted out): `q = r = 0` for `g = 1`,
+the case of the identity. -/
 @[montpellier "145, 9, 11"]
 theorem rel_iff (g : Pi03) :
     (∃ q r : ℤ, g * l1 ^ q * sInf g = l0 ^ r) ↔ ∃ β : ℤ, sInf g⁻¹ = l0 ^ β * g * l1 ^ β := by
