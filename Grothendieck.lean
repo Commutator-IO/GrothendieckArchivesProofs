@@ -657,10 +657,14 @@ public import Grothendieck.Topology.Folder140_2RealLociTheorem
 public import Grothendieck.Topology.Folder140_4Arcs
 public import Grothendieck.Topology.Folder140_4ArcsCircle
 public import Grothendieck.Topology.Folder140_4GermCoverings
+public import Grothendieck.Topology.Folder140_4GermGalois
 public import Grothendieck.Topology.Folder140_4GermOneConnected
 public import Grothendieck.Topology.Folder140_4GermPiOne
 public import Grothendieck.Topology.Folder140_4GermPullback
 public import Grothendieck.Topology.Folder140_4GermPunctured
+public import Grothendieck.Topology.Folder140_4GermSections
+public import Grothendieck.Topology.Folder140_4GermSurface
+public import Grothendieck.Topology.Folder140_4GermTorsor
 public import Grothendieck.Topology.Folder140_4Germs
 public import Grothendieck.Topology.Folder140_2SplittingsCovering
 public import Grothendieck.Topology.Folder140_2SplittingsSurfaces
