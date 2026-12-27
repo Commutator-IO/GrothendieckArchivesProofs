@@ -13,11 +13,11 @@ import Grothendieck.Attr
 
 Let `R` be a category, `D'` and `D''` two families of diagram shapes. The realizations in `C` of the
 theory represented by `R` are the functors `R ⥤ C` commuting with the limits of shape in `D'` and
-the colimits of shape in `D''`; they form a full subcategory `T(C)` of `R ⥤ C`. If `C` has limits of
-shape `δ` which commute with the colimits of shape in `D''`, we prove that `T(C)` has limits of
-shape `δ`, computed argumentwise, and that the functors `T(C) ⥤ T'(C)` and `T(C) ⥤ T(C')` defined by a
-morphism of theories and by a functor `C ⥤ C'` commute with them. Entries 4gynb9uTEE4-9714, -9915,
--9978 and -10103 of `docs/buffalo-topos/index.tex`.
+the colimits of shape in `D''`; they form a full subcategory `T(C)` of `R ⥤ C`. If `C` has limits
+of shape `δ` which commute with the colimits of shape in `D''`, we prove that `T(C)` has limits of
+shape `δ`, computed argumentwise, and that the functors `T(C) ⥤ T'(C)` and `T(C) ⥤ T(C')` defined
+by a morphism of theories and by a functor `C ⥤ C'` commute with them. Entries 4gynb9uTEE4-9714,
+-9915, -9978 and -10103 of `docs/buffalo-topos/index.tex`.
 
 ## References
 
