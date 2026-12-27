@@ -22,7 +22,7 @@ import Grothendieck.Attr
   The conditions c), d), e) on the connected components and the local triviality are not used, as
   the page says for e) (p. 189, « NB »).
 * `Stratification.closure_injective`: a stratum is determined by its closure (ours).
-* `Stratification.finite_of_compact`, `Stratification.locallyCompact` (p. 183, 1)).
+* `Stratification.finite_of_compact`, `Stratification.locallyCompact` (p. 183, a)).
 * `Flag`, `D`, `Dstar` (pp. 184, 186): the flags of length `r`, and the spaces `D_{Δ_r}`,
   `D*_{Δ_r}` of the flags with an origin in the closure of the first stratum, or in the first
   stratum; the flag is discrete, the origin varies in the first closure.
@@ -91,13 +91,13 @@ theorem closure_injective : Function.Injective fun i => closure (S.stratum i) :=
   exact S.disjoint i j y h3 hy
 
 include S in
-/-- P. 183, 1): on a compact space there are finitely many strata. -/
+/-- P. 183, a): on a compact space there are finitely many strata. -/
 @[montpellier "147, 183"]
 theorem finite_of_compact [CompactSpace X] : Finite I :=
   finite_univ_iff.1 (Set.Finite.subset S.locallyFinite.finite_nonempty_of_compact fun i _ =>
     (S.nonempty i).mono subset_closure)
 
-/-- P. 183, 1): the strata of a compact (Hausdorff) space are locally compact. -/
+/-- P. 183, a): the strata of a compact (Hausdorff) space are locally compact. -/
 @[montpellier "147, 183"]
 theorem locallyCompact [T2Space X] [CompactSpace X] (i : I) : LocallyCompactSpace (S.stratum i) :=
   (S.locallyClosed i).locallyCompactSpace
