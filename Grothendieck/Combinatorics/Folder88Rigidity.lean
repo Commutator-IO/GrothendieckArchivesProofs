@@ -113,27 +113,27 @@ theorem eq_or_eq_of_mem_closure (hr : IsRigid S) {v x : X} (hv : v ∈ S.chamber
   have hA : IsClosed (⋃ w, S.act (coxSystem hp hq) w '' A w) := by
     refine hS.isClosed_iUnion _ (fun w => ?_) fun w => ?_
     · by_cases hw : w ∈ parab (coxSystem hp hq) {0, 2}
-      · simp only [A, if_pos hw]
+      · simp only [A, ite_eq_left hw]
         exact hS.isClosed_chamber.inter (isClosed_eq (hS.cont 2) continuous_const)
-      · simp only [A, if_neg hw]
+      · simp only [A, ite_eq_right hw]
         exact isClosed_empty
     · by_cases hw : w ∈ parab (coxSystem hp hq) {0, 2}
-      · simp only [A, if_pos hw]
+      · simp only [A, ite_eq_left hw]
         exact Set.inter_subset_left
-      · simp only [A, if_neg hw]
+      · simp only [A, ite_eq_right hw]
         exact Set.empty_subset _
   have hsub : edge₀ S ⊆ ⋃ w, S.act (coxSystem hp hq) w '' A w := by
     intro y hy
     obtain ⟨g, hg, z, hz, -, rfl⟩ := (hS.star_eq _).1 hy.2
     refine Set.mem_iUnion.2 ⟨g, z, ?_, rfl⟩
-    simp only [A, if_pos hg]
+    simp only [A, ite_eq_left hg]
     exact ⟨hz, (f_two_geoAct_eq_zero_iff S hg z).1 hy.1⟩
   obtain ⟨g, y, hy, rfl⟩ := Set.mem_iUnion.1 (closure_minimal hsub hA hx')
   by_cases hg : g ∈ parab (coxSystem hp hq) {0, 2}
   swap
-  · simp only [A, if_neg hg] at hy
+  · simp only [A, ite_eq_right hg] at hy
     exact hy.elim
-  simp only [A, if_pos hg] at hy
+  simp only [A, ite_eq_left hg] at hy
   have hyv : y = v := by
     change geoAct S g y ∈ _ at hx
     rw [geoAct_mem_vertexSet, mem_vertexSet_iff S hy.1] at hx
@@ -201,8 +201,10 @@ theorem exists_eq_geoAct (hc : HasCells S) (hr : IsRigid S) (hp0 : p ≠ 0) {φ 
       have : k = 1 := by revert hk; revert k; decide
       rwa [this]
   have hmE : m ∈ edge₀ S := ⟨hm2, hstar m hm hm1⟩
-  have hvE : v ∈ closure (edge₀ S) := closure_mono
-    (fun y hy => ⟨hy.2.1, hstar y hy.1 hy.2.2⟩) (hr.closure v hv h1 h2)
+  have hvE : v ∈ closure (edge₀ S) := by
+    refine closure_mono ?_ (hr.closure v hv h1 h2)
+    rintro y ⟨hy, hy2, hy1⟩
+    exact ⟨hy2, hstar y hy hy1⟩
   have hvS : v ∈ vertexSet S := (mem_vertexSet_iff S hv).2 ⟨h1, h2⟩
   have hne : S.r 0 v ≠ v := fun h => h0.ne' (S.r_eq_self_iff.1 h)
   have hvS' : S.r 0 v ∈ vertexSet S := by rwa [← geoAct_s, geoAct_mem_vertexSet]
@@ -279,5 +281,275 @@ theorem exists_eq_geoAct (hc : HasCells S) (hr : IsRigid S) (hp0 : p ≠ 0) {φ 
     · rw [s_inv, geoAct_s, IsometryEquiv.mul_apply, h, r_r]
 
 end Abstract
+
+/-! ### The three geometries -/
+
+/-- To prove that `y` is the image of `x` by the reflection `s₂`, it is enough to compare the three
+equations. -/
+theorem eq_r_two (S : MirrorSystem (coxMatrix hp hq) X) {x y : X} (h0 : S.f 0 y = S.f 0 x)
+    (h1 : S.f 1 y = S.f 1 x + coeff p * S.f 2 x) (h2 : S.f 2 y = -S.f 2 x) : y = S.r 2 x := by
+  refine S.ext _ _ fun i => ?_
+  rw [S.f_r, two_mul_cos hp hq]
+  fin_cases i
+  · simpa using h0
+  · simpa using h1
+  · refine h2.trans ?_
+    change -S.f 2 x = S.f 2 x + -2 * S.f 2 x
+    ring
+
+theorem mem_closure_of_path {T : Set X} {c : ℝ → X} (hc : Continuous c)
+    (h : ∀ r, 0 ≤ r → r < 1 → c r ∈ T) : c 1 ∈ closure T :=
+  map_mem_closure (s := Set.Ico 0 1) hc
+    (by rw [closure_Ico zero_ne_one]; exact ⟨zero_le_one, le_rfl⟩) fun r hr => h r hr.1 hr.2
+
+variable (hp hq)
+
+theorem plane_isRigid (h : coeff q ^ 2 + coeff p ^ 2 = 4) : IsRigid (planeMirrors hp hq h) := by
+  have hf : ∀ j z, (planeMirrors hp hq h).f j z = Plane.eqn (coeff q / 2) (coeff p / 2) j z :=
+    fun _ _ => rfl
+  refine ⟨(plane_hasCells hp hq h).vertex, ?_, ?_, ?_⟩
+  · rintro y ⟨-, h0, h2⟩ z ⟨-, h0', h2'⟩
+    rw [hf, Plane.eqn_two] at h2 h2'
+    rw [hf, Plane.eqn_zero] at h0 h0'
+    exact Complex.ext (h2.trans h2'.symm) (h0.trans h0'.symm)
+  · intro v _ h1 h2 m _ h0 h2' x y hv hm
+    rw [hf, Plane.eqn_two] at h2 h2'
+    rw [hf, Plane.eqn_zero] at h0
+    rw [hf, Plane.eqn_one, h2] at h1
+    have hv0 : v.im ≠ 0 := fun h0 => by rw [h0] at h1; norm_num at h1
+    replace hv := congrArg (· ^ 2) hv
+    replace hm := congrArg (· ^ 2) hm
+    simp only [Plane.dist_sq, h2, h2', h0] at hv hm
+    have h3 : x.im = y.im := mul_left_cancel₀ hv0 (by linarith)
+    rw [h3] at hm
+    have h4 : y.re ^ 2 = x.re ^ 2 := by linarith
+    rcases sq_eq_sq_iff_eq_or_eq_neg.1 h4 with h5 | h5
+    · exact Or.inl (Complex.ext h5 h3.symm)
+    · right
+      apply eq_r_two <;> simp only [hf, Plane.eqn_zero, Plane.eqn_one, Plane.eqn_two, h3, h5]
+      ring
+  · intro v hv h1 h2
+    have h0 := hv 0
+    rw [hf, Plane.eqn_two] at h2
+    rw [hf, Plane.eqn_zero] at h0
+    rw [hf, Plane.eqn_one, h2] at h1
+    have hc : Continuous fun r : ℝ => (⟨0, r * v.im⟩ : ℂ) :=
+      Complex.equivRealProdCLM.symm.continuous.comp
+        (continuous_const.prodMk (continuous_id.mul continuous_const))
+    have h3 := mem_closure_of_path (T := {y | y ∈ (planeMirrors hp hq h).chamber ∧
+      (planeMirrors hp hq h).f 2 y = 0 ∧ 0 < (planeMirrors hp hq h).f 1 y}) hc fun r hr hr1 => ?_
+    · rwa [one_mul, show (⟨0, v.im⟩ : ℂ) = v from Complex.ext h2.symm rfl] at h3
+    · have h4 : 0 < (planeMirrors hp hq h).f 1 ⟨0, r * v.im⟩ := by
+        rw [hf, Plane.eqn_one]
+        change 0 < 1 - coeff p / 2 * 0 - coeff q / 2 * (r * v.im)
+        nlinarith
+      have h5 : (planeMirrors hp hq h).f 2 ⟨0, r * v.im⟩ = 0 := Plane.eqn_two _ _ _
+      refine ⟨fun k => ?_, h5, h4⟩
+      fin_cases k
+      · refine (mul_nonneg hr h0).trans_eq (Eq.symm ?_)
+        exact Plane.eqn_zero _ _ _
+      · exact h4.le
+      · exact h5.ge
+
+theorem hyp_isRigid (h : 4 < coeff q ^ 2 + coeff p ^ 2) : IsRigid (hypMirrors hp hq h) := by
+  have hf : ∀ j z, (hypMirrors hp hq h).f j z =
+      HalfPlane.eqn (coeff q / 2) (coeff p / 2) (hypT p q) j z := fun _ _ => rfl
+  have ht := hypT_pos h
+  have hre : ∀ z : UpperHalfPlane, (hypMirrors hp hq h).f 2 z = 0 → z.re = 0 := fun z hz => by
+    rw [hf, HalfPlane.eqn_two, div_eq_zero_iff, or_iff_left z.im_pos.ne'] at hz
+    linarith
+  have him : ∀ z : UpperHalfPlane, (hypMirrors hp hq h).f 0 z = 0 → z.re = 0 → z.im = 1 := by
+    intro z hz h0
+    rw [hf, HalfPlane.eqn_zero, div_eq_zero_iff, or_iff_left z.im_pos.ne', h0] at hz
+    exact (pow_left_inj₀ z.im_pos.le zero_le_one two_ne_zero).1 (by linarith)
+  have hv1 : ∀ z : UpperHalfPlane, (hypMirrors hp hq h).f 1 z = 0 → z.re = 0 →
+      (hypT p q - coeff q / 2) * z.im ^ 2 + coeff q / 2 + hypT p q = 0 := fun z hz h0 => by
+    rw [hf, HalfPlane.eqn_one, div_eq_zero_iff, or_iff_left z.im_pos.ne', h0] at hz
+    linarith
+  refine ⟨(hyp_hasCells hp hq h).vertex, ?_, ?_, ?_⟩
+  · rintro y ⟨-, h0, h2⟩ z ⟨-, h0', h2'⟩
+    replace h2 := hre y h2
+    replace h2' := hre z h2'
+    exact UpperHalfPlane.ext (Complex.ext (h2.trans h2'.symm)
+      ((him y h0 h2).trans (him z h0' h2').symm))
+  · intro v _ h1 h2 m _ h0 h2' x y hv hm
+    replace h2 := hre v h2
+    replace h2' := hre m h2'
+    replace h0 := him m h0 h2'
+    replace h1 := hv1 v h1 h2
+    have hv0 := v.im_pos
+    have hx := x.im_pos
+    have hy := y.im_pos
+    have hne : v.im ^ 2 ≠ 1 := fun h0 => by rw [h0] at h1; linarith
+    replace hv := congrArg cosh hv
+    replace hm := congrArg cosh hm
+    rw [HalfPlane.cosh_dist_eq, HalfPlane.cosh_dist_eq, div_eq_div_iff (by positivity)
+      (by positivity), h2] at hv
+    rw [HalfPlane.cosh_dist_eq, HalfPlane.cosh_dist_eq, h2', h0, div_eq_div_iff (by positivity)
+      (by positivity)] at hm
+    have hv' := mul_left_cancel₀ hv0.ne' (show v.im * ((x.re ^ 2 + x.im ^ 2 + v.im ^ 2) * y.im) =
+      v.im * ((y.re ^ 2 + y.im ^ 2 + v.im ^ 2) * x.im) by linear_combination hv / 2)
+    have h3 : x.im = y.im :=
+      mul_left_cancel₀ (sub_ne_zero.2 hne) (by linear_combination hm / 2 - hv')
+    rw [h3] at hv'
+    have h4 : y.re ^ 2 = x.re ^ 2 := by linarith [mul_right_cancel₀ hy.ne' hv']
+    rcases sq_eq_sq_iff_eq_or_eq_neg.1 h4 with h5 | h5
+    · exact Or.inl (UpperHalfPlane.ext (Complex.ext h5 h3.symm))
+    · right
+      apply eq_r_two <;> simp only [hf, HalfPlane.eqn_zero, HalfPlane.eqn_one, HalfPlane.eqn_two,
+        h3, h5] <;> ring
+  · intro v hv h1 h2
+    have h0 := hv 0
+    replace h2 := hre v h2
+    replace h1 := hv1 v h1 h2
+    have hv0 := v.im_pos
+    rw [hf, HalfPlane.eqn_zero, h2, le_div_iff₀ hv0] at h0
+    have hge : 1 ≤ v.im := by nlinarith
+    have hlt : hypT p q < coeff q / 2 := by
+      by_contra! hle
+      have h3 := mul_nonneg (sub_nonneg.2 hle) (sq_nonneg v.im)
+      linarith [coeff_nonneg hq]
+    have hpos : ∀ r : ℝ, 0 < 1 + (v.im - 1) * |r| := fun r => by
+      have := mul_nonneg (sub_nonneg.2 hge) (abs_nonneg r)
+      linarith
+    let c : ℝ → UpperHalfPlane := fun r => ⟨⟨0, 1 + (v.im - 1) * |r|⟩, hpos r⟩
+    have hc : Continuous c := by
+      rw [UpperHalfPlane.isEmbedding_coe.isInducing.continuous_iff]
+      exact Complex.equivRealProdCLM.symm.continuous.comp (continuous_const.prodMk
+        (continuous_const.add (continuous_const.mul continuous_abs)))
+    have h3 := mem_closure_of_path (T := {y | y ∈ (hypMirrors hp hq h).chamber ∧
+      (hypMirrors hp hq h).f 2 y = 0 ∧ 0 < (hypMirrors hp hq h).f 1 y}) hc fun r hr hr1 => ?_
+    · have h4 : c 1 = v := by
+        refine UpperHalfPlane.ext (Complex.ext h2.symm ?_)
+        change 1 + (v.im - 1) * |1| = v.im
+        rw [abs_one]
+        ring
+      rwa [h4] at h3
+    · have hcr : (c r).re = 0 := rfl
+      have hci : (c r).im = 1 + (v.im - 1) * r := by
+        change 1 + (v.im - 1) * |r| = _
+        rw [abs_of_nonneg hr]
+      have hci0 := (c r).im_pos
+      have hcr1 : 1 ≤ (c r).im := by nlinarith
+      have hv2 : 1 < v.im := lt_of_le_of_ne hge fun h => by
+        rw [← h] at h1
+        linarith
+      have hcv : (c r).im < v.im := by nlinarith
+      have hcv2 : (c r).im ^ 2 < v.im ^ 2 := pow_lt_pow_left₀ hcv hci0.le two_ne_zero
+      have h4 : 0 < (hypMirrors hp hq h).f 1 (c r) := by
+        rw [hf, HalfPlane.eqn_one, hcr]
+        refine div_pos ?_ hci0
+        have := mul_lt_mul_of_neg_left hcv2 (sub_neg.2 hlt)
+        linarith
+      have h5 : (hypMirrors hp hq h).f 2 (c r) = 0 := by
+        rw [hf, HalfPlane.eqn_two, hcr, mul_zero, zero_div]
+      have h6 : 0 ≤ (hypMirrors hp hq h).f 0 (c r) := by
+        rw [hf, HalfPlane.eqn_zero, hcr]
+        refine div_nonneg ?_ hci0.le
+        nlinarith
+      refine ⟨fun k => ?_, h5, h4⟩
+      fin_cases k
+      exacts [h6, h4.le, h5.ge]
+
+theorem sph_isRigid (h : coeff q ^ 2 + coeff p ^ 2 < 4) : IsRigid (sphMirrors hp hq h) := by
+  have ht := sphT_pos h
+  have hc := sph_hasCells hp hq h
+  have hS := sphMirrors_isTame hp hq h
+  have hf : ∀ j z, (sphMirrors hp hq h).f j z =
+      Sphere.eqn (coeff q / 2) (coeff p / 2) (sphT p q) j z := fun _ _ => rfl
+  have hm1 : ∀ y ∈ (sphMirrors hp hq h).chamber, (sphMirrors hp hq h).f 0 y = 0 →
+      (sphMirrors hp hq h).f 2 y = 0 → y.val 0 = 0 ∧ y.val 1 = 0 ∧ y.val 2 = 1 := by
+    intro y hy h0 h2
+    have h1 := hy 1
+    rw [hf, Sphere.eqn_zero] at h0
+    rw [hf, Sphere.eqn_two] at h2
+    rw [hf, Sphere.eqn_one, h0, h2] at h1
+    have h3 := Sphere.sum_sq y
+    rw [h0, h2] at h3
+    have h4 : 0 ≤ y.val 2 := nonneg_of_mul_nonneg_right (by linarith) ht
+    exact ⟨h2, h0, (pow_left_inj₀ h4 zero_le_one two_ne_zero).1 (by linarith)⟩
+  have hS2 : ∀ x y : Sphere.S2, (∀ i, x.val i = y.val i) → x = y := fun x y h =>
+    Subtype.ext (PiLp.ext h)
+  have hv1 : ∀ v ∈ (sphMirrors hp hq h).chamber, (sphMirrors hp hq h).f 1 v = 0 →
+      (sphMirrors hp hq h).f 2 v = 0 → v.val 0 = 0 ∧ sphT p q * v.val 2 = coeff q / 2 * v.val 1 ∧
+        0 < v.val 1 := by
+    intro v hv h1 h2
+    have h0 := hv 0
+    rw [hf, Sphere.eqn_zero] at h0
+    rw [hf, Sphere.eqn_two] at h2
+    rw [hf, Sphere.eqn_one, h2] at h1
+    refine ⟨h2, by linarith, h0.lt_of_ne' fun h3 => ?_⟩
+    rw [h3] at h1
+    have h4 : v.val 2 = 0 := mul_left_cancel₀ ht.ne' (by linarith)
+    have h5 := Sphere.sum_sq v
+    rw [h2, h3, h4] at h5
+    norm_num at h5
+  refine ⟨hc.vertex, ?_, ?_, ?_⟩
+  · rintro y ⟨hy, h0, h2⟩ z ⟨hz, h0', h2'⟩
+    obtain ⟨a0, a1, a2⟩ := hm1 y hy h0 h2
+    obtain ⟨b0, b1, b2⟩ := hm1 z hz h0' h2'
+    refine hS2 _ _ fun i => ?_
+    fin_cases i
+    exacts [a0.trans b0.symm, a1.trans b1.symm, a2.trans b2.symm]
+  · intro v hvc h1 h2 m hmc h0 h2' x y hv hm
+    obtain ⟨a0, a1, a2⟩ := hm1 m hmc h0 h2'
+    obtain ⟨b0, b1, b2⟩ := hv1 v hvc h1 h2
+    replace hv := congrArg (· ^ 2) hv
+    replace hm := congrArg (· ^ 2) hm
+    simp only [Sphere.dist_sq, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply,
+      conj_trivial, a0, a1, a2, b0] at hv hm
+    have h3 : x.val 2 = y.val 2 := by linarith
+    have h4 : x.val 1 = y.val 1 := mul_left_cancel₀ b2.ne' (by rw [h3] at hv; linarith)
+    have h5 := Sphere.sum_sq x
+    have h6 := Sphere.sum_sq y
+    rw [h3, h4] at h5
+    have h7 : y.val 0 ^ 2 = x.val 0 ^ 2 := by linarith
+    rcases sq_eq_sq_iff_eq_or_eq_neg.1 h7 with h8 | h8
+    · refine Or.inl (hS2 _ _ fun i => ?_)
+      fin_cases i
+      exacts [h8, h4.symm, h3.symm]
+    · right
+      apply eq_r_two <;> simp only [hf, Sphere.eqn_zero, Sphere.eqn_one, Sphere.eqn_two, h3, h4, h8]
+      ring
+  · intro v hv h1 h2
+    obtain ⟨b0, b1, b2⟩ := hv1 v hv h1 h2
+    let w : ℝ → EuclideanSpace ℝ (Fin 3) := fun r => !₂[0, r * v.val 1, r * v.val 2 + (1 - r)]
+    have hw0 : ∀ r, w r ≠ 0 := fun r h0 => by
+      have h3 : r * v.val 1 = 0 := congrArg (fun w : EuclideanSpace ℝ (Fin 3) => w 1) h0
+      have h4 : r * v.val 2 + (1 - r) = 0 :=
+        congrArg (fun w : EuclideanSpace ℝ (Fin 3) => w 2) h0
+      rcases mul_eq_zero.1 h3 with h5 | h5
+      · rw [h5] at h4; norm_num at h4
+      · exact b2.ne' h5
+    have hwc : Continuous w := continuous_vec continuous_const (by fun_prop) (by fun_prop)
+    have h3 := mem_closure_of_path (T := {y | y ∈ (sphMirrors hp hq h).chamber ∧
+      (sphMirrors hp hq h).f 2 y = 0 ∧ 0 < (sphMirrors hp hq h).f 1 y})
+      (continuous_sphPoint hw0 hwc) fun r hr hr1 => ?_
+    · rwa [sphPoint_eq (hw0 1) one_pos v (PiLp.ext fun i => ?_)] at h3
+      rw [one_smul]
+      fin_cases i
+      · exact b0.symm
+      · exact one_mul _
+      · change 1 * v.val 2 + (1 - 1) = v.val 2
+        ring
+    · have hs : 0 < ‖w r‖⁻¹ := inv_pos.2 (norm_pos_iff.2 (hw0 r))
+      have h4 : 0 < (sphMirrors hp hq h).f 1 (sphPoint (w r) (hw0 r)) := by
+        rw [hf, Sphere.eqn_one, sphPoint_apply, sphPoint_apply, sphPoint_apply]
+        have h5 : sphT p q * (‖w r‖⁻¹ * w r 2) - coeff p / 2 * (‖w r‖⁻¹ * w r 0) -
+            coeff q / 2 * (‖w r‖⁻¹ * w r 1) = ‖w r‖⁻¹ * (sphT p q * (1 - r)) := by
+          change sphT p q * (‖w r‖⁻¹ * (r * v.val 2 + (1 - r))) - coeff p / 2 * (‖w r‖⁻¹ * 0) -
+            coeff q / 2 * (‖w r‖⁻¹ * (r * v.val 1)) = _
+          linear_combination ‖w r‖⁻¹ * r * b1
+        rw [h5]
+        exact mul_pos hs (mul_pos ht (sub_pos.2 hr1))
+      have h5 : (sphMirrors hp hq h).f 2 (sphPoint (w r) (hw0 r)) = 0 := by
+        rw [hf, Sphere.eqn_two, sphPoint_apply]
+        exact mul_zero _
+      have h6 : 0 ≤ (sphMirrors hp hq h).f 0 (sphPoint (w r) (hw0 r)) := by
+        rw [hf, Sphere.eqn_zero, sphPoint_apply]
+        exact mul_nonneg hs.le (mul_nonneg hr b2.le)
+      refine ⟨fun k => ?_, h5, h4⟩
+      fin_cases k
+      exacts [h6, h4.le, h5.ge]
 
 end Grothendieck.Folder88.Maps
