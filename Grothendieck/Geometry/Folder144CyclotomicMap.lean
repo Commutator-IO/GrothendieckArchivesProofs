@@ -77,7 +77,7 @@ theorem moebius_values : ((1 : K) - 1) / (1 + 1) = 0 ∧ ((0 : K) - 1) / (0 + 1)
     (0 : K) / (0 - 1) = 0 := by
   simp
 
-/-- P. 64: `1 - g(z) = (z + 1)²/(4z)`: `g` is ramified of order two over `1` as over `0`. -/
+/-- P. 63: `1 - g(z) = (z + 1)²/(4z)`: `g` is ramified of order two over `1` as over `0`. -/
 @[montpellier "144, 63"]
 theorem one_sub_gMap {z : K} (h0 : z ≠ 0) : 1 - gMap z = (z + 1) ^ 2 / (4 * z) := by
   have h4 := four_ne h2
