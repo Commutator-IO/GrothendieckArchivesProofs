@@ -12,8 +12,8 @@ import Grothendieck.Attr
 /-!
 # Folder 156-9: Corollaire 2 of page 110, and the ordered set the Question of page 110 asks for
 
-Answers to the review of chapter IX (`docs/geometrie-des-formes/review/chapter-9.md`). The
-numbers 9.x are those of `docs/geometrie-des-formes/chapter-9-spatios.md`.
+Answers to the review of chapter IX (`docs/registers/geometrie-des-formes/review/chapter-9.md`). The
+numbers 9.x are those of `docs/registers/geometrie-des-formes/chapter-9-spatios.md`.
 
 ## Main results
 
@@ -69,7 +69,7 @@ theorem cor2_p110 (hOM : ∀ b c : S, b ≤ c → L1 b c) {a b : S} (hab : a ≤
     (∀ s : Finset (Fin 3), cpl (s.sup ![a, b, cpl (a ⊔ b)]) = sᶜ.sup ![a, b, cpl (a ⊔ b)]) ∧
       {x | Gen {a, b} x} = partRange ![a, b, cpl (a ⊔ b)] := by
   have he : abc a (a ⊔ b) = ![a, b, cpl (a ⊔ b)] := by
-    unfold abc
+    change ![a, (a ⊔ b) ⊓ cpl a, cpl (a ⊔ b)] = _
     rw [sup_inf_cpl_eq hOM hab]
   have hc : ∀ s : Finset (Fin 3),
       cpl (s.sup ![a, b, cpl (a ⊔ b)]) = sᶜ.sup ![a, b, cpl (a ⊔ b)] := by

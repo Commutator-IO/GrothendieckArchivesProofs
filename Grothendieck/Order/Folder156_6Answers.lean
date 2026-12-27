@@ -14,10 +14,10 @@ import Grothendieck.Attr
 /-!
 # Folder 156-6: the second corollary of page 62, models, and the statements left out
 
-Answers to the review of chapter VI (`docs/geometrie-des-formes/review/chapter-6.md`) on the
-ateliers of the second mouture (`Grothendieck.Folder156_6.Atelier`, numbering of this draft). The
-numbers 6.x are those of `docs/geometrie-des-formes/chapter-6-ateliers.md`; 6.22 to 6.39 are the
-labelled statements of the folder that the first inventory left out.
+Answers to the review of chapter VI (`docs/registers/geometrie-des-formes/review/chapter-6.md`) on
+the ateliers of the second mouture (`Grothendieck.Folder156_6.Atelier`, numbering of this draft).
+The numbers 6.x are those of `docs/registers/geometrie-des-formes/chapter-6-ateliers.md`; 6.22 to
+6.39 are the labelled statements of the folder that the first inventory left out.
 
 ## Main results
 
@@ -59,9 +59,9 @@ labelled statements of the folder that the first inventory left out.
 
 ## Not formalised here
 
-The Corollaire 2 of p. 27 (its margin doubts it), the Corollaire 2 of p. 69 for infinite families
-and the bijection (ii) of Cor. 3, p. 70, the Corollaires 1 and 2 of At 9_Σ (p. 78, the notion of
-Σ-atelier), and the Corollaire 2 of p. 86, which the page turns into the axiom At 14.
+The Corollaires 1 and 2 of At 9_Σ (p. 78, the notion of Σ-atelier). The Corollaire 2 of p. 27,
+the Corollaire 2 of p. 69, the bijection (ii) of Cor. 3, p. 70, and the Corollaire 2 of p. 86
+are in `Folder156_6Finish.lean`.
 
 ## Where the two transcriptions differ
 

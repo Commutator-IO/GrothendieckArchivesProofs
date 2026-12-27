@@ -70,7 +70,9 @@ proved; a `def … : Prop` asserts nothing.
   characteristic `χ(δ)` of a class; the Poonen–Stoll class `c_δ ∈ H¹(k, B)` needs all of them.
   Over a field the question reads: for an abelian surface `A/k` and a Galois-invariant class `δ`
   of `NS(A_{k̄})` with `χ(δ)` even, is `δ` the class of a line bundle defined over `k`? Even that
-  needs `NS` of a base change and its Galois action.
+  needs `NS` of a base change and its Galois action. Stated on assumed data:
+  `OpenProblems.ProblemsAssumedData.EvenPolarisationTorsorTrivial`
+  (`OpenProblems/ProblemsAssumedData.lean`); open in Lean.
 * p:kostant in general (any simple adjoint group), in particular the exceptional types
   `E₆, E₇, E₈, F₄, G₂`: Mathlib has Lie algebras, Cartan subalgebras and root systems, but no
   reductive groups, Borel subgroups, principal elements `ρ^∨(e^{2πi/h})` or Kostant's cyclic
@@ -184,7 +186,8 @@ Status:
   `Grothendieck.Alderliefste2612_01515.kostantAllPairsOppositeTypeA_of_prime`
   (`Literature/RepresentationTheory/Alderliefste2612_01515Prime.lean`): Theorem A of
   hexagon:2612.01515 in type `A`, through Chebotarev's theorem on the minors of the prime Fourier
-  matrix, proved there after Frenkel.
+  matrix, proved after Frenkel (now imported from lean-pool,
+  `LeanPool.NumberTheoryToolkit.ChebotarevFourierMinors` and `ToriInApposition`).
 
 `KostantOppositeTypeA` (`B` fixed) is what Theorems 2.1 and 3.1 of the edition's article answer;
 it implies a positive answer to the « for some » reading, not to this one

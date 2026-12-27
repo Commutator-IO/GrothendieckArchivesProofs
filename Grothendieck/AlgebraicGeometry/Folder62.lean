@@ -39,7 +39,8 @@ trisection).
   `t² − t + 1 = 0`.
 * `stabilizer_trivial_iff`: `t` is fixed by no non-trivial substitution iff
   `j t ≠ 0` and `j t ≠ 1`: the orbit is free exactly where `j(j − 1)` is invertible.
-* `j_eq_one_sub_jcl`: `j = 1 − j_cl/1728`.
+* `j_eq_one_sub_jcl`: `j = 1 − j_cl/1728` (the reading's comparison, on no page: no page
+  attribute).
 * `kappa_kappa`: `κ` is an involution; `j_kappa_mul`: `j(κt) j(t) = 1` (12).
 
 ## Not formalised
@@ -69,8 +70,8 @@ def den (t : K) : K := t * (t - 1)
 @[montpellier "62, 35–47"]
 noncomputable def j (t : K) : K := -(1 / 27) * (num t / den t) ^ 2
 
-/-- The involution `κ(t) = (t − 2)/(2t − 1)`. -/
-@[montpellier "62, 35–47"]
+/-- The involution `κ(t) = (t − 2)/(2t − 1)`, his `σ` of p. 27, (6). -/
+@[montpellier "62, 27"]
 noncomputable def kappa (t : K) : K := (t - 2) / (2 * t - 1)
 
 theorem sub_one_ne {t : K} (ht1 : t ≠ 1) : t - 1 ≠ 0 := sub_ne_zero.2 ht1
@@ -224,8 +225,8 @@ theorem stabilizer_trivial_iff (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) {t : K}
   simp only [ne_eq, j_eq_zero_iff h3 ht0 ht1, j_eq_one_iff h2 h3 ht0 ht1, e1, e2, e3, e4, e5]
   tauto
 
-/-- `j = 1 − j_cl/1728`, `j_cl = 256 (t² − t + 1)³ / (t²(t − 1)²)` (`t ∉ {0, 1}`). -/
-@[montpellier "62, 35–47"]
+/-- `j = 1 − j_cl/1728`, `j_cl = 256 (t² − t + 1)³ / (t²(t − 1)²)` (`t ∉ {0, 1}`). The modernised
+reading's comparison with the classical invariant; it is on no page. -/
 theorem j_eq_one_sub_jcl (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) {t : K} (ht0 : t ≠ 0)
     (ht1 : t ≠ 1) :
     j t = 1 - 256 * (t ^ 2 - t + 1) ^ 3 / (t ^ 2 * (t - 1) ^ 2) / 1728 := by

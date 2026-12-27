@@ -14,7 +14,10 @@ whether the reduction of the Lefschetz standard conjecture
 `C(X) ⟺ C(Y) + A'⁰(X × X) + A''⁰(X × X)` holds as stated, that is, whether the critical
 Lefschetz condition `A⁰(Y_T)` on a hyperplane section `Y_T` of `T = X × X` can be dropped from
 `C(Y) + A'⁰(X × X) + A''⁰(X × X) + A⁰(Y_T) ⟹ C(X)`. Status: open; the equivalence
-`C(X) ⟺ C(Y) + A⁰(X × X)` is Kleiman's (1968, Th. 2.13).
+`C(X) ⟺ C(Y) + A⁰(X × X)` is Kleiman's (1968, Th. 2.13). Since issue 276 of the edition, the
+question has a proposition on assumed data,
+`OpenProblems.ProblemsAssumedData.LefschetzReduction` (`OpenProblems/ProblemsAssumedData.lean`),
+which records its quantifiers; open.
 
 ## Not formalised
 

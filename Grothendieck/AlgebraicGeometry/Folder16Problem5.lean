@@ -17,23 +17,38 @@ The reading (« Les variantes faibles, qui ne le sont pas ») introduces, for a 
   algebraic;
 * `A″(X)`: for `2i ≥ n − 1`, every algebraic class of `H^{2i+2}(X)` is `φ_*` of an algebraic
   class of `H^{2i}(Y)`;
-* `A′⁰`, `A″⁰`: their restrictions to the critical dimension, `2i = n − 1` (`n` odd) and
-  `2i = n − 2` (`n` even);
+* `A′⁰`, `A″⁰`: their restrictions to the critical dimension, which the page types once for
+  both, `2i = n − 1` (`n` odd) and `2i = n − 2` (`n` even) (facsimile and both transcriptions);
 
 and claims that `A⁰(X)` — the Lefschetz-type statement on algebraic classes in the critical
 dimension, `L : Z^i → Z^{i+1}` (`n = 2i + 1`) or `L² : Z^i → Z^{i+2}` (`n = 2i + 2`) onto — follows
 from `A′⁰(X) + A″⁰(X)`, « comme on le voit en décomposant l'opérateur de la dimension critique à
 travers la section hyperplane » (`L = φ_*φ^*`). This is the step of the finding
-`16-weak-variants-imply-strong` that the edition did not find in the literature. Proved for `n`
-odd under a splitting hypothesis that cannot be dropped, and for `n` even with `A″` in the next
-degree and `A⁰(Y)`.
+`16-weak-variants-imply-strong`. The properties `A′`, `A″` themselves, as consequences of `C`
+(Kleiman's `B`) and the index condition, are in Kleiman 1968, 3.14 (and André 2004, 5.2.5.1 (4)
+for `A′`); what the edition did not find in the texts it read is their converse use, `A′⁰ + A″⁰`
+as hypotheses for `A⁰` and `C`. Proved for `n` odd under a splitting hypothesis that cannot be
+dropped, and for `n` even with `A″` in the next degree, `2i = n` (the edition's correction of
+the index), and `A⁰(Y)`.
+
+**The typed index refutes the Proposition of p. 49.** The Proposition (16.49) applies the remark
+to `T = X × X`: `C(X) ⇔ C(Y) + A′⁰(X×X) + A″⁰(X×X)`. At the typed index `2i = 2n − 2`
+(`dim T = 2n`), `A″⁰(T)` asks that every algebraic class of `H^{2n}(T)` be `φ_*` of one of
+`H^{2n−2}(Y_T)`. For `X = ℙ¹`, `T = ℙ¹ × ℙ¹`, `Y_T` is a connected curve of class `a h₁ + b h₂`, so
+`φ_*(H⁰(Y_T)) = ℚ (a h₁ + b h₂)`, and the algebraic class `h₁` is not in it: `C(ℙ¹)` holds and
+`A″⁰(ℙ¹ × ℙ¹)` fails, so the direction `⇒` is false as typed, and so is « `C(Y) ⇒ A″⁰` » of
+p. 49 at the even index (with `Y_T`). Under weak and hard Lefschetz the same holds for every `X×X`
+of positive dimension. This is checked by hand, not in Lean. With `2i = n` for `A″⁰` (the
+correction, used by `aZero_even_of`), the direction `⇒` holds and `⇐` is Problem 5 of the
+edition's problems article, open.
 
 ## Main definitions
 
 * `algebraicClasses`, `lefschetzOp` (cup product with `ξ = γ(h)`, `h ∈ CH¹(X)`), and
   `sectionPushforward` (the Gysin map `H^{2r}(Y) → H^{2r+2}(X)` of the Poincaré-duality
   pushforward, for `dim X = dim Y + 1`).
-* The page's conditions: `AZero`, `APrime`, `APrimeZero`, `ADoublePrime`, `ADoublePrimeZero`.
+* The page's conditions: `AZero`, `APrime`, `APrimeZero`, `ADoublePrime`, `ADoublePrimeZero`;
+  the edition's correction `ADoublePrimeZeroCorrected`.
 
 ## Main results
 
@@ -49,19 +64,28 @@ degree and `A⁰(Y)`.
   `A⁰ ⇔ A′⁰ + A″⁰` in degree `i`. `odd_step_fails_without_splitting`: the splitting cannot be
   dropped — a model over `ℚ` with `L = φ_*φ^*` bijective, `φ^*` injective, `φ_*` onto, satisfying
   `A′⁰` and `A″⁰` and not `A⁰`; so the factorisation alone does not give the step.
-* `n` even: `lefschetz_surj_of_aPrimeZero_even`: `A′⁰ + A″⁰` and weak Lefschetz give only the
-  first half, `L : Z^i(X) → Z^{i+1}(X)` onto; `aZero_even_of`: `A′⁰(X)`, the next case of `A″(X)`
-  (degree `2i + 2`, inside the range of `A″`) and `A⁰(Y)` give `A⁰(X)`, through
+* `n` even: `lefschetz_surj_of_aPrimeZero_even`: `A′⁰ + A″⁰` at the typed index and weak
+  Lefschetz give the first half, `L : Z^i(X) → Z^{i+1}(X)` onto (whether they give more is not
+  shown; their hypothesis `A″⁰` never holds for a product `X × X`, see above);
+  `aZero_even_of`: `A′⁰(X)`, the next case of `A″(X)` (degree `2i + 2`, inside the range of
+  `A″`) and `A⁰(Y)` give `A⁰(X)`, through
   `L² = L φ_* φ^* = φ_* L_Y φ^*`.
 * `aZero_of`: the two together, `A′⁰(X) + A″(X) + A⁰(Y) ⇒ A⁰(X)` (with the splitting for `n`
   odd).
+* `ADoublePrimeZeroCorrected` (`A″⁰` at `2i = n`, `n` even), `aZero_even_of_corrected`: the even
+  step with only that case of `A″`; `aZeroSection_of_aZero_even`: conversely `A⁰(X) ⇒ A⁰(Y)` in
+  these degrees when `φ_*` is injective there, so that given `A′⁰(X)` and the corrected `A″⁰(X)`,
+  `A⁰(X) ⇔ A⁰(Y)`: the term `A⁰(Y)` is necessary, not only sufficient. The model of the
+  Proposition on `X × X` and the answer in it are in `Folder16Proposition49.lean`.
 
 ## Implementation notes
 
 Everything is stated inside a classical Weil cohomology theory `T` (Stacks 0FGV,
 `Stacks.WeilCohomology.ClassicalWeilCohomologyTheory`), with algebraic classes the `F`-span of
-the image of the cycle class map. Hard and weak Lefschetz, the identity `L = φ_*φ^*` (which needs
-`γ(Y) = ξ`) and the projection formula are not axioms there; they enter as explicit hypotheses.
+the image of the cycle class map, `F` the coefficient field: the conditions are the `F`-linear
+analogues of the page's, which are stated with rational coefficients. Hard and weak Lefschetz,
+the identity `L = φ_*φ^*` (which needs `γ(Y) = ξ`) and the projection formula are not axioms
+there; they enter as explicit hypotheses.
 
 **How.** The statements reduce to linear algebra of three or five vector spaces with subspaces of
 algebraic classes (`odd_step`, `odd_converse`, `even_step`, `even_first_half`,
@@ -77,14 +101,16 @@ algebraicity of `Λ` as a correspondence), with the equivalence
 `C(X) ⇔ C(Y) + A′⁰(X×X) + A″⁰(X×X)` and its descent along hyperplane sections (Kleiman 1968,
 Theorem 2.13, for the form with `A⁰`). Whether the splitting of `Z^i(Y)` holds in an actual Weil
 cohomology: the model of `odd_step_fails_without_splitting` is linear algebra, not a variety. For
-`n` even the reading's `A″⁰` (at `2i = n − 2`) lies outside the range `2i ≥ n − 1` of `A″`, so
-`A″ ⇒ A″⁰` is only stated for `n` odd.
+`n` even the page's `A″⁰` (at `2i = n − 2`) lies outside the range `2i ≥ n − 1` of `A″`, so
+`A″ ⇒ A″⁰` is only stated for `n` odd. The counterexample `ℙ¹ × ℙ¹` to the typed index is by
+hand: the Weil theory here computes no cohomology of `ℙ¹ × ℙ¹`.
 
 ## References
 
 * A. Grothendieck, Folder 16, p. 49 (finding `16-weak-variants-imply-strong`)
 * Stacks Project, tag 0FGV
-* S. Kleiman, 1968, Theorem 2.13
+* S. Kleiman, 1968, Theorem 2.13 and Corollary 3.14
+* Y. André, *Une introduction aux motifs*, 2004, 5.2.5.1 (4)
 -/
 
 @[expose] public section
@@ -314,7 +340,7 @@ def AZero (X : (SmoothProjective k).FullSubcategory) (h : Ch.group X 1) : Prop :
         lefschetzOp T X h (r + 1) (lefschetzOp T X h r x) = z)
 
 /-- `A′(X)`: for `2r ≤ dim X − 1`, a class of `H^{2r}(X)` whose restriction to `Y` is algebraic
-is algebraic. -/
+is algebraic (algebraic: in the `F`-span of cycle classes, `F` the coefficient field). -/
 @[montpellier "16, 49"]
 def APrime {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X) : Prop :=
   ∀ r : ℤ, 2 * r ≤ (T.dimension X : ℤ) - 1 → ∀ x : (T.H X).piece (2 * r),
@@ -335,14 +361,24 @@ def ADoublePrime {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
   ∀ r : ℤ, (T.dimension X : ℤ) - 1 ≤ 2 * r → ∀ z ∈ algebraicClasses T X (r + 1),
     ∃ y ∈ algebraicClasses T Y r, sectionPushforward T φ hdim r y = z
 
-/-- `A″⁰(X)`: the condition of `A″(X)` in the critical dimension of the reading,
-`2r = dim X − 1` or `2r = dim X − 2` (the latter one step below the range of `A″`). -/
+/-- `A″⁰(X)`: the condition of `A″(X)` in the critical dimension as typed on p. 49,
+`2r = dim X − 1` or `2r = dim X − 2` (the latter one step below the range of `A″`). At the
+typed even index it fails for `X = ℙ¹ × ℙ¹` (by hand, see the module docstring); the edition's
+correction takes `2r = dim X` for `n` even, the case used by `aZero_even_of`. -/
 @[montpellier "16, 49"]
 def ADoublePrimeZero {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
     (hdim : T.dimension X = T.dimension Y + 1) : Prop :=
   ∀ r : ℤ, ((T.dimension X : ℤ) = 2 * r + 1 ∨ (T.dimension X : ℤ) = 2 * r + 2) →
     ∀ z ∈ algebraicClasses T X (r + 1),
       ∃ y ∈ algebraicClasses T Y r, sectionPushforward T φ hdim r y = z
+
+/-- `A″⁰(X)` at the edition's corrected index for `n` even: for `dim X = 2r + 2`, every algebraic
+class of `H^{2r+4}(X)` is `φ_*` of an algebraic class of `H^{2r+2}(Y)` (`2i = n`, the case
+`r + 1` of `A″(X)`, inside its range). Not the page's index (`ADoublePrimeZero`). -/
+def ADoublePrimeZeroCorrected {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
+    (hdim : T.dimension X = T.dimension Y + 1) : Prop :=
+  ∀ r : ℤ, (T.dimension X : ℤ) = 2 * r + 2 → ∀ z ∈ algebraicClasses T X (r + 1 + 1),
+    ∃ y ∈ algebraicClasses T Y (r + 1), sectionPushforward T φ hdim (r + 1) y = z
 
 variable {T}
 
@@ -410,8 +446,10 @@ theorem aDoublePrimeZero_odd_of_aZero {X Y : (SmoothProjective k).FullSubcategor
   obtain ⟨x, hx, rfl⟩ := hA.1 r hn z hz
   exact ⟨T.pullback φ (2 * r) x, pullback_mem T φ r hx, (hfac x).symm⟩
 
-/-- `n = 2r + 2`, the half that `A′⁰ + A″⁰` give: with weak Lefschetz (`φ^*` onto in degree
-`2r`) and `L = φ_*φ^*`, every algebraic class of `H^{2r+2}(X)` is `L` of an algebraic class. -/
+/-- `n = 2r + 2`, a half that `A′⁰ + A″⁰` at the typed index give: with weak Lefschetz (`φ^*`
+onto in degree `2r`) and `L = φ_*φ^*`, every algebraic class of `H^{2r+2}(X)` is `L` of an
+algebraic class. The hypothesis `A″⁰` at this index never holds for a product `X × X` of
+positive dimension (module docstring). -/
 @[montpellier "16, 49"]
 theorem lefschetz_surj_of_aPrimeZero_even {X Y : (SmoothProjective k).FullSubcategory}
     (φ : Y ⟶ X) (hdim : T.dimension X = T.dimension Y + 1) (h : Ch.group X 1) (r : ℤ)
@@ -423,7 +461,8 @@ theorem lefschetz_surj_of_aPrimeZero_even {X Y : (SmoothProjective k).FullSubcat
       lefschetzOp T X h r x = z :=
   even_first_half hfac hWL (hA' r (Or.inr hn)) (hA'' r (Or.inr hn))
 
-/-- `n = 2r + 2`: `A′⁰(X)`, the case `2r + 2` of `A″(X)` and `A⁰(Y)` give `A⁰(X)`, through
+/-- `n = 2r + 2`: `A′⁰(X)`, the case `2r + 2` of `A″(X)` (the corrected `A″⁰`, `2i = n`) and
+`A⁰(Y)` give `A⁰(X)`, through
 `L² = L φ_* φ^* = φ_* L_Y φ^*`, with weak Lefschetz (`φ^*` onto in degree `2r`), `L = φ_*φ^*`
 and the projection formula `L φ_* = φ_* L_Y` as hypotheses. -/
 @[montpellier "16, 49"]
@@ -462,6 +501,50 @@ theorem aZero_of {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
   ⟨fun r hn => odd_step (hfac r) (hA' r (Or.inl hn))
       (aDoublePrimeZero_odd_of_aDoublePrime hA'' r hn) (hsplit r hn),
     fun r hn => aZero_even_of φ hdim h hY hfac hproj hWL hA' hA'' hAY r hn⟩
+
+/-- `A″(X) ⇒` the corrected `A″⁰(X)`. -/
+theorem aDoublePrimeZeroCorrected_of_aDoublePrime {X Y : (SmoothProjective k).FullSubcategory}
+    {φ : Y ⟶ X} {hdim : T.dimension X = T.dimension Y + 1} (hA'' : ADoublePrime T φ hdim) :
+    ADoublePrimeZeroCorrected T φ hdim :=
+  fun r _ => hA'' (r + 1) (by omega)
+
+/-- `aZero_even_of` with only what it uses of `A″(X)`: `A′⁰(X)`, the corrected `A″⁰(X)` and
+`A⁰(Y)` give `A⁰(X)` for `dim X = 2r + 2`, under weak Lefschetz in degree `2r`, `L = φ_*φ^*` and
+the projection formula. -/
+@[montpellier "16, 49"]
+theorem aZero_even_of_corrected {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
+    (hdim : T.dimension X = T.dimension Y + 1) (h : Ch.group X 1) (hY : Ch.group Y 1)
+    (hfac : ∀ r x,
+      lefschetzOp T X h r x = sectionPushforward T φ hdim r (T.pullback φ (2 * r) x))
+    (hproj : ∀ r w, lefschetzOp T X h (r + 1) (sectionPushforward T φ hdim r w) =
+      sectionPushforward T φ hdim (r + 1) (lefschetzOp T Y hY r w))
+    (hWL : ∀ r : ℤ, (T.dimension X : ℤ) = 2 * r + 2 →
+      Function.Surjective (T.pullback φ (2 * r)))
+    (hA' : APrimeZero T φ) (hA'' : ADoublePrimeZeroCorrected T φ hdim) (hAY : AZero T Y hY)
+    (r : ℤ) (hn : (T.dimension X : ℤ) = 2 * r + 2) :
+    ∀ z ∈ algebraicClasses T X (r + 1 + 1), ∃ x ∈ algebraicClasses T X r,
+      lefschetzOp T X h (r + 1) (lefschetzOp T X h r x) = z :=
+  even_step (hfac r) (hproj r) (hWL r hn) (hA' r (Or.inr hn)) (hA'' r hn)
+    (hAY.1 r (by omega))
+
+/-- The term `A⁰(Y)` is necessary: for `dim X = 2r + 2`, `A⁰(X)` gives `A⁰(Y)` in the critical
+degree of `Y`, under `L = φ_*φ^*`, the projection formula and the injectivity of
+`φ_* : H^{2r+2}(Y) → H^{2r+4}(X)` (weak Lefschetz). With `aZero_even_of_corrected`: given `A′⁰(X)`
+and the corrected `A″⁰(X)`, `A⁰(X) ⇔ A⁰(Y)` in these degrees. -/
+theorem aZeroSection_of_aZero_even {X Y : (SmoothProjective k).FullSubcategory} (φ : Y ⟶ X)
+    (hdim : T.dimension X = T.dimension Y + 1) (h : Ch.group X 1) (hY : Ch.group Y 1) (r : ℤ)
+    (hn : (T.dimension X : ℤ) = 2 * r + 2)
+    (hfac : ∀ x,
+      lefschetzOp T X h r x = sectionPushforward T φ hdim r (T.pullback φ (2 * r) x))
+    (hproj : ∀ w, lefschetzOp T X h (r + 1) (sectionPushforward T φ hdim r w) =
+      sectionPushforward T φ hdim (r + 1) (lefschetzOp T Y hY r w))
+    (hinj : Function.Injective (sectionPushforward T φ hdim (r + 1))) (hA : AZero T X h) :
+    ∀ y ∈ algebraicClasses T Y (r + 1), ∃ w ∈ algebraicClasses T Y r,
+      lefschetzOp T Y hY r w = y := by
+  intro y hy
+  obtain ⟨x, hx, he⟩ := hA.2 r hn _ (sectionPushforward_mem T φ hdim (r + 1) hy)
+  refine ⟨T.pullback φ (2 * r) x, pullback_mem T φ r hx, hinj ?_⟩
+  rw [← he, ← hproj, ← hfac]
 
 end Weil
 

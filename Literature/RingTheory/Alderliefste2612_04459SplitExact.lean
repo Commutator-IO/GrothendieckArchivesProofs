@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import LeanPool.CommutativeAlgebraToolkit.LocalSplitExact
 
 /-!
 # Alderliefste, hexagon:2612.04459: split exactness over a local ring from the special fibre
@@ -62,6 +63,17 @@ is free. Tensor products are taken on the left (`M ⊗ P`), as in Mathlib.
 * `exact_lTensor_of_cochain`: the version for a cochain complex `(P n, d n)` indexed by `ℤ`,
   degree by degree.
 
+The general part of this file was moved to lean-pool
+(`LeanPool.CommutativeAlgebraToolkit.LocalSplitExact`, LeanPool/lean-pool#1431, adapted from this
+file) and is imported from there; the names above are kept, `gbar` as an abbreviation of
+`LinearMap.quotientRangeLift` and the theorems as restatements of lean-pool's lemmas
+(`LinearMap.injective_lTensor_quotientRangeLift`,
+`IsLocalRing.exists_retraction_quotientRangeLift`, `IsLocalRing.free_quotient_range`,
+`IsLocalRing.exact_lTensor_of_exact_lTensor_residueField`,
+`IsLocalRing.exists_isCompl_of_exact_lTensor_residueField`,
+`IsLocalRing.split_injective_of_injective_lTensor_residueField`); `exact_lTensor_of_cochain`
+stays here.
+
 ## Not formalised
 
 * The rest of hexagon:2612.04459: the cochain complex `C•(G)`, its identification with
@@ -89,32 +101,16 @@ variable {R : Type*} [CommRing R]
   [AddCommGroup P₃] [Module R P₃]
   (f : P₁ →ₗ[R] P₂) (g : P₂ →ₗ[R] P₃)
 
-/-- `f(P₁) ⊆ ker g`. -/
-lemma range_le_ker (hgf : g ∘ₗ f = 0) : LinearMap.range f ≤ LinearMap.ker g := by
-  rintro _ ⟨x, rfl⟩
-  rw [LinearMap.mem_ker, ← LinearMap.comp_apply, hgf, LinearMap.zero_apply]
-
-/-- The map `P₂ / f(P₁) → P₃` induced by `g`. -/
+/-- The map `P₂ / f(P₁) → P₃` induced by `g` (lean-pool's `LinearMap.quotientRangeLift`). -/
 noncomputable abbrev gbar (hgf : g ∘ₗ f = 0) : (P₂ ⧸ LinearMap.range f) →ₗ[R] P₃ :=
-  (LinearMap.range f).liftQ g (range_le_ker f g hgf)
-
-lemma gbar_comp_mkQ (hgf : g ∘ₗ f = 0) : gbar f g hgf ∘ₗ (LinearMap.range f).mkQ = g :=
-  Submodule.liftQ_mkQ _ _ _
+  LinearMap.quotientRangeLift f g hgf
 
 /-- If `N ⊗ P₁ → N ⊗ P₂ → N ⊗ P₃` is exact, then `N ⊗ (P₂ / f(P₁)) → N ⊗ P₃` is injective
 (right exactness of `N ⊗ -`). -/
 lemma injective_lTensor_gbar (hgf : g ∘ₗ f = 0) (N : Type*) [AddCommGroup N] [Module R N]
     (hex : Function.Exact (f.lTensor N) (g.lTensor N)) :
-    Function.Injective ((gbar f g hgf).lTensor N) := by
-  have hq := lTensor_exact N f.exact_map_mkQ_range (Submodule.mkQ_surjective _)
-  rw [injective_iff_map_eq_zero]
-  intro y hy
-  obtain ⟨x, rfl⟩ := LinearMap.lTensor_surjective N (Submodule.mkQ_surjective _) y
-  have hx : g.lTensor N x = 0 := by
-    rw [← gbar_comp_mkQ f g hgf, LinearMap.lTensor_comp, LinearMap.comp_apply]
-    exact hy
-  obtain ⟨z, rfl⟩ := (hex x).mp hx
-  exact (hq _).mpr ⟨z, rfl⟩
+    Function.Injective ((gbar f g hgf).lTensor N) :=
+  LinearMap.injective_lTensor_quotientRangeLift f g hgf N hex
 
 variable [IsLocalRing R] [Module.Finite R P₂] [Module.Finite R P₃] [Module.Free R P₃]
 
@@ -123,16 +119,13 @@ variable [IsLocalRing R] [Module.Finite R P₂] [Module.Finite R P₃] [Module.F
 theorem exists_retraction_gbar (hgf : g ∘ₗ f = 0)
     (hex : Function.Exact (f.lTensor (ResidueField R)) (g.lTensor (ResidueField R))) :
     ∃ r : P₃ →ₗ[R] P₂ ⧸ LinearMap.range f, r ∘ₗ gbar f g hgf = LinearMap.id :=
-  (IsLocalRing.split_injective_iff_lTensor_residueField_injective _).mpr
-    (injective_lTensor_gbar f g hgf _ hex)
+  IsLocalRing.exists_retraction_quotientRangeLift f g hgf hex
 
 /-- Under the same hypotheses the cokernel `P₂ / f(P₁)` is free. -/
 theorem free_quotient_range (hgf : g ∘ₗ f = 0)
     (hex : Function.Exact (f.lTensor (ResidueField R)) (g.lTensor (ResidueField R))) :
-    Module.Free R (P₂ ⧸ LinearMap.range f) := by
-  obtain ⟨r, hr⟩ := exists_retraction_gbar f g hgf hex
-  have : Module.Projective R (P₂ ⧸ LinearMap.range f) := Module.Projective.of_split _ r hr
-  exact Module.free_of_flat_of_isLocalRing
+    Module.Free R (P₂ ⧸ LinearMap.range f) :=
+  IsLocalRing.free_quotient_range f g hgf hex
 
 /-- **Lemma 2.2 of HUA-Q04, « in particular »**: over a local ring `(R, 𝔪, k)`, for a complex
 `P₁ → P₂ → P₃` with `P₂` finite and `P₃` finite free, exactness at `k ⊗ P₂` implies exactness
@@ -140,70 +133,20 @@ at `M ⊗ P₂` for every `R`-module `M`. -/
 theorem exact_lTensor_of_exact_lTensor_residueField (hgf : g ∘ₗ f = 0)
     (hex : Function.Exact (f.lTensor (ResidueField R)) (g.lTensor (ResidueField R)))
     (M : Type*) [AddCommGroup M] [Module R M] :
-    Function.Exact (f.lTensor M) (g.lTensor M) := by
-  obtain ⟨r, hr⟩ := exists_retraction_gbar f g hgf hex
-  have hinj : Function.Injective ((gbar f g hgf).lTensor M) := by
-    refine Function.HasLeftInverse.injective ⟨r.lTensor M, fun y ↦ ?_⟩
-    rw [← LinearMap.comp_apply, ← LinearMap.lTensor_comp, hr, LinearMap.lTensor_id,
-      LinearMap.id_apply]
-  have hq := lTensor_exact M f.exact_map_mkQ_range (Submodule.mkQ_surjective _)
-  intro x
-  rw [← hq x, ← gbar_comp_mkQ f g hgf, LinearMap.lTensor_comp, LinearMap.comp_apply,
-    ← map_zero ((gbar f g hgf).lTensor M)]
-  exact hinj.eq_iff
+    Function.Exact (f.lTensor M) (g.lTensor M) :=
+  IsLocalRing.exact_lTensor_of_exact_lTensor_residueField f g hgf hex M
 
 /-- **Lemma 2.2 of HUA-Q04, the decomposition**: over a local ring, for a complex
 `P₁ → P₂ → P₃` with `P₂`, `P₃` finite free whose special fibre is exact at `k ⊗ P₂`, there is a
 decomposition `P₂ = I ⊕ J` with `I = f(P₁)`, `I` and `J` free, `f : P₁ → I` a split surjection
-and `g|_J : J → P₃` a split injection (`g` vanishes on `I` by `range_le_ker`). -/
+and `g|_J : J → P₃` a split injection (`g` vanishes on `I` since `g ∘ f = 0`). -/
 theorem exists_isCompl_split [Module.Free R P₂] (hgf : g ∘ₗ f = 0)
     (hex : Function.Exact (f.lTensor (ResidueField R)) (g.lTensor (ResidueField R))) :
     ∃ J : Submodule R P₂, IsCompl (LinearMap.range f) J ∧
       Module.Free R (LinearMap.range f) ∧ Module.Free R J ∧
       (∃ s : LinearMap.range f →ₗ[R] P₁, f.rangeRestrict ∘ₗ s = LinearMap.id) ∧
-      ∃ r : P₃ →ₗ[R] J, r ∘ₗ g.domRestrict J = LinearMap.id := by
-  have := free_quotient_range f g hgf hex
-  obtain ⟨rQ, hrQ⟩ := exists_retraction_gbar f g hgf hex
-  set q := (LinearMap.range f).mkQ
-  obtain ⟨σ, hσ⟩ := Module.projective_lifting_property q LinearMap.id
-    (Submodule.mkQ_surjective _)
-  have hqσ (y : P₂ ⧸ LinearMap.range f) : q (σ y) = y := LinearMap.congr_fun hσ y
-  have hσinj : Function.Injective σ :=
-    Function.HasLeftInverse.injective ⟨q, hqσ⟩
-  have hcompl : IsCompl (LinearMap.range f) (LinearMap.range σ) := by
-    constructor
-    · rw [Submodule.disjoint_def]
-      rintro x hx ⟨y, rfl⟩
-      have hy : y = 0 := by
-        rw [← hqσ y]
-        exact (Submodule.Quotient.mk_eq_zero _).mpr hx
-      rw [hy, map_zero]
-    · rw [codisjoint_iff, eq_top_iff]
-      intro x _
-      have hx : x = (x - σ (q x)) + σ (q x) := (sub_add_cancel _ _).symm
-      rw [hx]
-      refine Submodule.add_mem_sup ?_ ⟨q x, rfl⟩
-      refine (Submodule.Quotient.mk_eq_zero _).mp ?_
-      change q (x - σ (q x)) = 0
-      rw [map_sub, hqσ, sub_self]
-  let e := LinearEquiv.ofInjective σ hσinj
-  have hproj : Module.Projective R (LinearMap.range f) :=
-    Module.Projective.of_split (LinearMap.range f).subtype
-      (Submodule.projectionOnto _ _ hcompl)
-      (LinearMap.ext fun x ↦ Submodule.projectionOnto_apply_left hcompl x)
-  have : Module.Finite R (LinearMap.range f) :=
-    Module.Finite.of_surjective (Submodule.projectionOnto _ _ hcompl)
-      (Submodule.projectionOnto_surjective hcompl)
-  refine ⟨LinearMap.range σ, hcompl, Module.free_of_flat_of_isLocalRing,
-    Module.Free.of_equiv e, ?_, ⟨e.toLinearMap ∘ₗ rQ, ?_⟩⟩
-  · exact Module.projective_lifting_property f.rangeRestrict LinearMap.id
-      (LinearMap.surjective_rangeRestrict f)
-  · ext ⟨x, y, rfl⟩
-    have hg : g (σ y) = gbar f g hgf y :=
-      (congrArg (gbar f g hgf) (hqσ y) : gbar f g hgf (q (σ y)) = _)
-    simp only [LinearMap.comp_apply, LinearMap.domRestrict_apply, hg, LinearMap.id_apply]
-    rw [← LinearMap.comp_apply rQ, hrQ, LinearMap.id_apply]
-    rfl
+      ∃ r : P₃ →ₗ[R] J, r ∘ₗ g.domRestrict J = LinearMap.id :=
+  IsLocalRing.exists_isCompl_of_exact_lTensor_residueField f g hgf hex
 
 omit [Module.Finite R P₂] in
 /-- **The two-term case** (the note's lemma for the complex `0 → P₁ → P₂`): over a local ring,
@@ -215,13 +158,8 @@ theorem split_injective_of_injective_lTensor_residueField [Module.Finite R P₁]
     [Module.Finite R P₂] [Module.Free R P₂]
     (hf : Function.Injective (f.lTensor (ResidueField R))) :
     (∃ r : P₂ →ₗ[R] P₁, r ∘ₗ f = LinearMap.id) ∧ Module.Free R (P₂ ⧸ LinearMap.range f) ∧
-      ∀ (M : Type*) [AddCommGroup M] [Module R M], Function.Injective (f.lTensor M) := by
-  obtain ⟨r, hr⟩ := (IsLocalRing.split_injective_iff_lTensor_residueField_injective f).mpr hf
-  refine ⟨⟨r, hr⟩, Module.free_of_lTensor_residueField_injective f _
-    (Submodule.mkQ_surjective _) f.exact_map_mkQ_range hf, fun M _ _ ↦ ?_⟩
-  refine Function.HasLeftInverse.injective ⟨r.lTensor M, fun y ↦ ?_⟩
-  rw [← LinearMap.comp_apply, ← LinearMap.lTensor_comp, hr, LinearMap.lTensor_id,
-    LinearMap.id_apply]
+      ∀ (M : Type*) [AddCommGroup M] [Module R M], Function.Injective (f.lTensor M) :=
+  IsLocalRing.split_injective_of_injective_lTensor_residueField f hf
 
 omit [Module.Finite R P₂] [Module.Finite R P₃] [Module.Free R P₃] in
 /-- **The cochain-complex form**, as the note uses it: for a cochain complex `(P n, d n)` of
@@ -235,6 +173,6 @@ theorem exact_lTensor_of_cochain {P : ℤ → Type*} [∀ n, AddCommGroup (P n)]
       ((d (n + 1)).lTensor (ResidueField R)))
     (M : Type*) [AddCommGroup M] [Module R M] :
     Function.Exact ((d n).lTensor M) ((d (n + 1)).lTensor M) :=
-  exact_lTensor_of_exact_lTensor_residueField (d n) (d (n + 1)) (hd n) hex M
+  IsLocalRing.exact_lTensor_of_exact_lTensor_residueField (d n) (d (n + 1)) (hd n) hex M
 
 end Literature.Alderliefste2612_04459

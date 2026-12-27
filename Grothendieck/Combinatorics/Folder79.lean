@@ -58,9 +58,12 @@ separate question.
   `exceptional_zmod_iff`: over `Z/n`, `2R = {0, 2} ≠ {0}` iff `n = 4`, hence
   `commutant_zmod`; `zmod4_non_neighbours`: for `Z/4`, `σ(ẋ)` is the one vertex
   other than `ẋ` not adjacent to it, the antipode of the octahedron.
+  `commutant_unimod`: on `M*` itself a map commuting with `SL(2, R)` is a scalar `c ∈ R*`,
+  with no exception (the `M*` half of the Proposition of p. 92, and A) of p. 93).
 * **Pages 275 to 279.** `same_star_iff`, over any commutative ring: `x'` has the
   neighbours of `x` type by type iff `x' = ± x`, or `2R ⊂ {0, 2}` and
   `x' = ± (x + 2y)`. The semi-local hypothesis of the page is not needed.
+  `same_star_iff_one_type`: the same with the neighbours of one type only (p. 45).
   `matA_mulVec`, `matA_det`, `matA_sq`: in the exceptional case `σ` is induced
   by the matrix with rows `(1, 2)` and `(2, -1)`, of determinant `-1` and
   square `1`.
@@ -107,6 +110,9 @@ Nothing of the double-cone lemma of page 275 is left out (`double_cone`).
   (findings `79-homothety-groups-as-subgroups`, `79-commutant-octahedral-exception`,
   `79-vertex-determined-by-star`, `79-semilocal-diameter-three`, `79-star-polygon-twist`,
   `79-homothety-distance-three`); modernised reading `transcripts/79/79.modern.tex`
+* D. Singerman, J. Strudwick, *The Farey maps modulo N*, Acta Math. Univ. Comenianae 89
+  (2020), no. 1, 39–52 (arXiv:1803.08851): Theorem 9 (two distinct poles `a/0` are at
+  distance `3`), Theorem 11 (the diameter is `3` for `n ≥ 5`).
 -/
 
 @[expose] public section
@@ -149,8 +155,9 @@ def IsArc (s t : H ⧸ U₀) : Prop := ∃ h : H, h • s₀ U₀ = s ∧ h • 
 variable (U₀ σ) in
 /-- A group `Z` of homotheties (pages 241 to 243): permutations of `S = H/U₀`
 commuting with `H`, such that `(s, t)` an arc implies `(λ s, λ⁻¹ t)` an arc
-(condition (70 b) as corrected by the reading), and acting faithfully in the
-sense of (72). Commutativity is not assumed: `IsHomothetyGroup.comm` derives it. -/
+(condition (70 b): the page writes `u(s₀, t₀) = (λ⁻¹s₀, λt₀)`, the same condition for
+`λ⁻¹`, equivalent since `Z` is a group), and acting faithfully in the sense of (72).
+Commutativity is not assumed: `IsHomothetyGroup.comm` derives it. -/
 @[montpellier "79, 241–243"]
 structure IsHomothetyGroup (Z : Subgroup (Equiv.Perm (H ⧸ U₀))) : Prop where
   commute : ∀ l ∈ Z, ∀ (h : H) (x : H ⧸ U₀), l (h • x) = h • l x
@@ -922,6 +929,48 @@ theorem commutant_zmod {n : ℕ} (hn : n ≠ 4) (f : Vtx (ZMod n) → Vtx (ZMod 
 
 theorem exceptional_zmod_four : Exceptional (ZMod 4) := ((exceptional_zmod_iff 4).2 rfl).1
 
+/-- **Pages 92 and 93, the commutant on `M*`.** A map of `M = R²` to itself that sends the
+primitive vectors `M*` into `M*` and commutes with `SL(2, R)` on them is, on `M*`, a scalar
+`x ↦ c x` with `c ∈ R*`. Over any commutative ring, with no exception (the sign case of `S_M`,
+`commutant`, does not arise on `M*`); the map need not be assumed bijective. One matrix
+`(1, 1; 0, 1)` suffices. -/
+@[montpellier "79, 92–94"]
+theorem commutant_unimod (f : (Fin 2 → R) → (Fin 2 → R)) (hU : ∀ x, Unimod x → Unimod (f x))
+    (hf : ∀ (g : Matrix.SpecialLinearGroup (Fin 2) R) x, Unimod x →
+      f (g.val *ᵥ x) = g.val *ᵥ f x) :
+    ∃ c : Rˣ, ∀ x, Unimod x → f x = (c : R) • x := by
+  have he : Unimod (![1, 0] : Fin 2 → R) := ⟨![0, 1], det2_e⟩
+  obtain ⟨w', hw⟩ := hU _ he
+  set w := f ![1, 0] with hwdef
+  let N : Matrix.SpecialLinearGroup (Fin 2) R :=
+    ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩
+  have hN : N.val *ᵥ (![1, 0] : Fin 2 → R) = ![1, 0] := by
+    apply vec_ext <;> simp [N, mulVec_apply2]
+  have h1 : w 1 = 0 := by
+    have := congrFun (hf N _ he) 0
+    rw [hN, ← hwdef] at this
+    simp only [N, mulVec_apply2] at this
+    simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.empty_val', Matrix.cons_val_fin_one, one_mul] at this
+    linear_combination -this
+  have hu : w 0 * w' 1 = 1 := by
+    have : w 0 * w' 1 - w 1 * w' 0 = 1 := hw
+    rw [h1, zero_mul, sub_zero] at this; exact this
+  refine ⟨Units.mkOfMulEqOne _ _ hu, fun x ⟨y, h⟩ => ?_⟩
+  have hx : (cols h).val *ᵥ (![1, 0] : Fin 2 → R) = x := by
+    rw [cols_mulVec]; ext i; simp
+  rw [← hx, hf _ _ he, ← hwdef, cols_mulVec, h1, zero_smul, add_zero, hx]
+  rfl
+
+/-- Converse of `commutant_unimod`: the scalars `x ↦ c x`, `c ∈ R*`, commute with `SL(2, R)`
+and preserve `M*`. -/
+theorem commutant_unimod_converse (c : Rˣ) (g : Matrix.SpecialLinearGroup (Fin 2) R)
+    (x : Fin 2 → R) :
+    g.val *ᵥ ((c : R) • x) = (c : R) • (g.val *ᵥ x) ∧ (Unimod x → Unimod ((c : R) • x)) := by
+  refine ⟨Matrix.mulVec_smul _ _ _, fun ⟨y, h⟩ => ⟨((c⁻¹ : Rˣ) : R) • y, ?_⟩⟩
+  rw [det2_smul_left, det2_smul_right, h, mul_one, Units.mul_inv]
+
+
 /-- **Z/4: σ is the antipody of the octahedron.** For `x ∧ y = 1` in `(Z/4)²`,
 the vertices `z` not joined to `x` (`x ∧ z` not a unit) are `± x` and
 `± (x + 2y)`, so `σ(ẋ)` is the one vertex other than `ẋ` not adjacent to it. -/
@@ -1016,6 +1065,47 @@ theorem same_star_iff {x y x' : Fin 2 → R} (h : det2 x y = 1) :
       rcases hR (det2 z y) with h2 | h2
       · right; rw [h2, sub_zero]
       · left; rw [h2]; linear_combination -(hR.two_mul_unit hz)
+
+/-- **Page 45, and the form « pour un seul type » of p. 49; page 276.** The vertex-by-star
+lemma with the neighbours of one type `j` only: if every `z` with `x ∧ z = ± j` also has
+`x' ∧ z = ± j`, then `x' = ± x`, or `2R ⊂ {0, 2}` and `x' = ±(x + 2y)`. `same_star_iff` assumes
+the neighbours of every type, as (*) of p. 276; its proof uses one type only, and so does this
+statement. Conversely those `x'` have the same neighbours as `x` of every type. -/
+@[montpellier "79, 45, 49, 276–277"]
+theorem same_star_iff_one_type {x y x' : Fin 2 → R} (h : det2 x y = 1) {j : R}
+    (hj : IsUnit j) :
+    (∀ z, det2 x z = j ∨ det2 x z = -j → det2 x' z = j ∨ det2 x' z = -j) ↔
+      x' = x ∨ x' = -x ∨
+        (Exceptional R ∧ (x' = x + (2 : R) • y ∨ x' = -(x + (2 : R) • y))) := by
+  constructor
+  · intro H
+    have hd := decomp h x'
+    have H' : ∀ s : R, det2 x' y - s * det2 x x' = 1 ∨ det2 x' y - s * det2 x x' = -1 := by
+      intro s
+      have hz : det2 x (j • (y + s • x)) = j := by
+        rw [det2_smul_right, det2_add_right, det2_smul_right, det2_self, h]; ring
+      have e : det2 x' (j • (y + s • x)) = j * (det2 x' y - s * det2 x x') := by
+        rw [det2_smul_right, det2_add_right, det2_smul_right, det2_swap x' x]; ring
+      rcases H _ (Or.inl hz) with h1 | h1 <;> rw [e] at h1
+      · left; exact hj.mul_left_cancel (by rw [h1, mul_one])
+      · right; exact hj.mul_left_cancel (by rw [h1]; ring)
+    rcases star_aux H' with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨hR, ⟨ha, hb⟩ | ⟨ha, hb⟩⟩
+    · left; rw [hd, ha, hb]; simp
+    · right; left; rw [hd, ha, hb]; simp
+    · right; right; refine ⟨hR, Or.inl ?_⟩; rw [hd, ha, hb]; simp
+    · right; right; refine ⟨hR, Or.inr ?_⟩; rw [hd, ha, hb]; ext i
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.neg_apply]; ring
+  · intro hx z hz
+    have hu : IsUnit (det2 x z) := by
+      rcases hz with hz | hz <;> rw [hz]
+      · exact hj
+      · exact hj.neg
+    rcases (same_star_iff h).2 hx z hu with e | e <;> rw [e] <;> rcases hz with hz | hz <;>
+      rw [hz]
+    · left; rfl
+    · right; rfl
+    · right; rfl
+    · left; rw [neg_neg]
 
 theorem sigma_matrix_aux (hR : Exceptional R) {p q r s : R} (h : p * s - q * r = 1) :
     (2 * q = 2 * r ∧ 2 * p = 2 * q + 2 * s) ∨ (2 * p + 2 * q + 2 * r = 0 ∧ 2 * p = 2 * s) := by
@@ -1126,7 +1216,7 @@ theorem finite_maximalSpectrum_of_finite [Finite R] : Finite (MaximalSpectrum R)
   inferInstance
 
 /-- The case `Λ = Z/n`, `n ≥ 1` (for `n ≥ 5` this is Singerman and Strudwick's
-Theorem 11, with equality). -/
+Theorem 11, with equality; see References). -/
 @[montpellier "79, 19–20"]
 theorem zmod_dist_three (n : ℕ) [NeZero n] (e : (ZMod n)ˣ) {x y : Fin 2 → ZMod n}
     (hx : Unimod x) (hy : Unimod y) :
@@ -1386,7 +1476,7 @@ theorem commutant_dist_three [Nontrivial R] [Finite (MaximalSpectrum R)] (e : R�
 
 /-- **The model case of the finding: the Farey map mod `n`.** For `n ≥ 2`, a unit
 `μ ≠ ± 1` of `Z/n` and any type `± e`, every vertex is at distance exactly `3`
-from its image under `μ` (for `e = 1`: Singerman and Strudwick, Theorem 9). -/
+from its image under `μ` (for `e = 1`: Singerman and Strudwick, Theorem 9, see References). -/
 @[montpellier "79, 187–188"]
 theorem zmod_scal_dist_three {n : ℕ} (hn : 1 < n) (e : (ZMod n)ˣ) {μ : (ZMod n)ˣ}
     (hμ : μ ≠ 1 ∧ μ ≠ -1) (v : Vtx (ZMod n)) :

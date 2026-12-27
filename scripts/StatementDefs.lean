@@ -16,8 +16,8 @@ Imports the root module and, for every theorem declared in a module whose name s
 the prefixes, collects the constants in its *statement* (its type, not its proof; for a
 `def … : Prop`, as in `OpenProblems/`, its body) that are
 defined outside Mathlib and Lean's core libraries: definitions, structures and inductive types of
-AxiomMath/Stacks, of lean-pool, of the dependencies AxiomMath/Mordell and AxiomMath/MMP, and
-of this repository. It then
+AxiomMath/Stacks, of lean-pool, of the files vendored from AxiomMath/Mordell, and of this
+repository. It then
 follows the definitions those depend on (types and bodies), still outside Mathlib, which is the
 whole set a reader has to check to trust the statements.
 
@@ -58,8 +58,7 @@ def isDefinitionLike : ConstantInfo → Bool
 def library (mod : Name) : String :=
   match mod.getRoot with
   | `StacksCore | `StacksFrontier | `Stacks => "AxiomMath/Stacks"
-  | `Mordell => "AxiomMath/Mordell"
-  | `MMP => "AxiomMath/MMP"
+  | `Mordell => "AxiomMath/Mordell (vendored)"
   | `LeanPool => "LeanPool/lean-pool"
   | r => s!"{r} (this repository)"
 

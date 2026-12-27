@@ -12,8 +12,8 @@ import Grothendieck.Attr
 /-!
 # Folder 156-7: At D from At L 2 and At L 3, Lemme 1 of page 25, corollaries of pp. 8–20
 
-Answers to the review of chapter VII (`docs/geometrie-des-formes/review/chapter-7.md`). The
-numbers 7.x are those of `docs/geometrie-des-formes/chapter-7-supports.md`.
+Answers to the review of chapter VII (`docs/registers/geometrie-des-formes/review/chapter-7.md`).
+The numbers 7.x are those of `docs/registers/geometrie-des-formes/chapter-7-supports.md`.
 
 ## Main results
 

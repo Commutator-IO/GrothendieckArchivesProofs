@@ -71,14 +71,16 @@ figures of chapter V (`Folder156_5.lean`: `Admissible`, `SubFig`, `Mult`, `Compa
   (hence At 11, which the page leaves implicit: « on sait par hyp. »); otherwise At 10.
 * 6.21, pp. 83–84, Corollaire: `Atelier.cor83` (At 8 to At 11, At 13), (i) ⟺ (ii) ⟺ (iii). The
   page writes (ii) with `omb(X)`; its proof uses `omb(F)`, as here. (ii) ⇒ (iii) uses
-  `cor5_72`, as the reading notes. The struck (iv) and the question « Mais impliquent-elles
-  (iv) ? » are not formalised.
+  `cor5_72`, as the reading notes. The struck (iv), « pour tout `F̄'` avec `F' ≪ F̄' ≪ F` on a
+  `F' = F̄'` », says `F' = F` (`cor83_iv_iff`, `F̄' = F`); so the page's question « Mais
+  impliquent-elles (iv) ? » has the answer no as soon as a subdivision is proper
+  (`Ex3.cor83_not_iv`, `Atelier.cor83_iv_not_of_iii`, in `Folder156_6Finish.lean`).
 
 ## Not formalised here
 
 Cor. 3 (ii) of page 70 (the bijection `Raff F × Raff G ≅ Raff (F ⊔ G)`);
-the unlabelled claim of page 71 that a finite set of pairwise disjoint lieux is a figure; (iv)
-of page 84. The corrected Théorème-Scholie and the recovery of At 6 and At 7 from the At* list
+the unlabelled claim of page 71 that a finite set of pairwise disjoint lieux is a figure. The
+corrected Théorème-Scholie and the recovery of At 6 and At 7 from the At* list
 are in `Folder156_6Scholie.lean` (`Ensembliste.theoremeScholie_corrige`,
 `Ensembliste.ofAtStar_at6`, `Ensembliste.ofAtStar_at7`).
 
@@ -510,6 +512,15 @@ theorem cor83 (h8 : A.At8) (h9 : A.At9) (h10 : A.At10) (h11 : A.At11) (h13 : A.A
     have hF'P := h P (hP.1 (by simp)) hPF
     have hxF'le : x ≤ F' := hF'P ▸ hP.1 (by simp)
     exact hx.1.1 (hxF'.2 x le_rfl hxF'le)
+
+/-- Pages 83–84, the struck (iv) of the Corollaire: « pour tout `F̄'` avec `F' ≪ F̄' ≪ F` on a
+`F' = F̄'`, i.e. `F'` est maximal parmi les raffinements de `F`, ordonnés par `≪` ». Since `F`
+itself is such an `F̄'` and `≪` is an order, (iv) says `F' = F`. -/
+theorem cor83_iv_iff {F F' : 𝔉} (hF' : A.ll F' F) :
+    (∀ F₁, A.ll F' F₁ → A.ll F₁ F → F' = F₁) ↔ F' = F := by
+  refine ⟨fun h => h F hF' (A.ll_refl F), fun h F₁ h₁ h₂ => ?_⟩
+  subst h
+  exact A.ll_antisymm _ _ h₁ h₂
 
 end Page81
 

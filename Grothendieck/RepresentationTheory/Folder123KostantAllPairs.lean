@@ -43,7 +43,8 @@ it for `n ≤ 3`.
 Nothing for type `A`: the case `n` prime in general is
 `Grothendieck.Alderliefste2612_01515.kostantAllPairsOppositeTypeA_of_prime`, through Chebotarev's
 theorem on the minors of the prime Fourier matrix
-(`Literature/RepresentationTheory/Alderliefste2612_01515Prime.lean`), and the failure for every
+(`Literature/RepresentationTheory/Alderliefste2612_01515Prime.lean`, from lean-pool's
+`LeanPool.NumberTheoryToolkit.ToriInApposition`), and the failure for every
 composite `n` is `Grothendieck.Alderliefste2612_01515.not_kostantAllPairsOppositeTypeA_of_not_prime`
 (`Literature/RepresentationTheory/Alderliefste2612_01515Composite.lean`).
 

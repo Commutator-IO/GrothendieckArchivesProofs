@@ -40,6 +40,8 @@ pages.
   `D₀ = H₁ ∩ ⋯ ∩ Hₙ` are the `a s₀ + t c̃`; the start points off `c` and `d`,
   normalised by `⟨s, a'₀⟩ = 1`, are exactly the `u_λ s₀ = s₀ + λ c̃`, each
   for one `λ`, and `u_μ (u_λ s₀) = u_{λ * μ} s₀`: a trivial torsor under `𝒰_ρ`.
+* `τ_sq_eq_one_iff` (p. 93, boxed): `τᵢ² = id` iff `μᵢ = −2`; `ps_sv_of_lt` (p. 85, NB (5)):
+  `τⱼ sᵢ = sᵢ` for `j > i`, from the commutations and `τⱼ s₀ = s₀`.
 
 ## Implementation notes
 
@@ -424,6 +426,29 @@ lemma F_e_self (i : ℕ) (hi : i ≤ n) : F n μ β i (e n i) = 1 := by
 lemma F_e_zero {i : ℕ} (hi : 1 ≤ i) : F n μ β i (e n 0) = 0 := by
   simp [F_apply, co_e _ 0 (show 0 < n + 2 by omega), show i ≠ 0 by omega]
 
+/-- P. 93 (boxed): `τᵢ² = id` iff `⟨aᵢ, a'ᵢ⟩ = −2` (i.e. `λᵢ = −1`), over any commutative
+ring. -/
+@[montpellier "72, 93"]
+theorem τ_sq_eq_one_iff {i : ℕ} (hi : i ≤ n) : τ n μ β i * τ n μ β i = 1 ↔ μ i = -2 := by
+  have hF : F n μ β i (e n (i + 1)) = μ i := by
+    rw [F_apply, co_e_ne (show i ≠ i + 1 by omega), co_e_self _ (by omega),
+      co_e_ne (show i + 2 ≠ i + 1 by omega)]
+    ring
+  have key : ∀ x, (τ n μ β i * τ n μ β i) x = x + ((2 + μ i) * F n μ β i x) • e n (i + 1) := by
+    intro x
+    rw [mul_apply_eq_comp, τ_apply, τ_apply, map_add, map_smul, hF, smul_eq_mul]
+    module
+  constructor
+  · intro h
+    have h1 := key (e n i)
+    rw [h, one_apply_eq_self, F_e_self i hi, mul_one, left_eq_add] at h1
+    have h2 := congrArg (co n (i + 1)) h1
+    rw [map_smul, co_e_self _ (by omega), map_zero, smul_eq_mul, mul_one] at h2
+    linear_combination h2
+  · intro h
+    refine LinearMap.ext fun x => ?_
+    rw [key, h, one_apply_eq_self, add_neg_cancel, zero_mul, zero_smul, add_zero]
+
 /-- The commutant of the `τᵢ`: an endomorphism commutes with all of them iff it is
 `c + t π ⊗ c̃`. -/
 @[montpellier "72, 38"]
@@ -678,8 +703,10 @@ coordinates above (any `μᵢ`, characteristic 2 allowed), with `Z'ᵢ = H₀ �
 * `invariant_iff` (the theorem of page 79): a subspace is stable under all `τᵢ` iff
   it is `0`, `E`, `K c̃`, `Vh`, or `Z'ᵢ` or `Z*ᵢ` for some `i < n` with `βᵢ = 0`.
 * `Zs_le_Zp_iff`: `Z*ᵢ ⊂ Z'ᵢ` iff `βᵢ = 0` (with the « ∈ » of the margin of
-  page 79, not the « ∉ » of page 81).
+  page 79, not the « ∉ » of page 81); `page81_fails`: the « ∉ » form, refuted.
 * `invariant_iff_of_ne_zero`: if all `βᵢ ≠ 0`, only the four.
+* `Zs_invariant_iff`, `Zp_invariant_iff` (the margin of page 81): for `i < n`, `Z*ᵢ`,
+  resp. `Z'ᵢ`, is invariant iff `βᵢ = 0`, over any commutative ring.
 -/
 
 section Invariant
@@ -749,6 +776,34 @@ theorem Zs_invariant {i : ℕ} (hβ : β i = 0) : Invariant n μ β (Zs n i) := 
     intro k hk
     exact co_e_ne (by omega)
 
+/-- The margin of p. 81, b) ⇔ d): for `i < n`, `Z*ᵢ` is invariant iff `βᵢ = 0` (any
+commutative ring). -/
+@[montpellier "72, 81"]
+theorem Zs_invariant_iff {i : ℕ} (hi : i < n) : Invariant n μ β (Zs n i) ↔ β i = 0 := by
+  refine ⟨fun h => ?_, Zs_invariant⟩
+  have hmem : (e n (i + 2) : Fin (n + 2) → R) ∈ Zs n i := fun k hk =>
+    co_e_ne (show k ≠ i + 2 by omega)
+  have := h i (by omega) _ hmem (i + 1) le_rfl
+  rw [τ_apply, map_add, map_smul, co_e_ne (show i + 1 ≠ i + 2 by omega),
+    co_e_self _ (by omega), F_e_succ_succ] at this
+  simp only [show i + 2 < n + 2 by omega, ↓reduceIte, smul_eq_mul, mul_one, zero_add] at this
+  exact this
+
+/-- The margin of p. 81, c) ⇔ d): for `i < n`, `Z'ᵢ` is invariant iff `βᵢ = 0` (any
+commutative ring). -/
+@[montpellier "72, 81"]
+theorem Zp_invariant_iff {i : ℕ} (hi : i < n) : Invariant n μ β (Zp n μ β i) ↔ β i = 0 := by
+  refine ⟨fun h => ?_, Zp_invariant hi⟩
+  have hmem : vec μ β (i + 1) ∈ Zp n μ β i := fun k hk => F_vec (by omega) (by omega)
+  have h1 : F n μ β (i + 1) (vec μ β (i + 1)) = 1 := by
+    rw [F_apply, co_vec (by omega), co_vec (by omega), co_vec (by omega), y_top,
+      y_of_lt (by omega), y_of_lt (by omega)]
+    ring
+  have := h (i + 1) (by omega) _ hmem i le_rfl
+  rw [τ_apply, map_add, map_smul, F_vec (by omega) (by omega), h1, F_e_succ_succ] at this
+  simp only [show i + 2 < n + 2 by omega, ↓reduceIte, one_smul, zero_add] at this
+  exact this
+
 @[montpellier "72, 79, 81"]
 theorem Zs_le_Zp_iff {i : ℕ} (hi : i < n) : Zs n i ≤ Zp n μ β i ↔ β i = 0 := by
   constructor
@@ -762,6 +817,19 @@ theorem Zs_le_Zp_iff {i : ℕ} (hi : i < n) : Zs n i ≤ Zp n μ β i ↔ β i =
     rcases (show k + 2 ≤ i + 1 ∨ k = i by omega) with h | rfl
     · rw [hx (k + 2) h]; ring
     · rw [hβ]; ring
+
+/-- **Page 81**, as written: `Z*ᵢ ⊂ Z'ᵢ` « équivaut aussi à `h_{i+1} ∉ Hᵢ` », with
+`h_{i+1} = e_{i+2}` and `Hᵢ = Ker a'ᵢ`. False: for `n = 1`, `μ = β = 0` over `ℚ`, the
+inclusion holds (`Zs_le_Zp_iff`) and `h₁ ∈ H₀`, since `⟨a₁, a'₀⟩ = β₀ = 0`
+(`F_e_succ_succ`). The margin of page 79 has the right `∈`. -/
+@[montpellier "72, 81"]
+theorem page81_fails :
+    ¬ ∀ (n : ℕ) (μ β : ℕ → ℚ) (i : ℕ), i < n →
+      (Zs n i ≤ Zp n μ β i ↔ e n (i + 2) ∉ LinearMap.ker (F n μ β i)) := by
+  intro h
+  have h1 := h 1 0 0 0 Nat.one_pos
+  rw [Zs_le_Zp_iff Nat.one_pos, LinearMap.mem_ker, F_e_succ_succ] at h1
+  simp at h1
 
 variable {K : Type u} [Field K] {μ' β' : ℕ → K}
 
@@ -1048,6 +1116,22 @@ lemma sv_eq_sum (j : ℕ) :
   induction j with
   | zero => simp [sv]
   | succ j ih => rw [sv_succ, Finset.sum_range_succ, ← add_assoc, ← ih]
+
+/-- NB (5) of p. 85: `τⱼ sᵢ = sᵢ` for `j > i`, from the commutation of the non-consecutive
+`τᵢ` (7) and `τⱼ s₀ = s₀` for `j ≥ 1` (8). -/
+@[montpellier "72, 85"]
+theorem ps_sv_of_lt {n : ℕ}
+    (h7 : ∀ i j, i + 2 ≤ j → j ≤ n → ps a a' i * ps a a' j = ps a a' j * ps a a' i)
+    (h8 : ∀ i, 1 ≤ i → i ≤ n → ps a a' i s0 = s0) :
+    ∀ i j, i < j → j ≤ n → ps a a' j (sv a a' s0 i) = sv a a' s0 i := by
+  intro i
+  induction i with
+  | zero => exact fun j hj hjn => h8 j hj hjn
+  | succ i ih =>
+    intro j hj hjn
+    have hc := LinearMap.congr_fun (h7 i j (by omega) hjn) (sv a a' s0 i)
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at hc
+    rw [sv, ← hc, ih j (by omega) hjn]
 
 /-- Under (10) and (11), `⟨sⱼ, a'ⱼ⟩ = νⱼ` (part 1° of the theorem). -/
 lemma d_eq_ν {n : ℕ} (h10 : ∀ i j, i + 2 ≤ j → j ≤ n → a' j (a i) = 0)

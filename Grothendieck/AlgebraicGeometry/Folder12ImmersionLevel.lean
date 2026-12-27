@@ -46,14 +46,15 @@ some `E₂^{p,q}` with `p + q = i`. What is proved is the count over `ℕ`, for 
   (`0, 1, …, n − 1, n − 1, n − 2, …, 0` for `i = 0, …, 2n − 1`).
 * `weight_eq_two_mul` (p. 119): weight `2n` is reached only by `E₂^{2(i−n), 2n−i}`, of level
   bound `0`.
-* `level_add_one_eq` (the « one less than `2n − i` » of the claim): for `n ≤ i < 2n`, the level
-  bound is `2n − 1 − i`, one less than `2n − i`.
+* `level_add_one_eq` (the « one less than `2n − i` » of the claim; no page attribute): for
+  `n ≤ i < 2n`, the level bound is `2n − 1 − i`, one less than `2n − i`.
 * `not_summary_bound` (p. 115): the summary line of page 115, « niveau `≤ Inf(i, 2n − 2 − i)` »,
   does **not** follow from the page's own bounds: `E₂^{1,1}` for `n = 2` allows level `1`
   where it gives `0`. Page 119 has `n − 1`, not `n − 2`, at `i = n`.
-* `level_zero_general`: with the general formula `inf(p, 2n − 2q − p)` at `q = 0` in place of
-  `inf(p, 2n − 2 − p)`, the term `E₂^{n,0}` would allow level `n > n − 1`: the bound
-  `2n − 2 − p` that page 115 writes for `E₂^{p0}` gives `n − 2` there, below the boxed `n − 1`.
+* `level_zero_general` (no page attribute): with the general formula `inf(p, 2n − 2q − p)` at
+  `q = 0` in place of `inf(p, 2n − 2 − p)`, the term `E₂^{n,0}` would allow level `n > n − 1`:
+  the bound `2n − 2 − p` that page 115 writes for `E₂^{p0}` gives `n − 2` there, below the boxed
+  `n − 1`.
 
 ## Not formalised
 
@@ -149,8 +150,8 @@ theorem weight_eq_two_mul (hq : 0 < q) (hi : p + q = i) (hw : p + 2 * q = 2 * n)
 
 /-- The « one less than `2n − i` » of the claim: for `n ≤ i < 2n`, the level bound
 `inf(i, 2n − 1 − i)` is `2n − 1 − i`, and adding one gives `2n − i`, the level allowed for `Hⁱ`
-of a smooth variety of dimension `n`. -/
-@[montpellier "12, 119"]
+of a smooth variety of dimension `n`. A statement about the finding, not on the page: no page
+attribute. -/
 theorem level_add_one_eq (hn : n ≤ i) (hi : i < 2 * n) :
     min i (2 * n - 1 - i) = 2 * n - 1 - i ∧ 2 * n - 1 - i + 1 = 2 * n - i := by
   omega
@@ -158,7 +159,9 @@ theorem level_add_one_eq (hn : n ≤ i) (hi : i < 2 * n) :
 /-- `12-immersion-level-bound` (folder 12, p. 115): the summary line « niveau
 `≤ Inf(i, 2n − 2 − i)` » of page 115 does not follow from the page's bound on `E₂^{pq}`:
 for `n = 2`, `E₂^{1,1}` satisfies the margin's `p + 2q ≤ 2n` and has level bound
-`inf(1, 2n − 2 − 1) = 1`, while `inf(i, 2n − 2 − i) = 0` for `i = 2`. -/
+`inf(1, 2n − 2 − 1) = 1`, while `inf(i, 2n − 2 − i) = 0` for `i = 2`. The line is also false
+geometrically (by hand, not formalised): for the punctured affine cone over a smooth plane cubic
+`E` (`n = i = 2`), `R²f_* ℚ_ℓ` at the vertex is `H¹(E)(−1)`, of level `1`. -/
 @[montpellier "12, 115"]
 theorem not_summary_bound :
     ¬ ∀ n p q, 0 < q → p + 2 * q ≤ 2 * n →
@@ -167,8 +170,8 @@ theorem not_summary_bound :
 
 /-- With the general formula `inf(p, 2n − 2q − p)` taken at `q = 0`, the term `E₂^{n,0}` would
 allow level `n`, above the boxed `n − 1`; page 115 writes `inf(p, 2n − 2 − p)` for `E₂^{p0}`,
-which gives `n − 2` there. -/
-@[montpellier "12, 115"]
+which gives `n − 2` there. A comparison of the page's formula with a variant, not on the page:
+no page attribute. -/
 theorem level_zero_general (hn : 0 < n) :
     min n (2 * n - 2 * 0 - n) = n ∧ min n (n - 1) < n ∧ min n (2 * n - 2 - n) = n - 2 := by
   omega

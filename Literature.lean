@@ -8,7 +8,9 @@ module
 -- Lean checks of papers from the literature that bear on the Montpellier notes, in the topic
 -- directories of `Grothendieck/` (the topic of the folder the paper bears on); a file is named
 -- after the author, the paper's number and its subject. They may import the `Grothendieck`
--- library.
+-- library. `PursuingStacks/` holds the checks of the published text of *Pursuing Stacks*
+-- (issue #412), with the inventory of its statements.
+public import Literature.Algebra.Alderliefste2612_06644PicardSystems
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987VerticalCorrection
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987Quadric
 public import Literature.AlgebraicGeometry.Alderliefste2612_04453SquareZero
@@ -27,6 +29,10 @@ public import Literature.CategoryTheory.Alderliefste2611_01026Sifted
 public import Literature.CategoryTheory.Alderliefste2612_04459SymmetryLift
 public import Literature.CategoryTheory.Alderliefste2612_04461NilpotenceIndex
 public import Literature.CategoryTheory.Alderliefste2612_04464SubobjectFullyFaithful
+public import Literature.CategoryTheory.Alderliefste2612_06495GroupsUpToConjugacy
+public import Literature.CategoryTheory.Alderliefste2612_06611StrictTest
+public import Literature.CategoryTheory.Hessler2612_07760PresheafTopoi
+public import Literature.CategoryTheory.Hessler2612_07760Subtopoi
 public import Literature.Combinatorics.Alderliefste2612_00009Distance
 public import Literature.Combinatorics.Alderliefste2612_00009Flags
 public import Literature.Combinatorics.Alderliefste2612_00009PSL13
@@ -36,6 +42,7 @@ public import Literature.Combinatorics.Alderliefste2612_00481Components
 public import Literature.Combinatorics.Alderliefste2612_00481Envelope
 public import Literature.Combinatorics.Alderliefste2612_00481Functions
 public import Literature.Combinatorics.Alderliefste2612_00481Symmetries
+public import Literature.Combinatorics.Alderliefste2612_06486EvenGraphs
 public import Literature.Geometry.Alderliefste2612_00006A4Counts
 public import Literature.Geometry.Alderliefste2612_00006Abelianization
 public import Literature.Geometry.Alderliefste2612_00006Cantor
@@ -50,11 +57,31 @@ public import Literature.Geometry.Alderliefste2612_00011IncidenceF5
 public import Literature.Geometry.Alderliefste2612_00011ParameterRings
 public import Literature.Geometry.Alderliefste2612_00011RotationOrders
 public import Literature.Geometry.Alderliefste2612_00011v4SupportPlanes
+public import Literature.GroupTheory.Drinfeld1990LongueMarche
 public import Literature.NumberTheory.Alderliefste2612_00023LubinTateLattices
 public import Literature.NumberTheory.Alderliefste2612_00260DegreeTwo
 public import Literature.Order.Alderliefste2612_00411IntervalLogic
 public import Literature.Order.Alderliefste2612_02941EventStructures
+public import Literature.Order.Alderliefste2612_02941MagPrime
 public import Literature.Order.Alderliefste2612_02941PrimeStrata
+public import Literature.Order.GrothendieckMontpellierArchive2612Chapter66
+public import Literature.Order.GrothendieckMontpellierArchive2612Issue1Formes
+public import Literature.PursuingStacks.CanonicalCoherator
+public import Literature.PursuingStacks.CellCategory
+public import Literature.PursuingStacks.CellMatching
+public import Literature.PursuingStacks.Coherators
+public import Literature.PursuingStacks.DiskContractible
+public import Literature.PursuingStacks.DiskRealization
+public import Literature.PursuingStacks.DiskShapes
+public import Literature.PursuingStacks.Expansions
+public import Literature.PursuingStacks.FreeExtension
+public import Literature.PursuingStacks.FreeOperations
+public import Literature.PursuingStacks.LocalizerSieves
+public import Literature.PursuingStacks.Localizers
+public import Literature.PursuingStacks.LowOperations
+public import Literature.PursuingStacks.TestCategories
+public import Literature.PursuingStacks.TotallyAspheric
+public import Literature.PursuingStacks.UniqueDecomposition
 public import Literature.RepresentationTheory.Alderliefste2612_01512MultiplierSections
 public import Literature.RepresentationTheory.Alderliefste2612_01513CoprimeFactorizations
 public import Literature.RepresentationTheory.Alderliefste2612_01514CyclotomicCovers
@@ -65,4 +92,5 @@ public import Literature.RepresentationTheory.Alderliefste2612_01515Composite
 public import Literature.RepresentationTheory.Alderliefste2612_01515Prime
 public import Literature.RingTheory.Alderliefste2612_00979SurjectiveTowers
 public import Literature.RingTheory.Alderliefste2612_04459SplitExact
+public import Literature.RingTheory.Alderliefste2612_06340Parity
 public import Literature.Topology.Alderliefste2612_00412MembershipNerves

@@ -21,23 +21,21 @@ licensed under the Apache License, Version 2.0.
    Module.Descent.exists_grMap_sub_grMap_eq and Module.Descent.exists_eq_of_isNilpotent_ker
    (StacksFrontier/RingTheory/Descent/NilpotentEqualizerLift.lean) at commit f56a316.
 
-2. Mordell, https://github.com/AxiomMath/Mordell
-   Required as a Lake dependency at commit d4598524f64807adfb258cf1b739e7178c7f9b1d
-   (lakefile.toml), the head of the bump-v4.36.0 branch of its pull request 4 (Lean v4.36.0,
-   Mathlib 6c9a0a0, Stacks ea58435), to be moved to its main once that pull request is merged; not
-   copied. Its modules that Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean and
-   GrothendieckArchivesProofs.lean import are compiled, with their imports. Until then, files of
-   commit 82a30cb were copied under Mordell/ and ported to Lean v4.36.0.
+2. Mordell, https://github.com/AxiomMath/Mordell (Apache License, Version 2.0; its LICENSE is
+   copied in Vendored/Mordell/LICENSE)
+   No longer required as a Lake dependency: its pin, d4598524f64807adfb258cf1b739e7178c7f9b1d, is
+   the head of the unmerged bump-v4.36.0 branch of its pull request 4. The eleven files that
+   Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean needs, at that commit (Lean v4.36.0,
+   Mathlib 6c9a0a0, Stacks ea58435), are copied verbatim under Vendored/Mordell/, with their
+   module names: Attr and AlgebraicGeometry/{Ample, ProjectiveSpace/Embedding,
+   ProjectiveSpace/MorphismOfSections, ProjectiveSpace/Segre/{Basic, ClosedImmersion, Product,
+   ProductEmbedding, ProductPullback, Pullback}, VeryAmple/Twist}, the import closure of
+   Mordell.AlgebraicGeometry.VeryAmple.Twist (very ample invertible sheaves over a field, the
+   Segre embedding). They import Mathlib and StacksFrontier only, and are built with Mordell's
+   own options; no file is changed (Vendored/Mordell/README.md). AxiomMath/MMP, formerly required
+   at c703fbf for the root file only, is no longer a dependency: no proof here uses it.
 
-3. MMP, https://github.com/AxiomMath/MMP
-   Required as a Lake dependency at commit c703fbfeaa09eb649303a5b1005c659212feda1a
-   (lakefile.toml), the head of the bump-v4.36.0 branch of its pull request 4 (Lean v4.36.0,
-   Mathlib 6c9a0a0, Stacks ea58435), to be moved to its main once that pull request is merged; not
-   copied. GrothendieckArchivesProofs.lean imports MMP.AlgebraicGeometry.Intersection.Nef, which is
-   compiled with its imports. Until then, files of commit 1f9ade3 were copied under MMP/ and ported
-   to Lean v4.36.0.
-
-4. lean-pool, https://github.com/LeanPool/lean-pool (Apache License, Version 2.0)
+3. lean-pool, https://github.com/LeanPool/lean-pool (Apache License, Version 2.0)
    Required as a Lake dependency at commit 84d51a262167ea55ac5e999dba244842617a380a
    (lakefile.toml), from Michel Hua's pull requests there: ToposTheoreticBridges (classifying
    topoi of geometric theories, Morita equivalence, Boolean and De Morgan presheaf topoi) and the
@@ -55,7 +53,7 @@ licensed under the Apache License, Version 2.0.
    declarations are in Grothendieck/LinearAlgebra/Folder1.lean, their only user, under the
    heading "Backport of the mathlib4 branch `mycaule/singularValues-sigma-two`".
 
-5. EnumerativeCombinatorics, https://github.com/AxiomMath/EnumerativeCombinatorics (Apache
+4. EnumerativeCombinatorics, https://github.com/AxiomMath/EnumerativeCombinatorics (Apache
    License, Version 2.0; its LICENSE is copied in Vendored/EnumerativeCombinatorics/LICENSE)
    Not required as a Lake dependency: it is on Lean v4.33.0 and does not build against this
    repository's Mathlib (issue #133). Thirteen of its files, at commit 21382f1, are copied
@@ -67,7 +65,7 @@ licensed under the Apache License, Version 2.0.
    v4.36.0: Definitions is cut down to the declarations the chain uses, and the other changes
    are listed in Vendored/EnumerativeCombinatorics/README.md.
 
-6. StableAdams, https://github.com/AxiomMath/StableAdams (Apache License, Version 2.0; its
+5. StableAdams, https://github.com/AxiomMath/StableAdams (Apache License, Version 2.0; its
    LICENSE is copied in Vendored/StableAdams/LICENSE)
    Not required as a Lake dependency: it is on Lean v4.37.0-rc1. Sixteen of its files, at
    commit 7c47f82, are copied under Vendored/StableAdams/, with their module names and the

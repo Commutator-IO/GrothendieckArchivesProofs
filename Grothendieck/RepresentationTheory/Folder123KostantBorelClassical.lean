@@ -110,7 +110,8 @@ theorem stab_inf_eq {G : Subgroup (GL (Fin N) K)} {b : GL (Fin N) K} (hb : b ∈
     {V : Fin (N + 1) → Submodule K (Fin N → K)} (hVb : ∀ k, V k = act b (oppFlag k)) :
     stab V ⊓ G = (borelOpp K N ⊓ G).map (MulAut.conj b).toMonoidHom := by
   have hV : stab V = (borelOpp K N).map (MulAut.conj b).toMonoidHom := by
-    rw [borelOpp, ← stab_act]
+    rw [show borelOpp K N = stab fun k : Fin (N + 1) => oppFlag (K := K) (n := N) k from rfl,
+      ← stab_act]
     congr 1
     funext k
     exact hVb k

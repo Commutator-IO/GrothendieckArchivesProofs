@@ -1,28 +1,10 @@
 name = "GrothendieckArchivesProofs"
 version = "0.1.0"
-defaultTargets = ["GrothendieckArchivesProofs", "EnumerativeCombinatorics", "StableAdams"]
+defaultTargets = ["GrothendieckArchivesProofs", "EnumerativeCombinatorics", "StableAdams", "Mordell"]
 
 # A `sorry` is a warning, and a proof with a warning in it proves nothing: the build fails on either.
 [leanOptions]
 warningAsError = true
-
-# AxiomMath/Mordell (Apache-2.0): abelian varieties and ample sheaves over a field, imported by
-# Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean and the root. Pinned to the head of the
-# bump-v4.36.0 branch of their PR 4 (Lean v4.36.0, Mathlib 6c9a0a0, Stacks ea58435); to be moved to
-# their main once that PR is merged. Built with Mordell's own options.
-[[require]]
-name = "Mordell"
-git = "https://github.com/AxiomMath/Mordell"
-rev = "d4598524f64807adfb258cf1b739e7178c7f9b1d"
-
-# AxiomMath/MMP (Apache-2.0): nef invertible sheaves, Cartier and ℚ-Cartier divisors, numerical
-# equivalence, imported by the root. Pinned to the head of the bump-v4.36.0 branch of their PR 4
-# (Lean v4.36.0, Mathlib 6c9a0a0, Stacks ea58435); to be moved to their main once that PR is
-# merged. Built with MMP's own options.
-[[require]]
-name = "MMP"
-git = "https://github.com/AxiomMath/MMP"
-rev = "c703fbfeaa09eb649303a5b1005c659212feda1a"
 
 # The Stacks Project in Lean (AxiomMath, Apache-2.0); the proofs import from StacksCore and
 # StacksFrontier.
@@ -38,27 +20,64 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below (6c9a0a0), and only the
 # modules this repository imports are compiled, with lean-pool's own options. Its requirement on
 # Tau Ceti is replaced by the direct one below; only the Tau Ceti modules used are built.
-# Pinned to the fork mycaule/lean-pool, branch moise-numeric-projections (ca952df): lean-pool main
-# of 16 December 2026 (28c3b21) plus LeanPool/lean-pool#1389, which the ClassificationOfSurfaces/Moise
-# files lean-low-dimensional-topology imports need against Mathlib 6c9a0a0. Back to LeanPool/lean-pool
-# once #1389 is merged.
+# Follows upstream LeanPool/lean-pool main, pinned at b3398b6 (27 December 2026), which contains
+# #1656 (FundamentalLocalizers: functors in a fundamental localizer, duality, equivalences over a
+# base, localized equivalences, adapted from this repository and imported by the folder 157 files),
+# #1499 (KalaiD5 against Mathlib 6c9a0a0, imported by Combinatorics/Folder76CubeFaces.lean), after
+# #1498 (named subtype projections in GrothendieckElementaryExpansion, which Mathlib 6c9a0a0's
+# numeric-projection linter needs), after #1492 (GrothendieckElementaryExpansion: Henry's
+# elementary-expansion statement for coherators, from openai/math, imported by
+# OpenProblems/HomotopyHypothesis.lean); it also contains
+# #1433 (NumberTheoryToolkit: Chebotarev's theorem on the minors of the prime Fourier matrix,
+# OppositeBorels, WeightedCyclicShift, ToriInApposition, imported by the folder 123 files and the
+# hexagon:2612.01515 checks), #1466 (OrthogonalitySpaces, imported by the folder 156-9 files),
+# #1457 (CommutativeAlgebraToolkit: JacobsonFormula, PCurvature, CartierDescent, imported by the
+# folder 93 files), #1430 (the named subtype projections that the ClassificationOfSurfaces/Moise
+# files imported by lean-low-dimensional-topology need against Mathlib 6c9a0a0, formerly #1389 on
+# the fork mycaule/lean-pool), #1431 (SupPrimeDistrib, SubobjectMapFullyFaithful and
+# LocalSplitExact, imported by the hexagon:2612.02941, 2612.04464 and 2612.04459 checks;
+# GramCorrection is not imported, its definitions being unexposed while the 2612.02987 checks
+# compute with them) and #1429 (ToposTheoreticBridges: sheaf topoi are regular, the largest
+# subtopos in which a structure is a model).
+# No fork is needed.
 [[require]]
 name = "lean-pool"
-git = "https://github.com/mycaule/lean-pool"
-rev = "ca952df902a30d08ced3f5250f448964fc8c17bb"
+git = "https://github.com/LeanPool/lean-pool"
+rev = "b3398b64a8042b00b918d91b5af19e2435284a25"
 
 # Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
 # on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is
 # lean-pool's former pin 0642eae plus one-line linter fixes (numeric projections, zero_lt_iff,
 # unused simp arguments) for the Legendre line and MatrixFinTwo, and, in its lakefile, the
 # numeric-projection and unused-simp-argument style linters turned off, for the other Tau Ceti
-# modules lean-pool's toolkits import.
-# Its root requirement takes precedence over the one lean-pool brings. Back to TauCetiProject
-# at the move to Lean v4.37.
+# modules lean-pool's toolkits import; and, at efbabc5, two one-line fixes against Mathlib 6c9a0a0
+# (Data/Sym/Basic: `Sym.map_congr`; LinearAlgebra/Matrix/SpecialLinearGroup/ModularGroup:
+# `S_mul_S_eq`), the second needed by formal-papers' PaperLib (below).
+# At e328b90, GroupTheory/FreeGroup/Schreier and its imports, for folder 141: Mathlib's
+# `FreeAbelianGroup` is now `FreeAddCommGroup`.
+# At 9e6b0fe, the profinite groups and ZHat, for folders 140-3 and 140-4: `continuous_subtypeVal`
+# and `IsOpen.isOpenMap_subtypeVal` in place of the deprecated names.
+# At bf06284, the universal covering and Topology/Covering/Pullback, for the germs of folder 140-4:
+# the same two names.
+# Its root requirement takes precedence over the ones lean-pool and formal-papers bring. Back to
+# TauCetiProject at the move to Lean v4.37.
 [[require]]
 name = "TauCeti"
 git = "https://github.com/mycaule/TauCeti"
-rev = "41f6f4a270db0509abd63be59525801d32a7b203"
+rev = "bf062844fe6e97ece2075097f485fcd5f8741eef"
+
+# google-deepmind/formal-papers (Apache-2.0, « The Formal Papers Authors »), release v4.36.0
+# (73c76b4), through the fork mycaule/formal-papers, branch v4.36-linter-fixes, reduced to the files
+# our projects import. The only module used here is `PaperLib.NumberTheory.Modular.FreeProduct`
+# (`(ℤ/2) * (ℤ/3) ≃* PSL(2, ℤ)`), unchanged, for folder 140-4 (Folder140_4PSL.lean); it imports
+# Mathlib and the Tau Ceti above, reaches no `megatheorem` (PaperLib's private axioms, which the
+# axiom check would reject) and no Tau Ceti `Elliptic.WeierstrassZeta` (this repository uses
+# lean-pool's). The fork requires Mathlib only: no cslib. To be removed once lean-pool has what is
+# needed.
+[[require]]
+name = "FormalPapers"
+git = "https://github.com/mycaule/formal-papers"
+rev = "a92efd56825ebcfc3c471e663d008ebe8d3be695"
 
 # Low-dimensional topology and geometry (Beardon's Geometry of Discrete Groups, Imayoshi-Taniguchi),
 # https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), on Lean v4.36.0 with
@@ -71,7 +90,7 @@ name = "low_dimensional_topology"
 git = "https://github.com/shuxuezhuyi/lean-low-dimensional-topology"
 rev = "32410dd4a6d25ba4f63e21e4a71680a7dfb45d85"
 
-# Same Mathlib as the Stacks project, Mordell and MMP (and `lean-toolchain`, Lean v4.36.0): the last
+# Same Mathlib as the Stacks project (and `lean-toolchain`, Lean v4.36.0): the last
 # Mathlib commit on v4.36.0. Declared last, so that this pin is the workspace's.
 [[require]]
 name = "mathlib"
@@ -151,6 +170,27 @@ globs = ["StableAdams.+"]
 [lean_lib.leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
+
+# Code vendored from AxiomMath/Mordell (Faltings' theorem after Bombieri; Apache 2.0), commit
+# d459852 (d4598524f64807adfb258cf1b739e7178c7f9b1d, head of the bump-v4.36.0 branch of its PR 4,
+# on Lean v4.36.0 with Mathlib 6c9a0a0 and Stacks ea58435, like this repository): the 11 files of
+# the import closure of `Mordell.AlgebraicGeometry.VeryAmple.Twist` (very ample sheaves over a
+# field, the Segre embedding), used by Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean. They
+# import Mathlib and StacksFrontier only. Module names are kept (`Mordell.*`), sources under
+# `Vendored/`, copied verbatim and built with Mordell's own options, under which they give
+# warnings (header linter, deprecations), so warnings are not errors here; the axiom check still
+# rejects a `sorry`.
+[[lean_lib]]
+name = "Mordell"
+srcDir = "Vendored"
+globs = ["Mordell.+"]
+[lean_lib.leanOptions]
+warningAsError = false
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.mathlibStandardSet = true
 
 # Issue #31, question 3. The trusted statements, in the single file Challenge.lean that imports
 # Mathlib alone (Palomar's rule for a Challenge), left unproved: a `sorry` is expected here, so warnings are not errors in

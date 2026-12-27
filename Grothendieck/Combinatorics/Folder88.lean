@@ -75,12 +75,15 @@ infinite order, the formula `2ν` holds also when some `n_{ij}` is infinite.
 
 ## Not formalised
 
-The run 2 statements about the Coxeter presentation ((1)–(7), `Aut(C_{p,q}) ≃ Γ_{p,q}`,
-finiteness of `Γ_{p,q}` in the spherical case, free subgroups in the hyperbolic case) are
-marked « à prouver » on the leaf and need maps on surfaces, which mathlib lacks. The geometric
-content of (6) (which surface carries `C_{p,q}`) is out of reach; in the hyperbolic case,
-`Folder88Hyperbolic` proves that the triangle with angles `π/2`, `π/p`, `π/q` exists in the
-hyperbolic plane exactly when `2(p + q) < pq`, and that its reflection group is discrete.
+The run 2 statements about the Coxeter presentation ((1)–(7)) are marked « à prouver » on the leaf
+and speak of maps on surfaces, which mathlib lacks. Their combinatorial side, a map being a set
+with an action of the cartographic group, is in `Folder88Maps` (`Aut(C_{p,q}) ≃ Γ_{p,q}`, the
+universal property, maps as quotients), `Folder88MapOrders` (the orders in `Γ_{p,q}`, the types
+attained) and `Folder88Trichotomy` (`Γ_{p,q}` finite, infinite and solvable, or containing free
+subgroups). The geometric content of (6) (which surface carries `C_{p,q}`) is out of reach; in the
+hyperbolic case, `Folder88Hyperbolic` proves that the triangle with angles `π/2`, `π/p`, `π/q`
+exists in the hyperbolic plane exactly when `2(p + q) < pq`, and that its reflection group is
+discrete.
 
 ## References
 

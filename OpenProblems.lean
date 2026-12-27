@@ -13,12 +13,17 @@ public import OpenProblems.AlgebraicCycles
 public import OpenProblems.AbelianVarieties
 public import OpenProblems.TopoiStacks
 public import OpenProblems.TopoiStacksNoncoh
+public import OpenProblems.TopoiStacksCoherence
+public import OpenProblems.ProblemsAssumedData
 public import OpenProblems.ModuliGalois
+public import OpenProblems.LongueMarche
 public import OpenProblems.Pseudolines
 public import OpenProblems.Tangent
+public import OpenProblems.PCurvature
 public import OpenProblems.EtaleTopos
 public import OpenProblems.Buffalo
 public import OpenProblems.BuffaloQcoh
+public import OpenProblems.HomotopyHypothesis
 -- The open findings of the edition (`src/content/findings.ts`) that fall in an area of the Stacks
 -- library, one file per folder (cote): stated as propositions where the libraries can express them,
 -- with the reasons in the module docstring where they cannot.

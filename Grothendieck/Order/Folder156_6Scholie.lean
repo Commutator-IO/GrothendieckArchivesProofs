@@ -30,7 +30,7 @@ then the least member of `Φ` containing `A`. It is a partial order on set figur
 (`raffE_refl`, `raffE_trans`, `raffE_antisymm`), and a sub-figure is a refinement
 (`raffE_of_subFig`).
 
-## Main results (number 6.4 of `docs/geometrie-des-formes/chapter-6-ateliers.md`)
+## Main results (number 6.4 of `docs/registers/geometrie-des-formes/chapter-6-ateliers.md`)
 
 The corrected conditions are gathered in `Ensembliste.IsAtStarPair`: every member of `𝔉_𝓜` is a
 set figure, At*1, At*2 with its membership clause of page 31, At*3 for `RaffE`, At*4, At*5.

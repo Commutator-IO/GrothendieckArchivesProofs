@@ -615,7 +615,7 @@ open QuadraticMap
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
-/-- The linear form `π = φ(a, ·)`, `φ` the polar form of `Q` (page 117, (9)). -/
+/-- The linear form `π = φ(a, ·)`, `φ` the polar form of `Q` (page 119, (9)). -/
 def piForm (Q : QuadraticForm R M) (a : M) : M →ₗ[R] R := polarBilin Q a
 
 theorem piForm_apply (Q : QuadraticForm R M) (a x : M) :
@@ -636,8 +636,8 @@ theorem quad_map_add (Q : QuadraticForm R M) (x y : M) :
 
 variable {Q : QuadraticForm R M} {a : M}
 
-/-- **Page 117, (10).** `π(a) = 2`. -/
-@[montpellier "77, 117"]
+/-- **Page 119, (10).** `π(a) = 2`. -/
+@[montpellier "77, 119"]
 theorem piForm_self (ha : Q a = 1) : piForm Q a a = 2 := by
   rw [piForm_apply, polar_self, ha, two_smul, one_add_one_eq_two]
 
@@ -1175,14 +1175,16 @@ end Grothendieck.Folder77
 ## Page 85: condition c) without « étale » does not imply a)
 
 The Proposition of page 85 (`A` noetherian, `2` regular, `A/2A` a normal domain, `Δ ∉ 2A`)
-states a) `Δ = b² − 4c`, b) and c) « il existe une extension finie de `A_Δ` qui redonne
-`A_{2Δ}[U]/(U² − Δ)` quand on inverse `2` », the word « étale » struck on the page. The reading
-restores « finie étale ». As the page writes it, c) does not imply a): for `A = ℤ`, `Δ = 3`,
+states a) `Δ = b² − 4c`, b) and c) « il existe une extension finie étale de `A_Δ` qui redonne
+`A_{2Δ}[U]/(U² − Δ)` quand on inverse `2` ». The facsimile, checked by a reader (#35), has
+« étale » underlined, not struck; an earlier reading took it as struck, and this part answers
+that reading: « étale » cannot be dropped. Without it, c) does not imply a): for `A = ℤ`, `Δ = 3`,
 `B_Δ = ℤ[1/3][U]/(U² − 3)` is finite and free of rank `2`, inverting `2` gives
 `ℤ[1/6][U]/(U² − 3)`, and `3 ≠ b² − 4c` since `b² − 4c ≡ 0, 1 (mod 4)`. This is finding
 `77-discriminant-extension-across-2`. That `B_Δ` is not étale over `ℤ[1/3]` (it ramifies at `2`)
-is `B3_not_etale` below; the Proposition with « finie étale », as the reading now has it, is
-`prop85_a_iff_c` and `prop85_tfae`.
+is `B3_not_etale` below; the Proposition with « finie étale », as the page has it, is
+`prop85_a_iff_c` and `prop85_tfae`. The isomorphism after inverting `2` is one of `A_Δ`-algebras,
+as c) asks (`extension_across_two_counterexample_algEquiv`).
 -/
 
 namespace Grothendieck.Folder77
@@ -1281,8 +1283,10 @@ abbrev C6 : Type := quadAlg (3 : Z6)
 
 /-- **Page 85, condition c) without « étale ».** For `A = ℤ`, `Δ = 3` (`2` regular, `A/2A` a
 field, `Δ ∉ 2A`), `B_Δ = ℤ[1/3][U]/(U² − 3)` is finite (free of rank `2`) over `A_Δ = ℤ[1/3]`,
-and inverting `2` gives `A_{2Δ}[U]/(U² − Δ)`; yet `Δ ≠ b² − 4c` for all `b, c ∈ ℤ`. So c),
-with « étale » struck as on the page, does not imply a). -/
+and inverting `2` gives `A_{2Δ}[U]/(U² − Δ)` (here as rings); yet `Δ ≠ b² − 4c` for all
+`b, c ∈ ℤ`. So c) with « étale » dropped, as an earlier reading had it, does not imply a); the
+page has « finie étale ». The `A_Δ`-algebra form is
+`extension_across_two_counterexample_algEquiv`. -/
 @[montpellier "77, 85"]
 theorem extension_across_two_counterexample :
     ¬ (2 : ℤ) ∣ 3 ∧ Module.Finite Z3 B3 ∧ Module.Free Z3 B3 ∧ Module.finrank Z3 B3 = 2 ∧
@@ -1294,6 +1298,25 @@ theorem extension_across_two_counterexample :
         (by simp only [sub_right_inj, Polynomial.C_inj]; exact map_ofNat _ _)).toRingEquiv,
     fun ⟨b, c, h⟩ => sq_sub_four_mul_ne_three b c h⟩
 
+/-- **Page 85, condition c) without « étale », with an isomorphism of `A_Δ`-algebras.** The same
+example as `extension_across_two_counterexample`, the isomorphism
+`(B_Δ)₂ ≅ A_{2Δ}[U]/(U² − Δ)` being one of `ℤ[1/3]`-algebras, as condition c) asks. -/
+@[montpellier "77, 85"]
+theorem extension_across_two_counterexample_algEquiv :
+    ¬ (2 : ℤ) ∣ 3 ∧ Module.Finite Z3 B3 ∧ Module.Free Z3 B3 ∧ Module.finrank Z3 B3 = 2 ∧
+      Nonempty (Localization.Away (algebraMap Z3 B3 2) ≃ₐ[Z3] C6) ∧
+      ¬ ∃ b c : ℤ, b ^ 2 - 4 * c = 3 := by
+  refine ⟨by decide, inferInstance, inferInstance, finrank_quadAlg _, ?_,
+    fun ⟨b, c, h⟩ => sq_sub_four_mul_ne_three b c h⟩
+  obtain ⟨e⟩ := quadAlg_away (3 : Z3) (2 : Z3)
+  let e₁ := e.trans (AdjoinRoot.algEquivOfEq (R := Z6) _ (Polynomial.X ^ 2 - Polynomial.C 3)
+    (by simp only [sub_right_inj, Polynomial.C_inj]; exact map_ofNat _ _)).toRingEquiv
+  have hc : ∀ x : Z3, e₁ (algebraMap Z3 _ x) = algebraMap Z3 _ x := by
+    have := IsLocalization.ringHom_ext (Submonoid.powers (3 : ℤ)) (S := Z3)
+      (j := e₁.toRingHom.comp (algebraMap Z3 _)) (k := algebraMap Z3 _) (RingHom.ext_int _ _)
+    exact fun x => RingHom.congr_fun this x
+  exact ⟨AlgEquiv.ofRingEquiv (f := e₁) hc⟩
+
 end ExtensionAcrossTwoExample
 
 end Grothendieck.Folder77
@@ -1302,7 +1325,7 @@ end Grothendieck.Folder77
 /-!
 ## Page 85: the Proposition with « finie étale », c) ⇒ a)
 
-The reading restores « finie étale » in condition c) of the Proposition of page 85: `2` regular
+Condition c) of the Proposition of page 85 reads « finie étale » (#35): `2` regular
 in `A`, `A₀ = A/2A` an integrally closed domain, `Δ ∉ 2A`; if a finite étale `A_Δ`-algebra `B_Δ`
 satisfies `(B_Δ)₂ ≅ A_{2Δ}[U]/(U² − Δ)`, then `Δ = b² − 4c` in `A` (`prop85_c_imp_a`). No
 noetherian hypothesis is used. The proof does not pass through a monogenic presentation. With
@@ -1666,8 +1689,9 @@ instance : IsIntegrallyClosed (ℤ ⧸ Ideal.span {(2 : ℤ)}) := by
   let := Ideal.Quotient.field (Ideal.span {(2 : ℤ)})
   infer_instance
 
-/-- **Page 85, the struck « étale ».** `B_Δ = ℤ[1/3][U]/(U² − 3)` is not étale over `ℤ[1/3]`:
-otherwise the Proposition with « finie étale » would give `3 = b² − 4c` in `ℤ`. -/
+/-- **Page 85, why « étale » is needed.** `B_Δ = ℤ[1/3][U]/(U² − 3)` is not étale over `ℤ[1/3]`:
+otherwise the Proposition with « finie étale » would give `3 = b² − 4c` in `ℤ`. (The facsimile
+has « étale » underlined, not struck, #35.) -/
 @[montpellier "77, 85"]
 theorem B3_not_etale : ¬ Algebra.Etale Z3 B3 := by
   intro hB
@@ -1693,7 +1717,7 @@ end Grothendieck.Folder77
 /-!
 ## Page 85: a) ⇒ c), and the existence of the isomorphism
 
-Direction a) ⇒ c) of the Proposition of page 85, with « finie étale » as the reading restores it.
+Direction a) ⇒ c) of the Proposition of page 85, with « finie étale » as the page has it.
 If `Δ = b² − 4c` in `A`, then `B_Δ = A_Δ[U]/(U² + bU + c)` is finite, free and étale over `A_Δ`
 (`prop85_a_imp_c`), and `U ↦ (V − b)/2` gives an isomorphism of `A_Δ`-algebras
 `(B_Δ)₂ ≅ A_{2Δ}[V]/(V² − Δ)` (`prop85Equiv`, `prop85Equiv_root`). Nothing is assumed on `A`:

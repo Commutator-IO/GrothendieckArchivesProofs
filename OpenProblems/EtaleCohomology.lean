@@ -44,13 +44,17 @@ identification is not formalised, and the statements below are written on the é
   Mathlib has neither mixed Hodge structures nor the mixed Hodge structure on the cohomology of
   `X ∩ B_y` (Durfee; Saito's mixed Hodge modules), nor the singular cohomology of complex
   algebraic varieties. Its `ℓ`-adic form (weights and levels of Frobenius eigenvalues) would need
-  `ℓ`-adic sheaves and their weights, not in Mathlib or Stacks either.
+  `ℓ`-adic sheaves and their weights, not in Mathlib or Stacks either. Stated on assumed data
+  (the Hodge numbers as a field): `OpenProblems.ProblemsAssumedData.HodgeBoxProblem`
+  (`OpenProblems/ProblemsAssumedData.lean`); open in Lean.
 * p:ext2 (vanishing of `ℰxt²_ℤ(G, M)` on the fppf site for finite locally free commutative group
   schemes `G` when `2` is invertible): stating it needs the big fppf site of a base with its
   abelian sheaves, the sheaf `ℰxt` (or the global `Ext`) on it, a finite locally free commutative
   group scheme as an abelian fppf sheaf, and a quasi-coherent module as an fppf sheaf. Stacks has
   pieces of the fppf site and an fppf/étale comparison, but not that package in a form we could
-  check without a local build; not stated rather than stated wrongly.
+  check without a local build; not stated rather than stated wrongly. Stated on assumed data
+  (the finite flat group schemes and the vanishing of `ℰxt²` as fields, with Mathlib's sheaves of
+  modules): `OpenProblems.ProblemsAssumedData.ExtTwoVanishing`; open in Lean.
 * The identification of the étale cohomology of `Spec k` with the Galois cohomology of `k`
   (above).
 

@@ -110,7 +110,7 @@ explicit and one statement found slightly stronger than written.
 
 ## Not formalised
 
-Corollary 3 of page 50 (partly struck, its proof on page 51 entirely struck); the « supp° X »
+Corollary 3 of page 50 is in `Folder156_8Finish.lean` (`cor3_p50`). The « supp° X »
 computations of pages 81–84 under the hypothesis of page 82; the Scholie of pages 86–87, the
 Question and the Axiom supp 1 of page 87; Examples 1 and 2 of pages 71–72.
 

@@ -27,6 +27,7 @@ public import Mathlib.Data.Nat.Choose.Dvd
 public import LeanPool.CommutativeAlgebraToolkit.HasseDerivXPowMul
 public import LeanPool.CommutativeAlgebraToolkit.PolynomialIsCoprimeX
 public import LeanPool.CommutativeAlgebraToolkit.DerivationLieMulLeft
+public import LeanPool.CommutativeAlgebraToolkit.CartierDescent
 public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.Norm.Defs
 public import Mathlib.RingTheory.Localization.Away.Basic
@@ -928,88 +929,34 @@ namespace Grothendieck.Folder93.PCurvature
 
 open Finset Polynomial
 
-section CharLemmas
-
-variable {R : Type*} [Ring R] (p : ℕ) [hp : Fact p.Prime] (hR : (p : R) = 0)
-include hR
-
-theorem nsmul_choose_eq_zero {k : ℕ} (hk0 : k ≠ 0) (hkp : k < p) (z : R) :
-    p.choose k • z = 0 := by
-  obtain ⟨j, hj⟩ := Nat.Prime.dvd_choose_self hp.out hk0 hkp
-  rw [nsmul_eq_mul, hj, Nat.cast_mul, hR, zero_mul, zero_mul]
-
-theorem eq_zero_of_mul_natCast {n : ℕ} (hn0 : 0 < n) (hnp : n < p) {z : R}
-    (h : z * n = 0) : z = 0 := by
-  obtain ⟨k, -, hk⟩ := Nat.exists_mul_mod_eq_one_of_coprime
-    (Nat.coprime_of_lt_prime hn0.ne' hnp hp.out).symm (Nat.Prime.one_lt hp.out)
-  have h1 : ((n * k : ℕ) : R) = 1 := by
-    rw [← Nat.div_add_mod (n * k) p, hk, Nat.cast_add, Nat.cast_mul, hR, zero_mul, zero_add,
-      Nat.cast_one]
-  rw [← mul_one z, ← h1, Nat.cast_mul, ← mul_assoc, h, zero_mul]
-
-end CharLemmas
-
 section Abstract
+
+/-! The commutation rules, in any ring, are lean-pool's
+(`LeanPool.CommutativeAlgebraToolkit.JacobsonFormula`, LeanPool/lean-pool#1457, adapted from
+this file); they are restated here under the names the edition cites. -/
 
 variable {A R : Type*} [Ring R] (M : A → R) (D : A → A) (L : R)
   (hL : ∀ c, L * M c = M c * L + M (D c))
 include hL
 
-/-- Leibniz's rule for `Lⁿ` against a family `M c` with `[L, M c] = M (D c)`. -/
+/-- Leibniz's rule for `Lⁿ` against a family `M c` with `[L, M c] = M (D c)`
+(lean-pool's `JacobsonFormula.pow_mul_eq_sum`). -/
 theorem pow_mul_eq_sum (n : ℕ) (c : A) :
-    L ^ n * M c = ∑ ij ∈ antidiagonal n, n.choose ij.1 • (M (D^[ij.1] c) * L ^ ij.2) := by
-  have key : ∀ x j, L * (M x * L ^ j) = M x * L ^ (j + 1) + M (D x) * L ^ j := fun x j => by
-    rw [← mul_assoc, hL, add_mul, mul_assoc, ← pow_succ']
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_antidiagonal_choose_succ_nsmul (fun i j => M (D^[i] c) * L ^ j) n, pow_succ',
-      mul_assoc, ih, mul_sum]
-    simp only [mul_smul_comm, key, smul_add, sum_add_distrib, Function.iterate_succ_apply']
-    congr 1
-    refine sum_congr rfl fun ⟨i, j⟩ hij => ?_
-    rw [n.choose_symm_of_eq_add (mem_antidiagonal.1 hij).symm]
+    L ^ n * M c = ∑ ij ∈ antidiagonal n, n.choose ij.1 • (M (D^[ij.1] c) * L ^ ij.2) :=
+  JacobsonFormula.pow_mul_eq_sum M D L hL n c
 
 variable (p : ℕ) [hp : Fact p.Prime] (hR : (p : R) = 0)
 include hR
 
-/-- In characteristic `p`, `[Lᵖ, M c] = M (Dᵖ c)`. -/
-theorem pow_char_mul (c : A) : L ^ p * M c = M c * L ^ p + M (D^[p] c) := by
-  rw [pow_mul_eq_sum M D L hL, Nat.sum_antidiagonal_eq_sum_range_succ
-    (fun i j => p.choose i • (M (D^[i] c) * L ^ j)), sum_range_succ', sum_eq_single (p - 1)]
-  · simp [Nat.sub_add_cancel (Nat.Prime.one_le hp.out), add_comm]
-  · intro k hk hne
-    exact nsmul_choose_eq_zero p hR (Nat.succ_ne_zero k) (by simp at hk; omega) _
-  · intro h; simp at h; have := (Nat.Prime.one_le hp.out); omega
+/-- In characteristic `p`, `[Lᵖ, M c] = M (Dᵖ c)` (lean-pool's `JacobsonFormula.pow_char_mul`). -/
+theorem pow_char_mul (c : A) : L ^ p * M c = M c * L ^ p + M (D^[p] c) :=
+  JacobsonFormula.pow_char_mul M D L hL p hR c
 
-/-- In characteristic `p`, `∑ᵢ Lⁱ (M c) L^{p-1-i} = M (D^{p-1} c)`. -/
+/-- In characteristic `p`, `∑ᵢ Lⁱ (M c) L^{p-1-i} = M (D^{p-1} c)` (lean-pool's
+`JacobsonFormula.sum_pow_mul_pow`). -/
 theorem sum_pow_mul_pow (c : A) :
-    ∑ i ∈ range p, L ^ i * M c * L ^ (p - 1 - i) = M (D^[p - 1] c) := by
-  have hs : ∀ n k, ∑ i ∈ range n, i.choose k = n.choose (k + 1) := fun n k => by
-    induction n with
-    | zero => simp
-    | succ n ih => rw [sum_range_succ, ih, Nat.choose_succ_succ', add_comm]
-  have step : ∀ i ∈ range p, L ^ i * M c * L ^ (p - 1 - i) =
-      ∑ k ∈ range p, i.choose k • (M (D^[k] c) * L ^ (p - 1 - k)) := by
-    intro i hi
-    rw [mem_range] at hi
-    rw [pow_mul_eq_sum M D L hL, Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun k j => i.choose k • (M (D^[k] c) * L ^ j)), sum_mul]
-    symm
-    rw [← sum_subset (range_subset_range.2 (by omega : i + 1 ≤ p)) fun k _ hk => by
-      rw [Nat.choose_eq_zero_of_lt (by simp at hk; omega), zero_smul]]
-    refine sum_congr rfl fun k hk => ?_
-    rw [mem_range] at hk
-    rw [smul_mul_assoc, mul_assoc, ← pow_add]
-    congr 3
-    omega
-  rw [sum_congr rfl step, sum_comm]
-  simp_rw [← sum_smul, hs]
-  rw [sum_eq_single (p - 1)]
-  · simp [Nat.sub_add_cancel (Nat.Prime.one_le hp.out)]
-  · intro k hk hne
-    exact nsmul_choose_eq_zero p hR (Nat.succ_ne_zero k) (by simp at hk; omega) _
-  · intro h; simp at h; have := (Nat.Prime.one_le hp.out); omega
+    ∑ i ∈ range p, L ^ i * M c * L ^ (p - 1 - i) = M (D^[p - 1] c) :=
+  JacobsonFormula.sum_pow_mul_pow M D L hL p hR c
 
 end Abstract
 
@@ -1029,23 +976,21 @@ theorem comm_mulLeft (c : A) :
 variable (p : ℕ) [hp : Fact p.Prime] [CharP A p]
 
 omit hp in
-theorem natCast_end : ((p : ℕ) : Module.End ℤ A) = 0 := by
-  ext x; simp [natCast_apply_eq_smul, nsmul_eq_mul]
+/-- In characteristic `p`, `p = 0` in `End_ℤ(A)` (lean-pool's `Derivation.natCast_char_end`). -/
+theorem natCast_end : ((p : ℕ) : Module.End ℤ A) = 0 :=
+  Derivation.natCast_char_end p
 
-/-- **Statement 1.** In characteristic `p`, the iterate `Dᵖ` satisfies Leibniz's rule. -/
-theorem iterate_leibniz (x y : A) : D^[p] (x * y) = x * D^[p] y + D^[p] x * y := by
-  have := congrArg (· y) (pow_char_mul μ D (D : Module.End ℤ A) (comm_mulLeft D) p
-    (natCast_end p) x)
-  simpa [pow_apply_eq_iterate, mul_comm] using this
+/-- **Statement 1.** In characteristic `p`, the iterate `Dᵖ` satisfies Leibniz's rule (lean-pool's
+`Derivation.iterate_char_leibniz`). -/
+theorem iterate_leibniz (x y : A) : D^[p] (x * y) = x * D^[p] y + D^[p] x * y :=
+  Derivation.iterate_char_leibniz p D x y
 
-/-- `Dᵖ` packaged as a derivation. -/
+/-- `Dᵖ` packaged as a derivation: lean-pool's `Derivation.powChar`. -/
 @[montpellier "93, 193–194, 208"]
-def pDerivation : Derivation ℤ A A :=
-  Derivation.mk' ((D : Module.End ℤ A) ^ p) fun x y => by
-    simp [pow_apply_eq_iterate, iterate_leibniz, smul_eq_mul]; ring
+abbrev pDerivation : Derivation ℤ A A := D.powChar p
 
-theorem pDerivation_apply (x : A) : pDerivation D p x = D^[p] x := by
-  simp [pDerivation, pow_apply_eq_iterate]
+theorem pDerivation_apply (x : A) : pDerivation D p x = D^[p] x :=
+  D.powChar_apply p x
 
 /-- **Statement 2 (Jacobson's formula in rank one).** -/
 @[montpellier "93, 193–194, 208"]
@@ -1096,7 +1041,8 @@ theorem jacobson (a : A) :
         · subst hn1; simpa [show (1 : ℕ) ≠ p by omega] using hd'
         · simp only [show n - 1 ≠ 0 by omega, ite_false] at hd'
           simp only [show n ≠ 0 by omega, hn1, show n ≠ p by omega, ite_false, add_zero]
-          refine eq_zero_of_mul_natCast p (natCast_end p) (z := (q ^ p).coeff n) hn0 h ?_
+          refine HochschildFormula.eq_zero_of_mul_natCast p (natCast_end p)
+            (z := (q ^ p).coeff n) hn0 h ?_
           rwa [← Nat.cast_add_one, Nat.sub_add_cancel hn0] at hd'
     · simp only [show n ≠ 0 by omega, show n ≠ 1 by omega, ite_false, ite_true, zero_add]
       have hc := coeff_pow_of_natDegree_le (m := n) hdeg
@@ -1428,114 +1374,48 @@ on `𝔽_p[x]`, `𝔽_p(x)`, `𝔽_p[[x]]`), and `u k = 1/k!` for `k < p`:
 
 section Cartier
 
+/-! The truncated exponentials, Cartier's projector and Taylor's formula are lean-pool's
+(`LeanPool.CommutativeAlgebraToolkit.CartierDescent`, LeanPool/lean-pool#1457, adapted from this
+section): `u` is `CartierDescent.invFactorial`, `proj` is `CartierDescent.projector`. -/
+
 variable {A : Type*} [CommRing A] (p : ℕ) [hp : Fact p.Prime] [CharP A p]
 
-omit hp in
-lemma isUnit_natCast_of_coprime {m : ℕ} (h : m.Coprime p) : IsUnit (m : A) := by
-  simpa using (ZMod.unitOfCoprime m h).isUnit.map (ZMod.castHom (dvd_refl p) A)
-
-lemma isUnit_factorial {k : ℕ} (hk : k < p) : IsUnit (k.factorial : A) :=
-  isUnit_natCast_of_coprime p <| (Nat.coprime_comm.1 <|
-    (Nat.Prime.coprime_iff_not_dvd hp.out).2 fun h => by
-      have := (Nat.Prime.dvd_factorial hp.out).1 h; omega)
-
-/-- `u k = 1/k!`, defined for `k < p`. -/
-noncomputable def u (k : ℕ) : A := Ring.inverse (k.factorial : A)
+/-- `u k = 1/k!`, defined for `k < p`: lean-pool's `CartierDescent.invFactorial`. -/
+noncomputable abbrev u (k : ℕ) : A := CartierDescent.invFactorial k
 
 lemma u_mul {k : ℕ} (hk : k < p) : u k * (k.factorial : A) = 1 :=
-  Ring.inverse_mul_cancel _ (isUnit_factorial p hk)
-
-lemma u_zero : u 0 = (1 : A) := by simp [u]
-
-lemma succ_mul_u {k : ℕ} (hk : k + 1 < p) : ((k + 1 : ℕ) : A) * u (k + 1) = u k := by
-  have h1 := u_mul (A := A) p hk
-  have h0 := u_mul (A := A) p (k := k) (by omega)
-  rw [Nat.factorial_succ, Nat.cast_mul] at h1
-  linear_combination (u k) * h1 - (((k + 1 : ℕ) : A) * u (k + 1)) * h0
+  CartierDescent.invFactorial_mul p hk
 
 lemma u_mul_u {i j : ℕ} (hij : i + j < p) :
-    u i * u j = ((i + j).choose j : A) * u (i + j) := by
-  have hi := u_mul (A := A) p (k := i) (by omega)
-  have hj := u_mul (A := A) p (k := j) (by omega)
-  have hm := u_mul (A := A) p hij
-  have hf : (((i + j).choose j : ℕ) : A) * i.factorial * j.factorial = (i + j).factorial := by
-    rw [← Nat.cast_mul, ← Nat.cast_mul, Nat.add_choose_mul_factorial_mul_factorial]
-  linear_combination (-(u i * u j)) * hm + (-(u i * u j * u (i + j))) * hf
-    + (((i + j).choose j : A) * u (i + j) * u j * j.factorial) * hi
-    + (((i + j).choose j : A) * u (i + j)) * hj
+    u i * u j = ((i + j).choose j : A) * u (i + j) :=
+  CartierDescent.invFactorial_mul_invFactorial p hij
 
-/-- The truncated exponentials `exp(xT)` and `exp(-xT)` modulo `T^p` are inverse. -/
+/-- The truncated exponentials `exp(xT)` and `exp(-xT)` modulo `T^p` are inverse (lean-pool's
+`CartierDescent.exp_mul_exp`). -/
 theorem exp_mul_exp (x : A) :
     ∃ r : A[X], (∑ j ∈ range p, monomial j (x ^ j * u j)) *
-      (∑ k ∈ range p, monomial k ((-x) ^ k * u k)) = 1 + r * X ^ p := by
-  obtain ⟨r, hr⟩ : X ^ p ∣ (∑ j ∈ range p, monomial j (x ^ j * u j)) *
-      (∑ k ∈ range p, monomial k ((-x) ^ k * u k)) - 1 := by
-    refine X_pow_dvd_iff.2 fun m hm => ?_
-    simp only [coeff_sub, coeff_mul, finsetSum_coeff, coeff_monomial, Finsupp.single_apply,
-      sum_ite_eq', mem_range, coeff_one]
-    have hs : ∑ ij ∈ antidiagonal m, (if ij.1 < p then x ^ ij.1 * u ij.1 else 0) *
-        (if ij.2 < p then (-x) ^ ij.2 * u ij.2 else 0) =
-        (∑ ij ∈ antidiagonal m, m.choose ij.1 • (x ^ ij.1 * (-x) ^ ij.2)) * u m := by
-      rw [sum_mul]
-      refine sum_congr rfl fun ⟨i, j⟩ hij => ?_
-      obtain rfl : i + j = m := mem_antidiagonal.1 hij
-      simp only [show i < p by omega, show j < p by omega, ↓reduceIte, nsmul_eq_mul]
-      rw [mul_mul_mul_comm, u_mul_u p hm, Nat.choose_symm_add]; ring
-    rw [hs, ← (Commute.all x (-x)).add_pow', add_neg_cancel]
-    rcases Nat.eq_zero_or_pos m with rfl | hm0
-    · simp [u_zero]
-    · simp [hm0.ne', zero_pow hm0.ne']
-  exact ⟨r, by rw [mul_comm r]; linear_combination hr⟩
-
-
-lemma D_u (D : Derivation ℤ A A) {k : ℕ} (hk : k < p) : D (u k) = 0 := by
-  have h := congrArg D (u_mul (A := A) p hk)
-  rw [Derivation.leibniz, Derivation.map_natCast, Derivation.map_one_eq_zero, smul_zero,
-    zero_add, smul_eq_mul] at h
-  linear_combination (u k) * h - D (u k) * u_mul (A := A) p hk
-
-lemma D_g (D : Derivation ℤ A A) (x : A) (hx : D x = 1) {k : ℕ} (hk : k + 1 < p) :
-    D ((-x) ^ (k + 1) * u (k + 1)) = -((-x) ^ k * u k) := by
-  rw [Derivation.leibniz, D_u p D hk, Derivation.leibniz_pow, map_neg, hx]
-  simp only [smul_eq_mul, nsmul_eq_mul, Nat.add_sub_cancel]
-  rw [← succ_mul_u p hk]; push_cast; ring
+      (∑ k ∈ range p, monomial k ((-x) ^ k * u k)) = 1 + r * X ^ p :=
+  CartierDescent.exp_mul_exp p x
 
 variable {E : Type*} [Ring E] (S : A →+* E) (D : Derivation ℤ A A) (N : E) (x : A)
 
-/-- Cartier's projector `P = ∑_{k<p} (-x)ᵏ/k! ∇ᵏ` onto the horizontal sections. -/
-noncomputable def proj : E := ∑ k ∈ range p, S ((-x) ^ k * u k) * N ^ k
+/-- Cartier's projector `P = ∑_{k<p} (-x)ᵏ/k! ∇ᵏ` onto the horizontal sections: lean-pool's
+`CartierDescent.projector`. -/
+noncomputable abbrev proj : E := CartierDescent.projector p S N x
 
 variable {S D N x}
 
-/-- If `∇ᵖ = 0` (`ψ = 0` and `Dᵖ = 0`), `∇ ∘ P = 0`: `P` takes values in horizontal sections. -/
+/-- If `∇ᵖ = 0` (`ψ = 0` and `Dᵖ = 0`), `∇ ∘ P = 0`: `P` takes values in horizontal sections
+(lean-pool's `CartierDescent.mul_projector`). -/
 theorem mul_proj (hN : ∀ c, N * S c = S c * N + S (D c)) (hx : D x = 1) (hNp : N ^ p = 0) :
-    N * proj p S N x = 0 := by
-  obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, (Nat.sub_add_cancel hp.out.one_le).symm⟩
-  have hD : ∀ k ∈ range q, S (D ((-x) ^ (k + 1) * u (k + 1))) * N ^ (k + 1) =
-      -(S ((-x) ^ k * u k) * N ^ (k + 1)) := fun k hk => by
-    rw [D_g p D x hx (by simp at hk; omega), map_neg, neg_mul]
-  simp only [proj, mul_sum, ← mul_assoc, hN, add_mul, sum_add_distrib]
-  rw [hq, sum_range_succ (fun k => S ((-x) ^ k * u k) * N * N ^ k),
-    sum_range_succ' (fun k => S (D ((-x) ^ k * u k)) * N ^ k), sum_congr rfl hD, sum_neg_distrib]
-  simp only [mul_assoc, ← pow_succ', ← hq, hNp, mul_zero, pow_zero, mul_one, u_zero, mul_one,
-    Derivation.map_one_eq_zero, map_zero, add_zero]
-  abel
+    N * proj p S N x = 0 :=
+  CartierDescent.mul_projector p hN hx hNp
 
-/-- Taylor's formula: `∑_{j<p} xʲ/j! P ∇ʲ = 1` when `∇ᵖ = 0`. -/
+/-- Taylor's formula: `∑_{j<p} xʲ/j! P ∇ʲ = 1` when `∇ᵖ = 0` (lean-pool's
+`CartierDescent.sum_mul_projector_mul_pow`). -/
 theorem taylor (hNp : N ^ p = 0) :
-    ∑ j ∈ range p, S (x ^ j * u j) * proj p S N x * N ^ j = 1 := by
-  obtain ⟨r, hr⟩ := exp_mul_exp (A := A) p x
-  have h : ∑ j ∈ range p, S (x ^ j * u j) * proj p S N x * N ^ j =
-      ((∑ j ∈ range p, monomial j (x ^ j * u j)) *
-        (∑ k ∈ range p, monomial k ((-x) ^ k * u k))).eval₂ S N := by
-    rw [sum_mul_sum]
-    simp only [monomial_mul_monomial, eval₂_finsetSum, eval₂_monomial, proj,
-      mul_sum, sum_mul, map_mul, pow_add, mul_assoc]
-    refine sum_congr rfl fun j _ => sum_congr rfl fun k _ => ?_
-    rw [← pow_add, ← pow_add, add_comm]
-  rw [h, hr, eval₂_add, eval₂_one, eval₂_mul_noncomm, eval₂_X_pow, hNp, mul_zero, add_zero]
-  intro k; rw [coeff_X_pow]; split_ifs <;> simp
-
+    ∑ j ∈ range p, S (x ^ j * u j) * proj p S N x * N ^ j = 1 :=
+  CartierDescent.sum_mul_projector_mul_pow p hNp
 end Cartier
 
 section CartierApply

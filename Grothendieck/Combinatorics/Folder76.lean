@@ -319,9 +319,10 @@ variable {P : Type*} [PartialOrder P]
 def V (d : P) : Set P := {x | IsMin x ∧ x ≤ d}
 
 variable (P) in
-/-- Condition (a) of page 20, in vertex form: each `I_d` is finite and non-empty, and
-`e ↦ I_e` is an order isomorphism from `{e ≤ d}` onto the non-empty subsets of `I_d`. -/
-@[montpellier "76, 20"]
+/-- Condition (a) of page 21 (its content is on page 20), in vertex form: each `I_d` is finite
+and non-empty, and `e ↦ I_e` is an order isomorphism from `{e ≤ d}` onto the non-empty subsets
+of `I_d`. -/
+@[montpellier "76, 20–21"]
 structure IsFlagGeom : Prop where
   finite : ∀ d : P, (V d).Finite
   nonempty : ∀ d : P, (V d).Nonempty
@@ -574,8 +575,8 @@ theorem vert_face {e d : Σ m, D.X m} {u : Fin (e.1 + 1) ↪o Fin (d.1 + 1)} (hu
     (i : Fin (e.1 + 1)) : D.vert e i = D.vert d (u i) := by
   simp only [vert, hu, map_pt]
 
-/-- Condition (1) gives (a) of page 20. -/
-@[montpellier "76, 20"]
+/-- Condition (1) gives (a) of page 21 (the content, `D_d ≃ 𝔓^*(Δ_m)`, is on page 20). -/
+@[montpellier "76, 20–21"]
 theorem isFlagGeom : IsFlagGeom (Σ m, D.X m) where
   finite d := by rw [D.V_eq']; exact Set.finite_range _
   nonempty d := by rw [D.V_eq']; exact Set.range_nonempty _

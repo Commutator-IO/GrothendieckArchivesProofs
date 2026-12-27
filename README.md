@@ -17,7 +17,16 @@ Lean 4 proofs of statements from two of Alexandre Grothendieck's archives, built
 
 The Montpellier statements and their proofs, written out in French, are in the preprint
 M. Hua, *Grothendieck Montpellier. Énoncés des lectures modernisées démontrés*, Hexagon
-[2611.00125v3](https://hexagonmath.org/pdf/2611.00125v3).
+[2611.00125v4](https://hexagonmath.org/pdf/2611.00125v4).
+
+The registers of the long texts, *Vers une géométrie des formes* (folders 156-1 to 156-9, #203,
+#234) and *Théorie des motifs* (folders 10 to 18, #235), say for each labelled statement which
+declarations of this repository prove, correct or refute it. They live in the edition, under
+[`docs/registers/`](https://github.com/Commutator-IO/grothendieck-project/tree/main/docs/registers),
+with the script that checks them against this repository (`scripts/check_register.py --gap`).
+
+A map of this code, every file placed by folder and topic, as a city or a treemap:
+[grothendieck.commutator.io/built/map](https://grothendieck.commutator.io/built/map/).
 
 `import GrothendieckArchivesProofs` brings in both. Lean's kernel checks every proof; the build
 treats warnings as errors, so a `sorry` fails it.
@@ -35,7 +44,9 @@ first-order part of problem p:noncoh (the rings with prime nilradical, and the r
 dimension `≤ 0`, are not the models of a first-order theory), and
 `Literature/CategoryTheory/Alderliefste2612_04461NilpotenceIndex.lean` proves the ring computation behind its non-coherence
 (the rings `Rₙ = (ℤ/2ⁿ)[X, Y]/(X² + 1, Y² + 1)` of hexagon:2612.04461, AI-produced, checked by
-no person).
+no person). `OpenProblems/HomotopyHypothesis.lean` also proves something: Henry's
+elementary-expansion statement for coherators, by lean-pool's `elementary_expansion` (from
+`openai/math`); the homotopy hypothesis itself stays an open `def … : Prop`.
 
 ## Versions
 
@@ -44,13 +55,13 @@ Everything the build depends on is pinned in two files:
 - `lean-toolchain`: Lean `v4.36.0` (elan installs it on the first `lake` command);
 - `lake-manifest.json`: the exact commits of every dependency — Mathlib `6c9a0a0`, the
   [Stacks project](https://github.com/AxiomMath/Stacks) `ea58435` (the Mathlib and Lean of
-  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `84d51a2` (built against that
-  Mathlib, not its own `fc4f59e`), [Mordell](https://github.com/AxiomMath/Mordell) `d459852` and
-  [MMP](https://github.com/AxiomMath/MMP) `c703fbf`, and their own dependencies. `lakefile.toml`
-  names the five direct ones.
+  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `0bb22b9` (built against that
+  Mathlib, not its own `fc4f59e`), and their own dependencies. `lakefile.toml` names the direct
+  ones.
 
-Mordell and MMP are pinned to the head of the `bump-v4.36.0` branch of their pull request 4 (Lean
-v4.36.0, Mathlib `6c9a0a0`, Stacks `ea58435`), to be moved to their `main` once those are merged.
+Eleven files of [Mordell](https://github.com/AxiomMath/Mordell) (`d459852`, the head of the
+`bump-v4.36.0` branch of its pull request 4, not merged) are vendored under `Vendored/Mordell/`
+instead of required.
 
 ## Building
 
@@ -60,7 +71,7 @@ From a clean clone, with [elan](https://github.com/leanprover/elan) installed:
 lake exe cache get      # Mathlib's compiled files, from its cache
 lake build              # everything else: the Stacks modules imported, and this repository
 lake env lean --run scripts/CheckAxioms.lean GrothendieckArchivesProofs \
-  GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Mordell MMP LeanPool
+  GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool
 ```
 
 `lake build` fails on any warning (`warningAsError = true`), so on any `sorry`. The last command
@@ -129,11 +140,9 @@ the issues.
 the manuscripts in comments, in « », are not covered: the rights in Grothendieck's manuscripts are
 held by his heirs.
 
-[AxiomMath/Mordell](https://github.com/AxiomMath/Mordell) (Apache-2.0) is a dependency, imported
-module by module: its abelian
-varieties (Pic⁰, φ_L, the theorem of the square) and ample sheaves over a field serve the Buffalo
-lectures. [AxiomMath/MMP](https://github.com/AxiomMath/MMP) (Apache-2.0) is a dependency too: nef
-divisors and numerical equivalence.
+Eleven files of [AxiomMath/Mordell](https://github.com/AxiomMath/Mordell) (Apache-2.0) are
+copied under `Vendored/Mordell/`, unchanged: very ample sheaves over a field and the Segre
+embedding, for the Buffalo lectures (see `Vendored/Mordell/README.md` and `NOTICE`).
 [lean-pool](https://github.com/LeanPool/lean-pool) (Apache-2.0) is a dependency, imported module
 by module: from Michel Hua's pull requests there, classifying topoi of geometric theories
 (`LeanPool.ToposTheoreticBridges`) and the general lemmas of the Montpellier proofs

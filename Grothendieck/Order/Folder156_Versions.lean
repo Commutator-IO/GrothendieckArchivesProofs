@@ -15,7 +15,7 @@ import Grothendieck.Attr
 # Folders 156-4, 156-6, 156-7, 156-8: the four drafts of *Analysis situs* compared
 
 Folders 156-4, 156-6, 156-7 and 156-8 are four successive drafts (« moutures ») of the
-*Analysis situs* of *Vers une géométrie des formes* (12 June – 4 July 1986). Each has its own
+*Analysis situs* of *Vers une géométrie des formes* (10 June – 4 July 1986). Each has its own
 structure in this library, with its axioms as fields named after his numbering, and nothing is
 shared between them: the contrées of the fifth start of 156-4 (`Folder156_4.Depart5.Contree`,
 C 1 – C 8), the ateliers of 156-6 (`Folder156_6.Atelier`, At 1 – At 7, then At 8 – At 13), the
@@ -109,14 +109,27 @@ Part 7, divisibility.
   satisfies Mag 1 – Mag 4 and not Mag L 1, and its atelier of figures satisfies At 0 – At 7 and
   not At L 1 (nor At 8 of 156-6): the magasins do not contain divisibility, the ML data do.
 
+## Settled in other files
+
+These questions were left open here; the answers are proved elsewhere.
+* At 1 – At 9 do not give (1.58) (stability of disjunction under refinement), nor At L 2:
+  `Folder156_6.Atelier.cor62Second_false` (`Folder156_6Answers.lean`),
+  `Folder156_6.atelierN4_not_atL2` (`Folder156_6Page62.lean`).
+* For (1.29) in an arbitrary contrée, At 6 holds, At 7 and At 4 (`⇐`) fail; and not every atelier
+  of 156-7 comes from a magasin:
+  `Literature/Order/GrothendieckMontpellierArchive2612Issue1Formes.lean`.
+* Mag 1′ – Mag 4′ give Mag 1 – Mag 4, with `≪` defined by `(*)` of p. 28, when Mag 4′ is read as
+  Mag 4 (p. 29), and not with Mag 4′ as written on p. 30:
+  `Literature/Order/Alderliefste2612_02941MagPrime.lean`.
+* Which ateliers come from a magasin, what must be added to C 1 – C 8 for (1.29) to give an
+  atelier, and the mirror exchanging ateliers and magasins:
+  `Literature/Order/GrothendieckMontpellierArchive2612Chapter66.lean`.
+
 ## What is not settled here
 
-* Whether At 1 – At 7 alone give (1.58) (stability of disjunction under refinement), hence
-  whether At 9 alone gives At L 2; whether At 4 (`⇐`), At 6 and At 7 hold for (1.29) in every
-  contrée; whether every atelier of 156-7 comes from a magasin (156-8 p. 19 asks for an axiom
-  « At Fil » for that); whether Mag 1′ – Mag 4′ give Mag 1 – Mag 4 with `≪` defined by `(*)` of
-  p. 28 (the page says so; not proved here); the fourth start of 156-4 (`Depart4.Contree`) is
-  not compared with the fifth beyond the shared model `TwoCellsSets` / `TwoCells`.
+* The fourth start of 156-4 (`Depart4.Contree`) is not compared with the fifth beyond the shared
+  model `TwoCellsSets` / `TwoCells`. The part of the axiom « At Fil » (156-8 p. 19), for ateliers
+  inside the set of all figures of a magasin, is not studied.
 * The equivalence of categories of 156-8 p. 20 and of 156-7 p. 107 is not formalised; only
   the constructions on objects are.
 

@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import LeanPool.CategoryTheoryToolkit.SubobjectMapFullyFaithful
 import Grothendieck.Attr
 
 /-!
@@ -58,6 +59,12 @@ The note proves conservativity through the diagonal `Γ → Γ ×_X Γ`; here a 
 reflects monomorphisms (Mathlib's `reflectsMonomorphisms_of_faithful`), which gives the same step
 without pullbacks.
 
+The general part of this file was moved to lean-pool, for a functor preserving monomorphisms,
+equalizers and binary products (`LeanPool.CategoryTheoryToolkit.SubobjectMapFullyFaithful`,
+LeanPool/lean-pool#1431, adapted from this file), and is imported from there; the names above are
+kept, `subobjectMap` as an abbreviation of `CategoryTheory.Functor.subobjectMap` and the theorems
+as restatements of its lemmas, with their page attribute.
+
 ## Not formalised
 
 The converse of the note's Lemma 2.3 (Class A multigaloisian categories), and the note's
@@ -84,30 +91,10 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {E : Type u₃} [Category.{v₃} E]
 
 /-- The map `Subobject X → Subobject (F.obj X)`, `[m] ↦ [F.map m]`, induced by a functor
-preserving monomorphisms. -/
-noncomputable def subobjectMap (F : C ⥤ D) [F.PreservesMonomorphisms] (X : C) :
+preserving monomorphisms (lean-pool's `CategoryTheory.Functor.subobjectMap`). -/
+noncomputable abbrev subobjectMap (F : C ⥤ D) [F.PreservesMonomorphisms] (X : C) :
     Subobject X → Subobject (F.obj X) :=
-  Subobject.lift (fun _ f _ => Subobject.mk (F.map f)) (fun _ _ f g _ _ i w =>
-    Subobject.mk_eq_mk_of_comm _ _ (F.mapIso i) (by rw [Functor.mapIso_hom, ← F.map_comp, w]))
-
-@[simp]
-theorem subobjectMap_mk (F : C ⥤ D) [F.PreservesMonomorphisms] {X A : C} (f : A ⟶ X) [Mono f] :
-    subobjectMap F X (Subobject.mk f) = Subobject.mk (F.map f) :=
-  rfl
-
-theorem subobjectMap_top (F : C ⥤ D) [F.PreservesMonomorphisms] (X : C) :
-    subobjectMap F X ⊤ = ⊤ := by
-  rw [Subobject.top_eq_id, subobjectMap_mk]
-  exact Subobject.mk_eq_top_of_isIso _
-
-/-- If `F_*` is injective at `X`, a monomorphism `m` into `X` with `F.map m` an isomorphism is an
-isomorphism. -/
-theorem isIso_of_injective (F : C ⥤ D) [F.PreservesMonomorphisms] {X A : C}
-    (hF : Function.Injective (subobjectMap F X)) (m : A ⟶ X) [Mono m] [IsIso (F.map m)] :
-    IsIso m := by
-  rw [Subobject.isIso_iff_mk_eq_top]
-  apply hF
-  rw [subobjectMap_mk, subobjectMap_top, Subobject.mk_eq_top_of_isIso]
+  F.subobjectMap X
 
 section
 
@@ -116,69 +103,36 @@ variable [HasFiniteLimits C] (F : C ⥤ D) [PreservesFiniteLimits F]
 /-- Faithfulness, through equalizers: if `F.map f = F.map g`, the equalizer `e` of `f, g` is sent
 to an isomorphism, so `[e] = ⊤` by injectivity of `F_*`, and `f = g`. -/
 theorem faithful_of_injective (hF : ∀ X, Function.Injective (subobjectMap F X)) :
-    F.Faithful where
-  map_injective {X Y} f g hfg := by
-    have l := isLimitForkMapOfIsLimit F (equalizer.condition f g) (equalizerIsEqualizer f g)
-    obtain ⟨s, hs⟩ := Fork.IsLimit.lift' l (𝟙 (F.obj X)) (by rw [hfg])
-    have : IsSplitEpi (F.map (equalizer.ι f g)) := ⟨⟨s, hs⟩⟩
-    have : IsIso (F.map (equalizer.ι f g)) := isIso_of_mono_of_isSplitEpi _
-    have := isIso_of_injective F (hF X) (equalizer.ι f g)
-    rw [← cancel_epi (equalizer.ι f g)]
-    exact equalizer.condition f g
+    F.Faithful :=
+  F.faithful_of_injective_subobjectMap hF
 
 /-- Conservativity: a faithful functor reflects monomorphisms, so `p` with `F.map p` invertible
 is a monomorphism, and `[p] = ⊤` by injectivity of `F_*`. -/
 theorem reflectsIsomorphisms_of_injective (hF : ∀ X, Function.Injective (subobjectMap F X)) :
-    F.ReflectsIsomorphisms where
-  reflects {Γ X} p _ := by
-    have := faithful_of_injective F hF
-    have : Mono p := F.mono_of_mono_map inferInstance
-    exact isIso_of_injective F (hF X) p
+    F.ReflectsIsomorphisms :=
+  F.reflectsIsomorphisms_of_injective_subobjectMap hF
 
 /-- Fullness, through graphs: the graph of `h : F X ⟶ F Y` is a subobject of
 `F (X ⨯ Y) ≅ F X ⨯ F Y`, hence the image of a subobject `Γ ⊆ X ⨯ Y` whose first projection
 `Γ → X` is invertible; `h` is the image of `Γ → X ⨯ Y → Y` composed with the inverse of
 `Γ → X`. -/
 @[montpellier "29, 216"]
-theorem full_of_bijective (hF : ∀ X, Function.Bijective (subobjectMap F X)) : F.Full where
-  map_surjective {X Y} h := by
-    have := reflectsIsomorphisms_of_injective F (fun X => (hF X).injective)
-    let l := isLimitOfHasBinaryProductOfPreservesLimit F X Y
-    let γ' := BinaryFan.IsLimit.lift' l (𝟙 (F.obj X)) h
-    let γ : F.obj X ⟶ F.obj (X ⨯ Y) := γ'.val
-    have hγ₁ : γ ≫ F.map prod.fst = 𝟙 _ := γ'.prop.left
-    have hγ₂ : γ ≫ F.map prod.snd = h := γ'.prop.right
-    have : IsSplitMono γ := ⟨⟨⟨F.map prod.fst, hγ₁⟩⟩⟩
-    obtain ⟨P, hP⟩ := (hF (X ⨯ Y)).surjective (Subobject.mk γ)
-    rw [← Subobject.mk_arrow P, subobjectMap_mk] at hP
-    let θ := Subobject.isoOfMkEqMk _ _ hP
-    have hθ : θ.hom ≫ γ = F.map P.arrow := by
-      rw [Subobject.isoOfMkEqMk_hom, Subobject.ofMkLEMk_comp]
-    have h₁ : F.map (P.arrow ≫ prod.fst) = θ.hom := by
-      rw [F.map_comp, ← hθ, Category.assoc, hγ₁, Category.comp_id]
-    have : IsIso (F.map (P.arrow ≫ prod.fst)) := by rw [h₁]; infer_instance
-    have : IsIso (P.arrow ≫ prod.fst) := isIso_of_reflects_iso _ F
-    refine ⟨inv (P.arrow ≫ prod.fst) ≫ P.arrow ≫ prod.snd, ?_⟩
-    rw [F.map_comp, F.map_inv, F.map_comp P.arrow prod.snd, ← hθ, Category.assoc, hγ₂,
-      IsIso.inv_comp_eq, h₁]
+theorem full_of_bijective (hF : ∀ X, Function.Bijective (subobjectMap F X)) : F.Full :=
+  F.full_of_bijective_subobjectMap hF
 
 /-- A finite-limit-preserving functor inducing bijections on all subobject posets is fully
 faithful (the note's Lemma 2.3, direct implication). -/
 noncomputable def fullyFaithful_of_bijective
     (hF : ∀ X, Function.Bijective (subobjectMap F X)) : F.FullyFaithful :=
-  have := faithful_of_injective F (fun X => (hF X).injective)
-  have := full_of_bijective F hF
-  Functor.FullyFaithful.ofFullyFaithful F
+  F.fullyFaithfulOfBijectiveSubobjectMap hF
 
 end
 
 /-- The map induced on subobjects by a composite is the composite of the induced maps. -/
 theorem subobjectMap_comp (F : C ⥤ D) (G : D ⥤ E) [F.PreservesMonomorphisms]
     [G.PreservesMonomorphisms] (X : C) :
-    subobjectMap (F ⋙ G) X = subobjectMap G (F.obj X) ∘ subobjectMap F X := by
-  funext P
-  induction P using Subobject.ind with
-  | h f => rfl
+    subobjectMap (F ⋙ G) X = subobjectMap G (F.obj X) ∘ subobjectMap F X :=
+  Functor.subobjectMap_comp F G X
 
 /-- The composition step of the note's Theorem 2.4, abstractly: if `(F ⋙ G)_*` is bijective at
 `X` (the realisation `r` on the source) and `G_*` is injective at `F X` (the realisation `r'` on
@@ -186,10 +140,7 @@ the target), then `F_*` is bijective at `X`. -/
 theorem bijective_of_comp (F : C ⥤ D) (G : D ⥤ E) [F.PreservesMonomorphisms]
     [G.PreservesMonomorphisms] (X : C) (hFG : Function.Bijective (subobjectMap (F ⋙ G) X))
     (hG : Function.Injective (subobjectMap G (F.obj X))) :
-    Function.Bijective (subobjectMap F X) := by
-  rw [subobjectMap_comp] at hFG
-  refine ⟨hFG.injective.of_comp, fun Q => ?_⟩
-  obtain ⟨P, hP⟩ := hFG.surjective (subobjectMap G (F.obj X) Q)
-  exact ⟨P, hG hP⟩
+    Function.Bijective (subobjectMap F X) :=
+  Functor.bijective_subobjectMap_of_comp F G X hFG hG
 
 end Literature.Alderliefste2612_04464

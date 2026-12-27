@@ -61,10 +61,10 @@ proved as follows. A sub-segment `I_{x,z}` has its extremities in the classes of
 from `z` with `L₀_{a,z}` and `L₀_{b,z}`: it shares an initial piece with one of them, for
 otherwise three segments issued from `z` would meet pairwise only in `z`, which F5 and F′3
 forbid (`Data.Axioms.not_three_branches`). Connectedness then propagates the two classes of a
-segment to all segments. Only (a) and (b) are used, not `R_x`. Whether the two classes are
-distinct in every regular connected model is not settled: a model where a loop of overlapping
-segments reverses the order would be non-orientable, and none was found or excluded. So 1.6 is
-partial.
+segment to all segments. Only (a) and (b) are used, not `R_x`. The two classes need not be
+distinct. In `Folder156_1Moebius.lean` a loop of overlapping segments reverses the order: the
+Lorentzian Möbius band there is a regular connected model of F1–F5 and F′3 that is not orientable
+(`Moebius.not_theorem16`, `theorem16_fails`).
 
 The two transcriptions. Page 15: ours « Si `𝔛` est régulier, et ses comp. connexes le sont »,
 the second (Book V) « est régulier, ssi ses comp. connexes le sont ». Page 16: the second reads

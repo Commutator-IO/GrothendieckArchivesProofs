@@ -21,6 +21,11 @@ for an arbitrary module `M` (a vector bundle need not be trivial, nor even proje
 A connection along a derivation `δ` of `A` is an additive endomorphism `∇` of `M` with
 `∇(c • m) = c • ∇ m + δ c • m` (`IsConnection`).
 
+The general results below are lean-pool's (`LeanPool.CommutativeAlgebraToolkit.PCurvature` and
+`CartierDescent`, LeanPool/lean-pool#1457, adapted from this file): `IsConnection` is
+`Connection.IsAlong`, `smulHom` is `Module.toModuleEnd`, and each theorem is restated under the
+name the edition cites, with its page attribute.
+
 ## Main results
 
 * `pCurv`, `pCurv_smul`, `pCurvLinear`: in characteristic `p`, for `∇` along `D` and `∇'` along
@@ -58,57 +63,47 @@ open Finset PCurvature
 
 variable {A : Type*} [CommRing A] {M : Type*} [AddCommGroup M] [Module A M]
 
-/-- Scalar multiplication `A → End_ℤ(M)` as a ring morphism. -/
-def smulHom : A →+* Module.End ℤ M where
-  toFun c := (LinearMap.lsmul A M c).restrictScalars ℤ
-  map_one' := by ext; simp
-  map_mul' a b := by ext m; exact mul_smul a b m
-  map_zero' := by ext; simp
-  map_add' a b := by ext m; exact add_smul a b m
+/-- Scalar multiplication `A → End_ℤ(M)` as a ring morphism: `Module.toModuleEnd`. -/
+abbrev smulHom : A →+* Module.End ℤ M := Module.toModuleEnd ℤ (S := A) M
 
 @[simp] theorem smulHom_apply (c : A) (m : M) : smulHom c m = c • m := rfl
 
-/-- `∇` is a connection along `δ`: `∇(c • m) = c • ∇ m + δ c • m`. -/
-def IsConnection (δ : A → A) (N : Module.End ℤ M) : Prop :=
-  ∀ (c : A) (m : M), N (c • m) = c • N m + δ c • m
+/-- `∇` is a connection along `δ`: `∇(c • m) = c • ∇ m + δ c • m`. This is lean-pool's
+`Connection.IsAlong`. -/
+abbrev IsConnection (δ : A → A) (N : Module.End ℤ M) : Prop := _root_.Connection.IsAlong δ N
 
 variable {δ : A → A} {N : Module.End ℤ M}
 
-/-- Leibniz's rule as an identity of operators: `∇ ∘ c = c ∘ ∇ + δ c`. -/
+/-- Leibniz's rule as an identity of operators: `∇ ∘ c = c ∘ ∇ + δ c`
+(lean-pool's `Connection.IsAlong.comm`). -/
 theorem IsConnection.comm (h : IsConnection δ N) (c : A) :
-    N * smulHom c = smulHom c * N + smulHom (δ c) := by
-  ext m; simp [h c m]
+    N * smulHom c = smulHom c * N + smulHom (δ c) :=
+  _root_.Connection.IsAlong.comm h c
 
-/-- A connection along `δ` commutes with the scalars killed by `δ`. -/
+/-- A connection along `δ` commutes with the scalars killed by `δ`
+(lean-pool's `Connection.IsAlong.commute`). -/
 theorem IsConnection.commute (h : IsConnection δ N) {c : A} (hc : δ c = 0) :
-    Commute N (smulHom c) := by
-  have := h.comm c
-  rw [hc, map_zero, add_zero] at this
-  exact this
+    Commute N (smulHom c) :=
+  _root_.Connection.IsAlong.commute h hc
 
 variable (p : ℕ) [hp : Fact p.Prime] [CharP A p]
 
 variable (A) in
 include A in
 omit hp in
-theorem natCast_endM : ((p : ℕ) : Module.End ℤ M) = 0 := by
-  ext m
-  rw [natCast_apply_eq_smul, ← Nat.cast_smul_eq_nsmul A, CharP.cast_eq_zero, zero_smul]
-  rfl
+theorem natCast_endM : ((p : ℕ) : Module.End ℤ M) = 0 :=
+  _root_.Connection.natCast_end_eq_zero A p
 
 /-- The `p`-curvature `ψ = ∇ᵖ - ∇'`, `∇'` a connection along `Dᵖ`. -/
 def pCurv (N N' : Module.End ℤ M) : Module.End ℤ M := N ^ p - N'
 
 /-- **The `p`-curvature is `A`-linear**, on any module: for `∇` along `D` and `∇'` along `Dᵖ`,
-`ψ(c • m) = c • ψ m`. -/
+`ψ(c • m) = c • ψ m` (lean-pool's `Connection.IsAlong.pow_sub_apply_smul`). -/
 @[montpellier "93, 193–194"]
 theorem pCurv_smul (D : Derivation ℤ A A) {N N' : Module.End ℤ M} (hN : IsConnection D N)
     (hN' : IsConnection (D^[p]) N') (c : A) (m : M) :
-    pCurv p N N' (c • m) = c • pCurv p N N' m := by
-  have h := congrArg (· m) (pow_char_mul smulHom D N hN.comm p (natCast_endM A p) c)
-  simp only [mul_apply_eq_comp, LinearMap.add_apply, smulHom_apply] at h
-  simp only [pCurv, LinearMap.sub_apply, h, hN' c m, smul_sub]
-  abel
+    pCurv p N N' (c • m) = c • pCurv p N N' m :=
+  _root_.Connection.IsAlong.pow_sub_apply_smul p D hN hN' c m
 
 /-- The `p`-curvature as an `A`-linear endomorphism. -/
 def pCurvLinear (D : Derivation ℤ A A) {N N' : Module.End ℤ M} (hN : IsConnection D N)
@@ -119,26 +114,19 @@ def pCurvLinear (D : Derivation ℤ A A) {N N' : Module.End ℤ M} (hN : IsConne
 
 /-- **Cartier descent along one derivation, on any module.** If `Dᵖ = 0` (so that `ψ = ∇ᵖ`),
 `D x = 1` and `∇ᵖ = 0`, then `m = ∑_{j<p} xʲ/j! wⱼ` with `wⱼ = P ∇ʲ m` horizontal, `P` Cartier's
-projector. -/
+projector (lean-pool's `Connection.IsAlong.horizontal_decomposition`). -/
 @[montpellier "93, 188"]
 theorem horizontal_decomp (D : Derivation ℤ A A) (x : A) (hx : D x = 1) (hN : IsConnection D N)
     (hNp : N ^ p = 0) (m : M) :
     ∑ j ∈ range p, (x ^ j * u j) • (proj p smulHom N x * N ^ j) m = m ∧
-      ∀ j, N ((proj p smulHom N x * N ^ j) m) = 0 := by
-  refine ⟨?_, fun j => ?_⟩
-  · have h := congrArg (· m) (taylor p (S := smulHom) (x := x) hNp)
-    simp only [LinearMap.sum_apply, mul_apply_eq_comp, one_apply_eq_self] at h
-    exact h
-  · have h := congrArg (· ((N ^ j) m)) (mul_proj p (D := D) hN.comm hx hNp)
-    simpa [mul_assoc] using h
+      ∀ j, N ((proj p smulHom N x * N ^ j) m) = 0 :=
+  _root_.Connection.IsAlong.horizontal_decomposition p D x hx hN hNp m
 
-/-- The horizontal sections of `∇` span `M` over `A` when `D x = 1` and `∇ᵖ = 0`. -/
+/-- The horizontal sections of `∇` span `M` over `A` when `D x = 1` and `∇ᵖ = 0` (lean-pool's
+`Connection.IsAlong.span_horizontal_eq_top`). -/
 theorem span_horizontal (D : Derivation ℤ A A) (x : A) (hx : D x = 1) (hN : IsConnection D N)
-    (hNp : N ^ p = 0) : Submodule.span A {m : M | N m = 0} = ⊤ := by
-  refine Submodule.eq_top_iff'.2 fun m => ?_
-  rw [← (horizontal_decomp p D x hx hN hNp m).1]
-  exact Submodule.sum_mem _ fun j _ =>
-    Submodule.smul_mem _ _ (Submodule.subset_span ((horizontal_decomp p D x hx hN hNp m).2 j))
+    (hNp : N ^ p = 0) : Submodule.span A {m : M | N m = 0} = ⊤ :=
+  _root_.Connection.IsAlong.span_horizontal_eq_top p D x hx hN hNp
 
 section Several
 
@@ -147,66 +135,35 @@ variable {ι : Type*} [DecidableEq ι] (D : ι → Derivation ℤ A A) (x : ι �
   (hN : ∀ i, IsConnection (D i) (N i)) (hcomm : ∀ i j, Commute (N i) (N j))
 
 include hx hN hcomm in
-/-- `∇ᵢ` commutes with Cartier's projector along `j ≠ i`. -/
-theorem commute_proj {i j : ι} (hij : j ≠ i) : Commute (N i) (proj p smulHom (N j) (x j)) := by
-  refine Commute.sum_right _ _ _ fun k hk => ?_
-  refine Commute.mul_right ((hN i).commute ?_) ((hcomm i j).pow_right k)
-  rw [Derivation.leibniz, D_u p (D i) (by simpa using hk), Derivation.leibniz_pow, map_neg,
-    hx i j]
-  simp [hij]
+/-- `∇ᵢ` commutes with Cartier's projector along `j ≠ i` (lean-pool's
+`Connection.commute_projector`). -/
+theorem commute_proj {i j : ι} (hij : j ≠ i) : Commute (N i) (proj p smulHom (N j) (x j)) :=
+  _root_.Connection.commute_projector p D x hx N hN hcomm hij
 
 include hx hN hcomm in
-/-- The sections horizontal for `∇ᵢ`, `i ∈ s`, span `M`, if every `∇ᵢᵖ = 0`. -/
+/-- The sections horizontal for `∇ᵢ`, `i ∈ s`, span `M`, if every `∇ᵢᵖ = 0` (lean-pool's
+`Connection.span_horizontal_finset_eq_top`). -/
 theorem span_horizontal_finset (hNp : ∀ i, N i ^ p = 0) (s : Finset ι) :
-    Submodule.span A {m : M | ∀ i ∈ s, N i m = 0} = ⊤ := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih =>
-    refine eq_top_iff.2 (ih ▸ Submodule.span_le.2 fun h hh => ?_)
-    have hjj : D j (x j) = 1 := by simp [hx]
-    rw [← (horizontal_decomp p (D j) (x j) hjj (hN j) (hNp j) h).1]
-    refine Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (Submodule.subset_span ?_)
-    intro i hi
-    rcases Finset.mem_insert.1 hi with rfl | hi
-    · exact (horizontal_decomp p (D i) (x i) hjj (hN i) (hNp i) h).2 k
-    · have hne : j ≠ i := fun h' => hj (h' ▸ hi)
-      have hc : Commute (N i) (proj p smulHom (N j) (x j) * N j ^ k) :=
-        (commute_proj p D x hx N hN hcomm hne).mul_right ((hcomm i j).pow_right k)
-      rw [← mul_apply_eq_comp, hc.eq, mul_apply_eq_comp, hh i hi, map_zero]
+    Submodule.span A {m : M | ∀ i ∈ s, N i m = 0} = ⊤ :=
+  _root_.Connection.span_horizontal_finset_eq_top p D x hx N hN hcomm hNp s
 
 omit [DecidableEq ι] in
 include hN in
 /-- The easy direction: if the common horizontal sections span `M` and `(D i)ᵖ = 0`, then
-`∇ᵢᵖ = 0`. -/
+`∇ᵢᵖ = 0` (lean-pool's `Connection.pow_eq_zero_of_span_horizontal_eq_top`). -/
 theorem pow_eq_zero_of_span (i : ι) (hD : ∀ y, (D i)^[p] y = 0)
-    (hspan : Submodule.span A {m : M | ∀ i, N i m = 0} = ⊤) : N i ^ p = 0 := by
-  have hcomm' := fun c => pow_char_mul smulHom (D i) (N i) (hN i).comm p (natCast_endM A p) c
-  ext m
-  have hm : m ∈ Submodule.span A {m : M | ∀ i, N i m = 0} := hspan ▸ Submodule.mem_top
-  induction hm using Submodule.span_induction with
-  | mem y hy =>
-    obtain ⟨q, hq⟩ : ∃ q, p = q + 1 := ⟨p - 1, (Nat.sub_add_cancel hp.out.one_le).symm⟩
-    simp [hq, pow_succ, mul_apply_eq_comp, hy i]
-  | zero => simp
-  | add y z _ _ hy hz => simp_all
-  | smul c y _ hy =>
-    have h := congrArg (· y) (hcomm' c)
-    simp only [mul_apply_eq_comp, LinearMap.add_apply, smulHom_apply, hD, zero_smul,
-      add_zero] at h
-    simp only [LinearMap.zero_apply] at hy ⊢
-    rw [h, hy, smul_zero]
+    (hspan : Submodule.span A {m : M | ∀ i, N i m = 0} = ⊤) : N i ^ p = 0 :=
+  _root_.Connection.pow_eq_zero_of_span_horizontal_eq_top p D N hN i hD hspan
 
 include hx hN hcomm in
 /-- **Cartier descent in several variables, on any module.** For an integrable connection
 (`∇ᵢ` pairwise commuting) along derivations with `(D i)ᵖ = 0` and `D i (x j) = δᵢⱼ`, all
-`p`-curvatures `ψᵢ = ∇ᵢᵖ` vanish iff the common horizontal sections span `M`. -/
+`p`-curvatures `ψᵢ = ∇ᵢᵖ` vanish iff the common horizontal sections span `M` (lean-pool's
+`Connection.span_horizontal_eq_top_iff`). -/
 @[montpellier "93, 188"]
 theorem span_horizontal_iff [Finite ι] (hD : ∀ i y, (D i)^[p] y = 0) :
-    (∀ i, N i ^ p = 0) ↔ Submodule.span A {m : M | ∀ i, N i m = 0} = ⊤ := by
-  classical
-  have := Fintype.ofFinite ι
-  refine ⟨fun hNp => ?_, fun hspan i => pow_eq_zero_of_span p D N hN i (hD i) hspan⟩
-  simpa using span_horizontal_finset p D x hx N hN hcomm hNp univ
+    (∀ i, N i ^ p = 0) ↔ Submodule.span A {m : M | ∀ i, N i m = 0} = ⊤ :=
+  _root_.Connection.span_horizontal_eq_top_iff p D x hx N hN hcomm hD
 
 end Several
 

@@ -859,7 +859,7 @@ theorem tgauge_tmul (b : B) (c : C) : tgauge κB κC (b ⊗ₜ c) = κB b * κC 
   simp [tgauge]
 
 /-- The tensor product of two Poincaré algebras is Poincaré. -/
-@[montpellier "11, 37, 41"]
+@[montpellier "11, 28, 37, 41"]
 theorem poincare_tensor (hB : IsPoincare B κB) (hC : IsPoincare C κC) :
     IsPoincare (B ⊗[k] C) (tgauge κB κC) := by
   have := hB.1
@@ -1279,7 +1279,7 @@ variable {D D' E E' : Type*} [CommRing D] [Algebra k D] [CommRing D'] [Algebra k
   {κD : D →ₗ[k] k} {κD' : D' →ₗ[k] k}
 
 /-- **Page 41.** Into Poincaré algebras, the push-forward of `h ⊗ h'` is `h_* ⊗ h'_*`. -/
-@[montpellier "11, 41"]
+@[montpellier "11, 28, 30, 41"]
 theorem adj_tensor (hD : IsPoincare D κD) (hD' : IsPoincare D' κD') (κE : E →ₗ[k] k)
     (κE' : E' →ₗ[k] k) (h : D →ₐ[k] E) (h' : D' →ₐ[k] E') :
     adj (poincare_tensor hD hD') (tgauge κE κE') (Algebra.TensorProduct.map h h') =

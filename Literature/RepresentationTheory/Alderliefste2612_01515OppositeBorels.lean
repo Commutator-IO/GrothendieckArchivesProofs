@@ -7,6 +7,7 @@ module
 
 public import Mathlib
 public import Grothendieck.RepresentationTheory.Folder123KostantBorel
+public import LeanPool.NumberTheoryToolkit.ToriInApposition
 import Grothendieck.Attr
 
 /-!
@@ -74,6 +75,14 @@ rather than `PGL_n` (same Borels modulo the centre).
 * `isCompleteFlag_coordFlag`, `isCompleteFlag_fourierFlag`: both families are complete flags
   (`linearIndependent_fourierVec`: the `v_a` are the rows of a Vandermonde matrix).
 
+The general part of this file (opposite pairs of Borel subgroups, the common unipotent, coordinate
+and Fourier flags) was moved to lean-pool, over any field (`LeanPool.NumberTheoryToolkit`,
+`OppositeBorels` and `ToriInApposition`, LeanPool/lean-pool#1433) and is imported from there; the
+names above are kept, as abbreviations of the lean-pool definitions (`AreOpposite` is
+`AreOppositeBorels`, `transvection` is `rankOneUnipotent`, `coordFlag` is `coordinateFlag`,
+`fourierVec` is `fourierVector`) and restatements of its lemmas. `kostantAllPairsOppositeTypeA_iff`
+reads `OpenProblems.AbelianVarieties.KostantAllPairsOppositeTypeA` as lean-pool's flag statement.
+
 ## Discrepancies
 
 None found in Example 2.3: the indices, the vectors `v₀`, `v₂`, the matrix `N`, `N² = 0` and the
@@ -111,7 +120,10 @@ namespace Grothendieck.Alderliefste2612_01515
 
 open Matrix Module Submodule Grothendieck.Folder123KostantBorel
 
-/-! ### Opposite pairs of Borel subgroups and a common unipotent -/
+/-! ### Opposite pairs of Borel subgroups and a common unipotent
+
+Imported from lean-pool (`LeanPool.NumberTheoryToolkit.OppositeBorels`, adapted from this file);
+the names of this file are kept. -/
 
 section Opposite
 
@@ -119,70 +131,27 @@ variable {K : Type*} [Field K] {n : ℕ}
 
 /-- Two subgroups of `GL_n(K)` are *opposite Borel subgroups* if they are `g B g⁻¹` and
 `g B⁻ g⁻¹` for one `g`, with `B` upper and `B⁻` lower triangular: both Borels may vary, unlike
-`IsOpposite`, where the first one is `B`. -/
-def AreOpposite (H₁ H₂ : Subgroup (GL (Fin n) K)) : Prop :=
-  ∃ g : GL (Fin n) K, H₁ = (borel K n).map (MulAut.conj g).toMonoidHom ∧
-    H₂ = (borelOpp K n).map (MulAut.conj g).toMonoidHom
+`IsOpposite`, where the first one is `B` (lean-pool's
+`Matrix.GeneralLinearGroup.AreOppositeBorels`). -/
+abbrev AreOpposite (H₁ H₂ : Subgroup (GL (Fin n) K)) : Prop :=
+  GeneralLinearGroup.AreOppositeBorels H₁ H₂
 
 /-- `IsOpposite H` (`H` opposite to the upper triangular Borel) implies `AreOpposite B H`. -/
 theorem areOpposite_borel_of_isOpposite {H : Subgroup (GL (Fin n) K)} (h : IsOpposite H) :
-    AreOpposite (borel K n) H := by
-  obtain ⟨b, hb, rfl⟩ := h
-  refine ⟨b, ?_, rfl⟩
-  ext g
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  refine ⟨fun hg => (borel K n).mul_mem ((borel K n).mul_mem (inv_mem hb) hg) hb, fun hg => ?_⟩
-  simpa [mul_assoc] using (borel K n).mul_mem ((borel K n).mul_mem hb hg) (inv_mem hb)
-
-/-- The lower triangular Borel `B⁻` is lower triangular. -/
-theorem lower_of_mem_borelOpp {g : GL (Fin n) K} (hg : g ∈ borelOpp K n) {i j : Fin n}
-    (hij : i < j) : (g : Matrix (Fin n) (Fin n) K) i j = 0 := by
-  rw [borelOpp, mem_stab_iff] at hg
-  have hj : Pi.single j 1 ∈ oppFlag (K := K) (n := n) (n - j) := by
-    rw [mem_oppFlag]; intro l hl
-    exact Pi.single_eq_of_ne (by rintro rfl; omega) _
-  have := mem_oppFlag.1 (hg ⟨n - j, by omega⟩ _ hj) i (by
-    have := j.isLt; rw [Fin.lt_def] at hij; change (i : ℕ) < n - (n - (j : ℕ)); omega)
-  simpa [mulVec_single_one] using this
-
-/-- The square of `x ⊗ λ` is `λ(x) · x ⊗ λ`: zero when `λ(x) = 0`. -/
-theorem vecMulVec_mul_self {x l : Fin n → K} (h : l ⬝ᵥ x = 0) :
-    vecMulVec x l * vecMulVec x l = 0 := by
-  rw [vecMulVec_mul_vecMulVec, h, zero_smul]
-  ext i j
-  simp [vecMulVec_apply]
+    AreOpposite (borel K n) H :=
+  GeneralLinearGroup.IsOppositeUpperBorel.areOppositeBorels h
 
 /-- The unipotent element `1 + t N`, `N = x ⊗ λ`, when `λ(x) = 0` (so `N² = 0`); its inverse is
-`1 - t N`. -/
-def transvection (x l : Fin n → K) (h : l ⬝ᵥ x = 0) (t : K) : GL (Fin n) K where
-  val := 1 + t • vecMulVec x l
-  inv := 1 - t • vecMulVec x l
-  val_inv := by
-    rw [mul_sub, mul_one, add_mul, one_mul, smul_mul_smul_comm, vecMulVec_mul_self h,
-      smul_zero, add_zero, add_sub_cancel_right]
-  inv_val := by
-    rw [mul_add, mul_one, sub_mul, one_mul, smul_mul_smul_comm, vecMulVec_mul_self h,
-      smul_zero, sub_zero, sub_add_cancel]
-
-theorem coe_transvection (x l : Fin n → K) (h : l ⬝ᵥ x = 0) (t : K) :
-    (transvection x l h t : Matrix (Fin n) (Fin n) K) = 1 + t • vecMulVec x l := rfl
-
-theorem transvection_mulVec (x l : Fin n → K) (h : l ⬝ᵥ x = 0) (t : K) (v : Fin n → K) :
-    (transvection x l h t : Matrix (Fin n) (Fin n) K) *ᵥ v = v + (t * (l ⬝ᵥ v)) • x := by
-  rw [coe_transvection, add_mulVec, one_mulVec, smul_mulVec, vecMulVec_mulVec,
-    op_smul_eq_smul, smul_smul]
+`1 - t N` (lean-pool's `Matrix.GeneralLinearGroup.rankOneUnipotent`). -/
+abbrev transvection (x l : Fin n → K) (h : l ⬝ᵥ x = 0) (t : K) : GL (Fin n) K :=
+  GeneralLinearGroup.rankOneUnipotent x l h t
 
 /-- `1 + t (x ⊗ λ)` stabilises a family of subspaces each of which lies in `ker λ` or contains
 `x`. -/
 theorem transvection_mem_stab {ι : Type*} {x l : Fin n → K} (h : l ⬝ᵥ x = 0) (t : K)
     {W : ι → Submodule K (Fin n → K)} (hW : ∀ i, (∀ v ∈ W i, l ⬝ᵥ v = 0) ∨ x ∈ W i) :
-    transvection x l h t ∈ stab W := by
-  rw [mem_stab_iff]
-  intro i v hv
-  rw [transvection_mulVec]
-  rcases hW i with hl | hx
-  · rw [hl v hv, mul_zero, zero_smul, add_zero]; exact hv
-  · exact add_mem hv (smul_mem _ _ hx)
+    transvection x l h t ∈ stab W :=
+  GeneralLinearGroup.rankOneUnipotent_mem_flagStabilizer h t hW
 
 /-- **A common unipotent obstructs opposition.** If `N = x ⊗ λ ≠ 0` with `λ(x) = 0` and `1 + N`
 lies in both `H₁` and `H₂`, they are not opposite Borel subgroups: `g⁻¹ (1 + N) g` would be
@@ -190,120 +159,70 @@ upper and lower triangular, so `g⁻¹ N g` diagonal of square zero, hence zero.
 theorem not_areOpposite_of_transvection_mem {x l : Fin n → K} (h : l ⬝ᵥ x = 0)
     (hN : vecMulVec x l ≠ 0) {H₁ H₂ : Subgroup (GL (Fin n) K)}
     (h₁ : transvection x l h 1 ∈ H₁) (h₂ : transvection x l h 1 ∈ H₂) :
-    ¬ AreOpposite H₁ H₂ := by
-  rintro ⟨g, rfl, rfl⟩
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply] at h₁ h₂
-  set N := vecMulVec x l
-  set G : Matrix (Fin n) (Fin n) K := (g : Matrix (Fin n) (Fin n) K)
-  set Gi : Matrix (Fin n) (Fin n) K := ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
-  have hGiG : Gi * G = 1 := Units.inv_mul g
-  have hGGi : G * Gi = 1 := Units.mul_inv g
-  set A : Matrix (Fin n) (Fin n) K := Gi * N * G with hA
-  have hu : ((g⁻¹ * transvection x l h 1 * g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      1 + A := by
-    rw [Units.val_mul, Units.val_mul, coe_transvection, one_smul, mul_add, add_mul, mul_one]
-    exact congrArg (· + A) hGiG
-  have hoff : ∀ i j, i ≠ j → A i j = 0 := by
-    intro i j hij
-    have h1 : (1 + A) i j = A i j := by
-      rw [Matrix.add_apply, Matrix.one_apply_ne hij, zero_add]
-    rcases lt_or_gt_of_ne hij with hlt | hlt
-    · rw [← h1, ← hu]; exact lower_of_mem_borelOpp h₂ hlt
-    · rw [← h1, ← hu]; exact (mem_borel_iff.1 h₁) i j hlt
-  have hAA : A * A = 0 := by
-    have : A * A = Gi * (N * (G * Gi) * N) * G := by
-      simp only [hA, mul_assoc]
-    rw [this, hGGi, mul_one, vecMulVec_mul_self h, mul_zero, zero_mul]
-  have hA0 : A = 0 := by
-    ext i j
-    by_cases hij : i = j
-    · subst hij
-      have := congrFun (congrFun hAA i) i
-      rw [Matrix.mul_apply, Finset.sum_eq_single i (fun k _ hk => by rw [hoff i k (Ne.symm hk),
-        zero_mul]) (by simp), Matrix.zero_apply] at this
-      rw [Matrix.zero_apply]
-      exact mul_self_eq_zero.1 this
-    · exact hoff i j hij
-  apply hN
-  calc N = G * A * Gi := by
-        simp only [hA, ← mul_assoc, hGGi, one_mul]
-        rw [mul_assoc, hGGi, mul_one]
-    _ = 0 := by rw [hA0, mul_zero, zero_mul]
+    ¬ AreOpposite H₁ H₂ :=
+  GeneralLinearGroup.not_areOppositeBorels_of_rankOneUnipotent_mem h hN h₁ h₂
 
 end Opposite
 
-/-! ### Coordinate and Fourier flags -/
+/-! ### Coordinate and Fourier flags
+
+Over `ℂ`; the general definitions and lemmas are lean-pool's
+(`LeanPool.NumberTheoryToolkit.OppositeBorels` and `LeanPool.NumberTheoryToolkit.ToriInApposition`,
+over any field), under the names of this file. -/
 
 section Flags
 
 variable {n : ℕ}
 
-/-- The permutation matrix `e_j ↦ e_{π j}`, in `GL_n`. -/
-noncomputable def permGL (K : Type*) [Field K] (π : Equiv.Perm (Fin n)) : GL (Fin n) K where
-  val := π⁻¹.permMatrix K
-  inv := π.permMatrix K
-  val_inv := by rw [← permMatrix_mul, mul_inv_cancel, permMatrix_one]
-  inv_val := by rw [← permMatrix_mul, inv_mul_cancel, permMatrix_one]
+/-- The permutation matrix `e_j ↦ e_{π j}`, in `GL_n` (lean-pool's
+`Matrix.GeneralLinearGroup.permutationUnit`). -/
+noncomputable abbrev permGL (K : Type*) [Field K] (π : Equiv.Perm (Fin n)) : GL (Fin n) K :=
+  GeneralLinearGroup.permutationUnit K π
 
 theorem permGL_mulVec {K : Type*} [Field K] (π : Equiv.Perm (Fin n)) (v : Fin n → K) :
-    (permGL K π : Matrix (Fin n) (Fin n) K) *ᵥ v = v ∘ π.symm := by
-  simp [permGL, permMatrix_mulVec]
+    (permGL K π : Matrix (Fin n) (Fin n) K) *ᵥ v = v ∘ π.symm :=
+  GeneralLinearGroup.permutationUnit_mulVec π v
 
 theorem permGL_inv_mulVec {K : Type*} [Field K] (π : Equiv.Perm (Fin n)) (v : Fin n → K) :
     (↑(permGL K π)⁻¹ : Matrix (Fin n) (Fin n) K) *ᵥ v = v ∘ π :=
   permMatrix_mulVec π
 
 /-- The coordinate flag of the ordering `π`: `E^π_k = ⟨e_{π 0}, …, e_{π (k-1)}⟩`, the image of
-the standard flag `F_k` under `e_j ↦ e_{π j}`. -/
-noncomputable def coordFlag (π : Equiv.Perm (Fin n)) (k : ℕ) : Submodule ℂ (Fin n → ℂ) :=
-  act (permGL ℂ π) (stdFlag k)
+the standard flag `F_k` under `e_j ↦ e_{π j}` (lean-pool's
+`Matrix.GeneralLinearGroup.coordinateFlag`). -/
+noncomputable abbrev coordFlag (π : Equiv.Perm (Fin n)) (k : ℕ) : Submodule ℂ (Fin n → ℂ) :=
+  GeneralLinearGroup.coordinateFlag π k
 
 theorem mem_coordFlag {π : Equiv.Perm (Fin n)} {k : ℕ} {v : Fin n → ℂ} :
-    v ∈ coordFlag π k ↔ ∀ j : Fin n, k ≤ (j : ℕ) → v (π j) = 0 := by
-  rw [coordFlag, mem_act]
-  constructor
-  · rintro ⟨w, hw, rfl⟩ j hj
-    rw [permGL_mulVec, Function.comp_apply, Equiv.symm_apply_apply]
-    exact mem_stdFlag.1 hw j hj
-  · intro h
-    refine ⟨v ∘ π, mem_stdFlag.2 fun j hj => h j hj, ?_⟩
-    rw [permGL_mulVec]
-    funext i
-    simp
+    v ∈ coordFlag π k ↔ ∀ j : Fin n, k ≤ (j : ℕ) → v (π j) = 0 :=
+  GeneralLinearGroup.mem_coordinateFlag
 
 theorem isCompleteFlag_coordFlag (π : Equiv.Perm (Fin n)) :
-    IsCompleteFlag fun k : Fin (n + 1) => coordFlag π k := by
-  refine ⟨fun a b hab v hv => ?_, fun k => ?_⟩
-  · rw [mem_coordFlag] at hv ⊢
-    exact fun j hj => hv j (le_trans (Fin.le_def.1 hab) hj)
-  · change finrank ℂ (act (permGL ℂ π) (stdFlag k)) = k
-    rw [finrank_act, finrank_stdFlag (by omega)]
+    IsCompleteFlag fun k : Fin (n + 1) => coordFlag π k :=
+  GeneralLinearGroup.isCompleteFlag_coordinateFlag π
 
-/-- The Fourier vector `v_a = (ζ^{ja})_j`, written `((ζ^a)^j)_j`. -/
-def fourierVec (ζ : ℂ) (a : Fin n) : Fin n → ℂ := fun j => (ζ ^ (a : ℕ)) ^ (j : ℕ)
+/-- The Fourier vector `v_a = (ζ^{ja})_j`, written `((ζ^a)^j)_j` (lean-pool's
+`Matrix.GeneralLinearGroup.fourierVector`). -/
+noncomputable abbrev fourierVec (ζ : ℂ) (a : Fin n) : Fin n → ℂ :=
+  GeneralLinearGroup.fourierVector ζ a
 
-/-- The Fourier flag of the ordering `σ`: `V^σ_k = ⟨v_{σ 0}, …, v_{σ (k-1)}⟩`. -/
-def fourierFlag (ζ : ℂ) (σ : Equiv.Perm (Fin n)) (k : Fin (n + 1)) : Submodule ℂ (Fin n → ℂ) :=
-  span ℂ (Set.range fun a : Fin k => fourierVec ζ (σ (Fin.castLE (Nat.lt_succ_iff.1 k.isLt) a)))
+/-- The Fourier flag of the ordering `σ`: `V^σ_k = ⟨v_{σ 0}, …, v_{σ (k-1)}⟩` (lean-pool's
+`Matrix.GeneralLinearGroup.fourierFlag`). -/
+noncomputable abbrev fourierFlag (ζ : ℂ) (σ : Equiv.Perm (Fin n)) (k : Fin (n + 1)) :
+    Submodule ℂ (Fin n → ℂ) :=
+  GeneralLinearGroup.fourierFlag ζ σ k
 
 variable {ζ : ℂ}
 
 /-- The Fourier vectors are the rows of the Vandermonde matrix of `ζ^a`, `a < n`: linearly
 independent when `ζ` is a primitive `n`-th root of unity. -/
 theorem linearIndependent_fourierVec (hζ : IsPrimitiveRoot ζ n) :
-    LinearIndependent ℂ (fourierVec (n := n) ζ) := by
-  have hdet : (vandermonde fun a : Fin n => ζ ^ (a : ℕ)).det ≠ 0 :=
-    det_vandermonde_ne_zero_iff.2 fun a b hab => Fin.ext (hζ.pow_inj a.isLt b.isLt hab)
-  exact linearIndependent_rows_of_det_ne_zero hdet
+    LinearIndependent ℂ (fourierVec (n := n) ζ) :=
+  GeneralLinearGroup.linearIndependent_fourierVector hζ
 
 theorem isCompleteFlag_fourierFlag (hζ : IsPrimitiveRoot ζ n) (σ : Equiv.Perm (Fin n)) :
-    IsCompleteFlag (fourierFlag ζ σ) := by
-  refine ⟨fun a b hab => span_mono ?_, fun k => ?_⟩
-  · rintro _ ⟨c, rfl⟩
-    exact ⟨Fin.castLE (Fin.le_def.1 hab) c, rfl⟩
-  · rw [fourierFlag, finrank_span_eq_card, Fintype.card_fin]
-    exact (linearIndependent_fourierVec hζ).comp _
-      (σ.injective.comp (Fin.castLE_injective _))
+    IsCompleteFlag (fourierFlag ζ σ) :=
+  GeneralLinearGroup.isCompleteFlag_fourierFlag hζ σ
 
 theorem fourierVec_mem_fourierFlag (σ : Equiv.Perm (Fin n)) (k : Fin (n + 1)) (a : Fin n)
     (ha : (σ.symm a : ℕ) < k) : fourierVec ζ a ∈ fourierFlag ζ σ k :=
@@ -313,30 +232,15 @@ theorem fourierVec_mem_fourierFlag (σ : Equiv.Perm (Fin n)) (k : Fin (n + 1)) (
 `Folder123KostantBorel`: `E' v_a = ζ^a v_a`. -/
 theorem cyclicElement_mulVec_fourierVec (hζ : IsPrimitiveRoot ζ n) (a : Fin n) :
     OpenProblems.AbelianVarieties.cyclicElement n 1 *ᵥ fourierVec ζ a =
-      ζ ^ (a : ℕ) • fourierVec ζ a := by
-  funext i
-  cases n with
-  | zero => exact i.elim0
-  | succ m =>
-    have h1 : (ζ ^ (a : ℕ)) ^ (m + 1) = 1 := by rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one,
-      one_pow]
-    rw [Folder123KostantOpposite.cyclicElement_mulVec_apply, Pi.one_apply, one_mul,
-      fourierVec, Fin.val_add, Fin.val_one', Nat.add_mod_mod, ← pow_eq_pow_mod _ h1, pow_succ,
-      Pi.smul_apply, smul_eq_mul, mul_comm, fourierVec]
+      ζ ^ (a : ℕ) • fourierVec ζ a :=
+  GeneralLinearGroup.weightedCyclicShift_one_mulVec_fourierVector hζ a
 
 /-- The Fourier flags are stable under the cyclic element `E'` (all `cᵢ = 1`) of
 `OpenProblems.AbelianVarieties`: they are spanned by eigenvectors. -/
 theorem cyclicElement_mulVec_mem_fourierFlag (hζ : IsPrimitiveRoot ζ n) (σ : Equiv.Perm (Fin n))
     (k : Fin (n + 1)) {v : Fin n → ℂ} (hv : v ∈ fourierFlag ζ σ k) :
-    OpenProblems.AbelianVarieties.cyclicElement n 1 *ᵥ v ∈ fourierFlag ζ σ k := by
-  have : fourierFlag ζ σ k ≤ (fourierFlag ζ σ k).comap
-      (Matrix.toLin' (OpenProblems.AbelianVarieties.cyclicElement n 1)) := by
-    refine span_le.2 ?_
-    rintro _ ⟨c, rfl⟩
-    simp only [SetLike.mem_coe, mem_comap, Matrix.toLin'_apply,
-      cyclicElement_mulVec_fourierVec hζ]
-    exact smul_mem _ _ (subset_span ⟨c, rfl⟩)
-  simpa using this hv
+    OpenProblems.AbelianVarieties.cyclicElement n 1 *ᵥ v ∈ fourierFlag ζ σ k :=
+  GeneralLinearGroup.weightedCyclicShift_one_mulVec_mem_fourierFlag hζ σ k hv
 
 /-- **The standard coordinate ordering is opposite to every Fourier ordering** (Proposition 2.2,
 last assertion, second half): the Fourier flags are the flags fixed by the centraliser of `E'`,
@@ -373,52 +277,49 @@ theorem fourierFlag_refl_inf_coordFlag (hζ : IsPrimitiveRoot ζ n) (π : Equiv.
     rw [Finset.sum_apply] at this
     rw [Pi.zero_apply, ← this]
     simp only [mulVec, dotProduct, vandermonde_apply, Pi.smul_apply, smul_eq_mul,
-      Equiv.refl_apply, fourierVec, Fin.val_castLE]
+      Equiv.refl_apply, GeneralLinearGroup.fourierVector, Fin.val_castLE]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [← pow_mul, ← pow_mul, mul_comm (p r : ℕ), mul_comm (c a)]
   simp [hc]
 
 /-- **The standard Fourier ordering is opposite to every coordinate ordering** (Proposition 2.2,
-last assertion, first half), with both Borels as flag stabilisers: through `e_j ↦ e_{π j}` this
-is `isOpposite_stab_iff` of `Folder123KostantBorel`. -/
+last assertion, first half), with both Borels as flag stabilisers: by lean-pool's criterion
+`Matrix.GeneralLinearGroup.areOppositeBorels_coordinateFlag_iff` (opposite exactly when the
+flags are transversal), from `fourierFlag_refl_inf_coordFlag`. -/
 @[montpellier "123, 21–22"]
 theorem areOpposite_coordFlag_fourierFlag_refl (hζ : IsPrimitiveRoot ζ n)
     (π : Equiv.Perm (Fin n)) :
     AreOpposite (stab fun k : Fin (n + 1) => coordFlag π k)
-      (stab (fourierFlag ζ (Equiv.refl _))) := by
-  set P := permGL ℂ π
-  set V := fourierFlag ζ (Equiv.refl (Fin n))
-  let W : Fin (n + 1) → Submodule ℂ (Fin n → ℂ) := fun k => act P⁻¹ (V k)
-  have hV := isCompleteFlag_fourierFlag hζ (Equiv.refl (Fin n))
-  have hW : IsCompleteFlag W :=
-    ⟨fun a b hab => Submodule.map_mono (hV.1 hab), fun k => by rw [finrank_act, hV.2]⟩
-  have htr : ∀ k : Fin (n + 1), W k ⊓ stdFlag (n - k) = ⊥ := by
-    intro k
-    rw [eq_bot_iff]
-    rintro v ⟨hv1, hv2⟩
-    obtain ⟨w, hw, rfl⟩ := mem_act.1 hv1
-    have hw' : w ∈ coordFlag π (n - k) := by
-      refine mem_act.2 ⟨_, hv2, ?_⟩
-      rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
-    have := (fourierFlag_refl_inf_coordFlag hζ π k).le ⟨hw, hw'⟩
-    rw [mem_bot] at this ⊢
-    rw [this, mulVec_zero]
-  obtain ⟨b, hb, hWb⟩ := (isOpposite_stab_iff hW).2 htr
-  refine ⟨P * b, ?_, ?_⟩
-  · ext x
-    rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-    have : x ∈ stab (fun k : Fin (n + 1) => coordFlag π k) ↔ P⁻¹ * x * P ∈ borel ℂ n :=
-      mem_stab_act (V := fun k : Fin (n + 1) => stdFlag (k : ℕ))
-    rw [this, show (P * b)⁻¹ * x * (P * b) = b⁻¹ * (P⁻¹ * x * P) * b by group]
-    exact ⟨fun h => (borel ℂ n).mul_mem ((borel ℂ n).mul_mem (inv_mem hb) h) hb, fun h => by
-      simpa [mul_assoc] using (borel ℂ n).mul_mem ((borel ℂ n).mul_mem hb h) (inv_mem hb)⟩
-  · ext x
-    rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-    have hVW : V = fun k => act P (W k) := funext fun k => (act_act_inv P (V k)).symm
-    rw [hVW, mem_stab_act, hWb, Subgroup.mem_map_equiv, MulAut.conj_symm_apply,
-      show (P * b)⁻¹ * x * (P * b) = b⁻¹ * (P⁻¹ * x * P) * b by group]
+      (stab (fourierFlag ζ (Equiv.refl _))) :=
+  (GeneralLinearGroup.areOppositeBorels_coordinateFlag_iff
+    (isCompleteFlag_fourierFlag hζ (Equiv.refl _)) π).2
+    (fourierFlag_refl_inf_coordFlag hζ π)
 
 end Flags
+
+/-! ### The question of the letter in the language of lean-pool -/
+
+/-- `OpenProblems.AbelianVarieties.KostantAllPairsOppositeTypeA n`, the letter's question with both
+Borels varying, is the flag statement of lean-pool
+(`Matrix.GeneralLinearGroup.inf_coordinateFlag_eq_bot_iff_prime`) over `ℂ`: every complete flag
+stable under the weighted cyclic shift (`cyclicElement n c` is `Matrix.weightedCyclicShift n c`)
+meets every coordinate flag transversally. -/
+theorem kostantAllPairsOppositeTypeA_iff {n : ℕ} :
+    OpenProblems.AbelianVarieties.KostantAllPairsOppositeTypeA n ↔
+      ∀ c : Fin n → ℂ, (∀ i, c i ≠ 0) → ∀ π : Equiv.Perm (Fin n),
+        ∀ V : Fin (n + 1) → Submodule ℂ (Fin n → ℂ), GeneralLinearGroup.IsCompleteFlag V →
+          (∀ k, ∀ v ∈ V k, weightedCyclicShift n c *ᵥ v ∈ V k) →
+            ∀ k : Fin (n + 1), V k ⊓ GeneralLinearGroup.coordinateFlag π (n - k) = ⊥ := by
+  refine forall₂_congr fun c _ => forall_congr' fun π => forall_congr' fun V => ?_
+  constructor
+  · intro h hV hst k
+    rw [eq_bot_iff]
+    rintro v ⟨hv1, hv2⟩
+    exact (Submodule.mem_bot ℂ).2
+      (h hV.1 hV.2 hst k v hv1 (GeneralLinearGroup.mem_coordinateFlag.1 hv2))
+  · intro h hmono hdim hst k v hv hvan
+    exact (Submodule.mem_bot ℂ).1
+      ((h ⟨hmono, hdim⟩ hst k).le ⟨hv, GeneralLinearGroup.mem_coordinateFlag.2 hvan⟩)
 
 /-! ### The smallest failure: `n = 4` (Example 2.3) -/
 
@@ -446,7 +347,7 @@ theorem l₄_dotProduct_x₄ : l₄ ⬝ᵥ x₄ = 0 := by
 /-- `N = (e₁ + e₃) ⊗ (e₀* − e₂*)` is the matrix of the paper, and `N² = 0`. -/
 theorem N₄_eq : vecMulVec x₄ l₄ = !![0, 0, 0, 0; 1, 0, -1, 0; 0, 0, 0, 0; 1, 0, -1, 0] ∧
     vecMulVec x₄ l₄ * vecMulVec x₄ l₄ = 0 := by
-  refine ⟨?_, vecMulVec_mul_self l₄_dotProduct_x₄⟩
+  refine ⟨?_, GeneralLinearGroup.vecMulVec_mul_self_eq_zero l₄_dotProduct_x₄⟩
   ext i j
   fin_cases i <;> fin_cases j <;> simp [vecMulVec_apply, x₄, l₄]
 
@@ -460,7 +361,7 @@ theorem fourierVec_zero_two :
     fourierVec Complex.I (0 : Fin 4) = ![1, 1, 1, 1] ∧
       fourierVec Complex.I (2 : Fin 4) = ![1, -1, 1, -1] := by
   refine ⟨?_, ?_⟩ <;> funext j <;> fin_cases j <;>
-    simp [fourierVec, pow_succ, Complex.I_mul_I]
+    simp [GeneralLinearGroup.fourierVector, pow_succ, Complex.I_mul_I]
 
 /-- `e₁ + e₃ = (v₀ − v₂)/2` lies in the two-dimensional steps of both flags. -/
 theorem x₄_mem : x₄ ∈ coordFlag π₄ 2 ⊓ fourierFlag Complex.I σ₄ 2 := by
@@ -469,7 +370,8 @@ theorem x₄_mem : x₄ ∈ coordFlag π₄ 2 ⊓ fourierFlag Complex.I σ₄ 2 
   · refine (mem_span_range_iff_exists_fun ℂ).2 ⟨![1 / 2, -1 / 2], ?_⟩
     funext j
     fin_cases j <;>
-      simp [Fin.sum_univ_two, σ₄, x₄, fourierVec, pow_succ, Complex.I_mul_I] <;> norm_num
+      simp [Fin.sum_univ_two, σ₄, x₄, GeneralLinearGroup.fourierVector, pow_succ,
+        Complex.I_mul_I] <;> norm_num
 
 /-- `λ = e₀* − e₂*` vanishes on `V^σ_2 = ⟨v₀, v₂⟩`. -/
 theorem l₄_dotProduct_of_mem {v : Fin 4 → ℂ} (hv : v ∈ fourierFlag Complex.I σ₄ 2) :
@@ -478,7 +380,8 @@ theorem l₄_dotProduct_of_mem {v : Fin 4 → ℂ} (hv : v ∈ fourierFlag Compl
   | mem _ h =>
     obtain ⟨a, rfl⟩ := h
     fin_cases a <;>
-      simp [σ₄, l₄, fourierVec, dotProduct, Fin.sum_univ_four, pow_succ, Complex.I_mul_I]
+      simp [σ₄, l₄, GeneralLinearGroup.fourierVector, dotProduct, Fin.sum_univ_four, pow_succ,
+        Complex.I_mul_I]
   | zero => exact dotProduct_zero _
   | add _ _ _ _ h₁ h₂ => rw [dotProduct_add, h₁, h₂, add_zero]
   | smul a _ _ h => rw [dotProduct_smul, h, smul_zero]
