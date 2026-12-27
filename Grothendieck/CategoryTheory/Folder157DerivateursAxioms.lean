@@ -12,6 +12,8 @@ public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
 public import Mathlib.CategoryTheory.GuitartExact.KanExtension
 public import Mathlib.CategoryTheory.GuitartExact.Opposite
 public import Mathlib.CategoryTheory.Limits.IsConnected
+public import Mathlib.CategoryTheory.Localization.Prod
+public import Mathlib.CategoryTheory.Localization.Equivalence
 import Grothendieck.Attr
 
 /-!
@@ -32,6 +34,10 @@ have a terminal or initial object). The mate of the square of inverse images is 
 `TwoSquare.ranBaseChange` (resp. `lanBaseChange`) of the opposite square, which is invertible for
 Guitart exact squares with pointwise Kan extensions. Whether the mate is invertible does not
 depend on the choice of adjoints (`isIso_mateEquiv_of_adj`, `isIso_mateEquiv_symm_of_adj`).
+
+For a category with equivalences `(ℳ, Σ)`, `𝔻_{ℳ,Σ} = ofLocalization W` satisfies **Der 1** as
+soon as `Σ` contains the identities (`ofLocalization_der1`), by Mathlib's localisation of a
+product (`Functor.IsLocalization.prod`).
 -/
 
 @[expose] public section
@@ -321,6 +327,83 @@ theorem ofCategory_isDerivator [HasLimitsOfSize.{u, u} M] [HasColimitsOfSize.{u,
   ⟨ofCategory_isLeftDerivator M, ofCategory_isRightDerivator M⟩
 
 end OfCategoryDer4
+
+/-! ## Der 1 for `𝔻_{ℳ,Σ}` -/
+
+section OfLocalizationDer1
+
+open Localization.Construction
+
+variable {M : Type w} [Category.{w'} M] (W : MorphismProperty M)
+
+/-- `Σ_I` contains the identities when `Σ` does. -/
+instance sigmaI_containsIdentities [W.ContainsIdentities] (I : Type u) [SmallCategory I] :
+    (sigmaI W I).ContainsIdentities :=
+  ⟨fun _ _ => W.id_mem _⟩
+
+/-- `ℳ(I ⊔ J) ≌ ℳ(I) × ℳ(J)`. -/
+noncomputable def sumFunctorEquiv (I J : Type u) [SmallCategory I] [SmallCategory J] :
+    ((I ⊕ J)ᵒᵖ ⥤ M) ≌ (Iᵒᵖ ⥤ M) × (Jᵒᵖ ⥤ M) :=
+  (sumOpEquiv I J).congrLeft.trans (Sum.functorEquiv Iᵒᵖ Jᵒᵖ M)
+
+/-- `𝔻_{ℳ,Σ}(I ⊔ J) → 𝔻_{ℳ,Σ}(I) × 𝔻_{ℳ,Σ}(J)` is an equivalence when `Σ` contains the
+identities: the localisation of a product is the product of the localisations. -/
+theorem ofLocalization_der1_sum [W.ContainsIdentities] (I J : Type u) [SmallCategory I]
+    [SmallCategory J] :
+    (Functor.prod' (locMap W (Sum.inl_ I J)) (locMap W (Sum.inr_ I J))).IsEquivalence := by
+  let E := sumFunctorEquiv (M := M) I J
+  let L₂ := (sigmaI W I).Q.prod (sigmaI W J).Q
+  have hF : ((sigmaI W I).prod (sigmaI W J)).IsInvertedBy (E.inverse ⋙ (sigmaI W (I ⊕ J)).Q) :=
+    fun _ _ φ hφ => MorphismProperty.Q_inverts _ _ (by
+      rintro ⟨k | k⟩
+      · exact hφ.1 (op k)
+      · exact hφ.2 (op k))
+  let F' := Localization.lift _ hF L₂
+  let G' := Functor.prod' (locMap W (Sum.inl_ I J)) (locMap W (Sum.inr_ I J))
+  have he : (sigmaI W (I ⊕ J)).Q ⋙ G' = E.functor ⋙ L₂ := by
+    change Functor.prod' ((sigmaI W (I ⊕ J)).Q ⋙ locMap W (Sum.inl_ I J))
+      ((sigmaI W (I ⊕ J)).Q ⋙ locMap W (Sum.inr_ I J)) = _
+    rw [locMap_fac, locMap_fac]
+    rfl
+  let e : (sigmaI W (I ⊕ J)).Q ⋙ G' ≅ E.functor ⋙ L₂ := eqToIso he
+  have : Localization.Lifting (sigmaI W (I ⊕ J)).Q (sigmaI W (I ⊕ J)) (E.functor ⋙ L₂) G' :=
+    ⟨e⟩
+  exact CategoryTheory.Localization.isEquivalence (sigmaI W (I ⊕ J)).Q (sigmaI W (I ⊕ J)) L₂
+    ((sigmaI W I).prod (sigmaI W J)) (E.functor ⋙ L₂) G' (E.inverse ⋙ (sigmaI W (I ⊕ J)).Q) F'
+    (Functor.associator _ _ _ ≪≫
+      isoWhiskerLeft E.functor
+        (Localization.Lifting.iso L₂ ((sigmaI W I).prod (sigmaI W J)) _ F') ≪≫
+      (Functor.associator _ _ _).symm ≪≫ isoWhiskerRight E.unitIso.symm _ ≪≫
+      Functor.leftUnitor _)
+    (Functor.associator _ _ _ ≪≫ isoWhiskerLeft E.inverse e ≪≫
+      (Functor.associator _ _ _).symm ≪≫ isoWhiskerRight E.counitIso _ ≪≫
+      Functor.leftUnitor _)
+
+/-- `𝔻_{ℳ,Σ}(∅)` is the final category. -/
+theorem ofLocalization_der1_empty :
+    (Functor.star.{0} (sigmaI W (Discrete PEmpty.{u + 1})).Localization).IsEquivalence := by
+  have hW : sigmaI W (Discrete PEmpty.{u + 1}) ≤ MorphismProperty.isomorphisms _ :=
+    fun _ _ φ _ => by
+      have : ∀ x, IsIso (φ.app x) := fun x => x.unop.as.elim
+      exact NatIso.isIso_of_isIso_app φ
+  have : (𝟭 _).IsLocalization (sigmaI W (Discrete PEmpty.{u + 1})) :=
+    Functor.IsLocalization.for_id _ hW
+  have : (sigmaI W (Discrete PEmpty.{u + 1})).Q.IsEquivalence :=
+    Functor.isEquivalence_of_iso (F := (CategoryTheory.Localization.uniq (𝟭 _)
+      (sigmaI W (Discrete PEmpty.{u + 1})).Q (sigmaI W (Discrete PEmpty.{u + 1}))).functor)
+      ((Functor.leftUnitor _).symm ≪≫ CategoryTheory.Localization.compUniqFunctor _ _ _)
+  have : ((sigmaI W (Discrete PEmpty.{u + 1})).Q ⋙ Functor.star.{0} _).IsEquivalence :=
+    ofCategory_der1_empty.{w', w, u} M
+  exact Functor.isEquivalence_of_comp_left (sigmaI W (Discrete PEmpty.{u + 1})).Q _
+
+/-- `𝔻_{ℳ,Σ}` satisfies **Der 1** (p. 36) when `Σ` contains the identities. The page takes `Σ`
+saturated (« supposant maintenant Σ saturé »), which implies this. -/
+@[montpellier "157-1, 36"]
+theorem ofLocalization_der1 [W.ContainsIdentities] :
+    (ofLocalization (M := M) W : Prederivator.{_, _, u}).Der1 :=
+  ⟨fun I J _ _ => ofLocalization_der1_sum W I J, ofLocalization_der1_empty W⟩
+
+end OfLocalizationDer1
 
 end Prederivator
 
