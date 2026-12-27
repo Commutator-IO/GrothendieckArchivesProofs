@@ -429,7 +429,10 @@ def torusSetoid : Setoid PeriodPair where
   r L L' := Nonempty (Diffeomorph 𝓘(ℂ) 𝓘(ℂ) (Torus L) (Torus L') ω)
   iseqv := ⟨fun _ => ⟨Diffeomorph.refl _ _ _⟩, fun ⟨f⟩ => ⟨f.symm⟩, fun ⟨f⟩ ⟨g⟩ => ⟨f.trans g⟩⟩
 
-/-- The isomorphism classes of complex tori correspond to the points of `ℍ/SL(2, ℤ)`. -/
+/-- The isomorphism classes of complex tori correspond to the points of `ℍ/SL(2, ℤ)`. This is the
+case of type `(1, 1)` over `ℂ` of (80), page 255, for the holomorphic isomorphisms; the model, the
+complex tori `ℂ/𝔓`, is ours. In (82), page 256, the quotient is by the whole group `Γ_{1,1}`, which
+also contains the classes reversing the orientation. -/
 def moduliEquiv : MulAction.orbitRel.Quotient SL(2, ℤ) ℍ ≃ Quotient torusSetoid :=
   Equiv.ofBijective
     (Quotient.lift (fun τ => Quotient.mk torusSetoid (lat τ)) fun τ τ' h => by
@@ -497,7 +500,8 @@ def coarseEquiv : MulAction.orbitRel.Quotient SL(2, ℤ) ℍ ≃ ℂ :=
 
 /-- `ℍ/SL(2, ℤ)` is homeomorphic to `ℂ`, by `j`. With `moduliEquiv`, this is for the complex points
 the isomorphism (54) of page 562 between the coarse moduli space of type `(1, 1)` and the affine
-line; the page states it over `ℤ`. -/
+line; the page states it over `ℤ`. The page also states the uniqueness of the isomorphism, once `0`
+and the sign are fixed (see `j_special`); it is not treated. -/
 @[montpellier "140-2, 562"]
 def coarseHomeo : MulAction.orbitRel.Quotient SL(2, ℤ) ℍ ≃ₜ ℂ :=
   Equiv.toHomeomorphOfContinuousOpen coarseEquiv
@@ -1002,8 +1006,8 @@ theorem nonempty_mulEquiv_iff (L : PeriodPair) (n : ℕ) :
     exact ⟨mulEquivOfCyclicCardEq (h.trans (Nat.card_zmod n).symm)⟩
 
 /-- **Page 562**, over `ℂ`: the elliptic curves whose group of automorphisms is `ℤ/6` are those with
-`j = 0`, and those with the group `ℤ/4` are at the value `2^a·3^b`, `a, b ≥ 1`, of `j`. The text
-of the page does not give the exponents; they are `a = 6` and `b = 3`. -/
+`j = 0`, and those with the group `ℤ/4` are at the value `2^a·3^b`, `a, b ≥ 1`, of `j`. The page
+does not give `a`; a margin gives `b = 3`, which page 563 proves. Here `a = 6`. -/
 @[montpellier "140-2, 562"]
 theorem j_special (L : PeriodPair) :
     (j L = 0 ↔ Nonempty (PointedAut L ≃* Multiplicative (ZMod 6))) ∧

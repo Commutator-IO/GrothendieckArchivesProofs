@@ -29,7 +29,7 @@ statements are not on the page.
 
 ## References
 
-* A. Grothendieck, folder 88, p. 11; transcription `transcripts/88/batch-01.fr.tex`
+* A. Grothendieck, folder 88, p. 11, facsimile; transcription `transcripts/88/batch-01.fr.tex`
 -/
 
 @[expose] public noncomputable section

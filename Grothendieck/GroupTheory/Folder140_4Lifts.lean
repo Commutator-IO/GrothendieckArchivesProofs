@@ -217,7 +217,8 @@ lemma fst_lift (p : Lifts ρ) (i : I) (t : ℝ) (z : Circle) :
   (congrArg Prod.fst (isLiftS_lift p (i, t))).trans (fst_const _ _ _ _)
 
 /-- Page 226, « NB »: origins `tᵢ` of the lines being chosen, for `u ∈ G` a lift is given by the
-points `yᵢ` over the images by `u` of the origins, which are arbitrary. -/
+points `yᵢ` over the images by `u` of the origins, which are arbitrary. The page takes the origins
+on the circles; one must also choose points over them, here the `tᵢ`. -/
 @[montpellier "140-4, 226"]
 theorem existsUnique_lift (u : G) (t₀ : I → ℝ) (y : I → I × ℝ)
     (h : ∀ i, covS (y i) = ρ u (i, cov (t₀ i))) :
@@ -642,7 +643,9 @@ lemma isOpenMap_proj (hρ : Continuous fun q : G × (I × Circle) => ρ q.1 q.2)
     _ = map proj (map S (𝓝 (proj p))) := map_map.symm
     _ ≤ map proj (𝓝 p) := map_mono hSp
 
-/-- `G~ → G` is a covering of `G` with group `T₀^I`, page 225. -/
+/-- `G~ → G` is a covering of `G` with group `T₀^I`, page 225. The sentence of the page has
+the arrow the other way (`G → G~`, `G` a covering of `G~`), a slip; the sequence (6) which follows
+it has the direction proved here. -/
 @[montpellier "140-4, 225"]
 theorem isQuotientCoveringMap_proj [IsTopologicalGroup G]
     (hρ : Continuous fun q : G × (I × Circle) => ρ q.1 q.2) :
