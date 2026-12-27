@@ -32,8 +32,9 @@ segments reverse the order.
   `D y` from `(−1/8, y)` to `(1/8, y)` are linked by the relation `R` of page 16, extremity to
   extremity, as `y` runs from `0` to `1`. Then `g` carries the lower end of `D 0` to the upper end
   of `D 1 = D 0`. So the two extremities of one segment are in the same class. The Théorème of
-  pages 15–17 fails, and so does the axiom the page proposes in its place
-  (`Data.Axioms.orientable_iff`).
+  pages 15–17, which the page puts forward with a reserve (« Si c'était faux, il faudrait le
+  mettre en axiome »), fails for this model, and so does the axiom the page would posit in its
+  place (`Data.Axioms.orientable_iff`).
 -/
 
 @[expose] public section
@@ -817,8 +818,8 @@ theorem not_orientable : ¬ model.Orientable := by
   refine hends (mk (D 0)) (pr (lo 0)) (pr (hi 0)) _ _ (fun h' => ?_) h
   exact (D 0).property.ne (eq_of_mem (fst_mem _) (snd_mem _) h')
 
-/-- **Pages 15–17, Théorème** (1.6): it fails. The Möbius band is a regular connected model of
-F1–F5 and F′3 that is not orientable. -/
+/-- **Pages 15–17, Théorème** (1.6), put forward with a reserve on the page: it fails for the
+Möbius band, a regular connected model of F1–F5 and F′3 that is not orientable. -/
 @[montpellier "156-1, 15–17"]
 theorem not_theorem16 : ¬ model.Theorem16 :=
   fun h => not_orientable (h axioms isRegularModel isConnectedModel)
