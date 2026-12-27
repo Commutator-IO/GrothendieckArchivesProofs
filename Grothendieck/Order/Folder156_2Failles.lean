@@ -64,12 +64,14 @@ transcriptions read page 1 (ours with doubt); the modernised reading drops the w
   `lemmeP6Page_false`, with `Z = ℚ`, `Z' = Z'' = {0}` (`not_hasConeNbhd_rat`). `lemme_p6`: with
   `Z = Z' ∪ Z''` (the reading's addition, as the lemma is used), `c` has a conical neighbourhood
   in `Z` iff it has one in `Z'` and in `Z''`, both directions.
-* **Page 2, NB (1) — proved, with a separation hypothesis; false without.** `regImm_local`: for a
+* **Page 2, NB (1) — proved, with a separation hypothesis.** `regImm_local`: for a
   neighbourhood `X'` of `A` in `X`, `A` is regularly immersed in `X` iff it is in `X'`, when `X/A`
   is Hausdorff. From `X` down to any `Y ⊆ X` containing an open neighbourhood of `A` no hypothesis
   is needed (`regImm_of_relOpen`, `regImm_of_relOpen_subset`); the converse uses that a compact
-  part of `X/A` is closed there (`regImm_of_relOpen'`), and fails without separation
-  (`regImm_local_false`: in the Sierpiński space `Prop`, `A = X' = {True}`, `X = univ`).
+  part of `X/A` is closed there (`regImm_of_relOpen'`). The locality as stated, for arbitrary
+  spaces, fails without separation (`regImm_local_fails_sierpinski`: the Sierpiński space,
+  `A = X' = {True}` open); the page's setting (separated spaces, `A` not open, as for the ends of a
+  faille) is not settled.
 * **2.3, page 7 — proved.** `lemme_p7`: for lieux `C ≠ D` of `F` distinct from the ends, `D` is a
   lieu of `F_{B,C}` iff `C` is a lieu of `F_{A,D}`, and the same with `A`, `B` exchanged — for the
   lieux of page 4. `lemme_p7_reg`: the same for the lieux of page 6, with no separation
@@ -187,9 +189,10 @@ and the transitivity of `≤` on the lieux of page 6 use (`lemme_p7_reg`, `lieuL
 `prop_p9_order_a`, no separation). Upwards, from an open `X'` to `X`, it is formalised as
 `regImm_local` with `X/A` Hausdorff, which the page does not state: `IsConeNbhd` asks the
 neighbourhood closed in `X/A`, and a conical neighbourhood in `X'/A`, compact, is closed in `X/A`
-once `X/A` is Hausdorff. Without separation it fails (`regImm_local_false`, the Sierpiński space,
-with `A` open; for `A` not open, an end of a segment doubled by a point, see `regImm_local`, not
-formalised). For `x` interior the reading's sketch fails
+once `X/A` is Hausdorff. As stated, for arbitrary spaces, it fails without separation
+(`regImm_local_fails_sierpinski`, the Sierpiński space, `A` open); the page's setting (separated
+spaces, `A` not open) is not settled (an end of a segment doubled by a point, see `regImm_local`,
+is a sketch, not formalised). For `x` interior the reading's sketch fails
 (the frame, the cross). Book V does not cite folder
 156-2; no proof is taken from it.
 
@@ -1768,10 +1771,12 @@ theorem regImm_of_relOpen' [T2Space (Contract X A)] (h : X' ⊆ X) (hA : A ⊆ X
 `X`, `A` is regularly immersed in `X` iff it is in `X'`, when `X/A` is Hausdorff. The page states
 no separation hypothesis; it is used once, to see that a conical neighbourhood in `X'/A` stays
 closed in `X/A` (from `X` to an open `X'` none is needed, `regImm_of_relOpen`). Some separation is
-needed: without it the passage from `X'` to `X` fails (`regImm_local_false`, the Sierpiński space;
-likewise, not formalised, in a segment whose end `1 = A` is doubled by a point `p`, where `A` is
-regularly immersed in `X' = ]1/2, 1]` but every closed neighbourhood of `1` in `X` contains `p`).
-For `X'` not open, `X'/A` is reached through the open `X' ∩ O`. -/
+needed for the statement as given, for arbitrary spaces: without it the passage from `X'` to `X`
+fails (`regImm_local_fails_sierpinski`, the Sierpiński space, `A` open); the page's setting is not
+settled (a sketch, not formalised, with `A` not open: a segment whose end `1 = A` is doubled by
+a point `p`, where `A` is regularly immersed in `X' = ]1/2, 1]` but every closed neighbourhood of
+`1` in `X` contains `p`; there `X` is not separated). For `X'` not open, `X'/A` is reached
+through the open `X' ∩ O`. -/
 @[montpellier "156-2, 2"]
 theorem regImm_local [T2Space (Contract X A)] (h : X' ⊆ X) (hA : A ⊆ X')
     (hN : ∃ O, IsOpen O ∧ A ⊆ O ∧ X ∩ O ⊆ X') : RegImm X A ↔ RegImm X' A := by
@@ -4933,12 +4938,15 @@ theorem sierpinski_true_mem {P : Set (univ : Set Prop)} (hP : IsOpen P)
   rw [this]
   trivial
 
-/-- **The locality of regular immersion (page 2, NB (1)) fails without separation.** In the
+/-- **The locality of regular immersion (page 2, NB (1)), as stated for arbitrary spaces, fails
+without separation.** In the
 Sierpiński space `Prop` (open parts `∅`, `{True}`, `univ`), `A = {True}` is regularly immersed in
 its open neighbourhood `X' = A` (`X'/A` is a point, the cone on the empty space), but not in
 `X = univ`: every closed neighbourhood of the point `a` of `X/A` contains the point `False`, every
 neighbourhood of which contains `a`, while in a cone the vertex and any other point have disjoint
-neighbourhoods (the level). Here `X/A` is not Hausdorff and `A` is open in `X`. -/
+neighbourhoods (the level). Here `X/A` is not Hausdorff and `A` is open in `X`, which the ends of
+a faille are not (`FailleABC.fi_a`); the page's setting is not settled. Alias:
+`regImm_local_fails_sierpinski`. -/
 @[montpellier "156-2, 2"]
 theorem regImm_local_false : ¬ ∀ X X' A : Set Prop, X' ⊆ X → A ⊆ X' →
     (∃ O, IsOpen O ∧ A ⊆ O ∧ X ∩ O ⊆ X') → (RegImm X A ↔ RegImm X' A) := by
@@ -5008,6 +5016,14 @@ theorem regImm_local_false : ¬ ∀ X X' A : Set Prop, X' ⊆ X → A ⊆ X' →
   rw [hGφ] at this
   change Cone.lev c / 2 < 0 at this
   linarith
+
+/-- **Locality as stated fails without separation, in the Sierpiński space, `A` open** (the same
+statement as `regImm_local_false`): `A = X' = {True}` is regularly immersed in `X'`, not in
+`X = univ`. The page's setting (separated spaces, `A` not open) is not settled. -/
+@[montpellier "156-2, 2"]
+theorem regImm_local_fails_sierpinski : ¬ ∀ X X' A : Set Prop, X' ⊆ X → A ⊆ X' →
+    (∃ O, IsOpen O ∧ A ⊆ O ∧ X ∩ O ⊆ X') → (RegImm X A ↔ RegImm X' A) :=
+  regImm_local_false
 
 variable {Z : Type u} [TopologicalSpace Z]
 
