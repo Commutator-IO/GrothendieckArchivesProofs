@@ -915,6 +915,214 @@ theorem IsTriple.cnAt_add_period (T : IsTriple L a b c) (m n : ℤ) (z : ℂ) :
 
 end Triple
 
+/-! ### Legendre's relation (pages 62 and 80) -/
+
+section Legendre
+
+/-- One side of the parallelogram. `X`, `Y` are the coordinates in the basis `p`, `q`; `ℓ` is an
+even primitive of `ζ − 1/z = E` on `|X|, |Y| < 1`; `ζ(z + p) = ζz + η`. Then, with
+`A = (p + q)/2` and `B = (q − p)/2`, `ℓ(A) − ℓ(B) + log(A/(−B)) = ηq/2`: the integral of `ζ`
+along the side is followed by a continuous logarithm. -/
+theorem legendre_side {p q η : ℂ} {X Y : ℂ →L[ℝ] ℝ} (hXp : X p = 1) (hXq : X q = 0)
+    (hYp : Y p = 0) (hYq : Y q = 1) {ℓ E : ℂ → ℂ}
+    (hℓ : ∀ z, |X z| < 1 → |Y z| < 1 → HasDerivAt ℓ (E z) z) (heven : ∀ z, |X z| < 1 →
+      |Y z| < 1 → ℓ (-z) = ℓ z)
+    (hE : ∀ z, X z ∈ Set.Ioo (-1) 0 → |Y z| < 1 →
+      E (z + p) + 1 / (z + p) = E z + 1 / z + η) :
+    ℓ ((p + q) / 2) - ℓ ((q - p) / 2) + log ((p + q) / 2 / -((q - p) / 2)) = η * q / 2 := by
+  have half : ∀ (F : ℂ →L[ℝ] ℝ) (z : ℂ), F (z / 2) = F z / 2 := by
+    intro F z
+    rw [show z / 2 = (1 / 2 : ℝ) • z by rw [Complex.real_smul]; push_cast; ring, map_smul,
+      smul_eq_mul]
+    ring
+  set V : Set ℂ := {z | X z ∈ Set.Ioo (-1) 0 ∧ |Y z| < 1} with hV
+  have hVo : IsOpen V := ((isOpen_Ioo).preimage X.continuous).inter
+    (isOpen_lt (continuous_abs.comp Y.continuous) continuous_const)
+  have hVc : Convex ℝ V := by
+    have h1 : Convex ℝ (X ⁻¹' Set.Ioo (-1) 0) := (convex_Ioo _ _).is_linear_preimage X.isLinear
+    have h2 : Convex ℝ (Y ⁻¹' Set.Ioo (-1) 1) := (convex_Ioo _ _).is_linear_preimage Y.isLinear
+    convert h1.inter h2 using 1
+    ext z
+    simp [hV, abs_lt]
+  set F : ℂ → ℂ := fun z => ℓ (z + p) - ℓ z + log ((z + p) / -z) - η * z with hF
+  have hd : ∀ z ∈ V, HasDerivAt F 0 z := by
+    rintro z ⟨hx, hy⟩
+    have hx' : X (z + p) = X z + 1 := by rw [map_add, hXp]
+    have hy' : Y (z + p) = Y z := by rw [map_add, hYp, add_zero]
+    have hz0 : z ≠ 0 := by rintro rfl; simp at hx
+    have hzp : z + p ≠ 0 := by
+      intro h; rw [h, map_zero] at hx'; linarith [hx.1]
+    have h1 := (hℓ (z + p) (by rw [hx', abs_lt]; constructor <;> linarith [hx.1, hx.2])
+      (by rwa [hy'])).comp_add_const z p
+    have h2 := hℓ z (by rw [abs_lt]; constructor <;> linarith [hx.1, hx.2]) hy
+    have hs : (z + p) / -z ∈ slitPlane := by
+      rw [mem_slitPlane_iff_not_le_zero]
+      intro hle
+      obtain ⟨h3, h4⟩ := Complex.le_def.1 hle
+      have h5 : ((((z + p) / -z).re : ℝ) : ℂ) = (z + p) / -z :=
+        Complex.ext (by simp) (by simpa using h4.symm)
+      have h6 : z + p = (-((z + p) / -z).re : ℝ) • z := by
+        rw [Complex.real_smul, ofReal_neg, h5]
+        field_simp
+      have h7 := congrArg X h6
+      rw [map_smul, smul_eq_mul, hx'] at h7
+      have h8 : ((z + p) / -z).re ≤ 0 := by simpa using h3
+      nlinarith [hx.1, hx.2]
+    have h3 := (((hasDerivAt_id z).add_const p).div (hasDerivAt_id z).neg
+      (neg_ne_zero.2 hz0)).clog hs
+    have h4 := ((h1.sub h2).add h3).sub ((hasDerivAt_id z).const_mul η)
+    refine h4.congr_deriv ?_
+    have h5 := hE z hx hy
+    have h6 : (z + p) / -z ≠ 0 := div_ne_zero hzp (neg_ne_zero.2 hz0)
+    simp only [id, Pi.neg_apply, Pi.div_apply]
+    have h7 : (1 * -z - (z + p) * -1) / (-z) ^ 2 / ((z + p) / -z) = 1 / (z + p) - 1 / z := by
+      field_simp
+      ring
+    rw [h7]
+    linear_combination h5
+  have hconst := hVo.is_const_of_deriv_eq_zero hVc.isPreconnected (f := F)
+    (fun z hz => (hd z hz).differentiableAt.differentiableWithinAt)
+    (fun z hz => (hd z hz).deriv) (x := (q - p) / 2) (y := -(p / 2))
+    ⟨by rw [half, map_sub, hXp, hXq]; norm_num, by rw [half, map_sub, hYp, hYq]; norm_num⟩
+    ⟨by rw [map_neg, half, hXp]; norm_num, by rw [map_neg, half, hYp]; norm_num⟩
+  have hp0 : p ≠ 0 := by rintro rfl; simp at hXp
+  simp only [hF] at hconst
+  rw [show (q - p) / 2 + p = (p + q) / 2 by ring, show -(p / 2) + p = p / 2 by ring, neg_neg,
+    heven (p / 2) (by rw [half, hXp]; norm_num) (by rw [half, hYp]; norm_num),
+    div_self (div_ne_zero hp0 two_ne_zero), Complex.log_one] at hconst
+  linear_combination hconst
+
+/-- `log w − log(−w) = πi` for `w` in the upper half-plane. -/
+theorem log_sub_log_neg {w : ℂ} (hw : 0 < w.im) : log w - log (-w) = π * I := by
+  rw [log, log, norm_neg, arg_neg_eq_arg_sub_pi_of_im_pos hw]
+  push_cast
+  ring
+
+/-- Legendre's relation for the periods `2ω₁`, `2ω₂` of `L`, with `(ω₁, ω₂)` direct. -/
+theorem legendre_period (L : PeriodPair) (h : 0 < (L.ω₂ / L.ω₁).im) :
+    quasiPeriod L L.ω₁ * L.ω₂ - quasiPeriod L L.ω₂ * L.ω₁ = 2 * π * I := by
+  set X : ℂ →L[ℝ] ℝ := LinearMap.toContinuousLinearMap (L.basis.coord 0) with hX
+  set Y : ℂ →L[ℝ] ℝ := LinearMap.toContinuousLinearMap (L.basis.coord 1) with hY
+  have hX1 : X L.ω₁ = 1 := by
+    have : L.basis.coord 0 (L.basis 0) = 1 := by
+      rw [Module.Basis.coord_apply, Module.Basis.repr_self]; simp
+    rwa [L.basis_zero] at this
+  have hX2 : X L.ω₂ = 0 := by
+    have : L.basis.coord 0 (L.basis 1) = 0 := by
+      rw [Module.Basis.coord_apply, Module.Basis.repr_self]; simp
+    rwa [L.basis_one] at this
+  have hY1 : Y L.ω₁ = 0 := by
+    have : L.basis.coord 1 (L.basis 0) = 0 := by
+      rw [Module.Basis.coord_apply, Module.Basis.repr_self]; simp
+    rwa [L.basis_zero] at this
+  have hY2 : Y L.ω₂ = 1 := by
+    have : L.basis.coord 1 (L.basis 1) = 1 := by
+      rw [Module.Basis.coord_apply, Module.Basis.repr_self]; simp
+    rwa [L.basis_one] at this
+  set U : Set ℂ := {z | |X z| < 1 ∧ |Y z| < 1} with hU
+  have hUl : ∀ z ∈ U, z ∈ L.lattice → z = 0 := by
+    rintro z ⟨h1, h2⟩ hz
+    obtain ⟨m, n, rfl⟩ := PeriodPair.mem_lattice.1 hz
+    have e : ∀ F : ℂ →L[ℝ] ℝ, F (m * L.ω₁ + n * L.ω₂) = m * F L.ω₁ + n * F L.ω₂ := by
+      intro F
+      rw [map_add, show (m : ℂ) * L.ω₁ = (m : ℝ) • L.ω₁ by simp,
+        show (n : ℂ) * L.ω₂ = (n : ℝ) • L.ω₂ by simp, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+    rw [e, hX1, hX2, mul_one, mul_zero, add_zero] at h1
+    rw [e, hY1, hY2, mul_one, mul_zero, zero_add] at h2
+    have hm : m = 0 := by rw [← Int.abs_lt_one_iff]; exact_mod_cast h1
+    have hn : n = 0 := by rw [← Int.abs_lt_one_iff]; exact_mod_cast h2
+    simp [hm, hn]
+  have hUo : IsOpen U := (isOpen_lt (continuous_abs.comp X.continuous) continuous_const).inter
+    (isOpen_lt (continuous_abs.comp Y.continuous) continuous_const)
+  have hUc : Convex ℝ U := by
+    have h1 : Convex ℝ (X ⁻¹' Set.Ioo (-1) 1) := (convex_Ioo _ _).is_linear_preimage X.isLinear
+    have h2 : Convex ℝ (Y ⁻¹' Set.Ioo (-1) 1) := (convex_Ioo _ _).is_linear_preimage Y.isLinear
+    convert h1.inter h2 using 1
+    ext z
+    simp [hU, abs_lt]
+  have h0U : (0 : ℂ) ∈ U := by simp [hU]
+  have hUs : U ⊆ ((L.lattice : Set ℂ) \ {0})ᶜ := fun z hz h => h.2 (hUl z hz h.1)
+  obtain ⟨ℓ, hℓ⟩ := hUc.exists_forall_hasDerivWithinAt ((differentiableOn_zetaExcept L).mono hUs)
+  have hℓ' : ∀ z ∈ U, HasDerivAt ℓ (zetaExcept L z) z := fun z hz =>
+    (hℓ z hz).hasDerivAt (hUo.mem_nhds hz)
+  have hUneg : ∀ z ∈ U, -z ∈ U := by
+    rintro z ⟨h1, h2⟩
+    exact ⟨by rwa [map_neg, abs_neg], by rwa [map_neg, abs_neg]⟩
+  have heven : ∀ z ∈ U, ℓ (-z) = ℓ z := by
+    intro z hz
+    have hd : ∀ z ∈ U, HasDerivAt (fun z => ℓ (-z) - ℓ z) 0 z := by
+      intro z hz
+      have h1 := (hℓ' (-z) (hUneg z hz)).comp z (hasDerivAt_neg z)
+      refine (h1.sub (hℓ' z hz)).congr_deriv ?_
+      rw [zetaExcept_neg]; ring
+    have := hUo.is_const_of_deriv_eq_zero hUc.isPreconnected
+      (fun z hz => (hd z hz).differentiableAt.differentiableWithinAt)
+      (fun z hz => (hd z hz).deriv) hz h0U
+    simp only [neg_zero, sub_self] at this
+    exact sub_eq_zero.1 this
+  have hz : ∀ {p : ℂ}, p ∈ L.lattice → ∀ z ∉ L.lattice,
+      zetaExcept L (z + p) + 1 / (z + p) = zetaExcept L z + 1 / z + quasiPeriod L p := by
+    intro p hp z hz
+    have := weierstrassZeta_add L hp hz
+    rw [weierstrassZeta, weierstrassZeta] at this
+    linear_combination this
+  have s1 := legendre_side (η := quasiPeriod L L.ω₁) hX1 hX2 hY1 hY2 (fun z h1 h2 => hℓ' z ⟨h1, h2⟩)
+    (fun z h1 h2 => heven z ⟨h1, h2⟩) (fun z h1 h2 => hz L.ω₁_mem_lattice z fun hl => by
+      rw [hUl z ⟨by rw [abs_lt]; constructor <;> linarith [h1.1, h1.2], h2⟩ hl] at h1
+      simp at h1)
+  have s2 := legendre_side (η := quasiPeriod L L.ω₂) hY2 hY1 hX2 hX1 (fun z h1 h2 => hℓ' z ⟨h2, h1⟩)
+    (fun z h1 h2 => heven z ⟨h2, h1⟩) (fun z h1 h2 => hz L.ω₂_mem_lattice z fun hl => by
+      rw [hUl z ⟨h2, by rw [abs_lt]; constructor <;> linarith [h1.1, h1.2]⟩ hl] at h1
+      simp at h1)
+  have hB : (L.ω₂ - L.ω₁) / 2 ∈ U := by
+    have half : ∀ (F : ℂ →L[ℝ] ℝ) (z : ℂ), F (z / 2) = F z / 2 := by
+      intro F z
+      rw [show z / 2 = (1 / 2 : ℝ) • z by rw [Complex.real_smul]; push_cast; ring, map_smul,
+        smul_eq_mul]
+      ring
+    constructor
+    · rw [half, map_sub, hX1, hX2]; norm_num
+    · rw [half, map_sub, hY1, hY2]; norm_num
+  have h1 := Folder62Classical.ω₁_ne_zero L
+  set τ := L.ω₂ / L.ω₁ with hτ
+  have h2 : L.ω₂ = τ * L.ω₁ := by rw [hτ, div_mul_cancel₀ _ h1]
+  have hτ1 : 1 - τ ≠ 0 := by
+    intro h3
+    have := congrArg Complex.im h3
+    simp only [sub_im, one_im, zero_im] at this
+    linarith
+  have hw : (L.ω₁ + L.ω₂) / 2 / -((L.ω₂ - L.ω₁) / 2) = (1 + τ) / (1 - τ) := by
+    rw [h2, show -((τ * L.ω₁ - L.ω₁) / 2) = (1 - τ) * (L.ω₁ / 2) by ring,
+      show (L.ω₁ + τ * L.ω₁) / 2 = (1 + τ) * (L.ω₁ / 2) by ring,
+      mul_div_mul_right _ _ (div_ne_zero h1 two_ne_zero)]
+  have hw' : (L.ω₂ + L.ω₁) / 2 / -((L.ω₁ - L.ω₂) / 2) = -((1 + τ) / (1 - τ)) := by
+    rw [← hw, show (L.ω₁ - L.ω₂) / 2 = -((L.ω₂ - L.ω₁) / 2) by ring, div_neg, add_comm L.ω₂,
+      ← div_neg]
+  have him : 0 < ((1 + τ) / (1 - τ)).im := by
+    rw [Complex.div_im, ← sub_div]
+    refine div_pos ?_ (Complex.normSq_pos.2 hτ1)
+    simp only [add_im, one_im, sub_re, one_re, add_re, sub_im]
+    linarith
+  rw [hw] at s1
+  rw [hw', show (L.ω₁ - L.ω₂) / 2 = -((L.ω₂ - L.ω₁) / 2) by ring, heven _ hB,
+    add_comm L.ω₂ L.ω₁] at s2
+  linear_combination 2 * (s2 - s1) + 2 * log_sub_log_neg him
+
+/-- **Page 62** (« On établit par une intégration de `∫ζz dz` sur un contour convenable
+`ω₂η₁ − ω₁η₂ = πi/2` ») and **page 80, (11)**: Legendre's relation, for `(ω₁, ω₂)` direct, as
+p. 80 says. The proof integrates `ζ` along two sides of the parallelogram of the periods centred
+at `0`, where `ζ − 1/z` has a primitive, and follows the logarithm. -/
+@[montpellier "62, 62", montpellier "62, 80"]
+theorem p62_legendre (L : PeriodPair) (h : 0 < (L.ω₂ / L.ω₁).im) :
+    L.ω₂ / 2 * weierstrassZeta L (L.ω₁ / 2) - L.ω₁ / 2 * weierstrassZeta L (L.ω₂ / 2) =
+      π * I / 2 := by
+  have h1 := legendre_period L h
+  rw [quasiPeriod_eq_two_mul L L.ω₁_mem_lattice L.ω₁_div_two_notMem_lattice,
+    quasiPeriod_eq_two_mul L L.ω₂_mem_lattice L.ω₂_div_two_notMem_lattice] at h1
+  linear_combination h1 / 4
+
+end Legendre
+
 /-! ### The functions of the pages: the half-periods `ω₁`, `ω₂`, `ω₃ = −ω₁ − ω₂` -/
 
 section Pages
