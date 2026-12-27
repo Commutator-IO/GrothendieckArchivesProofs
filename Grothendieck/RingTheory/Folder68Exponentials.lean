@@ -47,6 +47,9 @@ Statements of « Exponentielles (en car. 0) », folder 68, pp. 35–45.
 * (p. 35, Remarques) for `L` a subspace of nilpotent elements stable under products, `1 + L`
   is a subgroup of `𝔸^*`, and the law `log(exp x exp y)` transported to `L` is commutative iff
   `L` is, and is then the addition (`page35_remarques`).
+* (p. 35, Exemples 1, 2) `J𝔸`, `J` a nil ideal of `K`, satisfies the conditions of the
+  Remarques and is the kernel of `𝔸 → 𝔸 / J𝔸` (`page35_ex1`); for `J` nilpotent and `M` a
+  `K`-module, `exp` maps `{u ∣ u(M) ⊂ JM}` onto `{u ∣ (u − 1)(M) ⊂ JM}` (`page35_ex2`).
 * (p. 45, second Corollary) for a `K`-algebra `A` and a nilpotent derivation `Θ`, `exp Θ` is a
   `K`-automorphism iff `Θ` is a `K`-derivation (`page45_cor_K`): `Θ` and `exp Θ` commute with
   the same endomorphisms, `Θ` being `log(exp Θ)`.
@@ -761,6 +764,136 @@ theorem page35_remarques {B : Type*} [Ring B] [Algebra ℚ B] (L : Submodule ℚ
     have h1 : Commute x (exp y) := (commute_exp_iff (hN x hx) (exp y)).2 he
     exact ((commute_exp_iff (hN y hy) x).2 h1.symm).eq.symm
   · rw [hadd x hx y hy (h x hx y hy), hadd y hy x hx (h y hy x hx), add_comm]
+
+section Examples
+
+open IsNilpotent
+
+variable {K : Type*} [CommRing K]
+
+/-- In a `K`-algebra, `(I • 𝔸)(I' • 𝔸) ⊆ (I I') • 𝔸`. -/
+theorem mul_mem_smul_top {B : Type*} [Ring B] [Algebra K B] {I I' : Ideal K} {x y : B}
+    (hx : x ∈ I • (⊤ : Submodule K B)) (hy : y ∈ I' • (⊤ : Submodule K B)) :
+    x * y ∈ (I * I') • (⊤ : Submodule K B) := by
+  refine Submodule.smul_induction_on hx (fun r hr a _ => ?_) fun x₁ x₂ h₁ h₂ => ?_
+  · refine Submodule.smul_induction_on hy (fun s hs b _ => ?_) fun y₁ y₂ h₁ h₂ => ?_
+    · rw [smul_mul_smul_comm]
+      exact Submodule.smul_mem_smul (Ideal.mul_mem_mul hr hs) trivial
+    · rw [mul_add]
+      exact Submodule.add_mem _ h₁ h₂
+  · rw [add_mul]
+    exact Submodule.add_mem _ h₁ h₂
+
+/-- In a `K`-algebra, an element of `I • 𝔸` with `I` a nilpotent ideal is nilpotent. -/
+theorem isNilpotent_of_mem_smul_top {B : Type*} [Ring B] [Algebra K B] {I : Ideal K}
+    (hI : IsNilpotent I) {x : B} (hx : x ∈ I • (⊤ : Submodule K B)) : IsNilpotent x := by
+  obtain ⟨n, hn⟩ := hI
+  have hp : ∀ k, x ^ (k + 1) ∈ I ^ (k + 1) • (⊤ : Submodule K B) := fun k => by
+    induction k with
+    | zero => rwa [zero_add, pow_one, pow_one]
+    | succ k ih =>
+      rw [_root_.pow_succ x, _root_.pow_succ I (k + 1)]
+      exact mul_mem_smul_top ih hx
+  refine ⟨n + 1, ?_⟩
+  have h := hp n
+  rw [_root_.pow_succ, hn, zero_mul, Ideal.zero_eq_bot, Submodule.bot_smul] at h
+  exact (Submodule.mem_bot K).1 h
+
+/-- An element of `J • 𝔸`, `J` a nil ideal, lies in `I • 𝔸` for a nilpotent ideal `I`. -/
+theorem exists_nilpotent_of_mem_smul_top {B : Type*} [Ring B] [Algebra K B] {J : Ideal K}
+    (hJ : ∀ j ∈ J, IsNilpotent j) {x : B} (hx : x ∈ J • (⊤ : Submodule K B)) :
+    ∃ I : Ideal K, IsNilpotent I ∧ x ∈ I • (⊤ : Submodule K B) := by
+  refine Submodule.smul_induction_on hx (fun r hr a _ => ?_) fun x₁ x₂ h₁ h₂ => ?_
+  · obtain ⟨n, hn⟩ := hJ r hr
+    refine ⟨Ideal.span {r}, ⟨n, ?_⟩, Submodule.smul_mem_smul (Ideal.mem_span_singleton_self r)
+      trivial⟩
+    simp [Ideal.span_singleton_pow, hn]
+  · obtain ⟨I₁, ⟨n₁, hn₁⟩, hx₁⟩ := h₁
+    obtain ⟨I₂, ⟨n₂, hn₂⟩, hx₂⟩ := h₂
+    refine ⟨I₁ ⊔ I₂, ⟨n₁ + n₂, ?_⟩, Submodule.add_mem _
+      (Submodule.smul_mono_left le_sup_left hx₁) (Submodule.smul_mono_left le_sup_right hx₂)⟩
+    rw [Ideal.zero_eq_bot]
+    refine le_bot_iff.1 (Ideal.sup_pow_add_le_pow_sup_pow.trans ?_)
+    simp [hn₁, hn₂]
+
+/-- **Page 35, Exemple 1.** `K` a commutative `ℚ`-algebra, `𝔸` a `K`-algebra, `J` a nil
+ideal of `K`: `J𝔸` satisfies the conditions of the Remarques (nilpotent elements, stable under
+products), whence `exp : J𝔸 ≃ 1 + J𝔸`; and (NB) with `α : 𝔸 → 𝔸 / J𝔸` the canonical map,
+`J𝔸 = {x ∣ α x = 0}` and `1 + J𝔸 = {x ∣ α x = 1}`. The identification
+`𝔸 / J𝔸 = 𝔸 ⊗_K K/J` is not formalised. -/
+@[montpellier "68, 35"]
+theorem page35_ex1 {B : Type*} [Algebra ℚ K] [Ring B] [Algebra K B] [Algebra ℚ B]
+    [IsScalarTower ℚ K B] (J : Ideal K) (hJ : ∀ j ∈ J, IsNilpotent j) :
+    (∀ x ∈ J • (⊤ : Submodule K B), IsNilpotent x) ∧
+    (∀ x ∈ J • (⊤ : Submodule K B), ∀ y ∈ J • (⊤ : Submodule K B),
+      x * y ∈ J • (⊤ : Submodule K B)) ∧
+    Set.BijOn exp {x : B | x ∈ J • (⊤ : Submodule K B)}
+      {u | u - 1 ∈ J • (⊤ : Submodule K B)} ∧
+    (∀ x : B, x ∈ J • (⊤ : Submodule K B) ↔ (J • (⊤ : Submodule K B)).mkQ x = 0) ∧
+    ∀ x : B, x - 1 ∈ J • (⊤ : Submodule K B) ↔
+      (J • (⊤ : Submodule K B)).mkQ x = (J • (⊤ : Submodule K B)).mkQ 1 := by
+  have hN : ∀ x ∈ J • (⊤ : Submodule K B), IsNilpotent x := fun x hx => by
+    obtain ⟨I, hI, hxI⟩ := exists_nilpotent_of_mem_smul_top hJ hx
+    exact isNilpotent_of_mem_smul_top hI hxI
+  have hmul : ∀ x ∈ J • (⊤ : Submodule K B), ∀ y ∈ J • (⊤ : Submodule K B),
+      x * y ∈ J • (⊤ : Submodule K B) := fun x hx y hy =>
+    Submodule.smul_mono_left Ideal.mul_le_right (mul_mem_smul_top hx hy)
+  let L := (J • (⊤ : Submodule K B)).restrictScalars ℚ
+  have hp : ∀ x ∈ L, ∀ n, 1 ≤ n → x ^ n ∈ L := fun x hx n hn => by
+    induction n with
+    | zero => omega
+    | succ n ih =>
+      rcases Nat.eq_zero_or_pos n with rfl | h
+      · rwa [zero_add, pow_one]
+      · rw [_root_.pow_succ]
+        exact hmul _ (ih h) _ hx
+  refine ⟨hN, hmul, page35_subspace L hN hp, fun x => ?_, fun x => ?_⟩
+  · rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+  · rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
+
+/-- **Page 35, Exemple 2.** `K` a commutative `ℚ`-algebra, `J` a nilpotent ideal of `K`, `M`
+a `K`-module, `L = {u ∈ End_K(M) ∣ u(M) ⊂ JM}`: the elements of `L` are nilpotent and
+`exp : L ≃ 1 + L`, `1 + L = {u ∣ (u − 1)(M) ⊂ JM}`. The descriptions through
+`u ⊗_K K/J` are not formalised. -/
+@[montpellier "68, 35"]
+theorem page35_ex2 {M : Type*} [Algebra ℚ K] [AddCommGroup M] [Module K M] [Module ℚ M]
+    [IsScalarTower ℚ K M] (J : Ideal K) (hJ : IsNilpotent J) :
+    (∀ u : Module.End K M, (∀ m, u m ∈ J • (⊤ : Submodule K M)) → IsNilpotent u) ∧
+    Set.BijOn exp {u : Module.End K M | ∀ m, u m ∈ J • (⊤ : Submodule K M)}
+      {u | ∀ m, (u - 1) m ∈ J • (⊤ : Submodule K M)} := by
+  obtain ⟨n, hn⟩ := hJ
+  have hN : ∀ u : Module.End K M, (∀ m, u m ∈ J • (⊤ : Submodule K M)) → IsNilpotent u :=
+    fun u hu => by
+      have hk : ∀ k m, (u ^ k) m ∈ J ^ k • (⊤ : Submodule K M) := fun k => by
+        induction k with
+        | zero => exact fun m => by simp
+        | succ k ih =>
+          intro m
+          rw [_root_.pow_succ' u k, mul_apply_eq_comp, _root_.pow_succ J k, Submodule.mul_smul]
+          refine Submodule.smul_induction_on (ih m) (fun r hr a _ => ?_) fun x₁ x₂ h₁ h₂ => ?_
+          · rw [map_smul]
+            exact Submodule.smul_mem_smul hr (hu a)
+          · rw [map_add]
+            exact Submodule.add_mem _ h₁ h₂
+      refine ⟨n, LinearMap.ext fun m => ?_⟩
+      have h := hk n m
+      rw [hn, Ideal.zero_eq_bot, Submodule.bot_smul] at h
+      exact (Submodule.mem_bot K).1 h
+  let L : Submodule ℚ (Module.End K M) :=
+    { carrier := {u | ∀ m, u m ∈ J • (⊤ : Submodule K M)}
+      add_mem' := fun hu hv m => Submodule.add_mem _ (hu m) (hv m)
+      zero_mem' := fun _ => Submodule.zero_mem _
+      smul_mem' := fun q u hu m => by
+        change q • u m ∈ _
+        rw [← algebraMap_smul K q]
+        exact Submodule.smul_mem _ _ (hu m) }
+  have hp : ∀ u ∈ L, ∀ k, 1 ≤ k → u ^ k ∈ L := fun u hu k hk m => by
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hk
+    rw [_root_.pow_succ', mul_apply_eq_comp]
+    exact hu _
+  exact ⟨hN, page35_subspace L hN hp⟩
+
+end Examples
 
 open IsNilpotent in
 /-- **Page 45, second Corollary.** Let `A` be a `K`-algebra and `u = exp Θ` for a nilpotent
