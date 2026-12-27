@@ -316,6 +316,7 @@ public import Grothendieck.GroupTheory.Folder140_1GammaTwo
 public import Grothendieck.GroupTheory.Folder140_1Groups
 public import Grothendieck.GroupTheory.Folder140_1Modular
 public import Grothendieck.GroupTheory.Folder140_2
+public import Grothendieck.GroupTheory.Folder140_2AffinePlane
 public import Grothendieck.GroupTheory.Folder140_2AutLac
 public import Grothendieck.GroupTheory.Folder140_2DiscreteLac
 public import Grothendieck.GroupTheory.Folder140_2FiniteOrder
