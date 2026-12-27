@@ -11,6 +11,18 @@ import Grothendieck.Attr
 
 /-!
 # The holomorphic maps between complex tori `ℂ/𝔓`
+
+The complex torus `ℂ/𝔓` is `Folder62PeriodGroup.Torus L`, where `L` is a basis of `𝔓`. These
+statements are ours; `Folder140_2Teichmuller` uses them for the type `(1, 1)` of folder 140-2.
+
+* `contMDiff_proj`: the projection `ℂ → ℂ/𝔓` is holomorphic.
+* `exists_affine`, `affine_unique`: a holomorphic map `ℂ/𝔓 → ℂ/𝔓'` is of the form `z ↦ az + b` with
+  `a𝔓 ⊆ 𝔓'`; `a` and the class of `b` are unique.
+* `diffeo_affine`, `nonempty_diffeo_iff`: the isomorphisms are the `z ↦ az + b` with `a ≠ 0` and
+  `a𝔓 = 𝔓'`; so `ℂ/𝔓` and `ℂ/𝔓'` are isomorphic if and only if `𝔓` and `𝔓'` are homothetic.
+
+The lift `F : ℂ → ℂ` of a holomorphic map is entire, `F(z + p) - F(z)` is constant for `p ∈ 𝔓`, so
+that `F'` is entire and elliptic, hence constant (`Folder62Classical.p60_theorem_I`).
 -/
 
 @[expose] public section

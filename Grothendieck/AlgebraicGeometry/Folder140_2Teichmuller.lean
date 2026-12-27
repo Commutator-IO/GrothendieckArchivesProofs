@@ -9,7 +9,48 @@ public import Grothendieck.AlgebraicGeometry.Folder140_2Tori
 import Grothendieck.Attr
 
 /-!
-# Teichmüller (1,1)
+# Folder 140-2, pages 256, 257 and 562: the Teichmüller space of type `(1, 1)`
+
+Page 256 defines the Teichmüller space `M̃_{g,ν}` as the quotient of the space of the conformal
+structures on a surface of genus `g`, smooth for a fixed `C^∞` structure, by the identity component
+of the group of the diffeomorphisms which fix `ν` points, and states Teichmüller's theorem: it is
+homeomorphic to `ℂ^μ` with `μ = 3g - 3 + ν` for `2g + ν ≥ 3`.
+
+Here the type is `(1, 1)`, and the space is that of the complex tori `ℂ/𝔓` with a direct basis of
+`𝔓`, up to isomorphism (`Teich`). That every structure on the torus is isomorphic to some `ℂ/𝔓`, and
+that two of them are equivalent under the identity component exactly when the bases of `𝔓` which
+they define are homothetic, are not proved: `Teich` is not shown to be the quotient of page 256.
+
+## Main results
+
+* `teichHomeo`, `marked_iso_iff`: `Teich` is homeomorphic to the upper half-plane `ℍ` by
+  `τ = ω₂/ω₁`; two tori with bases are isomorphic if and only if they have the same `τ`.
+  `teichmuller_one_one`: `Teich` is homeomorphic to `ℂ^μ`, `μ = 3·1 - 3 + 1`.
+* `marked_iso_origin`: the same with or without the condition that the origin be fixed (page 257,
+  types `(1, 0)` and `(1, 1)`).
+* `LinStruct.homeo`, `LinStruct.exists_smul_iff`: the space of the structures on `ℝ²/ℤ²` invariant
+  by translation is homeomorphic to `ℍ`; two of them are transformed one into the other by
+  `SL(2, ℤ)` if and only if the tori are isomorphic.
+* `latticeEquiv`, `moduliEquiv`: the lattices up to homothety, and the complex tori up to
+  isomorphism, correspond to the points of `ℍ/SL(2, ℤ)`.
+* `coarseHomeo`, `torusEquiv`, `torusEquiv_mk`: `ℍ/SL(2, ℤ)` is homeomorphic to `ℂ` by `j = 1728 J`;
+  this is, for the complex points only, the isomorphism of page 562 of the coarse moduli space of
+  type `(1, 1)` with the affine line. `j_special`: `j = 0` for the group of automorphisms `ℤ/6`,
+  `j = 2⁶·3³` for `ℤ/4`.
+* `autEquiv`, `stabEquiv`, `card_pointedAut`: the automorphisms of `ℂ/𝔓` which fix the origin are
+  the multiplications by the `a` with `a𝔓 = 𝔓`; for `𝔓 = ℤ + ℤτ` their group is isomorphic to the
+  stabiliser of `τ` in `SL(2, ℤ)`; it is cyclic of order `2`, `4` or `6`.
+
+That `J(τ)` determines `τ` up to `SL(2, ℤ)`, takes all values, and the two classes of points with a
+non-trivial stabiliser are in `Folder62Modular` and `Folder62Inversion` (folder 62, pp. 91 and 92).
+The orders of the stabilisers in `SL(2, ℤ)` are also in Tau Ceti
+(`NumberTheory.Modular.Stabilizer`), as is the classification of the elliptic curves over `ℂ` by
+lattices (`Elliptic.LatticeClassification`); neither is imported.
+
+## References
+
+* A. Grothendieck, folder 140-2 (*La Longue Marche à travers la théorie de Galois*), pp. 254–257
+  and 562, facsimile
 -/
 
 @[expose] public noncomputable section
@@ -124,11 +165,11 @@ theorem tau_eq_iff {B B' : DirectBasis} : B.tau = B'.tau ↔ ∃ c : ℂˣ, c �
 
 end DirectBasis
 
-/-- The space `M̃_{1,1}` of the complex tori `ℂ/𝔓` with a direct basis of `𝔓`, up to
+/-- The space of the complex tori `ℂ/𝔓` with a direct basis of `𝔓`, up to
 isomorphism. -/
 abbrev Teich : Type := MulAction.orbitRel.Quotient ℂˣ DirectBasis
 
-/-- `M̃_{1,1}` is homeomorphic to the upper half-plane, by `τ = ω₂/ω₁`. -/
+/-- `Teich` is homeomorphic to the upper half-plane, by `τ = ω₂/ω₁`. -/
 def teichHomeo : Teich ≃ₜ ℍ where
   toFun := Quotient.lift DirectBasis.tau fun _ _ h => by
     obtain ⟨c, h⟩ := h
@@ -162,13 +203,18 @@ def halfPlaneHomeo : ℍ ≃ₜ ℂ where
     change Continuous fun z : ℂ => (z.re : ℂ) + Real.exp z.im * I
     fun_prop)
 
-/-- Théorème (Teichmüller), type `(1, 1)`. -/
+/-- **Page 256**, « Théorème (Teichmüller) », for the type `(1, 1)` and the space `Teich`: it is
+homeomorphic to `ℂ^μ` where `μ = 3g - 3 + ν = 1`. `Teich` is the space of the complex tori `ℂ/𝔓`
+with a direct basis of `𝔓`, up to isomorphism; its identification with the quotient by which the
+page defines `M̃_{1,1}` is not proved. -/
 @[montpellier "140-2, 256"]
 theorem teichmuller_one_one : Nonempty (Teich ≃ₜ (Fin (3 * 1 - 3 + 1) → ℂ)) :=
   letI : Unique (Fin (3 * 1 - 3 + 1)) := inferInstanceAs (Unique (Fin 1))
   ⟨(teichHomeo.trans halfPlaneHomeo).trans (Homeomorph.funUnique _ ℂ).symm⟩
 
-/-- Two tori with direct bases. -/
+/-- Two tori `ℂ/𝔓`, `ℂ/𝔓'` with direct bases have the same `τ` if and only if there is an
+isomorphism `z ↦ az + b` of the first on the second with `aω₁ = ω₁'`, `aω₂ = ω₂'`. (By
+`Folder140_2Tori.affine_unique`, `a` is determined by the isomorphism.) -/
 theorem marked_iso_iff (B B' : DirectBasis) :
     (∃ (f : Diffeomorph 𝓘(ℂ) 𝓘(ℂ) (Torus B.pair) (Torus B'.pair) ω) (a b : ℂ),
       (∀ z, f (proj B.pair z) = proj B'.pair (a * z + b)) ∧ a * B.ω₁ = B'.ω₁ ∧
@@ -187,6 +233,27 @@ theorem marked_iso_iff (B B' : DirectBasis) :
       rw [← mul_right_inj' c.ne_zero (b := (m : ℂ) * B.ω₁ + n * B.ω₂)]
       ring_nf
     exact ⟨mulDiffeo c.ne_zero hs, c, 0, fun z => by rw [mulDiffeo_proj, add_zero], rfl, rfl⟩
+
+/-- **Page 257** (the types `(1, 0)` and `(1, 1)` have the same Teichmüller space): if there is an
+isomorphism of `ℂ/𝔓` on `ℂ/𝔓'` which respects the bases, there is one which also sends `0` on `0`.
+The hypothesis is the equality of the `τ`, equivalent by `marked_iso_iff` to that isomorphism.
+This is for complex tori with bases, not for the quotients by which the page defines the two
+spaces. -/
+@[montpellier "140-2, 257"]
+theorem marked_iso_origin {B B' : DirectBasis} (h : B.tau = B'.tau) :
+    ∃ (f : Diffeomorph 𝓘(ℂ) 𝓘(ℂ) (Torus B.pair) (Torus B'.pair) ω) (a : ℂ), f 0 = 0 ∧
+      (∀ z, f (proj B.pair z) = proj B'.pair (a * z)) ∧ a * B.ω₁ = B'.ω₁ ∧ a * B.ω₂ = B'.ω₂ := by
+  obtain ⟨f, a, b, -, h1, h2⟩ := (marked_iso_iff B B').2 h
+  have ha : a ≠ 0 := fun h => B'.ω₁_ne_zero (by rw [← h1, h, zero_mul])
+  have hs : IsScaled a B.pair B'.pair := by
+    intro x
+    rw [PeriodPair.mem_lattice, PeriodPair.mem_lattice]
+    refine exists_congr fun m => exists_congr fun n => ?_
+    change (m : ℂ) * B'.ω₁ + n * B'.ω₂ = a * x ↔ m * B.ω₁ + n * B.ω₂ = x
+    rw [← h1, ← h2, ← mul_right_inj' ha (b := (m : ℂ) * B.ω₁ + n * B.ω₂)]
+    ring_nf
+  refine ⟨mulDiffeo ha hs, a, ?_, mulDiffeo_proj ha hs, h1, h2⟩
+  exact (mulDiffeo_proj ha hs 0).trans (congrArg (proj _) (mul_zero a))
 
 /-! ### The modular group -/
 
@@ -428,7 +495,10 @@ def coarseEquiv : MulAction.orbitRel.Quotient SL(2, ℤ) ℍ ≃ ℂ :=
         rw [show Jτ τ = a / 1728 from h]
         ring⟩)
 
-/-- `M̃_{1,1}/SL(2, ℤ)` is homeomorphic to `ℂ`, by `j`. -/
+/-- `ℍ/SL(2, ℤ)` is homeomorphic to `ℂ`, by `j`. With `moduliEquiv`, this is for the complex points
+the isomorphism (54) of page 562 between the coarse moduli space of type `(1, 1)` and the affine
+line; the page states it over `ℤ`. -/
+@[montpellier "140-2, 562"]
 def coarseHomeo : MulAction.orbitRel.Quotient SL(2, ℤ) ℍ ≃ₜ ℂ :=
   Equiv.toHomeomorphOfContinuousOpen coarseEquiv
     ((continuous_const.mul continuous_Jτ).quotient_lift _)
@@ -444,8 +514,7 @@ def coarseHomeo : MulAction.orbitRel.Quotient SL(2, ℤ) ℍ ≃ₜ ℂ :=
       · rintro ⟨_, ⟨τ, hτ, rfl⟩, rfl⟩
         exact ⟨_, hτ, rfl⟩)
 
-/-- Two complex tori are isomorphic if and only if they have the same `j`, which takes all the
-values. -/
+/-- The complex tori up to isomorphism correspond to the points of `ℂ`, by `j` (`torusEquiv_mk`). -/
 def torusEquiv : Quotient torusSetoid ≃ ℂ := moduliEquiv.symm.trans coarseEquiv
 
 theorem j_eq_iff {L L' : PeriodPair} : j L = j L' ↔
@@ -932,7 +1001,9 @@ theorem nonempty_mulEquiv_iff (L : PeriodPair) (n : ℕ) :
   · intro h
     exact ⟨mulEquivOfCyclicCardEq (h.trans (Nat.card_zmod n).symm)⟩
 
-/-- Page 562. -/
+/-- **Page 562**, over `ℂ`: the elliptic curves whose group of automorphisms is `ℤ/6` are those with
+`j = 0`, and those with the group `ℤ/4` are at the value `2^a·3^b`, `a, b ≥ 1`, of `j`. The text
+of the page does not give the exponents; they are `a = 6` and `b = 3`. -/
 @[montpellier "140-2, 562"]
 theorem j_special (L : PeriodPair) :
     (j L = 0 ↔ Nonempty (PointedAut L ≃* Multiplicative (ZMod 6))) ∧
