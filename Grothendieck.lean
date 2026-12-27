@@ -205,6 +205,7 @@ public import Grothendieck.Combinatorics.Folder138
 public import Grothendieck.Combinatorics.Folder147AutomorphismGroups
 public import Grothendieck.Combinatorics.Folder147BoundaryConnected
 public import Grothendieck.Combinatorics.Folder147BoundaryM05
+public import Grothendieck.Combinatorics.Folder147BoundaryVertices
 public import Grothendieck.Combinatorics.Folder147Contraction
 public import Grothendieck.Combinatorics.Folder147DimensionOne
 public import Grothendieck.Combinatorics.Folder147DimensionZero
