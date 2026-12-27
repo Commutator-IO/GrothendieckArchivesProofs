@@ -350,12 +350,14 @@ public import Grothendieck.GroupTheory.Folder140_3Generation
 public import Grothendieck.GroupTheory.Folder140_3Hopf
 public import Grothendieck.GroupTheory.Folder140_3Lacets
 public import Grothendieck.GroupTheory.Folder140_3Lift
+public import Grothendieck.GroupTheory.Folder140_3LoopAut
 public import Grothendieck.GroupTheory.Folder140_3NotConj
 public import Grothendieck.GroupTheory.Folder140_3Phi
 public import Grothendieck.GroupTheory.Folder140_3PhiNorm
 public import Grothendieck.GroupTheory.Folder140_3FourPoints
 public import Grothendieck.GroupTheory.Folder140_3PiHat
 public import Grothendieck.GroupTheory.Folder140_3PiZero
+public import Grothendieck.GroupTheory.Folder140_3PiZeroZHat
 public import Grothendieck.GroupTheory.Folder140_3Reflections
 public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
@@ -389,6 +391,7 @@ public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids
 public import Grothendieck.GroupTheory.Folder83SL2
 public import Grothendieck.GroupTheory.Folder88HalfPlane
+public import Grothendieck.GroupTheory.GTFiniteQuotient
 public import Grothendieck.GroupTheory.GTInvertibility
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder140_3Borel

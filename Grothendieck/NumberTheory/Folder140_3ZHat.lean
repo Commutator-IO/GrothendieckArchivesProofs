@@ -13,7 +13,9 @@ import Grothendieck.Attr
 
 *La Longue Marche à travers la théorie de Galois* computes in `GL(2, Ẑ)`. Mathlib has no ring `Ẑ`;
 we take the compatible families of residues, with the topology of the product. Nothing here comes
-from a page.
+from a page. Tau Ceti has the profinite completion of `ℤ`, `Additive TauCeti.zHat`, which
+`Folder140_3PiZero` and `GTInvertibility` use; `ZHat.equivTauCeti` in `Folder140_3PiZeroZHat` is the
+isomorphism of topological rings between the two.
 
 ## What is proved
 
