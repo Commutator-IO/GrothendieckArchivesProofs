@@ -42,6 +42,9 @@ opposite half-spaces is used only for existence, through the action of `diag(1, 
 * `Theory.fixes_iff_det_pos`, `Theory.map_eq_iff_det_pos`, `Theory.map_ne_iff_det_neg`:
   page 51 — `g ∈ GL(n, ℝ)` fixes `Ω(ℝⁿ)` iff `det g > 0` and acts by `τ` iff `det g < 0`;
   `Theory.fixes_iff_det_pos'` on any `V`.
+* `PreTheory.card`: the « Cor. » of axiom 1) of page 49 — for the axioms as first written
+  (`PreTheory`, `Theory` without `card`), `card Ω(V) = 2` follows from `Ω(0) ≃ {±1}` and the
+  bijectivity of the Stokes maps, by induction on the dimension; so `PreTheory.toTheory`.
 
 ## Implementation notes
 
@@ -816,5 +819,100 @@ theorem Hom.isIso {T T' : Theory} (φ : Hom T T') :
   ⟨canonical T' T,
     fun V _ _ _ ω => congrFun (((canonical T' T).comp φ).ext_app (Hom.id T) _ V rfl) ω,
     fun V _ _ _ ω => congrFun ((φ.comp (canonical T' T)).ext_app (Hom.id T') _ V rfl) ω⟩
+
+/-! ## The « Cor. » of page 49: `card Ω(V) = 2` from the other axioms -/
+
+/-- The data a)–c) and the axioms 1), 2) of page 49 as first written: `Theory` without its
+field `card`, which the « Cor. » of axiom 1) derives (`PreTheory.card`). -/
+@[montpellier "68, 49"]
+structure PreTheory where
+  /-- The set `Ω(V)`. -/
+  Ω : (V : Type) → [AddCommGroup V] → [Module ℝ V] → [FiniteDimensional ℝ V] → Type
+  /-- The action of linear isomorphisms. -/
+  map : ∀ {V V₂ : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
+    [AddCommGroup V₂] [Module ℝ V₂] [FiniteDimensional ℝ V₂], (V ≃ₗ[ℝ] V₂) → Ω V → Ω V₂
+  map_refl : ∀ {V : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V] (ω : Ω V),
+    map (LinearEquiv.refl ℝ V) ω = ω
+  map_trans : ∀ {V₁ V₂ V₃ : Type} [AddCommGroup V₁] [Module ℝ V₁] [FiniteDimensional ℝ V₁]
+    [AddCommGroup V₂] [Module ℝ V₂] [FiniteDimensional ℝ V₂]
+    [AddCommGroup V₃] [Module ℝ V₃] [FiniteDimensional ℝ V₃]
+    (e₁ : V₁ ≃ₗ[ℝ] V₂) (e₂ : V₂ ≃ₗ[ℝ] V₃) (ω : Ω V₁), map (e₁.trans e₂) ω = map e₂ (map e₁ ω)
+  /-- `Ω(0) ≃ {±1}`. -/
+  zero : Ω (Fin 0 → ℝ) ≃ ℤˣ
+  /-- The Stokes map of a half-space. -/
+  St : ∀ {V : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
+    (W : Submodule ℝ V) (H : Set V), IsHalfSpace W H → Ω V → Ω W
+  St_natural : ∀ {V V₂ : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
+    [AddCommGroup V₂] [Module ℝ V₂] [FiniteDimensional ℝ V₂] (e : V ≃ₗ[ℝ] V₂)
+    (W : Submodule ℝ V) (W₂ : Submodule ℝ V₂) (H : Set V) (H₂ : Set V₂)
+    (hH : IsHalfSpace W H) (hH₂ : IsHalfSpace W₂ H₂) (hW : W.map (e : V →ₗ[ℝ] V₂) = W₂)
+    (_ : e '' H = H₂) (ω : Ω V),
+    St W₂ H₂ hH₂ (map e ω) = map (e.ofSubmodules W W₂ hW) (St W H hH ω)
+  St_bijective : ∀ {V : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
+    (W : Submodule ℝ V) (H : Set V) (hH : IsHalfSpace W H), Function.Bijective (St W H hH)
+  St_neg : ∀ {V : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
+    (W : Submodule ℝ V) (H : Set V) (hH : IsHalfSpace W H) (hH' : IsHalfSpace W (-H))
+    (ω : Ω V), St W (-H) hH' ω ≠ St W H hH ω
+
+namespace PreTheory
+
+variable (T : PreTheory)
+
+theorem map_bijective {V V₂ : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
+    [AddCommGroup V₂] [Module ℝ V₂] [FiniteDimensional ℝ V₂] (e : V ≃ₗ[ℝ] V₂) :
+    Function.Bijective (T.map e) :=
+  Function.bijective_iff_has_inverse.2 ⟨T.map e.symm,
+    fun ω => by rw [← T.map_trans, LinearEquiv.self_trans_symm, T.map_refl],
+    fun ω => by rw [← T.map_trans, LinearEquiv.symm_trans_self, T.map_refl]⟩
+
+theorem card_of_finrank (n : ℕ) : ∀ (V : Type) [AddCommGroup V] [Module ℝ V]
+    [FiniteDimensional ℝ V], finrank ℝ V = n → Nat.card (T.Ω V) = 2 := by
+  induction n with
+  | zero =>
+    intro V _ _ _ hV
+    have e : V ≃ₗ[ℝ] (Fin 0 → ℝ) := LinearEquiv.ofFinrankEq V (Fin 0 → ℝ) (by
+      rw [hV, Module.finrank_fin_fun])
+    rw [Nat.card_congr (Equiv.ofBijective _ (T.map_bijective e)), Nat.card_congr T.zero,
+      Nat.card_eq_fintype_card, Fintype.card_units_int]
+  | succ n ih =>
+    intro V _ _ _ hV
+    let b := Module.finBasisOfFinrankEq ℝ V hV
+    let f : V →ₗ[ℝ] ℝ := b.coord 0
+    have hf1 : ∀ r : ℝ, f (r • b 0) = r := fun r => by
+      simp only [f, map_smul, Basis.coord_apply, Basis.repr_self, Finsupp.single_eq_same,
+        smul_eq_mul, mul_one]
+    have hf : f ≠ 0 := fun h => one_ne_zero ((hf1 1).symm.trans (by rw [h, LinearMap.zero_apply]))
+    have hH : IsHalfSpace (LinearMap.ker f) {v | 0 ≤ f v} := ⟨f, rfl, hf, rfl⟩
+    have hW : finrank ℝ (LinearMap.ker f) = n := by
+      have hr : LinearMap.range f = ⊤ :=
+        LinearMap.range_eq_top.2 fun r => ⟨r • b 0, hf1 r⟩
+      have := LinearMap.finrank_range_add_finrank_ker f
+      rw [hr, finrank_top, Module.finrank_self, hV] at this
+      omega
+    rw [Nat.card_congr (Equiv.ofBijective _ (T.St_bijective _ _ hH))]
+    exact ih _ hW
+
+/-- **Page 49, « Cor. »** of axiom 1): `card Ω(V) = 2` for every `V`, from `Ω(0) ≃ {±1}` and
+the bijectivity of the Stokes maps, by induction on the dimension. -/
+@[montpellier "68, 49"]
+theorem card (V : Type) [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V] :
+    Nat.card (T.Ω V) = 2 :=
+  T.card_of_finrank _ V rfl
+
+/-- A `PreTheory` is a `Theory`: the axioms of page 49 and the « Axiomes équivalents », whose
+1) is `card Ω(V) = 2`, give the same notion. -/
+def toTheory : Theory where
+  Ω := T.Ω
+  map := T.map
+  map_refl := T.map_refl
+  map_trans := T.map_trans
+  card := T.card
+  zero := T.zero
+  St := T.St
+  St_natural := T.St_natural
+  St_bijective := T.St_bijective
+  St_neg := T.St_neg
+
+end PreTheory
 
 end Grothendieck.Folder68
