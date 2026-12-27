@@ -188,6 +188,7 @@ public import Grothendieck.Combinatorics.Folder68Games
 public import Grothendieck.Combinatorics.Folder74
 public import Grothendieck.Combinatorics.Folder74Categories
 public import Grothendieck.Combinatorics.Folder74Counts
+public import Grothendieck.Combinatorics.Folder74Couples
 public import Grothendieck.Combinatorics.Folder74Groups
 public import Grothendieck.Combinatorics.Folder74Hexagons
 public import Grothendieck.Combinatorics.Folder74Lines
