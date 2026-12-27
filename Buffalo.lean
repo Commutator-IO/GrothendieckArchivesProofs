@@ -183,4 +183,5 @@ public import Buffalo.Topology.InternalHomComparison
 public import Buffalo.Topology.AbelianSheaves
 public import Buffalo.Topology.ClosedSubspace
 public import Buffalo.Topology.ExtensionByZero
+public import Buffalo.Topology.NoProjectives
 @[expose] public section
