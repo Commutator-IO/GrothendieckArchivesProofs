@@ -47,6 +47,7 @@ public import Buffalo.AlgebraicGeometry.AGPart05b
 public import Buffalo.AlgebraicGeometry.AGPart05boards
 public import Buffalo.AlgebraicGeometry.AGPart05c
 public import Buffalo.AlgebraicGeometry.AGPart05d
+public import Buffalo.AlgebraicGeometry.AGPart05e
 public import Buffalo.AlgebraicGeometry.AGPart05f
 public import Buffalo.AlgebraicGeometry.AGPart05g
 public import Buffalo.AlgebraicGeometry.AGPart05h
