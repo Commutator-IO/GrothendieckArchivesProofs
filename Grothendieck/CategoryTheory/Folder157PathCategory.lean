@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.Whiskering
 public import Mathlib.CategoryTheory.EqToHom
 public import Mathlib.Logic.Relation
 public import Mathlib.Algebra.Ring.Int.Units
+public import Mathlib.Order.Hom.Basic
 import Grothendieck.Attr
 
 /-!
@@ -36,10 +37,17 @@ the facsimile.
   connected by arrows inside the fibre (`whiskeringLeft_full_of_retraction`).
 * p. 5: the symmetry `{i} ↦ {-i}` is an automorphism of `Φ` and of each `Φ_n` (`Phi.neg`,
   `Phi.neg_le_neg_iff`, `Phi.neg_neg`), commuting with `ρ_{n,m}` (`Phi.clamp_neg`), and it is not
-  the identity of `Φ_n` for `n ≥ 1` (`Phi.neg_ne_self`). The page adds that it is the only
-  non-trivial automorphism of `Φ_n`; that is not formalised here.
+  the identity of `Φ_n` for `n ≥ 1` (`Phi.neg_ne_self`, `Phi.negIso`). The parenthesis of the page:
+  the automorphism group of `Φ_n` has two elements, the symmetry being the only non-trivial one;
+  every automorphism is the identity or the symmetry (`Phi.orderIso_eq_id_or_neg`, any `n`; for
+  `n = 0` the two coincide).
 * p. 5: the inclusions `α_n : ε → Φ_n` of the discrete `ε = {-1, +1}`, `α_n(±1) = ±n`, are
   compatible with the `ρ_{n,m}` (`Phi.alpha`, `Phi.clamp_alpha`). We take `ε = ℤˣ`.
+* p. 18, Lemme, NB: the functors `Φ_k → Φ_l` sending source to source and target to target exist
+  iff `k ≥ l` (`Phi.exists_srcTgt_iff`). The connectedness of the category they form, the
+  Lemme itself, is not formalised.
+* p. 20, Lemme (immédiat): an automorphism of `Φ_l` fixing the source (or the target) is the
+  identity (`Phi.orderIso_eq_self_of_src`, `Phi.orderIso_eq_self_of_tgt`).
 -/
 
 @[expose] public section
@@ -365,6 +373,243 @@ theorem degeneracy_full {n m : ℕ} (h : n ≤ m) (X : Type*) [Category X] :
 theorem degeneracy_faithful {n m : ℕ} (h : n ≤ m) (X : Type*) [Category X] :
     ((whiskeringLeft (Sub m) (Sub n) X).obj (rho n m)).Faithful :=
   whiskeringLeft_faithful_of_retraction (rho n m) (subIncl h) (rho_subIncl h)
+
+/-! ### Monotone maps between the `Φ_n` (pp. 5, 18, 20) -/
+
+/-- The source `{-k}` of `Φ_k`. -/
+def src (k : ℕ) : Sub k :=
+  ⟨of (-(k : ℤ)), (show -(k : ℤ) ≤ -(k : ℤ) from le_rfl), (show -(k : ℤ) ≤ k by omega)⟩
+
+/-- The target `{k}` of `Φ_k`. -/
+def tgt (k : ℕ) : Sub k :=
+  ⟨of (k : ℤ), (show -(k : ℤ) ≤ k by omega), (show (k : ℤ) ≤ k from le_rfl)⟩
+
+/-- The object of `Φ_k` nearest to the integer `j`. -/
+def pt (k : ℕ) (j : ℤ) : Sub k := ⟨clamp k (of j), clamp_mem k (of j)⟩
+
+lemma toInt_pt (k : ℕ) (j : ℤ) : toInt (pt k j).val = max (-(k : ℤ)) (min k j) := rfl
+
+lemma pt_val {k : ℕ} (x : Sub k) : pt k (toInt x.val) = x :=
+  Subtype.ext (clamp_of_mem k x.val x.property)
+
+lemma pt_eq_of_toInt_eq {k : ℕ} (j : ℤ) (x : Sub k) (h : max (-(k : ℤ)) (min k j) = toInt x.val) :
+    pt k j = x :=
+  Subtype.ext (congrArg of h)
+
+/-- Comparable objects of `Φ` have integers at distance at most `1`. -/
+lemma toInt_le_of_le {a b : Phi} (h : a ≤ b) : toInt a - 1 ≤ toInt b ∧ toInt b ≤ toInt a + 1 := by
+  rcases h with h | ⟨_, h | h⟩ <;> omega
+
+lemma pt_comparable (k : ℕ) (j : ℤ) : pt k j ≤ pt k (j + 1) ∨ pt k (j + 1) ≤ pt k j :=
+  (le_or_le_succ j).imp (fun h => clamp_monotone k h) (fun h => clamp_monotone k h)
+
+/-- The integer of the image of `pt k j`. -/
+def trace {k l : ℕ} (f : Sub k → Sub l) (j : ℤ) : ℤ := toInt (f (pt k j)).val
+
+lemma trace_step {k l : ℕ} {f : Sub k → Sub l} (hf : Monotone f) (j : ℤ) :
+    trace f j - 1 ≤ trace f (j + 1) ∧ trace f (j + 1) ≤ trace f j + 1 := by
+  unfold trace
+  rcases pt_comparable k j with h | h
+  · exact toInt_le_of_le (hf h)
+  · have := toInt_le_of_le (hf h)
+    omega
+
+lemma trace_bound {k l : ℕ} {f : Sub k → Sub l} (hf : Monotone f) (j : ℤ) (i : ℕ) :
+    trace f (j + i) ≤ trace f j + i := by
+  induction i with
+  | zero => simp
+  | succ i ih =>
+    have := trace_step hf (j + i)
+    push_cast
+    rw [← add_assoc]
+    omega
+
+/-- NB of the Lemme of p. 18: there is a functor `Φ_k → Φ_l` sending source to source and
+target to target iff `k ≥ l`. -/
+@[montpellier "157-2, 18"]
+theorem exists_srcTgt_iff (k l : ℕ) :
+    (∃ f : Sub k →o Sub l, f (src k) = src l ∧ f (tgt k) = tgt l) ↔ l ≤ k := by
+  constructor
+  · rintro ⟨f, hs, ht⟩
+    have h1 : trace f (-(k : ℤ)) = -(l : ℤ) := by
+      unfold trace
+      rw [show pt k (-(k : ℤ)) = src k from pt_eq_of_toInt_eq _ _ (by
+        change _ = -(k : ℤ); omega), hs]
+      rfl
+    have h2 : trace f (-(k : ℤ) + ((2 * k : ℕ) : ℤ)) = l := by
+      unfold trace
+      rw [show pt k (-(k : ℤ) + ((2 * k : ℕ) : ℤ)) = tgt k from pt_eq_of_toInt_eq _ _ (by
+        change _ = (k : ℤ); omega), ht]
+      rfl
+    have := trace_bound f.monotone (-(k : ℤ)) (2 * k)
+    omega
+  · intro h
+    refine ⟨⟨fun x => ⟨clamp l x.val, clamp_mem l x.val⟩, fun _ _ hab => clamp_monotone l hab⟩,
+      Subtype.ext ?_, Subtype.ext ?_⟩
+    · change of (max (-(l : ℤ)) (min l (-(k : ℤ)))) = of (-(l : ℤ))
+      congr 1
+      omega
+    · change of (max (-(l : ℤ)) (min l (k : ℤ))) = of (l : ℤ)
+      congr 1
+      omega
+
+/-- The symmetry `{i} ↦ {-i}` as an automorphism of `Φ_n` (p. 5). -/
+@[montpellier "157-2, 5"]
+def negIso (n : ℕ) : Sub n ≃o Sub n where
+  toFun x := ⟨neg x.val, (by rw [toInt_neg]; have := x.property; omega),
+    (by rw [toInt_neg]; have := x.property; omega)⟩
+  invFun x := ⟨neg x.val, (by rw [toInt_neg]; have := x.property; omega),
+    (by rw [toInt_neg]; have := x.property; omega)⟩
+  left_inv x := Subtype.ext (neg_neg x.val)
+  right_inv x := Subtype.ext (neg_neg x.val)
+  map_rel_iff' {a b} := neg_le_neg_iff a.val b.val
+
+lemma trace_injective {n : ℕ} (σ : Sub n ≃o Sub n) {j j' : ℤ} (h1 : -(n : ℤ) ≤ j)
+    (h2 : j ≤ n) (h1' : -(n : ℤ) ≤ j') (h2' : j' ≤ n) (h : trace σ j = trace σ j') : j = j' := by
+  have e : σ (pt n j) = σ (pt n j') := by
+    apply Subtype.ext
+    rw [← of_toInt (σ (pt n j)).val, ← of_toInt (σ (pt n j')).val]
+    exact congrArg of h
+  have := congrArg (fun x : Sub n => toInt x.val) (σ.injective e)
+  simp only [toInt_pt] at this
+  omega
+
+lemma trace_range {n : ℕ} (σ : Sub n ≃o Sub n) (j : ℤ) :
+    -(n : ℤ) ≤ trace σ j ∧ trace σ j ≤ n :=
+  (σ (pt n j)).property
+
+/-- An automorphism of `Φ_n` going up from the source is the identity. -/
+lemma orderIso_eq_self_of_step {n : ℕ} (σ : Sub n ≃o Sub n)
+    (hs : trace σ (-(n : ℤ) + 1) = trace σ (-(n : ℤ)) + 1) (x : Sub n) : σ x = x := by
+  have mono := σ.monotone
+  -- `P i`: `trace σ (-n + i) = trace σ (-n) + i`
+  have key : ∀ i : ℕ, i + 1 ≤ 2 * n →
+      trace σ (-(n : ℤ) + i) = trace σ (-(n : ℤ)) + i ∧
+      trace σ (-(n : ℤ) + i + 1) = trace σ (-(n : ℤ)) + i + 1 := by
+    intro i
+    induction i with
+    | zero =>
+      intro _
+      constructor
+      · simp
+      · simpa using hs
+    | succ i ih =>
+      intro hi
+      obtain ⟨_, h1⟩ := ih (by omega)
+      refine ⟨by push_cast; rw [← add_assoc, ← add_assoc]; exact h1, ?_⟩
+      have st := trace_step mono (-(n : ℤ) + i + 1)
+      have ne1 : trace σ (-(n : ℤ) + i + 1 + 1) ≠ trace σ (-(n : ℤ) + i + 1) := fun h =>
+        absurd (trace_injective σ (by omega) (by omega) (by omega) (by omega) h) (by omega)
+      have ne2 : trace σ (-(n : ℤ) + i + 1 + 1) ≠ trace σ (-(n : ℤ) + i) := fun h =>
+        absurd (trace_injective σ (by omega) (by omega) (by omega) (by omega) h) (by omega)
+      have h0 := (ih (by omega)).1
+      push_cast
+      rw [show -(n : ℤ) + (i + 1) + 1 = -(n : ℤ) + i + 1 + 1 by omega]
+      omega
+  have hn : 1 ≤ n ∨ n = 0 := by omega
+  rcases hn with hn | rfl
+  · have hend := (key (2 * n - 1) (by omega)).2
+    have r := trace_range σ (-(n : ℤ) + ((2 * n - 1 : ℕ) : ℤ) + 1)
+    have r0 := trace_range σ (-(n : ℤ))
+    have hlow : trace σ (-(n : ℤ)) = -(n : ℤ) := by
+      have : ((2 * n - 1 : ℕ) : ℤ) = 2 * n - 1 := by omega
+      omega
+    obtain ⟨xv, hx⟩ := x
+    have hxv := hx
+    obtain ⟨a, rfl⟩ : ∃ a : ℤ, of a = xv := ⟨toInt xv, rfl⟩
+    rw [toInt_of] at hxv
+    obtain ⟨i, hi⟩ : ∃ i : ℕ, a = -(n : ℤ) + i := ⟨(a + n).toNat, by omega⟩
+    have hpt : pt n a = ⟨of a, hx⟩ := pt_eq_of_toInt_eq _ _ (by rw [toInt_of]; omega)
+    have ht : trace σ a = a := by
+      rcases Nat.lt_or_ge i (2 * n) with hi' | hi'
+      · rw [hi, (key i (by omega)).1]; omega
+      · have := (key (2 * n - 1) (by omega)).2
+        rw [hi, show -(n : ℤ) + (i : ℤ) = -(n : ℤ) + ((2 * n - 1 : ℕ) : ℤ) + 1 by omega, this]
+        omega
+    have e : σ (pt n a) = pt n a := Subtype.ext (by
+      rw [← of_toInt (σ (pt n a)).val]
+      change of (trace σ a) = _
+      rw [ht, hpt])
+    calc σ ⟨of a, hx⟩ = σ (pt n a) := by rw [hpt]
+      _ = pt n a := e
+      _ = ⟨of a, hx⟩ := hpt
+  · apply Subtype.ext
+    have h1 := (σ x).property
+    have h2 := x.property
+    rw [← of_toInt (σ x).val, ← of_toInt x.val]
+    congr 1
+    omega
+
+/-- The parenthesis of p. 5: an automorphism of `Φ_n` is the identity or the symmetry
+`{i} ↦ {-i}`. -/
+@[montpellier "157-2, 5"]
+theorem orderIso_eq_id_or_neg {n : ℕ} (σ : Sub n ≃o Sub n) :
+    (∀ x, σ x = x) ∨ (∀ x, σ x = negIso n x) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · left
+    intro x
+    apply Subtype.ext
+    have h1 := (σ x).property
+    have h2 := x.property
+    rw [← of_toInt (σ x).val, ← of_toInt x.val]
+    congr 1
+    omega
+  · have st := trace_step σ.monotone (-(n : ℤ))
+    have ne : trace σ (-(n : ℤ) + 1) ≠ trace σ (-(n : ℤ)) := fun h =>
+      absurd (trace_injective σ (by omega) (by omega) (by omega) (by omega) h) (by omega)
+    by_cases hs : trace σ (-(n : ℤ) + 1) = trace σ (-(n : ℤ)) + 1
+    · exact Or.inl (orderIso_eq_self_of_step σ hs)
+    · right
+      have hs' : trace (σ.trans (negIso n)) (-(n : ℤ) + 1) =
+          trace (σ.trans (negIso n)) (-(n : ℤ)) + 1 := by
+        change -trace σ _ = -trace σ _ + 1
+        omega
+      intro x
+      have h := orderIso_eq_self_of_step (σ.trans (negIso n)) hs' x
+      apply Subtype.ext
+      have := congrArg (fun y : Sub n => neg y.val) h
+      change neg (neg (σ x).val) = neg x.val at this
+      rw [neg_neg] at this
+      exact this
+
+/-- **Lemme (immédiat)** of p. 20: an automorphism of `Φ_l` fixing the source is the
+identity. -/
+@[montpellier "157-2, 20"]
+theorem orderIso_eq_self_of_src {l : ℕ} (σ : Sub l ≃o Sub l) (h : σ (src l) = src l) (x : Sub l) :
+    σ x = x := by
+  rcases orderIso_eq_id_or_neg σ with h' | h'
+  · exact h' x
+  · rcases Nat.eq_zero_or_pos l with rfl | hl
+    · rcases orderIso_eq_id_or_neg σ with h'' | _
+      · exact h'' x
+      · apply Subtype.ext
+        have h1 := (σ x).property
+        have h2 := x.property
+        rw [← of_toInt (σ x).val, ← of_toInt x.val]
+        congr 1
+        omega
+    · have := congrArg (fun y : Sub l => toInt y.val) ((h' (src l)).symm.trans h)
+      change -toInt (of (-(l : ℤ))) = toInt (of (-(l : ℤ))) at this
+      rw [toInt_of] at this
+      omega
+
+/-- **Lemme (immédiat)** of p. 20, with the target. -/
+@[montpellier "157-2, 20"]
+theorem orderIso_eq_self_of_tgt {l : ℕ} (σ : Sub l ≃o Sub l) (h : σ (tgt l) = tgt l) (x : Sub l) :
+    σ x = x := by
+  rcases orderIso_eq_id_or_neg σ with h' | h'
+  · exact h' x
+  · rcases Nat.eq_zero_or_pos l with rfl | hl
+    · apply Subtype.ext
+      have h1 := (σ x).property
+      have h2 := x.property
+      rw [← of_toInt (σ x).val, ← of_toInt x.val]
+      congr 1
+      omega
+    · have := congrArg (fun y : Sub l => toInt y.val) ((h' (tgt l)).symm.trans h)
+      change -toInt (of (l : ℤ)) = toInt (of (l : ℤ)) at this
+      rw [toInt_of] at this
+      omega
 
 end Phi
 
