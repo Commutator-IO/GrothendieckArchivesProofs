@@ -417,6 +417,150 @@ theorem toLim_isRightAdjoint : N.toLim.IsRightAdjoint := by
 
 end PsCocone
 
+/-! ## The universal pseudo-cocone -/
+
+section Universal
+
+variable [∀ i, IsLocallyPresentable.{v} (d.S i)]
+
+/-- The left adjoint of `x ↦ x i`. -/
+abbrev inc (i : K) : d.S i ⥤ d.Lim := (d.ev i).leftAdjoint
+
+/-- `inc i` is left adjoint to `x ↦ x i`. -/
+abbrev incAdj (i : K) : d.inc i ⊣ d.ev i := Adjunction.ofIsRightAdjoint _
+
+/-- The isomorphism `x i ≅ R f (x j)`. -/
+def evIso {i j : K} (f : i ⟶ j) : d.ev i ≅ d.ev j ⋙ d.R f :=
+  NatIso.ofComponents (fun x => @asIso _ _ _ _ ((d.adj f).homEquiv _ _ (x.θ f)) (x.isIso_θ f))
+    (fun {x y} h => by
+      change (d.ev i).map h ≫ (d.adj f).homEquiv _ _ (y.θ f) =
+        (d.adj f).homEquiv _ _ (x.θ f) ≫ (d.R f).map ((d.ev j).map h)
+      rw [← Adjunction.homEquiv_naturality_left, ← Adjunction.homEquiv_naturality_right,
+        Lim.θ_naturality])
+
+/-- The isomorphism `inc j (T f p) ≅ inc i p`. -/
+def incIso {i j : K} (f : i ⟶ j) : d.T f ⋙ d.inc j ≅ d.inc i :=
+  (conjugateIsoEquiv (d.incAdj i) ((d.adj f).comp (d.incAdj j))).symm (d.evIso f)
+
+theorem homEquiv_incIso {i j : K} (f : i ⟶ j) {p : d.S i} {x : d.Lim} (m : (d.inc i).obj p ⟶ x) :
+    (d.incAdj j).homEquiv _ _ ((d.incIso f).hom.app p ≫ m) =
+      (d.T f).map ((d.incAdj i).homEquiv _ _ m) ≫ x.θ f := by
+  apply ((d.adj f).homEquiv _ _).injective
+  have h := homEquiv_conjugate ((d.adj f).comp (d.incAdj j)) (d.incAdj i) (d.incIso f).hom m
+  have h₁ : conjugateEquiv (d.incAdj i) ((d.adj f).comp (d.incAdj j)) (d.incIso f).hom =
+      (d.evIso f).hom := Equiv.apply_symm_apply _ _
+  rw [Adjunction.comp_homEquiv, h₁] at h
+  refine Eq.trans h ?_
+  rw [Adjunction.homEquiv_naturality_left]
+  rfl
+
+theorem homEquiv_incIso' {i j : K} (f : i ⟶ j) (p : d.S i) :
+    (d.incAdj j).homEquiv _ _ ((d.incIso f).hom.app p) =
+      (d.T f).map ((d.incAdj i).unit.app p) ≫ Lim.θ _ f := by
+  rw [← Category.comp_id ((d.incIso f).hom.app p), homEquiv_incIso, Adjunction.homEquiv_id]
+
+/-- The pseudo-cocone with vertex the 2-limit made of the left adjoints of `x ↦ x i`. -/
+def coc : d.PsCocone d.Lim where
+  G := d.inc
+  e := d.incIso
+  e_id i p := by
+    apply ((d.incAdj i).homEquiv _ _).injective
+    rw [homEquiv_incIso', Lim.θ_id, Adjunction.homEquiv_unit, Adjunction.unit_naturality]
+    exact (d.mapId i).hom.naturality _
+  e_comp {i j k} f g p := by
+    apply ((d.incAdj k).homEquiv _ _).injective
+    have h := d.homEquiv_incIso g (p := (d.T f).obj p) ((d.incIso f).hom.app p)
+    rw [homEquiv_incIso', Functor.map_comp, Category.assoc] at h
+    rw [homEquiv_incIso', Lim.θ_comp, Adjunction.homEquiv_naturality_left]
+    exact ((d.mapComp f g).hom.naturality_assoc _ _).trans (congrArg (_ ≫ ·) h.symm)
+
+variable {C : Type u} [Category.{v} C]
+
+variable {d} in
+/-- The adjunction between `r ∘ inc i` and `c ↦ (T c) i`. -/
+abbrev resAdj {r : d.Lim ⥤ C} {T : C ⥤ d.Lim} (adj : r ⊣ T) (i : K) :
+    d.inc i ⋙ r ⊣ T ⋙ d.ev i := (d.incAdj i).comp adj
+
+variable {d} in
+theorem homEquiv_map_incIso {r : d.Lim ⥤ C} {T : C ⥤ d.Lim} (adj : r ⊣ T) {i j : K} (f : i ⟶ j)
+    {p : d.S i} {c : C} (m : r.obj ((d.inc i).obj p) ⟶ c) :
+    (resAdj adj j).homEquiv _ _ (r.map ((d.incIso f).hom.app p) ≫ m) =
+      (d.T f).map ((resAdj adj i).homEquiv _ _ m) ≫ (T.obj c).θ f := by
+  rw [Adjunction.comp_homEquiv, Adjunction.comp_homEquiv]
+  change (d.incAdj j).homEquiv _ _ (adj.homEquiv _ _ _) =
+    (d.T f).map ((d.incAdj i).homEquiv _ _ (adj.homEquiv _ _ m)) ≫ _
+  rw [adj.homEquiv_naturality_left, homEquiv_incIso]
+
+/-- The universal property of the 2-colimit, existence: every pseudo-cocone of cocontinuous functors
+factors through `coc`. -/
+theorem exists_lift [HasColimitsOfSize.{v, v} C] (N : d.PsCocone C)
+    [∀ i, (N.G i).IsLeftAdjoint] : ∃ r : d.Lim ⥤ C, r.IsLeftAdjoint ∧
+      ∃ ζ : ∀ i, d.inc i ⋙ r ≅ N.G i, ∀ {i j : K} (f : i ⟶ j) (p : d.S i),
+        r.map ((d.incIso f).hom.app p) ≫ (ζ i).hom.app p =
+          (ζ j).hom.app ((d.T f).obj p) ≫ (N.e f).hom.app p := by
+  have := N.toLim_isRightAdjoint
+  let adj := Adjunction.ofIsRightAdjoint N.toLim
+  have hζ (i : K) (p : d.S i) : (resAdj adj i).homEquiv _ _
+      (((resAdj adj i).leftAdjointUniq (N.adj i)).hom.app p) = (N.adj i).unit.app p :=
+    Adjunction.homEquiv_leftAdjointUniq_hom_app _ _ p
+  refine ⟨_, inferInstance, fun i => (resAdj adj i).leftAdjointUniq (N.adj i), fun {i j} f p => ?_⟩
+  apply ((resAdj adj j).homEquiv _ _).injective
+  refine (homEquiv_map_incIso adj f _).trans ?_
+  rw [Adjunction.homEquiv_naturality_right, hζ, hζ, N.toLim_θ]
+  have h := N.homEquiv_e f (𝟙 ((N.G i).obj p))
+  rw [Category.comp_id, Adjunction.homEquiv_id, Adjunction.homEquiv_unit] at h
+  exact h.symm
+
+variable {d} {r r' : d.Lim ⥤ C} [r.IsLeftAdjoint] [r'.IsLeftAdjoint]
+
+/-- The universal property of the 2-colimit, uniqueness of the transformations. -/
+theorem hom_ext_of_inc {τ τ' : r ⟶ r'}
+    (h : ∀ i (p : d.S i), τ.app ((d.inc i).obj p) = τ'.app ((d.inc i).obj p)) : τ = τ' := by
+  apply (conjugateEquiv (Adjunction.ofIsLeftAdjoint r') (Adjunction.ofIsLeftAdjoint r)).injective
+  ext c : 2
+  refine Lim.hom_ext (fun i => ?_)
+  have h₁ : whiskerLeft (d.inc i) τ = whiskerLeft (d.inc i) τ' := by
+    ext p
+    exact h i p
+  have h₂ := congrArg (conjugateEquiv ((d.incAdj i).comp (Adjunction.ofIsLeftAdjoint r'))
+    ((d.incAdj i).comp (Adjunction.ofIsLeftAdjoint r))) h₁
+  rw [conjugateEquiv_whiskerLeft, conjugateEquiv_whiskerLeft] at h₂
+  exact congrArg (fun t => NatTrans.app t c) h₂
+
+/-- The universal property of the 2-colimit, existence of the transformations. -/
+theorem exists_hom_of_inc (σ : ∀ i, d.inc i ⋙ r ⟶ d.inc i ⋙ r')
+    (hσ : ∀ {i j : K} (f : i ⟶ j) (p : d.S i), r.map ((d.incIso f).hom.app p) ≫ (σ i).app p =
+      (σ j).app ((d.T f).obj p) ≫ r'.map ((d.incIso f).hom.app p)) :
+    ∃ τ : r ⟶ r', ∀ i, whiskerLeft (d.inc i) τ = σ i := by
+  let adj := Adjunction.ofIsLeftAdjoint r
+  let adj' := Adjunction.ofIsLeftAdjoint r'
+  let t (i : K) := conjugateEquiv (resAdj adj' i) (resAdj adj i) (σ i)
+  have ht (c : C) {i j : K} (f : i ⟶ j) : (d.T f).map ((t i).app c) ≫
+      (r.rightAdjoint.obj c).θ f = (r'.rightAdjoint.obj c).θ f ≫ (t j).app c := by
+    let m : r'.obj ((d.inc i).obj ((d.ev i).obj (r'.rightAdjoint.obj c))) ⟶ c :=
+      ((resAdj adj' i).homEquiv _ _).symm (𝟙 _)
+    have hm : (resAdj adj' i).homEquiv _ _ m = 𝟙 _ := Equiv.apply_symm_apply _ _
+    have h₁ := homEquiv_conjugate (resAdj adj i) (resAdj adj' i) (σ i) m
+    rw [hm, Category.id_comp] at h₁
+    have h₂ := homEquiv_map_incIso adj f ((σ i).app _ ≫ m)
+    have h₃ := homEquiv_map_incIso adj' f m
+    rw [hm, CategoryTheory.Functor.map_id, Category.id_comp] at h₃
+    have h₄ := homEquiv_conjugate (resAdj adj j) (resAdj adj' j) (σ j)
+      (r'.map ((d.incIso f).hom.app _) ≫ m)
+    refine (congrArg (fun s => (d.T f).map s ≫ _) h₁).symm.trans (h₂.symm.trans ?_)
+    refine Eq.trans ?_ (h₄.trans (congrArg (· ≫ _) h₃))
+    refine congrArg ((resAdj adj j).homEquiv _ _) ?_
+    rw [← Category.assoc, hσ, Category.assoc]
+  let t' : r'.rightAdjoint ⟶ r.rightAdjoint :=
+    { app := fun c => Lim.homMk (fun i => (t i).app c) (ht c)
+      naturality := fun _ _ f => Lim.hom_ext (fun i => (t i).naturality f) }
+  refine ⟨(conjugateEquiv adj' adj).symm t', fun i => ?_⟩
+  apply (conjugateEquiv (resAdj adj' i) (resAdj adj i)).injective
+  rw [conjugateEquiv_whiskerLeft, Equiv.apply_symm_apply]
+  rfl
+
+end Universal
+
 end Diag
 
 end
