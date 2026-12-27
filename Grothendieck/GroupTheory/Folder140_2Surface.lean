@@ -16,8 +16,9 @@ import TauCeti.GroupTheory.SurfaceGroup.LowGenus
 
 Page 214 of folder 140-2 (*La Longue Marche à travers la théorie de Galois*, part I) states a
 « Théorème bien connu »: for `(g, ν) ∈ ℕ × ℕ`, the conditions a) `2g + ν ≥ 3`, that is `(g, ν)` is
-not one of `(1, 0)`, `(0, 0)`, `(0, 1)`, `(0, 2)`; b) `π₁(U_{g,ν})` is non-abelian; and two
-conditions c), d) on the group `A_{g,ν}` of automorphisms of the surface, are equivalent. Here
+not one of `(1, 0)`, `(0, 0)`, `(0, 1)`, `(0, 2)`; b) `π₁(U_{g,ν})` is non-abelian; c) `A°_{g,ν}` is
+simply connected; d) `A°_{g,ν}` is contractible and `(g, ν) ≠ (0, 1)`, are equivalent; it gives no
+proof. Here
 `U_{g,ν}` is a compact orientable surface of genus `g` with `ν` points removed. The page was read
 on the Montpellier facsimile; the page number is ours (the archivists').
 
