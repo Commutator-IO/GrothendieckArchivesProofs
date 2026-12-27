@@ -179,4 +179,5 @@ public import Buffalo.Topology.FiniteLimitStructures
 public import Buffalo.Topology.SheafExamples
 public import Buffalo.Topology.SoberExamples
 public import Buffalo.Topology.EtaleSubobjects
+public import Buffalo.Topology.InternalHomComparison
 @[expose] public section
