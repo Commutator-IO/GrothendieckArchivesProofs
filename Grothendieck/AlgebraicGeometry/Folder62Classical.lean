@@ -39,11 +39,13 @@ under the page's names, and the algebraic identities between the classical formu
   lattice, with `f − z⁻² → 0` at `0`, is `℘` (`p61_unique`, Liouville).
 * p. 91: `g₂`, `g₃` scale by `t⁻⁴`, `t⁻⁶` under `(ω₁, ω₂) ↦ (tω₁, tω₂)` and `J` is homogeneous of
   degree 0 (`p91_homogeneous`); `J` is invariant under the modular group (`p91_modular`);
-  `J = 1/(1 − 27g₃²/g₂³)` (`p91_J_eq`).
+  `J = 1/(1 − 27g₃²/g₂³)` (`p91_J_eq`); for the lattice of `1`, `τ`, `g₂`, `g₃` are holomorphic
+  in `τ` (Mathlib's Eisenstein series) and so is `J` where `Δ ≠ 0` (`p91_holomorphic`).
 * pp. 61, 74–79: `℘` is even (`p61_even`); `℘'² = 4℘³ − g₂℘ − g₃` with `g₂ = 20c₁`,
   `g₃ = 28c₂`, `c₁ = 3Σ'w⁻⁴`, `c₂ = 5Σ'w⁻⁶` (`p61_differential_equation`).
 * p. 80, (7): `c₃ = c₁²/3`, `c₄ = 3c₁c₂/11` from the coefficient equations of `℘'' = 6℘² − g₂/2`
-  (`p80_coefficients`).
+  (`p80_coefficients`); from the series of `℘` and (6), by Leibniz's rule at `0`
+  (`p80_series_coefficients`).
 * pp. 65–66, 72: Legendre's `sn` through `℘`: the substitution of 1° satisfies
   `Z'² = (1 − Z²)(1 − k²Z²)`, with the page's `℘(z₀)`, `℘'(z₀)` (`p65_sn_first`); 2° and 3°
   (`p66_sn_second`, `p66_sn_third`); `(e₁ − e₂)(e₁ − e₃) = 3e₁² − g₂/4 = k²`
@@ -555,6 +557,121 @@ theorem p80_coefficients {c₁ c₂ c₃ c₄ : ℂ} (h₃ : 30 * c₃ = 6 * (2 
   constructor
   · linear_combination h₃ / 18
   · linear_combination h₄ / 44
+
+/-- The `(k + 2)`-th derivative of `z² f(z)` at `0`. -/
+theorem iteratedDeriv_sq_mul_zero {f : ℂ → ℂ} (hf : ContDiffAt ℂ ⊤ f 0) (k : ℕ) :
+    iteratedDeriv (k + 2) (fun z => z ^ 2 * f z) 0 =
+      ((k + 2).choose 2 * 2 : ℕ) * iteratedDeriv k f 0 := by
+  rw [iteratedDeriv_fun_mul (by fun_prop) (hf.of_le le_top), Finset.sum_eq_single 2]
+  · simp only [iteratedDeriv_fun_pow_zero, ↓reduceIte, show k + 2 - 2 = k by omega]
+    push_cast
+    ring
+  · intro b _ hb
+    simp only [iteratedDeriv_fun_pow_zero, hb, ↓reduceIte, Nat.cast_zero, mul_zero, zero_mul]
+  · intro h
+    exact absurd (Finset.mem_range.2 (by omega)) h
+
+open scoped Nat in
+/-- **Page 80, (7)**, from the series: `c₃ = c₁²/3`, `c₄ = 3c₁c₂/11` for the coefficients
+`c_k = (2k + 1)G_{2k+2}` of `℘`. With `F = ℘ − z⁻²`, (6) gives
+`z²F'' = 12F + 6z²F² − (g₂/2)z²` near `0`; its derivatives of order 6 and 8 at `0`, by Leibniz's
+rule, are the coefficient equations of `p80_coefficients`. -/
+@[montpellier "62, 80"]
+theorem p80_series_coefficients (L : PeriodPair) :
+    cCoeff L 3 = cCoeff L 1 ^ 2 / 3 ∧ cCoeff L 4 = 3 / 11 * cCoeff L 1 * cCoeff L 2 := by
+  set F := L.weierstrassPExcept 0 with hFdef
+  have hA : AnalyticAt ℂ F 0 := L.analyticAt_weierstrassPExcept 0
+  have hF0 : F 0 = 0 := by
+    have := weierstrassP_sub_inv_sq L 0
+    rw [L.weierstrassP_zero] at this
+    rw [hFdef, ← this]
+    simp
+  have hd : ∀ n, iteratedDeriv n F 0 = if n = 0 then 0 else ((n + 1)! : ℂ) * L.G (n + 2) := by
+    intro n
+    have := L.iteratedDeriv_weierstrassPExcept_self 0 (n := n)
+    rw [L.sumInvPow_zero] at this
+    rw [hFdef, this]
+    split_ifs
+    · exact hF0
+    · rfl
+  have hodd : ∀ m, L.G (2 * m + 1) = 0 := fun m => L.G_eq_zero_of_odd _ ⟨m, rfl⟩
+  -- the differential equation, near `0`
+  set A := deriv (deriv F) with hAdef
+  have hAz : ∀ z ∉ L.lattice,
+      z ^ 2 * A z = 12 * F z + 6 * (z ^ 2 * (F z * F z)) - L.g₂ / 2 * z ^ 2 := by
+    intro z hz
+    have hz0 : z ≠ 0 := fun h => hz (h ▸ zero_mem _)
+    have hU : IsOpen ((L.lattice : Set ℂ) \ {0})ᶜ := L.isOpen_compl_lattice_sdiff
+    have hzU : z ∈ ((L.lattice : Set ℂ) \ {0})ᶜ := fun h => hz h.1
+    have hev : deriv F =ᶠ[𝓝 z] L.derivWeierstrassPExcept 0 := by
+      filter_upwards [hU.mem_nhds hzU] with w hw
+      exact L.eqOn_deriv_weierstrassPExcept_derivWeierstrassPExcept 0 hw
+    have h1 : A z = deriv (L.derivWeierstrassPExcept 0) z := hev.deriv_eq
+    have hdef : L.derivWeierstrassPExcept 0 = fun w => ℘'[L] w + 2 / w ^ 3 := by
+      funext w
+      have := L.derivWeierstrassPExcept_def ⟨0, zero_mem _⟩ w
+      simpa using this
+    have hP' : HasDerivAt ℘'[L] (6 * ℘[L] z ^ 2 - L.g₂ / 2) z := by
+      rw [← p61_second_derivative L hz]
+      exact ((L.analyticOnNhd_derivWeierstrassP z hz).differentiableAt).hasDerivAt
+    have hinv : HasDerivAt (fun w : ℂ => 2 / w ^ 3) (-6 / z ^ 4) z := by
+      have := ((hasDerivAt_pow 3 z).inv (pow_ne_zero 3 hz0)).const_mul 2
+      convert this using 1
+      · funext w; simp only [div_eq_mul_inv, Pi.inv_apply]
+      · field_simp
+        ring
+    have h2 : deriv (fun w => ℘'[L] w + 2 / w ^ 3) z = 6 * ℘[L] z ^ 2 - L.g₂ / 2 + -6 / z ^ 4 :=
+      (hP'.add hinv).deriv
+    rw [h1, hdef, h2]
+    have hP : ℘[L] z = F z + 1 / z ^ 2 := by
+      rw [hFdef, ← weierstrassP_sub_inv_sq L z]; ring
+    rw [hP]
+    field_simp
+    ring
+  have hFc : ContDiffAt ℂ ⊤ F 0 := hA.contDiffAt
+  have hAc : ContDiffAt ℂ ⊤ A 0 := hA.deriv.deriv.contDiffAt
+  have hH : (fun z => z ^ 2 * A z - 12 * F z - 6 * (z ^ 2 * (F z * F z)) + L.g₂ / 2 * z ^ 2)
+      =ᶠ[𝓝 0] fun _ => 0 := by
+    filter_upwards [L.compl_lattice_sdiff_singleton_mem_nhds 0] with z hz
+    by_cases h0 : z = 0
+    · rw [h0, hF0]; ring
+    · have hz' : z ∉ L.lattice := fun h => hz ⟨h, h0⟩
+      rw [hAz z hz']; ring
+  have hAk : ∀ k, iteratedDeriv k A 0 = iteratedDeriv (k + 2) F 0 := fun k => by
+    rw [iteratedDeriv_succ', iteratedDeriv_succ']
+  have expand : ∀ k, iteratedDeriv (k + 2)
+      (fun z => z ^ 2 * A z - 12 * F z - 6 * (z ^ 2 * (F z * F z)) + L.g₂ / 2 * z ^ 2) 0 =
+      ((k + 2).choose 2 * 2 : ℕ) * iteratedDeriv (k + 2) F 0 - 12 * iteratedDeriv (k + 2) F 0 -
+        6 * (((k + 2).choose 2 * 2 : ℕ) * iteratedDeriv k (fun z => F z * F z) 0) +
+        L.g₂ / 2 * iteratedDeriv (k + 2) (fun z : ℂ => z ^ 2) 0 := by
+    intro k
+    have hAn : ContDiffAt ℂ (k + 2 : ℕ) A 0 := hAc.of_le le_top
+    have hFn : ContDiffAt ℂ (k + 2 : ℕ) F 0 := hFc.of_le le_top
+    rw [iteratedDeriv_fun_add (by fun_prop) (by fun_prop),
+      iteratedDeriv_fun_sub (by fun_prop) (by fun_prop),
+      iteratedDeriv_fun_sub (by fun_prop) (by fun_prop), iteratedDeriv_const_mul_field,
+      iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field,
+      iteratedDeriv_sq_mul_zero hAc, iteratedDeriv_sq_mul_zero (hFc.mul hFc), hAk]
+  have hsq : ∀ m, iteratedDeriv m (fun z => F z * F z) 0 =
+      ∑ i ∈ Finset.range (m + 1), (m.choose i : ℂ) * iteratedDeriv i F 0 *
+        iteratedDeriv (m - i) F 0 := fun m =>
+    iteratedDeriv_fun_mul (hFc.of_le le_top) (hFc.of_le le_top)
+  have h3 : L.G 3 = 0 := hodd 1
+  have h5 : L.G 5 = 0 := hodd 2
+  have h7 : L.G 7 = 0 := hodd 3
+  have e6 := (expand 4).symm.trans ((hH.iteratedDeriv 6).eq_of_nhds)
+  have e8 := (expand 6).symm.trans ((hH.iteratedDeriv 8).eq_of_nhds)
+  rw [hsq] at e6 e8
+  norm_num [Finset.sum_range_succ, hd, Nat.factorial, Nat.choose, h3, h5, h7,
+    iteratedDeriv_fun_pow_zero] at e6 e8
+  have c1 : cCoeff L 1 = 3 * L.G 4 := by simp only [cCoeff]; norm_num
+  have c2 : cCoeff L 2 = 5 * L.G 6 := by simp only [cCoeff]; norm_num
+  have c3 : cCoeff L 3 = 7 * L.G 8 := by simp only [cCoeff]; norm_num
+  have c4 : cCoeff L 4 = 9 * L.G 10 := by simp only [cCoeff]; norm_num
+  rw [c1, c2, c3, c4]
+  constructor
+  · linear_combination e6 / 12960
+  · linear_combination e8 / 1774080
 
 /-! ### Pages 65–72: Legendre's functions through `℘` -/
 
@@ -1592,6 +1709,65 @@ theorem p91_J_eq (L : PeriodPair) (h : L.g₂ ≠ 0) :
   have h3 : L.g₂ ^ 3 ≠ 0 := pow_ne_zero 3 h
   rw [J, show 1 - 27 * (L.g₃ ^ 2 / L.g₂ ^ 3) = (L.g₂ ^ 3 - 27 * L.g₃ ^ 2) / L.g₂ ^ 3 by
     field_simp, one_div_div]
+
+/-- `G_k` of the lattice `ℤτ + ℤ`, as a function of `τ`. -/
+noncomputable def Gτ (k : ℕ) (τ : ℂ) : ℂ := ∑' v : Fin 2 → ℤ, ((v 0 * τ + v 1) ^ k)⁻¹
+
+/-- `G_k` of the lattice spanned by `1`, `τ` is `Gτ k τ`. -/
+theorem G_eq_Gτ {L : PeriodPair} {τ : ℂ} (h₁ : L.ω₁ = 1) (h₂ : L.ω₂ = τ) (k : ℕ) :
+    L.G k = Gτ k τ := by
+  let e : (Fin 2 → ℤ) ≃ L.lattice :=
+    (finTwoArrowEquiv ℤ).trans ((Equiv.prodComm ℤ ℤ).trans L.latticeEquivProd.symm.toEquiv)
+  have he : ∀ v, ((e v : L.lattice) : ℂ) = v 0 * τ + v 1 := by
+    intro v
+    simp only [e, Equiv.trans_apply, finTwoArrowEquiv_apply, Equiv.prodComm_apply,
+      LinearEquiv.coe_toEquiv, latticeEquiv_symm_apply, h₁, h₂, Equiv.toFun_as_coe,
+      piFinTwoEquiv_apply, Prod.swap_prod_mk]
+    ring
+  rw [PeriodPair.G, ← e.tsum_eq, Gτ]
+  simp only [he]
+
+open UpperHalfPlane hiding I in
+/-- `Gτ k` is holomorphic on the upper half-plane for `k ≥ 3`: it is `ζ(k)` times Mathlib's
+Eisenstein series. -/
+theorem differentiableOn_Gτ {k : ℕ} (hk : 3 ≤ k) : DifferentiableOn ℂ (Gτ k) {z | 0 < z.im} := by
+  have hk' : (3 : ℤ) ≤ k := by exact_mod_cast hk
+  have hE := UpperHalfPlane.mdifferentiable_iff.1
+    (EisensteinSeries.eisensteinSeriesSIF_mdifferentiable (N := 1) hk' 0)
+  refine (hE.const_mul (riemannZeta k)).congr ?_
+  intro τ hτ
+  have := tsum_eisSummand_eq_riemannZeta_mul_eisensteinSeries hk ⟨τ, hτ⟩
+  simp only [Function.comp_apply, ofComplex_apply_of_im_pos hτ,
+    EisensteinSeries.eisensteinSeriesSIF_apply]
+  rw [← this, Gτ]
+  congr 1 with v
+  simp only [EisensteinSeries.eisSummand, zpow_neg, zpow_natCast]
+
+/-- `g₂`, `g₃` and `J` of the lattice spanned by `1`, `τ`, through `Gτ`. -/
+theorem g_eq_Gτ {L : PeriodPair} {τ : ℂ} (h₁ : L.ω₁ = 1) (h₂ : L.ω₂ = τ) :
+    L.g₂ = 60 * Gτ 4 τ ∧ L.g₃ = 140 * Gτ 6 τ ∧
+      J L = (60 * Gτ 4 τ) ^ 3 / ((60 * Gτ 4 τ) ^ 3 - 27 * (140 * Gτ 6 τ) ^ 2) := by
+  have e₂ : L.g₂ = 60 * Gτ 4 τ := by rw [PeriodPair.g₂, G_eq_Gτ h₁ h₂]
+  have e₃ : L.g₃ = 140 * Gτ 6 τ := by rw [PeriodPair.g₃, G_eq_Gτ h₁ h₂]
+  exact ⟨e₂, e₃, by rw [J, e₂, e₃]⟩
+
+open UpperHalfPlane hiding I in
+/-- **Page 91** (« holomorphe en `τ` »): for `ω₁ = 1`, `ω₂ = τ` (`g_eq_Gτ`), `g₂ = 60G₄(τ)` and
+`g₃ = 140G₆(τ)` are holomorphic on the upper half-plane (through Mathlib's Eisenstein series),
+and so is `J` wherever `Δ = g₂³ − 27g₃² ≠ 0`; that `Δ` never vanishes is not formalised. -/
+@[montpellier "62, 91"]
+theorem p91_holomorphic :
+    DifferentiableOn ℂ (fun τ => 60 * Gτ 4 τ) {z | 0 < z.im} ∧
+      DifferentiableOn ℂ (fun τ => 140 * Gτ 6 τ) {z | 0 < z.im} ∧
+      ∀ τ : ℂ, 0 < τ.im → (60 * Gτ 4 τ) ^ 3 - 27 * (140 * Gτ 6 τ) ^ 2 ≠ 0 →
+        DifferentiableAt ℂ
+          (fun τ => (60 * Gτ 4 τ) ^ 3 / ((60 * Gτ 4 τ) ^ 3 - 27 * (140 * Gτ 6 τ) ^ 2)) τ := by
+  have h4 := differentiableOn_Gτ (k := 4) (by norm_num)
+  have h6 := differentiableOn_Gτ (k := 6) (by norm_num)
+  refine ⟨h4.const_mul 60, h6.const_mul 140, fun τ hτ hΔ => ?_⟩
+  have d4 := (h4.differentiableAt (isOpen_upperHalfPlaneSet.mem_nhds hτ)).const_mul (60 : ℂ)
+  have d6 := (h6.differentiableAt (isOpen_upperHalfPlaneSet.mem_nhds hτ)).const_mul (140 : ℂ)
+  exact (d4.pow 3).div ((d4.pow 3).sub ((d6.pow 2).const_mul 27)) hΔ
 
 
 /-- **Page 92**: for the hexagonal lattice (`τ = ½ + i√3/2`), `G₄ = 0`, so `g₂ = 0` and
