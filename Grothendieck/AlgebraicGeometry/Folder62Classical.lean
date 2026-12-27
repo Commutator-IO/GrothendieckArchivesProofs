@@ -898,7 +898,8 @@ theorem Θ_add_int_mul_eq_zero_iff (v t : ℂ) (m : ℤ) : Θ (v + m * t) t = 0 
     exact h.symm.trans ih
 
 /-- **Page 85** (« Les zéros de `Θ(v|t)` … ce sont les nombres `v = m₁ + m₂t` »): `Θ` vanishes at
-every `m₁ + m₂t` (from `Θ(0|t) = 0` and (4)); that there are no other zeros is not formalised. -/
+every `m₁ + m₂t` (from `Θ(0|t) = 0` and (4)); that there are no other zeros is
+`Folder62Jacobi.p85_theta_eq_zero_iff`. -/
 @[montpellier "62, 85"]
 theorem p85_theta_zeros (t : ℂ) (m₁ m₂ : ℤ) : Θ (m₁ + m₂ * t) t = 0 := by
   have h0 : Θ 0 t = 0 := by

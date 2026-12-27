@@ -103,6 +103,10 @@ public import Grothendieck.AlgebraicGeometry.Folder59SurfaceTorsor
 public import Grothendieck.AlgebraicGeometry.Folder62
 public import Grothendieck.AlgebraicGeometry.Folder62Classical
 public import Grothendieck.AlgebraicGeometry.Folder62Formulaire
+public import Grothendieck.AlgebraicGeometry.Folder62Jacobi
+public import Grothendieck.AlgebraicGeometry.Folder62JacobiModulus
+public import Grothendieck.AlgebraicGeometry.Folder62JacobiReal
+public import Grothendieck.AlgebraicGeometry.Folder62JacobiTheta
 public import Grothendieck.AlgebraicGeometry.Folder62Zeta
 public import Grothendieck.AlgebraicGeometry.Folder63
 public import Grothendieck.AlgebraicGeometry.Folder63Formulaire
