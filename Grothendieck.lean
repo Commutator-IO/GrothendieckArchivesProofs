@@ -262,6 +262,7 @@ public import Grothendieck.NumberTheory.Folder78Cyclotomic
 public import Grothendieck.NumberTheory.Folder78Faithful
 public import Grothendieck.NumberTheory.Folder78Flags
 public import Grothendieck.NumberTheory.Folder78Invariants
+public import Grothendieck.NumberTheory.Folder78Pinned
 public import Grothendieck.NumberTheory.Folder78Polygons
 public import Grothendieck.NumberTheory.Folder78Programme
 public import Grothendieck.NumberTheory.Folder78Psi
