@@ -36,12 +36,15 @@ two arcs (86bis).
 * `Correlation`: the common value of this functor; `eval_bijective`: evaluation at any object;
   `existsUnique_smul`: the correlations form a torsor under `T`, page 268;
 * `CorrRel`, `existsUnique_hom`, `existsUnique_homTors`: (116), page 267, the bijection with
-  `Hom(F₁(x′), F₂(x″))`, for quasi-inverses `F₁`, `F₂` of `F`, `G`;
+  `Hom(F₁(x′), F₂(x″))`, for quasi-inverses `F₁`, `F₂` of `F`, `G` (`F₂` is `G₁` in (114));
 * `Corr`, `fst_isEquivalence`, `snd_isEquivalence`: (117), page 268, the category of the triples
   `(x′, x″, h)` is equivalent to `𝒢′` and to `𝒢″`;
-* `Corr.existsUnique_right`, `Corr.existsUnique_left`: (122), page 270, the bijection between the
-  arrows of `𝒢′` and those of `𝒢″` defined by two correlated triples. The definition of the arrows
-  of `Corr` is the property (123) of the page, for one object of `𝒢` in place of an arc.
+* `Corr.existsUnique_right`, `Corr.existsUnique_left`: (120), pages 269 and 270, the bijection
+  between the arrows of `𝒢′` and those of `𝒢″` defined by two correlated triples; the page obtains
+  it from the isomorphisms (122). The definition of the arrows of `Corr` is the property (123) of
+  page 270, for one object of `𝒢` in place of an arc;
+* `CorrRel.smul`, `Corr.exists_rot`: the bijections (116) and (120) are compatible with `T`; the
+  page says that they are isomorphisms of `T`-torsors.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
@@ -49,7 +52,7 @@ are ours (the archivists').
 
 ## References
 
-* A. Grothendieck, cote 140-4, pp. 257, 266, 267, 268, 270; `docs/review/folder-140-inventory.md`
+* A. Grothendieck, cote 140-4, pp. 257, 266–270; `docs/review/folder-140-inventory.md`
 -/
 
 @[expose] public section
@@ -213,7 +216,8 @@ lemma transport_comp {x y z : 𝒢} (u : x ⟶ y) (w : y ⟶ z) (φ : HomTors T 
   simp [transport]
 
 /-- Pages 266 and 267: the functor (113) is essentially constant, that is, two arrows with the same
-ends act in the same way. -/
+ends act in the same way. The page deduces this from (116); the proof here is direct, and does not
+use that `F` and `G` are equivalences. -/
 @[montpellier "140-4, 266", montpellier "140-4, 267"]
 theorem transport_eq (hF : Linear T F) (hG : Linear T G) {x y : 𝒢} (u w : x ⟶ y)
     (φ : HomTors T F G x' x'' x) : transport u φ = transport w φ := by
@@ -339,6 +343,15 @@ theorem CorrRel.transport {x y : 𝒢} (u : x ⟶ y) {φ : HomTors T F.functor G
   change G.toAdjunction.homEquiv _ _ (G.functor.map (Groupoid.inv u) ≫ φ.val _) = _
   rw [Adjunction.homEquiv_naturality_left, h, Adjunction.homEquiv_naturality_left]
   simp
+
+omit [TGroupoid T 𝒢] in
+/-- The bijection (116) is compatible with the actions of `T`. -/
+theorem CorrRel.smul [TGroupoid T 𝒢] (hG : Linear T G.functor) {x : 𝒢} (t : T)
+    {φ : HomTors T F.functor G.functor x' x'' x} {m : F.inverse.obj x' ⟶ G.inverse.obj x''}
+    (h : CorrRel F G φ m) : CorrRel F G (Folder140_4Correlation.smul t φ) (rot t _ ≫ m) := by
+  intro a
+  change G.toAdjunction.homEquiv _ _ (rot t (G.functor.obj x) ≫ φ.val a) = _
+  rw [← hG, Adjunction.homEquiv_naturality_left, h, ← Category.assoc, rot_comm, Category.assoc]
 
 end QuasiInverse
 
@@ -475,8 +488,8 @@ theorem snd_isEquivalence [Nonempty 𝒢'] (hF : Linear T F) (hG : Linear T G) :
     exact ⟨⟨x', x'', h⟩, ⟨Iso.refl _⟩⟩⟩
   exact {}
 
-/-- (122), page 270: for two correlated triples, each arrow `x′ ⟶ y′` of `𝒢′` is associated with
-exactly one arrow `x″ ⟶ y″` of `𝒢″`. -/
+/-- (120), page 270, by (122): for two correlated triples, each arrow `x′ ⟶ y′` of `𝒢′` is
+associated with exactly one arrow `x″ ⟶ y″` of `𝒢″`. -/
 @[montpellier "140-4, 270"]
 theorem existsUnique_right [Nonempty 𝒢''] (hF : Linear T F) (hG : Linear T G)
     {X Y : Corr T F G} (f : X.left ⟶ Y.left) :
@@ -487,7 +500,7 @@ theorem existsUnique_right [Nonempty 𝒢''] (hF : Linear T F) (hG : Linear T G)
   rintro _ ⟨k, hk, rfl⟩
   exact congrArg Hom.right ((fst T F G).map_injective (hk.trans hh.symm))
 
-/-- (122), page 270: each arrow `x″ ⟶ y″` of `𝒢″` is associated with exactly one arrow
+/-- (120), page 270, by (122): each arrow `x″ ⟶ y″` of `𝒢″` is associated with exactly one arrow
 `x′ ⟶ y′` of `𝒢′`. -/
 @[montpellier "140-4, 270"]
 theorem existsUnique_left [Nonempty 𝒢'] (hF : Linear T F) (hG : Linear T G)
@@ -498,6 +511,16 @@ theorem existsUnique_left [Nonempty 𝒢'] (hF : Linear T F) (hG : Linear T G)
   refine ⟨h.left, ⟨h, rfl, hh⟩, ?_⟩
   rintro _ ⟨k, rfl, hk⟩
   exact congrArg Hom.left ((snd T F G).map_injective (hk.trans hh.symm))
+
+omit [TGroupoid T 𝒢] h𝒢 h𝒢' h𝒢'' [Nonempty 𝒢] in
+/-- The bijection (120), page 269, is compatible with the actions of `T`: if `f` and `g` are
+associated, so are their products by `t`. -/
+@[montpellier "140-4, 269"]
+theorem exists_rot {X Y : Corr T F G} (h : X ⟶ Y) (t : T) :
+    ∃ k : X ⟶ Y, k.left = rot t _ ≫ h.left ∧ k.right = rot t _ ≫ h.right :=
+  ⟨⟨rot t _ ≫ h.left, rot t _ ≫ h.right, fun x a => by
+    rw [← Category.assoc, ← rot_comm, Category.assoc, (Y.corr.val x).property, h.comm,
+      ← Category.assoc, rot_comm, Category.assoc]⟩, rfl, rfl⟩
 
 end Corr
 
