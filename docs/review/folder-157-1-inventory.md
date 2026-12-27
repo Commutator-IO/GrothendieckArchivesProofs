@@ -45,9 +45,9 @@ relative to `W` (83–89); 7. cofiltering and locally cofiltering morphisms (90�
 | 10–12 | the cartesian / cocartesian squares of a pair of complementary immersions, to be « globalised » as coefficients over `I × Δ₁ × Δ₁` | located | not formalised (heuristic) |
 | 13 | the fundamental category `𝒜 = 𝔻(e)`; first form of Der 3: `𝔻(I) → Hom(I°, 𝒜)` is conservative; Cor.: so is `𝔻(I × J) → Hom(J°, 𝔻(I))` | facsimile | `F157.Prederivator.Der2` (in this form) |
 | 14 | the prederivator of a category with equivalences: `ℳ_I = Hom(I°, ℳ)`, `Σ_I` the fibrewise equivalences, `𝒜_I = ℳ_I Σ_I⁻¹` | facsimile | `F157.sigmaI`, `F157.locMap`, `F157.locMap₂`, `F157.locMap₂_hcomp`, `F157.ofLocalization` (strict 2-functor) |
-| 15 | `𝒜_I` is 2-functorial in `I`; existence of `f_!`, `f_*` for Quillen model categories attributed to Thomason; the derivator `HOT` | located | not formalised |
+| 15 | `𝒜_I` is 2-functorial in `I`; « le plus fort » axiom is the existence of `f_!`, `f_*`, attributed to Thomason for Quillen model categories; unclear to Grothendieck whether `ℳ_I, Σ_I` comes from a model category; the derivator `HOT` | facsimile (top half) | 2-functoriality: `F157.ofLocalization`; the rest not formalised (see below) |
 | 35 | the prederivator `𝔻_{ℳ,Σ}`, `𝔻_ℳ` for `Σ = ∅`; the 2-category `PREDER`; induced prederivators `𝔻_I = (J ↦ 𝔻(I × J))` | facsimile | `F157.ofCategory` (`Σ = ∅`); `𝔻_I` not formalised |
-| 36 | dual prederivator `𝔻°(I) = 𝔻(I°)°`; **Der 1** a) `𝔻(I ⊔ J) → 𝔻(I) × 𝔻(J)` equivalence, b) `𝔻(∅)` final; Cor. for finite sums; **Der 2** `𝔻(I) → Hom(I°, 𝔻(e))` conservative | facsimile | `F157.Der1`, `F157.Der2`; `F157.ofCategory_der1`, `F157.ofCategory_der2` (Der 1, Der 2 for `𝔻_ℳ`, any `ℳ`) |
+| 36 | dual prederivator `𝔻°(I) = 𝔻(I°)°`; **Der 1** a) `𝔻(I ⊔ J) → 𝔻(I) × 𝔻(J)` equivalence, b) `𝔻(∅)` final; Cor. for finite sums; **Der 2** `𝔻(I) → Hom(I°, 𝔻(e))` conservative | facsimile | `F157.Der1`, `F157.Der2`; `F157.ofCategory_der1`, `F157.ofCategory_der2` (Der 1, Der 2 for `𝔻_ℳ`, any `ℳ`); `F157.ofLocalization_der1` (Der 1 for `𝔻_{ℳ,Σ}` when `Σ` contains the identities; the page takes `Σ` « saturé », top of p. 36) |
 | 37 | *dérivateur à gauche*: Der 1, Der 2 and the (g) axioms; **Der 3 (g)** right adjoints `f_*`, `(gf)_* ≃ g_* f_*`; Cor.: finite products in `𝔻(I)`; **Der 3 (d)** left adjoints `f_!`; the (g)/(d) convention | facsimile | `F157.Der3g`, `F157.Der3d`, `F157.IsLeftDerivator`, `F157.IsRightDerivator`; `F157.ofCategory_der3g`, `F157.ofCategory_der3d` (for `𝔻_ℳ` when `ℳ` has small limits, resp. colimits: Kan extensions; hypothesis ours); `F157.ofCategory_isLeftDerivator`, `F157.ofCategory_isRightDerivator`, `F157.ofCategory_isDerivator` |
 | 38 | Der 4₀ (g), (d): for complementary immersions `i`, `j`, `i*i_* ≃ id`, essential image of `i_*`; marked « inutile comme axiome, va devenir un théorème » | facsimile | not formalised |
 | 39 | **Der 4 (g)** (written « Der 5 », corrected to « Der 4 »): the base change `f_*(F)_y → Γ(X_{/y}, q*F)` is an isomorphism; the struck « Der 5 (g) » on constant coefficients | facsimile | `F157.Der4g`; its dual `F157.Der4d`; `F157.ofCategory_der4g`, `F157.ofCategory_der4d` (for `𝔻_ℳ` with small limits, resp. colimits: the comma squares are Guitart exact, `F157.overCell_guitartExact`, `F157.underCell_guitartExact`) |
@@ -73,3 +73,32 @@ direct definition of `Prederivator`. Localization of categories (`MorphismProper
 the strict universal property `Localization.Construction.lift`, `uniq`), mates
 (`mateEquiv`), comma categories (`CostructuredArrow`, `StructuredArrow`) and Kan extensions.
 No derivators, no homotopy category `Hot` of `Cat`, no fundamental localisers.
+
+## Relation to Mathlib's homotopical algebra
+
+What is formalised here sits on Mathlib as follows.
+
+- `𝔻_{ℳ,Σ}(I) = ℳ(I)Σ_I⁻¹` is `MorphismProperty.Localization` of `Σ_I = W.functorCategory Iᵒᵖ`,
+  the strict construction of `CategoryTheory.Localization.Construction`. Its strict universal
+  property (`lift`, `fac`, `uniq`, `natTransExtension`) gives the strict 2-functor
+  `F157.ofLocalization`. Any other localisation functor (`Functor.IsLocalization`) would give an
+  equivalent prederivator, but only up to pseudo-natural equivalence.
+- Der 1 for `𝔻_{ℳ,Σ}` is `Functor.IsLocalization.prod` (the localisation of a product, for
+  morphism properties containing identities) together with
+  `CategoryTheory.Localization.isEquivalence`.
+- Der 3 and Der 4 for `𝔻_ℳ` are Mathlib's Kan extensions: `Functor.ranAdjunction`,
+  `Functor.lanAdjunction`, and the base change morphisms `TwoSquare.ranBaseChange`,
+  `TwoSquare.lanBaseChange`, which are invertible for Guitart exact squares
+  (`TwoSquare.GuitartExact`, `Mathlib/CategoryTheory/GuitartExact/`). Der 4 is exactly the Guitart
+  exactness of the comma squares `X_{/y}` and `y\X` (`F157.overCell_guitartExact`,
+  `F157.underCell_guitartExact`).
+- For `𝔻_{ℳ,Σ}` with `Σ ≠ ∅`, Der 3 asks for derived functors of `f*`. Mathlib has derived
+  functors relative to localisations (`Functor.IsRightDerivedFunctor`, `Functor.totalRightDerived`,
+  and the left versions, in `Mathlib/CategoryTheory/Functor/Derived/`), derivability structures
+  (`LocalizerMorphism.IsRightDerivabilityStructure`), and model categories
+  (`HomotopicalAlgebra.ModelCategory`, with the derivability structures of fibrant and cofibrant
+  objects). It has no model structure on diagram categories `ℳ(I)` (projective or injective) and
+  no theorem that `Ho(ℳ(I))` carries derived `f_*`, `f_!` for a model category `ℳ`. This is the
+  result page 15 attributes to Thomason, and Grothendieck says there that he does not know whether
+  `ℳ(I)` is itself a model category. So Der 2, Der 3 and Der 4 for `𝔻_{ℳ,Σ}` are not formalised.
+
