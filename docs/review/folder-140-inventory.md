@@ -48,6 +48,9 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 [`Grothendieck/GroupTheory/Folder140_1Groups.lean`](../../Grothendieck/GroupTheory/Folder140_1Groups.lean) (`F140_1G`),
 [`Grothendieck/GroupTheory/Folder140_1Modular.lean`](../../Grothendieck/GroupTheory/Folder140_1Modular.lean) (`F140_1M`),
 [`Grothendieck/GroupTheory/Folder140_1GammaTwo.lean`](../../Grothendieck/GroupTheory/Folder140_1GammaTwo.lean) (`F140_1T`),
+[`Grothendieck/GroupTheory/Folder140_1Extensions.lean`](../../Grothendieck/GroupTheory/Folder140_1Extensions.lean) (`F140_1E`),
+[`Grothendieck/GroupTheory/Folder140_4Covering.lean`](../../Grothendieck/GroupTheory/Folder140_4Covering.lean) (`F140_4C`),
+[`Grothendieck/GroupTheory/Folder140_2DiscreteLac.lean`](../../Grothendieck/GroupTheory/Folder140_2DiscreteLac.lean) (`F140_2D`),
 [`Grothendieck/GroupTheory/Folder140_2Klein.lean`](../../Grothendieck/GroupTheory/Folder140_2Klein.lean) (also `F140_2`),
 [`Grothendieck/GroupTheory/Folder140_2Orders.lean`](../../Grothendieck/GroupTheory/Folder140_2Orders.lean) (also `F140_2`),
 [`Grothendieck/GroupTheory/Folder140_2Profinite.lean`](../../Grothendieck/GroupTheory/Folder140_2Profinite.lean) (also `F140_2`),
@@ -73,8 +76,8 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 |---|---|---|---|---|
 | 1 | for `α`, `u`, `ρ` 2 × 2 with `ρ` non-scalar: `α⁻¹u` commutes with `ρ` ⇒ it is `xρ + y`; `det(xρ + y) = x² det ρ + xy Tr ρ + y²` | E | Cayley–Hamilton | checked (transcription: the page writes `α⁻¹u = c₀ρ + d₀` and the determinant); **done**: `F140_1G.det_smul_add`, `F140_1G.eq_smul_add_of_commute` (over a field) |
 | 3 | in `⟨ρ̃, σ̃ ∣ ρ̃ⁿ = σ̃²⟩`, with `ρ̃₀ = σ̃ρ̃σ̃⁻¹ρ̃`, `ρ̃ᵢ = ρ̃ⁱρ̃₀ρ̃⁻ⁱ`: `ρ̃_{n−1} ⋯ ρ̃₀ = ω̃₀²`, `ω̃₀ = ρ̃ⁿ` central | E | — | checked; **done**: `F140_1G.prod_rhoI`, `F140_1G.rho_pow_commute_sigma` |
-| 3 | `Π̃ₙ` is the amalgamated sum of `Π̃°ₙ` and `ℤω̃₀` along `ϖ ↦ ω̃₀²`; `Π̃°ₙ` of index 2 | E | `PresentedGroup` | checked; not formalised (needs amalgamated products of presented groups; Mathlib has `Monoid.PushoutI` but not the identification with the presentation) |
-| 5 | `σ̃` fixes `Π̃°ₙ`: the page computes `ν₀ = ν₁ = 0` and stops; the reading settles `n` odd | R | — | not checked; the general case is open in the folder |
+| 3 | `Π̃ₙ` is the amalgamated sum of `Π̃°ₙ` and `ℤω̃₀` along `ϖ ↦ ω̃₀²`; `Π̃°ₙ` of index 2 | E | `PresentedGroup` | checked; **done** for every `n ≥ 1` (Folder140_1Extensions.lean, `F140_1E`), with the presentation of `Π̃ₙ` and the exact sequences of the page: `F140_1E.piEquiv`, `F140_1E.amalgEquiv`, `F140_1E.index_circ`, `F140_1E.ker_piTo0`, `F140_1E.ker_circTo0`, `F140_1E.ker_extToD`, `F140_1E.pi0Equiv`, `F140_1E.comap_ker` |
+| 5 | `σ̃` fixes `Π̃°ₙ`: the page computes `ν₀ = ν₁ = 0` and stops; the reading settles `n` odd | R | — | not checked; the general case is open in the folder; `F140_1E.piO_normal` proves that `Π̃°ₙ` is normal in `Π̃^𝔻ₙ` for every `n ≥ 1` (our statement and proof) |
 | 7 | `𝔻′₃ = ⟨ρ, σ ∣ ρ³ = σ², σ⁴ = 1, σρσ⁻¹ = ρ⁻¹⟩` has order 12 (dicyclic), and `1 → ℤ/2 → 𝔻′₃ → 𝔻₃ → 1` does not split | E | `QuaternionGroup 3` | checked; **done**: `F140_1G.dicyclic_relations`, `F140_1G.closure_rho_sigma`, `F140_1G.card_D3'`, `F140_1G.omega_mem_center`, `F140_1G.eq_omega_of_orderOf_eq_two`, `F140_1G.not_split` |
 | 7 | the marginal reason, « the lifts of `ρ` have order 6, not 3 », is inexact: `ρω = ρ⁴` has order 3 | E | `QuaternionGroup 3` | checked; **done**: `F140_1G.orderOf_rho` (6), `F140_1G.orderOf_rho_mul_omega` (3) |
 | 7 | `1 → ℤ/2 × Π_{0,3} → SL(2, ℤ) → 𝔻₃ → 1` (reduction mod 2, kernel `Γ(2) = ±1 × Π_{0,3}`), and the `GL(2, ℤ)`, `PGL(2, ℤ)` versions | E | `CongruenceSubgroup.Gamma`, ping-pong lemma (`FreeGroup.injective_lift_of_ping_pong`) | checked; **done** (Folder140_1GammaTwo.lean, `F140_1T`): `F140_1T.gammaTwoEquiv`, `F140_1T.ker_redTwo`, `F140_1T.redTwo_surjective`; `F140_1T.freeEquivGammaTwoBar` (`Γ(2)/±1` free of rank 2), `F140_1T.freeEquivKer`; `F140_1T.kerGlToEquiv`, `F140_1T.glTo_surjective`; `F140_1T.kerPglToEquiv`, `F140_1T.pglTo_surjective`; `SL(2, ℤ)/Π_{0,3} ≃ 𝔻′₃`: `F140_1T.quotPi03Equiv`. Not formalised: the `GL(2, ℤ)` sequence with `𝔻′₃ × {1, τ}`, the tower of `S̃L(2, ℤ)`, `π₁(U_{0,3}, 𝔻₃ × {1, τ}; P₊)` |
@@ -109,7 +112,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 212 | `Ũ_{g,ν}` simply connected; `B_{g,ν}/B°_{g,ν} ≃ Π_{g,ν}` | M | — | located via Kokuno, not checked |
 | 214 | « Théorème bien connu »: `2g + ν ≥ 3` ⇔ `(g, ν)` is not `(1,0), (0,0), (0,1), (0,2)` ⇔ `π₁(U_{g,ν})` non-abelian | E + M | Tau Ceti's `SurfaceGroup.Orientable` | checked; the arithmetic equivalence **done**: `F140_2.two_g_add_nu_iff`; the `π₁` one **done** for the group of the classical presentation: `F140_2.nonabelian_iff`, `F140_2.abelian_iff` (Folder140_2Surface.lean). Not proved: that `π₁(U_{g,ν})` has this presentation; the conditions c), d) of the page on `A°_{g,ν}` |
 | 220 | « Théorème bien connu »: `Γ_{g,ν} ≃ Autext_lac(Π_{g,ν})` in the anabelian case (Dehn–Nielsen–Baer); Corollaire p. 221 | M | — | checked |
-| 226, 227 | `Γ⁺_{0,3} ≃ 𝔖₃`, `Γ_{0,3} ≃ 𝔖₃ × {±1}`, `Γ_{0,1} ≃ {±1}` | M | — | located via Kokuno, not checked |
+| 226, 227 | `Γ⁺_{0,3} ≃ 𝔖₃`, `Γ_{0,3} ≃ 𝔖₃ × {±1}`, `Γ_{0,1} ≃ {±1}` | M | — | checked; **done** for `Γ_{0,3}` in algebraic form only, `Autext_lac(Π_{0,3}) ≃ 𝔖₃ × {±1}` for the discrete group (Folder140_2DiscreteLac.lean, `F140_2D`): `F140_2D.autextLacEquiv`, `F140_2D.autextLacPlusEquiv`; the identification of p. 220 and `Γ_{0,1}` not formalised |
 | 229 | the isotopy category of surfaces of type `(g, ν)` is equivalent to that of exterior loop groups of that type | M | — | located via Kokuno, not checked |
 | 256 | Teichmüller space `M̃_{g,ν} ≃ ℂ^{3g−3+ν}` | M | — | located via Kokuno, not checked |
 | 285 | Conjecture: an exterior action of a finite group on a loop group comes from a surface | M | — | located via Kokuno, not checked |
@@ -190,14 +193,15 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 136 | Théorème: a pro-étale pro-covering `U_∞` of `(U_{0,3,ℚ}, 𝔖₃)` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 148 | Proposition and Corollaires: `𝒥⁰ = 𝔾_m^{{0,1,∞}}/𝔾_m`; the unique `𝔖₃`-compatible `ψ : U_{0,3} → 𝒥⁰` | M | — | located via Kokuno, not checked |
 | 173–178 | Fermat via the non-existence of splittings other than those at infinity, through nilpotent approximations of `π₁` | Ét | — | checked (p. 173); recorded in `OpenProblems/LongueMarche.lean` (step 4) |
+| 184 | the discrete `L`-group `𝔖⁺_{0,3}`: every « direct » `L`-automorphism is inner | E | `Matrix.ProjectiveSpecialLinearGroup` | checked; **done**: `F140_2D.inner_of_isConj_T` (Folder140_2DiscreteLac.lean) |
 | 183–189 | « ∀ L-groupe » from a finite group acting on a surface; centraliser conditions | R | — | located via Kokuno, not checked |
 | 184 (G. 740) | (4): `𝔖⁺_{0,3} ≃ Sl(2, ℤ)/{±1} ≃ Π₁(U_{0,3}(ℂ), 𝔖₃; −j̄)`; its centre is trivial | E + M | `Monoid.Coprod`, `Matrix.ProjectiveSpecialLinearGroup`; formal-papers' PaperLib | checked; **done** for the first isomorphism and the centre: `F140_4.s03EquivPSL`, `F140_4.center_S03` (Folder140_4PSL.lean, from PaperLib's `ModularGroup.psl2zCoprodEquiv`); the fundamental groupoid not formalised |
 | 185 | Lemme: if `Π ⊲ 𝔖⁺_{0,3} = ⟨ρ, σ ∣ ρ³ = σ² = 1⟩` with quotient `𝔖₃`, then `Π = Π_{0,3}`; more precisely every surjection `𝔖⁺_{0,3} → 𝔖₃` is the canonical one up to an automorphism of `𝔖₃` | E | `Monoid.Coprod`, `PresentedGroup` | checked; **done**: `F140_4.lemme_p185` (up to an inner automorphism), `F140_4.ker_eq_of_surjective` |
 | 193–221 | modular multiplicities over `ℚ` and `ℤ`; axioms of Galois–Teichmüller structures; quasi-unipotent homomorphisms | R | — | located via Kokuno, not checked |
 | 228 | Proposition: `SL(2, ℝ)^∼` is 1-connected, homeomorphic to `ℝ³` | M | no universal cover of `SL(2, ℝ)` | checked |
-| 229–231 | Cor. 1, 2; Proposition: inverse images of `L_ρ ≃ ℤ/6`, `L_σ ≃ ℤ/4` in `GL(2, ℤ)^∼`; Corollaire: lifts with `ρ̃³ = σ̃²` | M | — | checked (p. 231) |
-| 233 | Théorème: `SL(2, ℤ)^∼` has the presentation `⟨ρ̃, σ̃ ∣ ρ̃³σ̃² = 1⟩` | M | no presentation of `SL(2, ℤ)` | checked |
-| 234, 236, 238 | Corollaires 1, 2: presentations of `GL(2, ℤ)^∼` (by `ρ̃, σ̃, τ̃′`; by three involutions `r̃₀, r̃₁, r̃_∞`); Théorème: `S𝒯_{1,1} ≃ GL(2, ℤ)^∼` | M | — | located via Kokuno, not checked |
+| 229–231 | Cor. 1, 2; Proposition: inverse images of `L_ρ ≃ ℤ/6`, `L_σ ≃ ℤ/4` in `GL(2, ℤ)^∼`; Corollaire: lifts with `ρ̃³ = σ̃²` | M | — | checked; **done** for the relations (20), p. 231, and the extension (16), p. 230 (Folder140_4Covering.lean, `F140_4C`): `F140_4C.relations_20`, `F140_4C.ker_proj`, `F140_4C.proj_surjective`; the inverse images of finite subgroups not formalised |
+| 233 | Théorème: `SL(2, ℤ)^∼` has the presentation `⟨ρ̃, σ̃ ∣ ρ̃³σ̃² = 1⟩` | M | `F140_1M.slPresentation` | checked; **done**, `SL(2, ℤ)^∼` being defined by the lifts to `ℝ` of the action on the circle: `F140_4C.slPresentation25`, `F140_4C.relations_24` |
+| 234, 236, 238 | Corollaires 1, 2: presentations of `GL(2, ℤ)^∼` (by `ρ̃, σ̃, τ̃′`; by three involutions `r̃₀, r̃₁, r̃_∞`); Théorème: `S𝒯_{1,1} ≃ GL(2, ℤ)^∼` | M | — | checked (pp. 234–236); **done** for these pages, with the same definition: `F140_4C.glPresentation28`, `F140_4C.glPresentation34`, `F140_4C.glPresentation34_apply`, `F140_4C.proj_generators`, and the amalgamated sum (32), p. 235, `F140_4C.glAmalg`, `F140_4C.factor_injective`; the Théorème (p. 238) located via Kokuno, not checked |
 | 268 | Définition of a correlation between universal covers | R | — | located via Kokuno, not checked |
 
 ## Folder 141 (*Autour de…*, 15 pages)
@@ -222,11 +226,11 @@ Located through the edition's transcription and reading `transcripts/141/141.mod
 | Folder | E | E + other | Ét | M | R | lines | checked on the facsimile |
 |---|---|---|---|---|---|---|---|
 | 140-1 | 9 | 0 | 0 | 5 | 4 | 18 | 11 |
-| 140-2 | 2 | 2 | 14 | 22 | 5 | 45 | 13 |
+| 140-2 | 2 | 2 | 14 | 22 | 5 | 45 | 14 |
 | 140-3 | 7 | 2 | 1 | 15 | 3 | 28 | 9 |
-| 140-4 | 2 | 1 | 2 | 12 | 5 | 22 | 9 |
+| 140-4 | 3 | 1 | 2 | 12 | 5 | 23 | 11 |
 | 141 | 4 | 1 | 1 | 2 | 2 | 10 | 7 |
-| total | 24 | 6 | 18 | 56 | 19 | 123 | 49 |
+| total | 25 | 6 | 18 | 56 | 19 | 124 | 52 |
 
 « E + other » are lines whose statement has an elementary part (E) and a part that needs a missing library or the étale `π₁`. The lines group what a page or a run
 of pages states; a run of pages summarised in one line was located via Kokuno and not read
