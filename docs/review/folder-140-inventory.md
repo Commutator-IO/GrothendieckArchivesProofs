@@ -54,9 +54,11 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 [`Grothendieck/GroupTheory/Folder140_4RealExtensions.lean`](../../Grothendieck/GroupTheory/Folder140_4RealExtensions.lean) (also `F140_4R`),
 [`Grothendieck/GroupTheory/Folder140_4Preimages.lean`](../../Grothendieck/GroupTheory/Folder140_4Preimages.lean) (`F140_4P`),
 [`Grothendieck/GroupTheory/Folder140_4PuncturedTorus.lean`](../../Grothendieck/GroupTheory/Folder140_4PuncturedTorus.lean) (`F140_4U`),
+[`Grothendieck/GroupTheory/Folder140_4Nielsen.lean`](../../Grothendieck/GroupTheory/Folder140_4Nielsen.lean) (`F140_4N`),
 [`Grothendieck/GroupTheory/Folder140_2FiniteOrder.lean`](../../Grothendieck/GroupTheory/Folder140_2FiniteOrder.lean) (`F140_2N`),
 [`Grothendieck/GroupTheory/Folder140_2DiscreteLac.lean`](../../Grothendieck/GroupTheory/Folder140_2DiscreteLac.lean) (`F140_2D`),
 [`Grothendieck/GroupTheory/Folder140_2Klein.lean`](../../Grothendieck/GroupTheory/Folder140_2Klein.lean) (also `F140_2`),
+[`Grothendieck/GroupTheory/Folder140_2AffinePlane.lean`](../../Grothendieck/GroupTheory/Folder140_2AffinePlane.lean) (`F140_2V`),
 [`Grothendieck/GroupTheory/Folder140_2Orders.lean`](../../Grothendieck/GroupTheory/Folder140_2Orders.lean) (also `F140_2`),
 [`Grothendieck/GroupTheory/Folder140_2Profinite.lean`](../../Grothendieck/GroupTheory/Folder140_2Profinite.lean) (also `F140_2`),
 [`Grothendieck/GroupTheory/Folder140_2Surface.lean`](../../Grothendieck/GroupTheory/Folder140_2Surface.lean) (also `F140_2`),
@@ -153,6 +155,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 529 | Théorème: `Γ_ℚ` acts faithfully on `𝒯̂⁺_{1,1} = SL(2, ℤ)^` and on `𝒯̂⁺_{1,1}/±1`; Corollaire: `Γ_ℚ → Γ_{1,ν}` injective, hence isomorphisms | Ét | — | checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 532, 533 | Proposition and Corollaire: `Π₁(X, G; x) ≃ Π₁((Y, d), y)` for a discrete group acting properly on a surface | M | — | located via Kokuno, not checked |
 | 542, 543 | Proposition: exactly two critical orbits of `Γ_n` on `M_{1,1}[n]`, stabilisers `ℤ/4` and `ℤ/6`; Corollaire: in `Γ′_n`, `ℤ/2` and `ℤ/3` (margin restricts `n`) | E + Ét | `ModularGroup` | checked (p. 542); the orders of `S` and `ST` **done**: `F140_2.orderOf_S` (4), `F140_2.orderOf_ST` (6), `F140_2.orderOf_mk_S` (2), `F140_2.orderOf_mk_ST` (3), `n ≥ 3`; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
+| 550, 551, 553 | for `card I = 4` and `Ĩ` the set of its partitions of type `(2, 2)`: `𝔖_I → 𝔖_Ĩ` (32) is surjective with kernel `V(I)`; `I` is a `V(I)`-torsor and has one structure of affine plane over `𝔽₂`, for which every permutation is affine; `Ĩ ≃ V(I) ∖ {0}` (33); `I ∖ {i} ≃ Ĩ` (34), `𝔖_{I ∖ {i}} ≃ 𝔖_Ĩ` (35), (36); the transitive system `I ∖ {i} ≃ I ∖ {j}` (37) | E | `Folder140_2Klein` | checked; **done** for `I = {0, 1, 2, 3}`: `F140_2V.toThree_surjective`, `F140_2V.mem_ker_toThree`, `F140_2V.existsUnique_inV`, `F140_2V.exists_affineEquiv`, `F140_2V.affine_unique`, `F140_2V.exists_dbl`, `F140_2V.toThree_dbl`, `F140_2V.existsUnique_label`, `F140_2V.label_toThree`, `F140_2V.existsUnique_stabilizer`, `F140_2V.label_eq_label` |
 | 551 | Proposition: the Klein four-group `V(I) ⊂ 𝔖_I` acts trivially on `M^!_{0,I}`, `card I = 4` (the cross-ratio is invariant under the double transpositions); Corollaire | E | no cross-ratio | checked; **done** on affine coordinates: `F140_2.inV_iff`, `F140_2.crossRatio_comp_of_inV`, `F140_2.corollaire_p551` |
 | 554, 555 | `U_{0,3} ≃ M_{1,1}[2]′` over `ℤ[1/2]` (Legendre), compatible with `𝔖₃` | M | — | located via Kokuno, not checked |
 | 556 | `π₁(M_{1,1})` is a central extension of `π₁(M′_{1,1})` by `{±1}` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
@@ -221,7 +224,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 229–231 | Cor. 1, 2; Proposition: inverse images of `L_ρ ≃ ℤ/6`, `L_σ ≃ ℤ/4` in `GL(2, ℤ)^∼`; Corollaire: lifts with `ρ̃³ = σ̃⁻²` | M | — | checked; **done** for the relations (20), p. 231, and the extension (16), p. 230 (Folder140_4Covering.lean, `F140_4C`): `F140_4C.relations_20`, `F140_4C.eq_of_relations_20`, `F140_4C.ker_proj`, `F140_4C.proj_surjective`, and for the torsor of p. 231, `F140_4C.torsor_17` (with `−3n` in (18), where the page has `3n`: `F140_4C.torsor_18_fails`); for the rest in Folder140_4RealExtensions.lean: Cor. 1, `F140_4R.cor1`, `F140_4R.cor1_equiv`; the centre `ω₀^ℤ`, `F140_4R.center_eq`; Cor. 2, `F140_4R.cor2`; `GL(2, ℤ)^∼` and `SL(2, ℤ)^∼` as inverse images, `F140_4R.glEquiv`, `F140_4R.slEquiv`; the inverse images of `L_ρ`, `L_σ`, `F140_4R.comap_Lrho`, `F140_4R.comap_Lsigma`; p. 231, margin, `ρ̃` and `σ̃` as the only generators over `ρ` and `σ`: `F140_4P.eq_of_generator` (Folder140_4Preimages.lean) |
 | 233 | Théorème: `SL(2, ℤ)^∼` has the presentation `⟨ρ̃, σ̃ ∣ ρ̃³σ̃² = 1⟩` | M | `F140_1M.slPresentation` | checked; **done**, `SL(2, ℤ)^∼` being defined by the lifts to `ℝ` of the action on the circle, as in (4), p. 225: `F140_4C.slPresentation25`, `F140_4C.relations_24` |
 | 234, 236, 238 | Corollaires 1, 2: presentations of `GL(2, ℤ)^∼` (by `ρ̃, σ̃, τ̃′`; by three involutions `r̃₀, r̃₁, r̃_∞`); Théorème: `S𝒯_{1,1} ≃ GL(2, ℤ)^∼` | M | — | checked (pp. 234–236); **done** for these pages, with the same definition: `F140_4C.glPresentation28`, `F140_4C.glPresentation34`, `F140_4C.glPresentation34_apply`, `F140_4C.proj_generators`, and the amalgamated sum (32), p. 235, `F140_4C.glAmalg`, `F140_4C.glAmalg_apply`, `F140_4C.factor_injective`; the groups `D_{ρ̃}`, `D_{σ̃}` of p. 235 are the inverse images of the finite groups generated by `ρ`, `τ′` and `σ`, `τ′` (our remark), `F140_4P.comap_dihedral`, `F140_4P.dihedralEquiv`. The Théorème (p. 238) is checked, not formalised: `S𝒯_{1,1}` is not defined here; its algebraic form is in the next line |
-| 238, 239 | (39) `𝒯_{1,1} ≃ Autext_lac(Π_{1,1})`; (40) `Π_{1,1} = ⟨x, y, l₀′ ∣ [x, y]l₀′ = 1⟩`; (41) `S𝒯_{1,1} ≃ Norm(L)`, `L = ⟨l₀′⟩`; the action of `ρ̃, σ̃, τ̃′` on `x`, `y`, asked for by the page | M | — | checked; **partly done**, with `GL(2, ℤ)^∼`, `GL(2, ℤ)` in place of the Teichmüller groups (Folder140_4PuncturedTorus.lean, `F140_4U`): `F140_4U.normLEquiv` (`GL(2, ℤ)^∼ ≃ {φ ∣ φ(L) = L}`), `F140_4U.autextLacEquiv` (`Autext_lac(Π_{1,1}) ≃ GL(2, ℤ)`), `F140_4U.autextLacEquiv_toExt`, `F140_4U.action_generators`, `F140_4U.induces_action`; not done: the Teichmüller groups themselves |
+| 238, 239 | (39) `𝒯_{1,1} ≃ Autext_lac(Π_{1,1})`; (40) `Π_{1,1} = ⟨x, y, l₀′ ∣ [x, y]l₀′ = 1⟩`; (41) `S𝒯_{1,1} ≃ Norm(L)`, `L = ⟨l₀′⟩`; the action of `ρ̃, σ̃, τ̃′` on `x`, `y`, asked for by the page | M | — | checked; **partly done**, with `GL(2, ℤ)^∼`, `GL(2, ℤ)` in place of the Teichmüller groups (Folder140_4PuncturedTorus.lean, `F140_4U`): `F140_4U.normLEquiv` (`GL(2, ℤ)^∼ ≃ {φ ∣ φ(L) = L}`), `F140_4U.autextLacEquiv` (`Autext_lac(Π_{1,1}) ≃ GL(2, ℤ)`), `F140_4U.autextLacEquiv_toExt`, `F140_4U.action_generators`, `F140_4U.induces_action`; `Aut_lac(Π_{1,1})` is the whole group `Aut(Π_{1,1})`, `F140_4N.autLac_eq_top`, hence `F140_4N.outEquiv` (`Autext(Π_{1,1}) ≃ GL(2, ℤ)`): a theorem of Nielsen (1917), which the page does not state; not done: the Teichmüller groups themselves |
 | 268 | Définition of a correlation between universal covers | R | — | located via Kokuno, not checked |
 
 ## Folder 141 (*Autour de…*, 15 pages)
@@ -246,11 +249,11 @@ Located through the edition's transcription and reading `transcripts/141/141.mod
 | Folder | E | E + other | Ét | M | R | lines | checked on the facsimile |
 |---|---|---|---|---|---|---|---|
 | 140-1 | 11 | 0 | 0 | 4 | 3 | 18 | 12 |
-| 140-2 | 3 | 2 | 14 | 22 | 5 | 46 | 21 |
+| 140-2 | 4 | 2 | 14 | 22 | 5 | 47 | 22 |
 | 140-3 | 8 | 2 | 1 | 17 | 2 | 30 | 17 |
 | 140-4 | 5 | 2 | 2 | 12 | 4 | 25 | 15 |
 | 141 | 5 | 0 | 1 | 2 | 2 | 10 | 7 |
-| total | 32 | 6 | 18 | 57 | 16 | 129 | 72 |
+| total | 33 | 6 | 18 | 57 | 16 | 130 | 73 |
 
 « E + other » are lines whose statement has an elementary part (E) and a part that needs a missing library or the étale `π₁`; « checked » counts the lines read at least in part. The lines group what a page or a run
 of pages states; a run of pages summarised in one line was located via Kokuno and not read
