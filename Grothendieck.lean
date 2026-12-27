@@ -118,6 +118,7 @@ public import Grothendieck.AlgebraicGeometry.Folder90Comodules
 public import Grothendieck.AlgebraicGeometry.Folder91FlatFactorisation
 public import Grothendieck.AlgebraicGeometry.Folder91HomUnramified
 public import Grothendieck.AlgebraicGeometry.Folder91LaurentUnits
+public import Grothendieck.AlgebraicGeometry.Folder91SchemeLemmas
 public import Grothendieck.AlgebraicGeometry.Folder91WeilRestrictionEtale
 public import Grothendieck.AlgebraicGeometry.Folder91WeilRestrictionFunctor
 public import Grothendieck.AlgebraicGeometry.Folder91WeilRestrictionPoints
