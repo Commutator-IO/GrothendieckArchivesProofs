@@ -177,4 +177,5 @@ public import Buffalo.Topology.PrincipalCoverings
 public import Buffalo.Topology.FieldObjects
 public import Buffalo.Topology.FiniteLimitStructures
 public import Buffalo.Topology.SheafExamples
+public import Buffalo.Topology.SoberExamples
 @[expose] public section
