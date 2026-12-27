@@ -460,6 +460,7 @@ public import Grothendieck.GroupTheory.Folder144PointedExtension
 public import Grothendieck.GroupTheory.Folder144Polygon
 public import Grothendieck.GroupTheory.Folder144PuncturedTorus
 public import Grothendieck.GroupTheory.Folder144Signature
+public import Grothendieck.GroupTheory.Folder144Sketches
 public import Grothendieck.GroupTheory.Folder144Universal
 public import Grothendieck.GroupTheory.Folder145Automorphisms
 public import Grothendieck.GroupTheory.Folder145Commensurator
