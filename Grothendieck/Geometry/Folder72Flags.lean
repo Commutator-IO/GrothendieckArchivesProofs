@@ -32,7 +32,8 @@ family `(s₀, a₀, a₁, …)` (`av`), `νᵢ = ⟨s₀, a'₀⟩⟨a₀, a'�
   p. 100, `τᵢℰᵢ = ℰ_{i−1} + k τᵢa_{i−1}`.
 * `ker_ps_sub_one`, `range_ps_sub_one`: (21) `ℰ^{τᵢ} = Ker a'ᵢ`, `Im(τᵢ − id) = k aᵢ`;
   `Ef_le_ker`: (22) `ℰᵢ ⊂ Hⱼ` for `i < j`; `Ef_inf_ker_succ`, `Ef_zero_inf_ker`: (23)
-  `ℰᵢ ∩ Hᵢ = ℰ_{i−1}` (`ℰ₋₁ = 0`).
+  `ℰᵢ ∩ Hᵢ = ℰ_{i−1}` (`ℰ₋₁ = 0`); `isUnit_pair'`, `span_av_not_le_ker`: (25) under (B′) and
+  (25′) `hᵢ ⊄ H_{i+1}`.
 
 ## References
 
@@ -260,6 +261,13 @@ lemma isUnit_pair' (hB : CondB' n a a' s0) {i : ℕ} (hi : i ≤ n) : IsUnit (a'
   cases i with
   | zero => exact h
   | succ i => rw [ν] at h; exact isUnit_of_mul_isUnit_right h
+
+/-- **Page 100**, (25′): under (B′), `h_{i−1} ⊄ Hᵢ` for `0 ≤ i ≤ n` (`h₋₁ = k s₀`) if `k ≠ 0`,
+since `⟨a_{i−1}, a'ᵢ⟩` is a unit (25). -/
+@[montpellier "72, 100"]
+theorem span_av_not_le_ker [Nontrivial k] (hB : CondB' n a a' s0) {i : ℕ} (hi : i ≤ n) :
+    ¬ (k ∙ av a s0 i ≤ LinearMap.ker (a' i)) := fun h =>
+  (isUnit_pair' hB hi).ne_zero (LinearMap.mem_ker.1 (h (Submodule.mem_span_singleton_self _)))
 
 lemma av_notMem_Ef [Nontrivial k] (hbas : IsBasisFam k (fun j : Fin (n + 2) => av a s0 j))
     {i m : ℕ} (hm : m ≤ n + 1) (him : i < m) : av a s0 m ∉ Ef k a s0 i := by
