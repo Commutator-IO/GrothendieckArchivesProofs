@@ -307,6 +307,7 @@ public import Grothendieck.GroupTheory.Folder140_2Klein
 public import Grothendieck.GroupTheory.Folder140_2Loops
 public import Grothendieck.GroupTheory.Folder140_2Orders
 public import Grothendieck.GroupTheory.Folder140_2Profinite
+public import Grothendieck.GroupTheory.Folder140_2Surface
 public import Grothendieck.GroupTheory.Folder140_3Extension
 public import Grothendieck.GroupTheory.Folder140_3Lacets
 public import Grothendieck.GroupTheory.Folder140_3Lift
@@ -314,6 +315,7 @@ public import Grothendieck.GroupTheory.Folder140_3PiHat
 public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4PSL
+public import Grothendieck.GroupTheory.Folder140_4Tower
 public import Grothendieck.GroupTheory.Folder141
 public import Grothendieck.GroupTheory.Folder141Cartographic
 public import Grothendieck.GroupTheory.Folder141Schreier

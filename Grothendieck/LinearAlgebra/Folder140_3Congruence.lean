@@ -209,9 +209,9 @@ lemma norm_sq_congr (π : R →+* S) (h4 : (4 : S) = 0) {c d : R} (hc : 2 ∣ c)
     (2 * π x ^ 2 + π x + 2 * π x * π y + 2 * π y + 2 * π y ^ 2)) * h4
 
 /-- **Proposition of pages 606 and 607**: let `ξ = c² + cd + d²` be invertible, `c ≡ 0` and
-`d ≡ 1` modulo 2, `a = τ'(cρ + d)`. Then `a τ'(a)⁻¹ ≡ ε₂(ξ)` modulo 4, a scalar whose square is 1.
-Here `ε₂(ξ)` is the class of `ξ`, which in `ℤ/4` is `±1` (`proposition_p606_sign`). The matrix `τ'`
-is the one of (96), see the header. -/
+`d ≡ 1` modulo 2, `a = τ'(cρ + d)`. Then `a τ'(a)⁻¹ ≡ ε₂(ξ)` modulo 4. Here `ε₂(ξ)` is the class
+of `ξ`, which in `ℤ/4` is `±1` (`proposition_p606_sign`). The matrix `τ'` is the one of (96), not
+the one of the parenthesis of page 607, see the header. -/
 @[montpellier "140-3, 607"]
 theorem proposition_p606 (π : R →+* S) (h4 : (4 : S) = 0) {c d : R} (ξ : Rˣ)
     (hξ : (ξ : R) = c ^ 2 + c * d + d ^ 2) (hc : 2 ∣ c) (hd : 2 ∣ d - 1) :
@@ -237,8 +237,9 @@ theorem proposition_p606_sign (π : R →+* ZMod 4) {c d : R} (ξ : Rˣ)
   · exact Or.inl ⟨h1, by rw [h, one_smul]⟩
   · exact Or.inr ⟨h1, by rw [h, neg_smul, one_smul]⟩
 
-/-- (109) of page 606, which gives the sign `ε` of the Lemme of page 605: if moreover
-`μ = −(c² + cd + d²) ≡ 1` modulo 4, then `a τ'(a)⁻¹ ≡ −1` modulo 4. -/
+/-- (109) of page 606: if moreover `μ = −(c² + cd + d²) ≡ 1` modulo 4, the case of the Lemme of
+page 605, then `a τ'(a)⁻¹ ≡ −1` modulo 4. The congruence (108) of the Lemme, modulo `Π̂₀`, whose
+sign `ε` is then `−1`, is not formalised. -/
 @[montpellier "140-3, 606"]
 theorem congr_neg_one (π : R →+* S) (h4 : (4 : S) = 0) {c d : R}
     (hμ : IsUnit (-(c ^ 2 + c * d + d ^ 2))) (hμ4 : π (-(c ^ 2 + c * d + d ^ 2)) = 1)
