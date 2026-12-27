@@ -164,6 +164,7 @@ public import Grothendieck.CategoryTheory.Folder115
 public import Grothendieck.CategoryTheory.Folder118
 public import Grothendieck.CategoryTheory.Folder137
 public import Grothendieck.CategoryTheory.Folder138Groupoids
+public import Grothendieck.CategoryTheory.Folder140_2LocallyConstant
 public import Grothendieck.CategoryTheory.Folder140_2Multigalois
 public import Grothendieck.CategoryTheory.Folder140_2MultigaloisPoints
 public import Grothendieck.CategoryTheory.Folder140_4Correlation
@@ -616,9 +617,15 @@ public import Grothendieck.Topology.Folder120
 public import Grothendieck.Topology.Folder121
 public import Grothendieck.Topology.Folder140_2AntiInvolutionsDisc
 public import Grothendieck.Topology.Folder140_2AntiInvolutionsSphere
+public import Grothendieck.Topology.Folder140_2EquivariantZeros
 public import Grothendieck.Topology.Folder140_2FiniteDisc
 public import Grothendieck.Topology.Folder140_2FiniteLinear
 public import Grothendieck.Topology.Folder140_2FinitePlane
+public import Grothendieck.Topology.Folder140_2FiniteTopological
+public import Grothendieck.Topology.Folder140_2FixedPoint
+public import Grothendieck.Topology.Folder140_2HomogeneousSpaces
+public import Grothendieck.Topology.Folder140_2Logarithm
+public import Grothendieck.Topology.Folder140_2Newman
 public import Grothendieck.Topology.Folder140_2RealLoci
 public import Grothendieck.Topology.Folder140_2RealLociSurfaces
 public import Grothendieck.Topology.Folder140_2RealLociTheorem
@@ -632,6 +639,8 @@ public import Grothendieck.Topology.Folder140_4GermPunctured
 public import Grothendieck.Topology.Folder140_4Germs
 public import Grothendieck.Topology.Folder140_2SplittingsCovering
 public import Grothendieck.Topology.Folder140_2SplittingsSurfaces
+public import Grothendieck.Topology.Folder140_2SplittingsTopological
+public import Grothendieck.Topology.Folder140_2Strip
 public import Grothendieck.Topology.Folder150
 public import Grothendieck.Topology.Folder151
 public import Grothendieck.Topology.Folder42
