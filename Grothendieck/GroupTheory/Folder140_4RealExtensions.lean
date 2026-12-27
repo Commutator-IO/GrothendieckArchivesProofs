@@ -9,7 +9,7 @@ public import Grothendieck.GroupTheory.Folder140_4RealCovering
 import Grothendieck.Attr
 
 /-!
-# Folder 140-4, pages 227 to 231: the extensions of `GL(2, ℝ)^{±1}`, `GL(2, ℤ)`, and the
+# Folder 140-4, pages 227 to 230: the extensions of `GL(2, ℝ)^{±1}`, `GL(2, ℤ)`, and the
 inverse images of the finite subgroups
 
 `Folder140_4RealCovering` has the group `SL(2, ℝ)~` (`SLRt`) of the pairs of a matrix and a lift of
@@ -24,24 +24,19 @@ its action on the circle, its topology and the Proposition of page 228. Here:
   finite subgroup of order `n` is infinite cyclic, with a unique generator `ω` such that
   `ωⁿ = ω₀′`;
 * `center_eq` (page 229, margin): the centre of `SL(2, ℝ)~` is `ω₀^ℤ`, `ω₀² = ω₀′`;
-* `cor2` (page 229, Cor. 2): `g ∈ GL(2, ℝ)⁻¹` acts by `ω₀ ↦ ω₀⁻¹`, `ω₀′ ↦ ω₀′⁻¹`;
+* `cor2` (page 229, Cor. 2): `g` of determinant `−1` acts by `ω₀ ↦ ω₀⁻¹`, `ω₀′ ↦ ω₀′⁻¹`;
 * `comap_Lrho`, `comap_Lsigma` (page 230): the inverse images of `L_ρ ≃ ℤ/6`, `L_σ ≃ ℤ/4` in
-  `GL(2, ℤ)~` are infinite cyclic;
-* `existsUnique_18`, `existsUnique_20` (page 231): the pairs `(ρ̃, σ̃)` with `ρ̃³ = σ̃⁻²` are a
-  torsor under `ℤ`, and (20) determines one pair.
+  `GL(2, ℤ)~` are infinite cyclic.
 
-Page 229 takes `F` cyclic in Cor. 1 and conjugates it into the circle. The proof here takes the
+The pages take `F` cyclic, and page 230 conjugates it into the circle. The proof here takes the
 least positive value at `0` of the lifts, needs no conjugation, and gives the statement for every
 finite subgroup.
-
-The exponents of (18), page 231, are `2n` and `3n` on the page, where (17) reads `ρ̃³ = σ̃⁻²`; with
-this sign of (17) they are `2n` and `−3n` (`IsPair17.act`, `p231_18_exponent_fails`).
 
 The pages were read on the Montpellier facsimile; page numbers are ours (the archivists').
 
 ## References
 
-* A. Grothendieck, cote 140-4, pp. 227–231; `docs/review/folder-140-inventory.md`
+* A. Grothendieck, cote 140-4, pp. 227–230; `docs/review/folder-140-inventory.md`
 -/
 
 @[expose] public noncomputable section
@@ -161,7 +156,7 @@ section Finite
 
 variable {F : Subgroup SL(2, ℝ)}
 
-lemma lift_pow (p : SLRt) (k : ℕ) (t : ℝ) : lift (p ^ k) t = (lift p)^[k] t := by
+lemma lift_npow (p : SLRt) (k : ℕ) (t : ℝ) : lift (p ^ k) t = (lift p)^[k] t := by
   induction k generalizing t with
   | zero => rfl
   | succ k ih => rw [pow_succ, lift_mul, ih, Function.iterate_succ_apply]
@@ -170,7 +165,7 @@ lemma lift_pow (p : SLRt) (k : ℕ) (t : ℝ) : lift (p ^ k) t = (lift p)^[k] t 
 lemma eq_one_of_pow_eq_one {p : SLRt} {k : ℕ} (hk : 0 < k) (h : p ^ k = 1) : p = 1 := by
   refine lift_injective fun t => ?_
   rw [lift_one']
-  have h1 : (lift p)^[k] t = t := by rw [← lift_pow, h, lift_one']
+  have h1 : (lift p)^[k] t = t := by rw [← lift_npow, h, lift_one']
   rcases lt_trichotomy (lift p t) t with h2 | h2 | h2
   · have h3 := (strictMono_lift p).strictAnti_iterate_of_map_lt h2 hk
     simp only [Function.iterate_zero, id_eq, h1, lt_irrefl] at h3
@@ -189,7 +184,7 @@ lemma eq_one_of_lift_zero [Finite F] {p : SLRt} (hp : projR p ∈ F) (h : lift p
     p = 1 := by
   obtain ⟨m, hm⟩ := exists_pow_card hp
   refine eq_one_of_pow_eq_one (Nat.card_pos (α := F)) ?_
-  have h1 : lift (p ^ Nat.card F) 0 = 0 := by rw [lift_pow, Function.iterate_fixed h]
+  have h1 : lift (p ^ Nat.card F) 0 = 0 := by rw [lift_npow, Function.iterate_fixed h]
   rw [hm, lift_omegaR'_zpow, zero_add] at h1
   rw [hm, Int.cast_eq_zero.1 h1, zpow_zero]
 
@@ -592,7 +587,7 @@ def slEquiv : SLt ≃* slZ.range.comap projR :=
 
 lemma coe_slEquiv (p : SLt) : (slEquiv p : SLRt) = inclSZ p := rfl
 
-/-! ## Pages 230 and 231: the lifts of `ρ` and `σ` -/
+/-! ## Page 230: the inverse images of `L_ρ` and `L_σ` -/
 
 /-- `ω₀′ = ω₀²` in `GL(2, ℤ)~`. -/
 def om : GLt := w0 ^ 2
@@ -606,15 +601,8 @@ lemma om_zpow_injective : Function.Injective fun k : ℤ => om ^ k := by
   omega
 
 lemma exists_of_proj_eq {p q : GLt} (h : proj p = proj q) : ∃ n : ℤ, p = q * om ^ n := by
-  have h2 : q⁻¹ * p ∈ proj.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
-  rw [ker_proj] at h2
-  obtain ⟨n, hn⟩ := h2
-  exact ⟨n, (inv_mul_eq_iff_eq_mul.1 hn.symm)⟩
-
-lemma proj_om_zpow (n : ℤ) : proj (om ^ n) = 1 := by
-  have h : om ∈ proj.ker := ker_proj ▸ Subgroup.mem_zpowers _
-  rw [map_zpow, show proj om = 1 from h, one_zpow]
+  obtain ⟨n, hn⟩ := exists_eq_mul_zpow h
+  exact ⟨n, by rw [hn, zpow_mul]; rfl⟩
 
 lemma w0_eq_rT : w0 = (rT ^ 3)⁻¹ := by rw [relations_20.1, inv_inv]
 
@@ -625,14 +613,6 @@ lemma om_eq_rT : om = rT ^ (-6 : ℤ) := by
 lemma om_eq_sT : om = sT ^ (4 : ℤ) := by
   rw [om, w0, ← pow_mul]
   rfl
-
-lemma comm_rT : Commute rT om := by
-  rw [om_eq_rT]
-  exact (Commute.refl rT).zpow_right _
-
-lemma comm_sT : Commute sT om := by
-  rw [om_eq_sT]
-  exact (Commute.refl sT).zpow_right _
 
 lemma comap_zpowers {p : GLt} {k : ℤ} (h : om = p ^ k) :
     (Subgroup.zpowers (proj p)).comap proj = Subgroup.zpowers p := by
@@ -680,95 +660,5 @@ theorem comap_Lsigma : Nat.card (Subgroup.zpowers sGL) = 4 ∧
   have h := congrArg Units.val h
   revert h
   interval_cases m <;> decide
-
-/-- `(p, q)` is a pair of lifts of `(ρ, σ)` with `p³ = q⁻²`: (17) of page 231. The lifts are in
-`SL(2, ℤ)~`, since `ρ` and `σ` are in `SL(2, ℤ)`. -/
-@[montpellier "140-4, 231"]
-def IsPair17 (p q : GLt) : Prop := proj p = rGL ∧ proj q = sGL ∧ p ^ 3 = (q ^ 2)⁻¹
-
-/-- Corollaire of page 231: there are lifts `ρ̃`, `σ̃` with (17). -/
-@[montpellier "140-4, 231"]
-lemma isPair17 : IsPair17 rT sT :=
-  ⟨rfl, rfl, by rw [relations_20.1, relations_20.2]⟩
-
-lemma relation_shift (a b : ℤ) :
-    (rT * om ^ a) ^ 3 = ((sT * om ^ b) ^ 2)⁻¹ ↔ 3 * a = -(2 * b) := by
-  rw [(comm_rT.zpow_right a).mul_pow, (comm_sT.zpow_right b).mul_pow, mul_inv_rev,
-    relations_20.1, relations_20.2, ← zpow_natCast (om ^ a), ← zpow_natCast (om ^ b), ← zpow_mul,
-    ← zpow_mul, ← zpow_neg]
-  have hc : Commute w0⁻¹ (om ^ (a * (3 : ℕ))) :=
-    (((Commute.refl w0).pow_right 2).zpow_right _).inv_left
-  rw [hc.eq, mul_left_inj]
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · have := om_zpow_injective h
-    push_cast at this
-    linarith
-  · congr 1
-    push_cast
-    linarith
-
-lemma IsPair17.exists {p q : GLt} (h : IsPair17 p q) :
-    ∃ n : ℤ, p = rT * om ^ (2 * n) ∧ q = sT * om ^ (-(3 * n)) := by
-  obtain ⟨a, rfl⟩ := exists_of_proj_eq (p := p) (q := rT) h.1
-  obtain ⟨b, rfl⟩ := exists_of_proj_eq (p := q) (q := sT) h.2.1
-  have h2 := (relation_shift a b).1 h.2.2
-  obtain ⟨n, hn⟩ : (2 : ℤ) ∣ a := by omega
-  refine ⟨n, by rw [hn], ?_⟩
-  rw [show b = -(3 * n) by omega]
-
-/-- The operation (18) of page 231, with the sign that (17) requires. -/
-@[montpellier "140-4, 231"]
-lemma IsPair17.act {p q : GLt} (h : IsPair17 p q) (n : ℤ) :
-    IsPair17 (p * om ^ (2 * n)) (q * om ^ (-(3 * n))) := by
-  obtain ⟨m, rfl, rfl⟩ := h.exists
-  refine ⟨?_, ?_, ?_⟩
-  · rw [map_mul, h.1, proj_om_zpow, mul_one]
-  · rw [map_mul, h.2.1, proj_om_zpow, mul_one]
-  · rw [mul_assoc, mul_assoc, ← zpow_add, ← zpow_add, relation_shift]
-    ring
-
-/-- Page 231: the set of the pairs `(ρ̃, σ̃)` with (17) is a torsor under `ℤ`, by the operation (18)
-`(ρ̃, σ̃) ↦ (ρ̃ω₀′²ⁿ, σ̃ω₀′⁻³ⁿ)`. The page has `3n` for the second exponent, see
-`p231_18_exponent_fails`. -/
-@[montpellier "140-4, 231"]
-theorem existsUnique_18 {p q p' q' : GLt} (h : IsPair17 p q) (h' : IsPair17 p' q') :
-    ∃! n : ℤ, p' = p * om ^ (2 * n) ∧ q' = q * om ^ (-(3 * n)) := by
-  obtain ⟨a, rfl, rfl⟩ := h.exists
-  obtain ⟨b, rfl, rfl⟩ := h'.exists
-  refine ⟨b - a, ⟨?_, ?_⟩, fun n hn => ?_⟩
-  · rw [mul_assoc, ← zpow_add]
-    ring_nf
-  · rw [mul_assoc, ← zpow_add]
-    ring_nf
-  · have h1 := hn.1
-    rw [mul_assoc, ← zpow_add, mul_right_inj] at h1
-    have := om_zpow_injective h1
-    omega
-
-/-- With the exponents `2n` and `3n` written in (18), page 231, the relation `ρ̃³ = σ̃⁻²` of (17) is
-not kept for `n ≠ 0`; these exponents are those which keep `ρ̃³ = σ̃²`. -/
-theorem p231_18_exponent_fails {p q : GLt} (h : IsPair17 p q) {n : ℤ} (hn : n ≠ 0) :
-    ¬ IsPair17 (p * om ^ (2 * n)) (q * om ^ (3 * n)) := by
-  obtain ⟨m, rfl, rfl⟩ := h.exists
-  rintro ⟨-, -, h2⟩
-  rw [mul_assoc, mul_assoc, ← zpow_add, ← zpow_add, relation_shift] at h2
-  omega
-
-/-- Page 231: the lifts `ρ̃`, `σ̃` with (20), `ρ̃³ = ω₀⁻¹` and `σ̃² = ω₀`, are unique. -/
-@[montpellier "140-4, 231"]
-theorem existsUnique_20 : ∃! x : GLt × GLt,
-    proj x.1 = rGL ∧ proj x.2 = sGL ∧ x.1 ^ 3 = w0⁻¹ ∧ x.2 ^ 2 = w0 := by
-  refine ⟨(rT, sT), ⟨rfl, rfl, relations_20⟩, ?_⟩
-  rintro ⟨p, q⟩ ⟨h1, h2, h3, h4⟩
-  simp only at h1 h2 h3 h4
-  obtain ⟨n, rfl, rfl⟩ := IsPair17.exists ⟨h1, h2, by rw [h3, h4]⟩
-  rw [(comm_sT.zpow_right _).mul_pow, relations_20.2, mul_eq_left, ← zpow_natCast, ← zpow_mul]
-    at h4
-  have h5 : om ^ (-(3 * n) * ((2 : ℕ) : ℤ)) = om ^ (0 : ℤ) := by rw [h4, zpow_zero]
-  have h6 := om_zpow_injective h5
-  have h7 : n = 0 := by
-    push_cast at h6
-    omega
-  simp [h7]
 
 end Grothendieck.Folder140_4RealCovering

@@ -13,32 +13,37 @@ import Grothendieck.Attr
 
 The group `GL(2, ℤ)` acts on the circle of the half-lines of `ℝ² = ℂ`; `GL(2, ℤ)~` is the group of
 the pairs of a matrix and a lift of its action to the universal covering `ℝ` of the circle,
-`t ↦ exp(2iπt)`, and `SL(2, ℤ)~` the inverse image of `SL(2, ℤ)`. The page obtains these groups
-from the universal covering of `SL(2, ℝ)`; here the lifts to `ℝ` are the definition, and no
-covering theory is used.
+`t ↦ exp(2iπt)`, and `SL(2, ℤ)~` the inverse image of `SL(2, ℤ)`. This is the definition of the
+folder, (4) of page 225, applied on page 228 to the real matrices of determinant `±1` and
+restricted on page 230 to `GL(2, ℤ)`; here it is written for integral matrices only, without the
+topology of the real group.
 
-The matrices of page 235 are `ρ = (0, 1; −1, 1)` and `σ = (0, −1; 1, 0)`, inverse to `rhoZ` and
-`sigmaZ` of `Folder140_1Modular`, and `τ′ = (0, 1; 1, 0)`. The lifts are `σ̃ : t ↦ t + 1/4`,
-`ω₀ = σ̃² : t ↦ t + 1/2`, `τ̃′ : t ↦ 1/4 − t`, and the lift `ρ̃` of `ρ` with `ρ̃³ = ω₀⁻¹`.
+By (29) and (30) of page 235, `ρ = r₀r₁ = (0, 1; −1, 1)` and `σ = r_∞r₀ = (0, −1; 1, 0)`, inverse
+to `rhoZ` and `sigmaZ` of `Folder140_1Modular`, and `τ′ = r₀ = (0, 1; 1, 0)`. The lifts are
+`σ̃ : t ↦ t + 1/4`, `ω₀ = σ̃² : t ↦ t + 1/2`, `τ̃′ : t ↦ 1/4 − t`, and the lift `ρ̃` of `ρ` with
+`ρ̃³ = ω₀⁻¹`.
 
 ## Main results
 
 * `ker_proj`, `proj_surjective`: the extension `1 → ℤω₀² → GL(2, ℤ)~ → GL(2, ℤ) → 1` (page 230);
 * `relations_20` (page 231), `relations_24` (page 233): the relations between `ρ̃`, `σ̃`, `τ̃′`;
+* `eq_of_relations_20`, `torsor_17` (page 231): `ρ̃` and `σ̃` are determined by (20), and the
+  systems of lifts with (17), `ρ̃³ = σ̃⁻²`, are a torsor under `ℤ`;
 * `slPresentation25` (page 233): `SL(2, ℤ)~ = ⟨ρ̃, σ̃ ∣ ρ̃³σ̃² = 1⟩`;
 * `glPresentation28` (page 234): `GL(2, ℤ)~ = ⟨ρ̃, σ̃, τ̃′ ∣ τ̃′² = ρ̃³σ̃² = 1, τ̃′(ρ̃) = ρ̃⁻¹,
   τ̃′(σ̃) = σ̃⁻¹⟩`;
-* `glAmalg`, `factor_injective` (page 235): `GL(2, ℤ)~ ≃ D_{ρ̃} *_{D_{ω₀}} D_{σ̃}`, a sum of
-  infinite dihedral groups;
+* `glAmalg`, `glAmalg_apply`, `factor_injective` (page 235): `GL(2, ℤ)~ ≃ D_{ρ̃} *_{D_{ω₀}} D_{σ̃}`,
+  a sum of infinite dihedral groups;
 * `glPresentation34`, `glPresentation34_apply`, `proj_generators` (pages 235, 236): the
   presentation by the involutions `r̃₀, r̃₁, r̃_∞`, `r̃₀² = r̃₁² = r̃_∞² = (r̃₀r̃₁)³(r̃_∞r̃₀)² = 1`.
 
 ## Not in this file
 
-The universal covering of `SL(2, ℝ)` and its topology (page 228) are in `Folder140_4RealCovering`;
-the inverse images of the finite subgroups and the torsor (18) (pages 229 to 231), and the
+The group `SL(2, ℝ)~`, its topology and its simple connectedness (page 228) are in
+`Folder140_4RealCovering`; the inverse images of the finite subgroups (pages 229 and 230), and the
 comparison of the groups of this file with the inverse images of `GL(2, ℤ)` and `SL(2, ℤ)`, in
-`Folder140_4RealExtensions`. The space `S𝒯_{1,1}` of page 238 is not formalised.
+`Folder140_4RealExtensions`. The special Teichmüller group of type `(1, 1)`, which page 238
+identifies with `GL(2, ℤ)~`, is not formalised.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
@@ -46,7 +51,7 @@ are ours (the archivists').
 
 ## References
 
-* A. Grothendieck, cote 140-4, pp. 227, 228, 230, 231, 233–236;
+* A. Grothendieck, cote 140-4, pp. 225, 227, 228, 230–236, 238;
   `docs/review/folder-140-inventory.md`
 -/
 
@@ -185,8 +190,9 @@ def GLt : Subgroup (GL (Fin 2) ℤ × (ℝ ≃ₜ ℝ)) where
 @[montpellier "140-4, 230"]
 def proj : GLt →* GL (Fin 2) ℤ := (MonoidHom.fst _ _).comp GLt.subtype
 
-/-- `SL(2, ℤ)~`, the inverse image of `SL(2, ℤ)`. -/
-@[montpellier "140-4, 228"]
+/-- `SL(2, ℤ)~`, the inverse image of `SL(2, ℤ)`; page 228 has the real group, (14), and page 231
+the group `SL(2, ℤ)~`. -/
+@[montpellier "140-4, 228, 231"]
 def SLt : Subgroup GLt := (Matrix.GeneralLinearGroup.det.comp proj).ker
 
 lemma glt_ext {p q : GLt} (h1 : proj p = proj q) (h2 : ∀ t, p.val.2 t = q.val.2 t) : p = q :=
@@ -207,7 +213,8 @@ def sT : GLt := ⟨(sGL, Homeomorph.addRight (1 / 4)), fun t => ⟨1, one_pos, b
   rw [e_add, e_quarter]
   simp [lin, Complex.ext_iff]⟩⟩
 
-/-- `τ̃′`, the lift `t ↦ 1/4 − t` of `τ′`, of order 2. -/
+/-- `τ̃′`, the lift `t ↦ 1/4 − t` of `τ′`, of order 2. In (23) of page 232 the constant is written
+over and seems to be `1/8`, which is the fixed point of this lift. -/
 def tT : GLt := ⟨(tGL, Homeomorph.subLeft (1 / 4)), fun t => ⟨1, one_pos, by
   change lin !![0, 1; 1, 0] (e t) = _ * e (1 / 4 - t)
   have h : e (-t) = (starRingEnd ℂ) (e t) := by
@@ -342,7 +349,8 @@ lemma w0_apply (t : ℝ) : w0.val.2 t = t + 1 / 2 := by
   change (t + 1 / 4) + 1 / 4 = _
   ring
 
-/-- (20) of page 231: `ρ̃³ = ω₀⁻¹`, `σ̃² = ω₀`. -/
+/-- (20) of page 231: `ρ̃³ = ω₀⁻¹`, `σ̃² = ω₀`, for the lifts `rT` and `sT`; the second relation is
+here the definition of `ω₀`. By `eq_of_relations_20` these relations determine the lifts. -/
 @[montpellier "140-4, 231"]
 theorem relations_20 : rT ^ 3 = w0⁻¹ ∧ sT ^ 2 = w0 := by
   refine ⟨eq_inv_of_mul_eq_one_left (glt_ext ?_ fun t => ?_), rfl⟩
@@ -379,8 +387,8 @@ lemma w0_zpow_injective : Function.Injective fun k : ℤ => w0 ^ k := by
   have h3 : (k : ℝ) = l := by linarith
   exact_mod_cast h3
 
-/-- The kernel of `GL(2, ℤ)~ → GL(2, ℤ)` is infinite cyclic, generated by `ω₀² : t ↦ t + 1`:
-(16) of page 230. -/
+/-- The kernel of `GL(2, ℤ)~ → GL(2, ℤ)` is generated by `ω₀² : t ↦ t + 1`, (16) of page 230; it is
+infinite cyclic by `w0_zpow_injective`. -/
 @[montpellier "140-4, 230"]
 theorem ker_proj : proj.ker = Subgroup.zpowers (w0 ^ 2) := by
   apply le_antisymm
@@ -397,6 +405,88 @@ theorem ker_proj : proj.ker = Subgroup.zpowers (w0 ^ 2) := by
       ring
   · rw [Subgroup.zpowers_le]
     exact Units.ext (by decide)
+
+/-! ### The lifts of `ρ` and `σ` -/
+
+/-- Two elements of `GL(2, ℤ)~` over the same matrix differ by a power of `ω₀′ = ω₀²`. -/
+lemma exists_eq_mul_zpow {a b : GLt} (h : proj a = proj b) : ∃ k : ℤ, a = b * w0 ^ (2 * k) := by
+  have h1 : b⁻¹ * a ∈ proj.ker := by
+    rw [MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
+  rw [ker_proj] at h1
+  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h1
+  exact ⟨k, by rw [zpow_mul, zpow_ofNat, hk, mul_inv_cancel_left]⟩
+
+lemma commute_w0 : Commute rT w0 ∧ Commute sT w0 := by
+  constructor
+  · rw [← inv_inv w0, ← relations_20.1]
+    exact ((Commute.refl rT).pow_right 3).inv_right
+  · exact (Commute.refl sT).pow_right 2
+
+lemma lift_pow (k : ℤ) : (rT * w0 ^ (2 * k)) ^ 3 = w0 ^ (6 * k - 1) ∧
+    (sT * w0 ^ (2 * k)) ^ 2 = w0 ^ (4 * k + 1) := by
+  constructor
+  · rw [(commute_w0.1.zpow_right _).mul_pow, relations_20.1, ← zpow_natCast, ← zpow_mul,
+      ← zpow_neg_one, ← zpow_add]
+    congr 1
+    push_cast
+    ring
+  · rw [(commute_w0.2.zpow_right _).mul_pow, relations_20.2, ← zpow_natCast (w0 ^ (2 * k)),
+      ← zpow_mul]
+    nth_rewrite 1 [← zpow_one w0]
+    rw [← zpow_add]
+    congr 1
+    push_cast
+    ring
+
+/-- Page 231: the lifts `ρ̃` of `ρ` and `σ̃` of `σ` are determined by the relations (20). -/
+@[montpellier "140-4, 231"]
+theorem eq_of_relations_20 {a b : GLt} (ha : proj a = rGL) (hb : proj b = sGL)
+    (h : a ^ 3 = w0⁻¹ ∧ b ^ 2 = w0) : a = rT ∧ b = sT := by
+  obtain ⟨k, rfl⟩ := exists_eq_mul_zpow (b := rT) ha
+  obtain ⟨l, rfl⟩ := exists_eq_mul_zpow (b := sT) hb
+  obtain ⟨h1, h2⟩ := h
+  rw [(lift_pow k).1, ← zpow_neg_one] at h1
+  rw [(lift_pow l).2] at h2
+  have h3 : 6 * k - 1 = -1 := w0_zpow_injective h1
+  have h4 : 4 * l + 1 = 1 := w0_zpow_injective (h2.trans (zpow_one w0).symm)
+  rw [show k = 0 by omega, show l = 0 by omega]
+  simp
+
+/-- Page 231, Corollaire: the systems of lifts of `ρ` and `σ` with (17), `ρ̃³ = σ̃⁻²`, are a torsor
+under `ℤ`, by `(ρ̃, σ̃) ↦ (ρ̃ω₀′²ⁿ, σ̃ω₀′⁻³ⁿ)`, `ω₀′ = ω₀²`. In (18) the page has the exponent `3n`
+for `σ̃`; see `torsor_18_fails`. -/
+@[montpellier "140-4, 231"]
+theorem torsor_17 {a b : GLt} (ha : proj a = rGL) (hb : proj b = sGL) :
+    a ^ 3 = (b ^ 2)⁻¹ ↔
+      ∃! n : ℤ, a = rT * (w0 ^ 2) ^ (2 * n) ∧ b = sT * (w0 ^ 2) ^ (-3 * n) := by
+  have hw : ∀ m : ℤ, (w0 ^ 2) ^ m = w0 ^ (2 * m) := fun m => by rw [zpow_mul, zpow_ofNat]
+  simp only [hw]
+  constructor
+  · intro h
+    obtain ⟨k, rfl⟩ := exists_eq_mul_zpow (b := rT) ha
+    obtain ⟨l, rfl⟩ := exists_eq_mul_zpow (b := sT) hb
+    rw [(lift_pow k).1, (lift_pow l).2, ← zpow_neg] at h
+    have h1 : 6 * k - 1 = -(4 * l + 1) := w0_zpow_injective h
+    refine ⟨-l - k, ⟨by congr 2; omega, by congr 2; omega⟩, ?_⟩
+    rintro m ⟨h2, -⟩
+    have h3 : 2 * k = 2 * (2 * m) := w0_zpow_injective (mul_left_cancel h2)
+    omega
+  · rintro ⟨n, ⟨rfl, rfl⟩, -⟩
+    rw [(lift_pow _).1, (lift_pow _).2, ← zpow_neg]
+    congr 1
+    ring
+
+/-- With (17) of page 231, `ρ̃³ = σ̃⁻²`, the operation (18) as written there,
+`(ρ̃, σ̃) ↦ (ρ̃ω₀′²ⁿ, σ̃ω₀′³ⁿ)`, does not keep the relation, unless `n = 0`; with `−3n` it does
+(`torsor_17`). -/
+@[montpellier "140-4, 231"]
+theorem torsor_18_fails {n : ℤ} (hn : n ≠ 0) :
+    (rT * (w0 ^ 2) ^ (2 * n)) ^ 3 ≠ ((sT * (w0 ^ 2) ^ (3 * n)) ^ 2)⁻¹ := by
+  have hw : ∀ m : ℤ, (w0 ^ 2) ^ m = w0 ^ (2 * m) := fun m => by rw [zpow_mul, zpow_ofNat]
+  rw [hw, hw, (lift_pow _).1, (lift_pow _).2, ← zpow_neg]
+  intro h
+  have h1 : 6 * (2 * n) - 1 = -(4 * (3 * n) + 1) := w0_zpow_injective h
+  omega
 
 /-! ## The presentation of `SL(2, ℤ)~` -/
 
@@ -982,6 +1072,22 @@ def glAmalg : AmalgD ≃* GLt :=
         rw [amalgOf28, hom28_2, inAmalg, amalgTo28, Monoid.PushoutI.lift_of, infHom_sr])).trans
     glPresentation28
 
+/-- The images in `GL(2, ℤ)~` of the generators of the two factors of (32): `ρ̃` and `σ̃` for the
+rotations, `τ̃′` for the reflections. -/
+@[montpellier "140-4, 235"]
+theorem glAmalg_apply :
+    glAmalg (inAmalg false (.r 1)) = rT ∧ glAmalg (inAmalg true (.r 1)) = sT ∧
+      ∀ i, glAmalg (inAmalg i (.sr 0)) = tT := by
+  obtain ⟨h0, h1, h2⟩ := glPresentation28_apply
+  refine ⟨?_, ?_, ?_⟩
+  · change glPresentation28 (amalgTo28 (inAmalg false (.r 1))) = rT
+    rw [inAmalg, amalgTo28, Monoid.PushoutI.lift_of, infHom_r, h0]
+  · change glPresentation28 (amalgTo28 (inAmalg true (.r 1))) = sT
+    rw [inAmalg, amalgTo28, Monoid.PushoutI.lift_of, infHom_r, h1]
+  · intro i
+    change glPresentation28 (amalgTo28 (inAmalg i (.sr 0))) = tT
+    cases i <;> rw [inAmalg, amalgTo28, Monoid.PushoutI.lift_of, infHom_sr, h2]
+
 lemma incl_injective (i : Bool) : Function.Injective (incl i) := by
   rw [injective_iff_map_eq_one]
   have hr : ∀ k : ℤ, incl i (.r k) =
@@ -1006,7 +1112,8 @@ lemma incl_injective (i : Bool) : Function.Injective (incl i) := by
     cases hx
 
 /-- Page 235: `ρ̃`, `τ̃′` generate in `GL(2, ℤ)~` a group isomorphic to `D_∞`, and so do `σ̃`,
-`τ̃′`: the homomorphisms from the factors of (32) are injective. -/
+`τ̃′`: the homomorphisms from the factors of (32), whose values on the generators are given by
+`glAmalg_apply`, are injective. -/
 @[montpellier "140-4, 235"]
 theorem factor_injective (i : Bool) :
     Function.Injective (glAmalg.toMonoidHom.comp (inAmalg i)) :=
