@@ -10,6 +10,7 @@ module
 -- after the author, the paper's number and its subject. They may import the `Grothendieck`
 -- library. `PursuingStacks/` holds the checks of the published text of *Pursuing Stacks*
 -- (issue #412), with the inventory of its statements.
+public import Literature.Algebra.Alderliefste2612_06644PicardSystems
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987VerticalCorrection
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987Quadric
 public import Literature.AlgebraicGeometry.Alderliefste2612_04453SquareZero
