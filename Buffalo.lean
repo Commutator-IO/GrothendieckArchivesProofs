@@ -140,6 +140,7 @@ public import Buffalo.CategoryTheory.ToposPart07boards
 public import Buffalo.CategoryTheory.ToposPart07c
 public import Buffalo.CategoryTheory.ToposRepresentability
 public import Buffalo.CategoryTheory.ToposPresheafPoints
+public import Buffalo.CategoryTheory.ToposSum
 public import Buffalo.CategoryTheory.ToposExactness
 public import Buffalo.CategoryTheory.ToposGiraud
 public import Buffalo.CategoryTheory.ToposInduced
