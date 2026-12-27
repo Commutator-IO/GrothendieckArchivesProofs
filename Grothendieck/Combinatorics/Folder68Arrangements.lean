@@ -18,6 +18,8 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Set.Finite.Range
 public import Mathlib.Order.ConditionallyCompleteLattice.Finset
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
 public import Mathlib.Basic.Real.Pointwise
 public import Mathlib.Algebra.Group.Support
 public import Mathlib.Basic.Finite.Prod
@@ -38,6 +40,12 @@ pp. 18–19). Two functions `f, f' : G → ℝ` are equivalent (« éparpillemen
 `|f', g| ≤ |f, g|` for every `g`.
 
 ## Main results
+
+* (p. 16) in `ℤ/(2m+1)`, with `E_i = [-i, i]` and `F_j = [m - j, m + 1 + j]`, the convolutions
+  `F_i * F_j`, `E_i * E_j` are combinations of the `E_k`, and `E_i * F_j` of the `F_k`, with
+  coefficients in `ℕ` (`Page16.page16`): a symmetric function decreasing along the levels is
+  such a combination (`Page16.decomp`), and a convolution by an arc decreases along them
+  (`Page16.conv_shift`).
 
 For `G` finite (`pair`, a maximum over the finite group of permutations):
 
@@ -1847,5 +1855,322 @@ theorem page21_de (S : Set (K → ℝ)) :
     rw [pairSupp_indicator hF0 hF, pairSupp_indicator hF0 hF, hC₀]
 
 end Group
+
+/-! ## Page 16: convolutions of intervals in `ℤ/(2m+1)` -/
+
+namespace Page16
+
+variable {m : ℕ}
+
+/-- The representative in `[0, 2m+1)` of an integer of `[-2(2m+1), 3(2m+1))`. -/
+def rep (m : ℕ) (d : ℤ) : ℤ :=
+  if d < -(2 * m + 1) then d + 2 * (2 * m + 1) else if d < 0 then d + (2 * m + 1)
+  else if d < 2 * m + 1 then d else if d < 2 * (2 * m + 1) then d - (2 * m + 1)
+  else d - 2 * (2 * m + 1)
+
+theorem val_cast (d : ℤ) (h1 : -(2 * (2 * m + 1) : ℤ) ≤ d) (h2 : d < 3 * (2 * m + 1)) :
+    (((d : ZMod (2 * m + 1)).val : ℕ) : ℤ) = rep m d := by
+  rw [ZMod.val_intCast]
+  push_cast
+  have hn : (0 : ℤ) < 2 * m + 1 := by omega
+  unfold rep
+  split_ifs with h3 h4 h5 h6
+  · rw [← Int.add_mul_emod_self_left d (2 * m + 1) 2,
+      Int.emod_eq_of_lt (a := d + (2 * m + 1) * 2) (by omega) (by omega)]
+    ring
+  · rw [← Int.add_mul_emod_self_left d (2 * m + 1) 1,
+      Int.emod_eq_of_lt (a := d + (2 * m + 1) * 1) (by omega) (by omega)]
+    ring
+  · apply Int.emod_eq_of_lt <;> omega
+  · rw [← Int.add_mul_emod_self_left d (2 * m + 1) (-1),
+      Int.emod_eq_of_lt (a := d + (2 * m + 1) * (-1)) (by omega) (by omega)]
+    ring
+  · rw [← Int.add_mul_emod_self_left d (2 * m + 1) (-2),
+      Int.emod_eq_of_lt (a := d + (2 * m + 1) * (-2)) (by omega) (by omega)]
+    ring
+
+theorem cast_eq_iff {d d' : ℤ} (h1 : -(2 * (2 * m + 1) : ℤ) ≤ d) (h2 : d < 3 * (2 * m + 1))
+    (h1' : -(2 * (2 * m + 1) : ℤ) ≤ d') (h2' : d' < 3 * (2 * m + 1)) :
+    (d : ZMod (2 * m + 1)) = d' ↔ rep m d = rep m d' := by
+  rw [← (ZMod.val_injective _).eq_iff, ← val_cast d h1 h2, ← val_cast d' h1' h2']
+  exact Nat.cast_inj.symm
+
+/-- The indicator of the arc `[s, s + L)` of `ℤ/(2m+1)`. -/
+def arc (s : ZMod (2 * m + 1)) (L : ℕ) (x : ZMod (2 * m + 1)) : ℕ :=
+  if (x - s).val < L then 1 else 0
+
+theorem arc_of_eq {s y : ZMod (2 * m + 1)} {L : ℕ} (d : ℤ) (h : y - s = d)
+    (h1 : -(2 * (2 * m + 1) : ℤ) ≤ d) (h2 : d < 3 * (2 * m + 1)) :
+    arc s L y = if rep m d < L then 1 else 0 := by
+  have key := val_cast d h1 h2
+  rw [← h] at key
+  unfold arc
+  split_ifs <;> omega
+
+theorem eq_cast_val (x : ZMod (2 * m + 1)) : x = ((x.val : ℤ) : ZMod (2 * m + 1)) := by
+  rw [Int.cast_natCast, ZMod.natCast_zmod_val]
+
+theorem exists_cast (x : ZMod (2 * m + 1)) :
+    ∃ v : ℕ, v < 2 * m + 1 ∧ x = ((v : ℤ) : ZMod (2 * m + 1)) :=
+  ⟨x.val, ZMod.val_lt x, eq_cast_val x⟩
+
+theorem rep_facts (m : ℕ) (d : ℤ) (h1 : -(2 * (2 * m + 1) : ℤ) ≤ d)
+    (h2 : d < 3 * (2 * m + 1)) :
+    0 ≤ rep m d ∧ rep m d < 2 * m + 1 ∧ (rep m d = d + 2 * (2 * m + 1) ∨
+      rep m d = d + (2 * m + 1) ∨ rep m d = d ∨ rep m d = d - (2 * m + 1) ∨
+      rep m d = d - 2 * (2 * m + 1)) := by
+  unfold rep
+  split_ifs <;> omega
+
+theorem rep_of_lt {d : ℤ} (h0 : 0 ≤ d) (h : d < 2 * m + 1) : rep m d = d := by
+  unfold rep
+  split_ifs <;> omega
+
+theorem rep_of_neg {d : ℤ} (h0 : -(2 * m + 1 : ℤ) ≤ d) (h : d < 0) : rep m d = d + (2 * m + 1) := by
+  unfold rep
+  split_ifs <;> omega
+
+theorem rep_of_ge {d : ℤ} (h0 : 2 * m + 1 ≤ d) (h : d < 2 * (2 * m + 1)) :
+    rep m d = d - (2 * m + 1) := by
+  unfold rep
+  split_ifs <;> omega
+
+/-- `E_i = [-i, i]`. -/
+@[montpellier "68, 16"]
+def E (m i : ℕ) : ZMod (2 * m + 1) → ℕ := arc ((-(i : ℤ) : ℤ) : ZMod (2 * m + 1)) (2 * i + 1)
+
+/-- `F_j = [m - j, m + 1 + j]` for `j < m`, and `F_m = G`. -/
+@[montpellier "68, 16"]
+def F (m j : ℕ) : ZMod (2 * m + 1) → ℕ :=
+  arc ((((m : ℤ) - j : ℤ)) : ZMod (2 * m + 1)) (min (2 * j + 2) (2 * m + 1))
+
+/-- The convolution of `ℕ`-valued functions on `ℤ/(2m+1)`. -/
+def conv (f g : ZMod (2 * m + 1) → ℕ) (x : ZMod (2 * m + 1)) : ℕ := ∑ a, f a * g (x - a)
+
+theorem conv_comm (f g : ZMod (2 * m + 1) → ℕ) : conv f g = conv g f := funext fun x =>
+  Fintype.sum_equiv (Equiv.subLeft x) _ _ fun a => by
+    rw [Equiv.subLeft_apply, sub_sub_cancel, mul_comm]
+
+theorem conv_neg {f g : ZMod (2 * m + 1) → ℕ} (hf : ∀ x, f (-x) = f x) (hg : ∀ x, g (-x) = g x)
+    (x : ZMod (2 * m + 1)) : conv f g (-x) = conv f g x :=
+  Fintype.sum_equiv (Equiv.neg _) _ _ fun a => by
+    rw [Equiv.neg_apply, hf, ← hg (x - -a)]
+    congr 2
+    ring
+
+theorem arc_shift (s : ZMod (2 * m + 1)) {L : ℕ} (hL1 : 1 ≤ L) (hL : L ≤ 2 * m + 1)
+    (b : ZMod (2 * m + 1)) :
+    arc s L (b + 1) + (if b = s + (((L : ℤ) - 1 : ℤ) : ZMod (2 * m + 1)) then 1 else 0) =
+      arc s L b + (if b = s + ((-1 : ℤ) : ZMod (2 * m + 1)) then 1 else 0) := by
+  obtain ⟨v, hv, hz⟩ := exists_cast (b - s)
+  have hv1 : (v : ℤ) < 2 * m + 1 := by exact_mod_cast hv
+  have hv0 : (0 : ℤ) ≤ v := Int.natCast_nonneg v
+  rw [arc_of_eq ((v : ℤ) + 1) (by rw [add_sub_right_comm, hz]; push_cast; ring) (by omega)
+      (by omega), arc_of_eq (v : ℤ) hz (by omega) (by omega)]
+  have e1 : b = s + (((L : ℤ) - 1 : ℤ) : ZMod (2 * m + 1)) ↔ rep m v = rep m ((L : ℤ) - 1) := by
+    rw [← sub_eq_iff_eq_add', hz]
+    exact cast_eq_iff (by omega) (by omega) (by omega) (by omega)
+  have e2 : b = s + ((-1 : ℤ) : ZMod (2 * m + 1)) ↔ rep m v = rep m (-1) := by
+    rw [← sub_eq_iff_eq_add', hz]
+    exact cast_eq_iff (by omega) (by omega) (by omega) (by omega)
+  have r1 := rep_facts m ((v : ℤ) + 1) (by omega) (by omega)
+  simp only [e1, e2, rep_of_lt hv0 hv1, rep_of_lt (by omega : (0 : ℤ) ≤ (L : ℤ) - 1)
+    (by omega : (L : ℤ) - 1 < 2 * m + 1), rep_of_neg (by omega : -(2 * m + 1 : ℤ) ≤ -1)
+    (by omega : (-1 : ℤ) < 0)]
+  split_ifs <;> omega
+
+theorem conv_shift (A : ZMod (2 * m + 1) → ℕ) (s : ZMod (2 * m + 1)) {L : ℕ} (hL1 : 1 ≤ L)
+    (hL : L ≤ 2 * m + 1) (x : ZMod (2 * m + 1)) :
+    conv (arc s L) A (x + 1) + A (x - (s + (((L : ℤ) - 1 : ℤ) : ZMod (2 * m + 1)))) =
+      conv (arc s L) A x + A (x - (s + ((-1 : ℤ) : ZMod (2 * m + 1)))) := by
+  have hs : ∀ P, A (x - P) = ∑ c, (if c = P then 1 else 0) * A (x - c) := fun P => by
+    simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  have h1 : conv (arc s L) A (x + 1) = ∑ c, arc s L (c + 1) * A (x - c) :=
+    (Fintype.sum_equiv (Equiv.addRight 1) _ _ fun c => by
+      rw [Equiv.coe_addRight, add_sub_add_right_eq_sub]).symm
+  rw [hs, hs, h1, conv, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  rw [← add_mul, ← add_mul, arc_shift s hL1 hL c]
+
+/-- A telescoping sum. -/
+theorem telescope (g : ℕ → ℕ) (hg : ∀ k < m, g (k + 1) ≤ g k) {k : ℕ} (hk : k ≤ m) :
+    ∑ l ∈ Finset.range (m + 1),
+      (if l < m then g l - g (l + 1) else g m) * (if k ≤ l then 1 else 0) = g k := by
+  have h : ∀ d k, k + d = m → ∑ l ∈ Finset.Ico k (m + 1),
+      (if l < m then g l - g (l + 1) else g m) = g k := by
+    intro d
+    induction d with
+    | zero =>
+      intro k hk
+      subst hk
+      simp
+    | succ d ih =>
+      intro k hk
+      rw [Finset.sum_eq_sum_Ico_succ_bot (by omega), ih (k + 1) (by omega),
+        ite_eq_left_of_eq_true _ _ (eq_true (by omega))]
+      have := hg k (by omega)
+      omega
+  rw [← h (m - k) k (by omega), Finset.range_eq_Ico]
+  simp only [mul_ite, mul_one, mul_zero]
+  rw [← Finset.sum_filter]
+  congr 1
+  ext l
+  simp only [Finset.mem_filter, Finset.mem_Ico]
+  omega
+
+/-- A symmetric function, decreasing along the levels `p 0, p 1, …, p m`, is a combination with
+coefficients in `ℕ` of the level sets `S l = {p 0, …, p l} ∪ -{p 0, …, p l}`. -/
+theorem decomp (f : ZMod (2 * m + 1) → ℕ) (S : ℕ → ZMod (2 * m + 1) → ℕ)
+    (p : ℕ → ZMod (2 * m + 1)) (hcover : ∀ x, ∃ k ≤ m, x = p k ∨ x = -p k)
+    (hS : ∀ k ≤ m, ∀ l ≤ m, S l (p k) = if k ≤ l then 1 else 0)
+    (hSn : ∀ l ≤ m, ∀ x, S l (-x) = S l x) (hf : ∀ x, f (-x) = f x)
+    (hmono : ∀ k < m, f (p (k + 1)) ≤ f (p k)) :
+    ∃ c : ℕ → ℕ, ∀ x, f x = ∑ l ∈ Finset.range (m + 1), c l * S l x := by
+  refine ⟨fun l => if l < m then f (p l) - f (p (l + 1)) else f (p m), fun x => ?_⟩
+  obtain ⟨k, hk, hx⟩ := hcover x
+  have hx' : f x = f (p k) ∧ ∀ l ≤ m, S l x = S l (p k) := by
+    rcases hx with rfl | rfl
+    · exact ⟨rfl, fun _ _ => rfl⟩
+    · exact ⟨hf _, fun l hl => hSn l hl _⟩
+  rw [hx'.1, ← telescope (fun k => f (p k)) hmono hk]
+  refine Finset.sum_congr rfl fun l hl => ?_
+  have hl' : l ≤ m := Nat.lt_succ_iff.1 (Finset.mem_range.1 hl)
+  rw [hx'.2 l hl', hS k hk l hl']
+
+theorem E_neg (i : ℕ) (hi : i ≤ m) (x : ZMod (2 * m + 1)) : E m i (-x) = E m i x := by
+  obtain ⟨v, hv, rfl⟩ := exists_cast x
+  have hv1 : (v : ℤ) < 2 * m + 1 := by exact_mod_cast hv
+  have hv0 : (0 : ℤ) ≤ v := Int.natCast_nonneg _
+  unfold E
+  rw [arc_of_eq ((i : ℤ) - v) (by push_cast; ring) (by omega) (by omega),
+    arc_of_eq ((v : ℤ) + i) (by push_cast; ring) (by omega) (by omega)]
+  simp only [rep]
+  split_ifs <;> omega
+
+theorem F_neg (j : ℕ) (hj : j ≤ m) (x : ZMod (2 * m + 1)) : F m j (-x) = F m j x := by
+  obtain ⟨v, hv, rfl⟩ := exists_cast x
+  have hv1 : (v : ℤ) < 2 * m + 1 := by exact_mod_cast hv
+  have hv0 : (0 : ℤ) ≤ v := Int.natCast_nonneg _
+  unfold F
+  rw [arc_of_eq (-(v : ℤ) - (m - j)) (by push_cast; ring) (by omega) (by omega),
+    arc_of_eq ((v : ℤ) - (m - j)) (by push_cast; ring) (by omega) (by omega)]
+  simp only [rep]
+  push_cast
+  split_ifs <;> omega
+
+theorem coverE (x : ZMod (2 * m + 1)) :
+    ∃ k ≤ m, x = ((k : ℤ) : ZMod (2 * m + 1)) ∨ x = -((k : ℤ) : ZMod (2 * m + 1)) := by
+  obtain ⟨v, hv, rfl⟩ := exists_cast x
+  have hv1 : (v : ℤ) < 2 * m + 1 := by exact_mod_cast hv
+  have hv0 : (0 : ℤ) ≤ v := Int.natCast_nonneg _
+  by_cases h : v ≤ m
+  · exact ⟨v, h, Or.inl rfl⟩
+  · refine ⟨2 * m + 1 - v, by omega, Or.inr ?_⟩
+    rw [← Int.cast_neg, cast_eq_iff (by omega) (by omega) (by omega)
+      (by omega)]
+    simp only [rep]
+    split_ifs <;> omega
+
+theorem coverF (x : ZMod (2 * m + 1)) : ∃ k ≤ m, x = (((m : ℤ) + 1 + k : ℤ) : ZMod (2 * m + 1)) ∨
+    x = -(((m : ℤ) + 1 + k : ℤ) : ZMod (2 * m + 1)) := by
+  obtain ⟨v, hv, rfl⟩ := exists_cast x
+  have hv1 : (v : ℤ) < 2 * m + 1 := by exact_mod_cast hv
+  have hv0 : (0 : ℤ) ≤ v := Int.natCast_nonneg _
+  by_cases h : m + 1 ≤ v
+  · refine ⟨v - (m + 1), by omega, Or.inl ?_⟩
+    rw [cast_eq_iff (by omega) (by omega) (by omega) (by omega)]
+    simp only [rep]
+    split_ifs <;> omega
+  · refine ⟨m - v, by omega, Or.inr ?_⟩
+    rw [← Int.cast_neg, cast_eq_iff (by omega) (by omega) (by omega)
+      (by omega)]
+    simp only [rep]
+    split_ifs <;> omega
+
+theorem E_level {k l : ℕ} (hk : k ≤ m) (hl : l ≤ m) :
+    E m l ((k : ℤ) : ZMod (2 * m + 1)) = if k ≤ l then 1 else 0 := by
+  unfold E
+  rw [arc_of_eq ((k : ℤ) + l) (by push_cast; ring) (by omega) (by omega)]
+  simp only [rep]
+  split_ifs <;> omega
+
+theorem F_level {k l : ℕ} (hk : k ≤ m) (hl : l ≤ m) :
+    F m l (((m : ℤ) + 1 + k : ℤ) : ZMod (2 * m + 1)) = if k ≤ l then 1 else 0 := by
+  unfold F
+  rw [arc_of_eq (1 + (k : ℤ) + l) (by push_cast; ring) (by omega) (by omega)]
+  simp only [rep]
+  push_cast
+  split_ifs <;> omega
+
+theorem mono_step (A : ZMod (2 * m + 1) → ℕ) (s : ZMod (2 * m + 1)) {L : ℕ} (hL1 : 1 ≤ L)
+    (hL : L ≤ 2 * m + 1) (x : ZMod (2 * m + 1))
+    (h : A (x - (s + ((-1 : ℤ) : ZMod (2 * m + 1)))) ≤
+      A (x - (s + (((L : ℤ) - 1 : ℤ) : ZMod (2 * m + 1))))) :
+    conv (arc s L) A (x + 1) ≤ conv (arc s L) A x := by
+  have := conv_shift A s hL1 hL x
+  omega
+
+/-- **Page 16.** In `G = ℤ/(2m+1)`, with `E_i = [-i, i]` (`0 ≤ i ≤ m`, `E_m = G`) and
+`F_j = [m - j, m + 1 + j]` (`0 ≤ j ≤ m - 1`, `F_m = G`), the convolutions (of indicator
+functions) decompose with nonnegative (integer) coefficients: `F_i * F_j = Σ β^k E_k`,
+`E_i * E_j = Σ α^k E_k`, `E_i * F_j = Σ γ^k F_k`. The page writes `E₁ = ε` where `E₀ = {0}` is
+meant. -/
+@[montpellier "68, 16"]
+theorem page16 {i j : ℕ} (hi : i ≤ m) (hj : j ≤ m) :
+    (∃ β : ℕ → ℕ, ∀ x, conv (F m i) (F m j) x = ∑ k ∈ Finset.range (m + 1), β k * E m k x) ∧
+    (∃ α : ℕ → ℕ, ∀ x, conv (E m i) (E m j) x = ∑ k ∈ Finset.range (m + 1), α k * E m k x) ∧
+    (∃ γ : ℕ → ℕ, ∀ x, conv (E m i) (F m j) x = ∑ k ∈ Finset.range (m + 1), γ k * F m k x) := by
+  have hLF : 1 ≤ min (2 * j + 2) (2 * m + 1) := by omega
+  have hLF' : min (2 * j + 2) (2 * m + 1) ≤ 2 * m + 1 := min_le_right _ _
+  have hLF'' : (((min (2 * j + 2) (2 * m + 1) : ℕ) : ℤ)) ≤ 2 * m + 1 := by omega
+  have hLF''' : 1 ≤ (((min (2 * j + 2) (2 * m + 1) : ℕ) : ℤ)) := by omega
+  refine ⟨decomp _ _ _ coverE (fun k hk l hl => E_level hk hl) (fun l hl x => E_neg l hl x)
+      (conv_neg (F_neg i hi) (F_neg j hj)) fun k hk => ?_,
+    decomp _ _ _ coverE (fun k hk l hl => E_level hk hl) (fun l hl x => E_neg l hl x)
+      (conv_neg (E_neg i hi) (E_neg j hj)) fun k hk => ?_,
+    decomp _ _ _ coverF (fun k hk l hl => F_level hk hl) (fun l hl x => F_neg l hl x)
+      (conv_neg (E_neg i hi) (F_neg j hj)) fun k hk => ?_⟩
+  · have hp : (((k + 1 : ℕ) : ℤ) : ZMod (2 * m + 1)) = ((k : ℤ) : ZMod (2 * m + 1)) + 1 := by
+      push_cast
+      ring
+    rw [conv_comm, hp]
+    refine mono_step (F m i) (((m : ℤ) - j : ℤ) : ZMod (2 * m + 1)) hLF hLF' _ ?_
+    change arc _ _ _ ≤ arc _ _ _
+    rw [arc_of_eq ((k : ℤ) - (m - j) + 1 - (m - i)) (by push_cast; ring) (by omega) (by omega),
+      arc_of_eq ((k : ℤ) - (m - j) - (((min (2 * j + 2) (2 * m + 1) : ℕ) : ℤ) - 1) - (m - i))
+        (by push_cast; ring) (by omega) (by omega)]
+    have r1 := rep_facts m ((k : ℤ) - (m - j) + 1 - (m - i)) (by omega) (by omega)
+    have r2 := rep_facts m ((k : ℤ) - (m - j) - (((min (2 * j + 2) (2 * m + 1) : ℕ) : ℤ) - 1) -
+      (m - i)) (by omega) (by omega)
+    push_cast at r2 ⊢
+    split_ifs <;> omega
+  · have hp : (((k + 1 : ℕ) : ℤ) : ZMod (2 * m + 1)) = ((k : ℤ) : ZMod (2 * m + 1)) + 1 := by
+      push_cast
+      ring
+    rw [conv_comm, hp]
+    refine mono_step (E m i) ((-(j : ℤ) : ℤ) : ZMod (2 * m + 1)) (by omega) (by omega) _ ?_
+    change arc _ _ _ ≤ arc _ _ _
+    rw [arc_of_eq ((k : ℤ) + j + 1 + i) (by push_cast; ring) (by omega) (by omega),
+      arc_of_eq ((k : ℤ) - j + i) (by push_cast; ring) (by omega) (by omega)]
+    have r1 := rep_facts m ((k : ℤ) + j + 1 + i) (by omega) (by omega)
+    have r2 := rep_facts m ((k : ℤ) - j + i) (by omega) (by omega)
+    split_ifs <;> omega
+  · have hp : (((m : ℤ) + 1 + ((k + 1 : ℕ) : ℤ) : ℤ) : ZMod (2 * m + 1)) =
+        (((m : ℤ) + 1 + k : ℤ) : ZMod (2 * m + 1)) + 1 := by
+      push_cast
+      ring
+    rw [conv_comm, hp]
+    refine mono_step (E m i) (((m : ℤ) - j : ℤ) : ZMod (2 * m + 1)) hLF hLF' _ ?_
+    change arc _ _ _ ≤ arc _ _ _
+    rw [arc_of_eq ((k : ℤ) + j + i + 2) (by push_cast; ring) (by omega) (by omega),
+      arc_of_eq ((k : ℤ) + j + i + 2 - ((min (2 * j + 2) (2 * m + 1) : ℕ) : ℤ))
+        (by push_cast; ring) (by omega) (by omega)]
+    have r1 := rep_facts m ((k : ℤ) + j + i + 2) (by omega) (by omega)
+    have r2 := rep_facts m ((k : ℤ) + j + i + 2 - ((min (2 * j + 2) (2 * m + 1) : ℕ) : ℤ))
+      (by omega) (by omega)
+    push_cast at r2 ⊢
+    split_ifs <;> omega
+
+end Page16
 
 end Grothendieck.Folder68Arrangements
