@@ -79,19 +79,20 @@ define the page's topology (`consTop`) and compare.
   `page109_cor3_iii_compact` (Corollaire 3; (iii) in both directions for `Y` quasi-compact).
 * `page110_cor1` (Corollaire 1, page 110): for a quasi-separated scheme the affine open sets
   satisfy these hypotheses and `X^cons` is locally compact.
-* `page121_i`, `page121_iii`, `page121_scheme` (page 121, (i) and (iii)): a compact scheme
-  (quasi-compact and Hausdorff) is totally disconnected, and its constructible sets are its open
-  and closed sets.
+* `page121_i`, `page121_ii`, `page121_iii`, `page121_scheme` (page 121): a compact scheme
+  (quasi-compact and Hausdorff) is totally disconnected, affine, and its constructible sets are
+  its open and closed sets.
+* `page104_b_general`, `page104_a_loc`, `page104_b_loc` (Lemme, page 104): b) without `X`
+  quasi-compact, and the « (loc.) » cases of a) and b), with the base quasi-compact.
 
 ## Not formalised
 
-The Lemme of page 104 for « localement constructible », and b) for `X` not quasi-compact
-(the proof of `page103_iii` uses instead its local form `isConstructible_image_inter`).
-Page 83 (i) ⇒ (ii) without a quasi-compact base, Corollaire 3 (iii) of page 109 « ⇐ » for `Y` not
-quasi-compact, Corollaire 2 (iii)–(iv) of page 110, and page 121 (ii) (a compact scheme is
-affine). Page 110,
-Corollaire 2 asks « quasi-noethérien »; the proof here uses only quasi-compact and
-quasi-separated, which is how the page itself glosses the word.
+The Lemme of page 104 without the base quasi-compact. Page 83 (i) ⇒ (ii) without a
+quasi-compact base. Corollaire 3 (iii) of page 109 « ⇐ » for `Y` not quasi-compact (constructible
+there is not a local property, and a disjoint union of quasi-compact pieces whose constructible
+sets need more and more pieces looks like a counterexample; not checked in Lean, not claimed).
+Corollaire 2 (iii)–(iv) of page 110. Page 110, Corollaire 2 asks « quasi-noethérien »; the proof
+here uses only quasi-compact and quasi-separated, which is how the page itself glosses the word.
 
 ## References
 
@@ -572,6 +573,204 @@ theorem page83 {B : Set (Set X)} (hB : IsTopologicalBasis B)
       ∃ U, IsOpen U ∧ IsCompact U ∧ (U ∩ T).Nonempty ∧ IsCompact (U \ T) :=
   ⟨fun ⟨_, hZT, hZo, hZne, hZc⟩ => page83_i_ii hB hBq hZT hZo hZne hZc,
     fun ⟨_, hU, hUc, hUT, hUTc⟩ => page83_ii_i hB hBr hT hU hUc hUT hUTc⟩
+
+section Lemma104General
+
+/-- A constructible set is a finite union of differences `U \ V` of open retrocompact sets. -/
+theorem exists_finite_sdiff {E : Set X} (hE : IsConstructible E) :
+    ∃ t : Set (Set X × Set X), t.Finite ∧ (∀ q ∈ t, IsOpen q.1 ∧ IsRetrocompact q.1 ∧
+      IsOpen q.2 ∧ IsRetrocompact q.2) ∧ E = ⋃ q ∈ t, q.1 \ q.2 := by
+  refine isConstructible_induction (p := fun E => ∃ t : Set (Set X × Set X), t.Finite ∧
+    (∀ q ∈ t, IsOpen q.1 ∧ IsRetrocompact q.1 ∧ IsOpen q.2 ∧ IsRetrocompact q.2) ∧
+      E = ⋃ q ∈ t, q.1 \ q.2) (fun U V hU hUr hV hVr => ⟨{(U, V)}, Set.finite_singleton _,
+    ?_, by simp⟩) (fun s u ⟨t, htf, ht, hst⟩ ⟨t', htf', ht', hut⟩ => ⟨t ∪ t', htf.union htf',
+    fun q hq => hq.elim (ht q) (ht' q), by rw [hst, hut, Set.biUnion_union]⟩) hE
+  rintro q rfl
+  exact ⟨hU, hUr, hV, hVr⟩
+
+/-- The image of a constructible set under an embedding whose range is `U \ V`, with `U` and
+`V` open and retrocompact, is constructible: `U \ V` is closed in `U` with retrocompact
+complement `U ∩ V`, and `U` is open and retrocompact in `X` (the reduction of Lemme b),
+page 104, to `X = U` and `E = ∁V`). -/
+theorem isConstructible_image_of_range_eq_sdiff {Y : Type*} [TopologicalSpace Y] {g : Y → X}
+    (hg : IsEmbedding g) {U V : Set X} (hU : IsOpen U) (hUr : IsRetrocompact U) (hV : IsOpen V)
+    (hVr : IsRetrocompact V) (hrange : Set.range g = U \ V) {S : Set Y}
+    (hS : IsConstructible S) : IsConstructible (g '' S) := by
+  have hgU : ∀ y, g y ∈ U := fun y => (hrange ▸ Set.mem_range_self y : g y ∈ U \ V).1
+  let g₁ : Y → U := fun y => ⟨g y, hgU y⟩
+  have hr₁ : Set.range g₁ = (U ↓∩ V)ᶜ := by
+    ext x
+    constructor
+    · rintro ⟨y, rfl⟩
+      exact (hrange ▸ Set.mem_range_self y : g y ∈ U \ V).2
+    · intro hx
+      obtain ⟨y, hy⟩ : x.val ∈ Set.range g := hrange ▸ ⟨x.property, hx⟩
+      exact ⟨y, Subtype.ext hy⟩
+  have hemb : IsEmbedding g₁ := hg.codRestrict U hgU
+  have hcl : IsClosedEmbedding g₁ :=
+    ⟨hemb, hr₁ ▸ (hV.preimage continuous_subtypeVal).isClosed_compl⟩
+  have h₁ : IsConstructible (g₁ '' S) := hS.image_of_isClosedEmbedding hcl
+    (by rw [hr₁, compl_compl]; exact hVr.preimage_of_isOpenEmbedding hU.isOpenEmbedding_subtypeVal)
+  have : g '' S = ((↑) : U → X) '' (g₁ '' S) := by rw [Set.image_image]
+  rw [this]
+  exact h₁.image_of_isOpenEmbedding hU.isOpenEmbedding_subtypeVal (by simpa using hUr)
+
+variable {B : Set (Set X)} (hB : IsTopologicalBasis B) (hBc : ∀ U ∈ B, IsCompact U)
+  (hBr : ∀ U ∈ B, IsRetrocompact U)
+include hB hBc hBr
+
+/-- **Lemme b), page 104**, without `X` quasi-compact: for `E` constructible and `F ⊆ E`, `F`
+is constructible in `E` iff it is constructible in `X`. As on the page: `E` is a finite union
+of `Eᵢ = Uᵢ − Vᵢ`, the `F ∩ Eᵢ` are constructible in `Eᵢ` by a) (in `E`), and each is
+constructible in `X` by `isConstructible_image_of_range_eq_sdiff`. -/
+@[montpellier "91, 104"]
+theorem page104_b_general {E : Set X} (hE : IsConstructible E) {F : Set E} :
+    IsConstructible F ↔ IsConstructible (((↑) : E → X) '' F) := by
+  refine ⟨fun hF => ?_, fun hF => by
+    simpa [Set.preimage_image_eq F Subtype.val_injective] using page104_a hB hBc hBr hE hF⟩
+  -- the base of `E` induced by `B`
+  have hBE : IsTopologicalBasis ((Set.preimage ((↑) : E → X)) '' B) :=
+    IsInducing.subtypeVal.isTopologicalBasis hB
+  have hBEc : ∀ U ∈ (Set.preimage ((↑) : E → X)) '' B, IsCompact U := by
+    rintro _ ⟨V, hV, rfl⟩
+    rw [Subtype.isCompact_iff, Subtype.image_preimage_coe, Set.inter_comm]
+    exact isCompact_inter_of_isConstructible hE (hBc V hV) (hB.isOpen hV)
+  have hBEr : ∀ U ∈ (Set.preimage ((↑) : E → X)) '' B, IsRetrocompact U := by
+    rintro _ ⟨V, hV, rfl⟩
+    exact isRetrocompact_preimage hB hBc hBr hE (hB.isOpen hV) (hBr V hV)
+  obtain ⟨t, htf, ht, hEt⟩ := exists_finite_sdiff hE
+  have hFeq : ((↑) : E → X) '' F = ⋃ q ∈ t, ((↑) : E → X) '' F ∩ (q.1 \ q.2) := by
+    rw [← Set.inter_iUnion₂, ← hEt, Set.inter_eq_left.2 (Subtype.coe_image_subset E F)]
+  rw [hFeq]
+  refine IsConstructible.biUnion htf fun q hq => ?_
+  obtain ⟨hU, hUr, hV, hVr⟩ := ht q hq
+  have hqE : q.1 \ q.2 ⊆ E := hEt ▸ Set.subset_biUnion_of_mem (u := fun q => q.1 \ q.2) hq
+  have hEq : IsConstructible (((↑) : E → X) ⁻¹' (q.1 \ q.2)) :=
+    page104_a hB hBc hBr hE (((hUr.isConstructible hU)).sdiff (hVr.isConstructible hV))
+  have hS := page104_a hBE hBEc hBEr hEq hF
+  let g : (((↑) : E → X) ⁻¹' (q.1 \ q.2)) → X := fun y => y.val.val
+  have hg : IsEmbedding g := IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal
+  have hrange : Set.range g = q.1 \ q.2 := by
+    ext x
+    exact ⟨by rintro ⟨y, rfl⟩; exact y.property, fun hx => ⟨⟨⟨x, hqE hx⟩, hx⟩, rfl⟩⟩
+  have := isConstructible_image_of_range_eq_sdiff hg hU hUr hV hVr hrange hS
+  convert this using 1
+  ext x
+  constructor
+  · rintro ⟨⟨y, hyF, rfl⟩, hx⟩
+    exact ⟨⟨y, hx⟩, hyF, rfl⟩
+  · rintro ⟨y, hyF, rfl⟩
+    exact ⟨⟨y.val, hyF, rfl⟩, y.property⟩
+
+/-- **Lemme a), page 104**, « (loc.) »: for `E` and `F` locally constructible in `X`, `F ∩ E`
+is locally constructible in `E` (« utilisant le fait que `E` induit un `E ∩ U` constructible
+dans tout `U` ouvert »: around each point of `E`, an element `V` of the base on which `E` and
+`F` are constructible, and a) for `V ∩ E`). -/
+@[montpellier "91, 104"]
+theorem page104_a_loc {E F : Set X} (hE : IsLocallyConstructible E)
+    (hF : IsLocallyConstructible F) : IsLocallyConstructible (((↑) : E → X) ⁻¹' F) := by
+  intro x
+  obtain ⟨U₁, hU₁x, hU₁o, hU₁⟩ := hE x
+  obtain ⟨U₂, hU₂x, hU₂o, hU₂⟩ := hF x
+  obtain ⟨V, hVB, hxV, hVU⟩ := hB.exists_subset_of_mem_open
+    (Set.mem_inter (mem_of_mem_nhds hU₁x) (mem_of_mem_nhds hU₂x)) (hU₁o.inter hU₂o)
+  have hVE : IsConstructible (V ∩ E) :=
+    isConstructible_inter_of_subset hB hBr hU₁ hVB (hVU.trans Set.inter_subset_left)
+  have hVF : IsConstructible (V ∩ F) :=
+    isConstructible_inter_of_subset hB hBr hU₂ hVB (hVU.trans Set.inter_subset_right)
+  have h := page104_a hB hBc hBr hVE hVF
+  refine ⟨((↑) : E → X) ⁻¹' V, (hB.isOpen hVB).preimage continuous_subtypeVal |>.mem_nhds hxV,
+    (hB.isOpen hVB).preimage continuous_subtypeVal, ?_⟩
+  let e : (((↑) : E → X) ⁻¹' V) ≃ₜ (V ∩ E : Set X) :=
+    { toFun := fun y => ⟨y.val.val, y.property, y.val.property⟩
+      invFun := fun z => ⟨⟨z.val, z.property.2⟩, z.property.1⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl
+      continuous_toFun := by fun_prop
+      continuous_invFun := by fun_prop }
+  have := h.preimage_of_isOpenEmbedding e.isOpenEmbedding
+  convert this using 1
+  ext y
+  exact ⟨fun hy => ⟨y.property, hy⟩, fun hy => hy.2⟩
+
+/-- **Lemme b), page 104**, « (loc.) »: for `E` locally constructible and `F ⊆ E`, `F` is
+locally constructible in `E` iff it is locally constructible in `X` (« le cas « local »
+résulte aussitôt du cas global »: around `x`, an element `V` of the base on which `E` is
+constructible; `V ∩ E` is quasi-compact, covered by finitely many `Wᵢ ∈ B` on which `F` is
+constructible in `Wᵢ ∩ E`, hence in `X` by `page104_b_general`). -/
+@[montpellier "91, 104"]
+theorem page104_b_loc {E : Set X} (hE : IsLocallyConstructible E) {F : Set E} :
+    IsLocallyConstructible F ↔ IsLocallyConstructible (((↑) : E → X) '' F) := by
+  refine ⟨fun hF x => ?_, fun hF => by
+    simpa [Set.preimage_image_eq F Subtype.val_injective] using page104_a_loc hB hBc hBr hE hF⟩
+  obtain ⟨U₁, hU₁x, hU₁o, hU₁⟩ := hE x
+  obtain ⟨V, hVB, hxV, hVU⟩ := hB.exists_subset_of_mem_open (mem_of_mem_nhds hU₁x) hU₁o
+  have hVo := hB.isOpen hVB
+  have hVE : IsConstructible (V ∩ E) := isConstructible_inter_of_subset hB hBr hU₁ hVB hVU
+  have hK : IsCompact (V ∩ E) := by
+    simpa [Set.inter_comm] using isCompact_inter_of_isConstructible hVE (hBc V hVB) hVo
+  -- around each `y ∈ V ∩ E`, an element `W` of the base with `W ∩ val '' F` constructible
+  have key : ∀ y ∈ V ∩ E, ∃ W ∈ B, y ∈ W ∧ W ⊆ V ∧
+      IsConstructible (W ∩ ((↑) : E → X) '' F) := by
+    rintro y ⟨hyV, hyE⟩
+    obtain ⟨N, hNy, hNo, hN⟩ := hF ⟨y, hyE⟩
+    obtain ⟨O, hOo, hON⟩ := isOpen_induced_iff.1 hNo
+    have hyO : y ∈ O := by
+      have : (⟨y, hyE⟩ : E) ∈ N := mem_of_mem_nhds hNy
+      rw [← hON] at this
+      exact this
+    obtain ⟨W, hWB, hyW, hWOV⟩ :=
+      hB.exists_subset_of_mem_open (Set.mem_inter hyO hyV) (hOo.inter hVo)
+    have hWo := hB.isOpen hWB
+    have hWE : IsConstructible (W ∩ E) := by
+      have : W ∩ E = W ∩ (V ∩ E) := by
+        rw [← Set.inter_assoc, Set.inter_eq_left.2 (hWOV.trans Set.inter_subset_right)]
+      rw [this]
+      exact ((hBr W hWB).isConstructible hWo).inter hVE
+    -- `F` restricted to `W ∩ E`
+    let φ : (W ∩ E : Set X) → N := fun z => ⟨⟨z.val, z.property.2⟩, by
+      rw [← hON]; exact (hWOV z.property.1).1⟩
+    have hφc : Continuous φ := by fun_prop
+    have hφe : IsEmbedding φ := by
+      refine IsEmbedding.of_comp hφc (continuous_subtypeVal.comp continuous_subtypeVal) ?_
+      exact IsEmbedding.subtypeVal
+    have hφo : IsOpenEmbedding φ := by
+      refine ⟨hφe, ?_⟩
+      have : Set.range φ = (fun n : N => n.val.val) ⁻¹' W := by
+        ext n
+        constructor
+        · rintro ⟨z, rfl⟩
+          exact z.property.1
+        · intro hn
+          exact ⟨⟨n.val.val, hn, n.val.property⟩, rfl⟩
+      rw [this]
+      exact hWo.preimage (continuous_subtypeVal.comp continuous_subtypeVal)
+    have hFW : IsConstructible (φ ⁻¹' (N ↓∩ F)) := hN.preimage_of_isOpenEmbedding hφo
+    have := (page104_b_general hB hBc hBr hWE).1 hFW
+    refine ⟨W, hWB, hyW, hWOV.trans Set.inter_subset_right, ?_⟩
+    convert this using 1
+    ext z
+    constructor
+    · rintro ⟨hzW, ⟨w, hwF, rfl⟩⟩
+      exact ⟨⟨w.val, hzW, w.property⟩, hwF, rfl⟩
+    · rintro ⟨w, hwF, rfl⟩
+      exact ⟨w.property.1, ⟨w.val, w.property.2⟩, hwF, rfl⟩
+  choose! W hWB hyW hWV hW using key
+  obtain ⟨σ, hσ, hKσ⟩ := hK.elim_nhds_subcover W
+    (fun y hy => (hB.isOpen (hWB y hy)).mem_nhds (hyW y hy))
+  have hV : IsConstructible (V ∩ ((↑) : E → X) '' F) := by
+    convert IsConstructible.biUnion σ.finite_toSet (fun y hy => hW y (hσ y hy)) using 1
+    apply subset_antisymm
+    · rintro z ⟨hzV, ⟨w, hwF, rfl⟩⟩
+      obtain ⟨y, hy, hzy⟩ := Set.mem_iUnion₂.1 (hKσ ⟨hzV, w.property⟩)
+      exact Set.mem_iUnion₂.2 ⟨y, hy, hzy, w, hwF, rfl⟩
+    · refine Set.iUnion₂_subset fun y hy => ?_
+      exact Set.inter_subset_inter_left _ (hWV y (hσ y hy))
+  refine ⟨V, hVo.mem_nhds hxV, hVo, ?_⟩
+  have := hV.preimage_of_isOpenEmbedding hVo.isOpenEmbedding_subtypeVal
+  simpa using this
+
+end Lemma104General
 
 section Spectral
 
@@ -1326,6 +1525,80 @@ disconnected, and its constructible sets are its open and closed sets. -/
 theorem page121_scheme (S : Scheme) [CompactSpace S] [T2Space S] :
     TotallyDisconnectedSpace S ∧ ∀ E : Set S, IsConstructible E ↔ IsClopen E :=
   ⟨page121_i, fun _ => page121_iii⟩
+
+open AlgebraicGeometry in
+/-- An open subset of an affine open `U` that is closed in the scheme is affine: its inverse
+image in `Spec Γ(U)` is open and closed, so it is `D(e)` for an idempotent `e`. -/
+theorem isAffineOpen_of_le_of_isClosed {S : Scheme} {U W : S.Opens} (hU : IsAffineOpen U)
+    (hWU : W ≤ U) (hW : IsClosed (W : Set S)) : IsAffineOpen W := by
+  have hc : IsClopen (hU.fromSpec ⁻¹' (W : Set S)) :=
+    ⟨hW.preimage hU.fromSpec.continuous, W.isOpen.preimage hU.fromSpec.continuous⟩
+  obtain ⟨e, -, he⟩ := PrimeSpectrum.isClopen_iff.1 hc
+  have hpre : hU.fromSpec ⁻¹' (S.basicOpen e : Set S) = hU.fromSpec ⁻¹' (W : Set S) := by
+    rw [he]
+    exact congrArg (fun O : (Spec Γ(S, U)).Opens => (O : Set (Spec Γ(S, U))))
+      (hU.fromSpec_preimage_basicOpen e)
+  have hWe : W = S.basicOpen e := by
+    refine SetLike.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩
+    · obtain ⟨p, rfl⟩ : x ∈ Set.range hU.fromSpec := hU.range_fromSpec ▸ hWU hx
+      have : p ∈ hU.fromSpec ⁻¹' (W : Set S) := hx
+      rw [← hpre] at this
+      exact this
+    · obtain ⟨p, rfl⟩ : x ∈ Set.range hU.fromSpec := hU.range_fromSpec ▸ S.basicOpen_le e hx
+      have : p ∈ hU.fromSpec ⁻¹' (S.basicOpen e : Set S) := hx
+      rw [hpre] at this
+      exact this
+  rw [hWe]
+  exact hU.basicOpen e
+
+open AlgebraicGeometry in
+/-- **Page 121, (ii).** A compact scheme (quasi-compact and Hausdorff) is affine: its affine open
+sets are quasi-compact, hence closed; finitely many cover it, and the differences
+`Uᵢ − ⋃_{j < i} Uⱼ` are open and closed in the affine `Uᵢ`, hence affine, and disjoint; a finite
+disjoint union of affine open sets is affine. -/
+@[montpellier "91, 121"]
+theorem page121_ii (S : Scheme) [CompactSpace S] [T2Space S] : IsAffine S := by
+  classical
+  have hB := affineOpens_isTopologicalBasis S
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : S.affineOpens => (U : Set S))
+    (fun U => U.val.isOpen) fun x _ => by
+      obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ := hB.exists_subset_of_mem_open (Set.mem_univ x)
+        isOpen_univ
+      exact Set.mem_iUnion.2 ⟨⟨U, hU⟩, hxU⟩
+  let n := t.card
+  let u : Fin n → S.Opens := fun i => (t.equivFin.symm i).val.val
+  have hu : ∀ i, IsAffineOpen (u i) := fun i => (t.equivFin.symm i).val.property
+  have hcov : ∀ x : S, ∃ i, x ∈ u i := fun x => by
+    obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
+    exact ⟨t.equivFin ⟨U, hU⟩, by simpa [u] using hxU⟩
+  have hcl : ∀ i, IsClosed (u i : Set S) := fun i => (hu i).isCompact.isClosed
+  let W : Fin n → S.Opens := fun i => ⟨(u i : Set S) \ ⋃ j ∈ {j | j < i}, (u j : Set S),
+    (u i).isOpen.sdiff (Set.toFinite _ |>.isClosed_biUnion fun j _ => hcl j)⟩
+  have hWa : ∀ i, IsAffineOpen (W i) := fun i =>
+    isAffineOpen_of_le_of_isClosed (hu i) (fun x hx => hx.1)
+      ((hcl i).sdiff (isOpen_biUnion fun j _ => (u j).isOpen))
+  have hWd : Pairwise (Function.onFun Disjoint W) := by
+    intro i j hij
+    rw [Function.onFun, disjoint_iff, ← SetLike.coe_set_eq]
+    refine Set.eq_empty_of_forall_notMem fun x ⟨hxi, hxj⟩ => ?_
+    rcases lt_or_gt_of_ne hij with h | h
+    · exact hxj.2 (Set.mem_iUnion₂.2 ⟨i, h, hxi.1⟩)
+    · exact hxi.2 (Set.mem_iUnion₂.2 ⟨j, h, hxj.1⟩)
+  have htop : iSup W = ⊤ := by
+    refine eq_top_iff.2 fun x _ => ?_
+    let s := Finset.univ.filter fun i => x ∈ u i
+    have hs : s.Nonempty := by
+      obtain ⟨i, hi⟩ := hcov x
+      exact ⟨i, by simpa [s] using hi⟩
+    have hmin := Finset.min'_mem s hs
+    refine Opens.mem_iSup.2 ⟨s.min' hs, (Finset.mem_filter.1 hmin).2, ?_⟩
+    intro hx
+    obtain ⟨j, hj, hxj⟩ := Set.mem_iUnion₂.1 hx
+    exact absurd (s.min'_le j (by simpa [s] using hxj)) (not_le.2 hj)
+  have h := IsAffineOpen.iSup_of_disjoint hWa hWd
+  rw [htop] at h
+  have : IsAffine (⊤ : S.Opens).toScheme := h
+  exact IsAffine.of_isIso S.topIso.inv
 
 end Page121
 
