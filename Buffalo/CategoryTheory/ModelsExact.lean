@@ -23,7 +23,7 @@ Let `S` be the category of the models in sets of a small category `R` with finit
 `b : I → R` be a family of base objects. We prove that the equivalence relations of `S` are
 effective, that the free models `Hom(b_i, -)` are finitely presentable and that they detect
 the effective epimorphisms: these are the necessary conditions of entry 4gynb9uTEE4-24044 of
-`docs/buffalo-topos/index.tex`. The converse is not formalised.
+`docs/buffalo-topos/index.tex`. The converse is in `Buffalo.CategoryTheory.ModelsCharacterization`.
 
 As an application, the category of torsion-free abelian groups, which has small limits and in
 which the free groups of finite rank are strictly generating and stable under finite coproducts, is
@@ -348,7 +348,8 @@ theorem models_effectiveEpi_iff [HasFiniteProducts R] {I : Type u} {b : I → R}
 
 end EffectiveEpi
 
-/-- 4gynb9uTEE4-24044 (6:40:44) [thm] (partial: the conditions are necessary) Let `S` be the
+/-- 4gynb9uTEE4-24044 (6:40:44) [thm] (the conditions are
+necessary; for the converse see `models_characterization`) Let `S` be the
 category of the models in sets of a small category `R` with finite products and base objects `b_i`,
 `i ∈ I`. Then `S` has small limits, its equivalence relations are effective, and the free models
 `Hom(b_i, -)` are finitely presentable and detect the effective epimorphisms: `f` is one if and only
