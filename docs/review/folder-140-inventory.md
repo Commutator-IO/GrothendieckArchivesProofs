@@ -189,11 +189,11 @@ Located through the edition's transcription and reading `transcripts/141/141.mod
 | 1 | Kummer theory over a complete discretely valued field: `K^*/K^{*n} ≃ ℤ/n`, tame Galois group `lim μ_n(k)` | M | `Field` Kummer theory, no tame Galois group | checked |
 | 3, 5 | the Kummer sequence `0 → Γ(𝒪^*)/n → H¹(X, μ_n) → Pic(X)[n] → 0` | Ét | — | not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 7, 8 | Théorème: `[X, B] ≃ H¹(X, π)` for `B` with contractible universal cover | M | — | checked (p. 7) |
-| 9 | the cartographic group `⟨σ₀, σ₁, σ₂ ∣ σᵢ² = (σ₀σ₂)² = 1⟩`; its even subgroup `≃ ℤ * ℤ/2`; `Γ⁰_{∞,3} ≃ ℤ/2 * ℤ/3 ≃ PSL(2, ℤ)` | E (the first two) + M | `PresentedGroup`, `Monoid.Coprod` | checked |
+| 9 | the cartographic group `⟨σ₀, σ₁, σ₂ ∣ σᵢ² = (σ₀σ₂)² = 1⟩`; its even subgroup `≃ ℤ * ℤ/2`; `Γ⁰_{∞,3} ≃ ℤ/2 * ℤ/3 ≃ PSL(2, ℤ)` | E (the first two) + M | `PresentedGroup`, `Monoid.Coprod` | checked; not formalised: the isomorphisms with free products need normal forms in `Monoid.Coprod` that Mathlib does not provide |
 | 10 | maps with holes | R | — | not checked |
-| 11 | Schreier: a subgroup of index `n` of a free group of rank `d` is free of rank `n(d − 1) + 1` | E | Nielsen–Schreier, no rank formula | checked; to formalise |
+| 11 | Schreier: a subgroup of index `n` of a free group of rank `d` is free of rank `n(d − 1) + 1` | E | Nielsen–Schreier, no rank formula | checked; not formalised: Mathlib's Nielsen–Schreier theorem gives freeness of the subgroup but no rank, and the formula needs Schreier transversals |
 | 11 | complex conjugation on `π⁺ = ⟨ρ₀, ρ₁, ρ_∞ ∣ ρ_∞ρ₁ρ₀ = 1⟩`: `ρ₀ ↦ ρ₀⁻¹`, `ρ_∞ ↦ ρ_∞⁻¹`, `ρ₁ ↦ ρ_∞ρ₀`, an involution | E | `FreeGroup` | checked; **done**: `F141.conj`, `F141.conj_rho1`, `F141.conj_relation`, `F141.conj_conj`, `F141.conjEquiv` |
-| 11, 12 | colimit-preserving functors between `π`-sets and `π′`-sets ↔ bisets | E | `MulAction` | not checked |
+| 11, 12 | colimit-preserving functors between `π`-sets and `π′`-sets ↔ bisets | E | `MulAction` | not checked; not formalised (statement not read on the facsimile) |
 | 13, 14 | involutive bitorsors and extensions by `ℤ/2`; the involution on a fundamental groupoid, `π₁(X, Γ, a)` | R | — | checked (p. 13) |
 | 15 | the classes of `(π′, π)`-bitorsors are `Isomext(π′, π)`; the automorphisms of a bitorsor are `Z(π)` | E | `MulAction` | checked; **done** but for the surjectivity onto `Isomext`: `F141.IsBitorsor`, `F141.phiEquiv`, `F141.phi_op_smul`, `F141.phi_map`, `F141.aut_eq_center` |
 
