@@ -416,7 +416,10 @@ public import Grothendieck.GroupTheory.Folder83Braids
 public import Grothendieck.GroupTheory.Folder83SL2
 public import Grothendieck.GroupTheory.Folder88HalfPlane
 public import Grothendieck.GroupTheory.GTFiniteQuotient
+public import Grothendieck.GroupTheory.GTGroup
 public import Grothendieck.GroupTheory.GTInvertibility
+public import Grothendieck.GroupTheory.GTPentagon
+public import Grothendieck.GroupTheory.GTPentagonGroup
 public import Grothendieck.GroupTheory.LoopGroupEndomorphisms
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder140_3Borel
