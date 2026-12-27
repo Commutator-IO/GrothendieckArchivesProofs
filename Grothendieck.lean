@@ -147,6 +147,8 @@ public import Grothendieck.CategoryTheory.Folder157DerivateursCor
 public import Grothendieck.CategoryTheory.Folder157Ch2
 public import Grothendieck.CategoryTheory.Folder157PathCategory
 public import Grothendieck.CategoryTheory.Folder157Composantes
+public import Grothendieck.CategoryTheory.Folder157Dualite
+public import Grothendieck.CategoryTheory.Folder157EquivalencesSurS
 public import Grothendieck.CategoryTheory.Folder157Localisateur
 public import Grothendieck.CategoryTheory.Folder157LocalObjects
 public import Grothendieck.CategoryTheory.Folder157LocalizedEquivalence
