@@ -157,11 +157,7 @@ noncomputable def toS03 : SL(2, ℤ) →* S03 :=
 @[simp] lemma toS03_sigmaZ : toS03 sigmaZ = Folder140_4.sigma := by
   change Folder140_4.s03EquivPSL.symm _ = _
   rw [MulEquiv.symm_apply_eq, Folder140_4.s03EquivPSL_sigma]
-  refine QuotientGroup.eq.2 (Subgroup.mem_center_iff.2 fun g => ?_)
-  rw [show (sigmaZ⁻¹ * S : SL(2, ℤ)) = -1 by
-    rw [sigmaZ, inv_inv]
-    ext i j
-    fin_cases i <;> fin_cases j <;> decide, mul_neg_one, neg_one_mul]
+  exact TauCeti.ModularGroup.coe_S_inv
 
 lemma toS03_surjective : Function.Surjective toS03 :=
   Folder140_4.s03EquivPSL.symm.surjective.comp (QuotientGroup.mk'_surjective _)

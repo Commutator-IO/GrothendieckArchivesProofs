@@ -52,15 +52,28 @@ rev = "b3398b64a8042b00b918d91b5af19e2435284a25"
 # numeric-projection and unused-simp-argument style linters turned off, for the other Tau Ceti
 # modules lean-pool's toolkits import; and, at efbabc5, two one-line fixes against Mathlib 6c9a0a0
 # (Data/Sym/Basic: `Sym.map_congr`; LinearAlgebra/Matrix/SpecialLinearGroup/ModularGroup:
-# `S_mul_S_eq`).
+# `S_mul_S_eq`), the second needed by formal-papers' PaperLib (below).
 # At e328b90, GroupTheory/FreeGroup/Schreier and its imports, for folder 141: Mathlib's
 # `FreeAbelianGroup` is now `FreeAddCommGroup`.
-# Its root requirement takes precedence over the one lean-pool brings. Back to TauCetiProject at the
-# move to Lean v4.37.
+# Its root requirement takes precedence over the ones lean-pool and formal-papers bring. Back to
+# TauCetiProject at the move to Lean v4.37.
 [[require]]
 name = "TauCeti"
 git = "https://github.com/mycaule/TauCeti"
 rev = "e328b90707d7f2ed2ed7f5bdcb3f8e3ae8d85c83"
+
+# google-deepmind/formal-papers (Apache-2.0, « The Formal Papers Authors »), release v4.36.0
+# (73c76b4), through the fork mycaule/formal-papers, branch v4.36-linter-fixes, reduced to the files
+# our projects import. The only module used here is `PaperLib.NumberTheory.Modular.FreeProduct`
+# (`(ℤ/2) * (ℤ/3) ≃* PSL(2, ℤ)`), unchanged, for folder 140-4 (Folder140_4PSL.lean); it imports
+# Mathlib and the Tau Ceti above, reaches no `megatheorem` (PaperLib's private axioms, which the
+# axiom check would reject) and no Tau Ceti `Elliptic.WeierstrassZeta` (this repository uses
+# lean-pool's). The fork requires Mathlib only: no cslib. To be removed once lean-pool has what is
+# needed.
+[[require]]
+name = "FormalPapers"
+git = "https://github.com/mycaule/formal-papers"
+rev = "a92efd56825ebcfc3c471e663d008ebe8d3be695"
 
 # Low-dimensional topology and geometry (Beardon's Geometry of Discrete Groups, Imayoshi-Taniguchi),
 # https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), on Lean v4.36.0 with
