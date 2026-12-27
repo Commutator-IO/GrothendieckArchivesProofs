@@ -555,7 +555,8 @@ theorem modularDim_eq_sum [DecidableEq H] : G.modularDim =
 /-- The dimension formula of pp. 26–27, (28) and (30), and of folder 146, p. 128, (10): for a
 connected graph of type `(g, ν)` with `s₁` edges,
 `∑ (3 (g_α - 1) + ν̂_α) = (3 (g - 1) + ν) - s₁`. Stability is not used. (In (10) of folder 146,
-`δ(G) + c(G)` equals a `δ` whose argument is read as the type `(g, ν)`.) -/
+`d(G) + c(G) = δ(G)`, `δ` is the « dimension modulaire ambiante » `3g − 3 + ν` of (9); `d(G)`, the
+modular dimension of the graph, is not defined there.) -/
 @[montpellier "147, 26–27", montpellier "146, 128"]
 theorem modularDim_eq {G : WeightedGraph S H} [DecidableEq H] (hG : G.Connected) :
     G.modularDim = G.ambientDim - G.edges.card := by

@@ -21,8 +21,10 @@ travers la théorie de Galois*, `θ : E → 𝔖₃` its projection and `Π̂_{0
 
 * `commutant_tau`: the proposition of page 251. In the group `𝒩^{!∼}_{0,3}` of outer automorphisms
   modulo `Π̂_{0,3}`, the class `τ` of `T` commutes only with `1` and `τ`.
-* `eq_one_or_of_cube`: the end of the proof on page 252, `1` and `l_0⁻¹` are the only `ξ` in `L_0`
-  with `ξ ρ(ξ) ρ²(ξ) = 1`.
+* `IsTauAct.eq_of_commute`: page 251, the same for the automorphisms themselves: only `1` and `T`
+  commute with `T`.
+* `eq_one_or_of_cube`: the end of the proof on page 252, for `L_1` there: `1` and `l_0⁻¹` are the
+  only `ξ` in `L_0` with `ξ ρ(ξ) ρ²(ξ) = 1`.
 
 The page computes in `𝓜^{!∼}_{0,3}(0)` and admits formula (64), proved in
 `Folder140_3Reflections`. The proof here goes through the description of page 74
@@ -49,8 +51,9 @@ universe u
 variable {E : Type u} [Group E] [TopologicalSpace E] [IsTopologicalGroup E] [CompactSpace E]
   [TotallyDisconnectedSpace E] {σ ρ : E} {θ : E →* Perm (ZMod 3)} {T : E →ₜ* E}
 
-/-- Page 252: the solutions of `ξ ρ(ξ) ρ²(ξ) = 1` in `L_0` are `1` and `l_0⁻¹`. The proof uses the
-finite dihedral quotients of `Π̂_{0,3}` where `l_0` and `l_1` are reflections. -/
+/-- Page 252, for `L_1` there: the solutions of `ξ ρ(ξ) ρ²(ξ) = 1` in `L_0` are `1` and `l_0⁻¹`.
+The proof uses the finite dihedral quotients of `Π̂_{0,3}` where `l_0` and `l_1` are reflections.
+-/
 theorem eq_one_or_of_cube (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) {c : E}
     (hc : c ∈ closedZpowers ((σ * ρ) ^ 2)) (hc3 : (c * ρ) ^ 3 = 1) :
     c = 1 ∨ c = ((σ * ρ) ^ 2)⁻¹ := by
@@ -292,5 +295,29 @@ theorem commutant_tau (hT : IsTauAct σ ρ T) (hE : IsModularBasis σ ρ) (h : I
           _ = _ := by rw [h4]; group⟩ ⟨hT.sigma, rfl⟩
     intro e
     rw [hub, show v e = T e from congr($h14 e)]
+
+/-- Page 251: the centraliser of `τ_∞` in the group of the `u` that normalise `L_0` is `{1, τ_∞}`.
+Here `u` need only preserve the conjugacy class of `L_0` under `Π̂_{0,3}`; the page has `a = 1`. -/
+@[montpellier "140-3, 251"]
+theorem IsTauAct.eq_of_commute (hT : IsTauAct σ ρ T) (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ)
+    (u : MulAut E) (huc : Continuous u) (hu : ∀ e, θ (u e) = θ e) {a : E} (ha : θ a = 1)
+    (hL : (closedZpowers ((σ * ρ) ^ 2)).map u.toMonoidHom =
+      (closedZpowers ((σ * ρ) ^ 2)).map (MulAut.conj a).toMonoidHom)
+    (hcomm : ∀ e, u (T e) = T (u e)) : (∀ e, u e = e) ∨ ∀ e, u e = T e := by
+  obtain ⟨b, hb, h1⟩ := commutant_tau hT hE h u huc hu ha hL (map_one θ)
+    (fun e => by rw [hcomm, one_mul, inv_one, mul_one])
+  have h2 : u σ = b * σ * b⁻¹ := by
+    rcases h1 with h1 | h1
+    · exact h1 σ
+    · rw [h1, hT.sigma]
+  have h3 := hcomm σ
+  rw [hT.sigma, h2, map_mul, map_mul, map_inv, hT.sigma] at h3
+  have h4 : b⁻¹ * T b = 1 := by
+    refine eq_one_of_commute_sigma hE h (by
+      rw [map_mul, map_inv, hT.theta hE h, hb, inv_one, one_mul]) ?_
+    calc b⁻¹ * T b * σ = b⁻¹ * (T b * σ * (T b)⁻¹) * T b := by group
+      _ = σ * (b⁻¹ * T b) := by rw [← h3]; group
+  obtain rfl : b = 1 := hT.eq_one_of_fixed hE h hb (inv_mul_eq_one.1 h4).symm
+  simpa only [one_mul, inv_one, mul_one] using h1
 
 end Grothendieck.Folder140_3

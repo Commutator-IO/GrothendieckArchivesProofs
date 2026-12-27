@@ -23,7 +23,8 @@ automorphisms of `E` that induce the identity on `𝔖₃` and preserve the conj
   if and only if `φ̂(ξ) = ε_0^r β σ^i`, formula (7). `eps_sigma_unique`: `r` and `i` are unique.
 * `existsUnique_isNormalised`: corollary 1, page 231, the normalised triple.
 * `IsNormalised.isXi`, `IsXi.existsUnique_hom`: corollary 2, page 233, these `u` correspond to the
-  `(ξ, f)` with (14), (15) and the preliminary condition of a margin.
+  `(ξ, f)` with (14) and (15). `IsXi.theta`: the image of `φ̂(ξ)` in `𝔖₃` is `1` or `σ`.
+  `IsNormalised.bijective_iff`: `u` is bijective if and only if `ξ l_1^{-ν} σ` and `ξ ρ` generate.
 * `isComm_iff`: corollary 3, page 234, the `u_ξ` are the `u` that commute with `φ̂` and normalise
   `L_0`.
 * `commGroup`, `eq_one_of_isComm_conj`, `existsUnique_isComm`: corollary 4, pages 235–236, the `u_ξ`
@@ -36,10 +37,9 @@ write `(α, β, f)`: `ξ = α ρ(α)⁻¹` determines `α` (`existsUnique_alpha`
 
 ## What is not proved
 
-In corollary 2, that the `u` defined by `(ξ, f)` is bijective when `2 ν + 1` is a unit, a point
-that page 233 does not discuss: `IsXi.existsUnique_hom` gives an endomorphism, and `bijective_iff` a
-criterion. The question of a margin of page 231, whether this normalisation is that of an earlier
-section.
+Whether `2 ν + 1` being a unit is enough for `u` to be bijective; a margin of page 233 adds the
+« condition liminaire » (page 210), and `bijective_iff` is the criterion. The question of a margin
+of page 231, whether this normalisation is that of his pages 411' and 413, stated without `φ̂`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
@@ -179,7 +179,8 @@ lemma exists_isTriple (hE : IsModularBasis σ ρ) (h : IsProj σ ρ θ) (u : E �
 /-- Page 230, theorem: `φ̂` commutes with `u` up to the inner automorphism of an element `λ` of
 `𝔊̂⁺_{0,3}` if and only if `φ̂(ξ) = ε_0^r β σ^i`, formula (7), for some `r` and `i`; then
 `λ = φ̂(f)⁻¹ ε_0^r f`, formula (6). Formula (4) takes `λ` in `Π̂_{0,3}`; a margin of page 229 notes
-that `φ̂(f)` need not be there, and we take `λ` in `𝔊̂⁺_{0,3}`. -/
+that `φ̂(f)` need not be there, and we take `λ` in `𝔊̂⁺_{0,3}`. Page 230 copies (6) with
+`l_0^r`, a slip for `ε_0^r`. -/
 @[montpellier "140-3, 230"]
 theorem IsTriple.comm_iff (hφ : IsPhi h φ) (hE : IsModularBasis σ ρ) {u : E →ₜ* E}
     (hu : ∀ e, θ (u e) = θ e) {f β : E} {ξ : θ.ker} (ht : IsTriple σ ρ θ u f β ξ) (l : E) :
@@ -328,17 +329,31 @@ theorem existsUnique_isNormalised (hφ : IsPhi h φ) (hE : IsModularBasis σ ρ)
   subst h10
   exact Prod.ext h4 (Prod.ext h5 h6)
 
-/-- Page 233, the conditions of corollary 2 on `ξ ∈ Π̂_{0,3}`: (14), (15), and the preliminary
-condition that a margin adds: the image of `φ̂(ξ)` in `𝔖₃` is in `{1, σ}`. Here `c = l_0^ν`, so that
-`σ(c) = l_1^ν`. The page also asks that `2 ν + 1` be a unit. -/
+/-- Page 233, the conditions (14) and (15) of corollary 2 on `ξ ∈ Π̂_{0,3}`. Here `c = l_0^ν`, so
+that `σ(c) = l_1^ν`. The page also asks that `2 ν + 1` be a unit, and a margin adds the « condition
+liminaire », which we read, as on page 210, as the condition b) of page 74 that the images of the
+generators generate; see `bijective_iff`. -/
 structure IsXi (σ ρ : E) (θ : E →* Perm (ZMod 3)) (φ : θ.ker →ₜ* E) (ξ : θ.ker) : Prop where
   /-- formula (14) -/
   cube : (ξ : E) * (ρ * ξ * ρ⁻¹) * (ρ ^ 2 * ξ * (ρ ^ 2)⁻¹) = 1
   /-- formula (15) -/
   loop : ∃ c ∈ closedZpowers ((σ * ρ) ^ 2),
     (ξ : E) = φ ξ * (σ * φ ξ * σ⁻¹)⁻¹ * (σ * c * σ⁻¹)
-  /-- the preliminary condition -/
-  theta : ∃ s ∈ Subgroup.zpowers σ, θ (φ ξ) = θ s
+
+omit [CompactSpace E] [TotallyDisconnectedSpace E] in
+/-- Page 233: for such a `ξ`, the image of `φ̂(ξ)` in `𝔖₃` is `1` or `σ`. It follows from (15). -/
+@[montpellier "140-3, 233"]
+theorem IsXi.theta (h : IsProj σ ρ θ) {ξ : θ.ker} (hξ : IsXi σ ρ θ φ ξ) :
+    ∃ s ∈ Subgroup.zpowers σ, θ (φ ξ) = θ s := by
+  obtain ⟨c, hc, h1⟩ := hξ.loop
+  have h2 := congr_arg θ h1
+  rw [show θ (ξ : E) = 1 from ξ.property] at h2
+  simp only [map_mul, map_inv, theta_eq_one h hc, mul_one, mul_inv_cancel, h.sigma] at h2
+  have key : ∀ x : Perm (ZMod 3), 1 = x * (Equiv.neg _ * x * (Equiv.neg _)⁻¹)⁻¹ →
+      x = 1 ∨ x = Equiv.neg _ := by decide
+  rcases key _ h2 with h3 | h3
+  · exact ⟨1, one_mem _, by rw [h3, map_one]⟩
+  · exact ⟨σ, Subgroup.mem_zpowers σ, by rw [h3, h.sigma]⟩
 
 omit [CompactSpace E] [TotallyDisconnectedSpace E] in
 /-- Page 233, corollary 2: the `ξ` of a normalised triple satisfies the conditions. -/
@@ -349,7 +364,7 @@ theorem IsNormalised.isXi (hE : IsModularBasis σ ρ) {u : E →ₜ* E} {f β : 
   obtain ⟨s, hs, h1⟩ := ht.norm
   obtain ⟨c, hc, h2⟩ := ht.loop
   obtain ⟨h3, h4⟩ := sq_and_commute hE.sq hs
-  refine ⟨?_, ⟨c, hc, ?_⟩, s, hs, by rw [h1, map_mul, ht.right, one_mul]⟩
+  refine ⟨?_, c, hc, ?_⟩
   · rw [← mul_rho_pow hE.cube, ← ht.rho, conj_pow, ← map_pow, hE.cube, map_one, mul_one,
       mul_inv_cancel]
   · have h5 : β * σ * β⁻¹ * (ξ * ρ) = c * (σ * ρ) := by
@@ -376,7 +391,7 @@ theorem IsXi.existsUnique_hom (hφ : IsPhi h φ) (hE : IsModularBasis σ ρ) {ξ
     (hξ : IsXi σ ρ θ φ ξ) {f : E} (hf : θ f = 1) :
     ∃! u : E →ₜ* E, (∃ β, IsNormalised σ ρ θ φ u f β ξ) ∧
       ∃ hu : ∀ e, θ (u e) = θ e, ∃ l, ∀ x, φ (restr u hu x) = l * u (φ x) * l⁻¹ := by
-  obtain ⟨s, hs, h1⟩ := hξ.theta
+  obtain ⟨s, hs, h1⟩ := hξ.theta h
   obtain ⟨c, hc, h2⟩ := hξ.loop
   obtain ⟨h3, h4⟩ := sq_and_commute hE.sq hs
   have hξθ : θ ξ = 1 := ξ.property
@@ -422,6 +437,32 @@ theorem IsXi.existsUnique_hom (hφ : IsPhi h φ) (hE : IsModularBasis σ ρ) {ξ
         _ = _ := by rw [h8]; group
     · calc v ρ = f⁻¹ * (f * v ρ * f⁻¹) * f := by group
         _ = _ := by rw [hv.rho]; group
+
+/-- Page 233, corollary 2, and the « condition liminaire » of the margin as we read it: the `u` of
+`(f, β, ξ)` is bijective if and only if `ξ l_1^{-ν} σ` and `ξ ρ` generate `E` topologically. -/
+@[montpellier "140-3, 233"]
+theorem IsNormalised.bijective_iff (hE : IsModularBasis σ ρ) {u : E →ₜ* E} {f β c : E}
+    {ξ : θ.ker} (ht : IsNormalised σ ρ θ φ u f β ξ)
+    (hc : f * u (σ * ρ) * f⁻¹ = c * (σ * ρ)) :
+    Function.Bijective u ↔ closedClosure {ξ * (σ * c * σ⁻¹)⁻¹ * σ, ξ * ρ} = ⊤ := by
+  let w : E →ₜ* E := ⟨((MulAut.conj f).toMonoidHom.comp u.toMonoidHom),
+    (continuous_const.mul (map_continuous u)).mul continuous_const⟩
+  have hw (e : E) : w e = f * u e * f⁻¹ := rfl
+  have h1 : Function.Bijective w ↔ Function.Bijective u :=
+    (MulAut.conj f).bijective.of_comp_iff' u
+  have hσi : σ⁻¹ = σ := inv_eq_of_mul_eq_one_right (by rw [← sq, hE.sq])
+  have h2 : w σ = ξ * (σ * c * σ⁻¹)⁻¹ * σ := by
+    have h3 : f * u σ * f⁻¹ = c * σ * ρ * (ξ * ρ)⁻¹ := by
+      rw [← ht.rho, mul_assoc c σ ρ, ← hc, map_mul]
+      group
+    have h4 : (f * u σ * f⁻¹)⁻¹ = f * u σ * f⁻¹ := by
+      refine inv_eq_of_mul_eq_one_right ?_
+      rw [← sq, conj_pow, ← map_pow, hE.sq, map_one, mul_one, mul_inv_cancel]
+    rw [hw, ← h4, h3]
+    calc _ = ξ * σ⁻¹ * c⁻¹ := by group
+      _ = ξ * σ * c⁻¹ := by rw [hσi]
+      _ = _ := by group
+  rw [← h1, Folder140_3.bijective_iff hE w, h2, show w ρ = ξ * ρ from ht.rho]
 
 /-- Pages 234–235: the automorphisms `u` of `E` that commute with `φ̂`, formula (20), and normalise
 `L_0`; they are continuous and induce the identity on `𝔖₃`. -/
@@ -495,7 +536,7 @@ def commGroup (σ ρ : E) (θ : E →* Perm (ZMod 3)) (φ : θ.ker →ₜ* E) : 
 
 /-- Pages 235–236, corollary 4: a `u_ξ` that is the inner automorphism of an element `d` of
 `Π̂_{0,3}` is the identity, and `d = 1`. The proof is not that of the page: `d` is in `L_0` and
-`φ̂(d) = d`. -/
+`φ̂(d) = d`. The computation of the page omits an inverse; its conclusion holds. -/
 @[montpellier "140-3, 235–236"]
 theorem eq_one_of_isComm_conj (hφ : IsPhi h φ) (hE : IsModularBasis σ ρ) {d : E} (hd : θ d = 1)
     (hc : IsComm σ ρ θ φ (MulAut.conj d)) : d = 1 := by

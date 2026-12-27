@@ -318,6 +318,7 @@ public import Grothendieck.GroupTheory.Folder140_1GammaTwo
 public import Grothendieck.GroupTheory.Folder140_1Groups
 public import Grothendieck.GroupTheory.Folder140_1Modular
 public import Grothendieck.GroupTheory.Folder140_2
+public import Grothendieck.GroupTheory.Folder140_2AffinePlane
 public import Grothendieck.GroupTheory.Folder140_2AutLac
 public import Grothendieck.GroupTheory.Folder140_2DiscreteLac
 public import Grothendieck.GroupTheory.Folder140_2FiniteOrder
@@ -343,6 +344,7 @@ public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Covering
 public import Grothendieck.GroupTheory.Folder140_4Lifts
+public import Grothendieck.GroupTheory.Folder140_4Nielsen
 public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder140_4Preimages
 public import Grothendieck.GroupTheory.Folder140_4PuncturedTorus
@@ -358,6 +360,7 @@ public import Grothendieck.GroupTheory.Folder145Automorphisms
 public import Grothendieck.GroupTheory.Folder145Rectifiers
 public import Grothendieck.GroupTheory.Folder146Extension
 public import Grothendieck.GroupTheory.Folder146Presentation
+public import Grothendieck.GroupTheory.Folder148FourPoints
 public import Grothendieck.GroupTheory.Folder71Hurwitz
 public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids
