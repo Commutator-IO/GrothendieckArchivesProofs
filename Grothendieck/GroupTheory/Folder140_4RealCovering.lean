@@ -494,4 +494,294 @@ instance : ContractibleSpace SLRt := coords.contractibleSpace
 @[montpellier "140-4, 228"]
 theorem simplyConnected : SimplyConnectedSpace SLRt := inferInstance
 
+/-! ## The topological group `SL(2, ℝ)~` and the extension (14) -/
+
+/-- The action of `SL(2, ℝ)~` on `ℝ` is jointly continuous: the topology does not depend on the
+base point `0`, and it is finer than that of the convergence on the compact sets. -/
+theorem continuous_eval : Continuous fun q : SLRt × ℝ => lift q.1 q.2 := by
+  let g : I × (SLRt × ℝ) → ℝ := fun q => lift q.2.1 (q.1 * q.2.2)
+  let f : I × (SLRt × ℝ) → Circle := fun q =>
+    unitOf (linR (projR q.2.1) (e (q.1 * q.2.2))) (linR_ne_zero (det_ne _) (e_ne_zero _))
+  have hf : Continuous f := by
+    refine continuous_unitOf ?_ _
+    have h1 : ∀ i j, Continuous fun q : I × (SLRt × ℝ) => (projR q.2.1) i j := fun i j =>
+      (by fun_prop : Continuous fun M : SL(2, ℝ) => M i j).comp
+        (continuous_projR.comp (continuous_fst.comp continuous_snd))
+    have h2 : Continuous fun q : I × (SLRt × ℝ) => e (q.1 * q.2.2) :=
+      continuous_e.comp (by fun_prop)
+    have h3 : (fun q : I × (SLRt × ℝ) => linR (projR q.2.1) (e (q.1 * q.2.2))) = fun q =>
+        (((projR q.2.1) 0 0 * (e (q.1 * q.2.2)).re + (projR q.2.1) 0 1 * (e (q.1 * q.2.2)).im :
+          ℝ) : ℂ) + ((projR q.2.1) 1 0 * (e (q.1 * q.2.2)).re +
+          (projR q.2.1) 1 1 * (e (q.1 * q.2.2)).im : ℝ) * Complex.I := by
+      ext1 q
+      apply Complex.ext <;> simp [linR]
+    rw [h3]
+    have h4 := Complex.continuous_re.comp h2
+    have h5 := Complex.continuous_im.comp h2
+    exact (Complex.continuous_ofReal.comp (((h1 0 0).mul h4).add ((h1 0 1).mul h5))).add
+      ((Complex.continuous_ofReal.comp (((h1 1 0).mul h4).add ((h1 1 1).mul h5))).mul
+        continuous_const)
+  have hg : Continuous g := by
+    refine isCoveringMap_cov.isLocalHomeomorph.continuous_lift isCoveringMap_cov.isSeparatedMap
+      ⟨f, hf⟩ ?_ ?_ ?_
+    · ext1 q
+      exact (isLiftR_iff (det_ne _) _).1 (isLiftR_lift q.2.1) _
+    · have h : (fun a : SLRt × ℝ => g (0, a)) = fun a => lift a.1 0 := by
+        ext1 a
+        change lift a.1 (((0 : I) : ℝ) * a.2) = _
+        rw [Set.Icc.coe_zero, zero_mul]
+      rw [h]
+      exact (continuous_snd.comp continuous_pair).comp continuous_fst
+    · exact fun a => (lift a.1).continuous.comp (by fun_prop)
+  have h : (fun q : SLRt × ℝ => lift q.1 q.2) = fun q => g (1, q) := by
+    ext1 q
+    change _ = lift q.1 (((1 : I) : ℝ) * q.2)
+    rw [Set.Icc.coe_one, one_mul]
+  rw [h]
+  exact hg.comp (by fun_prop)
+
+lemma continuous_lift_apply (t : ℝ) : Continuous fun p : SLRt => lift p t :=
+  continuous_eval.comp (by fun_prop : Continuous fun p : SLRt => (p, t))
+
+lemma e_add_half (t : ℝ) : e (t + 1 / 2) = -e t := by
+  rw [e_add, e_half, mul_neg_one]
+
+/-- The lifts of the elements of `SL(2, ℝ)` commute with `ω₀ : t ↦ t + 1/2`; `SL(2, ℝ)~` being
+connected, it is enough to see it for the identity. -/
+lemma lift_add_half (p : SLRt) (t : ℝ) : lift p (t + 1 / 2) = lift p t + 1 / 2 := by
+  have h : ∀ q : SLRt, ∃ n : ℤ, lift q (t + 1 / 2) = lift q t + 1 / 2 + n := by
+    intro q
+    rw [← e_eq_iff, e_add_half]
+    obtain ⟨c, hc, h1⟩ := isLiftR_lift q t
+    obtain ⟨d, hd, h2⟩ := isLiftR_lift q (t + 1 / 2)
+    rw [e_add_half, linR_neg, h1] at h2
+    have h3 : -e (lift q t) = ((c⁻¹ * d : ℝ) : ℂ) * e (lift q (t + 1 / 2)) := by
+      rw [Complex.ofReal_mul, mul_assoc, ← h2, ← mul_neg, ← mul_assoc, ← Complex.ofReal_mul,
+        inv_mul_cancel₀ hc.ne', Complex.ofReal_one, one_mul]
+    rw [← e_add_half] at h3 ⊢
+    exact (ofReal_mul_e_inj (mul_pos (inv_pos.2 hc) hd) h3).symm
+  choose n hn using h
+  have hc : Continuous n := by
+    rw [Int.isClosedEmbedding_coe_real.isEmbedding.continuous_iff]
+    have : (fun k : ℤ => (k : ℝ)) ∘ n = fun q => lift q (t + 1 / 2) - lift q t - 1 / 2 := by
+      ext q
+      rw [Function.comp_apply, hn q]
+      ring
+    rw [this]
+    exact ((continuous_lift_apply _).sub (continuous_lift_apply _)).sub continuous_const
+  have h1 : n 1 = 0 := by
+    have := hn 1
+    rw [lift_one', lift_one'] at this
+    exact_mod_cast (by linarith : (n 1 : ℝ) = 0)
+  rw [hn p, hc.isConst_of_preconnectedSpace p 1, h1, Int.cast_zero, add_zero]
+
+/-- The lifts of the elements of `SL(2, ℝ)` are increasing. -/
+lemma strictMono_lift (p : SLRt) : StrictMono (lift p) := by
+  refine ((lift p).continuous.strictMono_of_inj (lift p).injective).resolve_right fun h => ?_
+  have h1 := lift_add_half p 0
+  have h2 : lift p (0 + 1 / 2) < lift p 0 := h (by norm_num)
+  linarith
+
+/-- `SL(2, ℝ)~` is a topological group. -/
+instance : IsTopologicalGroup SLRt where
+  continuous_mul := by
+    refine continuous_induced_rng.2 (Continuous.prodMk ?_ ?_)
+    · change Continuous fun q : SLRt × SLRt => projR (q.1 * q.2)
+      simp only [map_mul]
+      exact (continuous_projR.comp continuous_fst).mul (continuous_projR.comp continuous_snd)
+    · exact continuous_eval.comp (continuous_fst.prodMk
+        ((continuous_lift_apply 0).comp continuous_snd))
+  continuous_inv := by
+    refine continuous_induced_rng.2 (Continuous.prodMk ?_ ?_)
+    · change Continuous fun q : SLRt => projR q⁻¹
+      simp only [map_inv]
+      exact continuous_projR.inv
+    · change Continuous fun q : SLRt => (lift q).symm 0
+      have key : ∀ (q : SLRt) (a : ℝ), (a < (lift q).symm 0 ↔ lift q a < 0) ∧
+          ((lift q).symm 0 < a ↔ 0 < lift q a) := by
+        intro q a
+        rw [← (strictMono_lift q).lt_iff_lt, ← (strictMono_lift q).lt_iff_lt (b := a),
+          Homeomorph.apply_symm_apply]
+        exact ⟨Iff.rfl, Iff.rfl⟩
+      rw [continuous_iff_continuousAt]
+      intro q
+      refine tendsto_order.2 ⟨fun a ha => ?_, fun a ha => ?_⟩
+      · filter_upwards [(isOpen_gt' (0 : ℝ)).preimage (continuous_lift_apply a) |>.mem_nhds
+          ((key q a).1.1 ha)] with r hr
+        exact (key r a).1.2 hr
+      · filter_upwards [(isOpen_lt' (0 : ℝ)).preimage (continuous_lift_apply a) |>.mem_nhds
+          ((key q a).2.1 ha)] with r hr
+        exact (key r a).2.2 hr
+
+/-- The translation of `ℝ` by `r`, a lift of the rotation `exp 2iπr`: the inverse image of `𝕌` in
+`SL(2, ℝ)~` « s'identifie au revêtement universel `ℝ` de `𝕌` », page 229. -/
+@[montpellier "140-4, 229"]
+def rotLift : Multiplicative ℝ →* SLRt where
+  toFun r := ⟨(rot (cov r.toAdd), Homeomorph.addRight r.toAdd), fun t => ⟨1, one_pos, by
+    change linR (rot (cov r.toAdd)) (e t) = _ * e (t + r.toAdd)
+    rw [linR_rot, e_add, Complex.ofReal_one, one_mul, mul_comm]
+    rfl⟩⟩
+  map_one' := Subtype.ext (Prod.ext (by
+    change rot (cov 0) = 1
+    rw [show cov 0 = 1 from Circle.ext e_zero, map_one]) (Homeomorph.ext fun t => add_zero t))
+  map_mul' r s := Subtype.ext (Prod.ext (by
+    change rot (cov (r.toAdd + s.toAdd)) = rot (cov r.toAdd) * rot (cov s.toAdd)
+    rw [← map_mul]
+    exact congrArg rot (Circle.ext (e_add _ _)))
+    (Homeomorph.ext fun t => by
+      change t + (r.toAdd + s.toAdd) = t + s.toAdd + r.toAdd
+      ring))
+
+@[simp] lemma lift_rotLift (r : Multiplicative ℝ) (t : ℝ) : lift (rotLift r) t = t + r.toAdd :=
+  rfl
+
+@[simp] lemma projR_rotLift (r : Multiplicative ℝ) : projR (rotLift r) = rot (cov r.toAdd) := rfl
+
+lemma rotLift_injective : Function.Injective rotLift := by
+  intro r s h
+  have h2 := congrArg (fun p => lift p 0) h
+  simp only [lift_rotLift, zero_add] at h2
+  exact Multiplicative.toAdd.injective h2
+
+/-- Page 229: the inverse image of `𝕌` in `SL(2, ℝ)~` is `ℝ`. -/
+@[montpellier "140-4, 229"]
+theorem comap_range_rot : rot.range.comap projR = rotLift.range := by
+  ext p
+  constructor
+  · rintro ⟨z, hz⟩
+    refine ⟨.ofAdd (lift p 0), slrt_ext (t₀ := 0) ?_ (by simp)⟩
+    rw [projR_rotLift, ← hz]
+    refine congrArg rot ?_
+    change cov (lift p 0) = z
+    rw [col_projR]
+    simp only [← hz]
+    exact congrArg Prod.fst (iwasawa_rot z)
+  · rintro ⟨r, rfl⟩
+    exact ⟨cov r.toAdd, rfl⟩
+
+/-- The projection of (14), page 228, is surjective. -/
+@[montpellier "140-4, 228"]
+theorem projR_surjective : Function.Surjective projR := by
+  intro u
+  obtain ⟨t, ht⟩ : ∃ t, cov t = unitOf (col u) (col_ne_zero u) := by
+    refine ⟨(unitOf (col u) (col_ne_zero u) : ℂ).arg / (2 * Real.pi), ?_⟩
+    rw [cov_eq_exp, mul_div_cancel₀ _ Real.two_pi_pos.ne', Circle.exp_arg]
+  obtain ⟨p, hp, -⟩ := (relation_12 u t).2 (congrArg (fun w : Circle => (w : ℂ)) ht)
+  exact ⟨p, hp⟩
+
+/-- `ω₀′`, the translation by `1`, the generator of the kernel (page 229). -/
+def omegaR' : SLRt := rotLift (.ofAdd 1)
+
+lemma lift_omegaR'_zpow (n : ℤ) (t : ℝ) : lift (omegaR' ^ n) t = t + n := by
+  rw [omegaR', ← map_zpow, lift_rotLift, ← ofAdd_zsmul, toAdd_ofAdd, zsmul_one]
+
+lemma cov_intCast (n : ℤ) : cov n = 1 := by
+  refine Circle.ext ?_
+  change e n = 1
+  rw [← e_zero]
+  exact (e_eq_iff _ _).2 ⟨n, by simp⟩
+
+lemma projR_omegaR'_zpow (n : ℤ) : projR (omegaR' ^ n) = 1 := by
+  rw [omegaR', ← map_zpow, projR_rotLift, ← ofAdd_zsmul, toAdd_ofAdd, zsmul_one, cov_intCast,
+    map_one]
+
+/-- An element of the kernel is the translation by its value at `0`, an integer. -/
+lemma exists_of_mem_ker {p : SLRt} (hp : projR p = 1) : ∃ n : ℤ, p = omegaR' ^ n := by
+  have h := isLiftR_lift p
+  rw [hp, Matrix.SpecialLinearGroup.coe_one, isLiftR_one] at h
+  obtain ⟨n, hn⟩ := lift_one (lift p).continuous h
+  exact ⟨n, slrt_ext (t₀ := 0) (by rw [hp, projR_omegaR'_zpow]) (by rw [hn, lift_omegaR'_zpow])⟩
+
+/-- The extension (14) of page 228, `1 → ℤ → SL(2, ℝ)~ → SL(2, ℝ) → 1`: the kernel is `ℤ`, `n`
+being the translation `t ↦ t + n`. -/
+@[montpellier "140-4, 228"]
+def kerEquiv : Multiplicative ℤ ≃* projR.ker :=
+  MulEquiv.ofBijective
+    (MonoidHom.codRestrict (zpowersHom SLRt omegaR') projR.ker fun n =>
+      projR_omegaR'_zpow n.toAdd)
+    ⟨fun m n h => by
+      have h2 : omegaR' ^ m.toAdd = omegaR' ^ n.toAdd := congrArg Subtype.val h
+      have h3 := congrArg (fun p => lift p 0) h2
+      simp only [lift_omegaR'_zpow, zero_add] at h3
+      exact Multiplicative.toAdd.injective (by exact_mod_cast h3),
+    fun p => by
+      obtain ⟨n, hn⟩ := exists_of_mem_ker p.property
+      exact ⟨.ofAdd n, Subtype.ext hn.symm⟩⟩
+
+lemma coe_kerEquiv (n : Multiplicative ℤ) : (kerEquiv n : SLRt) = omegaR' ^ n.toAdd := rfl
+
+lemma lift_kerEquiv (n : Multiplicative ℤ) (t : ℝ) :
+    lift (kerEquiv n : SLRt) t = t + n.toAdd := lift_omegaR'_zpow _ _
+
+instance : DiscreteTopology projR.ker := by
+  refine DiscreteTopology.of_continuous_injective (β := ℤ)
+    (f := fun p => (kerEquiv.symm p).toAdd) ?_ fun p q h =>
+      kerEquiv.symm.injective (Multiplicative.toAdd.injective h)
+  rw [Int.isClosedEmbedding_coe_real.isEmbedding.continuous_iff]
+  have h : (fun k : ℤ => (k : ℝ)) ∘ (fun p : projR.ker => (kerEquiv.symm p).toAdd) =
+      fun p : projR.ker => lift (p : SLRt) 0 := by
+    ext1 p
+    have h2 := lift_kerEquiv (kerEquiv.symm p) 0
+    rw [MulEquiv.apply_symm_apply, zero_add] at h2
+    exact h2.symm
+  rw [h]
+  exact (continuous_lift_apply 0).comp continuous_subtypeVal
+
+lemma isOpenMap_projR : IsOpenMap projR := by
+  have h : (projR : SLRt → SL(2, ℝ)) =
+      iwasawa.symm ∘ (Prod.map cov (id : ℝ × ℝ → ℝ × ℝ)) ∘ coords := by
+    ext1 p
+    exact (iwasawa.symm_apply_eq.2 (iwasawa_projR p).symm).symm
+  rw [h]
+  exact iwasawa.symm.isOpenMap.comp
+    ((isCoveringMap_cov.isLocalHomeomorph.isOpenMap.prodMap IsOpenMap.id).comp coords.isOpenMap)
+
+/-- `SL(2, ℝ)~ → SL(2, ℝ)` is a covering, the quotient by the kernel `ℤ` of (14). -/
+theorem isQuotientCoveringMap_projR : IsQuotientCoveringMap projR projR.ker :=
+  (isOpenMap_projR.isQuotientMap continuous_projR
+    projR_surjective).isQuotientCoveringMap_of_isDiscrete_ker_monoidHom
+      (isDiscrete_iff_discreteTopology.2 (inferInstanceAs (DiscreteTopology projR.ker)))
+
+/-- `SL(2, ℝ)~ → SL(2, ℝ)` is a covering; by `simplyConnected` it is the universal one. -/
+@[montpellier "140-4, 228"]
+theorem isCoveringMap_projR : IsCoveringMap projR := isQuotientCoveringMap_projR.isCoveringMap
+
+/-- `π₁(SL(2, ℝ), 1) ≃ ℤ`, the kernel of (14). -/
+def pi1Equiv : FundamentalGroup SL(2, ℝ) 1 ≃* Multiplicative ℤ :=
+  (isQuotientCoveringMap_projR.fundamentalGroupEquiv ⟨1, map_one projR⟩).trans
+    ((MulEquiv.op kerEquiv.symm).trans MulOpposite.opMulEquiv.symm)
+
+/-- The loop `s ↦ exp 2iπs` of `𝕌`, seen in `SL(2, ℝ)` by (15). -/
+def rotLoop : Path (1 : SL(2, ℝ)) 1 where
+  toFun s := rot (cov s)
+  continuous_toFun := rotEquiv.continuous.comp (continuous_cov.comp continuous_subtypeVal)
+  source' := by
+    rw [Set.Icc.coe_zero, show cov 0 = 1 from Circle.ext e_zero, map_one]
+  target' := by
+    have h := cov_intCast 1
+    rw [Int.cast_one] at h
+    rw [Set.Icc.coe_one, h, map_one]
+
+/-- The generator of `π₁(SL(2, ℝ))` is the class of the circle (15), page 229. -/
+theorem pi1Equiv_rotLoop : pi1Equiv (.of (.mk rotLoop)) = .ofAdd 1 := by
+  have hc : Continuous fun s : I => rotLift (.ofAdd (s : ℝ)) := by
+    refine continuous_induced_rng.2 (Continuous.prodMk ?_ ?_)
+    · exact rotLoop.continuous
+    · change Continuous fun s : I => (0 : ℝ) + s
+      fun_prop
+  have h := isQuotientCoveringMap_projR.fundamentalGroupToMulOpposite_apply_mk_eq
+    (e := ⟨1, map_one projR⟩) (γ := rotLoop) (g := kerEquiv (.ofAdd 1))
+    (Γ := ⟨fun s => rotLift (.ofAdd (s : ℝ)), hc⟩) rfl
+    (by
+      change rotLift (.ofAdd ((0 : I) : ℝ)) = 1
+      rw [Set.Icc.coe_zero, ofAdd_zero, map_one])
+    (by
+      change rotLift (.ofAdd ((1 : I) : ℝ)) = omegaR' ^ (1 : ℤ) * 1
+      rw [Set.Icc.coe_one, zpow_one, mul_one]
+      rfl)
+  change MulOpposite.opMulEquiv.symm (MulEquiv.op kerEquiv.symm
+    (isQuotientCoveringMap_projR.fundamentalGroupToMulOpposite ⟨1, map_one projR⟩ _)) = _
+  rw [h]
+  exact kerEquiv.symm_apply_apply _
+
 end Grothendieck.Folder140_4RealCovering
