@@ -46,16 +46,18 @@ which the « conjecture fondamentale » below repeats, is in `OpenProblems/Modul
   side when `H^i(ℰ, F) ≃ H^i(U_ét, F)`. Status: a conditional statement as transcribed; not
   compared. Missing: étale cohomology of curves (Mathlib has none) and the cohomology of the
   classifying topos of a profinite group.
-* pp. 340, 355, the « conjecture fondamentale » (located via Kokuno): the arithmetic groups
-  `Γ_{g,ν}` (outer automorphisms of `π̂_{g,ν}` respecting the loop structure, modulo the
+* pp. 340, 355, the « conjecture fondamentale » (checked on p. 340, where it would identify the
+  abelianised arithmetic group with `Ẑ^*` through the cyclotomic character): the arithmetic
+  groups `Γ_{g,ν}` (outer automorphisms of `π̂_{g,ν}` respecting the loop structure, modulo the
   Teichmüller group) are all `Gal(ℚ̄/ℚ)`. Status: open; it is the conjecture of folder 143
   recorded in `OpenProblems/ModuliGalois.lean`, whose missing pieces apply here.
 * pp. 345, 348, Lemme (margin « pas prouvé ») and Corollaire `Γ_{g,ν} ≃ Γ_{g,ν−1} ≃ ⋯` (located
   via Kokuno). Status: reading-dependent; the page itself marks the lemma as unproved. Missing:
   as above, and the forgetful maps `M_{g,ν} → M_{g,ν−1}` with their effect on `π₁`.
-* p. 478 (located via Kokuno): `Γ_ℚ → Γ_{0,3}` is expected to be an isomorphism, after a result
-  communicated to him. Status: open (surjectivity onto the group of loop-preserving outer
-  automorphisms of `F̂₂` is the `(0, 3)` case of the « conjecture fondamentale »).
+* p. 478 (checked): `Γ_ℚ → Γ_{0,3}` is expected to be an isomorphism, which he hopes to show
+  from « le résultat du russe » that Deligne pointed out to him (presumably Belyi's theorem). Status: open
+  for the surjectivity onto the group of loop-preserving outer automorphisms of `F̂₂` (the
+  `(0, 3)` case of the « conjecture fondamentale »); the injectivity is Théorème 1 below.
 * p. 482, Conjecture (located via Kokuno): the loop structure of `π` is the only one invariant
   under `Γ⁺`. Status: not compared with the literature here. Missing: loop structures (classes of
   inertia subgroups) on a free profinite group.
@@ -66,12 +68,21 @@ which the « conjecture fondamentale » below repeats, is in `OpenProblems/Modul
 * pp. 490, 492, 494, Lemmes 1, 3, 4 (checked on pp. 490, 492): the steps of the proof of
   Théorème 1 (for `x ∈ U_{0,3}(ℚ)` the kernel of the action acts trivially, and so on). Status:
   parts of a proof of a known theorem. Missing: as for Théorème 1.
-* pp. 496, 498, Corollaires 1, 2 of Théorème 1 (located via Kokuno): the outer Galois action on
-  `π₁` of an anabelian curve over a number field is faithful. Status: true (affine hyperbolic
-  curves: Matsumoto; proper hyperbolic curves: Hoshi and Mochizuki). Missing: as for Théorème 1,
-  for an arbitrary curve.
-* p. 505, Proposition (located via Kokuno): `Γ_ℚ` acts faithfully on `Π̂′_{0,3}`. Status: not
-  compared with the literature here; depends on the reading of `Π̂′_{0,3}`.
+* p. 496, Corollaire 1 of Théorème 1 (checked): for a smooth curve `X` over a finite extension
+  `K` of `ℚ`, there is a non-empty open `V ⊂ X` on whose `π₁(V_K̄)` the outer action of
+  `Gal(K̄/K)` is faithful; faithfulness on `π₁(X_K̄)` itself, for `X` anabelian, is only presumed
+  (« je présume », « à défaut de pouvoir le prouver »). Status: the presumed statement is true
+  (affine hyperbolic curves: Matsumoto; proper hyperbolic curves: Hoshi and Mochizuki).
+  Missing: as for Théorème 1, for an arbitrary curve.
+* pp. 498–499, Corollaire 2 (checked on p. 498, where it begins): over a field of characteristic
+  0, faithfulness of the outer action on `π₁(U)` passes to `π₁(V)` for every geometrically
+  connected étale cover `V` of `U`; the proof rests on a Lemme 5 whose key step a margin marks
+  « pas prouvé ! » (located via Kokuno). Status: not compared with the literature here.
+* p. 505, Proposition (checked): `Γ_ℚ` acts faithfully (outer action) on `Π̂′_{0,3}`, the
+  profinite completion of the quotient of `Π_{0,3}` by `ℓ₁² = ℓ_∞³ = 1` (the cartographic group
+  of oriented maps, `≃ ℤ/2 * ℤ/3`); the page deduces it from Théorème 1 through the
+  finite-index subgroup `Π_{0,3}`. Status: not compared with the literature here. Missing: as
+  for Théorème 1, and the completion of a free product.
 * p. 529, Théorème (checked): `Γ_ℚ` acts faithfully on `𝒯̂⁺_{1,1} = SL(2, ℤ)^` and on
   `𝒯̂⁺_{1,1}/±1`; Corollaire: `Γ_ℚ → Γ_{1,ν}` is injective, hence (with the conjecture) an
   isomorphism. Status: the faithfulness is not compared with the literature here; the
