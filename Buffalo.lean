@@ -17,6 +17,7 @@ public import Buffalo.AlgebraicGeometry.AGPart02a
 public import Buffalo.AlgebraicGeometry.AGPart02b
 public import Buffalo.AlgebraicGeometry.AGPart02boards
 public import Buffalo.AlgebraicGeometry.AGPart02c
+public import Buffalo.AlgebraicGeometry.AGPart02d
 public import Buffalo.AlgebraicGeometry.AGPart03
 public import Buffalo.AlgebraicGeometry.AGPart03a
 public import Buffalo.AlgebraicGeometry.AGPart03b
