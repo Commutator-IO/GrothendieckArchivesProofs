@@ -358,6 +358,7 @@ public import Grothendieck.GroupTheory.Folder140_3Cyclic
 public import Grothendieck.GroupTheory.Folder140_3Datum
 public import Grothendieck.GroupTheory.Folder140_3Epsilon
 public import Grothendieck.GroupTheory.Folder140_3EpsilonGL
+public import Grothendieck.GroupTheory.Folder140_3Equations
 public import Grothendieck.GroupTheory.Folder140_3Extension
 public import Grothendieck.GroupTheory.Folder140_3GL2
 public import Grothendieck.GroupTheory.Folder140_3Generation
@@ -416,8 +417,12 @@ public import Grothendieck.GroupTheory.Folder83Braids
 public import Grothendieck.GroupTheory.Folder83SL2
 public import Grothendieck.GroupTheory.Folder88HalfPlane
 public import Grothendieck.GroupTheory.GTFiniteQuotient
+public import Grothendieck.GroupTheory.GTGroup
 public import Grothendieck.GroupTheory.GTInvertibility
+public import Grothendieck.GroupTheory.GTPentagon
+public import Grothendieck.GroupTheory.GTPentagonGroup
 public import Grothendieck.GroupTheory.LoopGroupEndomorphisms
+public import Grothendieck.GroupTheory.DiscreteLoopEndomorphisms
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder140_3Borel
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
@@ -426,6 +431,7 @@ public import Grothendieck.LinearAlgebra.Folder140_3
 public import Grothendieck.LinearAlgebra.Folder140_3Congruence
 public import Grothendieck.LinearAlgebra.Folder140_3LoopGroup
 public import Grothendieck.LinearAlgebra.Folder140_3LoopParam
+public import Grothendieck.LinearAlgebra.Folder140_3Multiplier
 public import Grothendieck.LinearAlgebra.Folder140_3Pairs
 public import Grothendieck.LinearAlgebra.Folder140_4LoopGroups
 public import Grothendieck.LinearAlgebra.Folder140_4LoopModule

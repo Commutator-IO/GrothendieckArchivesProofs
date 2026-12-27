@@ -340,7 +340,9 @@ theorem exists_not_commutator : ∃ g : GL (Fin 2) ZHat, IsCocycle g ∧ g.val.d
 variable {R : Type*} [CommRing R]
 
 /-- Page 115, (99): the coefficients of `ξ = λ l_0⁻¹ ρ(λ)⁻¹`, for `λ = (a, b; c, d)` of determinant
-`1`. -/
+`1`. The last one is `D = 3c² + 3cd + d²`, in (99) and at the top of page 116. As read, the
+parenthesis after (101), at the end of page 115, has `D = 3(c² + 3cd + d²`, with one parenthesis not
+closed; the value used here is that of (99). -/
 @[montpellier "140-3, 115"]
 theorem val_second (l : GL (Fin 2) R) {a b c d : R} (hl : l.val = !![a, b; c, d])
     (h : a * d - b * c = 1) : (l * epsG (-2) * (rhoG * l * rhoG⁻¹)⁻¹).val =
