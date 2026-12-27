@@ -70,6 +70,7 @@ public import Literature.PursuingStacks.CanonicalCoherator
 public import Literature.PursuingStacks.CellCategory
 public import Literature.PursuingStacks.CellMatching
 public import Literature.PursuingStacks.Coherators
+public import Literature.PursuingStacks.ContractibleModels
 public import Literature.PursuingStacks.DiskContractible
 public import Literature.PursuingStacks.DiskRealization
 public import Literature.PursuingStacks.DiskShapes

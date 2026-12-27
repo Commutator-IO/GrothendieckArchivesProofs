@@ -255,7 +255,10 @@ between the homotopy category of spaces and that of the models of `C`.
 Status: open. Announced for the coherators of the Ara–Henry convention by an OpenAI preprint of
 24 September 2026, not peer-reviewed; its elementary-expansion step is `elementaryExpansion`,
 machine-checked in lean-pool; the deduction (Henry 2016, Cor. 5.3.13) and the comparison with
-spaces are not formalised. -/
+spaces are not formalised here. A separate Lean development
+(https://github.com/cadamcat/homotopy-hypothesis-lean4, version 1.0.0, Lean v4.34.1) states a
+theorem for the same coherators which would give this one after a translation of the realisations;
+we read its statement, and neither compiled nor imported it. -/
 @[montpellier "134-2, 42–46"]
 def HomotopyHypothesis : Prop :=
   ∀ (C : GlobularTheory.{0}) (hC : C.IsCoherator) (R : DiskRealization C),

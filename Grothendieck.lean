@@ -346,7 +346,10 @@ public import Grothendieck.GroupTheory.Folder133
 public import Grothendieck.GroupTheory.Folder133Groups
 public import Grothendieck.GroupTheory.Folder138Bipyramid
 public import Grothendieck.GroupTheory.Folder138Descent
+public import Grothendieck.GroupTheory.Folder140_1DehnTwists
+public import Grothendieck.GroupTheory.Folder140_1ExtClass
 public import Grothendieck.GroupTheory.Folder140_1Extensions
+public import Grothendieck.GroupTheory.Folder140_1FibreProducts
 public import Grothendieck.GroupTheory.Folder140_1GammaTwo
 public import Grothendieck.GroupTheory.Folder140_1Groups
 public import Grothendieck.GroupTheory.Folder140_1Modular
@@ -373,6 +376,7 @@ public import Grothendieck.GroupTheory.Folder140_3Equations
 public import Grothendieck.GroupTheory.Folder140_3Extension
 public import Grothendieck.GroupTheory.Folder140_3GL2
 public import Grothendieck.GroupTheory.Folder140_3Generation
+public import Grothendieck.GroupTheory.Folder140_3GroupG
 public import Grothendieck.GroupTheory.Folder140_3Hopf
 public import Grothendieck.GroupTheory.Folder140_3Lacets
 public import Grothendieck.GroupTheory.Folder140_3Lift
@@ -388,6 +392,7 @@ public import Grothendieck.GroupTheory.Folder140_3PiZero
 public import Grothendieck.GroupTheory.Folder140_3PiZeroZHat
 public import Grothendieck.GroupTheory.Folder140_3Reflections
 public import Grothendieck.GroupTheory.Folder140_3Torsion
+public import Grothendieck.GroupTheory.Folder140_3ZSubgroup
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Commutators
 public import Grothendieck.GroupTheory.Folder140_4Covering
@@ -401,8 +406,12 @@ public import Grothendieck.GroupTheory.Folder140_4RealCovering
 public import Grothendieck.GroupTheory.Folder140_4RealExtensions
 public import Grothendieck.GroupTheory.Folder140_4Splitting
 public import Grothendieck.GroupTheory.Folder140_4SplittingMu
+public import Grothendieck.GroupTheory.Folder140_4Torsors
 public import Grothendieck.GroupTheory.Folder140_4Tower
+public import Grothendieck.GroupTheory.Folder140_4Trivialisation
 public import Grothendieck.GroupTheory.Folder141
+public import Grothendieck.GroupTheory.Folder141Bisets
+public import Grothendieck.GroupTheory.Folder141Bitorsors
 public import Grothendieck.GroupTheory.Folder141Cartographic
 public import Grothendieck.GroupTheory.Folder141Schreier
 public import Grothendieck.GroupTheory.Folder143Extension
@@ -446,10 +455,16 @@ public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder133Witt
 public import Grothendieck.LinearAlgebra.Folder140_3
 public import Grothendieck.LinearAlgebra.Folder140_3Congruence
+public import Grothendieck.LinearAlgebra.Folder140_3Invariants
+public import Grothendieck.LinearAlgebra.Folder140_3LoopEquations
 public import Grothendieck.LinearAlgebra.Folder140_3LoopGroup
 public import Grothendieck.LinearAlgebra.Folder140_3LoopParam
+public import Grothendieck.LinearAlgebra.Folder140_3MGroup
 public import Grothendieck.LinearAlgebra.Folder140_3Multiplier
 public import Grothendieck.LinearAlgebra.Folder140_3Pairs
+public import Grothendieck.LinearAlgebra.Folder140_3Pinning
+public import Grothendieck.LinearAlgebra.Folder140_3SMGroup
+public import Grothendieck.LinearAlgebra.Folder140_4AdditiveExtension
 public import Grothendieck.LinearAlgebra.Folder140_4LoopGroups
 public import Grothendieck.LinearAlgebra.Folder140_4LoopModule
 public import Grothendieck.LinearAlgebra.Folder75
@@ -463,6 +478,7 @@ public import Grothendieck.NumberTheory.Folder140_3Norms
 public import Grothendieck.NumberTheory.Folder140_3ZHat
 public import Grothendieck.NumberTheory.Folder140_3ZHatPadic
 public import Grothendieck.NumberTheory.Folder140_4MuTwelve
+public import Grothendieck.NumberTheory.Folder141Kummer
 public import Grothendieck.NumberTheory.Folder145
 public import Grothendieck.NumberTheory.Folder15Arithmetic
 public import Grothendieck.NumberTheory.Folder15WeilNumbers
