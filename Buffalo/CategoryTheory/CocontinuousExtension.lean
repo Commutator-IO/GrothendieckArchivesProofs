@@ -200,6 +200,23 @@ theorem cocontinuous_restrict_isEquivalence [i.IsDense] [HasColimitsOfSize.{u, u
     obtain ⟨G, _, h⟩ := homIn.exists_extension hA
     exact ⟨G, inferInstance, h⟩)
 
+include i in
+/-- A functor commuting with small colimits, from a reflective subcategory `E` of `Ĉ` to a category
+with small colimits and small `Hom`s, has a right adjoint. -/
+theorem isLeftAdjoint_of_cocontinuous [i.IsDense] [HasColimitsOfSize.{u, u} F] (G : E ⥤ F)
+    [hG : PreservesColimitsOfSize.{u, u} G] : G.IsLeftAdjoint := by
+  obtain ⟨G', h, ⟨e⟩⟩ := (homIn_of_cocontinuous i G).exists_extension
+  have hG' : PreservesColimitsOfSize.{u, u} G' := inferInstance
+  have hR (G : E ⥤ F) (_ : PreservesColimitsOfSize.{u, u} G) : homIn i (i ⋙ G) :=
+    homIn_of_cocontinuous i G
+  have := cocontinuous_restrict_isEquivalence (F := F) i
+  let Q : ObjectProperty (E ⥤ F) := fun G => PreservesColimitsOfSize.{u, u} G
+  let e' : (⟨G', hG'⟩ : Q.FullSubcategory) ≅ ⟨G, hG⟩ :=
+    (restrict i Q (homIn i) hR).preimageIso
+      (ObjectProperty.isoMk _ e)
+  have e'' : G' ≅ G := Q.ι.mapIso e'
+  exact Functor.isLeftAdjoint_of_iso e''
+
 end General
 
 end
