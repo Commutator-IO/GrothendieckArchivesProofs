@@ -73,6 +73,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart01b
 public import Buffalo.AlgebraicGeometry.GroupesPart01boards
 public import Buffalo.AlgebraicGeometry.GroupesPart01c
 public import Buffalo.AlgebraicGeometry.GroupesPart01d
+public import Buffalo.AlgebraicGeometry.GroupesPart01e
 public import Buffalo.AlgebraicGeometry.GroupesPart02
 public import Buffalo.AlgebraicGeometry.GroupesPart02a
 public import Buffalo.AlgebraicGeometry.GroupesPart02b
