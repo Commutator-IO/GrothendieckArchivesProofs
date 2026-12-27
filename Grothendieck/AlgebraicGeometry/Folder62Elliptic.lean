@@ -755,9 +755,9 @@ theorem p64_jacobi_shift {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq 
   refine ⟨C, hC, fun z hz hb => h z hz fun j hj => hb j ?_⟩
   simpa using add_mem hj (h2 j)
 
-/-- **Page 82** (« le deuxième membre sera en effet elliptique ») and p. 64: for as many `aᵢ` as `bⱼ`
-with `Σ bⱼ = Σ aᵢ + 2n₁ω₁ + 2n₂ω₂`, the second member is elliptic and has the `aᵢ`, `bⱼ` as zeros
-and poles. -/
+/-- **Page 82** (« le deuxième membre sera en effet elliptique ») and p. 64: for as many `aᵢ` as
+`bⱼ` with `Σ bⱼ = Σ aᵢ + 2n₁ω₁ + 2n₂ω₂`, the second member is elliptic and has the `aᵢ`, `bⱼ` as
+zeros and poles. -/
 @[montpellier "62, 82", montpellier "62, 64"]
 theorem p82_jacobi_elliptic {ι κ : Type*} [Fintype ι] [Fintype κ] {a : ι → ℂ} {b : κ → ℂ}
     (hcard : Fintype.card ι = Fintype.card κ) {n₁ n₂ : ℤ}
