@@ -41,6 +41,10 @@ pp. 18–19). Two functions `f, f' : G → ℝ` are equivalent (« éparpillemen
 
 ## Main results
 
+* (p. 20) the parentheses of c), c'): `sup_{h' ∼ h} (k * h')(0) = sup_{h' ∼ h} ‖k * h'‖_∞`
+  (`page20_paren`); the variant « (ou `f'_1 * ⋯ * f'_n(0)`) » of condition K is equivalent to it
+  (`ConditionK0`, `conditionK_iff_conditionK0`).
+
 * (p. 16) in `ℤ/(2m+1)`, with `E_i = [-i, i]` and `F_j = [m - j, m + 1 + j]`, the convolutions
   `F_i * F_j`, `E_i * E_j` are combinations of the `E_k`, and `E_i * F_j` of the `F_k`, with
   coefficients in `ℕ` (`Page16.page16`): a symmetric function decreasing along the levels is
@@ -112,8 +116,7 @@ inequality for `n = 0` is needed (`(2, 0)` and `(1, 1)` agree from `n = 1` on) a
 ## Not formalised
 
 The variants a'), b') of the Proposition of p. 19 (left incomplete on the page); the
-parenthesis `= sup_{h' ∼ h} ‖f * g * h'‖_∞` of c), the variant `(f'_1 * ⋯ * f'_n)(0)` of
-condition K; on p. 21, the marginal equivalence of d) with K and the « Conclut » part (the
+marginal NB of p. 19; on p. 21, the marginal equivalence of d) with K and the « Conclut » part (the
 class `S̃`, which breaks off).
 
 ## References
@@ -629,8 +632,8 @@ theorem Prec.refl (f : H → ℝ) : Prec f f := fun _ _ _ => le_rfl
 theorem Prec.trans {f f' f'' : H → ℝ} (h₁ : Prec f'' f') (h₂ : Prec f' f) : Prec f'' f :=
   fun g hg0 hg => (h₁ g hg0 hg).trans (h₂ g hg0 hg)
 
-/-- **Page 19, NB.** `≺` is a preorder, and `f' ∼ f` implies `f' ≺ f` and `f ≺ f'` (that the
-associated equivalence is exactly `∼` is not formalised). -/
+/-- **Page 19, NB.** `≺` is a preorder, and `f' ∼ f` implies `f' ≺ f` and `f ≺ f'`; that the
+associated equivalence is exactly `∼` is `page19_equiv`. -/
 @[montpellier "68, 19"]
 theorem page19_preorder {f f' : H → ℝ} :
     Prec f f ∧ (∀ f'' : H → ℝ, Prec f'' f' → Prec f' f → Prec f'' f) ∧
@@ -1853,6 +1856,73 @@ theorem page21_de (S : Set (K → ℝ)) :
       1).trans (hle.trans ?_)
     refine (supNorm_conv_le hF0 (i0 C₀) hF (i1 C₀)).trans ?_
     rw [pairSupp_indicator hF0 hF, pairSupp_indicator hF0 hF, hC₀]
+
+/-! ### The parentheses of c), c') (page 20) and the variant `(0)` of condition K -/
+
+/-- Right translation of the second factor: `(k * (h ∘ (· s)))(1) = (k * h)(s)`. -/
+theorem conv_comp_mulRight_one (k h : K → ℝ) (s : K) :
+    conv k (h ∘ Equiv.mulRight s) 1 = conv k h s := by
+  unfold conv
+  refine finsum_congr fun t => ?_
+  simp only [Function.comp_apply, Equiv.coe_mulRight, mul_one]
+
+/-- Left translation of the first factor: `((k ∘ (a ·)) * h)(s) = (k * h)(a s)`. -/
+theorem conv_comp_mulLeft (k h : K → ℝ) (a s : K) :
+    conv (k ∘ Equiv.mulLeft a) h s = conv k h (a * s) := by
+  unfold conv
+  have e := finsum_comp_equiv (Equiv.mulLeft a) (f := fun u => k u * h (u⁻¹ * (a * s)))
+  rw [← e]
+  refine finsum_congr fun t => ?_
+  simp only [Function.comp_apply, Equiv.coe_mulLeft, mul_inv_rev, mul_assoc,
+    inv_mul_cancel_left]
+
+theorem foldl_conv_comp_mulLeft (a : K) :
+    ∀ (l : List (K → ℝ)) (k : K → ℝ),
+      l.foldl conv (k ∘ Equiv.mulLeft a) = (l.foldl conv k) ∘ Equiv.mulLeft a
+  | [], _ => rfl
+  | x :: l, k => by
+    have e : conv (k ∘ Equiv.mulLeft a) x = conv k x ∘ Equiv.mulLeft a :=
+      funext fun s => conv_comp_mulLeft k x a s
+    rw [List.foldl_cons, List.foldl_cons, e, foldl_conv_comp_mulLeft a l]
+
+/-- **Page 20, Prop., the parentheses of c) and c').** For `k, h ∈ ℝ[G]⁺` (with `k = f * g`):
+`sup_{h' ∼ h} (k * h')(0) = sup_{h' ∼ h} ‖k * h'‖_∞`; both are `|k, h|`. For c') take for `h`
+the indicator of `A`. The unit of `G` is written `1`, the page's `0`. -/
+@[montpellier "68, 20"]
+theorem page20_paren {k h : K → ℝ} (hk0 : 0 ≤ k) (hh0 : 0 ≤ h)
+    (hk : (Function.support k).Finite) (hh : (Function.support h).Finite) :
+    ⨆ ρ : Perm K, conv k (h ∘ ρ) 1 = ⨆ ρ : Perm K, supNorm (conv k (h ∘ ρ)) := by
+  have hI := iSup_conv_one hk0 hh0 hk hh
+  have hle : ∀ ρ : Perm K, supNorm (conv k (h ∘ ρ)) ≤ pairSupp k h := fun ρ =>
+    ciSup_le fun s => by
+      rw [← conv_comp_mulRight_one]
+      exact hI.1 ((Equiv.mulRight s).trans ρ)
+  rw [hI.2]
+  refine le_antisymm ?_ (ciSup_le hle)
+  rw [← hI.2]
+  exact ciSup_mono ⟨pairSupp k h, by rintro _ ⟨ρ, rfl⟩; exact hle ρ⟩ fun ρ =>
+    le_supNorm_conv hk0 (nonneg_comp hh0 ρ) hk (finite_support_comp hh ρ) 1
+
+/-- **Page 20, Cor., c), the variant « (ou `f'_1 * ⋯ * f'_n(0)`) » of condition K:**
+`(f'_1 * ⋯ * f'_n)(0) ≤ ‖f_1 * ⋯ * f_n‖_∞` whenever `f_i ∈ S`, `f'_i ≺ f_i`. -/
+@[montpellier "68, 20"]
+def ConditionK0 (S : Set (K → ℝ)) : Prop :=
+  ∀ (f₁ f₁' : K → ℝ) (l l' : List (K → ℝ)), f₁ ∈ S → (∀ x ∈ l, x ∈ S) → PrecData f₁' f₁ →
+    List.Forall₂ PrecData l' l → l'.foldl conv f₁' 1 ≤ supNorm (l.foldl conv f₁)
+
+/-- **Page 20, Cor., c).** The variant at `0` is equivalent to condition K. -/
+@[montpellier "68, 20"]
+theorem conditionK_iff_conditionK0 (S : Set (K → ℝ)) : ConditionK S ↔ ConditionK0 S := by
+  refine ⟨fun hK f₁ f₁' l l' h₁ hl hp hll => ?_, fun hK f₁ f₁' l l' h₁ hl hp hll => ?_⟩
+  · have hd := foldl_conv_data hll f₁' hp.1 hp.2.1
+    exact (le_supNorm hd.2 1).trans (hK f₁ f₁' l l' h₁ hl hp hll)
+  · refine ciSup_le fun s => ?_
+    have hp' : PrecData (f₁' ∘ Equiv.mulLeft s) f₁ :=
+      ⟨nonneg_comp hp.1 _, finite_support_comp hp.2.1 _,
+        (prec_of_rearr ⟨Equiv.mulLeft s, rfl⟩).trans hp.2.2⟩
+    have := hK f₁ (f₁' ∘ Equiv.mulLeft s) l l' h₁ hl hp' hll
+    rw [foldl_conv_comp_mulLeft, Function.comp_apply, Equiv.coe_mulLeft] at this
+    simpa only [mul_one] using this
 
 end Group
 

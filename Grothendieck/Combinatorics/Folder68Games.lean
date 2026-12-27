@@ -48,10 +48,10 @@ the same in one sentence); `G j` is the set of positions with a winning strategy
   with disjoint `G₀`, `C = G j ⊔ G j' ⊔ N` (`page29_cor`); without infinite parties and with
   `C₀ = G₀ j ⊔ G₀ j'`, every position is winning for exactly one player (`page11`).
 * (p. 11) the coalition game `J(j')` for any number of players (`coalition`): its strategies
-  for the coalition are those of `J ∖ {j'}` (`Counter.toCoalition`, `Counter.ofCoalition`),
-  and without infinite parties acceptable means winning for the coalition
-  (`page11_acceptable_iff`, `page11_coalition`); the margin is needed
-  (`page11_coalition_margin`).
+  for the coalition are those of `J ∖ {j'}` (`Counter.toCoalition`, `Counter.ofCoalition`,
+  inverse up to the positions of `j'`, `coalition_inverse`), and without infinite parties
+  acceptable means winning for the coalition (`page11_acceptable_iff`, `page11_coalition`);
+  the margin is needed (`page11_coalition_margin`).
 * (p. 12) the recursive construction `G_i(j)`: increasing, inside `G j` (`page12`), and
   « ? Th 3 » `⋃ G_i(j) = G j` when `C = ⋃ C_i`, by his induction on `i`
   (`page12_th3`), in particular for `C` finite without infinite parties. Outside the margin:
@@ -920,6 +920,38 @@ noncomputable def Counter.ofCoalition {j' : J} (τ : (Γ.coalition j').Strategy 
   nonempty x hx := by
     rw [ite_eq_right hx.2]
     exact τ.nonempty x ⟨hx.1, by simp only [coalition, decide_eq_false_iff_not]; exact hx.2⟩
+
+/-- **Page 11.** The strategies of `J'` against `j'` are the strategies of the coalition in
+`J(j')`: `ofCoalition` inverts `toCoalition`, and `toCoalition ∘ ofCoalition` changes a strategy
+of the coalition only at positions of `j'`, where it does not act (same moves, `Move`). -/
+@[montpellier "68, 11"]
+theorem coalition_inverse {j' : J} (σ : Γ.Counter j') (τ : (Γ.coalition j').Strategy false) :
+    Counter.ofCoalition σ.toCoalition = σ ∧
+    (∀ x, Γ.α x ≠ j' → (Counter.ofCoalition τ).toCoalition.S x = τ.S x) ∧
+    ∀ a b, (Γ.coalition j').Move (Counter.ofCoalition τ).toCoalition a b ↔
+      (Γ.coalition j').Move τ a b := by
+  classical
+  have hS : ∀ x, (Counter.ofCoalition τ).toCoalition.S x =
+      if Γ.α x = j' then Γ.R x else τ.S x := fun x => by
+    change (if Γ.α x = j' then Γ.R x else τ.S x) = _
+    congr
+  have hown : ∀ x, ¬ (Γ.α x = j') ↔ (Γ.coalition j').α x = false := fun x => by
+    simp only [coalition, decide_eq_false_iff_not]
+  refine ⟨?_, fun x hx => by rw [hS, ite_eq_right hx], fun a b => ?_⟩
+  · obtain ⟨S, sub, eo, ne⟩ := σ
+    have e : (fun x => if Γ.α x = j' then Γ.R x else S x) = S := funext fun x => by
+      by_cases hα : Γ.α x = j'
+      · rw [ite_eq_left hα]
+        rcases (Γ.R x).eq_empty_or_nonempty with h0 | h0
+        · rw [h0]
+          exact (Set.subset_empty_iff.1 (h0 ▸ sub x)).symm
+        · exact (eo x ⟨h0, hα⟩).symm
+      · rw [ite_eq_right hα]
+    change Counter.mk (fun x => if Γ.α x = j' then Γ.R x else S x) _ _ _ = _
+    congr
+  · unfold Move
+    refine and_congr_right fun _ => imp_congr_right fun h => ?_
+    rw [hS, ite_eq_right ((hown a).2 h)]
 
 theorem move_toCoalition {j' : J} (σ : Γ.Counter j') (a b : C) :
     (Γ.coalition j').Move σ.toCoalition a b ↔ b ∈ σ.S a := by
