@@ -288,6 +288,7 @@ public import Grothendieck.LinearAlgebra.Folder75
 public import Grothendieck.LinearAlgebra.Folder77Biregular
 public import Grothendieck.LinearAlgebra.Folder77Conics
 public import Grothendieck.LinearAlgebra.Folder77Orthogonal
+public import Grothendieck.NumberTheory.Folder140_3Norms
 public import Grothendieck.NumberTheory.Folder145
 public import Grothendieck.NumberTheory.Folder15Arithmetic
 public import Grothendieck.NumberTheory.Folder15WeilNumbers
