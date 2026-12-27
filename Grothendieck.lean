@@ -451,6 +451,7 @@ public import Grothendieck.GroupTheory.Folder144CentralLifts
 public import Grothendieck.GroupTheory.Folder144Complements
 public import Grothendieck.GroupTheory.Folder144Cylinder
 public import Grothendieck.GroupTheory.Folder144Dihedral
+public import Grothendieck.GroupTheory.Folder144Discretifications
 public import Grothendieck.GroupTheory.Folder144DoubleCover
 public import Grothendieck.GroupTheory.Folder144Formulary
 public import Grothendieck.GroupTheory.Folder144Lifts
