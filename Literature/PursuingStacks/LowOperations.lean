@@ -120,32 +120,45 @@ theorem elt_mapObj {X Z : Aᵒᵖ ⥤ Type u} (f : X ⟶ Z) (t : CostructuredArr
 def imageProp {X Z : Aᵒᵖ ⥤ Type u} (f : X ⟶ Z) : ObjectProperty (CostructuredArrow yoneda Z) :=
   fun t ↦ ∃ x, f.app _ x = elt t
 
+/-- The elements of `X`, sent to the elements of `Z` in the image of `f`. -/
+def imageLift {X Z : Aᵒᵖ ⥤ Type u} (f : X ⟶ Z) :
+    CostructuredArrow yoneda X ⥤ (imageProp f).FullSubcategory :=
+  (imageProp f).lift (CostructuredArrow.map f) fun t ↦ ⟨elt t, (elt_mapObj f t).symm⟩
+
+/-- For an injective map, these are the same. -/
+theorem imageLift_isEquivalence {X Z : Aᵒᵖ ⥤ Type u} (f : X ⟶ Z)
+    (hf : ∀ a, Function.Injective (f.app a)) : (imageLift f).IsEquivalence :=
+  { faithful := ⟨fun {s t} g g' h ↦ by
+      ext
+      exact congrArg (fun k ↦ k.hom.left) h⟩
+    full := ⟨fun {s t} g ↦ by
+      refine ⟨homOfElt g.hom.left (hf _ ?_), ?_⟩
+      · refine (ConcreteCategory.congr_hom (f.naturality g.hom.left.op) (elt t)).trans ?_
+        refine Eq.trans ?_ ((elt_map g.hom).trans (elt_mapObj f s))
+        exact congrArg (Z.map g.hom.left.op) (elt_mapObj f t).symm
+      · ext
+        rfl⟩
+    essSurj := ⟨by
+      rintro ⟨t, x, hx⟩
+      have e : elt ((CostructuredArrow.map f).obj (ofElt x)) = elt t :=
+        (elt_mapObj f _).trans ((congrArg _ (elt_ofElt x)).trans hx)
+      refine ⟨ofElt x, ⟨(imageProp f).isoMk (CostructuredArrow.isoMk (Iso.refl _) ?_)⟩⟩
+      apply yonedaEquiv.injective
+      refine Eq.trans ?_ e.symm
+      exact congrArg yonedaEquiv ((congrArg (· ≫ t.hom) (yoneda.map_id _)).trans
+        (Category.id_comp _))⟩ }
+
 theorem imageProp_isAspherical (hW : IsBasicLocalizer W) {X Z : Aᵒᵖ ⥤ Type u} (f : X ⟶ Z)
     (hf : ∀ a, Function.Injective (f.app a)) (hX : IsAsphericalPresheaf W X) :
     IsAspherical W (imageProp f).FullSubcategory := by
-  let F : CostructuredArrow yoneda X ⥤ (imageProp f).FullSubcategory :=
-    (imageProp f).lift (CostructuredArrow.map f) fun t ↦ ⟨elt t, (elt_mapObj f t).symm⟩
-  have : F.IsEquivalence :=
-    { faithful := ⟨fun {s t} g g' h ↦ by
-        ext
-        exact congrArg (fun k ↦ k.hom.left) h⟩
-      full := ⟨fun {s t} g ↦ by
-        refine ⟨homOfElt g.hom.left (hf _ ?_), ?_⟩
-        · refine (ConcreteCategory.congr_hom (f.naturality g.hom.left.op) (elt t)).trans ?_
-          refine Eq.trans ?_ ((elt_map g.hom).trans (elt_mapObj f s))
-          exact congrArg (Z.map g.hom.left.op) (elt_mapObj f t).symm
-        · ext
-          rfl⟩
-      essSurj := ⟨by
-        rintro ⟨t, x, hx⟩
-        have e : elt ((CostructuredArrow.map f).obj (ofElt x)) = elt t :=
-          (elt_mapObj f _).trans ((congrArg _ (elt_ofElt x)).trans hx)
-        refine ⟨ofElt x, ⟨(imageProp f).isoMk (CostructuredArrow.isoMk (Iso.refl _) ?_)⟩⟩
-        apply yonedaEquiv.injective
-        refine Eq.trans ?_ e.symm
-        exact congrArg yonedaEquiv ((congrArg (· ≫ t.hom) (yoneda.map_id _)).trans
-          (Category.id_comp _))⟩ }
-  exact (isAspherical_iff_of_isEquivalence hW F).1 hX
+  have := imageLift_isEquivalence f hf
+  exact (isAspherical_iff_of_isEquivalence hW (imageLift f)).1 hX
+
+theorem imageProp_hom {X Z : Aᵒᵖ ⥤ Type u} (f : X ⟶ Z) {s t : CostructuredArrow yoneda Z}
+    (φ : s ⟶ t) : imageProp f t → imageProp f s := by
+  rintro ⟨x, hx⟩
+  exact ⟨X.map φ.left.op x, (ConcreteCategory.congr_hom (f.naturality φ.left.op) x).trans
+    ((congrArg _ hx).trans (elt_map φ))⟩
 
 /-- **Gluing.** A presheaf covered by two aspheric subpresheaves with aspheric intersection is
 aspheric. -/
@@ -156,13 +169,8 @@ theorem isAsphericalPresheaf_of_glue (hW : IsBasicLocalizer W) {K X Y Z : Aᵒ�
     (hi : ∀ a z, (∃ w, k.app a w = z) ↔ (∃ x, f.app a x = z) ∧ ∃ y, g.app a y = z)
     (hK : IsAsphericalPresheaf W K) (hX : IsAsphericalPresheaf W X)
     (hY : IsAsphericalPresheaf W Y) : IsAsphericalPresheaf W Z := by
-  have sieve : ∀ {X : Aᵒᵖ ⥤ Type u} (f : X ⟶ Z) {s t : CostructuredArrow yoneda Z}, (s ⟶ t) →
-      imageProp f t → imageProp f s := by
-    rintro X f s t φ ⟨x, hx⟩
-    refine ⟨X.map φ.left.op x, ?_⟩
-    exact (ConcreteCategory.congr_hom (f.naturality φ.left.op) x).trans
-      ((congrArg _ hx).trans (elt_map φ))
-  refine isAspherical_of_two_sieves hW (imageProp f) (imageProp g) (sieve f) (sieve g)
+  refine isAspherical_of_two_sieves hW (imageProp f) (imageProp g)
+    (imageProp_hom f) (imageProp_hom g)
     (fun t ↦ hc _ _) ?_ (imageProp_isAspherical hW f hf hX) (imageProp_isAspherical hW g hg hY)
   have e : imageProp k = imageProp f ⊓ imageProp g := by
     funext t
