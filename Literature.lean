@@ -61,6 +61,7 @@ public import Literature.Order.GrothendieckMontpellierArchive2612Chapter66
 public import Literature.Order.GrothendieckMontpellierArchive2612Issue1Formes
 public import Literature.PursuingStacks.CanonicalCoherator
 public import Literature.PursuingStacks.Coherators
+public import Literature.PursuingStacks.DiskContractible
 public import Literature.PursuingStacks.DiskRealization
 public import Literature.PursuingStacks.DiskShapes
 public import Literature.PursuingStacks.FreeExtension
