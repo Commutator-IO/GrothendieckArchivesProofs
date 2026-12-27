@@ -966,7 +966,7 @@ theorem isometry_real {g : ℝ → ℝ} (hg : ∀ s t, |g s - g t| = |s - t|) :
     ∃ c d : ℝ, (d = 1 ∨ d = -1) ∧ ∀ s, g s = c + d * s := by
   have hg2 : ∀ s t, (g s - g t) ^ 2 = (s - t) ^ 2 := fun s t => by rw [← sq_abs, hg, sq_abs]
   have h1 := hg2 1 0
-  have hd : g 1 - g 0 = 1 ∨ g 1 - g 0 = -1 := 
+  have hd : g 1 - g 0 = 1 ∨ g 1 - g 0 = -1 :=
     sq_eq_sq_iff_eq_or_eq_neg.1 (by linarith)
   refine ⟨g 0, g 1 - g 0, hd, fun s => ?_⟩
   have h2 := hg2 s 0
@@ -1167,7 +1167,7 @@ theorem exists_eq_geoAct_of_infinite (hp0 : p = 0) (hq0 : q = 0)
   have key2 : ∀ (ψ : UpperHalfPlane ≃ᵢ UpperHalfPlane) (c : ℝ), Preserves S ψ →
       ψ '' edge₀ S = edge₀ S → (∀ s, ψ (axis s) = axis (c + s)) → ∃ γ, ψ = geoAct S γ := by
     intro ψ c hψ hψE hc
-    have hinv : ∀ T : Set UpperHalfPlane, 
+    have hinv : ∀ T : Set UpperHalfPlane,
         ψ '' T = T → (ψ⁻¹ : UpperHalfPlane ≃ᵢ UpperHalfPlane) '' T = T := fun T hT => by
       conv_lhs => rw [← hT]
       rw [← Set.image_comp, ← IsometryEquiv.coe_mul, inv_mul_cancel, IsometryEquiv.coe_one,

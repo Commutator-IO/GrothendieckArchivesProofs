@@ -195,7 +195,7 @@ theorem forget_isEquivalence_of_isFull (hf : IsFull hp hq S) (hS : S.IsTame) :
     (forget hf hS).IsEquivalence where
   faithful.map_injective {A B φ ψ} h := by
     obtain ⟨e, he⟩ := A.exists_isometry
-    have h1 := congrArg Subtype.val 
+    have h1 := congrArg Subtype.val
       (DFunLike.congr_fun (congrArg StandardMap.toHom h) (⟨e, he⟩ : A.Flag))
     refine Subtype.ext (IsometryEquiv.ext fun x => ?_)
     obtain ⟨x, rfl⟩ := e.surjective x

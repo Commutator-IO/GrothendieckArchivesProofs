@@ -365,7 +365,7 @@ theorem arcEnds_finite (c : ℝ) : (arcEnds c).Finite := by
 
 theorem isPreconnected_of_homeomorph {X E : Type*} [TopologicalSpace X] [TopologicalSpace E]
     [PreconnectedSpace E] {F : Set X} (e : F ≃ₜ E) : IsPreconnected F :=
-  isPreconnected_iff_preconnectedSpace.2 
+  isPreconnected_iff_preconnectedSpace.2
     (e.symm.surjective.denseRange.preconnectedSpace e.symm.continuous)
 
 theorem arc_cellular_of_face {c : ℝ} (hc : -1 ≤ c) (hc1 : c < 1)
