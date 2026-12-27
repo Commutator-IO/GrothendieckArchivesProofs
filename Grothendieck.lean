@@ -255,6 +255,10 @@ public import Grothendieck.Combinatorics.Folder81Trees
 public import Grothendieck.Combinatorics.Folder83Icosahedron
 public import Grothendieck.Combinatorics.Folder88
 public import Grothendieck.Combinatorics.Folder88Hyperbolic
+public import Grothendieck.Combinatorics.Folder88MapOrders
+public import Grothendieck.Combinatorics.Folder88Maps
+public import Grothendieck.Combinatorics.Folder88PingPong
+public import Grothendieck.Combinatorics.Folder88Trichotomy
 public import Grothendieck.Combinatorics.Folder89
 public import Grothendieck.Combinatorics.Folder89Polygons
 public import Grothendieck.Geometry.Folder161_6
