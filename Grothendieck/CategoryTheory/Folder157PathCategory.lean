@@ -8,6 +8,10 @@ module
 public import Mathlib.CategoryTheory.Category.Preorder
 public import Mathlib.Algebra.Group.Even
 public import Mathlib.Order.Lattice
+public import Mathlib.CategoryTheory.Whiskering
+public import Mathlib.CategoryTheory.EqToHom
+public import Mathlib.Logic.Relation
+public import Mathlib.Algebra.Ring.Int.Units
 import Grothendieck.Attr
 
 /-!
@@ -26,6 +30,16 @@ the facsimile.
   `i ≤ -n`; we define it on all of `Φ` (`Phi.clamp`). It is order preserving
   (`Phi.clamp_monotone`), a retraction onto `Φ_n` (`Phi.clamp_of_mem`), hence surjective on
   objects and on arrows.
+* p. 3: the degeneracy functor `Hom(Φ_n, X) → Hom(Φ_m, X)` induced by `ρ_{n,m}` is fully faithful
+  (`Phi.degeneracy_full`, `Phi.degeneracy_faithful`). The page explains this by the surjectivity
+  of `ρ_{n,m}` on objects and arrows; the proof here also uses that each fibre of `ρ_{n,m}` is
+  connected by arrows inside the fibre (`whiskeringLeft_full_of_retraction`).
+* p. 5: the symmetry `{i} ↦ {-i}` is an automorphism of `Φ` and of each `Φ_n` (`Phi.neg`,
+  `Phi.neg_le_neg_iff`, `Phi.neg_neg`), commuting with `ρ_{n,m}` (`Phi.clamp_neg`), and it is not
+  the identity of `Φ_n` for `n ≥ 1` (`Phi.neg_ne_self`). The page adds that it is the only
+  non-trivial automorphism of `Φ_n`; that is not formalised here.
+* p. 5: the inclusions `α_n : ε → Φ_n` of the discrete `ε = {-1, +1}`, `α_n(±1) = ±n`, are
+  compatible with the `ρ_{n,m}` (`Phi.alpha`, `Phi.clamp_alpha`). We take `ε = ℤˣ`.
 -/
 
 @[expose] public section
@@ -38,6 +52,8 @@ open CategoryTheory
 def Phi : Type := ℤ
 
 namespace Phi
+
+open Functor
 
 /-- The object `{α}` of `Φ`. -/
 def of (a : ℤ) : Phi := a
@@ -121,6 +137,234 @@ theorem clamp_clamp {n m : ℕ} (h : n ≤ m) (a : Phi) : clamp n (clamp m a) = 
   rw [toInt_clamp]
   congr 1
   omega
+
+/-- The symmetry `{i} ↦ {-i}` of `Φ` (p. 5). -/
+@[montpellier "157-2, 5"]
+def neg (a : Phi) : Phi := of (-toInt a)
+
+@[simp] lemma toInt_neg (a : Phi) : toInt (neg a) = -toInt a := rfl
+
+@[simp] lemma neg_neg (a : Phi) : neg (neg a) = a := by
+  change of (- -toInt a) = of (toInt a)
+  rw [Int.neg_neg]
+
+/-- The symmetry preserves and reflects the order of `Φ` (p. 5). -/
+@[montpellier "157-2, 5"]
+theorem neg_le_neg_iff (a b : Phi) : neg a ≤ neg b ↔ a ≤ b := by
+  simp only [le_def, toInt_neg]
+  constructor
+  · rintro (h | ⟨⟨r, hr⟩, h⟩)
+    · exact Or.inl (by omega)
+    · exact Or.inr ⟨⟨-r, by omega⟩, by omega⟩
+  · rintro (h | ⟨⟨r, hr⟩, h⟩)
+    · exact Or.inl (by omega)
+    · exact Or.inr ⟨⟨-r, by omega⟩, by omega⟩
+
+/-- The symmetry commutes with `ρ_{n,m}`. -/
+theorem clamp_neg (n : ℕ) (a : Phi) : clamp n (neg a) = neg (clamp n a) := by
+  change of _ = of _
+  simp only [toInt_neg, toInt_clamp]
+  congr 1
+  omega
+
+/-- The symmetry is not the identity of `Φ_n` for `n ≥ 1` (p. 5). -/
+@[montpellier "157-2, 5"]
+theorem neg_ne_self {n : ℕ} (hn : 1 ≤ n) : neg (of n) ≠ of n := by
+  intro h
+  have := congrArg toInt h
+  simp only [toInt_neg, toInt_of] at this
+  omega
+
+/-- `α_n : ε → Φ_n`, `α_n(±1) = ±n` (p. 5), with `ε = ℤˣ = {-1, +1}`. -/
+@[montpellier "157-2, 5"]
+def alpha (n : ℕ) (e : ℤˣ) : Phi := of (e * n)
+
+/-- The `α_n` are compatible with the `ρ_{n,m}` (p. 5). -/
+@[montpellier "157-2, 5"]
+theorem clamp_alpha {n m : ℕ} (h : n ≤ m) (e : ℤˣ) : clamp n (alpha m e) = alpha n e := by
+  change of _ = of _
+  simp only [alpha, toInt_of]
+  congr 1
+  rcases Int.units_eq_one_or e with rfl | rfl <;>
+    simp only [Units.val_one, Units.val_neg, one_mul, neg_mul] <;> omega
+
+/-- The objects of `Φ_n` sit in `Φ_m` for `n ≤ m`. -/
+def subIncl {n m : ℕ} (h : n ≤ m) : Sub n ⥤ Sub m :=
+  Monotone.functor (f := fun y => ⟨y.val, (by have := y.property; omega),
+    (by have := y.property; omega)⟩) fun _ _ hab => hab
+
+/-- `ρ_{n,m} : Φ_m → Φ_n` as a functor. -/
+@[montpellier "157-2, 3"]
+def rho (n m : ℕ) : Sub m ⥤ Sub n :=
+  Monotone.functor (f := fun x => ⟨clamp n x.val, clamp_mem n x.val⟩)
+    fun _ _ hab => clamp_monotone n hab
+
+lemma rho_subIncl {n m : ℕ} (h : n ≤ m) (y : Sub n) : (rho n m).obj ((subIncl h).obj y) = y :=
+  Subtype.ext (clamp_of_mem n y.val y.property)
+
+section Retraction
+
+variable {C D : Type*} [Preorder C] [Preorder D] {X : Type*} [Category X]
+  (ρ : C ⥤ D) (i : D ⥤ C) (hi : ∀ y, ρ.obj (i.obj y) = y)
+
+/-- Two comparable objects with the same image under `ρ`. -/
+abbrev SameFibreStep (a b : C) : Prop := (a ≤ b ∨ b ≤ a) ∧ ρ.obj a = ρ.obj b
+
+lemma obj_eq_of_reflTransGen {a b : C} (h : Relation.ReflTransGen (SameFibreStep ρ) a b) :
+    ρ.obj a = ρ.obj b := by
+  induction h with
+  | refl => rfl
+  | tail _ hbc ih => exact ih.trans hbc.2
+
+lemma app_eq_of_reflTransGen {F G : D ⥤ X} (τ : ρ ⋙ F ⟶ ρ ⋙ G) {a b : C}
+    (h : Relation.ReflTransGen (SameFibreStep ρ) a b) :
+    τ.app a = F.map (eqToHom (obj_eq_of_reflTransGen ρ h)) ≫ τ.app b ≫
+      G.map (eqToHom (obj_eq_of_reflTransGen ρ h).symm) := by
+  induction h with
+  | refl => simp
+  | @tail b c hab hbc ih =>
+    have step : τ.app b = F.map (eqToHom hbc.2) ≫ τ.app c ≫ G.map (eqToHom hbc.2.symm) := by
+      rcases hbc.1 with hle | hle
+      · have nat := τ.naturality (homOfLE hle)
+        rw [Functor.comp_map, Functor.comp_map,
+          show ρ.map (homOfLE hle) = eqToHom hbc.2 from Subsingleton.elim _ _] at nat
+        rw [reassoc_of% nat, ← G.map_comp, eqToHom_trans, eqToHom_refl, G.map_id,
+          Category.comp_id]
+      · have nat := τ.naturality (homOfLE hle)
+        rw [Functor.comp_map, Functor.comp_map,
+          show ρ.map (homOfLE hle) = eqToHom hbc.2.symm from Subsingleton.elim _ _] at nat
+        rw [← nat, ← F.map_comp_assoc, eqToHom_trans, eqToHom_refl, F.map_id,
+          Category.id_comp]
+    rw [ih, step]
+    simp only [eqToHom_map, Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
+
+include hi in
+/-- If `ρ` has a section `i` and every `x` is joined to `i (ρ x)` inside its fibre, then
+precomposition with `ρ` is full. -/
+theorem whiskeringLeft_full_of_retraction
+    (hconn : ∀ x, Relation.ReflTransGen (SameFibreStep ρ) x (i.obj (ρ.obj x))) :
+    ((whiskeringLeft C D X).obj ρ).Full where
+  map_surjective {F G} τ := by
+    refine ⟨{ app := (fun y => F.map (eqToHom (hi y).symm) ≫ τ.app (i.obj y) ≫
+        G.map (eqToHom (hi y))), naturality := fun y y' f => ?_ }, ?_⟩
+    · have nat := τ.naturality (i.map f)
+      change F.map (ρ.map (i.map f)) ≫ _ = _ ≫ G.map (ρ.map (i.map f)) at nat
+      rw [show ρ.map (i.map f) = eqToHom (hi y) ≫ f ≫ eqToHom (hi y').symm from
+          Subsingleton.elim _ _] at nat
+      simp only [Functor.map_comp, eqToHom_map, Category.assoc] at nat
+      simp only [eqToHom_map, Category.assoc]
+      rw [← cancel_epi (eqToHom (congrArg F.obj (hi y)))]
+      simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+      rw [reassoc_of% nat]
+      simp
+    · refine NatTrans.ext (funext fun x => ?_)
+      change F.map _ ≫ τ.app _ ≫ G.map _ = τ.app x
+      rw [app_eq_of_reflTransGen ρ τ (hconn x)]
+
+include hi in
+/-- If `ρ` has a section `i`, precomposition with `ρ` is faithful. -/
+theorem whiskeringLeft_faithful_of_retraction : ((whiskeringLeft C D X).obj ρ).Faithful where
+  map_injective {F G} a b h := by
+    refine NatTrans.ext (funext fun y => ?_)
+    have key (c : F ⟶ G) :
+        c.app y = F.map (eqToHom (hi y).symm) ≫ c.app (ρ.obj (i.obj y)) ≫
+          G.map (eqToHom (hi y)) := by
+      rw [c.naturality_assoc, ← G.map_comp, eqToHom_trans, eqToHom_refl, G.map_id,
+        Category.comp_id]
+    rw [key a, key b]
+    have := NatTrans.congr_app h (i.obj y)
+    simp only [whiskeringLeft_obj_map, whiskerLeft_app] at this
+    rw [this]
+
+end Retraction
+
+lemma rho_toInt (n m : ℕ) (x : Sub m) :
+    toInt ((rho n m).obj x).val = max (-(n : ℤ)) (min n (toInt x.val)) := rfl
+
+/-- Adjacent integers are comparable in `Φ`. -/
+lemma le_or_le_succ (a : ℤ) : of a ≤ of (a + 1) ∨ of (a + 1) ≤ of a := by
+  rcases Int.emod_two_eq_zero_or_one a with hr | hr
+  · exact Or.inl (Or.inr ⟨⟨a / 2, (by simp only [toInt_of]; omega)⟩, Or.inl rfl⟩)
+  · exact Or.inr (Or.inr ⟨⟨a / 2 + 1, (by simp only [toInt_of]; omega)⟩, Or.inr (by simp)⟩)
+
+/-- An object of `Φ_m` given by an integer. -/
+def subMk (m : ℕ) (a : ℤ) (h1 : -(m : ℤ) ≤ a) (h2 : a ≤ m) : Sub m :=
+  ⟨of a, h1, h2⟩
+
+lemma rho_subMk {n m : ℕ} (a : ℤ) (h1 : -(m : ℤ) ≤ a) (h2 : a ≤ m) :
+    (rho n m).obj (subMk m a h1 h2) = ⟨of (max (-(n : ℤ)) (min n a)), clamp_mem n (of a)⟩ :=
+  rfl
+
+lemma subMk_eq {m : ℕ} {a b : ℤ} (h1 : -(m : ℤ) ≤ a) (h2 : a ≤ m) (h1' : -(m : ℤ) ≤ b)
+    (h2' : b ≤ m) (h : a = b) : subMk m a h1 h2 = subMk m b h1' h2' := by
+  subst h
+  rfl
+
+lemma step_succ {n m : ℕ} (a : ℤ) (h1 : -(m : ℤ) ≤ a) (h2 : a + 1 ≤ m)
+    (hρ : max (-(n : ℤ)) (min n a) = max (-(n : ℤ)) (min n (a + 1))) :
+    SameFibreStep (rho n m) (subMk m a h1 (by omega)) (subMk m (a + 1) (by omega) h2) := by
+  exact ⟨le_or_le_succ a, Subtype.ext (congrArg of hρ)⟩
+
+/-- Each object of `Φ_m` is joined to `ρ_{n,m}` of itself inside its fibre. -/
+lemma reflTransGen_rho {n m : ℕ} (h : n ≤ m) (x : Sub m) :
+    Relation.ReflTransGen (SameFibreStep (rho n m)) x ((subIncl h).obj ((rho n m).obj x)) := by
+  obtain ⟨xv, hx⟩ := x
+  obtain ⟨a, rfl⟩ : ∃ a : ℤ, of a = xv := ⟨toInt xv, rfl⟩
+  have hx1 : -(m : ℤ) ≤ a := hx.1
+  have hx2 : a ≤ m := hx.2
+  change Relation.ReflTransGen _ (subMk m a hx1 hx2)
+    (subMk m (max (-(n : ℤ)) (min n a)) (by omega) (by omega))
+  -- Walk from `a` to its clamp one step at a time.
+  have up : ∀ k : ℕ, ∀ b : ℤ, ∀ (hb1 : -(m : ℤ) ≤ b) (hb2 : b ≤ m), b = n + k →
+      Relation.ReflTransGen (SameFibreStep (rho n m)) (subMk m b hb1 hb2)
+        (subMk m n (by omega) (by omega)) := by
+    intro k
+    induction k with
+    | zero =>
+      intro b hb1 hb2 hb
+      rw [subMk_eq hb1 hb2 (by omega) (by omega) (by omega : b = n)]
+    | succ k ih =>
+      intro b hb1 hb2 hb
+      push_cast at hb
+      refine Relation.ReflTransGen.head ?_ (ih (b - 1) (by omega) (by omega) (by omega))
+      have := step_succ (n := n) (m := m) (b - 1) (by omega) (by omega) (by omega)
+      rw [subMk_eq (a := b - 1 + 1) (b := b) (by omega) (by omega) hb1 hb2 (by omega)] at this
+      exact ⟨this.1.symm, this.2.symm⟩
+  have down : ∀ k : ℕ, ∀ b : ℤ, ∀ (hb1 : -(m : ℤ) ≤ b) (hb2 : b ≤ m), b = -n - k →
+      Relation.ReflTransGen (SameFibreStep (rho n m)) (subMk m b hb1 hb2)
+        (subMk m (-n) (by omega) (by omega)) := by
+    intro k
+    induction k with
+    | zero =>
+      intro b hb1 hb2 hb
+      rw [subMk_eq hb1 hb2 (by omega) (by omega) (by omega : b = -n)]
+    | succ k ih =>
+      intro b hb1 hb2 hb
+      push_cast at hb
+      refine Relation.ReflTransGen.head ?_ (ih (b + 1) (by omega) (by omega) (by omega))
+      exact step_succ (n := n) (m := m) b hb1 (by omega) (by omega)
+  by_cases h1 : (n : ℤ) ≤ a
+  · have e : max (-(n : ℤ)) (min n a) = n := by omega
+    rw [subMk_eq (b := (n : ℤ)) (by omega) (by omega) (by omega) (by omega) e]
+    exact up (a - n).toNat a hx1 hx2 (by omega)
+  · by_cases h2 : a ≤ -(n : ℤ)
+    · have e : max (-(n : ℤ)) (min n a) = -n := by omega
+      rw [subMk_eq (b := -(n : ℤ)) (by omega) (by omega) (by omega) (by omega) e]
+      exact down (-n - a).toNat a hx1 hx2 (by omega)
+    · have e : max (-(n : ℤ)) (min n a) = a := by omega
+      rw [subMk_eq (b := a) (by omega) (by omega) hx1 hx2 e]
+
+/-- The degeneracy functor `Hom(Φ_n, X) → Hom(Φ_m, X)` of p. 3 is full. -/
+@[montpellier "157-2, 3"]
+theorem degeneracy_full {n m : ℕ} (h : n ≤ m) (X : Type*) [Category X] :
+    ((whiskeringLeft (Sub m) (Sub n) X).obj (rho n m)).Full :=
+  whiskeringLeft_full_of_retraction (rho n m) (subIncl h) (rho_subIncl h) (reflTransGen_rho h)
+
+/-- The degeneracy functor `Hom(Φ_n, X) → Hom(Φ_m, X)` of p. 3 is faithful. -/
+@[montpellier "157-2, 3"]
+theorem degeneracy_faithful {n m : ℕ} (h : n ≤ m) (X : Type*) [Category X] :
+    ((whiskeringLeft (Sub m) (Sub n) X).obj (rho n m)).Faithful :=
+  whiskeringLeft_faithful_of_retraction (rho n m) (subIncl h) (rho_subIncl h)
 
 end Phi
 
