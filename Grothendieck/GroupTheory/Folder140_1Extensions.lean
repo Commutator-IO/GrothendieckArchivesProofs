@@ -9,7 +9,37 @@ public import Grothendieck.GroupTheory.Folder140_1Modular
 import Grothendieck.Attr
 
 /-!
-# doc
+# Folder 140-1, pages 3 and 5: the extensions `Π̃^𝔻_n`, `Π̃_n`, `Π̃°_n`
+
+Page 3 of folder 140-1 takes `Π̃^𝔻_n = ⟨ρ̃, σ̃ ∣ ρ̃ⁿ = σ̃²⟩`, a central extension by `ℤω̃₀`,
+`ω̃₀ = ρ̃ⁿ`, of `Π^𝔻_n = ⟨ρ, σ ∣ ρⁿ = σ² = 1⟩`, and the inverse image `Π̃_n` of the kernel `Π_n` of
+`Π^𝔻_n → 𝔻_n`. It gives a presentation of `Π̃_n`, introduces the group `Π̃°_n` where the product
+`ϖ = ρ̃_{n−1} ⋯ ρ̃₀` is only asked to be central, and writes `Π̃_n` as an amalgamated sum. The
+relations between the lifts `ρ̃ᵢ` are in `Folder140_1Groups`. Everything here is for `n ≥ 1`,
+except for the definitions.
+
+## Main results
+
+* `piEquiv`, `piEquiv_apply`: `Π̃_n = ⟨ρ̃₀, …, ρ̃_{n−1}, ω̃₀ ∣ ω̃₀ central, ρ̃_{n−1} ⋯ ρ̃₀ = ω̃₀²⟩`;
+  the injectivity (`toExt_injective`) comes from an action of `Π̃^𝔻_n` on `Bool × Q`, `Q` a
+  semidirect product; the page gives no proof;
+* `amalgEquiv`: `Π̃_n ≃ Π̃°_n ∧_{ℤϖ} ℤω̃₀`, `ϖ ↦ ω̃₀²`; `circToPi_injective`, and `index_circ`:
+  `Π̃°_n` is of index 2 in `Π̃_n`;
+* `ker_piTo0`, `ker_circTo0`, `ker_extToD`, with the surjectivity of the three homomorphisms and
+  `w_zpow_injective`, `varpi_zpow_injective`: the three exact sequences of page 3;
+* `pi0Equiv`: `Π_n = ⟨ρ₀, …, ρ_{n−1} ∣ ρ_{n−1} ⋯ ρ₀ = 1⟩` is the kernel of `Π^𝔻_n → 𝔻_n`;
+  `comap_ker`: `Π̃_n` is its inverse image;
+* `piO_normal`: `Π̃°_n` is normal in `Π̃^𝔻_n` for every `n ≥ 1`. Page 5 looks for this and stops
+  before the end; the statement and the proof are ours.
+
+## Not formalised
+
+The surfaces and the coverings that the groups come from.
+
+## References
+
+* A. Grothendieck, cote 140-1, pp. 3, 5; `transcripts/140-1/batch-01.fr.tex`;
+  `docs/review/folder-140-inventory.md`
 -/
 
 @[expose] public noncomputable section

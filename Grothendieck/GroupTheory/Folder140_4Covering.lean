@@ -9,7 +9,43 @@ public import Grothendieck.GroupTheory.Folder140_1Extensions
 import Grothendieck.Attr
 
 /-!
-# doc
+# Folder 140-4, pages 227 to 236: `SL(2, ℤ)~`, `GL(2, ℤ)~` and their presentations
+
+The group `GL(2, ℤ)` acts on the circle of the half-lines of `ℝ² = ℂ`; `GL(2, ℤ)~` is the group of
+the pairs of a matrix and a lift of its action to the universal covering `ℝ` of the circle,
+`t ↦ exp(2iπt)`, and `SL(2, ℤ)~` the inverse image of `SL(2, ℤ)`. The page obtains these groups
+from the universal covering of `SL(2, ℝ)`; here the lifts to `ℝ` are the definition, and no
+covering theory is used.
+
+The matrices of page 235 are `ρ = (0, 1; −1, 1)` and `σ = (0, −1; 1, 0)`, inverse to `rhoZ` and
+`sigmaZ` of `Folder140_1Modular`, and `τ′ = (0, 1; 1, 0)`. The lifts are `σ̃ : t ↦ t + 1/4`,
+`ω₀ = σ̃² : t ↦ t + 1/2`, `τ̃′ : t ↦ 1/4 − t`, and the lift `ρ̃` of `ρ` with `ρ̃³ = ω₀⁻¹`.
+
+## Main results
+
+* `ker_proj`, `proj_surjective`: the extension `1 → ℤω₀² → GL(2, ℤ)~ → GL(2, ℤ) → 1` (page 230);
+* `relations_20` (page 231), `relations_24` (page 233): the relations between `ρ̃`, `σ̃`, `τ̃′`;
+* `slPresentation25` (page 233): `SL(2, ℤ)~ = ⟨ρ̃, σ̃ ∣ ρ̃³σ̃² = 1⟩`;
+* `glPresentation28` (page 234): `GL(2, ℤ)~ = ⟨ρ̃, σ̃, τ̃′ ∣ τ̃′² = ρ̃³σ̃² = 1, τ̃′(ρ̃) = ρ̃⁻¹,
+  τ̃′(σ̃) = σ̃⁻¹⟩`;
+* `glAmalg`, `factor_injective` (page 235): `GL(2, ℤ)~ ≃ D_{ρ̃} *_{D_{ω₀}} D_{σ̃}`, a sum of
+  infinite dihedral groups;
+* `glPresentation34`, `glPresentation34_apply`, `proj_generators` (pages 235, 236): the
+  presentation by the involutions `r̃₀, r̃₁, r̃_∞`, `r̃₀² = r̃₁² = r̃_∞² = (r̃₀r̃₁)³(r̃_∞r̃₀)² = 1`.
+
+## Not formalised
+
+The universal covering of `SL(2, ℝ)` and its topology (page 228), the inverse images of the finite
+subgroups (pages 229 to 231), and the space `S𝒯_{1,1}` of page 238.
+
+The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
+(edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
+are ours (the archivists').
+
+## References
+
+* A. Grothendieck, cote 140-4, pp. 227, 228, 230, 231, 233–236;
+  `docs/review/folder-140-inventory.md`
 -/
 
 @[expose] public noncomputable section
@@ -930,7 +966,8 @@ def glAmalg : AmalgD ≃* GLt :=
           rw [inAmalg, amalgTo28, Monoid.PushoutI.lift_of, infHom_r, amalgOf28, hom28_1]
           rfl
         · change amalgOf28 (amalgTo28 (inAmalg true (.sr 0))) = inAmalg true (.sr 0)
-          rw [inAmalg, amalgTo28, Monoid.PushoutI.lift_of, infHom_sr, amalgOf28, hom28_2, inAmalg_sr]
+          rw [inAmalg, amalgTo28, Monoid.PushoutI.lift_of, infHom_sr, amalgOf28, hom28_2,
+            inAmalg_sr]
           exact (inAmalg_sr true).symm)
     (by
       refine PresentedGroup.ext fun i => ?_
