@@ -18,6 +18,20 @@ The relations say that `A² = B³ = 1` and that `A B` is conjugate to `ε_0^μ =
 « condition liminaire » says that `A` and `B` generate `E` topologically. Page 215 says that it
 implies that `μ = 2 ν + 1` is a unit, and perhaps conversely. We prove the converse.
 
+The conditions on the pages:
+
+* page 74 puts the condition b), the generation, beside a) in the theorem, for a multiplier in
+  `Ẑ^*`;
+* page 78 asks only that `2 γ + 1` be a unit;
+* page 210 says in a margin that it leaves the « condition liminaire » aside;
+* page 215 has the « condition liminaire » in the theorem, then the unit as a supplementary
+  condition; a margin deduces the unit from (133) and (134);
+* page 233 asks for the unit, and a margin adds the « condition liminaire ».
+
+The pages put the condition; they do not say that it is independent of the others. The older
+statements of `Folder140_3Datum`, `Folder140_3Couples` and `Folder140_3PhiNorm`, with the condition,
+are kept.
+
 ## What is proved
 
 * `closedClosure_eq_top`, `bijective_of_loop`: if `μ` is a unit, `A` and `B` generate `E`.
@@ -30,13 +44,15 @@ implies that `μ = 2 ν + 1` is a unit, and perhaps conversely. We prove the con
 
 ## The proof
 
-The proof is ours. Let `U` be an open subgroup of `E` that contains `A` and `B`. Since `μ` is a
-unit, `U` contains `ε_0`. Suppose that `ρ` is not in `U`. The function `d` on `E/U` that is `1` at
-`U`, `-1` at `ρ U` and `0` elsewhere has the sum `0` on the orbits of `ρ`. So there is an action
-of `E` on `E/U × ℤ/5` where `σ` maps `(y, a)` to `(σ y, a)` and `ρ` maps `(y, a)` to `(ρ y, a +
-d(y))`. The group `U` acts on the fibre of its class by translations. Those of `A` and `B` are
-`0`, since `2` and `3` are prime to `5`; hence that of `ε_0^μ` is `0`, and that of `ε_0` as well.
-But `ε_0` translates by `d(U) = 1`. So `ρ` is in `U`, and `σ = ε_0 ρ⁻¹` too.
+The proof is ours; it was produced by an AI and is checked by Lean, and no person has reviewed it.
+No claim of novelty is made. `GTInvertibility` has the analogue for the free profinite group. Let
+`U` be an open subgroup of `E` that contains `A` and `B`. Since `μ` is a unit, `U` contains `ε_0`.
+Suppose that `ρ` is not in `U`. The function `d` on `E/U` that is `1` at `U`, `-1` at `ρ U` and
+`0` elsewhere has the sum `0` on the orbits of `ρ`. So there is an action of `E` on `E/U × ℤ/5`
+where `σ` maps `(y, a)` to `(σ y, a)` and `ρ` maps `(y, a)` to `(ρ y, a + d(y))`. The group `U`
+acts on the fibre of its class by translations. Those of `A` and `B` are `0`, since `2` and `3`
+are prime to `5`; hence that of `ε_0^μ` is `0`, and that of `ε_0` as well. But `ε_0` translates by
+`d(U) = 1`. So `ρ` is in `U`, and `σ = ε_0 ρ⁻¹` too.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page numbers
