@@ -63,6 +63,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07boards
 public import Buffalo.AlgebraicGeometry.AGPart07c
 public import Buffalo.AlgebraicGeometry.AGPart08
 public import Buffalo.AlgebraicGeometry.AGPart08DescentPropsStacks
+public import Buffalo.AlgebraicGeometry.AGPart08FaithfullyFlatStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FpqcDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08RegularCurve
 public import Buffalo.AlgebraicGeometry.AGPart08a
