@@ -42,7 +42,7 @@ convex set in the chart. The edges are treated in the same way.
 
 ## Not formalised
 
-The types `(1, 2)` and `(2, 1)`: see `Folder88Rigidity`.
+The types `(1, 2)` and `(2, 1)`: see `Folder88Degenerate`.
 
 ## References
 
