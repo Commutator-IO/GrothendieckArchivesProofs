@@ -172,4 +172,6 @@ public import Buffalo.Topology.SoberSheaves
 public import Buffalo.Topology.CoveringMonodromy
 public import Buffalo.Topology.TorsorObjects
 public import Buffalo.Topology.GaloisTorsors
+public import Buffalo.Topology.LocallyConstantCoverings
+public import Buffalo.Topology.PrincipalCoverings
 @[expose] public section
