@@ -41,6 +41,8 @@ to pages 499–507 in the docstrings give the first version of the statements.
 * `injective_iff`, `ker_eps`: `N_ρ → G_{ρ,σ}` and its kernel (pages 554, 555);
 * `LoopT.tau'`, `LoopT.GG`, `LoopT.phi_bijOn`, `LoopT.phiM_bijOn`: the element `τ'` of `G_{ρ,σ}` and
   the parametrisation (76), (84), (87) of `S₀Γ_{ρ,σ}` and `S₀ℳ_{ρ,σ}` (pages 564–568);
+* `Loop.corollaire_p581`: a group that has the properties that page 581 finds for `ℳ` is
+  isomorphic to `G_{ρ,σ}`; the hypotheses are not verified for `ℳ`, which is not constructed;
 * `proposition_p569`, `exemple_p570`: when a homomorphism `C → C'` extends to `Z_{ρ,σ}`.
 
 ## Remarks on the pages
@@ -763,6 +765,64 @@ theorem inf_center_le : D.L0 ⊓ Subgroup.center C ≤ D.L0.map (MulAut.conj D.r
   refine ⟨l, h1, ?_⟩
   change D.rho * l * D.rho⁻¹ = l
   rw [Subgroup.mem_center_iff.1 h2, mul_inv_cancel_right]
+
+/-! ## The Corollaire of page 581 -/
+
+section Universal
+
+variable {M : Type*} [Group M] (j : C →* M) (k : D.Z →* M)
+
+/-- The homomorphism `G_{ρ,σ} → M` given by `C → M` and `Z_{ρ,σ} → M`, when these are compatible
+with the action of `Z_{ρ,σ}` on `C` and agree on `L₀`. -/
+def toM (hc : ∀ z c, k z * j c * (k z)⁻¹ = j (D.act z c)) (hl : ∀ l, k (D.i0 l) = j l) :
+    D.G →* M :=
+  QuotientGroup.lift _ (SemidirectProduct.lift j k fun z => MonoidHom.ext fun c => (hc z c).symm)
+    (by
+    rintro _ ⟨l, rfl⟩
+    rw [MonoidHom.mem_ker, D.j0_eq, map_mul, SemidirectProduct.lift_inr, SemidirectProduct.lift_inl,
+      map_inv, hl, mul_inv_cancel])
+
+/-- The Corollaire of page 581, in an abstract form. Let `M` be a group with homomorphisms
+`C → M` and `Z_{ρ,σ} → M`, compatible with the action of `Z_{ρ,σ}` on `C`, that agree on
+`L₀`, whose images meet in the image of `L₀` only, and such that `M` is the product of these images.
+Then `G_{ρ,σ} ≃ M`, and `γ_{ρ,σ}` is the quotient of `M` by the image of `C`. On the page `M` is
+`ℳ`, `C` is `𝔊⁺^`, and the homomorphism `Z_{ρ,σ} → ℳ` is the inverse of the isomorphism of the
+Proposition of the page; the groups `ℳ` and `𝒩^~_{1,1}` are not constructed here, so that these
+hypotheses are not verified for them. -/
+@[montpellier "140-3, 581"]
+theorem corollaire_p581
+    (hc : ∀ z c, k z * j c * (k z)⁻¹ = j (D.act z c)) (hl : ∀ l, k (D.i0 l) = j l)
+    (hi : ∀ z c, k z = j c → c ∈ D.L0) (hk : Function.Injective k)
+    (hs : ∀ m, ∃ c z, m = j c * k z) :
+    Function.Bijective (D.toM j k hc hl) ∧ (∀ c, D.toM j k hc hl (D.iC c) = j c) ∧
+      (∀ z, D.toM j k hc hl (D.iZ z) = k z) ∧
+      ∀ g, D.dG g = 1 ↔ D.toM j k hc hl g ∈ j.range := by
+  have h1 (c : C) : D.toM j k hc hl (D.iC c) = j c :=
+    SemidirectProduct.lift_inl j k (fun z => MonoidHom.ext fun c => (hc z c).symm) c
+  have h2 (z : D.Z) : D.toM j k hc hl (D.iZ z) = k z :=
+    SemidirectProduct.lift_inr j k (fun z => MonoidHom.ext fun c => (hc z c).symm) z
+  have h3 {z : D.Z} {c : C} (h : k z = j c) : D.iZ z = D.iC c := by
+    have h4 := hi z c h
+    have h5 : z = D.i0 ⟨c, h4⟩ := hk (h.trans (hl ⟨c, h4⟩).symm)
+    rw [h5, D.iZ_i0]
+  refine ⟨⟨(injective_iff_map_eq_one _).2 fun g hg => ?_, fun m => ?_⟩, h1, h2, fun g => ?_⟩
+  · obtain ⟨c, z, rfl⟩ := D.exists_eq g
+    rw [map_mul, h1, h2] at hg
+    have h4 : k z = j c⁻¹ := by rw [map_inv, inv_eq_of_mul_eq_one_right hg]
+    rw [h3 h4, map_inv, mul_inv_cancel]
+  · obtain ⟨c, z, rfl⟩ := hs m
+    exact ⟨D.iC c * D.iZ z, by rw [map_mul, h1, h2]⟩
+  · obtain ⟨c, z, rfl⟩ := D.exists_eq g
+    rw [map_mul D.dG, map_mul (D.toM j k hc hl), h1, h2, dG_iC, one_mul, dG_iZ]
+    constructor
+    · intro h
+      obtain ⟨l, rfl⟩ := (QuotientGroup.eq_one_iff z).1 h
+      exact ⟨c * l, by rw [map_mul, hl]⟩
+    · rintro ⟨c', h⟩
+      have h4 : k z = j (c⁻¹ * c') := by rw [map_mul, map_inv, h, inv_mul_cancel_left]
+      rw [← dG_iZ, h3 h4, dG_iC]
+
+end Universal
 
 end Loop
 

@@ -41,7 +41,9 @@ abstract groups, and the properties that the pages use are hypotheses, listed in
   (page 640): (42), (43) and the Corollaire.
 
 The Corollaire of page 581, `G_{ρ,σ} ≃ ℳ = 𝒩^∼_{1,1}`, the isomorphism `Z^!_{ρ,σ} ≃ ℳ^![0]` of the
-same page and the Proposition (46) of page 642 need the group `ℳ` itself; they are not formalised.
+same page and the Proposition (46) of page 642 need the group `ℳ` itself, which is not constructed.
+Abstract forms, with the properties of `ℳ` as hypotheses, are in `Folder140_3GRhoSigma` for the
+Corollaire and in `Folder140_3SectionGroup` for (46).
 
 ## Where the pages differ from the computation
 
