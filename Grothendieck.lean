@@ -277,6 +277,7 @@ public import Grothendieck.GroupTheory.Folder83SL2
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder133Witt
+public import Grothendieck.LinearAlgebra.Folder140_3
 public import Grothendieck.LinearAlgebra.Folder75
 public import Grothendieck.LinearAlgebra.Folder77Biregular
 public import Grothendieck.LinearAlgebra.Folder77Conics
