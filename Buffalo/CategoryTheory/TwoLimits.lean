@@ -36,7 +36,7 @@ with values in `Cat_D` and transition functors in `Cat_D`; its 2-limit is the ca
 
 @[expose] public section
 
-universe w t v v₁ v₂ v₃ u u₁ u₂ u₃
+universe w t v v₁ v₂ v₃ v₄ u u₁ u₂ u₃ u₄
 
 open CategoryTheory Limits Opposite Functor Bicategory
 open Buffalo.Topos.Envelope
@@ -89,6 +89,30 @@ theorem hom_id' (x : Sections C) (j : J) : x.hom (𝟙 j) = idInv C j (x.obj j) 
 theorem hom_comp' (x : Sections C) {i j l : J} (f : i ⟶ j) (g : j ⟶ l) :
     x.hom (f ≫ g) = x.hom g ≫ (transition C g).map (x.hom f) ≫ compInv C f g (x.obj i) :=
   x.hom_comp f g
+
+section Conj
+
+variable (x : Sections C) {X : ∀ j : J, C.obj ⟨j⟩} (a : ∀ j, X j ≅ x.obj j)
+
+/-- The transition arrows transported along isomorphisms of the values. -/
+def conj {i j : J} (f : i ⟶ j) : X j ⟶ (transition C f).obj (X i) :=
+  (a j).hom ≫ x.hom f ≫ (transition C f).map (a i).inv
+
+theorem conj_id (j : J) : conj x a (𝟙 j) = idInv C j (X j) := by
+  rw [conj, hom_id', ← idInv_naturality, Iso.hom_inv_id_assoc]
+
+theorem conj_comp {i j l : J} (f : i ⟶ j) (g : j ⟶ l) :
+    conj x a (f ≫ g) = conj x a g ≫ (transition C g).map (conj x a f) ≫ compInv C f g (X i) := by
+  simp only [conj, hom_comp', Functor.map_comp, Category.assoc]
+  rw [compInv_naturality, ← Functor.map_comp_assoc (transition C g) (a j).inv (a j).hom,
+    Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
+
+theorem hom_conj {i j : J} (f : i ⟶ j) :
+    (a j).hom ≫ x.hom f = conj x a f ≫ (transition C f).map (a i).hom := by
+  rw [conj, Category.assoc, Category.assoc, ← Functor.map_comp, Iso.inv_hom_id,
+    CategoryTheory.Functor.map_id, Category.comp_id]
+
+end Conj
 
 /-- A morphism of the 2-limit is invertible if its components are. -/
 theorem isIso_of_eval {x y : CartesianSections C} (f : x ⟶ y)
@@ -577,6 +601,129 @@ theorem representable_commutes : (compare D R hC).IsEquivalence where
         exact (Category.comp_id _).symm))⟩⟩⟩
 
 end Hom
+
+/-! ## Exactness properties -/
+
+section Exactness
+
+variable (D : ShapeClass.{w, t}) {R : Type u₂} [Category.{v₂} R] {R' : Type u₃} [Category.{v₃} R']
+  {H : R ⥤ R'} (hH : IsDFunctor D H)
+
+/-- Restriction `Hom_D(R', C) ⥤ Hom_D(R, C)` along the `D`-functor `H : R ⥤ R'`. The exactness
+properties given by `H` require that this functor be faithful, fully faithful, or an
+equivalence. -/
+@[simps]
+def precompD (E : Type u) [Category.{v} E] : DFunctor D R' E ⥤ DFunctor D R E where
+  obj G := ⟨H ⋙ G.obj, hH.comp D G.property⟩
+  map τ := ObjectProperty.homMk (whiskerLeft H τ.hom)
+
+variable [∀ j, HasDLimits D (C.obj ⟨j⟩)]
+  (hC : ∀ {i j : J} (f : i ⟶ j), IsDFunctor D (transition C f))
+
+/-- The component at `j` of a `D`-functor with values in the 2-limit. -/
+abbrev comp {A : Type u₄} [Category.{v₄} A] (G : DFunctor D A (CartesianSections C)) (j : J) :
+    DFunctor D A (C.obj ⟨j⟩) :=
+  ⟨G.obj ⋙ eval C j, (isDFunctor_iff_eval D hC G.obj).1 G.property j⟩
+
+include hC
+
+/-- 4gynb9uTEE4-8802 (2:26:42) [prop] The categories `C` of `Cat_D` such that
+`Hom_D(R', C) ⥤ Hom_D(R, C)` is faithful are stable under 2-limits. -/
+@[buffalo "4gynb9uTEE4-8802"]
+theorem faithful_of_eval (h : ∀ j, (precompD D hH (C.obj ⟨j⟩)).Faithful) :
+    (precompD D hH (CartesianSections C)).Faithful := by
+  refine ⟨fun {G G' τ τ'} e => ObjectProperty.hom_ext _ (NatTrans.ext (funext fun r =>
+    ObjectProperty.hom_ext _ (Sections.hom_ext fun j => ?_)))⟩
+  have key := (h j).map_injective (X := comp D hC G j) (Y := comp D hC G' j)
+    (a₁ := ObjectProperty.homMk (Functor.whiskerRight τ.hom (eval C j)))
+    (a₂ := ObjectProperty.homMk (Functor.whiskerRight τ'.hom (eval C j)))
+    (ObjectProperty.hom_ext _ (NatTrans.ext (funext fun r =>
+      congrArg (fun t => (t.hom.app r).hom.app j) e)))
+  exact congrArg (fun t => t.hom.app r) key
+
+/-- 4gynb9uTEE4-8802 (2:26:42) [prop] The categories `C` of `Cat_D` such that
+`Hom_D(R', C) ⥤ Hom_D(R, C)` is fully faithful are stable under 2-limits. -/
+@[buffalo "4gynb9uTEE4-8802"]
+theorem full_of_eval (h : ∀ j, (precompD D hH (C.obj ⟨j⟩)).Faithful)
+    (h' : ∀ j, (precompD D hH (C.obj ⟨j⟩)).Full) :
+    (precompD D hH (CartesianSections C)).Full := by
+  refine ⟨fun {G G'} σ => ?_⟩
+  choose τ hτ using fun j => (h' j).map_surjective (X := comp D hC G j) (Y := comp D hC G' j)
+    (ObjectProperty.homMk (Functor.whiskerRight σ.hom (eval C j)))
+  have hτ' (j : J) (r : R) : (τ j).hom.app (H.obj r) = (σ.hom.app r).hom.app j :=
+    congrArg (fun t => t.hom.app r) (hτ j)
+  have nat {i j : J} (f : i ⟶ j) (r : R') : (τ j).hom.app r ≫ (G'.obj.obj r).obj.hom f =
+      (G.obj.obj r).obj.hom f ≫ (transition C f).map ((τ i).hom.app r) := by
+    let θ (G : DFunctor D R' (CartesianSections C)) :
+        comp D hC G j ⟶ (homMap D R' hC f).obj (comp D hC G i) :=
+      ((compare D R' hC).obj G).obj.hom f
+    have key := (h j).map_injective (a₁ := τ j ≫ θ G') (a₂ := θ G ≫ (homMap D R' hC f).map (τ i))
+      (ObjectProperty.hom_ext _ (NatTrans.ext (funext fun r => by
+        change (τ j).hom.app (H.obj r) ≫ (G'.obj.obj (H.obj r)).obj.hom f =
+          (G.obj.obj (H.obj r)).obj.hom f ≫ (transition C f).map ((τ i).hom.app (H.obj r))
+        rw [hτ', hτ']
+        exact (σ.hom.app r).hom.naturality f)))
+    exact congrArg (fun t => t.hom.app r) key
+  refine ⟨ObjectProperty.homMk
+    { app := fun r => ObjectProperty.homMk
+        { app := fun j => (τ j).hom.app r
+          naturality := fun f => nat f r }
+      naturality := fun r r' a => ?_ }, ?_⟩
+  · ext j
+    exact (τ j).hom.naturality a
+  · ext r j
+    exact hτ' j r
+
+/-- 4gynb9uTEE4-8802 (2:26:42) [prop] The categories `C` of `Cat_D` such that
+`Hom_D(R', C) ⥤ Hom_D(R, C)` is an equivalence are stable under 2-limits. -/
+@[buffalo "4gynb9uTEE4-8802"]
+theorem isEquivalence_of_eval (h : ∀ j, (precompD D hH (C.obj ⟨j⟩)).IsEquivalence) :
+    (precompD D hH (CartesianSections C)).IsEquivalence where
+  faithful := faithful_of_eval D hH hC fun j => (h j).faithful
+  full := full_of_eval D hH hC (fun j => (h j).faithful) fun j => (h j).full
+  essSurj := ⟨fun G => by
+    let P (j : J) := precompD D hH (C.obj ⟨j⟩)
+    let G' (j : J) : DFunctor D R' (C.obj ⟨j⟩) := (P j).objPreimage (comp D hC G j)
+    let e (j : J) : (P j).obj (G' j) ≅ comp D hC G j := (P j).objObjPreimageIso _
+    let y := ((compare D R hC).obj G).obj
+    let y' {i j : J} (f : i ⟶ j) : comp D hC G j ⟶ (homMap D R hC f).obj (comp D hC G i) := y.hom f
+    let g {i j : J} (f : i ⟶ j) : (P j).obj (G' j) ⟶ (P j).obj ((homMap D R' hC f).obj (G' i)) :=
+      (e j).hom ≫ y' f ≫ (homMap D R hC f).map (e i).inv
+    let g' {i j : J} (f : i ⟶ j) : G' j ⟶ (homMap D R' hC f).obj (G' i) := (P j).preimage (g f)
+    let a (r : R) (j : J) : (G' j).obj.obj (H.obj r) ≅ (G.obj.obj r).obj.obj j :=
+      ((ObjectProperty.ι _).mapIso (e j)).app r
+    have hg {i j : J} (f : i ⟶ j) (r : R) :
+        (g' f).hom.app (H.obj r) = conj (G.obj.obj r).obj (a r) f :=
+      congrArg (fun t => t.hom.app r) ((P j).map_preimage (g f))
+    let z : CartesianSections (homPseudo D R' hC) := ⟨{
+      obj := G'
+      hom := g'
+      hom_id := fun j => (P j).map_injective (ObjectProperty.hom_ext _ (NatTrans.ext
+        (funext fun r => (hg (𝟙 j) r).trans (conj_id _ _ j))))
+      hom_comp := fun {i j l} f g => (P l).map_injective (ObjectProperty.hom_ext _ (NatTrans.ext
+        (funext fun r => by
+          refine (hg (f ≫ g) r).trans ((conj_comp _ _ f g).trans ?_)
+          rw [← hg, ← hg]
+          rfl))) },
+      fun i j f => by
+        have : IsIso (y' f) := ((compare D R hC).obj G).property f
+        have : IsIso (g f) := inferInstanceAs
+          (IsIso ((e j).hom ≫ y' f ≫ (homMap D R hC f).map (e i).inv))
+        have : IsIso ((P j).map (g' f)) := by
+          rw [(P j).map_preimage]
+          infer_instance
+        exact isIso_of_reflects_iso (g' f) (P j)⟩
+    refine ⟨⟨toLimit hC z, (isDFunctor_iff_eval D hC _).2 fun j => (G' j).property⟩,
+      ⟨ObjectProperty.isoMk _ (NatIso.ofComponents (fun r => ObjectProperty.isoMk _
+        (Sections.mkIso (a r) fun i j f => ?_))
+          fun {r r'} a => ?_)⟩⟩
+    · refine (hom_conj _ (a r) f).trans ?_
+      rw [← hg]
+      rfl
+    · ext j
+      exact (e j).hom.hom.naturality a⟩
+
+end Exactness
 
 end
 
