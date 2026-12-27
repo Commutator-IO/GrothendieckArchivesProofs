@@ -105,6 +105,7 @@ public import Literature.PursuingStacks.LocalizerSieves
 public import Literature.PursuingStacks.Localizers
 public import Literature.PursuingStacks.LowOperations
 public import Literature.PursuingStacks.ModelCofibrations
+public import Literature.PursuingStacks.Necklaces
 public import Literature.PursuingStacks.TestCategories
 public import Literature.PursuingStacks.TotallyAspheric
 public import Literature.PursuingStacks.UniqueDecomposition
