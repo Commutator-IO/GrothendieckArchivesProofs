@@ -29,7 +29,7 @@ automorphism, and leave it open; we only speak of endomorphisms.
 * `comm_sInf_iff`: page 8, the condition for `σ_∞`;
 * `rel_conj_iff`: page 9, `(q, r)` does not change if `g` is replaced by `l₀^α g l₁^{-α}`;
 * `rel_t_iff`: page 9, the case of `τ`;
-* `rel_exponents`, `rel_iff`, `beta_unique`: page 11, one exponent `β` instead of two.
+* `rel_exponents`, `rel_iff`, `beta_unique`: pages 9 and 11, one exponent `β` instead of two.
 -/
 
 @[expose] public section
@@ -212,17 +212,17 @@ theorem rel_t_iff (q r : ℤ) : l1 * l1 ^ q * sInf l1 = l0 ^ r ↔ q = -1 ∧ r 
   · rintro ⟨rfl, rfl⟩
     group
 
-/-- P. 11: in the relation of page 9, `r = -q`. The page writes a single exponent `β` and gives no
-reason; ours is the computation in the abelianised group. -/
-@[montpellier "145, 11"]
+/-- P. 9, margin: in the relation of the page, `q = -r`, as one sees in the abelianised group. -/
+@[montpellier "145, 9"]
 theorem rel_exponents {q r : ℤ} (h : g * l1 ^ q * sInf g = l0 ^ r) : r = -q := by
   have h0 := congrArg ab0 h
   have h1 := congrArg ab1 h
   simp only [ab0_mul, ab0_zpow, ab0_l0, ab0_l1, ab1_mul, ab1_zpow, ab1_l0, ab1_l1, ab_sInf] at h0 h1
   lia
 
-/-- P. 11: the condition of page 9 is `σ_∞(g⁻¹) = l₀^β g l₁^β` for some `β`; here `β = q = -r`. -/
-@[montpellier "145, 11"]
+/-- P. 9, margin, and p. 11: the condition is `σ_∞(g⁻¹) = l₀^β g l₁^β` for some `β`; here
+`β = q = -r`. -/
+@[montpellier "145, 9, 11"]
 theorem rel_iff (g : Pi03) :
     (∃ q r : ℤ, g * l1 ^ q * sInf g = l0 ^ r) ↔ ∃ β : ℤ, sInf g⁻¹ = l0 ^ β * g * l1 ^ β := by
   constructor
