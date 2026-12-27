@@ -30,15 +30,16 @@ The chapter title sheets and the first page of each chapter were checked on the 
 | Page | Statement (in our words) | Checked | Lean |
 |---|---|---|---|
 | 2 | The path category `Φ`: objects `ℤ`, one non-identity arrow `u_α` per `α ∈ ℤ`, an ordered set, the zigzag `⋯ -1 ← 0 → 1 ← 2 → ⋯`; `Φ_n` the full subcategory on `-n ≤ α ≤ n`; `Φ₁ = {-1 ← 0 → 1}` | facsimile | `P.instPartialOrder`, `P.Sub`, `P.phi1` |
-| 3 | The retractions `ρ_{n,m} : Φ_m → Φ_n` (identity on `Φ_n`, `n` above, `-n` below) make `(Φ_n)` a projective system in `Pro(Cat)` | facsimile | `P.clamp`, `P.clamp_monotone`, `P.clamp_of_mem`, `P.clamp_clamp` |
+| 3 | The retractions `ρ_{n,m} : Φ_m → Φ_n` (identity on `Φ_n`, `n` above, `-n` below) make `(Φ_n)` a projective system in `Pro(Cat)`; the degeneracy functor `Hom(Φ_n, X) → Hom(Φ_m, X)` they induce is fully faithful | facsimile | `P.clamp`, `P.clamp_monotone`, `P.clamp_of_mem`, `P.clamp_clamp`; `P.rho`, `P.degeneracy_full`, `P.degeneracy_faithful` (via `P.whiskeringLeft_full_of_retraction`: a retraction whose fibres are connected inside themselves) |
+| 5 | The symmetry `{i} ↦ {-i}` (sentence inserted between the lines): the automorphism group of `Φ_n` has two elements; the inclusions `α_n : ε → Φ_n`, `ε = {-1, +1}` discrete, `α_n(±1) = ±n`, are compatible with the `ρ_{n,m}`, whence `α_∞ : ε → Φ` in `Pro(Cat)` and `Hom(Φ, X) → X × X` | facsimile | `P.neg`, `P.neg_le_neg_iff`, `P.neg_neg`, `P.clamp_neg`, `P.neg_ne_self`; `P.alpha`, `P.clamp_alpha` (with `ε = ℤˣ`); not formalised: that there are no other automorphisms |
 
 Note on p. 2. For `α` odd, the page gives the target of `u_α` as `α - 1`. The picture of `Φ₁`
 and the diagram `(*)` of p. 3 have `u_α : α + 1 → α` for `α` odd, and `P` follows them: in `Φ`,
 `α ≤ β` iff `α = β`, or `α` is even and `β = α ± 1`. The page's sentence on the order mentions
 `β = α + 1` only.
 
-Not formalised yet on p. 3: the degeneracy functor `Hom(Φ_n, X) → Hom(Φ_m, X)` induced by
-`ρ_{n,m}` is fully faithful.
+The sentence on automorphisms of p. 5 is written between the lines; KokunoYumeto's
+transcription does not have it.
 
 ## Located, not yet checked on the facsimile
 
