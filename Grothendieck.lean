@@ -447,6 +447,7 @@ public import Grothendieck.GroupTheory.Folder144Dihedral
 public import Grothendieck.GroupTheory.Folder144Formulary
 public import Grothendieck.GroupTheory.Folder144Lifts
 public import Grothendieck.GroupTheory.Folder144PointedExtension
+public import Grothendieck.GroupTheory.Folder144Signature
 public import Grothendieck.GroupTheory.Folder144Universal
 public import Grothendieck.GroupTheory.Folder145Automorphisms
 public import Grothendieck.GroupTheory.Folder145Commensurator
