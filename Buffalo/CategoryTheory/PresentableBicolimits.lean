@@ -302,6 +302,136 @@ theorem coc_functor_isBicolimitD :
 
 end Colimits
 
+/-! ## Limits -/
+
+section LimitsOp
+
+variable {K : Type v} [SmallCategory K] (Ψ : K ⥤ Cat.{v, v + 1})
+
+/-- The opposites of the values of a functor to categories, as a diagram. -/
+abbrev opDiag : Diag K where
+  S i := (Ψ.obj i)ᵒᵖ
+  T f := (Ψ.map f).toFunctor.op
+  mapId i := NatIso.op (eqToIso (map_id_toFunctor Ψ i).symm)
+  mapComp f g := NatIso.op (eqToIso (map_comp_toFunctor Ψ f g).symm)
+
+theorem eqId (i : K) (p : Ψ.obj i) : p = (Ψ.map (𝟙 i)).toFunctor.obj p :=
+  congrArg (fun F : Ψ.obj i ⥤ Ψ.obj i => F.obj p) (map_id_toFunctor Ψ i).symm
+
+theorem eqComp {i j k : K} (f : i ⟶ j) (g : j ⟶ k) (p : Ψ.obj i) :
+    (Ψ.map g).toFunctor.obj ((Ψ.map f).toFunctor.obj p) = (Ψ.map (f ≫ g)).toFunctor.obj p :=
+  congrArg (fun F : Ψ.obj i ⥤ Ψ.obj k => F.obj p) (map_comp_toFunctor Ψ f g).symm
+
+theorem opDiag_mapId_app (i : K) (p : Ψ.obj i) : ((opDiag Ψ).mapId i).hom.app (op p) =
+    (eqToHom (eqId Ψ i p)).op :=
+  congrArg Quiver.Hom.op (CategoryTheory.eqToHom_app (map_id_toFunctor Ψ i).symm p)
+
+theorem opDiag_mapComp_app {i j k : K} (f : i ⟶ j) (g : j ⟶ k) (p : Ψ.obj i) :
+    ((opDiag Ψ).mapComp f g).hom.app (op p) = (eqToHom (eqComp Ψ f g p)).op :=
+  congrArg Quiver.Hom.op (CategoryTheory.eqToHom_app (map_comp_toFunctor Ψ f g).symm p)
+
+theorem eqToHom_cancel {X : Type u} [Category.{v} X] {a b e : X} (h : a = b) (h' : b = a)
+    (x : a ⟶ e) : eqToHom h ≫ eqToHom h' ≫ x = x := by
+  subst h
+  simp
+
+variable {Ψ}
+
+theorem vert_eqToHom {i : K} {p q : Ψ.obj i} (h : p = q) :
+    vert (eqToHom h) = eqToHom (congrArg (Grothendieck.mk (F := Ψ) i) h) := by
+  subst h
+  exact (Grothendieck.ι Ψ i).map_id p
+
+theorem cc_id' (i : K) (p : Ψ.obj i) (h : p = (Ψ.map (𝟙 i)).toFunctor.obj p) :
+    cc (𝟙 i) p = vert (eqToHom h) := by
+  have : IsIso (vert (eqToHom h.symm)) := by
+    rw [vert_eqToHom]
+    infer_instance
+  rw [← cancel_mono (vert (eqToHom h.symm)), cc_id, vert_eqToHom, vert_eqToHom, eqToHom_trans,
+    eqToHom_refl]
+
+theorem cc_comp' {i j k : K} (f : i ⟶ j) (g : j ⟶ k) (p : Ψ.obj i)
+    (h : (Ψ.map g).toFunctor.obj ((Ψ.map f).toFunctor.obj p) =
+      (Ψ.map (f ≫ g)).toFunctor.obj p) :
+    cc (f ≫ g) p = (cc f p ≫ cc g ((Ψ.map f).toFunctor.obj p)) ≫ vert (eqToHom h) := by
+  rw [← cc_comp f g p h.symm, Category.assoc, vert_eqToHom, vert_eqToHom, eqToHom_trans,
+    eqToHom_refl, Category.comp_id]
+
+variable {C : Type u} [Category.{v} C]
+
+/-- A pseudo-cocone in the sense of `IsPseudoCoconeD`, as a `PsCocone` on the opposites. -/
+def psOfOp (G : Grothendieck Ψ ⥤ C)
+    (hG : ∀ {x y : Grothendieck Ψ} (f : x ⟶ y), IsIso f.fiber → IsIso (G.map f)) :
+    (opDiag Ψ).PsCocone Cᵒᵖ where
+  G i := (Grothendieck.ι Ψ i ⋙ G).op
+  e {i j} f := NatIso.op (F := Grothendieck.ι Ψ i ⋙ G)
+    (G := (Ψ.map f).toFunctor ⋙ Grothendieck.ι Ψ j ⋙ G)
+    (NatIso.ofComponents (fun p : Ψ.obj i => @asIso _ _ _ _ (G.map (cc f p))
+    (isIso_map_cc hG f p)) (fun {p q} h => by
+      change G.map (vert h) ≫ G.map (cc f q) =
+        G.map (cc f p) ≫ G.map (vert ((Ψ.map f).toFunctor.map h))
+      rw [← G.map_comp, ← G.map_comp, vert_cc]))
+  e_id i p := by
+    change (G.map (cc (𝟙 i) p.unop)).op =
+      (G.map (vert (((opDiag Ψ).mapId i).hom.app (op p.unop)).unop)).op
+    refine congrArg (fun t => (G.map t).op) ?_
+    refine Eq.trans ?_ (congrArg (fun t : _ ⟶ _ => vert t.unop)
+      (opDiag_mapId_app Ψ i p.unop)).symm
+    exact cc_id' i p.unop (eqId Ψ i p.unop)
+  e_comp {i j k} f g p := by
+    change (G.map (cc (f ≫ g) p.unop)).op =
+      (G.map (vert (((opDiag Ψ).mapComp f g).hom.app (op p.unop)).unop)).op ≫
+        (G.map (cc g ((Ψ.map f).toFunctor.obj p.unop))).op ≫ (G.map (cc f p.unop)).op
+    rw [← op_comp, ← op_comp, ← G.map_comp, ← G.map_comp]
+    refine congrArg (fun t => (G.map t).op) ?_
+    refine Eq.trans ?_ (congrArg (fun t : _ ⟶ _ => _ ≫ vert t.unop)
+      (opDiag_mapComp_app Ψ f g p.unop)).symm
+    exact cc_comp' f g p.unop (eqComp Ψ f g p.unop)
+
+/-- A `PsCocone` on the opposites as a functor on the Grothendieck construction. -/
+def Diag.PsCocone.functorOp (N : (opDiag Ψ).PsCocone C) : Grothendieck Ψ ⥤ Cᵒᵖ where
+  obj x := op ((N.G x.base).obj (op x.fiber))
+  map {x y} a := ((N.G y.base).map a.fiber.op ≫ (N.e a.base).hom.app (op x.fiber)).op
+  map_id x := by
+    refine congrArg Quiver.Hom.op ?_
+    refine (congrArg (_ ≫ ·) (N.e_id x.base (op x.fiber))).trans ?_
+    rw [opDiag_mapId_app]
+    refine ((N.G x.base).map_comp _ _).symm.trans ?_
+    refine (congrArg (N.G x.base).map ?_).trans ((N.G x.base).map_id _)
+    refine congrArg Quiver.Hom.op (Eq.trans ?_
+      (eqToHom_cancel (eqId Ψ x.base x.fiber) (eqId Ψ x.base x.fiber).symm (𝟙 _)))
+    exact congrArg (_ ≫ ·) (Category.comp_id _).symm
+  map_comp {x y z} a b := by
+    refine congrArg Quiver.Hom.op ?_
+    have h₁ := N.G_map_e b.base a.fiber.op
+    have h₂ : (N.G z.base).map (a ≫ b).fiber.op ≫
+        (N.G z.base).map (((opDiag Ψ).mapComp a.base b.base).hom.app (op x.fiber)) =
+          (N.G z.base).map b.fiber.op ≫
+            (N.G z.base).map (((opDiag Ψ).T b.base).map a.fiber.op) := by
+      rw [opDiag_mapComp_app]
+      refine ((N.G z.base).map_comp _ _).symm.trans (Eq.trans ?_ ((N.G z.base).map_comp _ _))
+      refine congrArg (N.G z.base).map (congrArg Quiver.Hom.op ?_)
+      exact eqToHom_cancel (eqComp Ψ a.base b.base x.fiber) (eqComp Ψ a.base b.base x.fiber).symm _
+    refine (congrArg (_ ≫ ·) (N.e_comp a.base b.base (op x.fiber))).trans ?_
+    refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₂).trans ?_)
+    refine (Category.assoc _ _ _).trans ?_
+    refine Eq.trans (congrArg (_ ≫ ·) ?_) (Category.assoc _ _ _).symm
+    refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₁).trans (Category.assoc _ _ _))
+
+theorem functorOp_map_cc (N : (opDiag Ψ).PsCocone C) {i j : K} (f : i ⟶ j) (p : Ψ.obj i) :
+    N.functorOp.map (cc f p) = ((N.e f).hom.app (op p)).op :=
+  congrArg Quiver.Hom.op ((congrArg (· ≫ _) ((N.G j).map_id _)).trans (Category.id_comp _))
+
+theorem functorOp_map_vert (N : (opDiag Ψ).PsCocone C) {i : K} {p q : Ψ.obj i} (h : p ⟶ q) :
+    N.functorOp.map (vert h) = ((N.G i).map h.op).op := by
+  refine congrArg Quiver.Hom.op ?_
+  refine (congrArg (_ ≫ ·) (N.e_id i (op p))).trans ?_
+  rw [opDiag_mapId_app]
+  refine ((N.G i).map_comp _ _).symm.trans (congrArg (N.G i).map ?_)
+  exact congrArg Quiver.Hom.op (eqToHom_cancel (eqId Ψ i p) (eqId Ψ i p).symm h)
+
+end LimitsOp
+
 end
 
 end Buffalo.RelativeLimits
