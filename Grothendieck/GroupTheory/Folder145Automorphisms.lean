@@ -230,8 +230,9 @@ theorem inn_l0_zpow_eq_one {n : ℤ} (h : inn (l0 ^ n) = 1) : n = 0 := by
   rw [deg_l0_zpow, deg_l1_zpow] at h3
   exact (Multiplicative.ofAdd.injective h3).symm
 
-/-- P. 36, where the convention is `l_∞ l₁ l₀ = 1`: let `u` be a lift of the outer class of `σ₀`. If `u` normalises `L₀ = ⟨l₀⟩`, then `u`
-fixes `l₀` (« ou ce qui revient au même »), and `u² = int(l₀ⁿ)` with `n` odd. -/
+/-- P. 36, where the convention is `l_∞ l₁ l₀ = 1`: let `u` be a lift of the outer class of `σ₀`.
+If `u` normalises `L₀ = ⟨l₀⟩`, then `u` fixes `l₀` (« ou ce qui revient au même »), and
+`u² = int(l₀ⁿ)` with `n` odd. -/
 @[montpellier "145, 36"]
 theorem lift_sq {g : Pi03} (h : (inn g * s0) l0 ∈ Subgroup.zpowers l0) :
     (inn g * s0) l0 = l0 ∧ ∃ k : ℤ, (inn g * s0) ^ 2 = inn (l0 ^ (2 * k + 1)) := by
