@@ -58,6 +58,7 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 [`Grothendieck/GroupTheory/Folder140_2FiniteOrder.lean`](../../Grothendieck/GroupTheory/Folder140_2FiniteOrder.lean) (`F140_2N`),
 [`Grothendieck/GroupTheory/Folder140_2DiscreteLac.lean`](../../Grothendieck/GroupTheory/Folder140_2DiscreteLac.lean) (`F140_2D`),
 [`Grothendieck/GroupTheory/Folder140_2Klein.lean`](../../Grothendieck/GroupTheory/Folder140_2Klein.lean) (also `F140_2`),
+[`Grothendieck/GroupTheory/Folder140_2AffinePlane.lean`](../../Grothendieck/GroupTheory/Folder140_2AffinePlane.lean) (`F140_2V`),
 [`Grothendieck/GroupTheory/Folder140_2Orders.lean`](../../Grothendieck/GroupTheory/Folder140_2Orders.lean) (also `F140_2`),
 [`Grothendieck/GroupTheory/Folder140_2Profinite.lean`](../../Grothendieck/GroupTheory/Folder140_2Profinite.lean) (also `F140_2`),
 [`Grothendieck/GroupTheory/Folder140_2Surface.lean`](../../Grothendieck/GroupTheory/Folder140_2Surface.lean) (also `F140_2`),
@@ -154,6 +155,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 529 | Théorème: `Γ_ℚ` acts faithfully on `𝒯̂⁺_{1,1} = SL(2, ℤ)^` and on `𝒯̂⁺_{1,1}/±1`; Corollaire: `Γ_ℚ → Γ_{1,ν}` injective, hence isomorphisms | Ét | — | checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 532, 533 | Proposition and Corollaire: `Π₁(X, G; x) ≃ Π₁((Y, d), y)` for a discrete group acting properly on a surface | M | — | located via Kokuno, not checked |
 | 542, 543 | Proposition: exactly two critical orbits of `Γ_n` on `M_{1,1}[n]`, stabilisers `ℤ/4` and `ℤ/6`; Corollaire: in `Γ′_n`, `ℤ/2` and `ℤ/3` (margin restricts `n`) | E + Ét | `ModularGroup` | checked (p. 542); the orders of `S` and `ST` **done**: `F140_2.orderOf_S` (4), `F140_2.orderOf_ST` (6), `F140_2.orderOf_mk_S` (2), `F140_2.orderOf_mk_ST` (3), `n ≥ 3`; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
+| 550, 551, 553 | for `card I = 4` and `Ĩ` the set of its partitions of type `(2, 2)`: `𝔖_I → 𝔖_Ĩ` (32) is surjective with kernel `V(I)`; `I` is a `V(I)`-torsor and has one structure of affine plane over `𝔽₂`, for which every permutation is affine; `Ĩ ≃ V(I) ∖ {0}` (33); `I ∖ {i} ≃ Ĩ` (34), `𝔖_{I ∖ {i}} ≃ 𝔖_Ĩ` (35), (36); the transitive system `I ∖ {i} ≃ I ∖ {j}` (37) | E | `Folder140_2Klein` | checked; **done** for `I = {0, 1, 2, 3}`: `F140_2V.toThree_surjective`, `F140_2V.mem_ker_toThree`, `F140_2V.existsUnique_inV`, `F140_2V.exists_affineEquiv`, `F140_2V.affine_unique`, `F140_2V.exists_dbl`, `F140_2V.toThree_dbl`, `F140_2V.existsUnique_label`, `F140_2V.label_toThree`, `F140_2V.existsUnique_stabilizer`, `F140_2V.label_eq_label` |
 | 551 | Proposition: the Klein four-group `V(I) ⊂ 𝔖_I` acts trivially on `M^!_{0,I}`, `card I = 4` (the cross-ratio is invariant under the double transpositions); Corollaire | E | no cross-ratio | checked; **done** on affine coordinates: `F140_2.inV_iff`, `F140_2.crossRatio_comp_of_inV`, `F140_2.corollaire_p551` |
 | 554, 555 | `U_{0,3} ≃ M_{1,1}[2]′` over `ℤ[1/2]` (Legendre), compatible with `𝔖₃` | M | — | located via Kokuno, not checked |
 | 556 | `π₁(M_{1,1})` is a central extension of `π₁(M′_{1,1})` by `{±1}` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
@@ -247,11 +249,11 @@ Located through the edition's transcription and reading `transcripts/141/141.mod
 | Folder | E | E + other | Ét | M | R | lines | checked on the facsimile |
 |---|---|---|---|---|---|---|---|
 | 140-1 | 11 | 0 | 0 | 4 | 3 | 18 | 12 |
-| 140-2 | 3 | 2 | 14 | 22 | 5 | 46 | 21 |
+| 140-2 | 4 | 2 | 14 | 22 | 5 | 47 | 22 |
 | 140-3 | 8 | 2 | 1 | 17 | 2 | 30 | 17 |
 | 140-4 | 5 | 2 | 2 | 12 | 4 | 25 | 15 |
 | 141 | 5 | 0 | 1 | 2 | 2 | 10 | 7 |
-| total | 32 | 6 | 18 | 57 | 16 | 129 | 72 |
+| total | 33 | 6 | 18 | 57 | 16 | 130 | 73 |
 
 « E + other » are lines whose statement has an elementary part (E) and a part that needs a missing library or the étale `π₁`; « checked » counts the lines read at least in part. The lines group what a page or a run
 of pages states; a run of pages summarised in one line was located via Kokuno and not read

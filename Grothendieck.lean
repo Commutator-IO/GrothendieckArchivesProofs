@@ -357,6 +357,7 @@ public import Grothendieck.GroupTheory.Folder145Automorphisms
 public import Grothendieck.GroupTheory.Folder145Rectifiers
 public import Grothendieck.GroupTheory.Folder146Extension
 public import Grothendieck.GroupTheory.Folder146Presentation
+public import Grothendieck.GroupTheory.Folder148FourPoints
 public import Grothendieck.GroupTheory.Folder71Hurwitz
 public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids

@@ -153,7 +153,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 8, 10 | hexagonal curve; `₂X ∖ 0` a torsor under `ℤ/3` | E | `ZMod` | checked; **done**: `Folder148Elliptic` (`hexagon_torsor`, `hexagon_fixed_sq`) |
 | 12, 14 | cells 4, 12, 8; tetrahedron with its `ℤ/3` | E | — | checked; **done**: `Folder148Elliptic` (`hexagon_fixed`, `hexagon_cells`, `hexagon_quotient_cells`, `tetrahedron_adjacent`, `tetrahedronStabilizer_equiv`), same remark |
 | 17 | counts for subdivided tetrahedra | E | — | opening read |
-| 19 | `0 → V(J) → 𝔖_I → 𝔖_J → 1`, `ρ³ = σ² = 1`, and a pencilled diagram with `𝒯_{0,4}`, `𝒯_{1,1} ≃ SL₂(ℤ)`, `𝔖̃₃ ≃ SL₂(ℤ/4)/±` (last row partly uncertain) | E + M | Klein kernel: `alternatingGroup`, `Folder140_2Klein` | checked; the freeness of the kernel comes from B2 and is medium to hard |
+| 19 | `0 → V(J) → 𝔖_I → 𝔖_J → 1`, `ρ³ = σ² = 1`, and a pencilled diagram with `𝒯_{0,4}`, `𝒯_{1,1} ≃ SL₂(ℤ)`, `𝔖̃₃ ≃ SL₂(ℤ/4)/±` (last row partly uncertain) | E + M | Klein kernel: `alternatingGroup`, `Folder140_2Klein` | checked; the first sequence is **done**: `Folder140_2AffinePlane.toThree_surjective`, `mem_ker_toThree`; the first two rows of the diagram and their square are **partly done** (Folder148FourPoints.lean), with a group `T04 = Aut(Π_{1,1})/Π_{0,4}` and `PGL(2, ℤ)` in place of `𝒯_{0,4}` and `𝒯′_{0,4}`, and with the elements that reverse the orientation: `toPerm_surjective`, `kerToPermEquiv` (the kernel is free on two generators), `toPGL_surjective`, `kerToPGLEquiv`, `square`; `T04` acts faithfully on `Π_{0,4}` by exterior automorphisms, `out_injective`. Not done: the Teichmüller groups, and the last row |
 | 25 | maps with vertices of order 1 or 3 ↔ oriented triangulated maps | M | — | opening read |
 | 26–27 | counts on glued spheres | E | — | opening read (p. 26) |
 | 30–32 | nine special structures on five points; 542 and 1620 | E | — | **done**: `Folder148Chart` |
@@ -350,7 +350,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 |---|---|---|---|---|---|---|---|---|---|
 | 147 | 10 | 8 | 0 | 12 | 3 | 33 | 12 | 18 | 9 |
 | 146 | 14 | 1 | 1 | 4 | 4 | 24 | 5 | 10 | 12 |
-| 148 | 10 | 3 | 0 | 4 | 3 | 20 | 7 | 9 | 10 |
+| 148 | 10 | 3 | 0 | 4 | 3 | 20 | 8 | 9 | 10 |
 | 145 | 11 | 3 | 0 | 1 | 4 | 19 | 8 | 12 | 5 |
 | 144 | 13 | 4 | 2 | 8 | 4 | 31 | 1 | 16 | 15 |
 | 143 | 3 | 1 | 3 | 0 | 2 | 9 | 1 | 5 | 4 |
@@ -359,7 +359,7 @@ convention of page 4, `ε_∞² = int(l_∞)⁻¹`. Taking the inverse maps rest
 | 132 | 3 | 5 | 0 | 1 | 3 | 12 | 3 | 9 | 3 |
 | 67 | 4 | 1 | 1 | 3 | 3 | 12 | 1 | 2 | 6 |
 | 159 | 1 | 1 | 0 | 6 | 0 | 8 | 0 | 2 | 4 |
-| total | 91 | 35 | 11 | 45 | 31 | 213 | 47 | 99 | 93 |
+| total | 91 | 35 | 11 | 45 | 31 | 213 | 48 | 99 | 93 |
 
 Every line is counted in one class. « Done » lines are counted by class too, and appear in « checked » only when their status
 says so. The remaining lines were located through the reading only. Lines group what a page or a run of pages states.
