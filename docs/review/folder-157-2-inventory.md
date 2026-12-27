@@ -15,6 +15,9 @@ evidence. A row marked *facsimile* was checked on the facsimile page.
 and `C` is [`Grothendieck/CategoryTheory/Folder157PathConnected.lean`](../../Grothendieck/CategoryTheory/Folder157PathConnected.lean)
 (both in namespace `Grothendieck.Folder157.Phi`), and `L` is
 [`Grothendieck/CategoryTheory/Folder157LocalObjects.lean`](../../Grothendieck/CategoryTheory/Folder157LocalObjects.lean)
+(namespace `Grothendieck.Folder157`). In chapter VI, `E` is
+[`Grothendieck/CategoryTheory/Folder157LocalizedEquivalence.lean`](../../Grothendieck/CategoryTheory/Folder157LocalizedEquivalence.lean)
+and `F` is [`Grothendieck/CategoryTheory/Folder157PathFactorisation.lean`](../../Grothendieck/CategoryTheory/Folder157PathFactorisation.lean)
 (namespace `Grothendieck.Folder157`). Arrows are named by their source vertex in
 `C`; the page numbers the arrows of `Φ_k` from `1` to `2k`.
 
@@ -47,6 +50,7 @@ The chapter title sheets and the first page of each chapter were checked on the 
 | 40–41 | **Corollaire**: if `H ≅ H' ∘ φ`, then `H` is representable iff `H'` is; then `K` satisfies the conditions of the Proposition, and `K' ≅ φK`, `K ≅ ψK'` | facsimile | `L.cor_isRepresentable_iff`, `L.cor_repr` (both categories with the same universe of morphisms) |
 | 42 | **Proposition 2**: the analogue of Proposition 1 for an ind-object `K = (K_i)` of `C`, with `Φ, Ψ` between Ind-categories (p. 41: `Ψ` is fully faithful since `ψ` is) | facsimile | not formalised (needs the extension of `φ ⊣ ψ` to Ind-categories) |
 
+
 Note on p. 2. For `α` odd, the page gives the target of `u_α` as `α - 1`. The picture of `Φ₁`
 and the diagram `(*)` of p. 3 have `u_α : α + 1 → α` for `α` odd, and `P` follows them: in `Φ`,
 `α ≤ β` iff `α = β`, or `α` is even and `β = α ± 1`. The page's sentence on the order mentions
@@ -55,12 +59,23 @@ and the diagram `(*)` of p. 3 have `u_α : α + 1 → α` for `α` odd, and `P` 
 The parenthesis on automorphisms of p. 5 is in the running text, after « par rapport à
 l'origine »; KokunoYumeto's transcription does not have it.
 
+## Chapter VI: statements checked on the facsimile
+
+| Page | Statement (in our words) | Checked | Lean |
+|---|---|---|---|
+| 63 | After the diagram of 16 functors between `Fib S`, `Cofib S`, `Prop S`, `Parf S`, `Cat_{/S}` and their variants: « Je suis quasiment sûr du » **Théorème**: all these functors induce equivalences of the localized categories. A margin note refers to his comments pp. 32 ff., pp. 41 ff., and to the « théorème-scholie » of his pp. 70–81 | facsimile | not formalised (the categories of fibrations over `S` are not defined in Lean here) |
+| 65 | **Corollaire** on the diagram `Fibsc_0 S → Cat_{/S} ← Cofibsc_0 S`, `r : Parf S → Cat_{/S}`; heavily corrected, its hypotheses and its proof struck out | facsimile | not formalised |
+| 66–67 | **Lemme**: `p : (C, W) → (C', W')` and `φ : C' → C` compatible with the localizers, with arrows « à direction non précisée » `φp — id_C`, `pφ — id_{C'}` in `W`, `W'` argument by argument; then `p`, `φ` induce quasi-inverse equivalences of the localized categories. Moreover the same holds for `p_0 : C → C'_0` and `φ_0 = φ|C'_0` for a full subcategory `C'_0` through which `p` factors, with the induced localizer | facsimile | `E.lemme_p66`, `E.lemme_p66_sub` (`E.LinkedIn` for the arrows of either direction) |
+| 71 | **Définition** of `Φ, Ψ` (I): the category of arrows `Fl(X) = Hom(Δ_1, X)` with `i_X`, source `σ_X` and target `β_X` | facsimile | not formalised as such (Mathlib's `Arrow X`) |
+| 72 | **Lemme**: the fibres of `σ_X` are the categories under a point, those of `β_X` the categories over a point; `σ_X` fibrant and `β_X` cofibrant with contractible fibres, hence Hot-equivalences. **Corollaire 1**: `i_X` is a Hot-equivalence. The factorisation `f = f̄ ∘ i_f` through `X̄'` (pairs `(x', u : f(x') → y)`); margin **NB**: `π_f i_f = id` and `i_f π_f → id` | facsimile | `F.factorI` (`X̄'` is `Comma f (𝟭 X)`), `F.factor_i_comp_bar`, `F.factor_i_comp_pi`, `F.factorIPi`; the Hot-equivalence and fibration statements are not formalised (no Hot-equivalences in Mathlib) |
+| 73 | **Cor. 2**: `f̄` has fibres `X'_{/x}`, is cofibred, even canonically split. **Cor. 3** (margin): `i_f` is an `X`-morphism, `f = f̄ ∘ i_f`, and a Hot-equivalence | facsimile | `F.factor_i_comp_bar` (the equation); the rest is not formalised |
+
 ## Located, not yet checked on the facsimile
 
 Pages with a labelled statement (Proposition, Lemme, Corollaire, Théorème, Définition), from the
 transcription:
 
 - **V**: none left before p. 53.
-- **VI**: 63 (Théorème); 65 (Corollaire); 66 (Lemme); 71 (Définition de); 72 (Lemme; Corollaire 1); 73 (Cor. 2; Cor. 3); 75 (Corollaire 1; Corollaire 2); 76 (Cor. 3); 78 (Lemme); 82 (Lemme); 86 (Théorème-emballage); 96 (Proposition 1); 99 (Lemme); 100 (Proposition 2); 115 (Prop); 122 (Lemme); 124 (Théorème; Prop); 128 (Prop); 129 (Prop; Prop; Prop; Prop); 145 (Lemme); 146 (Corollaire); 149 (Lemme); 162 (Théorème-Scholie 2); 167 (Corollaire); 172 (Prop 1); 173 (Corollaire 1); 174 (Corollaire 2); 175 (Lemme); 176 (Corollaire 3); 177 (Proposition 2); 180 (Corollaire 1); 184 (Der); 190 (Déf 1); 204 (Théorème); 205 (Proposition); 206 (Corollaire); 207 (Proposition); 208 (Corollaire 1 rectifié); 210 (Corollaire 2); 216 (Théorème); 218 (Proposition); 220 (Corollaire 1; Lemme); 222 (Corollaire 2); 223 (Lemme); 236 (Corollaire); 249 (Proposition).
+- **VI**: 75 (Corollaire 1; Corollaire 2); 76 (Cor. 3); 78 (Lemme); 82 (Lemme); 86 (Théorème-emballage); 96 (Proposition 1); 99 (Lemme); 100 (Proposition 2); 115 (Prop); 122 (Lemme); 124 (Théorème; Prop); 128 (Prop); 129 (Prop; Prop; Prop; Prop); 145 (Lemme); 146 (Corollaire); 149 (Lemme); 162 (Théorème-Scholie 2); 167 (Corollaire); 172 (Prop 1); 173 (Corollaire 1); 174 (Corollaire 2); 175 (Lemme); 176 (Corollaire 3); 177 (Proposition 2); 180 (Corollaire 1); 184 (Der); 190 (Déf 1); 204 (Théorème); 205 (Proposition); 206 (Corollaire); 207 (Proposition); 208 (Corollaire 1 rectifié); 210 (Corollaire 2); 216 (Théorème); 218 (Proposition); 220 (Corollaire 1; Lemme); 222 (Corollaire 2); 223 (Lemme); 236 (Corollaire); 249 (Proposition).
 - **VII**: 263 (Proposition 1; Corollaire; Proposition 2); 265 (Proposition 2); 267 (Proposition); 268 (Prop.); 269 (Proposition 4; Proposition); 270 (Corollaire; Définition; Cor.); 273 (Proposition 7); 289 (Propriétés); 290 (Proposition); 291 (Lemme; Prop 7); 292 (Cor 1); 293 (Corollaire 2); 294 (Cor.); 295 (Cor 4; Cor. 5); 296 (Cor 5); 297 (Proposition 8); 298 (Cor. 1); 300 (Corollaire 2); 318 (Remarque); 343 (Lemme 1); 344 (Proposition 1); 354 (Théorème d'homotopie pour les catégories de chemins); 357 (Théorème); 420 (Lemme).
 - **VIII**: 436 (Th); 439 (Théorème); 440 (Théorème ?; Théorème ?); 441 (Corollaire).
