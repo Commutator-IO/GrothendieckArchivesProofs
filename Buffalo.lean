@@ -75,6 +75,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09EffectiveDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09FamilyDescent
 public import Buffalo.AlgebraicGeometry.AGPart09FiniteExtension
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
+public import Buffalo.AlgebraicGeometry.AGPart09QuotientSheaf
 public import Buffalo.AlgebraicGeometry.AGPart09Topos
 public import Buffalo.AlgebraicGeometry.AGPart09a
 public import Buffalo.AlgebraicGeometry.AGPart09b
