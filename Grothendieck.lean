@@ -55,6 +55,7 @@ public import Grothendieck.AlgebraicGeometry.Folder140_2Signature
 public import Grothendieck.AlgebraicGeometry.Folder140_2Teichmuller
 public import Grothendieck.AlgebraicGeometry.Folder140_2Tori
 public import Grothendieck.AlgebraicGeometry.Folder146
+public import Grothendieck.AlgebraicGeometry.Folder146Belyi
 public import Grothendieck.AlgebraicGeometry.Folder146Regular
 public import Grothendieck.AlgebraicGeometry.Folder147
 public import Grothendieck.AlgebraicGeometry.Folder14AlbaneseProduct
@@ -162,6 +163,7 @@ public import Grothendieck.CategoryTheory.Folder113Linear
 public import Grothendieck.CategoryTheory.Folder114
 public import Grothendieck.CategoryTheory.Folder115
 public import Grothendieck.CategoryTheory.Folder118
+public import Grothendieck.CategoryTheory.Folder132FibreProduct
 public import Grothendieck.CategoryTheory.Folder137
 public import Grothendieck.CategoryTheory.Folder138Groupoids
 public import Grothendieck.CategoryTheory.Folder140_2LocallyConstant
@@ -179,10 +181,12 @@ public import Grothendieck.CategoryTheory.Folder142Lifting
 public import Grothendieck.CategoryTheory.Folder142Orbits
 public import Grothendieck.CategoryTheory.Folder142Presentations
 public import Grothendieck.CategoryTheory.Folder143ActionGroupoid
+public import Grothendieck.CategoryTheory.Folder143Categories
 public import Grothendieck.CategoryTheory.Folder143Equivalence
 public import Grothendieck.CategoryTheory.Folder143Extensions
 public import Grothendieck.CategoryTheory.Folder143Operators
 public import Grothendieck.CategoryTheory.Folder146OperatorGroupoid
+public import Grothendieck.CategoryTheory.Folder146PiFibration
 public import Grothendieck.CategoryTheory.Folder146Squares
 public import Grothendieck.CategoryTheory.Folder146TorsorGroupoid
 public import Grothendieck.CategoryTheory.Folder157Derivateurs
@@ -330,6 +334,7 @@ public import Grothendieck.Geometry.Folder85
 public import Grothendieck.Geometry.Folder85Factorisation
 public import Grothendieck.Geometry.Folder85Order
 public import Grothendieck.Geometry.Folder86
+public import Grothendieck.GroupTheory.Folder132Extensions
 public import Grothendieck.GroupTheory.Folder132Surfaces
 public import Grothendieck.GroupTheory.Folder132Teichmuller
 public import Grothendieck.GroupTheory.Folder133
@@ -403,12 +408,15 @@ public import Grothendieck.GroupTheory.Folder144Formulary
 public import Grothendieck.GroupTheory.Folder144Lifts
 public import Grothendieck.GroupTheory.Folder144PointedExtension
 public import Grothendieck.GroupTheory.Folder145Automorphisms
+public import Grothendieck.GroupTheory.Folder145Commensurator
 public import Grothendieck.GroupTheory.Folder145DiscreteSolutions
+public import Grothendieck.GroupTheory.Folder145Exponents
 public import Grothendieck.GroupTheory.Folder145OuterCommutation
 public import Grothendieck.GroupTheory.Folder145Presentation
 public import Grothendieck.GroupTheory.Folder145Profinite
 public import Grothendieck.GroupTheory.Folder145ProfiniteSigma
 public import Grothendieck.GroupTheory.Folder145Rectifiers
+public import Grothendieck.GroupTheory.Folder145SemidirectProduct
 public import Grothendieck.GroupTheory.Folder146Extension
 public import Grothendieck.GroupTheory.Folder146Presentation
 public import Grothendieck.GroupTheory.Folder148FourPoints
@@ -428,6 +436,7 @@ public import Grothendieck.GroupTheory.LoopGroupEndomorphisms
 public import Grothendieck.GroupTheory.DiscreteLoopEndomorphisms
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder140_3Borel
+public import Grothendieck.LinearAlgebra.Folder146Plane
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder133Witt
 public import Grothendieck.LinearAlgebra.Folder140_3
@@ -641,6 +650,7 @@ public import Grothendieck.Topology.Folder140_2SplittingsCovering
 public import Grothendieck.Topology.Folder140_2SplittingsSurfaces
 public import Grothendieck.Topology.Folder140_2SplittingsTopological
 public import Grothendieck.Topology.Folder140_2Strip
+public import Grothendieck.Topology.Folder145FixedPoints
 public import Grothendieck.Topology.Folder150
 public import Grothendieck.Topology.Folder151
 public import Grothendieck.Topology.Folder42
