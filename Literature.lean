@@ -66,6 +66,7 @@ public import Literature.Geometry.Alderliefste2612_00011IncidenceF5
 public import Literature.Geometry.Alderliefste2612_00011ParameterRings
 public import Literature.Geometry.Alderliefste2612_00011RotationOrders
 public import Literature.Geometry.Alderliefste2612_00011v4SupportPlanes
+public import Literature.GroupTheory.Alderliefste2612_01507ExteriorSquare
 public import Literature.GroupTheory.Alderliefste2612_01511Automorphisms
 public import Literature.GroupTheory.Alderliefste2612_01511ClassTwo
 public import Literature.GroupTheory.Alderliefste2612_01511Main
@@ -77,6 +78,7 @@ public import Literature.GroupTheory.Alderliefste2612_01511StrictImage
 public import Literature.GroupTheory.Alderliefste2612_01511Theorem2
 public import Literature.GroupTheory.Alderliefste2612_01511Words
 public import Literature.GroupTheory.Drinfeld1990LongueMarche
+public import Literature.LinearAlgebra.Alderliefste2612_01508FermatLattice
 public import Literature.NumberTheory.Alderliefste2612_00023LubinTateLattices
 public import Literature.NumberTheory.Alderliefste2612_00260DegreeTwo
 public import Literature.Order.Alderliefste2612_00411IntervalLogic
@@ -93,6 +95,7 @@ public import Literature.PursuingStacks.ContractibleModels
 public import Literature.PursuingStacks.DiskContractible
 public import Literature.PursuingStacks.DiskRealization
 public import Literature.PursuingStacks.DiskShapes
+public import Literature.PursuingStacks.EndomorphismMonoid
 public import Literature.PursuingStacks.ExactBoundaries
 public import Literature.PursuingStacks.Expansions
 public import Literature.PursuingStacks.FreeExtension
