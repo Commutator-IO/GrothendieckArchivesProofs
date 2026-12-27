@@ -49,9 +49,10 @@ the matrix of (96). `diag_congr` shows that with `(−1 0; 0 1)` as conjugating 
 `a`, one finds `−1` modulo 4 for every `ξ`; the two agree in the case of (109), `ξ ≡ −1`. This
 comparison is ours.
 
-## Not formalised
+## What is elsewhere
 
-The congruences modulo `Π̂₀` (108), and the group `ℰ` with its corollaries (page 607 and after).
+The congruence modulo `Π̂₀` (108) is `Folder140_3.lemme_p605`, in `Folder140_3EpsilonGL`; the group
+`ℰ` and its corollaries (page 601 and after) are in `Folder140_3Epsilon`.
 -/
 
 @[expose] public section
@@ -239,7 +240,7 @@ theorem proposition_p606_sign (π : R →+* ZMod 4) {c d : R} (ξ : Rˣ)
 
 /-- (109) of page 606: if moreover `μ = −(c² + cd + d²) ≡ 1` modulo 4, the case of the Lemme of
 page 605, then `a τ'(a)⁻¹ ≡ −1` modulo 4. The congruence (108) of the Lemme, modulo `Π̂₀`, whose
-sign `ε` is then `−1`, is not formalised. -/
+sign `ε` is then `−1`, is `lemme_p605`, in `Folder140_3EpsilonGL`. -/
 @[montpellier "140-3, 606"]
 theorem congr_neg_one (π : R →+* S) (h4 : (4 : S) = 0) {c d : R}
     (hμ : IsUnit (-(c ^ 2 + c * d + d ^ 2))) (hμ4 : π (-(c ^ 2 + c * d + d ^ 2)) = 1)
