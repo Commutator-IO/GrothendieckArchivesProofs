@@ -42,7 +42,8 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 [`Grothendieck/GroupTheory/Folder140_2.lean`](../../Grothendieck/GroupTheory/Folder140_2.lean) (`F140_2`) and
 [`Grothendieck/GroupTheory/Folder140_4.lean`](../../Grothendieck/GroupTheory/Folder140_4.lean) (`F140_4`),
 [`Grothendieck/GroupTheory/Folder140_1Groups.lean`](../../Grothendieck/GroupTheory/Folder140_1Groups.lean) (`F140_1G`),
-[`Grothendieck/GroupTheory/Folder140_2Klein.lean`](../../Grothendieck/GroupTheory/Folder140_2Klein.lean) (also `F140_2`) and
+[`Grothendieck/GroupTheory/Folder140_2Klein.lean`](../../Grothendieck/GroupTheory/Folder140_2Klein.lean) (also `F140_2`),
+[`Grothendieck/GroupTheory/Folder140_2Orders.lean`](../../Grothendieck/GroupTheory/Folder140_2Orders.lean) (also `F140_2`) and
 [`Grothendieck/GroupTheory/Folder141.lean`](../../Grothendieck/GroupTheory/Folder141.lean) (`F141`), and for the neighbouring folders of the
 same group the open problems of `OpenProblems/ModuliGalois.lean` (folder 143, `Out°_lac`).
 
@@ -88,7 +89,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 139–149 | Théorème, « Lemme fondamental », Théorème, Corollaire-Scholie: a finite group acting faithfully on a surface; fixed points ↔ conjugacy classes of splittings of `1 → π → ℰ → Γ → 1` | M | — | located via Kokuno, not checked |
 | 193, 197 | a direct automorphism of finite order normalising a loop subgroup is the identity; the normaliser of a finite subgroup of `Aut_lac(π)⁰` is its centraliser | M | — | located via Kokuno, not checked |
 | 212 | `Ũ_{g,ν}` simply connected; `B_{g,ν}/B°_{g,ν} ≃ Π_{g,ν}` | M | — | located via Kokuno, not checked |
-| 214 | « Théorème bien connu »: `2g + ν ≥ 3` ⇔ `(g, ν)` is not `(1,0), (0,0), (0,1), (0,2)` ⇔ `π₁(U_{g,ν})` non-abelian | E + M | — | checked; the arithmetic equivalence is E, the `π₁` one M |
+| 214 | « Théorème bien connu »: `2g + ν ≥ 3` ⇔ `(g, ν)` is not `(1,0), (0,0), (0,1), (0,2)` ⇔ `π₁(U_{g,ν})` non-abelian | E + M | — | checked; the arithmetic equivalence **done**: `F140_2.two_g_add_nu_iff`; the `π₁` one M |
 | 220 | « Théorème bien connu »: `Γ_{g,ν} ≃ Autext_lac(Π_{g,ν})` in the anabelian case (Dehn–Nielsen–Baer); Corollaire p. 221 | M | — | checked |
 | 226, 227 | `Γ⁺_{0,3} ≃ 𝔖₃`, `Γ_{0,3} ≃ 𝔖₃ × {±1}`, `Γ_{0,1} ≃ {±1}` | M | — | located via Kokuno, not checked |
 | 229 | the isotopy category of surfaces of type `(g, ν)` is equivalent to that of exterior loop groups of that type | M | — | located via Kokuno, not checked |
@@ -114,7 +115,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 505 | Proposition: `Γ_ℚ` acts faithfully on `Π̂′_{0,3}` | Ét | — | located via Kokuno, not checked |
 | 529 | Théorème: `Γ_ℚ` acts faithfully on `𝒯̂⁺_{1,1} = SL(2, ℤ)^` and on `𝒯̂⁺_{1,1}/±1`; Corollaire: `Γ_ℚ → Γ_{1,ν}` injective, hence isomorphisms | Ét | — | checked |
 | 532, 533 | Proposition and Corollaire: `Π₁(X, G; x) ≃ Π₁((Y, d), y)` for a discrete group acting properly on a surface | M | — | located via Kokuno, not checked |
-| 542, 543 | Proposition: exactly two critical orbits of `Γ_n` on `M_{1,1}[n]`, stabilisers `ℤ/4` and `ℤ/6`; Corollaire: in `Γ′_n`, `ℤ/2` and `ℤ/3` (margin restricts `n`) | E + Ét | `ModularGroup` | checked (p. 542); the orders of `S` and `ST` in `SL(2, ℤ/n)/±1` are E |
+| 542, 543 | Proposition: exactly two critical orbits of `Γ_n` on `M_{1,1}[n]`, stabilisers `ℤ/4` and `ℤ/6`; Corollaire: in `Γ′_n`, `ℤ/2` and `ℤ/3` (margin restricts `n`) | E + Ét | `ModularGroup` | checked (p. 542); the orders of `S` and `ST` **done**: `F140_2.orderOf_S` (4), `F140_2.orderOf_ST` (6), `F140_2.orderOf_mk_S` (2), `F140_2.orderOf_mk_ST` (3), `n ≥ 3` |
 | 551 | Proposition: the Klein four-group `V(I) ⊂ 𝔖_I` acts trivially on `M^!_{0,I}`, `card I = 4` (the cross-ratio is invariant under the double transpositions); Corollaire | E | no cross-ratio | checked; **done** on affine coordinates: `F140_2.inV_iff`, `F140_2.crossRatio_comp_of_inV`, `F140_2.corollaire_p551` |
 | 554, 555 | `U_{0,3} ≃ M_{1,1}[2]′` over `ℤ[1/2]` (Legendre), compatible with `𝔖₃` | M | — | located via Kokuno, not checked |
 | 556 | `π₁(M_{1,1})` is a central extension of `π₁(M′_{1,1})` by `{±1}` | Ét | — | located via Kokuno, not checked |

@@ -273,6 +273,7 @@ public import Grothendieck.GroupTheory.Folder133Groups
 public import Grothendieck.GroupTheory.Folder140_1Groups
 public import Grothendieck.GroupTheory.Folder140_2
 public import Grothendieck.GroupTheory.Folder140_2Klein
+public import Grothendieck.GroupTheory.Folder140_2Orders
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder141
 public import Grothendieck.GroupTheory.Folder71Hurwitz
