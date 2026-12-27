@@ -21,7 +21,14 @@ the transcription (`transcripts/77/batch-*.fr.tex` in the edition).
   (`margin_three`).
 * Page 5, the boxed formula: for `σ` of trace `0` with `σ² = 1`,
   `σ u* σ = (σ u σ)* = u - Tr(uσ) σ`, `u* = Tr(u) - u` (`reflection_formula`,
-  `reflection_formula'`); it sends `σ` to `-σ` (`reflection_self`).
+  `reflection_formula'`); it sends `σ` to `-σ` (`reflection_self`). Conjugation by
+  `σ = diag(1, -1)` has eigenvalues `1, -1`, each twice (`conj_diag`), and is not a reflection
+  `u ↦ u - ℓ(u) v` when `4 ≠ 0` (`conj_not_reflection`).
+* Pages 7–11, over a field, `ζ⁴ ≠ 1`: a nonzero ternary form quasi-invariant under the rotation
+  and the symmetry is invariant and is `C z² + D xy` (`quasi_invariant_ternary`,
+  `quasi_invariant_nondeg`); with the vertices on it, it is a multiple of `z² - xy`
+  (`circumscribed_unique`). On the square, `x² - y²` vanishes at the vertices and `xy` is `±1`
+  on the opposite pairs (`square_vertices`).
 * Page 10: the matrix of `Q = a z² + b xy` has determinant `-2ab²` (`det_Q`); the page's
   `δ(Q) = 2ab²` fails (`page10_fails`). `Q` takes the value `a + b` at the vertices
   `(ζⁱ, ζ⁻ⁱ, 1)` (`Q_vertex`).
@@ -29,6 +36,10 @@ the transcription (`transcripts/77/batch-*.fr.tex` in the edition).
   `Δ(ζ) = (α - 2)⁵ (α + 2)² α (α + 1)²`, `α = ζ + ζ⁻¹` (`det_five`).
 * Page 13: the homogenised principal form has determinant `-2(α + 2)` (`det_q0`); page 14:
   `x² + y² - αxy = (x - ζy)(x - ζ⁻¹y)` (`q0_factor`).
+* Page 17, over a field: binary quasi-invariant forms on the translations are multiples of `xy`
+  if `α` and `α² - 4` are invertible (`quasi_invariant_binary`); for `ζ² = -1`, of `xy`,
+  `x² + y²` or `x² - y²` (`quasi_invariant_square`), with the values `±2` and `0`
+  (`square_values`).
 * Page 18: the values of a conic through `s₀, s₁, s₋₁` at `s₂, s₋₂` (`conic_values`); if `1 + α`
   and `α` are invertible, a conic through the five vertices is `a q₀` (`conic_unique`); the
   page's condition « `α - 1` inversible » does not suffice (`page18_fails`, the triangle);
@@ -126,6 +137,200 @@ theorem reflection_self {p q r : R} (h : p ^ 2 + q * r = 1) :
   rw [ht, two_smul]
   abel
 
+/-- **Page 5.** Conjugation by `σ = diag(1, -1)` fixes `1` and `σ` and changes the sign of the
+matrices anticommuting with `σ`: its eigenvalues are `1` and `-1`, each twice. -/
+@[montpellier "77, 5"]
+theorem conj_diag (a b c d : R) :
+    !![1, 0; 0, -1] * !![a, b; c, d] * !![1, 0; 0, -1] = !![a, -b; -c, d] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+/-- **Page 5.** « ce n'est pas une réflexion de `M` »: if `4 ≠ 0`, conjugation by
+`σ = diag(1, -1)` is not of the form `u ↦ u - ℓ(u) v`, for any function `ℓ` and any `v`. -/
+@[montpellier "77, 5"]
+theorem conj_not_reflection (h4 : (4 : R) ≠ 0) :
+    ¬ ∃ (ℓ : Matrix (Fin 2) (Fin 2) R → R) (v : Matrix (Fin 2) (Fin 2) R), ∀ u,
+      !![1, 0; 0, -1] * u * !![1, 0; 0, -1] = u - ℓ u • v := by
+  rintro ⟨ℓ, v, h⟩
+  have h1 := h !![0, 1; 0, 0]
+  have h2 := h !![0, 0; 1, 0]
+  rw [conj_diag] at h1 h2
+  have e1 := congrFun (congrFun h1 0) 1
+  have e2 := congrFun (congrFun h1 1) 0
+  have e3 := congrFun (congrFun h2 1) 0
+  have e4 := congrFun (congrFun h2 0) 1
+  simp only [neg_zero, of_apply, cons_val', cons_val_one, cons_val_fin_one, cons_val_zero,
+    Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, zero_sub, zero_eq_neg] at e1 e2 e3 e4
+  apply h4
+  linear_combination (-(ℓ !![0, 0; 1, 0] * v 1 0)) * e1 + (ℓ !![0, 0; 1, 0] * v 0 1) * e2 -
+    2 * e3
+
+/-! ## Pages 7–11: quasi-invariant forms under the dihedral group
+
+Over a field `K` with `ζ ≠ 0`, in the diagonal coordinates of page 7: the rotation is
+`u(x, y, z) = (ζx, ζ⁻¹y, z)`, the symmetry `σ(x, y, z) = (y, x, z)`; a form `Q` is
+quasi-invariant if `Q ∘ u = λQ` and `Q ∘ σ = μQ`, invariant if `λ = μ = 1`. -/
+
+section Dihedral
+
+variable {K : Type*} [Field K]
+
+/-- The ternary quadratic form `A x² + B y² + C z² + D xy + E xz + F yz`. -/
+def tern (A B C D E F x y z : K) : K :=
+  A * x ^ 2 + B * y ^ 2 + C * z ^ 2 + D * x * y + E * x * z + F * y * z
+
+/-- The half-discriminant of `tern A B C D E F`: half the determinant of the matrix of its polar
+form. -/
+def ternDisc (A B C D E F : K) : K :=
+  4 * A * B * C + D * E * F - A * F ^ 2 - B * E ^ 2 - C * D ^ 2
+
+/-- The matrix of the polar form of `tern A B C D E F` has determinant `2 · ternDisc`. -/
+theorem det_tern (A B C D E F : K) :
+    !![2 * A, D, E; D, 2 * B, F; E, F, 2 * C].det = 2 * ternDisc A B C D E F := by
+  simp [det_fin_three, ternDisc]
+  ring
+
+/-- **Pages 7–8.** Let `ζ ≠ 0` with `ζ⁴ ≠ 1` (so `ζ ≠ ±1` and `ζ² ≠ -1`; `ζ³ = 1` is allowed, as
+on p. 8). A nonzero ternary form `Q` that is quasi-invariant under the rotation
+`u(x, y, z) = (ζx, ζ⁻¹y, z)` and the symmetry `σ(x, y, z) = (y, x, z)` (`Q ∘ u = λQ`,
+`Q ∘ σ = μQ`) is invariant (`λ = μ = 1`) and is `C z² + D xy`. -/
+@[montpellier "77, 7–8"]
+theorem quasi_invariant_ternary {ζ l m A B C D E F : K} (hζ : ζ ≠ 0) (h4 : ζ ^ 4 ≠ 1)
+    (hQ : A ≠ 0 ∨ B ≠ 0 ∨ C ≠ 0 ∨ D ≠ 0 ∨ E ≠ 0 ∨ F ≠ 0)
+    (hu : ∀ x y z, tern A B C D E F (ζ * x) (ζ⁻¹ * y) z = l * tern A B C D E F x y z)
+    (hσ : ∀ x y z, tern A B C D E F y x z = m * tern A B C D E F x y z) :
+    l = 1 ∧ m = 1 ∧ A = 0 ∧ B = 0 ∧ E = 0 ∧ F = 0 := by
+  have h2 : ζ ^ 2 ≠ 1 := fun h => h4 (by rw [show ζ ^ 4 = (ζ ^ 2) ^ 2 by ring, h, one_pow])
+  have h1 : ζ ≠ 1 := fun h => h2 (by rw [h, one_pow])
+  have hz : ζ * ζ⁻¹ = 1 := mul_inv_cancel₀ hζ
+  have u1 := hu 1 0 0; have u2 := hu 0 1 0; have u3 := hu 0 0 1
+  have u4 := hu 1 1 0; have u5 := hu 1 0 1; have u6 := hu 0 1 1
+  have s1 := hσ 1 0 0; have s2 := hσ 0 1 0; have s3 := hσ 0 0 1
+  have s4 := hσ 1 1 0; have s5 := hσ 1 0 1; have s6 := hσ 0 1 1
+  simp only [tern] at u1 u2 u3 u4 u5 u6 s1 s2 s3 s4 s5 s6
+  have eA : A * ζ ^ 2 = l * A := by linear_combination u1
+  have eB : B * ζ⁻¹ ^ 2 = l * B := by linear_combination u2
+  have eC : C = l * C := by linear_combination u3
+  have eD : D = l * D := by linear_combination u4 - u1 - u2 - D * hz
+  have eE : E * ζ = l * E := by linear_combination u5 - u1 - u3
+  have eF : F * ζ⁻¹ = l * F := by linear_combination u6 - u2 - u3
+  have fB : B = m * A := by linear_combination s1
+  have fA : A = m * B := by linear_combination s2
+  have fC : C = m * C := by linear_combination s3
+  have fD : D = m * D := by linear_combination s4 - s1 - s2
+  have fF : F = m * E := by linear_combination s5 - s1 - s3
+  have fE : E = m * F := by linear_combination s6 - s2 - s3
+  have hi2 : ζ⁻¹ ^ 2 ≠ 1 := by
+    rw [inv_pow]; exact fun h => h2 (by rw [inv_eq_one.mp h])
+  have hi1 : ζ⁻¹ ≠ 1 := fun h => h1 (inv_eq_one.mp h)
+  by_cases hCD : C ≠ 0 ∨ D ≠ 0
+  · have hl : l = 1 := by
+      rcases hCD with h | h
+      · exact (mul_left_eq_self₀.mp eC.symm).resolve_right h
+      · exact (mul_left_eq_self₀.mp eD.symm).resolve_right h
+    have hm : m = 1 := by
+      rcases hCD with h | h
+      · exact (mul_left_eq_self₀.mp fC.symm).resolve_right h
+      · exact (mul_left_eq_self₀.mp fD.symm).resolve_right h
+    subst hl hm
+    refine ⟨rfl, rfl, ?_, ?_, ?_, ?_⟩
+    · have : A * (ζ ^ 2 - 1) = 0 := by linear_combination eA
+      exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr h2)
+    · have : B * (ζ⁻¹ ^ 2 - 1) = 0 := by linear_combination eB
+      exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr hi2)
+    · have : E * (ζ - 1) = 0 := by linear_combination eE
+      exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr h1)
+    · have : F * (ζ⁻¹ - 1) = 0 := by linear_combination eF
+      exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr hi1)
+  · push Not at hCD
+    obtain ⟨rfl, rfl⟩ := hCD
+    exfalso
+    by_cases hA : A = 0
+    · have hB : B = 0 := by rw [fB, hA, mul_zero]
+      by_cases hE : E = 0
+      · have hF : F = 0 := by rw [fF, hE, mul_zero]
+        simp [hA, hB, hE, hF] at hQ
+      · have hm2 : m ^ 2 = 1 := by
+          have : E * (m ^ 2 - 1) = 0 := by linear_combination -fE - m * fF
+          exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hE)
+        have hF : F ≠ 0 := fun h => hE (by rw [fE, h, mul_zero])
+        have hl : l = ζ := by
+          have : E * (ζ - l) = 0 := by linear_combination eE
+          exact (sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hE)).symm
+        have : F * (ζ⁻¹ - l) = 0 := by linear_combination eF
+        have hl' := sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hF)
+        apply h2
+        rw [hl] at hl'
+        calc ζ ^ 2 = ζ * ζ := by ring
+          _ = ζ⁻¹ * ζ := by rw [hl']
+          _ = 1 := inv_mul_cancel₀ hζ
+    · have hm2 : m ^ 2 = 1 := by
+        have : A * (m ^ 2 - 1) = 0 := by linear_combination -fA - m * fB
+        exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hA)
+      have hm0 : m ≠ 0 := by rintro rfl; norm_num at hm2
+      have hB : B ≠ 0 := by rw [fB]; exact mul_ne_zero hm0 hA
+      have hl : l = ζ ^ 2 := by
+        have : A * (ζ ^ 2 - l) = 0 := by linear_combination eA
+        exact (sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hA)).symm
+      have : B * (ζ⁻¹ ^ 2 - l) = 0 := by linear_combination eB
+      have hl' := sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hB)
+      apply h4
+      rw [hl] at hl'
+      calc ζ ^ 4 = ζ ^ 2 * ζ ^ 2 := by ring
+        _ = ζ⁻¹ ^ 2 * ζ ^ 2 := by rw [hl']
+        _ = (ζ⁻¹ * ζ) ^ 2 := by ring
+        _ = 1 := by rw [inv_mul_cancel₀ hζ, one_pow]
+
+/-- **Pages 9–10, the square.** At the vertices `(±1, ±1)`, `x² - y² = (x - y)(x + y)` vanishes
+(the conic `x² - y² = 0` is the two diagonals) and `xy` takes the value `1` at
+`s₀ = (1, 1)`, `s₂ = (-1, -1)` and `-1` at `s₁ = (-1, 1)`, `s₃ = (1, -1)`. -/
+@[montpellier "77, 9–10"]
+theorem square_vertices (x y : R) (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) :
+    x ^ 2 - y ^ 2 = (x - y) * (x + y) ∧ x ^ 2 - y ^ 2 = 0 ∧
+      (1 : R) * 1 = 1 ∧ (-1 : R) * 1 = -1 ∧ (-1 : R) * -1 = 1 ∧ (1 : R) * -1 = -1 := by
+  refine ⟨by ring, by rw [hx, hy, sub_self], by ring, by ring, by ring, by ring⟩
+
+/-- **Page 10.** If `ζ⁴ - 1` is invertible, a quasi-invariant form that is non-degenerate
+(half-discriminant `≠ 0`) is invariant and is a combination of `z²` and `xy`. -/
+@[montpellier "77, 10"]
+theorem quasi_invariant_nondeg {ζ l m A B C D E F : K} (hζ : ζ ≠ 0) (h4 : ζ ^ 4 ≠ 1)
+    (hd : ternDisc A B C D E F ≠ 0)
+    (hu : ∀ x y z, tern A B C D E F (ζ * x) (ζ⁻¹ * y) z = l * tern A B C D E F x y z)
+    (hσ : ∀ x y z, tern A B C D E F y x z = m * tern A B C D E F x y z) :
+    l = 1 ∧ m = 1 ∧ ∀ x y z, tern A B C D E F x y z = C * z ^ 2 + D * x * y := by
+  have hQ : A ≠ 0 ∨ B ≠ 0 ∨ C ≠ 0 ∨ D ≠ 0 ∨ E ≠ 0 ∨ F ≠ 0 := by
+    by_contra h
+    push Not at h
+    obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := h
+    simp [ternDisc] at hd
+  obtain ⟨hl, hm, rfl, rfl, rfl, rfl⟩ := quasi_invariant_ternary hζ h4 hQ hu hσ
+  exact ⟨hl, hm, fun x y z => by simp only [tern]; ring⟩
+
+/-- **Pages 10–11, (8)–(9).** If `ζ⁴ - 1` is invertible, a non-degenerate quasi-invariant form
+vanishing at the vertices `(ζⁱ, ζ⁻ⁱ, 1)` is a nonzero multiple of `z² - xy`: the invariant
+circumscribed conic is unique. -/
+@[montpellier "77, 10–11"]
+theorem circumscribed_unique {ζ l m A B C D E F : K} (hζ : ζ ≠ 0) (h4 : ζ ^ 4 ≠ 1)
+    (hd : ternDisc A B C D E F ≠ 0)
+    (hu : ∀ x y z, tern A B C D E F (ζ * x) (ζ⁻¹ * y) z = l * tern A B C D E F x y z)
+    (hσ : ∀ x y z, tern A B C D E F y x z = m * tern A B C D E F x y z)
+    (hv : ∀ i : ℕ, tern A B C D E F (ζ ^ i) (ζ⁻¹ ^ i) 1 = 0) :
+    ∃ c : K, c ≠ 0 ∧ ∀ x y z, tern A B C D E F x y z = c * (z ^ 2 - x * y) := by
+  obtain ⟨-, -, hQ⟩ := quasi_invariant_nondeg hζ h4 hd hu hσ
+  have h0 := hv 0
+  rw [hQ] at h0
+  have hD : D = -C := by linear_combination h0
+  refine ⟨C, fun hC => hd ?_, fun x y z => by rw [hQ, hD]; ring⟩
+  have hQ' := quasi_invariant_ternary hζ h4 (by
+    by_contra h
+    push Not at h
+    obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := h
+    simp [ternDisc] at hd) hu hσ
+  obtain ⟨-, -, rfl, rfl, rfl, rfl⟩ := hQ'
+  simp [ternDisc, hC, hD]
+
+end Dihedral
+
 /-! ## Page 10: the invariant forms `a z² + b xy` -/
 
 /-- **Page 10, (5)–(6).** The matrix of `Q = a z² + b xy` written on the page has determinant
@@ -185,6 +390,92 @@ theorem q0_factor {ζ ζ' α : R} (h : ζ * ζ' = 1) (hα : α = ζ + ζ') (x y 
     x ^ 2 + y ^ 2 - α * x * y = (x - ζ * y) * (x - ζ' * y) := by
   subst hα
   linear_combination (-(y ^ 2)) * h
+
+/-! ## Page 17: quasi-invariant forms on the translations -/
+
+section Translations
+
+variable {K : Type*} [Field K]
+
+/-- The binary form `A x² + B y² + D xy` on the translations. -/
+def bin (A B D x y : K) : K := A * x ^ 2 + B * y ^ 2 + D * x * y
+
+/-- If `α = ζ + ζ⁻¹` and `α² - 4` are invertible, `ζ⁴ ≠ 1`. -/
+theorem zeta_four_ne_one {ζ : K} (hζ : ζ ≠ 0) (hα : ζ + ζ⁻¹ ≠ 0)
+    (hα4 : (ζ + ζ⁻¹) ^ 2 - 4 ≠ 0) : ζ ^ 4 ≠ 1 := by
+  intro h
+  have key : (ζ * (ζ + ζ⁻¹)) * (ζ ^ 2 * ((ζ + ζ⁻¹) ^ 2 - 4)) = (ζ ^ 4 - 1) * (ζ ^ 2 - 1) := by
+    field_simp
+    ring
+  rw [h, sub_self, zero_mul] at key
+  exact mul_ne_zero (mul_ne_zero hζ hα) (mul_ne_zero (pow_ne_zero 2 hζ) hα4) key
+
+/-- **Page 17.** If `α` and `α² - 4` are invertible, a nonzero binary form on the translations
+quasi-invariant under `u` and `σ` is a multiple of `xy` (and is invariant). -/
+@[montpellier "77, 17"]
+theorem quasi_invariant_binary {ζ l m A B D : K} (hζ : ζ ≠ 0) (hα : ζ + ζ⁻¹ ≠ 0)
+    (hα4 : (ζ + ζ⁻¹) ^ 2 - 4 ≠ 0) (hQ : A ≠ 0 ∨ B ≠ 0 ∨ D ≠ 0)
+    (hu : ∀ x y, bin A B D (ζ * x) (ζ⁻¹ * y) = l * bin A B D x y)
+    (hσ : ∀ x y, bin A B D y x = m * bin A B D x y) :
+    l = 1 ∧ m = 1 ∧ A = 0 ∧ B = 0 := by
+  have h := quasi_invariant_ternary (l := l) (m := m) (A := A) (B := B) (C := 0) (D := D) (E := 0)
+    (F := 0) hζ
+    (zeta_four_ne_one hζ hα hα4) (by tauto)
+    (fun x y z => by have := hu x y; simp only [tern, bin] at this ⊢; linear_combination this)
+    (fun x y z => by have := hσ x y; simp only [tern, bin] at this ⊢; linear_combination this)
+  exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩
+
+/-- **Page 17, the square `α = 0`.** If `ζ² = -1` and `2 ≠ 0`, a nonzero binary form
+quasi-invariant under `u` and `σ` is a multiple of `xy`, or of `x² + y²` or `x² - y²`. -/
+@[montpellier "77, 17"]
+theorem quasi_invariant_square {ζ l m A B D : K} (hζ : ζ ^ 2 = -1) (h2 : (2 : K) ≠ 0)
+    (hQ : A ≠ 0 ∨ B ≠ 0 ∨ D ≠ 0)
+    (hu : ∀ x y, bin A B D (ζ * x) (ζ⁻¹ * y) = l * bin A B D x y)
+    (hσ : ∀ x y, bin A B D y x = m * bin A B D x y) :
+    (A = 0 ∧ B = 0) ∨ (D = 0 ∧ (B = A ∨ B = -A)) := by
+  have hζ0 : ζ ≠ 0 := by rintro rfl; norm_num at hζ
+  have hi : ζ⁻¹ ^ 2 = -1 := by rw [inv_pow, hζ, inv_neg, inv_one]
+  have u1 := hu 1 0; have u2 := hu 0 1; have u3 := hu 1 1
+  have s1 := hσ 1 0; have s2 := hσ 0 1; have s3 := hσ 1 1
+  simp only [bin] at u1 u2 u3 s1 s2 s3
+  have hz : ζ * ζ⁻¹ = 1 := mul_inv_cancel₀ hζ0
+  have eA : -A = l * A := by linear_combination u1 - A * hζ
+  have eB : -B = l * B := by linear_combination u2 - B * hi
+  have eD : D = l * D := by linear_combination u3 - u1 - u2 - D * hz
+  have fB : B = m * A := by linear_combination s1
+  have fA : A = m * B := by linear_combination s2
+  by_cases hD : D = 0
+  · right
+    refine ⟨hD, ?_⟩
+    by_cases hA : A = 0
+    · exfalso
+      have hB : B = 0 := by rw [fB, hA, mul_zero]
+      tauto
+    · have hm2 : (m - 1) * (m + 1) = 0 := by
+        have : A * (m ^ 2 - 1) = 0 := by linear_combination -fA - m * fB
+        rw [← (mul_eq_zero.mp this).resolve_left hA]; ring
+      rcases mul_eq_zero.mp hm2 with h | h
+      · left; rw [fB, sub_eq_zero.mp h, one_mul]
+      · right; rw [fB, eq_neg_of_add_eq_zero_left h]; ring
+  · left
+    have hl : l = 1 := (mul_left_eq_self₀.mp eD.symm).resolve_right hD
+    subst hl
+    constructor
+    · have : 2 * A = 0 := by linear_combination -eA
+      exact (mul_eq_zero.mp this).resolve_left h2
+    · have : 2 * B = 0 := by linear_combination -eB
+      exact (mul_eq_zero.mp this).resolve_left h2
+
+/-- **Page 17.** If `ζ² = -1`, at the vertex `(ζⁱ, ζ⁻ⁱ)` the form `x² + y²` takes the value
+`2 (-1)ⁱ` (that is `2` and `α² - 2 = -2`) and `x² - y²` the value `0`. -/
+@[montpellier "77, 17"]
+theorem square_values {ζ : K} (hζ : ζ ^ 2 = -1) (i : ℕ) :
+    (ζ ^ i) ^ 2 + (ζ⁻¹ ^ i) ^ 2 = 2 * (-1) ^ i ∧ (ζ ^ i) ^ 2 - (ζ⁻¹ ^ i) ^ 2 = 0 := by
+  have hi : ζ⁻¹ ^ 2 = -1 := by rw [inv_pow, hζ, inv_neg, inv_one]
+  rw [← pow_mul, ← pow_mul, mul_comm i 2, pow_mul, pow_mul, hζ, hi]
+  constructor <;> ring
+
+end Translations
 
 /-! ## Page 18: conics circumscribed to a regular polygon -/
 
