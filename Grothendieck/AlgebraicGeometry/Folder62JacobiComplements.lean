@@ -245,8 +245,7 @@ theorem p78_zeros (L : PeriodPair) :
 
 /-- **Pages 68–69**: with `e₂ − e₁ = 1`, `sn ω₂ = 1` and `(ω₁, ω₂)` direct, the values
 `cn'ω₂ = −e^{η₂ω₂}/σ²ω₂`, `cn ω₃ = (i/k)e^{η₂ω₂}/σ²ω₂`, `dn'ω₃ = i e^{η₂ω₂}/σ²ω₂`,
-`dn ω₂ = e^{η₂ω₂}/σ²ω₂`, whose squares are `1 − k²`, `−(1 − k²)/k²`, `−(1 − k²)`, `1 − k²`. The
-transcription reads « `σ'ω₂` » in the denominators; it is `σ²ω₂`, as for `k` (`p70_sn₁`). -/
+`dn ω₂ = e^{η₂ω₂}/σ²ω₂`, whose squares are `1 − k²`, `−(1 − k²)/k²`, `−(1 − k²)`, `1 − k²`. -/
 @[montpellier "62, 68", montpellier "62, 69"]
 theorem p68_sigma_values (hL : IsLegendre L) (h1 : sn₁ L (hω₂ L) = 1)
     (h : 0 < (L.ω₂ / L.ω₁).im) {E : ℂ}
