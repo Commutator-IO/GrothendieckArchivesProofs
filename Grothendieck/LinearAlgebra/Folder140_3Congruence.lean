@@ -13,9 +13,9 @@ import Grothendieck.Attr
 # Folder 140-3, pages 604–607: the sign of `a τ'(a)⁻¹` modulo 4
 
 To decide whether an extension `ℰ` of order 8 is commutative, Grothendieck takes `a = τ' a₀` in
-`GL(2, ℤ̂)`, the product of `τ' = (0 1; 1 0)` and `a₀ = cρ + d`, with `ρ = (0 1; −1 1)`, and computes
-the sign to which `a τ'(a)⁻¹` is congruent (« C'est le moment de le calculer ! », page 606). Here
-`τ'(x)` is the conjugate `τ' x τ'⁻¹`.
+`GL(2, ℤ̂)`, the product of `τ' = (0 1; 1 0)` and `a₀ = cρ + d`, with `ρ = (0 1; −1 1)`, and
+computes the sign to which `a τ'(a)⁻¹` is congruent (« C'est le moment de le calculer ! »,
+page 606). Here `τ'(x)` is the conjugate `τ' x τ'⁻¹`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page

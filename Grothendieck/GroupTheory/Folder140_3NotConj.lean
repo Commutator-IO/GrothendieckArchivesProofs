@@ -119,7 +119,8 @@ lemma mem_map_centralizer {g : G} (hg : ∃ x : S, g * s * g⁻¹ = ((x * s * x�
 include hδ h in
 /-- The Proposition of page 537, in the setting of the header; `s` is `σ` (part 2°) or `ρ`
 (part 1°). The image `δ(Z_s)` contains `δ(Ker χ)`. It is equal to it if `s` and `s⁻¹` are not
-conjugate in `𝒢`; otherwise it is the whole image of `δ`. -/
+conjugate in `𝒢`; otherwise it is the whole image of `δ`. The « if and only if » of the page follows
+when `Ker χ` and `G` have different images, `γ''_{ρ,σ}` being of index 2 in `γ_{ρ,σ}`, (27). -/
 @[montpellier "140-3, 537"]
 theorem map_centralizer :
     χ.ker.map δ ≤ (Subgroup.centralizer {(s : G)}).map δ ∧
