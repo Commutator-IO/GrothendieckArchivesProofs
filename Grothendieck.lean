@@ -277,6 +277,7 @@ public import Grothendieck.NumberTheory.Folder78Table
 public import Grothendieck.NumberTheory.Folder78Triples
 public import Grothendieck.Order.Folder156_1
 public import Grothendieck.Order.Folder156_1Orientation
+public import Grothendieck.Order.Folder156_1Moebius
 public import Grothendieck.Order.Folder156_1Completions
 public import Grothendieck.Order.Folder156_1Finish
 public import Grothendieck.Order.Folder156_2
