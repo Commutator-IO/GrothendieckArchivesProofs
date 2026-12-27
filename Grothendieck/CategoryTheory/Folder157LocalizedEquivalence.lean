@@ -25,6 +25,12 @@ Moreover (p. 67), for a full subcategory `C'_0` of `C'` through which `p` factor
 with the localizer `W'_0` induced by `W'`, `p_0` and `φ_0 = φ|C'_0` also induce quasi-inverse
 equivalences: `lemme_p66_sub`.
 
+**Théorème-emballage** (p. 86), its formal skeleton (`emballage`): a full subcategory `F` of
+`C`, with the induced localiser, receiving a functor `Φ : C → C` joined to the identity by an
+arrow in `W`; the inclusion `F → C` induces an equivalence of the localized categories. The page
+applies it to `C = Cat_{/S}` and `F` containing `Fib_0 S`, `Parf S` or `Cofib_0 S`; these
+categories are not defined here.
+
 A localizer is a `MorphismProperty`, a functor compatible with the localizers a
 `LocalizerMorphism`, and the localized categories are any localizations `L`, `L'`.
 -/
@@ -124,6 +130,59 @@ theorem lemme_p66_sub (p : LocalizerMorphism W W') (φ : LocalizerMorphism W' W)
       (hF.map_preimage (X := 𝟭 _) (Y := (locFromSub φ P).functor ⋙ (locToSub p P hp).functor)
         (whiskerLeft P.ι v))
     change W' (P.ι.map _)
+    simp only [whiskeringRight_obj_obj, whiskeringRight_obj_map, whiskerRight_app,
+      whiskerLeft_app] at this
+    rw [this]
+    exact hv _
+
+/-- The inclusion of a full subcategory `F = P` of `C`, with the induced (« grossier »)
+localiser. -/
+@[simps]
+def locIncl (W : MorphismProperty C) (P : ObjectProperty C) :
+    LocalizerMorphism (W.inverseImage P.ι) W where
+  functor := P.ι
+  map _ _ _ hf := hf
+
+/-- `Φ : C → C` with values in `P`, as a functor `C → P`. -/
+@[simps]
+def locLift {W : MorphismProperty C} (P : ObjectProperty C) (Φ : C ⥤ C)
+    (hΦ : ∀ X, P (Φ.obj X)) (hΦW : ∀ ⦃X Y : C⦄ (f : X ⟶ Y), W f → W (Φ.map f)) :
+    LocalizerMorphism W (W.inverseImage P.ι) where
+  functor := P.lift Φ hΦ
+  map _ _ f hf := hΦW f hf
+
+/-- **Théorème-emballage** (p. 86), its formal skeleton: let `F = P` be a full subcategory of
+`C` (`Cat_{/S}` on the page) with the induced localiser, and `Φ : C → C` a functor compatible
+with `W`, with values in `F`, joined to the identity by an arrow in `W` argument by argument
+(on the page `p_0 Φ_0`, with values in `Fib_0 S`, and the arrow `α : id → p_0 Φ_0` of his
+p. 29). Then the inclusion `F → C` induces an equivalence of the localized categories, with
+quasi-inverse induced by `Φ`. -/
+@[montpellier "157-2, 86"]
+theorem emballage {W : MorphismProperty C} (P : ObjectProperty C) (Φ : C ⥤ C)
+    (hΦ : ∀ X, P (Φ.obj X)) (hΦW : ∀ ⦃X Y : C⦄ (f : X ⟶ Y), W f → W (Φ.map f))
+    (h : LinkedIn W Φ (𝟭 C)) (L : C ⥤ D) [L.IsLocalization W]
+    (L' : P.FullSubcategory ⥤ D') [L'.IsLocalization (W.inverseImage P.ι)] :
+    Nonempty ((locIncl W P).localizedFunctor L' L ⋙ (locLift P Φ hΦ hΦW).localizedFunctor L L' ≅
+        𝟭 D') ∧
+      Nonempty ((locLift P Φ hΦ hΦW).localizedFunctor L L' ⋙ (locIncl W P).localizedFunctor L' L ≅
+        𝟭 D) := by
+  refine lemme_p66 (locIncl W P) (locLift P Φ hΦ hΦW) ?_ h L' L
+  have hF := P.fullyFaithfulι.whiskeringRight P.FullSubcategory
+  rcases h with ⟨v, hv⟩ | ⟨v, hv⟩
+  · refine Or.inl ⟨hF.preimage (whiskerLeft P.ι v), fun X => ?_⟩
+    have := congrArg (fun t => t.app X)
+      (hF.map_preimage (X := (locIncl W P).functor ⋙ (locLift P Φ hΦ hΦW).functor) (Y := 𝟭 _)
+        (whiskerLeft P.ι v))
+    change W (P.ι.map _)
+    simp only [whiskeringRight_obj_obj, whiskeringRight_obj_map, whiskerRight_app,
+      whiskerLeft_app] at this
+    rw [this]
+    exact hv _
+  · refine Or.inr ⟨hF.preimage (whiskerLeft P.ι v), fun X => ?_⟩
+    have := congrArg (fun t => t.app X)
+      (hF.map_preimage (X := 𝟭 _) (Y := (locIncl W P).functor ⋙ (locLift P Φ hΦ hΦW).functor)
+        (whiskerLeft P.ι v))
+    change W (P.ι.map _)
     simp only [whiskeringRight_obj_obj, whiskeringRight_obj_map, whiskerRight_app,
       whiskerLeft_app] at this
     rw [this]
