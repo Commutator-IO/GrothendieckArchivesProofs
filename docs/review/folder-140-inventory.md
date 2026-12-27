@@ -52,6 +52,8 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 [`Grothendieck/GroupTheory/Folder140_4Covering.lean`](../../Grothendieck/GroupTheory/Folder140_4Covering.lean) (`F140_4C`),
 [`Grothendieck/GroupTheory/Folder140_4RealCovering.lean`](../../Grothendieck/GroupTheory/Folder140_4RealCovering.lean) (`F140_4R`, namespace `Grothendieck.Folder140_4RealCovering`),
 [`Grothendieck/GroupTheory/Folder140_4RealExtensions.lean`](../../Grothendieck/GroupTheory/Folder140_4RealExtensions.lean) (also `F140_4R`),
+[`Grothendieck/GroupTheory/Folder140_4Lifts.lean`](../../Grothendieck/GroupTheory/Folder140_4Lifts.lean) (`F140_4L`),
+[`Grothendieck/AlgebraicGeometry/Folder140_2Teichmuller.lean`](../../Grothendieck/AlgebraicGeometry/Folder140_2Teichmuller.lean) (`F140_2M`),
 [`Grothendieck/GroupTheory/Folder140_4Preimages.lean`](../../Grothendieck/GroupTheory/Folder140_4Preimages.lean) (`F140_4P`),
 [`Grothendieck/GroupTheory/Folder140_4PuncturedTorus.lean`](../../Grothendieck/GroupTheory/Folder140_4PuncturedTorus.lean) (`F140_4U`),
 [`Grothendieck/GroupTheory/Folder140_4Nielsen.lean`](../../Grothendieck/GroupTheory/Folder140_4Nielsen.lean) (`F140_4N`),
@@ -131,7 +133,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 220 | « Théorème bien connu »: `Γ_{g,ν} ≃ Autext_lac(Π_{g,ν})` in the anabelian case (Dehn–Nielsen–Baer); Corollaire p. 221 | M | — | checked |
 | 226, 227 | `Γ⁺_{0,3} ≃ 𝔖₃`, `Γ_{0,3} ≃ 𝔖₃ × {±1}`, `Γ_{0,1} ≃ {±1}` | M | — | checked; **done** for `Γ_{0,3}` in algebraic form only, `Autext_lac(Π_{0,3}) ≃ 𝔖₃ × {±1}` for the discrete group (Folder140_2DiscreteLac.lean, `F140_2D`): `F140_2D.autextLacEquiv`, `F140_2D.autextLacPlusEquiv`; the identification of p. 220 and `Γ_{0,1}` not formalised |
 | 229 | the isotopy category of surfaces of type `(g, ν)` is equivalent to that of exterior loop groups of that type | M | — | located via Kokuno, not checked |
-| 256 | Teichmüller space `M̃_{g,ν} ≃ ℂ^{3g−3+ν}` | M | — | located via Kokuno, not checked |
+| 256 | « Théorème (Teichmüller) »: the Teichmüller space `M̃_{g,ν}` is homeomorphic to `ℂ^μ`, `μ = 3g−3+ν` for `2g + ν ≥ 3`, `μ = 3g−3+(ν+δ)` in general, `δ` the dimension of the group of automorphisms; p. 257, (82) `μ = 1` for `(1,0)`, `μ = 0` for `(0,2)`, `(0,1)`, `(0,0)`; p. 257, Corollaire: for `2g + ν ≥ 3`, `A°_{g,ν}` acts freely on `E_g`, a torsor over `M̃_{g,ν}` | M | `UpperHalfPlane` | checked; **partly done**, for the type `(1, 1)` only, with the space of the complex tori `ℂ/𝔓` provided with a direct basis of `𝔓` in place of the page's quotient `E_g/A°_{g,ν}` (Folder140_2Teichmuller.lean, `F140_2M`): `F140_2M.teichmuller_one_one`, `F140_2M.teichHomeo`, `F140_2M.marked_iso_iff`, `F140_2M.LinStruct.homeo`, and p. 257, `F140_2M.marked_iso_origin`; that the two spaces agree, the general case and the Corollaire are not formalised |
 | 285 | Conjecture: an exterior action of a finite group on a loop group comes from a surface | M | — | located via Kokuno, not checked |
 | 303 | Théorème: `π₀(SA_{g,ν}) ≃ SΓ^{!+}_{g,ν}`, `(SA_{g,ν})⁰` ∞-connected | M | — | located via Kokuno, not checked |
 | 340, 355 | the « conjecture fondamentale »: the arithmetic groups `Γ_{g,ν}` are `Gal(ℚ̄/ℚ)` | Ét | `OpenProblems/ModuliGalois.lean` (folder 143 form) | checked (step 5); recorded in `OpenProblems/LongueMarche.lean` (step 4) |
@@ -159,7 +161,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 551 | Proposition: the Klein four-group `V(I) ⊂ 𝔖_I` acts trivially on `M^!_{0,I}`, `card I = 4` (the cross-ratio is invariant under the double transpositions); Corollaire | E | no cross-ratio | checked; **done** on affine coordinates: `F140_2.inV_iff`, `F140_2.crossRatio_comp_of_inV`, `F140_2.corollaire_p551` |
 | 554, 555 | `U_{0,3} ≃ M_{1,1}[2]′` over `ℤ[1/2]` (Legendre), compatible with `𝔖₃` | M | — | located via Kokuno, not checked |
 | 556 | `π₁(M_{1,1})` is a central extension of `π₁(M′_{1,1})` by `{±1}` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
-| 562 | `M̃_{1,1} ≃ 𝔼¹_ℤ` (the `j`-line) | M | — | located via Kokuno, not checked |
+| 562 | (54) unique isomorphism `M̃_{1,1} ≃ 𝔼¹_ℤ` (the `j`-line, coarse moduli) for which the curves with group of automorphisms `ℤ/6`, `ℤ/4` at `0`, `2^a·3^b` | M | `J` of folder 62 | checked; **partly done**, for the complex points only: `F140_2M.coarseHomeo`, `F140_2M.moduliEquiv`, `F140_2M.torusEquiv_mk`, `F140_2M.j_special` (`a = 6`; `b = 3` is in a margin of the page and proved p. 563); neither the uniqueness nor anything over `ℤ` |
 | 567 | Proposition: `Ker(SL(2, ℤ/4) → SL(2, ℤ/2)) ≃ 𝔰𝔩(2, 𝔽₂)` (trace-zero matrices), with the action of `SL(2, 𝔽₂)`; `±1` ↔ scalars; the quotient `SΓ′_{4,2}`, of order 4, is `𝔽₂²` | E | `Matrix.SpecialLinearGroup` | checked; **done**: `F140_2.sGammaEquiv` (`A ↦ 1 + 2Ã`), `F140_2.card_sGamma42`, `F140_2.liftM_conj`, `F140_2.liftM_eq_pm_one_iff`, `F140_2.quotEquiv`, `F140_2.card_quot` |
 
 ## Folder 140-3 (G. 293–650, part II, « Variations sur l'équation des lacets »)
@@ -220,6 +222,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 184 (G. 740) | (4): `𝔖⁺_{0,3} ≃ Sl(2, ℤ)/{±1} ≃ Π₁(U_{0,3}(ℂ), 𝔖₃; −j̄)`; its centre is trivial | E + M | `Monoid.Coprod`, `Matrix.ProjectiveSpecialLinearGroup`; formal-papers' PaperLib | checked; **done** for the first isomorphism and the centre: `F140_4.s03EquivPSL`, `F140_4.center_S03` (Folder140_4PSL.lean, from PaperLib's `ModularGroup.psl2zCoprodEquiv`); the fundamental groupoid not formalised |
 | 185 | Lemme: if `Π ⊲ 𝔖⁺_{0,3} = ⟨ρ, σ ∣ ρ³ = σ² = 1⟩` with quotient `𝔖₃`, then `Π = Π_{0,3}`; more precisely every surjection `𝔖⁺_{0,3} → 𝔖₃` is the canonical one up to an automorphism of `𝔖₃` | E | `Monoid.Coprod`, `PresentedGroup` | checked; **done**: `F140_4.lemme_p185` (up to an inner automorphism), `F140_4.ker_eq_of_surjective` |
 | 193–221 | modular multiplicities over `ℚ` and `ℤ`; axioms of Galois–Teichmüller structures; quasi-unipotent homomorphisms | R | — | located via Kokuno, not checked |
+| 224–226 | (4) the group `G^∼` of the lifts to the coverings of the circles attached to the points of `I`; (6) `1 → T₀^I → G^∼ → G → 1`, a covering; Proposition, `X` compact: (7), its homomorphism to the extension `Sp 𝒯(X, S)` of `𝒯(X, S)` | M | `IsQuotientCoveringMap` | checked; **done** for (4), (6) and the two remarks « NB », `G` acting on `I × 𝕌`, and `I` finite for the covering (Folder140_4Lifts.lean, `F140_4L`): `F140_4L.Lifts.kerEquiv`, `F140_4L.Lifts.torsor`, `F140_4L.Lifts.conj_deck`, `F140_4L.Lifts.isQuotientCoveringMap_proj`, `F140_4L.Lifts.tendsto_nhds_iff`, `F140_4L.Lifts.existsUnique_lift`, `F140_4L.slrtEquiv`; the surface and the Proposition not formalised |
 | 228 | Proposition: `SL(2, ℝ)^∼` is 1-connected, homeomorphic to `ℝ³` | M | no universal cover of `SL(2, ℝ)`; `IsCoveringMap`, `IsQuotientCoveringMap.fundamentalGroupEquiv` | checked; **done** (Folder140_4RealCovering.lean, `F140_4R`), `SL(2, ℝ)^∼` being the group of the pairs of a matrix and a lift of its action on the circle, with the topology of p. 225 (`F140_4R.tendsto_nhds_iff`): `F140_4R.coords`, `F140_4R.homeomorph_R3`, `F140_4R.simplyConnected`; (12), `F140_4R.relation_12`; the extension (14) is a covering, `F140_4R.kerEquiv`, `F140_4R.isCoveringMap_projR`; p. 229, `SL(2, ℝ) ≃ 𝕌 × ℝ²` and the homotopy equivalence (15), `F140_4R.iwasawa`, `F140_4R.rotEquiv`; `π₁(SL(2, ℝ)) ≃ ℤ`, `F140_4R.pi1Equiv`; the extension (13) of `GL(2, ℝ)^{±1}`, as an extension of abstract groups, `F140_4R.kerEquivG`, `F140_4R.projG_surjective` (Folder140_4RealExtensions.lean) |
 | 229–231 | Cor. 1, 2; Proposition: inverse images of `L_ρ ≃ ℤ/6`, `L_σ ≃ ℤ/4` in `GL(2, ℤ)^∼`; Corollaire: lifts with `ρ̃³ = σ̃⁻²` | M | — | checked; **done** for the relations (20), p. 231, and the extension (16), p. 230 (Folder140_4Covering.lean, `F140_4C`): `F140_4C.relations_20`, `F140_4C.eq_of_relations_20`, `F140_4C.ker_proj`, `F140_4C.proj_surjective`, and for the torsor of p. 231, `F140_4C.torsor_17` (with `−3n` in (18), where the page has `3n`: `F140_4C.torsor_18_fails`); for the rest in Folder140_4RealExtensions.lean: Cor. 1, `F140_4R.cor1`, `F140_4R.cor1_equiv`; the centre `ω₀^ℤ`, `F140_4R.center_eq`; Cor. 2, `F140_4R.cor2`; `GL(2, ℤ)^∼` and `SL(2, ℤ)^∼` as inverse images, `F140_4R.glEquiv`, `F140_4R.slEquiv`; the inverse images of `L_ρ`, `L_σ`, `F140_4R.comap_Lrho`, `F140_4R.comap_Lsigma`; p. 231, margin, `ρ̃` and `σ̃` as the only generators over `ρ` and `σ`: `F140_4P.eq_of_generator` (Folder140_4Preimages.lean) |
 | 233 | Théorème: `SL(2, ℤ)^∼` has the presentation `⟨ρ̃, σ̃ ∣ ρ̃³σ̃² = 1⟩` | M | `F140_1M.slPresentation` | checked; **done**, `SL(2, ℤ)^∼` being defined by the lifts to `ℝ` of the action on the circle, as in (4), p. 225: `F140_4C.slPresentation25`, `F140_4C.relations_24` |
@@ -249,11 +252,11 @@ Located through the edition's transcription and reading `transcripts/141/141.mod
 | Folder | E | E + other | Ét | M | R | lines | checked on the facsimile |
 |---|---|---|---|---|---|---|---|
 | 140-1 | 11 | 0 | 0 | 4 | 3 | 18 | 12 |
-| 140-2 | 4 | 2 | 14 | 22 | 5 | 47 | 22 |
+| 140-2 | 4 | 2 | 14 | 22 | 5 | 47 | 24 |
 | 140-3 | 8 | 2 | 1 | 17 | 2 | 30 | 17 |
-| 140-4 | 5 | 2 | 2 | 12 | 4 | 25 | 15 |
+| 140-4 | 5 | 2 | 2 | 13 | 4 | 26 | 16 |
 | 141 | 5 | 0 | 1 | 2 | 2 | 10 | 7 |
-| total | 33 | 6 | 18 | 57 | 16 | 130 | 73 |
+| total | 33 | 6 | 18 | 58 | 16 | 131 | 76 |
 
 « E + other » are lines whose statement has an elementary part (E) and a part that needs a missing library or the étale `π₁`; « checked » counts the lines read at least in part. The lines group what a page or a run
 of pages states; a run of pages summarised in one line was located via Kokuno and not read

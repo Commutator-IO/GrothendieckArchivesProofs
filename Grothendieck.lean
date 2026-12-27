@@ -48,6 +48,8 @@ public import Grothendieck.AlgebraicGeometry.Folder13Connections
 public import Grothendieck.AlgebraicGeometry.Folder13DoubleLattices
 public import Grothendieck.AlgebraicGeometry.Folder13Hodge
 public import Grothendieck.AlgebraicGeometry.Folder140_1
+public import Grothendieck.AlgebraicGeometry.Folder140_2Teichmuller
+public import Grothendieck.AlgebraicGeometry.Folder140_2Tori
 public import Grothendieck.AlgebraicGeometry.Folder146
 public import Grothendieck.AlgebraicGeometry.Folder146Regular
 public import Grothendieck.AlgebraicGeometry.Folder147
@@ -341,6 +343,7 @@ public import Grothendieck.GroupTheory.Folder140_3Reflections
 public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Covering
+public import Grothendieck.GroupTheory.Folder140_4Lifts
 public import Grothendieck.GroupTheory.Folder140_4Nielsen
 public import Grothendieck.GroupTheory.Folder140_4PSL
 public import Grothendieck.GroupTheory.Folder140_4Preimages
@@ -362,6 +365,7 @@ public import Grothendieck.GroupTheory.Folder71Hurwitz
 public import Grothendieck.GroupTheory.Folder76FiniteGroups
 public import Grothendieck.GroupTheory.Folder83Braids
 public import Grothendieck.GroupTheory.Folder83SL2
+public import Grothendieck.GroupTheory.Folder88HalfPlane
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder133Witt
