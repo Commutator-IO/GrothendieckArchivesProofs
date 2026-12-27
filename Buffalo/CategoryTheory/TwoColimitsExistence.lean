@@ -249,10 +249,11 @@ theorem exists_isTwoColimit_of_small {D : ShapeClass.{v, t}} (hD : D.IsSmall)
     exists_isBicolimitD_of_small hD hH Φ i fun k => (hi k).conditionG
   exact ⟨X, _, _, h.isTwoColimit hΦ, h', hG⟩
 
-/-- 4gynb9uTEE4-7050 (1:57:30) [prop] The case of a common base `I`, for a small class `D` and under
-(H): if the transition functors `Φ(k) ⥤ Φ(l)` are compatible with the bases `i k : I → Φ(k)` and if
-the diagram is connected, then `I → X` satisfies condition (G) in the 2-colimit `X`, which is
-algebraic. (That `I` itself is a base of `X` is not proved here.)
+/-- 4gynb9uTEE4-7050 (1:57:30) [prop, partial] The case of a common base `I`: if the transition
+functors `Φ(k) ⥤ Φ(l)` are compatible with functions `i k : I → Φ(k)` which satisfy condition (G),
+for instance bases, and if the diagram is connected, then `I → X` satisfies condition (G) in the
+2-colimit `X`. (That `I` itself is a base of `X` is not proved here. That `X` exists and is
+algebraic, for a small class `D` and under (H), is `exists_isTwoColimit_of_small`.)
 
 It is also 4gynb9uTEE4-451 (0:07:31) [prop, partial], if « strictly cogenerating » is read as
 condition (G), generation under iterated limits. -/
@@ -402,10 +403,10 @@ theorem isTwoSum_isEquivalence {X : Type u} [Category.{v} X] {G : Grothendieck (
     exact ⟨⟨r, hr⟩, ⟨Pi.isoMk fun α => ObjectProperty.isoMk _
       (Functor.associator _ _ _ ≪≫ isoWhiskerLeft _ e ≪≫ famDescIso _ α)⟩⟩⟩
 
-/-- PqCQM3Pcl6Q-33138 (9:12:18) [def] For a small class `D` and under (H), the product of a small
-family of algebraic theories, with bases `i α : I α → R α`, is algebraic: it is represented by the
-2-sum `X`, which exists and is algebraic, and `∐ I α → X` satisfies condition (G). (That `∐ I α`
-itself is a base of `X`, in the sense of the transfinite sequences, is not proved here.) -/
+/-- PqCQM3Pcl6Q-33138 (9:12:18) [def, partial] For a small class `D` and under (H), the product of a
+small family of algebraic theories, with bases `i α : I α → R α`, is algebraic: it is represented by
+the 2-sum `X`, which exists and is algebraic, and `∐ I α → X` satisfies condition (G). (That
+`∐ I α` itself is a base of `X`, in the sense of the transfinite sequences, is not proved here.) -/
 @[buffalo "PqCQM3Pcl6Q-33138"]
 theorem exists_twoSum_of_small {D : ShapeClass.{v, t}} (hD : D.IsSmall)
     (hH : HypothesisH.{v, t, v, u} D) {ι : Type v} (R : ι → Type u) [∀ α, Category.{v} (R α)]

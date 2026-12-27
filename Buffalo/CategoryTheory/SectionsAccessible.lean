@@ -429,7 +429,7 @@ variable {J : Type w} [SmallCategory J] (F : LocallyDiscrete J ⥤ᵖ Cat.{w, u}
   [∀ {i j : J} (f : i ⟶ j), (transition F f).IsAccessible.{w}]
 
 /-- 4gynb9uTEE4-4931 (1:22:11) [prop] If `F → I` is fibred over `I` small, with accessible fibres
-and transition functors, ... the category of all sections is accessible. (Here `I = Jᵒᵖ`, and the
+and transition functors, the category of all sections is accessible. (Here `I = Jᵒᵖ`, and the
 fibred category is given by a pseudofunctor.) -/
 @[buffalo "4gynb9uTEE4-4931"]
 theorem sections_isAccessibleCategory : IsAccessibleCategory.{w} (Sections F) :=

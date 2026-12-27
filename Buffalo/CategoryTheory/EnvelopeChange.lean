@@ -224,7 +224,7 @@ theorem exists_isRelativeEnvelope_of_small [Small.{w} L₀] [Small.{w} M₀]
   · intro r r' hr hr'
     exact (hb r r').comp (h.bijective C r r' hr hr')
 
-/-- 4gynb9uTEE4-10240 (2:50:40) [prop] The restriction to `Cat_D` of an algebraic theory on
+/-- 4gynb9uTEE4-10240 (2:50:40) [prop, partial] The restriction to `Cat_D` of an algebraic theory on
 `Cat_{D₀}` is algebraic, for a small subfamily `D₀` of `D` and a class `D` for which the free
 constructions exist: if `R` is algebraic in `Cat_{D₀}`, there is `R'`, algebraic in `Cat_D`, with
 `Hom_D(R', C) ≌ Hom_{D₀}(R, C)` for every `C` in `Cat_D`. (The lecture does not suppose `D₀`
