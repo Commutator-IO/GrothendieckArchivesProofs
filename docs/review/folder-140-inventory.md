@@ -38,7 +38,9 @@ scheme and no outer Galois action; free groups (`FreeGroup`, `IsFreeGroup`) with
 [`Grothendieck/AlgebraicGeometry/Folder140_1.lean`](../../Grothendieck/AlgebraicGeometry/Folder140_1.lean)
 (`F140_1` below, namespace `Grothendieck.Folder140_1`) and, from step 3,
 [`Grothendieck/LinearAlgebra/Folder140_3.lean`](../../Grothendieck/LinearAlgebra/Folder140_3.lean)
-(`F140_3`, namespace `Grothendieck.Folder140_3`), and for the neighbouring folders of the
+(`F140_3`, namespace `Grothendieck.Folder140_3`),
+[`Grothendieck/GroupTheory/Folder140_2.lean`](../../Grothendieck/GroupTheory/Folder140_2.lean) (`F140_2`) and
+[`Grothendieck/GroupTheory/Folder140_4.lean`](../../Grothendieck/GroupTheory/Folder140_4.lean) (`F140_4`), and for the neighbouring folders of the
 same group the open problems of `OpenProblems/ModuliGalois.lean` (folder 143, `Out°_lac`).
 
 ## Folder 140-1 (draft, 36 pages)
@@ -114,7 +116,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 554, 555 | `U_{0,3} ≃ M_{1,1}[2]′` over `ℤ[1/2]` (Legendre), compatible with `𝔖₃` | M | — | located via Kokuno, not checked |
 | 556 | `π₁(M_{1,1})` is a central extension of `π₁(M′_{1,1})` by `{±1}` | Ét | — | located via Kokuno, not checked |
 | 562 | `M̃_{1,1} ≃ 𝔼¹_ℤ` (the `j`-line) | M | — | located via Kokuno, not checked |
-| 567 | Proposition: `Ker(SL(2, ℤ/4) → SL(2, ℤ/2)) ≃ 𝔰𝔩(2, 𝔽₂)` (trace-zero matrices), with the action of `SL(2, 𝔽₂)`; `±1` ↔ scalars; the quotient `SΓ′_{4,2}`, of order 4, is `𝔽₂²` | E | `Matrix.SpecialLinearGroup` | checked; to formalise |
+| 567 | Proposition: `Ker(SL(2, ℤ/4) → SL(2, ℤ/2)) ≃ 𝔰𝔩(2, 𝔽₂)` (trace-zero matrices), with the action of `SL(2, 𝔽₂)`; `±1` ↔ scalars; the quotient `SΓ′_{4,2}`, of order 4, is `𝔽₂²` | E | `Matrix.SpecialLinearGroup` | checked; **done**: `F140_2.sGammaEquiv` (`A ↦ 1 + 2Ã`), `F140_2.card_sGamma42`, `F140_2.liftM_conj`, `F140_2.liftM_eq_pm_one_iff`, `F140_2.quotEquiv`, `F140_2.card_quot` |
 
 ## Folder 140-3 (G. 293–650, part II, « Variations sur l'équation des lacets »)
 
@@ -157,7 +159,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 13, 15 | Proposition and Corollaire: `S₀ = V(n)`, extension of `𝔼¹_U → G_U` | M | — | located via Kokuno, not checked |
 | 31 | Théorème: schematic envelope of a metabelian discrete group | M | — | located via Kokuno, not checked |
 | 56 | Proposition: the functions `ν₂`, `ν₃`, `ε₃` on `𝕆_{12}^*` | M | — | located via Kokuno, not checked |
-| 65 | Proposition: the tower `SL(2, ℤ) ⊃ Π[2] ⊃ Π₀ ⊃ Π₀₀` (indices 6, 2, 3); `SL(2, ℤ/12) ≃ SL(2, ℤ/4) × SL(2, ℤ/3)`, of order `48 × 24`, and the tower of orders `8 × 24`, `4 × 24`, `4 × 8`; (117 a) `𝔰𝔩(2, 𝔽₂) ≃ Ker(SL(2, ℤ/4) → SL(2, ℤ/2))` | E | `Matrix.SpecialLinearGroup`, CRT | checked; to formalise |
+| 65 | Proposition: the tower `SL(2, ℤ) ⊃ Π[2] ⊃ Π₀ ⊃ Π₀₀` (indices 6, 2, 3); `SL(2, ℤ/12) ≃ SL(2, ℤ/4) × SL(2, ℤ/3)`, of order `48 × 24`, and the tower of orders `8 × 24`, `4 × 24`, `4 × 8`; (117 a) `𝔰𝔩(2, 𝔽₂) ≃ Ker(SL(2, ℤ/4) → SL(2, ℤ/2))` | E | `Matrix.SpecialLinearGroup`, CRT | checked; **done** for `SL(2, ℤ/12)`: `F140_4.sl12Equiv`, `F140_4.card_sl4`, `F140_4.card_sl3`, `F140_4.card_sl12`; (117 a) is `F140_2.sGammaEquiv`; the towers not formalised |
 | 66 | Corollaire: `GL(2, ℤ) → GL(2, ℤ/12)/…` | R | — | located via Kokuno, not checked |
 | 80, 81 | Proposition and Corollaires 1–4 on `G^♮_{ρ,σ}`, `N_ρ`, exact sequence (172) | M | — | located via Kokuno, not checked |
 | 108–117 | extensions `𝔖⁺/μ` of `𝔖₃` by `M`: split, splittings a torsor under `M`; `G_{ρ,σ}` of `𝕆_{12}^* × H⁺` by `M` not split | M | — | located via Kokuno, not checked |
@@ -166,7 +168,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 148 | Proposition and Corollaires: `𝒥⁰ = 𝔾_m^{{0,1,∞}}/𝔾_m`; the unique `𝔖₃`-compatible `ψ : U_{0,3} → 𝒥⁰` | M | — | located via Kokuno, not checked |
 | 173–178 | Fermat via the non-existence of splittings other than those at infinity, through nilpotent approximations of `π₁` | Ét | — | checked (p. 173) |
 | 183–189 | « ∀ L-groupe » from a finite group acting on a surface; centraliser conditions | R | — | located via Kokuno, not checked |
-| 185 (G. 740) | Lemme: if `Π ⊲ 𝔖⁺_{0,3} = ⟨ρ, σ ∣ ρ³ = σ² = 1⟩` with quotient `𝔖₃`, then `Π = Π_{0,3}`; more precisely every surjection `𝔖⁺_{0,3} → 𝔖₃` is the canonical one up to an automorphism of `𝔖₃` | E | `Monoid.Coprod`, `PresentedGroup` | checked; to formalise |
+| 185 (G. 740) | Lemme: if `Π ⊲ 𝔖⁺_{0,3} = ⟨ρ, σ ∣ ρ³ = σ² = 1⟩` with quotient `𝔖₃`, then `Π = Π_{0,3}`; more precisely every surjection `𝔖⁺_{0,3} → 𝔖₃` is the canonical one up to an automorphism of `𝔖₃` | E | `Monoid.Coprod`, `PresentedGroup` | checked; **done**: `F140_4.lemme_p185` (up to an inner automorphism), `F140_4.ker_eq_of_surjective` |
 | 193–221 | modular multiplicities over `ℚ` and `ℤ`; axioms of Galois–Teichmüller structures; quasi-unipotent homomorphisms | R | — | located via Kokuno, not checked |
 | 228 | Proposition: `SL(2, ℝ)^∼` is 1-connected, homeomorphic to `ℝ³` | M | no universal cover of `SL(2, ℝ)` | checked |
 | 229–231 | Cor. 1, 2; Proposition: inverse images of `L_ρ ≃ ℤ/6`, `L_σ ≃ ℤ/4` in `GL(2, ℤ)^∼`; Corollaire: lifts with `ρ̃³ = σ̃²` | M | — | checked (p. 231) |
