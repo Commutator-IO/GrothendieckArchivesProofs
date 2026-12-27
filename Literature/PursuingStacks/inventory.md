@@ -26,7 +26,8 @@ quotation marks are Grothendieck's terms.
 * **Machine transcription.** The statements were located directly in the arXiv source, whose
   section labels make the machine transcription in KokunoYumeto/grothendieck-montpellier-archive
   unnecessary for this step; nothing here rests on it.
-* **Library versions.** Mathlib `6c9a0a0` and lean-pool `107e1d5`, the pins of `lake-manifest.json`.
+* **Library versions.** Mathlib `6c9a0a0` and lean-pool `107e1d5`; `lake-manifest.json` now pins
+  lean-pool at `b3398b6`, where the modules used here are unchanged.
 
 ## Vocabulary and what already exists
 

@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Grothendieck.CategoryTheory.Folder114
+public import LeanPool.FundamentalLocalizers.Duality
 public import Mathlib.CategoryTheory.Comma.Arrow
 public import Mathlib.CategoryTheory.Adjunction.Comma
 public import Mathlib.CategoryTheory.Comma.Over.Basic
@@ -30,6 +31,10 @@ object are `W`-aspherical), and `Tordu f` commutes with both.
 * `prop2_p100`: `W f ↔ W f.op`.
 * `theoremeA_dual`: LC with the categories `c\A` under objects (the page: « L4 bis implique
   l'axiome dual »), and `aspherique_op_iff`.
+
+lean-pool's `FundamentalLocalizers` has these results, adapted from this file, for classes of
+arrows of `Cat`; `isBasicLocalizer_enCat` translates `LocalisateurFondamental` into its axioms,
+and `theoremeA_dual` and `aspherique_op_iff` are quoted from it.
 -/
 
 @[expose] public section
@@ -42,6 +47,26 @@ universe u
 
 variable {W : ClasseDeFoncteurs.{u}}
 
+/-! ### The localisers of lean-pool
+
+lean-pool states LA–LC on a `MorphismProperty Cat` (`IsBasicLocalizer`); the proofs below that
+quote `LeanPool.FundamentalLocalizers` go through this translation. -/
+
+/-- A class of functors, as a class of arrows of `Cat`. -/
+def enCat (W : ClasseDeFoncteurs.{u}) : MorphismProperty Cat.{u, u} := fun _ _ f => W f.toFunctor
+
+/-- LA–LC, as lean-pool states them. -/
+theorem isBasicLocalizer_enCat {W : ClasseDeFoncteurs.{u}} (hW : LocalisateurFondamental W) :
+    LeanPool.HomotopyTheoryOfCategories.IsBasicLocalizer (enCat W) where
+  containsIdentities := ⟨fun X => hW.id_mem X⟩
+  twoOutOfThree :=
+    { comp_mem f g := hW.comp_mem f.toFunctor g.toFunctor
+      of_postcomp f g := hW.of_comp_right f.toFunctor g.toFunctor
+      of_precomp f g := hW.of_comp_left f.toFunctor g.toFunctor }
+  retract i r h := hW.retract i.toFunctor r.toFunctor (congrArg Cat.Hom.toFunctor h)
+  aspherical_of_hasTerminal A _ := hW.final A
+  of_slices F G := hW.theoremeA F G
+
 section Adjonctions
 
 variable (hW : LocalisateurFondamental W)
@@ -49,13 +74,8 @@ include hW
 
 /-- A left adjoint is in `W` (LB and LC). -/
 theorem mem_of_isLeftAdjoint {A B : Type u} [Category.{u} A] [Category.{u} B] {F : A ⥤ B}
-    {G : B ⥤ A} (adj : F ⊣ G) : W F := by
-  refine hW.theoremeA F (𝟭 B) fun b => ?_
-  have : HasTerminal (CostructuredArrow (F ⋙ 𝟭 B) b) :=
-    (mkTerminalOfRightAdjoint G adj b).hasTerminal
-  have : HasTerminal (CostructuredArrow (𝟭 B) b) :=
-    (CostructuredArrow.mkIdTerminal (S := 𝟭 B) (Y := b)).hasTerminal
-  exact hW.of_comp_right _ (Functor.star _) (hW.final _) (hW.final _)
+    {G : B ⥤ A} (adj : F ⊣ G) : W F :=
+  LeanPool.FundamentalLocalizers.functor_mem_of_adjunction (isBasicLocalizer_enCat hW) adj
 
 end Adjonctions
 
@@ -159,19 +179,13 @@ include hW
 /-- A category `C` with an endofunctor `Φ` receiving arrows `id → Φ` and `T → Φ` (`T` an
 object) is `W`-aspherical. -/
 theorem aspherique_of_contraction {C : Type u} [Category.{u} C] (T : C) (Φ : C ⥤ C)
-    (η : 𝟭 C ⟶ Φ) (κ : (Functor.const C).obj T ⟶ Φ) : Aspherique W C := by
-  have h1 : W Φ := (mem_iff_of_natTrans hW η).1 (hW.id_mem C)
-  have h2 : W (Functor.star C ⋙ (Functor.const (Discrete PUnit.{u + 1})).obj T) :=
-    (mem_iff_of_natTrans hW κ).2 h1
-  exact hW.retract ((Functor.const (Discrete PUnit.{u + 1})).obj T) (Functor.star C)
-    (Functor.punit_ext' _ _) h2
+    (η : 𝟭 C ⟶ Φ) (κ : (Functor.const C).obj T ⟶ Φ) : Aspherique W C :=
+  LeanPool.FundamentalLocalizers.isAspherical_of_contraction (isBasicLocalizer_enCat hW) T Φ η κ
 
 /-- A category with an initial object is `W`-aspherical. -/
 theorem aspherique_of_initial (A : Type u) [Category.{u} A] [HasInitial A] :
     Aspherique W A :=
-  aspherique_of_contraction hW (⊥_ A) (𝟭 A) (𝟙 _)
-    { app _ := initial.to _
-      naturality _ _ _ := initial.hom_ext _ _ }
+  LeanPool.FundamentalLocalizers.isAspherical_of_hasInitial (isBasicLocalizer_enCat hW) A
 
 end Contraction
 
@@ -360,30 +374,11 @@ theorem source_mem (A : Type u) [Category.{u} A] : W (source A) := by
 /-- **Proposition 2** of p. 100: `f ∈ W ⟺ f^o ∈ W`, for `W` fundamental. -/
 @[montpellier "157-2, 100"]
 theorem prop2_p100 {X Y : Type u} [Category.{u} X] [Category.{u} Y] (f : X ⥤ Y) :
-    W f ↔ W f.op := by
-  have hc : cible X ⋙ f = Tordu.map f ⋙ cible Y := rfl
-  have hs : source X ⋙ f.op = Tordu.map f ⋙ source Y := rfl
-  have key : W f ↔ W (Tordu.map f) := by
-    constructor
-    · intro h
-      have := hW.comp_mem _ _ (cible_mem hW X) h
-      rw [hc] at this
-      exact hW.of_comp_right _ _ (cible_mem hW Y) this
-    · intro h
-      have := hW.comp_mem _ _ h (cible_mem hW Y)
-      rw [← hc] at this
-      exact hW.of_comp_left _ _ (cible_mem hW X) this
-  have key' : W f.op ↔ W (Tordu.map f) := by
-    constructor
-    · intro h
-      have := hW.comp_mem _ _ (source_mem hW X) h
-      rw [hs] at this
-      exact hW.of_comp_right _ _ (source_mem hW Y) this
-    · intro h
-      have := hW.comp_mem _ _ h (source_mem hW Y)
-      rw [← hs] at this
-      exact hW.of_comp_left _ _ (source_mem hW X) this
-  exact key.trans key'.symm
+    W f ↔ W f.op :=
+  (LeanPool.FundamentalLocalizers.mem_iff_of_comm_sq (isBasicLocalizer_enCat hW) (Tordu.map f)
+    (cible X) (cible Y) f rfl (cible_mem hW X) (cible_mem hW Y)).symm.trans
+    (LeanPool.FundamentalLocalizers.mem_iff_of_comm_sq (isBasicLocalizer_enCat hW) (Tordu.map f)
+      (source X) (source Y) f.op rfl (source_mem hW X) (source_mem hW Y))
 
 end Prop2
 
@@ -395,33 +390,17 @@ include hW
 /-- The dual of LC (theorem A over a base, with the categories under objects): for
 `v : A → B` over `w : B → C`, if every `c\A → c\B` is in `W`, then `v` is. -/
 theorem theoremeA_dual {A B C : Type u} [Category.{u} A] [Category.{u} B] [Category.{u} C]
-    (v : A ⥤ B) (w : B ⥤ C) (h : ∀ c : C, W (StructuredArrow.pre c v w)) : W v := by
-  refine (prop2_p100 hW v).2 (hW.theoremeA v.op w.op fun c' => ?_)
-  have e1 : W (StructuredArrow.toCostructuredArrow (v ⋙ w) c'.unop) :=
-    mem_of_isLeftAdjoint hW (structuredArrowOpEquivalence (v ⋙ w) c'.unop).toAdjunction
-  have e2 : W (StructuredArrow.toCostructuredArrow w c'.unop) :=
-    mem_of_isLeftAdjoint hW (structuredArrowOpEquivalence w c'.unop).toAdjunction
-  have sq : (StructuredArrow.pre c'.unop v w).op ⋙ StructuredArrow.toCostructuredArrow w c'.unop =
-      StructuredArrow.toCostructuredArrow (v ⋙ w) c'.unop ⋙
-        CostructuredArrow.pre v.op w.op c' := rfl
-  have h1 := hW.comp_mem _ _ ((prop2_p100 hW _).1 (h c'.unop)) e2
-  rw [sq] at h1
-  exact hW.of_comp_left _ _ e1 h1
+    (v : A ⥤ B) (w : B ⥤ C) (h : ∀ c : C, W (StructuredArrow.pre c v w)) : W v :=
+  LeanPool.FundamentalLocalizers.mem_of_structuredArrow (isBasicLocalizer_enCat hW) v w h
 
 /-- The category `(Discrete PUnit)^o` is `W`-aspherical. -/
 theorem aspherique_punit_op : Aspherique W (Discrete PUnit.{u + 1})ᵒᵖ :=
-  aspherique_of_contraction hW (Opposite.op ⟨⟨⟩⟩) (𝟭 _) (𝟙 _)
-    { app X := Quiver.Hom.op (⟨Subsingleton.elim _ _⟩ : X.unop ⟶ ⟨⟨⟩⟩)
-      naturality _ _ _ := Quiver.Hom.unop_inj (Subsingleton.elim _ _) }
+  LeanPool.FundamentalLocalizers.isAspherical_punit_op (isBasicLocalizer_enCat hW)
 
 /-- `A` is `W`-aspherical iff `A^o` is. -/
 theorem aspherique_op_iff (A : Type u) [Category.{u} A] :
-    Aspherique W A ↔ Aspherique W Aᵒᵖ := by
-  have e : Functor.star Aᵒᵖ = (Functor.star A).op ⋙ Functor.star _ := Functor.punit_ext' _ _
-  unfold Aspherique
-  rw [prop2_p100 hW, e]
-  exact ⟨fun h => hW.comp_mem _ _ h (aspherique_punit_op hW),
-    fun h => hW.of_comp_right _ _ (aspherique_punit_op hW) h⟩
+    Aspherique W A ↔ Aspherique W Aᵒᵖ :=
+  LeanPool.FundamentalLocalizers.isAspherical_op_iff (isBasicLocalizer_enCat hW) A
 
 end Dual
 

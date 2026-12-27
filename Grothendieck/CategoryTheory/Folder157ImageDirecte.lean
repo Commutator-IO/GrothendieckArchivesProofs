@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Grothendieck.CategoryTheory.Folder157EquivalencesSurS
+public import LeanPool.FundamentalLocalizers.OverBase
 import Grothendieck.Attr
 
 /-!
@@ -24,6 +25,7 @@ The page proves it through the cartesian squares of p. 189 (`_{s\}S' → S'` ove
 Here, for `s` in `S` and `t = (s', s → f(s'))` in `_{s\}S'`, the colocalised category of `_{s\}X`
 over `_{s\}S'` at `t` is identified with `_{s'\}X` (`StructuredArrow.preEquivalence`), and LC
 dual (`theoremeA_dual`) over `_{s\}S'` concludes.
+This proof is in lean-pool's `FundamentalLocalizers.OverBase`, adapted from this file.
 -/
 
 @[expose] public section
@@ -42,29 +44,13 @@ include hW
 
 /-- **Théorème 1** (p. 190), `W^d`: a `W`-equivalence colocal over `S'` is colocal over `S`. -/
 @[montpellier "157-2, 190"]
-theorem theoreme1_colocale (h : EquivColocale W u p) : EquivColocale W u (p ⋙ f) := fun s => by
-  refine theoremeA_dual hW (StructuredArrow.pre s u (p ⋙ f)) (StructuredArrow.pre s p f)
-    fun t => ?_
-  have hi : W (StructuredArrow.preEquivalenceInverse (u ⋙ p) t) :=
-    mem_of_isLeftAdjoint hW (StructuredArrow.preEquivalence (u ⋙ p) t).symm.toAdjunction
-  have hj : W (StructuredArrow.preEquivalenceInverse p t) :=
-    mem_of_isLeftAdjoint hW (StructuredArrow.preEquivalence p t).symm.toAdjunction
-  exact (carre_iff hW (StructuredArrow.pre t.right u p)
-    (StructuredArrow.preEquivalenceInverse (u ⋙ p) t)
-    (StructuredArrow.preEquivalenceInverse p t) _ rfl hi hj).1 (h t.right)
+theorem theoreme1_colocale (h : EquivColocale W u p) : EquivColocale W u (p ⋙ f) :=
+  LeanPool.FundamentalLocalizers.IsColocalEquivalence.comp (isBasicLocalizer_enCat hW) f h
 
 /-- **Théorème 1** (p. 190), `W^g`: « dualement », a `W`-equivalence local over `S'` is local
 over `S`. -/
 @[montpellier "157-2, 190"]
-theorem theoreme1_locale (h : EquivLocale W u p) : EquivLocale W u (p ⋙ f) := fun s => by
-  refine hW.theoremeA (CostructuredArrow.pre u (p ⋙ f) s) (CostructuredArrow.pre p f s)
-    fun t => ?_
-  have hi : W (CostructuredArrow.preEquivalence.inverse (u ⋙ p) t) :=
-    mem_of_isLeftAdjoint hW (CostructuredArrow.preEquivalence (u ⋙ p) t).symm.toAdjunction
-  have hj : W (CostructuredArrow.preEquivalence.inverse p t) :=
-    mem_of_isLeftAdjoint hW (CostructuredArrow.preEquivalence p t).symm.toAdjunction
-  exact (carre_iff hW (CostructuredArrow.pre u p t.left)
-    (CostructuredArrow.preEquivalence.inverse (u ⋙ p) t)
-    (CostructuredArrow.preEquivalence.inverse p t) _ rfl hi hj).1 (h t.left)
+theorem theoreme1_locale (h : EquivLocale W u p) : EquivLocale W u (p ⋙ f) :=
+  LeanPool.FundamentalLocalizers.IsLocalEquivalence.comp (isBasicLocalizer_enCat hW) f h
 
 end Grothendieck.Folder157
