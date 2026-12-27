@@ -53,6 +53,15 @@ namespace Grothendieck.Folder88.Maps
 
 open CategoryTheory
 
+theorem image_trans {X Y Z : Type*} [MetricSpace X] [MetricSpace Y] [MetricSpace Z] (e : X ≃ᵢ Y)
+    (f : Y ≃ᵢ Z) (T : Set X) : e.trans f '' T = f '' (e '' T) :=
+  Set.image_comp f e T
+
+theorem image_symm_of_eq {X Y : Type*} [MetricSpace X] [MetricSpace Y] {e : X ≃ᵢ Y} {T : Set X}
+    {T' : Set Y} (h : e '' T = T') : e.symm '' T' = T := by
+  subst h
+  exact e.toEquiv.symm_image_image T
+
 variable {p q : ℕ} {hp : p ≠ 1} {hq : q ≠ 1} {X : Type} [MetricSpace X]
 
 /-- A normalised standard geodesic map of the type of `S`: a surface `Y` with a graph and a set of
@@ -87,7 +96,7 @@ instance (S : MirrorSystem (coxMatrix hp hq) X) : Category (GeodesicMap S) where
     φ '' A.graph = B.graph ∧ φ '' A.vertices = B.vertices}
   id A := ⟨IsometryEquiv.refl _, Set.image_id _, Set.image_id _⟩
   comp f g := ⟨f.val.trans g.val, by
-    rw [IsometryEquiv.coe_trans, Set.image_comp, Set.image_comp, f.property.1, f.property.2]
+    rw [image_trans, image_trans, f.property.1, f.property.2]
     exact g.property⟩
   id_comp _ := rfl
   comp_id _ := rfl
@@ -97,7 +106,7 @@ instance (S : MirrorSystem (coxMatrix hp hq) X) : Category (GeodesicMap S) where
 group. -/
 instance : Category (StandardMap p q) where
   Hom A B := A.flags →[Carto] B.flags
-  id A := MulActionHom.id Carto
+  id _ := MulActionHom.id Carto
   comp f g := g.comp f
   id_comp _ := rfl
   comp_id _ := rfl
@@ -111,6 +120,9 @@ theorem StandardMap.isConnected (A : StandardMap p q) : IsConnected A.flags := b
   obtain ⟨g, rfl⟩ := (gammaPQ_isConnected p q).exists_smul x y
   exact ⟨g, (map_smul f g x).symm⟩
 
+/-- The equivariant map of a morphism of standard maps. -/
+def StandardMap.toHom {A B : StandardMap p q} (f : A ⟶ B) : A.flags →[Carto] B.flags := f
+
 variable {S : MirrorSystem (coxMatrix hp hq) X}
 
 /-- The bi-flags of a geodesic map: the isometries from the standard one. -/
@@ -122,10 +134,10 @@ namespace GeodesicMap
 variable (A : GeodesicMap S)
 
 /-- The composite of a bi-flag with an element of `Γ_{p,q}`. -/
-def Flag.move {A : GeodesicMap S} (e : A.Flag) (γ : GammaPQ p q) : A.Flag :=
+noncomputable def Flag.move {A : GeodesicMap S} (e : A.Flag) (γ : GammaPQ p q) : A.Flag :=
   ⟨(geoAct S γ).trans e.val, by
     have h := preserves_geoAct S γ
-    rw [IsometryEquiv.coe_trans, Set.image_comp, Set.image_comp, h.1, h.2]
+    rw [image_trans, image_trans, h.1, h.2]
     exact e.property⟩
 
 theorem Flag.move_apply {A : GeodesicMap S} (e : A.Flag) (γ : GammaPQ p q) (x : X) :
@@ -133,7 +145,7 @@ theorem Flag.move_apply {A : GeodesicMap S} (e : A.Flag) (γ : GammaPQ p q) (x :
 
 /-- The cartographic group acts on the bi-flags through `Γ_{p,q}`, by composition on the right with
 the inverse. -/
-instance : MulAction Carto A.Flag where
+noncomputable instance : MulAction Carto A.Flag where
   smul g e := e.move (QuotientGroup.mk' _ g)⁻¹
   one_smul e := Subtype.ext <| IsometryEquiv.ext fun x => by
     change e.val (geoAct S _ x) = _
@@ -153,15 +165,12 @@ theorem flag_equiv (hf : IsFull hp hq S) (hS : S.IsTame) :
   · refine Subtype.ext (IsometryEquiv.ext fun x => ?_)
     rw [smul_gammaPQ, mul_inv_rev, Flag.move_apply, geoAct_mul]
     rfl
-  · refine inv_injective (hS.injective _ (IsometryEquiv.ext fun x => e.injective ?_))
+  · refine inv_injective (hS.injective (coxSystem hp hq)
+      (IsometryEquiv.ext fun x => e.injective ?_))
     exact DFunLike.congr_fun (congrArg Subtype.val hab) x
-  · have hinv : ∀ (T : Set X) (T' : Set A.surface), e '' T = T' → e.symm '' T' = T := by
-      rintro T _ rfl
-      rw [← Set.image_comp, ← IsometryEquiv.coe_trans, IsometryEquiv.self_trans_symm,
-        IsometryEquiv.coe_refl, Set.image_id]
-    obtain ⟨γ, hγ⟩ := hf (e'.val.trans e.symm) ⟨by
-      rw [IsometryEquiv.coe_trans, Set.image_comp, e'.property.1, hinv _ _ he.1], by
-      rw [IsometryEquiv.coe_trans, Set.image_comp, e'.property.2, hinv _ _ he.2]⟩
+  · obtain ⟨γ, hγ⟩ := hf (e'.val.trans e.symm) ⟨by
+      rw [image_trans, e'.property.1, image_symm_of_eq he.1], by
+      rw [image_trans, e'.property.2, image_symm_of_eq he.2]⟩
     refine ⟨γ⁻¹, Subtype.ext (IsometryEquiv.ext fun x => ?_)⟩
     change e (geoAct S γ⁻¹⁻¹ x) = _
     rw [inv_inv, ← hγ]
@@ -171,11 +180,12 @@ end GeodesicMap
 
 /-- « Oubli de la métrique »: the functor which sends a geodesic map to its set of bi-flags. -/
 @[montpellier "88, 13"]
-def forget (hf : IsFull hp hq S) (hS : S.IsTame) : GeodesicMap S ⥤ StandardMap p q where
+noncomputable def forget (hf : IsFull hp hq S) (hS : S.IsTame) :
+    GeodesicMap S ⥤ StandardMap p q where
   obj A := ⟨A.Flag, A.flag_equiv hf hS⟩
   map {A B} φ :=
     { toFun := fun e => ⟨e.val.trans φ.val, by
-        rw [IsometryEquiv.coe_trans, Set.image_comp, Set.image_comp, e.property.1, e.property.2]
+        rw [image_trans, image_trans, e.property.1, e.property.2]
         exact φ.property⟩
       map_smul' := fun _ _ => rfl }
   map_id _ := rfl
@@ -185,22 +195,20 @@ theorem forget_isEquivalence_of_isFull (hf : IsFull hp hq S) (hS : S.IsTame) :
     (forget hf hS).IsEquivalence where
   faithful.map_injective {A B φ ψ} h := by
     obtain ⟨e, he⟩ := A.exists_isometry
-    have h1 := congrArg Subtype.val (DFunLike.congr_fun h (⟨e, he⟩ : A.Flag))
+    have h1 := congrArg Subtype.val 
+      (DFunLike.congr_fun (congrArg StandardMap.toHom h) (⟨e, he⟩ : A.Flag))
     refine Subtype.ext (IsometryEquiv.ext fun x => ?_)
     obtain ⟨x, rfl⟩ := e.surjective x
     exact DFunLike.congr_fun h1 x
-  full.map_surjective {A B} f := by
+  full.map_surjective {A B} f' := by
+    let f : A.Flag →[Carto] B.Flag := StandardMap.toHom f'
     obtain ⟨e, he⟩ := A.exists_isometry
     let e₀ : A.Flag := ⟨e, he⟩
     let e₁ : B.Flag := f e₀
-    have hinv : ∀ (T : Set X) (T' : Set A.surface), e '' T = T' → e.symm '' T' = T := by
-      rintro T _ rfl
-      rw [← Set.image_comp, ← IsometryEquiv.coe_trans, IsometryEquiv.self_trans_symm,
-        IsometryEquiv.coe_refl, Set.image_id]
     let φ : A ⟶ B := ⟨e.symm.trans e₁.val, by
-      rw [IsometryEquiv.coe_trans, Set.image_comp, Set.image_comp, hinv _ _ he.1, hinv _ _ he.2]
+      rw [image_trans, image_trans, image_symm_of_eq he.1, image_symm_of_eq he.2]
       exact e₁.property⟩
-    refine ⟨φ, hom_eq_of_apply_eq ((forget hf hS).obj A).isConnected (x := e₀) ?_⟩
+    refine ⟨φ, hom_eq_of_apply_eq (f' := f) ((forget hf hS).obj A).isConnected (x := e₀) ?_⟩
     refine Subtype.ext (IsometryEquiv.ext fun x => ?_)
     exact congrArg e₁.val (e.symm_apply_apply x)
   essSurj.mem_essImage B := by
@@ -213,10 +221,10 @@ theorem forget_isEquivalence_of_isFull (hf : IsFull hp hq S) (hS : S.IsTame) :
     refine ⟨A, ⟨⟨g.comp f', f.comp g', ?_, ?_⟩⟩⟩
     · refine MulActionHom.ext fun x => ?_
       change f (Function.surjInv hg.2 (g (Function.surjInv hf'.2 x))) = x
-      rw [Function.leftInverse_surjInv hg, Function.surjInv_eq]
+      exact (congrArg f (Function.leftInverse_surjInv hg _)).trans (Function.surjInv_eq hf'.2 x)
     · refine MulActionHom.ext fun x => ?_
       change g (Function.surjInv hf'.2 (f (Function.surjInv hg.2 x))) = x
-      rw [Function.leftInverse_surjInv hf', Function.surjInv_eq]
+      exact (congrArg g (Function.leftInverse_surjInv hf' _)).trans (Function.surjInv_eq hg.2 x)
 
 /-- **Corollary of page 13**, for a fixed type `(p, q)` with `p, q ≠ 1` and `(p, q) ≠ (∞, 2)`:
 forgetting the metric is an equivalence of categories, from the geodesic maps isometric to the
