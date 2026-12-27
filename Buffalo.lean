@@ -148,6 +148,8 @@ public import Buffalo.CategoryTheory.ToposTwoLimits
 public import Buffalo.CategoryTheory.ToposExactness
 public import Buffalo.CategoryTheory.ToposGiraud
 public import Buffalo.CategoryTheory.ToposInduced
+public import Buffalo.CategoryTheory.ToposGiraudLocal
+public import Buffalo.CategoryTheory.ToposGiraudConverse
 public import Buffalo.Topology.EtaleSpaces
 public import Buffalo.Topology.EtaleSheafTopos
 public import Buffalo.Topology.EquivariantEtale
