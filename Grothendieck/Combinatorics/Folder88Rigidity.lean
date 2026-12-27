@@ -11,7 +11,49 @@ import Mathlib.Tactic.LinearCombination
 import Grothendieck.Attr
 
 /-!
-HEADER
+# Folder 88, pages 12 and 13: the isometries of the geodesic maps
+
+Pages 12 and 13 state three things on the standard geodesic maps: b) two of them which are
+isomorphic are so by a unique similarity in each isotopy class of isomorphisms; c) the group of the
+isometries of such a map acts properly; and, as a corollary, that forgetting the metric is an
+equivalence of categories. All three depend on the determination of the isometries of one map.
+
+## Main results
+
+* `isFull`: for `p, q ≠ 1` and `(p, q) ≠ (∞, 2)`, an isometry of the sphere, the plane or the
+  half-plane which preserves the graph `K₀` and the set `S₀` of the vertices is given by an element
+  of `Γ_{p,q}`. `IsFull.equiv`: so `Γ_{p,q}` is the group of the isometries of the map.
+* `IsFull.properly`: c) of page 13 for this group.
+* `p13_properly_fails`: c) is false for `(∞, 2)`.
+
+`Folder88Forget` deduces the equivalence of categories.
+
+## Where the page differs
+
+Read on the facsimile, pages 12 to 14. The types `(2, ∞)` and `(∞, 2)` are written above the line in
+the Euclidean list (b) of page 14. The map `C_{∞,2}` is a family of parallel lines in the plane,
+without vertices. The translations along the lines are isometries of the map, isotopic to the
+identity among them: b), c) and the corollary of page 13 are false for this map, and the remark that
+the edges have the same length, which is used to normalise the metric, has no meaning for it. They
+are true for all the other types with `p, q ≠ 1`; the other exception,
+`(1, 2)`, is in `Folder88Degenerate`.
+
+## The proof
+
+For `p` finite: the isometry permutes the edges, which are the components of `K₀ - S₀`; after an
+element of `Γ_{p,q}` it fixes the two ends of an edge, hence its middle, and an isometry which fixes
+two points of a geodesic is the identity or a reflection. For `p` infinite and `q ≥ 3` finite, the
+centre of a face replaces the vertex: it is the point of the triangle the farthest from the graph.
+For `p = q = ∞`, an isometry which preserves an edge acts on it by a translation or a symmetry; the
+distance to the other edges tends to `0` at the two ends, so a translation is trivial.
+
+## References
+
+* A. Grothendieck, folder 88, pages 12 to 14, facsimile; transcription
+  `transcripts/88/batch-01.fr.tex`
+
+The proofs were produced by an AI and are checked by Lean; no person has reviewed them. No claim of
+novelty is made.
 -/
 
 @[expose] public section
@@ -917,6 +959,446 @@ theorem hyp_isCentred (hp0 : p = 0) (hq0 : q ≠ 0) (hq3 : 3 ≤ q)
       · rw [hf2, hf2, div_eq_div_iff hy.ne' hx.ne']
         linear_combination -2 * hR
 
+/-! ### Infinite `p` and `q` -/
+
+/-- An isometry of the line is `s ↦ c + s` or `s ↦ c - s`. -/
+theorem isometry_real {g : ℝ → ℝ} (hg : ∀ s t, |g s - g t| = |s - t|) :
+    ∃ c d : ℝ, (d = 1 ∨ d = -1) ∧ ∀ s, g s = c + d * s := by
+  have hg2 : ∀ s t, (g s - g t) ^ 2 = (s - t) ^ 2 := fun s t => by rw [← sq_abs, hg, sq_abs]
+  have h1 := hg2 1 0
+  have hd : g 1 - g 0 = 1 ∨ g 1 - g 0 = -1 := 
+    sq_eq_sq_iff_eq_or_eq_neg.1 (by linarith)
+  refine ⟨g 0, g 1 - g 0, hd, fun s => ?_⟩
+  have h2 := hg2 s 0
+  have h3 := hg2 s 1
+  rcases hd with h | h
+  · have h4 : g 1 = g 0 + 1 := by linarith
+    rw [h4] at h3 ⊢
+    linear_combination (h2 - h3) / 2
+  · have h4 : g 1 = g 0 - 1 := by linarith
+    rw [h4] at h3 ⊢
+    linear_combination (h3 - h2) / 2
+
+/-- The point `i eˢ` of the imaginary axis. -/
+noncomputable def axis (s : ℝ) : UpperHalfPlane := ⟨⟨0, exp s⟩, exp_pos s⟩
+
+theorem axis_re (s : ℝ) : (axis s).re = 0 := rfl
+
+theorem axis_im (s : ℝ) : (axis s).im = exp s := rfl
+
+theorem eq_axis {z : UpperHalfPlane} (hz : z.re = 0) : z = axis (log z.im) :=
+  UpperHalfPlane.ext (Complex.ext hz (exp_log z.im_pos).symm)
+
+theorem dist_axis (s t : ℝ) : dist (axis s) (axis t) = |s - t| := by
+  rw [UpperHalfPlane.dist_of_re_eq (z := axis s) (w := axis t) rfl, axis_im, axis_im, log_exp,
+    log_exp, Real.dist_eq]
+
+/-- Two points at the same distances from `i` and `e i` have the same height and are equal or
+symmetric. -/
+theorem axis_refl {x y : UpperHalfPlane} (h0 : dist x (axis 0) = dist y (axis 0))
+    (h1 : dist x (axis 1) = dist y (axis 1)) : x.im = y.im ∧ (y.re = x.re ∨ y.re = -x.re) := by
+  have hx := x.im_pos
+  have hy := y.im_pos
+  have he := exp_pos 1
+  replace h0 := congrArg cosh h0
+  replace h1 := congrArg cosh h1
+  rw [HalfPlane.cosh_dist_eq, HalfPlane.cosh_dist_eq, axis_re, axis_im, exp_zero,
+    div_eq_div_iff (by positivity) (by positivity)] at h0
+  rw [HalfPlane.cosh_dist_eq, HalfPlane.cosh_dist_eq, axis_re, axis_im,
+    div_eq_div_iff (by positivity) (by positivity)] at h1
+  generalize hee : exp 1 = e at *
+  have h1' := mul_left_cancel₀ he.ne' (show e * ((x.re ^ 2 + x.im ^ 2 + e ^ 2) * y.im) =
+    e * ((y.re ^ 2 + y.im ^ 2 + e ^ 2) * x.im) by linear_combination h1 / 2)
+  have hne : e ^ 2 - 1 ≠ 0 := by
+    have : 1 < e := by rw [← hee]; exact one_lt_exp_iff.2 one_pos
+    nlinarith
+  have h3 : x.im = y.im := mul_left_cancel₀ hne (by linear_combination h0 / 2 - h1')
+  rw [h3] at h1'
+  exact ⟨h3, sq_eq_sq_iff_eq_or_eq_neg.1 (by linarith [mul_right_cancel₀ hy.ne' h1'])⟩
+
+/-- **The isometries of the geodesic map, for `p` and `q` infinite.** -/
+theorem exists_eq_geoAct_of_infinite (hp0 : p = 0) (hq0 : q = 0)
+    (h : 4 < coeff q ^ 2 + coeff p ^ 2) {φ : UpperHalfPlane ≃ᵢ UpperHalfPlane}
+    (hφ : Preserves (hypMirrors hp hq h) φ) : ∃ γ, φ = geoAct (hypMirrors hp hq h) γ := by
+  have hS := hypMirrors_isTame hp hq h
+  have hc := hyp_hasCells hp hq h
+  have ha : coeff q / 2 = 1 := by rw [hq0, coeff_zero]; norm_num
+  have hb : coeff p / 2 = 1 := by rw [hp0, coeff_zero]; norm_num
+  have ht : hypT p q = 1 := by
+    have := hypT_sq h
+    rw [ha, hb] at this
+    exact (pow_left_inj₀ (hypT_pos h).le zero_le_one two_ne_zero).1 (by linarith)
+  have hf0 : ∀ z, (hypMirrors hp hq h).f 0 z = (z.re ^ 2 + z.im ^ 2 - 1) / z.im :=
+    fun z => HalfPlane.eqn_zero _ _ _ z
+  have hf1 : ∀ z, (hypMirrors hp hq h).f 1 z = 2 * (1 - z.re) / z.im := fun z => by
+    refine (HalfPlane.eqn_one _ _ _ z).trans ?_
+    rw [ht, ha, hb]
+    ring
+  have hf2 : ∀ z, (hypMirrors hp hq h).f 2 z = 2 * z.re / z.im :=
+    fun z => HalfPlane.eqn_two _ _ _ z
+  have hcp : coeff p = 2 := by linarith
+  have hcq : coeff q = 2 := by linarith
+  generalize hypMirrors hp hq h = S at *
+  -- the base edge is the imaginary axis
+  have hE : ∀ z : UpperHalfPlane, z ∈ edge₀ S ↔ z.re = 0 := by
+    intro z
+    have hz2 : S.f 2 z = 0 ↔ z.re = 0 := by
+      rw [hf2, div_eq_zero_iff, or_iff_left z.im_pos.ne', mul_eq_zero, or_iff_right two_ne_zero]
+    refine ⟨fun hz => hz2.1 hz.1, fun hz => ⟨hz2.2 hz, ?_⟩⟩
+    have key : ∀ y : UpperHalfPlane, y.re = 0 → 1 ≤ y.im ^ 2 →
+        y ∈ S.star (coxSystem hp hq) {0, 2} := fun y hy hy1 => by
+      have h1 : 0 < S.f 1 y := by
+        rw [hf1, hy]
+        have := y.im_pos
+        positivity
+      refine S.mem_star_of_mem_chamber _ (fun k => ?_) fun k hk => ?_
+      · fin_cases k
+        · refine (div_nonneg ?_ y.im_pos.le).trans_eq (hf0 y).symm
+          rw [hy]
+          linarith
+        · exact h1.le
+        · refine Eq.ge ((hf2 y).trans ?_)
+          rw [hy, mul_zero, zero_div]
+      · have : k = 1 := by revert hk; revert k; decide
+        rwa [this]
+    rcases le_total 1 (z.im ^ 2) with h1 | h1
+    · exact key z hz h1
+    · have hg := simple_mem_parab (coxSystem hp hq) (J := {0, 2}) (j := 0) (by simp)
+      rw [← S.act_mem_star_iff _ hg, act_simple]
+      have hz' : S.f 2 (S.r 0 z) = 0 := by
+        rw [S.f_r, two_mul_cos hp hq, hz2.2 hz]
+        simp
+      have hr : (S.r 0 z).re = 0 := by
+        rw [hf2, div_eq_zero_iff, or_iff_left (S.r 0 z).im_pos.ne'] at hz'
+        linarith
+      refine key _ hr ?_
+      have h0 : 0 ≤ S.f 0 (S.r 0 z) := by
+        rw [S.f_r, (coxMatrix hp hq).diagonal, Nat.cast_one, div_one, cos_pi, hf0, hz]
+        have h3 : (0 ^ 2 + z.im ^ 2 - 1) / z.im ≤ 0 :=
+          div_nonpos_of_nonpos_of_nonneg (by linarith) z.im_pos.le
+        linarith
+      rw [hf0, hr, le_div_iff₀ (S.r 0 z).im_pos] at h0
+      linarith
+  have hcomp := fun x hx => edge₀_eq_component hS hc (x := x) hx
+  -- the points of the other edges are not near `i`, but they are near the far points of the axis
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 (hS.isOpen_star (coxSystem hp hq) {0, 2}) (axis 0)
+    ((hE _).2 rfl).2
+  have hfar : ∀ k ∈ edgeSet S, k ∉ edge₀ S → ε ≤ dist k (axis 0) := fun k hk hk' => by
+    by_contra! hlt
+    exact hk' ((edgeSet_inter_star hS).le ⟨hk, hball hlt⟩)
+  have hr0 : ∀ s, S.r 0 (axis s) = axis (-s) := fun s => by
+    symm
+    have hu := exp_pos s
+    apply eq_r_zero
+    · rw [hf0, hf0, axis_re, axis_re, axis_im, axis_im, exp_neg]
+      field_simp
+      ring
+    · rw [hf0, hf1, hf1, axis_re, axis_re, axis_im, axis_im, exp_neg, hcq]
+      field_simp
+      ring
+    · rw [hf2, hf2, axis_re, axis_re, mul_zero, zero_div, zero_div]
+  have hnear : ∃ R : ℝ, ∀ s, R < s → ∃ k ∈ edgeSet S, k ∉ edge₀ S ∧ dist k (axis s) < ε := by
+    have hC : 0 < cosh ε - 1 := sub_pos.2 (one_lt_cosh.2 hε.ne')
+    refine ⟨max 0 (log (2 / (cosh ε - 1))), fun s hs => ?_⟩
+    obtain ⟨h0, h1⟩ := max_lt_iff.1 hs
+    rw [log_lt_iff_lt_exp (by positivity), div_lt_iff₀ hC] at h1
+    have hu1 : 1 < exp s := one_lt_exp_iff.2 h0
+    have hu := exp_pos s
+    let k : UpperHalfPlane := ⟨⟨2, exp s⟩, hu⟩
+    have hkr : k.re = 2 := rfl
+    have hki : k.im = exp s := rfl
+    have hk : S.r 1 (axis s) = k := by
+      refine S.ext _ _ fun i => ?_
+      rw [S.f_r, two_mul_cos hp hq, hf1, axis_re, axis_im]
+      fin_cases i
+      · change S.f 0 (axis s) + coeff q * _ = S.f 0 k
+        rw [hf0, hf0, axis_re, axis_im, hkr, hki, hcq]
+        ring
+      · change S.f 1 (axis s) + -2 * _ = S.f 1 k
+        rw [hf1, hf1, axis_re, axis_im, hkr, hki]
+        ring
+      · change S.f 2 (axis s) + coeff p * _ = S.f 2 k
+        rw [hf2, hf2, axis_re, axis_im, hkr, hki, hcp]
+        ring
+    refine ⟨k, ?_, fun hkE => two_ne_zero ((hkr.symm.trans ((hE k).1 hkE))), ?_⟩
+    · rw [← hk, ← geoAct_s, geoAct_mem_edgeSet]
+      exact ((edgeSet_inter_star hS).ge ((hE _).2 rfl)).1
+    · have h5 : cosh (dist k (axis s)) < cosh ε := by
+        rw [HalfPlane.cosh_dist_eq, axis_re, axis_im, hkr, hki, div_lt_iff₀ (by positivity)]
+        have h6 := mul_lt_mul_of_pos_left hu1 (mul_pos hu hC)
+        nlinarith
+      rwa [cosh_lt_cosh, abs_of_nonneg dist_nonneg, abs_of_pos hε] at h5
+  have hE0 : S.r 0 '' edge₀ S = edge₀ S := by
+    ext x
+    rw [hE]
+    refine ⟨?_, fun hx => ⟨S.r 0 x, ?_, r_r 0 x⟩⟩
+    · rintro ⟨y, hy, rfl⟩
+      rw [eq_axis ((hE y).1 hy), hr0]
+      rfl
+    · rw [hE, eq_axis hx, hr0]
+      rfl
+  -- an isometry which preserves the axis and acts on it by a translation fixes its points
+  have key : ∀ (ψ : UpperHalfPlane ≃ᵢ UpperHalfPlane) (c : ℝ), Preserves S ψ →
+      ψ '' edge₀ S = edge₀ S → (∀ s, ψ (axis s) = axis (c + s)) → c ≤ 0 := by
+    intro ψ c hψ hψE hc
+    by_contra! hpos
+    obtain ⟨R, hR⟩ := hnear
+    obtain ⟨n, hn⟩ := exists_nat_gt (R / c)
+    have hiter : ∀ n : ℕ, Preserves S (ψ ^ n) ∧ (ψ ^ n) '' edge₀ S = edge₀ S ∧
+        (ψ ^ n) (axis 0) = axis (n * c) := by
+      intro n
+      induction n with
+      | zero => simp [Preserves, pow_zero]
+      | succ n ih =>
+        obtain ⟨i1, i2, i3⟩ := ih
+        rw [pow_succ']
+        refine ⟨hψ.mul i1, ?_, ?_⟩
+        · rw [IsometryEquiv.coe_mul, Set.image_comp, i2, hψE]
+        · rw [IsometryEquiv.mul_apply, i3, hc]
+          congr 1
+          push_cast
+          ring
+    obtain ⟨i1, i2, i3⟩ := hiter n
+    obtain ⟨k, hk, hk', hlt⟩ := hR (n * c) ((div_lt_iff₀ hpos).1 hn)
+    rw [← i1.1] at hk
+    obtain ⟨k, hk, rfl⟩ := hk
+    rw [← i3, (ψ ^ n).dist_eq] at hlt
+    exact (hfar k hk fun h => hk' (i2.le ⟨k, h, rfl⟩)).not_gt hlt
+  have key2 : ∀ (ψ : UpperHalfPlane ≃ᵢ UpperHalfPlane) (c : ℝ), Preserves S ψ →
+      ψ '' edge₀ S = edge₀ S → (∀ s, ψ (axis s) = axis (c + s)) → ∃ γ, ψ = geoAct S γ := by
+    intro ψ c hψ hψE hc
+    have hinv : ∀ T : Set UpperHalfPlane, 
+        ψ '' T = T → (ψ⁻¹ : UpperHalfPlane ≃ᵢ UpperHalfPlane) '' T = T := fun T hT => by
+      conv_lhs => rw [← hT]
+      rw [← Set.image_comp, ← IsometryEquiv.coe_mul, inv_mul_cancel, IsometryEquiv.coe_one,
+        Set.image_id]
+    have hc0 : c = 0 := by
+      refine le_antisymm (key ψ c hψ hψE hc) (neg_nonpos.1 (key ψ⁻¹ (-c)
+        ⟨hinv _ hψ.1, hinv _ hψ.2⟩ (hinv _ hψE) fun s => ?_))
+      have h1 := hc (-c + s)
+      rw [add_neg_cancel_left] at h1
+      rw [← h1, ← IsometryEquiv.mul_apply, inv_mul_cancel, IsometryEquiv.coe_one, id]
+    have hfix : ∀ s, ψ (axis s) = axis s := fun s => by rw [hc, hc0, zero_add]
+    have hx : ∀ x, ψ x = x ∨ ψ x = S.r 2 x := fun x => by
+      obtain ⟨h1, h2 | h2⟩ := axis_refl (x := x) (y := ψ x)
+        (by rw [← ψ.dist_eq x, hfix]) (by rw [← ψ.dist_eq x, hfix])
+      · exact Or.inl (UpperHalfPlane.ext (Complex.ext h2 h1.symm))
+      · right
+        apply eq_r_two <;> simp only [hf0, hf1, hf2, h1, h2, hcp] <;> ring
+    rcases eq_one_or_eq_r hS hx with h | h
+    · exact ⟨1, by rw [h, map_one]⟩
+    · exact ⟨s p q 2, by rw [h, geoAct_s]⟩
+  obtain ⟨γ, hγ⟩ := exists_image_edge₀ hS hc hφ
+  have hback : ∀ (γ : GammaPQ p q) (ψ : UpperHalfPlane ≃ᵢ UpperHalfPlane),
+      (∃ δ, geoAct S γ⁻¹ * ψ = geoAct S δ) → ∃ δ, ψ = geoAct S δ := by
+    rintro γ ψ ⟨δ, hδ⟩
+    refine ⟨γ * δ, ?_⟩
+    rw [map_mul, ← hδ, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
+  refine hback γ φ ?_
+  have hψ := (preserves_geoAct S γ⁻¹).mul hφ
+  have hψE : (geoAct S γ⁻¹ * φ) '' edge₀ S = edge₀ S := by
+    rw [IsometryEquiv.coe_mul, Set.image_comp, hγ, ← Set.image_comp, ← IsometryEquiv.coe_mul,
+      ← map_mul, inv_mul_cancel, map_one, IsometryEquiv.coe_one, Set.image_id]
+  generalize geoAct S γ⁻¹ * φ = ψ at hψ hψE
+  have hg : ∀ s, ψ (axis s) = axis (log (ψ (axis s)).im) := fun s =>
+    eq_axis ((hE _).1 (hψE.le ⟨_, (hE _).2 rfl, rfl⟩))
+  obtain ⟨c, d, hd, hcd⟩ := isometry_real (g := fun s => log (ψ (axis s)).im) fun s t => by
+    rw [← dist_axis, ← hg, ← hg, ψ.dist_eq, dist_axis]
+  rcases hd with rfl | rfl
+  · exact key2 ψ c hψ hψE fun s => by rw [hg, hcd, one_mul]
+  · obtain ⟨δ, hδ⟩ := key2 (ψ * S.r 0) c
+      (hψ.mul (by rw [← geoAct_s]; exact preserves_geoAct S _))
+      (by rw [IsometryEquiv.coe_mul, Set.image_comp, hE0, hψE])
+      fun s => by rw [IsometryEquiv.mul_apply, hr0, hg, hcd, neg_one_mul, neg_neg]
+    refine ⟨δ * s p q 0, IsometryEquiv.ext fun x => ?_⟩
+    rw [map_mul, ← hδ, geoAct_s, IsometryEquiv.mul_apply, IsometryEquiv.mul_apply, r_r]
+
 end Ideal
+
+/-! ### The group of the isometries of the map -/
+
+/-- The isometries of the surface which preserve the map are those of `Γ_{p,q}`. -/
+def IsFull (S : MirrorSystem (coxMatrix hp hq) X) : Prop :=
+  ∀ φ, Preserves S φ → ∃ γ, φ = geoAct S γ
+
+/-- **The isometries of a standard geodesic map** ((5) b), pages 12 and 13, for one map). For
+`p, q ≠ 1` and `(p, q) ≠ (∞, 2)`, an isometry of the surface which preserves `K₀` and `S₀` is given
+by an element of `Γ_{p,q}`, which is the group of the automorphisms of the map without metric
+(`autEquiv`). For `(∞, 2)` this is false: `p13_properly_fails`. -/
+@[montpellier "88, 12–13"]
+theorem isFull (hpq : ¬(p = 0 ∧ q = 2)) :
+    (∀ h : coeff q ^ 2 + coeff p ^ 2 < 4, IsFull hp hq (sphMirrors hp hq h)) ∧
+      (∀ h : coeff q ^ 2 + coeff p ^ 2 = 4, IsFull hp hq (planeMirrors hp hq h)) ∧
+      ∀ h : 4 < coeff q ^ 2 + coeff p ^ 2, IsFull hp hq (hypMirrors hp hq h) := by
+  have hq2 : q ≠ 0 → q ≠ 2 → 3 ≤ q := fun h0 h2 => by omega
+  refine ⟨fun h φ hφ => ?_, fun h φ hφ => ?_, fun h φ hφ => ?_⟩
+  · refine exists_eq_geoAct (sphMirrors_isTame hp hq h) (sph_hasCells hp hq h)
+      (sph_isRigid hp hq h) (fun h0 => ?_) hφ
+    rw [h0, coeff_zero] at h
+    linarith [sq_nonneg (coeff q)]
+  · refine exists_eq_geoAct (planeMirrors_isTame hp hq h) (plane_hasCells hp hq h)
+      (plane_isRigid hp hq h) (fun h0 => hpq ⟨h0, ?_⟩) hφ
+    by_contra h2
+    have h3 : 1 ≤ coeff q := one_le_coeff (by omega)
+    rw [h0, coeff_zero] at h
+    nlinarith
+  · by_cases hp0 : p = 0
+    · by_cases hq0 : q = 0
+      · exact exists_eq_geoAct_of_infinite hp0 hq0 h hφ
+      · obtain ⟨c, m, hcm⟩ := hyp_isCentred (hp := hp) (hq := hq) hp0 hq0
+          (hq2 hq0 fun h2 => hpq ⟨hp0, h2⟩) h
+        exact exists_eq_geoAct_of_centred (hypMirrors_isTame hp hq h) (hyp_hasCells hp hq h) hcm hφ
+    · exact exists_eq_geoAct (hypMirrors_isTame hp hq h) (hyp_hasCells hp hq h)
+        (hyp_isRigid hp hq h) hp0 hφ
+
+variable {hp hq}
+
+/-- **(5) c), for all the isometries of the map**: they act properly, only finitely many of them
+send a point of a bounded set `K` into a bounded set `L`. -/
+@[montpellier "88, 13"]
+theorem IsFull.properly {S : MirrorSystem (coxMatrix hp hq) X} (hf : IsFull hp hq S)
+    (hS : S.IsTame) [ProperSpace X] {K L : Set X} (hK : Bornology.IsBounded K)
+    (hL : Bornology.IsBounded L) : {φ | Preserves S φ ∧ (φ '' K ∩ L).Nonempty}.Finite := by
+  refine (((acts_properly hS).2 K L hK hL).image (geoAct S)).subset ?_
+  rintro φ ⟨hφ, hne⟩
+  obtain ⟨γ, rfl⟩ := hf φ hφ
+  exact ⟨γ, hne, rfl⟩
+
+/-- The group of the isometries of the surface which preserve the map. -/
+def isometries (S : MirrorSystem (coxMatrix hp hq) X) : Subgroup (X ≃ᵢ X) where
+  carrier := {φ | Preserves S φ}
+  mul_mem' := Preserves.mul
+  one_mem' := by simp [Preserves]
+  inv_mem' {φ} h := by
+    have hinv : ∀ T : Set X, φ '' T = T → (φ⁻¹ : X ≃ᵢ X) '' T = T := fun T hT => by
+      conv_lhs => rw [← hT]
+      rw [← Set.image_comp, ← IsometryEquiv.coe_mul, inv_mul_cancel, IsometryEquiv.coe_one,
+        Set.image_id]
+    exact ⟨hinv _ h.1, hinv _ h.2⟩
+
+/-- `Γ_{p,q}` is the group of the isometries of the geodesic map. -/
+@[montpellier "88, 13"]
+noncomputable def IsFull.equiv {S : MirrorSystem (coxMatrix hp hq) X} (hf : IsFull hp hq S)
+    (hS : S.IsTame) : GammaPQ p q ≃* isometries S :=
+  MulEquiv.ofBijective ((geoAct S).codRestrict (isometries S) (preserves_geoAct S))
+    ⟨fun _ _ h => hS.injective _ (congrArg Subtype.val h), fun φ =>
+      let ⟨γ, hγ⟩ := hf φ.val φ.property
+      ⟨γ, Subtype.ext hγ.symm⟩⟩
+
+/-! ### The type `(∞, 2)` -/
+
+section Strips
+
+variable (hp0 : p = 0) (hq2 : q = 2)
+
+include hp0 hq2 in
+/-- **The type `(∞, 2)` is an exception to (5) c) and to the corollary of page 13.** The map
+`C_{∞,2}` is in the Euclidean list of page 14. Its graph is a family of parallel lines and it has no
+vertex: every translation along these lines preserves it. So infinitely many isometries of the map
+send the point `0` into the disc of radius `1` and centre `0`; the group is not discrete. -/
+@[montpellier "88, 13"]
+theorem p13_properly_fails (h : coeff q ^ 2 + coeff p ^ 2 = 4) :
+    {φ | Preserves (planeMirrors hp hq h) φ ∧
+      (φ '' {0} ∩ Metric.closedBall (0 : ℂ) 1).Nonempty}.Infinite := by
+  have hf0 : ∀ z, (planeMirrors hp hq h).f 0 z = z.im := fun z => Plane.eqn_zero _ _ z
+  have hf1 : ∀ z, (planeMirrors hp hq h).f 1 z = 1 - z.re := fun z => by
+    refine (Plane.eqn_one _ _ z).trans ?_
+    rw [hp0, hq2, coeff_zero, coeff_two]
+    ring
+  have hf2 : ∀ z, (planeMirrors hp hq h).f 2 z = z.re := fun z => Plane.eqn_two _ _ z
+  have hcq : coeff q = 0 := by rw [hq2, coeff_two]
+  have hcp : coeff p = 2 := by rw [hp0, coeff_zero]
+  generalize planeMirrors hp hq h = S at *
+  let T : ℝ → ℂ ≃ᵢ ℂ := fun t => IsometryEquiv.addLeft ⟨0, t⟩
+  have hT : ∀ t z, T t z = ⟨0, t⟩ + z := fun _ _ => rfl
+  have hcomm : ∀ γ, ∃ e : ℝ, e * e = 1 ∧
+      ∀ t z, T t (geoAct S γ z) = geoAct S γ (T (e * t) z) := by
+    intro γ
+    have hγ : γ ∈ Subgroup.closure (Set.range (s p q)) := by
+      rw [closure_range_s]
+      trivial
+    induction hγ using Subgroup.closure_induction with
+    | mem γ hγ =>
+      obtain ⟨i, rfl⟩ := hγ
+      have key : ∀ w w' : ℂ, S.f 0 w = S.f 0 w' → S.f 2 w = S.f 2 w' → w = w' := by
+        intro w w' h h'
+        rw [hf0, hf0] at h
+        rw [hf2, hf2] at h'
+        exact Complex.ext h' h
+      refine ⟨if i = 0 then -1 else 1, by split_ifs; exacts [by norm_num, one_mul 1], fun t z => ?_⟩
+      rw [geoAct_s]
+      have h0 := S.f_r i 0 z
+      have h2 := S.f_r i 2 z
+      have h0' := S.f_r i 0 (T ((if i = 0 then -1 else 1) * t) z)
+      have h2' := S.f_r i 2 (T ((if i = 0 then -1 else 1) * t) z)
+      rw [two_mul_cos hp hq] at h0 h2 h0' h2'
+      apply key
+      · rw [h0', hf0, hT, Complex.add_im, ← hf0 (S.r i z), h0]
+        fin_cases i <;> simp [hf0, hf1, hf2, hT, hcq]; ring
+      · rw [h2', hf2, hT, Complex.add_re, ← hf2 (S.r i z), h2]
+        fin_cases i <;> simp [hf0, hf1, hf2, hT, hcp]
+    | one => exact ⟨1, one_mul 1, fun t z => by simp⟩
+    | mul a b _ _ ha hb =>
+      obtain ⟨e, he, h1⟩ := ha
+      obtain ⟨e', he', h2⟩ := hb
+      refine ⟨e' * e, by linear_combination e' * e' * he + he', fun t z => ?_⟩
+      rw [geoAct_mul, h1, h2, geoAct_mul, mul_assoc]
+    | inv a _ ha =>
+      obtain ⟨e, he, h1⟩ := ha
+      refine ⟨e, he, fun t z => ?_⟩
+      have h2 := h1 (e * t) (geoAct S a⁻¹ z)
+      rw [← geoAct_mul, mul_inv_cancel, map_one, IsometryEquiv.coe_one, id, ← mul_assoc, he,
+        one_mul] at h2
+      rw [h2, ← geoAct_mul, inv_mul_cancel, map_one, IsometryEquiv.coe_one, id]
+  have hK : ∀ w, S.f 2 w = 0 → w ∈ edgeSet S := by
+    have key : ∀ w, S.f 2 w = 0 → 0 ≤ S.f 0 w → w ∈ edgeSet S := fun w h2 h0 => by
+      refine (mem_edgeSet_iff S fun k => ?_).2 h2
+      fin_cases k
+      · exact h0
+      · refine Eq.trans_ge (hf1 w) ?_
+        rw [← hf2, h2]
+        norm_num
+      · exact h2.ge
+    intro w h2
+    rcases le_total 0 (S.f 0 w) with h0 | h0
+    · exact key w h2 h0
+    · rw [← geoAct_mem_edgeSet S (s p q 0), geoAct_s]
+      refine key _ ?_ ?_
+      · rw [S.f_r, two_mul_cos hp hq, h2]
+        simp
+      · rw [S.f_r, (coxMatrix hp hq).diagonal, Nat.cast_one, div_one, cos_pi]
+        linarith
+  have hsub : ∀ t, ∀ x ∈ edgeSet S, T t x ∈ edgeSet S := by
+    rintro t _ ⟨γ, y, hy, h2, rfl⟩
+    obtain ⟨e, -, h⟩ := hcomm γ
+    rw [h, geoAct_mem_edgeSet]
+    refine hK _ ?_
+    rw [hf2, hT, Complex.add_re, ← hf2 y, h2]
+    exact add_zero _
+  have hV : vertexSet S = ∅ := by
+    refine Set.eq_empty_iff_forall_notMem.2 ?_
+    rintro _ ⟨γ, y, -, h1, h2, -⟩
+    rw [hf2] at h2
+    rw [hf1, h2] at h1
+    norm_num at h1
+  have hpres : ∀ t, Preserves S (T t) := fun t => by
+    refine ⟨Set.Subset.antisymm (Set.image_subset_iff.2 (hsub t)) fun x hx => ?_, ?_⟩
+    · refine ⟨_, hsub (-t) x hx, ?_⟩
+      rw [hT, hT]
+      apply Complex.ext <;> simp
+    · rw [hV, Set.image_empty]
+  have hinj : Function.Injective T := fun t t' h => by
+    have h1 := congrArg Complex.im (DFunLike.congr_fun h (0 : ℂ))
+    rw [hT, hT] at h1
+    simpa using h1
+  refine ((Set.Icc_infinite (zero_lt_one' ℝ)).image hinj.injOn).mono ?_
+  rintro _ ⟨t, ht, rfl⟩
+  refine ⟨hpres t, T t 0, ⟨0, rfl, rfl⟩, ?_⟩
+  rw [mem_closedBall_zero_iff, hT, add_zero, show (⟨0, t⟩ : ℂ) = t * Complex.I by
+    apply Complex.ext <;> simp, norm_mul, Complex.norm_I, mul_one, Complex.norm_real,
+    norm_of_nonneg ht.1]
+  exact ht.2
+
+end Strips
 
 end Grothendieck.Folder88.Maps
