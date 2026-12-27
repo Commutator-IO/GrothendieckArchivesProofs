@@ -20,8 +20,8 @@ subgroup `N` with trivial centre of a group `E`; on the pages `E = 𝔊̂⁺_{0,
 
 ## What is proved
 
-* `eq_of_eqOn_normal`: an endomorphism of `E` that induces the identity on `E/N` is known by its
-  restriction to `N` (page 65).
+* `eq_of_eqOn_normal`: an endomorphism of `E` that induces the identity on `E/N` and a bijection of
+  `N` is known by its restriction to `N` (page 65, for automorphisms).
 * `existsUnique_extension`: an automorphism of `N` that commutes with the outer action of `E/N`
   extends in one and only one way to an automorphism of `E` that induces the identity on `E/N`
   (pages 66 and 67).
@@ -77,7 +77,11 @@ theorem eq_of_eqOn_normal (hZ : Subgroup.center N = ⊥) (u : MulAut N) {v w : E
 `u` of `N` such that `u ∘ int(e) ∘ u⁻¹` is, for every `e ∈ E`, the restriction of `int(n e)` for
 some `n ∈ N`, that is, which commutes up to inner automorphisms with the action of `E/N`, extends in
 one and only one way to an automorphism of `E` that induces the identity on `E/N`. On the page
-`E = 𝔊̂⁺_{0,3}`, `N = Π̂_{0,3}` and `E/N = 𝔖₃`. -/
+`E = 𝔊̂⁺_{0,3}`, `N = Π̂_{0,3}` and `E/N = 𝔖₃`.
+
+The page states more: restriction is an isomorphism between the group of these automorphisms of `E`
+and the group of these automorphisms of `N`; the statement here is its bijectivity on the side of
+`N`. The proposition of page 66, on outer automorphisms, is not stated here. -/
 @[montpellier "140-3, 66–67"]
 theorem existsUnique_extension (hZ : Subgroup.center N = ⊥) (u : MulAut N)
     (hu : ∀ e, ∃ n ∈ N, ∀ x y : N, (y : E) = e * x * e⁻¹ → (u y : E) = n * e * u x * (n * e)⁻¹) :

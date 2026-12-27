@@ -25,8 +25,9 @@ The groups are the profinite loop groups of type `(g, ν)`, `ν ≥ 1`, `2g + ν
 * `IsLoopBasis.conj_smul_eq_iff`, `IsLoopBasis.stabiliser_quotient`: the stabiliser `M[i]` of `L_i`
   meets the inner automorphisms in `L_i`, and `M[i]/L_i` is `M` modulo the inner automorphisms
   (140-3, pages 210 and 211).
-* `powHat`, `IsLoopBasis.multiplier_eq`: powers with exponents in `Ẑ`, and the fact, ours, that an
-  automorphism that respects the loops has the same multiplier on all of them.
+* `powHat`, `IsLoopBasis.multiplier_eq`: powers with exponents in `Ẑ`, and the fact that an
+  automorphism that respects the loops has the same multiplier on all of them. Pages 115 and 116
+  have it for discrete groups, by the isomorphisms `T_π → L_i`; the proof here is ours.
 
 The homomorphism from the Galois group of `ℚ` to `Autext_lac(Π̂_{0,3})` is not defined here.
 
@@ -180,7 +181,8 @@ instance {ν : ℕ} (l : Fin ν → π) : (innLac l).Normal := by
   rw [map_mul, map_mul, map_inv, MulAut.apply_inv_self]
 
 /-- Page 490: `Autext_lac(π) = Aut_lac(π)/Int(π)`, the group of outer automorphisms that respect the
-loop structure. For `(g, ν) = (0, 3)` this is the target of the homomorphism of Théorème 1. -/
+loop structure. For `(g, ν) = (0, 3)` this is the target of the homomorphism of Théorème 1.
+Page 490 does not define the notation; that the classes `[L_i]` may be permuted is our reading. -/
 @[montpellier "140-2, 490"]
 abbrev OutLac {ν : ℕ} (l : Fin ν → π) : Type u := autLac l ⧸ innLac l
 
