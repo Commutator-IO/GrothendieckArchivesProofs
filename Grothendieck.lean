@@ -165,6 +165,7 @@ public import Grothendieck.CategoryTheory.Folder114
 public import Grothendieck.CategoryTheory.Folder115
 public import Grothendieck.CategoryTheory.Folder118
 public import Grothendieck.CategoryTheory.Folder132FibreProduct
+public import Grothendieck.CategoryTheory.Folder132Models
 public import Grothendieck.CategoryTheory.Folder137
 public import Grothendieck.CategoryTheory.Folder138Groupoids
 public import Grothendieck.CategoryTheory.Folder140_2LocallyConstant
@@ -186,7 +187,9 @@ public import Grothendieck.CategoryTheory.Folder143Categories
 public import Grothendieck.CategoryTheory.Folder143Equivalence
 public import Grothendieck.CategoryTheory.Folder143Extensions
 public import Grothendieck.CategoryTheory.Folder143Operators
+public import Grothendieck.CategoryTheory.Folder146FundamentalGroupoid
 public import Grothendieck.CategoryTheory.Folder146OperatorGroupoid
+public import Grothendieck.CategoryTheory.Folder146OperatorQuotient
 public import Grothendieck.CategoryTheory.Folder146PiFibration
 public import Grothendieck.CategoryTheory.Folder146Squares
 public import Grothendieck.CategoryTheory.Folder146TorsorGroupoid
@@ -451,6 +454,7 @@ public import Grothendieck.GroupTheory.DiscreteLoopEndomorphisms
 public import Grothendieck.LinearAlgebra.Folder1
 public import Grothendieck.LinearAlgebra.Folder140_3Borel
 public import Grothendieck.LinearAlgebra.Folder146Plane
+public import Grothendieck.LinearAlgebra.Folder146Polygon
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
 public import Grothendieck.LinearAlgebra.Folder133Witt
 public import Grothendieck.LinearAlgebra.Folder140_3
