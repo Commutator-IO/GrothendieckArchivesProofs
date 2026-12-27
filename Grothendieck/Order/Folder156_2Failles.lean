@@ -72,7 +72,7 @@ transcriptions read page 1 (ours with doubt); the modernised reading drops the w
   lieu of `F_{B,C}` iff `C` is a lieu of `F_{A,D}`, and the same with `A`, `B` exchanged — for the
   lieux of page 4. `lemme_p7_reg`: the same for the lieux of page 6, when `X/C` and `X/D` are
   Hausdorff (the regular immersion of `C` in `X_{A,D}` is the locality of page 2, NB (1)).
-* **2.4, page 9 — b), b′) false; c) open.** `PropP9Page` is the conclusion for one faille, with
+* **2.4, page 9 — b), b′), c) false.** `PropP9Page` is the conclusion for one faille, with
   the order axioms (reflexivity, antisymmetry, transitivity) and a), b), b′), c); `PropP9` is the
   statement with its hypothesis, `∀ X A B, Faille X A B → PropP9Page X A B`. Proved: `≤` is
   reflexive and antisymmetric and a) holds (`prop_p9_refl_antisymm_a`); for the lieux of page 4 also
@@ -89,7 +89,9 @@ transcriptions read page 1 (ours with doubt); the modernised reading drops the w
   lieux to be connected (page 11 lists connectedness among the extra conditions one may impose).
   It holds as well for the first definition of the order of page 8, `𝓕_C ⊂ 𝓕_D`: `𝓕_x` (`A`,
   `x` and the points `(t, 0)`, `0 < t < 1`) lies in `𝓕_y` and in `𝓕_z` (checked by hand, not
-  formalised). c) is open.
+  formalised). **c) is false** too, in a cross: for the lieux of page 4 `not_denseP9c_cross`,
+  for those of page 6 `propP9Page_cross_false`; there the lieux `x < y` hold the free ends of
+  the two branches of the cross, which Li a) allows.
 
 Two unlabelled claims fail, in a « T » (`teeX`: `[0,5] × {0}` with a branch `{1} × [0,2]`, ends
 `(0,0)` and `(5,0)`), where `D = {(1,2), (3,0)}` and `E = {(4,0)}` are lieux and
@@ -121,6 +123,15 @@ star, and `X/C` is then locally a cone on finitely many points (`regImm_of_segme
 `propP9Page_box_swap_false`, `propP9_false`; `not_propP9Page_box` and `not_propP9_of_regImm` are
 the same statements with the regular immersions as hypotheses.
 
+Condition c) of page 9 fails in a cross (`crsX`: `[-2,2] × {0} ∪ {0} × [-1,1]`, `A = {(-2,0)}`,
+`B = {(2,0)}`). The lieu `x = {(-1,0), (0,1)}` holds the free end of the upper branch, the lieu
+`y = {(0,-1), (1,0)}` the free end of the lower one, and `x < y` (`crs_P_le_Y`). A lieu `w` with
+`x < w < y` has `(0,1)` on its side of `A` and `(0,-1)` off it, so it meets the vertical branch;
+the part of that branch beyond `w` is then open and closed in `X ∖ w` and reaches neither end,
+against Li a) (`crs_no_between`). So c) fails for the lieux of page 4 (`not_denseP9c_cross`) and,
+the finite sets involved being regularly immersed, for those of page 6
+(`propP9Page_cross_false`).
+
 ## Proofs, and what was followed
 
 * 2.1 follows the page (a) `c` not isolated, then b), his c)), transposed from the reduced faille
@@ -142,18 +153,19 @@ the same statements with the regular immersions as hypotheses.
   boundaries `S_{x,t}` of small conical neighbourhoods are lieux). For `x` an end this is the
   Example; for an interior `x` the boundary must be taken on the side of `B` (the half faille
   `F_{x,B}`, `lemme_p6`), and it is a lieu of `F` only if every piece of `x` reaches `A` from
-  its side; in the frame above, `(3,0)` does not, and b) fails.
+  its side; in the frame above, `(3,0)` does not, and b) fails. For c) the boundary must lie
+  between `x` and `y`; in the cross it cannot (`crs_no_between`).
 
 ## The gap of 2.4
 
-b) and b′) are false (above). What c) would need, and b), b′) for the ends `x = A`, `x = B` (the
-Example of page 6), and is not available: (1) lieux close to a given lieu, which the Example of
+b), b′) and c) are false (above). What b), b′) for the ends `x = A`, `x = B` (the Example of
+page 6) would need, and is not available: (1) lieux close to a given lieu, which the Example of
 page 6 provides only if the `V_t` form a fundamental system of neighbourhoods of the vertex
 (page 2). With a compact base they do (`Cone.exists_level_subset`, tube lemma); without it they do
 not (`Cone.not_exists_level_subset_nat`: the cone on `ℕ`), so the word « compact » of page 1 is
 needed. (2) That the boundary `S_t` is a lieu — the collar `S × ]t, 1]` has to be given back to
-the other side without changing its open and closed parts — and is regularly immersed. (3) For c)
-inside `F_{x,y}` and for the transitivity of `≤` on the lieux of page 6, the locality of regular
+the other side without changing its open and closed parts — and is regularly immersed. (3) For
+the transitivity of `≤` on the lieux of page 6, the locality of regular
 immersion (page 2, NB (1)), which again rests on the `V_t`. (3) is formalised as `regImm_local`
 with `X/A` Hausdorff, which the page does not state: `IsConeNbhd` asks the neighbourhood closed in
 `X/A`, and a conical neighbourhood in `X'/A`, compact, is closed in `X/A` once `X/A` is
@@ -2058,7 +2070,8 @@ oriented from `A` to `B`, its lieux (page 6) form an ordered set satisfying a), 
 (`PropP9Page`). The order axioms and a) are `prop_p9_refl_antisymm_a` except transitivity, which
 is proved for the lieux of page 4 (`lieuLe_trans`) and, for those of page 6, when the `X/C` are
 Hausdorff (`prop_p9_order_a`). b) and b′) fail: for the lieux of page 4 `not_filtrantP9b_box`;
-for this statement `propP9_false` (the frame with a tail, a finite graph). c) is open. -/
+for this statement `propP9_false` (the frame with a tail, a finite graph). c) fails as well
+(`propP9Page_cross_false`, a cross). -/
 @[montpellier "156-2, 9"]
 def PropP9 : Prop := ∀ X A B : Set α, Faille X A B → PropP9Page X A B
 
@@ -3980,5 +3993,561 @@ theorem propP9_false : ¬ PropP9 (ℝ × ℝ) := fun h =>
   propP9Page_box_false.2 (h boxX boxA boxB box_faille_reg)
 
 end Star
+
+section Cross
+
+open Metric
+
+/-! ### Page 9, c) (density) fails: a cross
+
+The cross `crsX = [-2,2] × {0} ∪ {0} × [-1,1]`, ends `A = {(-2,0)}`, `B = {(2,0)}`. The lieu
+`x = {(-1,0), (0,1)}` holds the free end `(0,1)` of the upper branch, the lieu
+`y = {(0,-1), (1,0)}` the free end `(0,-1)` of the lower one, and `x < y`. A lieu `z` with
+`x < z < y` would have `(0,1)` on its side of `A` and `(0,-1)` off it; it would then meet the
+vertical branch, and cut off a piece of it that reaches neither end. -/
+
+/-- The cross. -/
+abbrev crsX : Set (ℝ × ℝ) :=
+  {p | (-2 ≤ p.1 ∧ p.1 ≤ 2 ∧ p.2 = 0) ∨ (p.1 = 0 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1)}
+
+/-- The end `A = {(-2,0)}`. -/
+abbrev crsA : Set (ℝ × ℝ) := {(-2, 0)}
+
+/-- The end `B = {(2,0)}`. -/
+abbrev crsB : Set (ℝ × ℝ) := {(2, 0)}
+
+/-- The lieu `x = {(-1,0), (0,1)}`. -/
+abbrev crsP : Set (ℝ × ℝ) := {(-1, 0), (0, 1)}
+
+/-- The lieu `y = {(0,-1), (1,0)}`. -/
+abbrev crsY : Set (ℝ × ℝ) := {(0, -1), (1, 0)}
+
+/-- The side of `A` for `x`. -/
+abbrev crsUAP : Set (ℝ × ℝ) := (crsX \ crsP) ∩ {p | p.1 < -1}
+
+/-- The side of `B` for `x`. -/
+abbrev crsUBP : Set (ℝ × ℝ) := (crsX \ crsP) ∩ {p | -1 < p.1}
+
+/-- The side of `A` for `y`. -/
+abbrev crsUAY : Set (ℝ × ℝ) := (crsX \ crsY) ∩ {p | p.1 < 1 ∧ -1 < p.2}
+
+/-- The side of `B` for `y`. -/
+abbrev crsUBY : Set (ℝ × ℝ) := (crsX \ crsY) ∩ {p | 1 < p.1}
+
+/-- The cross is preconnected around `(0,0)`. -/
+theorem crs_conn {I J : Set ℝ} (hI : IsPreconnected I) (hJ : IsPreconnected J) (hI0 : (0 : ℝ) ∈ I)
+    (hJ0 : (0 : ℝ) ∈ J) : IsPreconnected (I ×ˢ {(0 : ℝ)} ∪ {(0 : ℝ)} ×ˢ J) :=
+  (hI.prod isPreconnected_singleton).union (0, 0) (mk_mem_prod hI0 rfl) (mk_mem_prod rfl hJ0)
+    (isPreconnected_singleton.prod hJ)
+
+theorem crs_faille : FailleABC crsX crsA crsB := by
+  have hA : ((-2 : ℝ), (0 : ℝ)) ∈ crsX := Or.inl ⟨le_rfl, by norm_num, rfl⟩
+  have hB : ((2 : ℝ), (0 : ℝ)) ∈ crsX := Or.inl ⟨by norm_num, le_rfl, rfl⟩
+  refine ⟨singleton_subset_iff.2 hA, singleton_subset_iff.2 hB,
+    ⟨relClosed_of_isClosed isClosed_singleton, relClosed_of_isClosed isClosed_singleton,
+      not_relOpen_singleton hA ?_, not_relOpen_singleton hB ?_⟩,
+    disjoint_singleton.2 fun e => by norm_num [Prod.ext_iff] at e, ⟨?_, ?_⟩⟩
+  · rw [Metric.mem_closure_iff]
+    intro ε hε
+    have hm : 0 < min (ε / 2) 1 := lt_min (half_pos hε) one_pos
+    refine ⟨(-2 + min (ε / 2) 1, 0), ⟨Or.inl ⟨by linarith, by linarith [min_le_right (ε / 2) 1],
+      rfl⟩, fun e => hm.ne' (by linarith [tee_fst e])⟩, ?_⟩
+    rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_self, abs_zero, show (-2 : ℝ) -
+      (-2 + min (ε / 2) 1) = -min (ε / 2) 1 by ring, abs_neg, abs_of_pos hm, max_eq_left hm.le]
+    linarith [min_le_left (ε / 2) 1]
+  · rw [Metric.mem_closure_iff]
+    intro ε hε
+    have hm : 0 < min (ε / 2) 1 := lt_min (half_pos hε) one_pos
+    refine ⟨(2 - min (ε / 2) 1, 0), ⟨Or.inl ⟨by linarith [min_le_right (ε / 2) 1], by linarith,
+      rfl⟩, fun e => hm.ne' (by linarith [tee_fst e])⟩, ?_⟩
+    rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_self, abs_zero, sub_sub_cancel,
+      abs_of_pos hm, max_eq_left hm.le]
+    linarith [min_le_left (ε / 2) 1]
+  · refine connMod_of_piece (singleton_nonempty _) (Y₁ := Ioc (-2) 2 ×ˢ {0} ∪ {0} ×ˢ Icc (-1) 1)
+      ?_ ?_ (crs_conn isPreconnected_Ioc isPreconnected_Icc ⟨by norm_num, by norm_num⟩
+        ⟨by norm_num, by norm_num⟩) ⟨(2, 0), Or.inl ⟨⟨by norm_num, le_rfl⟩, rfl⟩, rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h0, h1, hb⟩ | ⟨ha, hb1, hb2⟩, hA'⟩
+      · exact Or.inl ⟨⟨lt_of_le_of_ne h0 fun e => hA' (Prod.ext e.symm hb), h1⟩, hb⟩
+      · exact Or.inr ⟨ha, hb1, hb2⟩
+    · rintro ⟨a, b⟩ (⟨⟨h0, h1⟩, hb⟩ | ⟨ha, hb1, hb2⟩)
+      · exact ⟨Or.inl ⟨h0.le, h1, hb⟩, fun e => h0.ne' (tee_fst e)⟩
+      · exact ⟨Or.inr ⟨ha, hb1, hb2⟩, fun e => by
+          linarith [tee_fst e, show a = 0 from ha]⟩
+  · refine connMod_of_piece (singleton_nonempty _) (Y₁ := Ico (-2) 2 ×ˢ {0} ∪ {0} ×ˢ Icc (-1) 1)
+      ?_ ?_ (crs_conn isPreconnected_Ico isPreconnected_Icc ⟨by norm_num, by norm_num⟩
+        ⟨by norm_num, by norm_num⟩) ⟨(-2, 0), Or.inl ⟨⟨le_rfl, by norm_num⟩, rfl⟩, rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h0, h1, hb⟩ | ⟨ha, hb1, hb2⟩, hB'⟩
+      · exact Or.inl ⟨⟨h0, lt_of_le_of_ne h1 fun e => hB' (Prod.ext e hb)⟩, hb⟩
+      · exact Or.inr ⟨ha, hb1, hb2⟩
+    · rintro ⟨a, b⟩ (⟨⟨h0, h1⟩, hb⟩ | ⟨ha, hb1, hb2⟩)
+      · exact ⟨Or.inl ⟨h0, h1.le, hb⟩, fun e => h1.ne (tee_fst e)⟩
+      · exact ⟨Or.inr ⟨ha, hb1, hb2⟩, fun e => by
+          linarith [tee_fst e, show a = 0 from ha]⟩
+
+theorem crs_split_P : IsSplit crsX crsA crsB crsP crsUAP crsUBP := by
+  refine ⟨?_, ?_, ⟨{p | p.1 < -1}, isOpen_lt continuous_fst continuous_const,
+      fun p hp => ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩⟩,
+    ⟨{p | -1 < p.1}, isOpen_lt continuous_const continuous_fst,
+      fun p hp => ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩⟩, ?_, ?_, ?_, ?_⟩
+  · ext ⟨a, b⟩
+    constructor
+    · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> exact h
+    · rintro ⟨h, hP⟩
+      rcases lt_trichotomy a (-1) with ha | ha | ha
+      · exact Or.inl ⟨⟨h, hP⟩, ha⟩
+      · exfalso
+        rcases h with ⟨-, -, hb⟩ | ⟨h0, -⟩
+        · exact hP (Or.inl (Prod.ext ha hb))
+        · linarith [show a = 0 from h0]
+      · exact Or.inr ⟨⟨h, hP⟩, ha⟩
+  · rw [disjoint_left]
+    rintro ⟨a, b⟩ ⟨-, ha⟩ ⟨-, hb⟩
+    exact absurd (lt_trans (show -1 < a from hb) (show a < -1 from ha)) (lt_irrefl _)
+  · rintro p rfl
+    exact ⟨⟨Or.inl ⟨le_rfl, by norm_num, rfl⟩, by
+      rintro (e | e) <;> norm_num [Prod.ext_iff] at e⟩, show (-2 : ℝ) < -1 by norm_num⟩
+  · rintro p rfl
+    exact ⟨⟨Or.inl ⟨by norm_num, le_rfl, rfl⟩, by
+      rintro (e | e) <;> norm_num [Prod.ext_iff] at e⟩, show (-1 : ℝ) < 2 by norm_num⟩
+  · refine connMod_of_piece (singleton_nonempty _) (Y₁ := Ico (-2) (-1) ×ˢ {0}) ?_ ?_
+      (isPreconnected_Ico.prod isPreconnected_singleton)
+      ⟨(-2, 0), ⟨⟨le_rfl, by norm_num⟩, rfl⟩, rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h, -⟩, ha⟩
+      have ha' : a < -1 := ha
+      rcases h with ⟨h0, -, hb⟩ | ⟨h1, -⟩
+      · exact ⟨⟨h0, ha'⟩, hb⟩
+      · linarith [show a = 0 from h1]
+    · rintro ⟨a, b⟩ ⟨⟨h0, h1⟩, hb⟩
+      exact ⟨⟨Or.inl ⟨h0, by linarith, hb⟩, by rintro (e | e) <;> linarith [tee_fst e]⟩, h1⟩
+  · refine connMod_of_piece (singleton_nonempty _) (Y₁ := Ioc (-1) 2 ×ˢ {0} ∪ {0} ×ˢ Ico (-1) 1)
+      ?_ ?_ (crs_conn isPreconnected_Ioc isPreconnected_Ico ⟨by norm_num, by norm_num⟩
+        ⟨by norm_num, by norm_num⟩) ⟨(2, 0), Or.inl ⟨⟨by norm_num, le_rfl⟩, rfl⟩, rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h, hP⟩, ha⟩
+      have ha' : -1 < a := ha
+      rcases h with ⟨-, h1, hb⟩ | ⟨h0, hb1, hb2⟩
+      · exact Or.inl ⟨⟨ha', h1⟩, hb⟩
+      · exact Or.inr ⟨h0, hb1, lt_of_le_of_ne hb2 fun e => hP (Or.inr (Prod.ext h0 e))⟩
+    · rintro ⟨a, b⟩ (⟨⟨h0, h1⟩, hb⟩ | ⟨ha, hb1, hb2⟩)
+      · exact ⟨⟨Or.inl ⟨by linarith, h1, hb⟩, by
+          rintro (e | e) <;> linarith [tee_fst e, tee_snd e, show b = 0 from hb]⟩, h0⟩
+      · refine ⟨⟨Or.inr ⟨ha, hb1, hb2.le⟩, by
+          rintro (e | e) <;> linarith [tee_fst e, tee_snd e, show a = 0 from ha]⟩, ?_⟩
+        change -1 < a
+        rw [show a = 0 from ha]
+        norm_num
+
+theorem crs_P_lieu : IsLieuInt crsX crsA crsB crsP :=
+  ⟨by
+    rintro p (rfl | rfl)
+    · exact Or.inl ⟨by norm_num, by norm_num, rfl⟩
+    · exact Or.inr ⟨rfl, by norm_num, le_rfl⟩,
+    relClosed_of_isClosed (toFinite _).isClosed, _, _, crs_split_P⟩
+
+theorem crs_split_Y : IsSplit crsX crsA crsB crsY crsUAY crsUBY := by
+  refine ⟨?_, ?_, ⟨{p | p.1 < 1} ∩ {p | -1 < p.2},
+      (isOpen_lt continuous_fst continuous_const).inter (isOpen_lt continuous_const continuous_snd),
+      fun p hp => ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩⟩,
+    ⟨{p | 1 < p.1}, isOpen_lt continuous_const continuous_fst,
+      fun p hp => ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩⟩, ?_, ?_, ?_, ?_⟩
+  · ext ⟨a, b⟩
+    constructor
+    · rintro (⟨h, -⟩ | ⟨h, -⟩) <;> exact h
+    · rintro ⟨h, hY⟩
+      rcases lt_trichotomy a 1 with ha | ha | ha
+      · refine Or.inl ⟨⟨h, hY⟩, ha, ?_⟩
+        change -1 < b
+        rcases h with ⟨-, -, hb⟩ | ⟨h0, hb1, -⟩
+        · rw [show b = 0 from hb]
+          norm_num
+        · exact lt_of_le_of_ne hb1 fun e => hY (Or.inl (Prod.ext h0 e.symm))
+      · exfalso
+        rcases h with ⟨-, -, hb⟩ | ⟨h0, -⟩
+        · exact hY (Or.inr (Prod.ext ha hb))
+        · linarith [show a = 0 from h0]
+      · exact Or.inr ⟨⟨h, hY⟩, ha⟩
+  · rw [disjoint_left]
+    rintro ⟨a, b⟩ ⟨-, ha, -⟩ ⟨-, hb⟩
+    exact absurd (lt_trans (show 1 < a from hb) (show a < 1 from ha)) (lt_irrefl _)
+  · rintro p rfl
+    exact ⟨⟨Or.inl ⟨le_rfl, by norm_num, rfl⟩, by
+      rintro (e | e) <;> norm_num [Prod.ext_iff] at e⟩, show (-2 : ℝ) < 1 by norm_num,
+      show (-1 : ℝ) < 0 by norm_num⟩
+  · rintro p rfl
+    exact ⟨⟨Or.inl ⟨by norm_num, le_rfl, rfl⟩, by
+      rintro (e | e) <;> norm_num [Prod.ext_iff] at e⟩, show (1 : ℝ) < 2 by norm_num⟩
+  · refine connMod_of_piece (singleton_nonempty _) (Y₁ := Ico (-2) 1 ×ˢ {0} ∪ {0} ×ˢ Ioc (-1) 1)
+      ?_ ?_ (crs_conn isPreconnected_Ico isPreconnected_Ioc ⟨by norm_num, by norm_num⟩
+        ⟨by norm_num, by norm_num⟩) ⟨(-2, 0), Or.inl ⟨⟨le_rfl, by norm_num⟩, rfl⟩, rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h, -⟩, ha, hb'⟩
+      have ha' : a < 1 := ha
+      have hb'' : -1 < b := hb'
+      rcases h with ⟨h0, -, hb⟩ | ⟨h0, -, hb2⟩
+      · exact Or.inl ⟨⟨h0, ha'⟩, hb⟩
+      · exact Or.inr ⟨h0, hb'', hb2⟩
+    · rintro ⟨a, b⟩ (⟨⟨h0, h1⟩, hb⟩ | ⟨ha, hb1, hb2⟩)
+      · exact ⟨⟨Or.inl ⟨h0, by linarith, hb⟩, by
+          rintro (e | e) <;> linarith [tee_fst e, tee_snd e, show b = 0 from hb]⟩, h1,
+          show -1 < b by rw [show b = 0 from hb]; norm_num⟩
+      · refine ⟨⟨Or.inr ⟨ha, hb1.le, hb2⟩, by
+          rintro (e | e) <;> linarith [tee_fst e, tee_snd e, show a = 0 from ha]⟩, ?_, hb1⟩
+        change a < 1
+        rw [show a = 0 from ha]
+        norm_num
+  · refine connMod_of_piece (singleton_nonempty _) (Y₁ := Ioc 1 2 ×ˢ {0}) ?_ ?_
+      (isPreconnected_Ioc.prod isPreconnected_singleton)
+      ⟨(2, 0), ⟨⟨by norm_num, le_rfl⟩, rfl⟩, rfl⟩
+    · rintro ⟨a, b⟩ ⟨⟨h, -⟩, ha⟩
+      have ha' : 1 < a := ha
+      rcases h with ⟨-, h1, hb⟩ | ⟨h0, -⟩
+      · exact ⟨⟨ha', h1⟩, hb⟩
+      · linarith [show a = 0 from h0]
+    · rintro ⟨a, b⟩ ⟨⟨h0, h1⟩, hb⟩
+      exact ⟨⟨Or.inl ⟨by linarith, h1, hb⟩, by rintro (e | e) <;> linarith [tee_fst e]⟩, h0⟩
+
+theorem crs_Y_lieu : IsLieuInt crsX crsA crsB crsY :=
+  ⟨by
+    rintro p (rfl | rfl)
+    · exact Or.inr ⟨rfl, le_rfl, by norm_num⟩
+    · exact Or.inl ⟨by norm_num, by norm_num, rfl⟩,
+    relClosed_of_isClosed (toFinite _).isClosed, _, _, crs_split_Y⟩
+
+theorem crs_P_le_Y : LieuLe crsX crsA crsB crsP crsY := by
+  rw [lieuLe_iff crs_faille (Or.inr (Or.inr crs_P_lieu)) (Or.inr (Or.inr crs_Y_lieu)),
+    crs_split_Y.side_eq_left, crs_split_P.side_eq_left]
+  refine Or.inr (Or.inr (Or.inr ⟨crs_P_lieu, crs_Y_lieu, ?_, ?_⟩))
+  · rintro p (rfl | rfl)
+    · exact ⟨⟨Or.inl ⟨by norm_num, by norm_num, rfl⟩, by
+        rintro (e | e) <;> norm_num [Prod.ext_iff] at e⟩, by norm_num, by norm_num⟩
+    · exact ⟨⟨Or.inr ⟨rfl, by norm_num, le_rfl⟩, by
+        rintro (e | e) <;> norm_num [Prod.ext_iff] at e⟩, by norm_num, by norm_num⟩
+  · rintro ⟨a, b⟩ ⟨⟨h, -⟩, ha⟩
+    have ha' : a < -1 := ha
+    have hb : b = 0 := by
+      rcases h with ⟨-, -, hb⟩ | ⟨h1, -⟩
+      · exact hb
+      · exfalso
+        linarith [show a = 0 from h1]
+    exact ⟨⟨h, by rintro (e | e) <;> linarith [tee_fst e]⟩,
+      show a < 1 by linarith, show -1 < b by linarith⟩
+
+theorem crs_P_ne_Y : crsP ≠ crsY := fun e => by
+  have : ((-1 : ℝ), (0 : ℝ)) ∈ crsY := e ▸ (Or.inl rfl : ((-1 : ℝ), (0 : ℝ)) ∈ crsP)
+  rcases this with e | e <;> norm_num [Prod.ext_iff] at e
+
+/-- **No lieu lies strictly between `x` and `y`.** Such a `w` has `(0,1)` (a point of `x`) on its
+side of `A` and `(0,-1)` (a point of `y`) off it. If `w` met the upper branch, the part above
+its highest point there would be open and closed in `X ∖ w` and reach neither end; likewise below
+the lowest point on the lower branch. So `w` misses `{0} × [-1,1]`, which then lies on its side
+of `A`, with `(0,-1)`. -/
+theorem crs_no_between {W : Set (ℝ × ℝ)} (hW : IsLieu crsX crsA crsB W)
+    (h1 : LieuLe crsX crsA crsB crsP W) (h1' : crsP ≠ W) (h2 : LieuLe crsX crsA crsB W crsY)
+    (h2' : W ≠ crsY) : False := by
+  have hF := crs_faille
+  have hP : IsLieu crsX crsA crsB crsP := Or.inr (Or.inr crs_P_lieu)
+  rw [lieuLe_iff hF hP hW] at h1
+  rw [lieuLe_iff hF hW (Or.inr (Or.inr crs_Y_lieu)), crs_split_Y.side_eq_left] at h2
+  rcases h1 with h1 | rfl | h1 | ⟨-, hW', hPW, -⟩
+  · exact crs_P_lieu.ne_left hF h1
+  · rcases h2 with h2 | h2 | h2 | ⟨h2, -⟩
+    · exact hF.ne.symm h2
+    · exact crs_Y_lieu.ne_right hF h2
+    · exact crs_Y_lieu.ne_right hF h2.symm
+    · exact h2.ne_right hF rfl
+  · exact h1' h1
+  rcases h2 with h2 | h2 | h2 | ⟨-, -, hWY, hWY'⟩
+  · exact hW'.ne_left hF h2
+  · exact crs_Y_lieu.ne_right hF h2
+  · exact h2' h2
+  have ha : ((0 : ℝ), (1 : ℝ)) ∈ side crsX W crsA := hPW (Or.inr rfl)
+  have haW : ((0 : ℝ), (1 : ℝ)) ∉ W := (hW'.side_left_sub ha).2
+  have hqW : ((0 : ℝ), (-1 : ℝ)) ∉ W := fun h => (hWY h).1.2 (Or.inl rfl)
+  obtain ⟨K, hK, hKW⟩ := hW'.2.1
+  have hv : ∀ t : ℝ, -1 ≤ t → t ≤ 1 → (((0 : ℝ), t) ∈ K ↔ ((0 : ℝ), t) ∈ W) :=
+    fun t h1 h2 => hKW _ (Or.inr ⟨rfl, h1, h2⟩)
+  have hc : Continuous fun t : ℝ => ((0 : ℝ), t) := continuous_const.prodMk continuous_id
+  have hnosplit := hW'.2.2
+  have hup : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → ((0 : ℝ), t) ∉ W := by
+    intro t ht0 ht1 htW
+    set T := Icc (0 : ℝ) 1 ∩ (fun t : ℝ => ((0 : ℝ), t)) ⁻¹' K with hT
+    have hTc : IsClosed T := isClosed_Icc.inter (hK.preimage hc)
+    have hTne : T.Nonempty := ⟨t, ⟨ht0, ht1⟩, (hv t (by linarith) ht1).2 htW⟩
+    have hTb : BddAbove T := bddAbove_Icc.mono inter_subset_left
+    obtain ⟨⟨hs0, hs1⟩, hsK⟩ := hTc.csSup_mem hTne hTb
+    set s := sSup T
+    have hsW : ((0 : ℝ), s) ∈ W := (hv s (by linarith) hs1).1 hsK
+    have hs1' : s < 1 := lt_of_le_of_ne hs1 fun e => haW (e ▸ hsW)
+    refine not_split_of_piece (Q := {p : ℝ × ℝ | p.1 = 0 ∧ s < p.2})
+      ⟨{p : ℝ × ℝ | s < p.2}, isOpen_lt continuous_const continuous_snd, fun p hp => ?_⟩
+      ⟨{p : ℝ × ℝ | p.1 = 0 ∧ s ≤ p.2},
+        (isClosed_eq continuous_fst continuous_const).inter
+          (isClosed_le continuous_const continuous_snd), fun p hp => ?_⟩
+      ?_ ?_ (x := ((0 : ℝ), (1 : ℝ))) ⟨Or.inr ⟨rfl, by norm_num, le_rfl⟩, haW⟩ ⟨rfl, hs1'⟩
+      hnosplit
+    · constructor
+      · intro h
+        refine ⟨?_, h⟩
+        rcases hp.1 with ⟨-, -, hb⟩ | ⟨h0, -⟩
+        · exfalso
+          have : s < p.2 := h
+          linarith
+        · exact h0
+      · exact fun h => h.2
+    · constructor
+      · rintro ⟨h0, h⟩
+        refine ⟨h0, lt_of_le_of_ne h fun e => hp.2 ?_⟩
+        rw [show p = ((0 : ℝ), s) from Prod.ext h0 e.symm]
+        exact hsW
+      · exact fun h => ⟨h.1, h.2.le⟩
+    · rw [disjoint_singleton_right]
+      intro h
+      norm_num at h
+    · rw [disjoint_singleton_right]
+      intro h
+      norm_num at h
+  have hlo : ∀ t : ℝ, -1 ≤ t → t ≤ 0 → ((0 : ℝ), t) ∉ W := by
+    intro t ht0 ht1 htW
+    set T := Icc (-1 : ℝ) 0 ∩ (fun t : ℝ => ((0 : ℝ), t)) ⁻¹' K with hT
+    have hTc : IsClosed T := isClosed_Icc.inter (hK.preimage hc)
+    have hTne : T.Nonempty := ⟨t, ⟨ht0, ht1⟩, (hv t ht0 (by linarith)).2 htW⟩
+    have hTb : BddBelow T := bddBelow_Icc.mono inter_subset_left
+    obtain ⟨⟨hs0, hs1⟩, hsK⟩ := hTc.csInf_mem hTne hTb
+    set s := sInf T
+    have hsW : ((0 : ℝ), s) ∈ W := (hv s hs0 (by linarith)).1 hsK
+    have hs0' : -1 < s := lt_of_le_of_ne hs0 fun e => hqW (e ▸ hsW)
+    refine not_split_of_piece (Q := {p : ℝ × ℝ | p.1 = 0 ∧ p.2 < s})
+      ⟨{p : ℝ × ℝ | p.2 < s}, isOpen_lt continuous_snd continuous_const, fun p hp => ?_⟩
+      ⟨{p : ℝ × ℝ | p.1 = 0 ∧ p.2 ≤ s},
+        (isClosed_eq continuous_fst continuous_const).inter
+          (isClosed_le continuous_snd continuous_const), fun p hp => ?_⟩
+      ?_ ?_ (x := ((0 : ℝ), (-1 : ℝ))) ⟨Or.inr ⟨rfl, le_rfl, by norm_num⟩, hqW⟩ ⟨rfl, hs0'⟩
+      hnosplit
+    · constructor
+      · intro h
+        refine ⟨?_, h⟩
+        rcases hp.1 with ⟨-, -, hb⟩ | ⟨h0, -⟩
+        · exfalso
+          have : p.2 < s := h
+          linarith
+        · exact h0
+      · exact fun h => h.2
+    · constructor
+      · rintro ⟨h0, h⟩
+        refine ⟨h0, lt_of_le_of_ne h fun e => hp.2 ?_⟩
+        rw [show p = ((0 : ℝ), s) from Prod.ext h0 e]
+        exact hsW
+      · exact fun h => ⟨h.1, h.2.le⟩
+    · rw [disjoint_singleton_right]
+      intro h
+      norm_num at h
+    · rw [disjoint_singleton_right]
+      intro h
+      norm_num at h
+  have hS : ({(0 : ℝ)} ×ˢ Icc (-1 : ℝ) 1) ⊆ crsX \ W := by
+    rintro ⟨a, b⟩ ⟨ha0, hb1, hb2⟩
+    have ha0' : a = 0 := ha0
+    subst ha0'
+    refine ⟨Or.inr ⟨rfl, hb1, hb2⟩, ?_⟩
+    rcases le_total 0 b with hb | hb
+    · exact hup b hb hb2
+    · exact hlo b hb1 hb
+  have := subset_of_relClopen (isPreconnected_singleton.prod isPreconnected_Icc) hS
+    hW'.split.relOpen_left hW'.split.relClosed_left
+    ⟨((0 : ℝ), (1 : ℝ)), ⟨rfl, by norm_num, le_rfl⟩, ha⟩
+    (show ((0 : ℝ), (-1 : ℝ)) ∈ ({(0 : ℝ)} ×ˢ Icc (-1 : ℝ) 1) from ⟨rfl, le_rfl, by norm_num⟩)
+  exact (hWY' this).1.2 (Or.inl rfl)
+
+/-- **Page 9, c)**, for the lieux of page 4 and the order `LieuLe`: between two lieux `x < y`
+there is a third. -/
+@[montpellier "156-2, 9"]
+def DenseP9c {α : Type u} [TopologicalSpace α] (X A B : Set α) : Prop :=
+  ∀ x y, IsLieu X A B x → IsLieu X A B y → LieuLe X A B x y → x ≠ y →
+    ∃ z, IsLieu X A B z ∧ LieuLe X A B x z ∧ x ≠ z ∧ LieuLe X A B z y ∧ z ≠ y
+
+/-- **Page 9, c) is false** (lieux of page 4). In the cross (`crsX`, ends `A = {(-2,0)}`,
+`B = {(2,0)}`), `x = {(-1,0), (0,1)}` lies below `y = {(0,-1), (1,0)}`, and no lieu lies
+strictly between them (`crs_no_between`). -/
+@[montpellier "156-2, 9"]
+theorem not_denseP9c_cross : FailleABC crsX crsA crsB ∧ ¬ DenseP9c crsX crsA crsB :=
+  ⟨crs_faille, fun h => by
+    obtain ⟨w, hw, h1, h1', h2, h2'⟩ := h crsP crsY (Or.inr (Or.inr crs_P_lieu))
+      (Or.inr (Or.inr crs_Y_lieu)) crs_P_le_Y crs_P_ne_Y
+    exact crs_no_between hw h1 h1' h2 h2'⟩
+
+theorem crs_regImm_A : RegImm crsX crsA :=
+  regImm_of_segments ![(-2, 0)] ![(1, 0)] (by norm_num : (0 : ℝ) < 1 / 4) rfl
+    (singleton_subset_iff.2 (Or.inl ⟨le_rfl, by norm_num, rfl⟩)) isClosed_singleton
+    (fun i => by fin_cases i; rfl) (fun i => by fin_cases i; norm_num)
+    (fun i t ht0 ht1 => by
+      fin_cases i
+      exact Or.inl ⟨by simp [brPt]; linarith, by simp [brPt]; linarith, by simp [brPt]⟩)
+    (fun i j t s _ _ _ _ h => by
+      fin_cases i; fin_cases j; simp [brPt, Prod.ext_iff] at h ⊢; linarith)
+    (fun i t ht0 _ h => by
+      fin_cases i; simp [brPt, Prod.ext_iff] at h; linarith)
+    (by
+      rintro ⟨a, b⟩ hp hpA hd
+      obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨(-2, 0), rfl⟩).1 hd
+      rw [show q = (-2, 0) from hq] at hdq
+      obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+      rcases hp with ⟨h0, -, hb⟩ | ⟨ha, -⟩
+      · refine ⟨0, a + 2, ?_, by linarith, ?_⟩
+        · have : a ≠ -2 := fun e => hpA (Prod.ext e hb)
+          have : -2 < a := lt_of_le_of_ne h0 this.symm
+          linarith
+        · simp [brPt, show b = 0 from hb]
+      · exfalso
+        linarith [show a = 0 from ha])
+
+theorem crs_regImm_B : RegImm crsX crsB :=
+  regImm_of_segments ![(2, 0)] ![(-1, 0)] (by norm_num : (0 : ℝ) < 1 / 4) rfl
+    (singleton_subset_iff.2 (Or.inl ⟨by norm_num, le_rfl, rfl⟩)) isClosed_singleton
+    (fun i => by fin_cases i; rfl) (fun i => by fin_cases i; norm_num)
+    (fun i t ht0 ht1 => by
+      fin_cases i
+      exact Or.inl ⟨by simp [brPt]; linarith, by simp [brPt]; linarith, by simp [brPt]⟩)
+    (fun i j t s _ _ _ _ h => by
+      fin_cases i; fin_cases j; simp [brPt, Prod.ext_iff] at h ⊢; linarith)
+    (fun i t ht0 _ h => by
+      fin_cases i; simp [brPt, Prod.ext_iff] at h; linarith)
+    (by
+      rintro ⟨a, b⟩ hp hpB hd
+      obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨(2, 0), rfl⟩).1 hd
+      rw [show q = (2, 0) from hq] at hdq
+      obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+      rcases hp with ⟨-, h0, hb⟩ | ⟨ha, -⟩
+      · refine ⟨0, 2 - a, ?_, by linarith, ?_⟩
+        · have : a ≠ 2 := fun e => hpB (Prod.ext e hb)
+          have : a < 2 := lt_of_le_of_ne h0 this
+          linarith
+        · simp [brPt, show b = 0 from hb]
+      · exfalso
+        linarith [show a = 0 from ha])
+
+/-- The three arcs from `x`: both ways at `(-1,0)`, down from `(0,1)`. -/
+abbrev crscP : Fin 3 → ℝ × ℝ := ![(-1, 0), (-1, 0), (0, 1)]
+
+abbrev crsdP : Fin 3 → ℝ × ℝ := ![(-1, 0), (1, 0), (0, -1)]
+
+theorem crs_P_inj : ∀ i j t s, 0 < t → t ≤ 1 / 4 → 0 < s → s ≤ 1 / 4 →
+    brPt (crscP i) (crsdP i) t = brPt (crscP j) (crsdP j) s → i = j ∧ t = s := by
+  intro i j t s ht0 ht1 hs0 hs1 h
+  fin_cases i <;> fin_cases j <;> simp [brPt, Prod.ext_iff] at h ⊢ <;> linarith
+
+theorem crs_P_notMem : ∀ i t, 0 < t → t ≤ 1 / 4 → brPt (crscP i) (crsdP i) t ∉ crsP := by
+  intro i t ht0 ht1 h
+  fin_cases i <;> rcases h with e | e <;> simp [brPt, Prod.ext_iff] at e <;> linarith
+
+theorem crs_P_UAY : ∀ i t, 0 ≤ t → t ≤ 1 / 4 → brPt (crscP i) (crsdP i) t ∈ crsUAY := by
+  intro i t ht0 ht1
+  fin_cases i
+  · exact ⟨⟨Or.inl ⟨by simp [brPt]; linarith, by simp [brPt]; linarith, by simp [brPt]⟩,
+      by rintro (e | e) <;> simp [brPt, Prod.ext_iff] at e; linarith⟩,
+      by simp [brPt]; linarith, by simp [brPt]⟩
+  · exact ⟨⟨Or.inl ⟨by simp [brPt]; linarith, by simp [brPt]; linarith, by simp [brPt]⟩,
+      by rintro (e | e) <;> simp [brPt, Prod.ext_iff] at e; linarith⟩,
+      by simp [brPt]; linarith, by simp [brPt]⟩
+  · exact ⟨⟨Or.inr ⟨by simp [brPt], by simp [brPt]; linarith, by simp [brPt]; linarith⟩,
+      by rintro (e | e) <;> simp [brPt, Prod.ext_iff] at e; linarith⟩,
+      by simp [brPt], by simp [brPt]; linarith⟩
+
+theorem crs_P_cov : ∀ p ∈ crsX, p ∉ crsP → infDist p crsP < 1 / 4 →
+    ∃ i t, 0 < t ∧ t < 1 / 4 ∧ p = brPt (crscP i) (crsdP i) t := by
+  rintro ⟨a, b⟩ hp hpP hd
+  obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨(-1, 0), Or.inl rfl⟩).1 hd
+  rcases hq with rfl | rfl
+  · obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+    rcases hp with ⟨-, -, hb⟩ | ⟨ha, -⟩
+    · rcases lt_trichotomy a (-1) with ha | ha | ha
+      · exact ⟨0, -1 - a, by linarith, by linarith, by simp [brPt, show b = 0 from hb]⟩
+      · exact absurd (Or.inl (Prod.ext ha hb)) hpP
+      · exact ⟨1, a + 1, by linarith, by linarith, by simp [brPt, show b = 0 from hb]⟩
+    · exfalso
+      linarith [show a = 0 from ha]
+  · obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+    rcases hp with ⟨-, -, hb⟩ | ⟨ha, -, hb2⟩
+    · exfalso
+      linarith [show b = 0 from hb]
+    · have : b ≠ 1 := fun e => hpP (Or.inr (Prod.ext ha e))
+      have : b < 1 := lt_of_le_of_ne hb2 this
+      exact ⟨2, 1 - b, by linarith, by linarith, by simp [brPt, show a = 0 from ha]⟩
+
+theorem crs_regImm_P : RegImm crsX crsP :=
+  regImm_of_segments crscP crsdP (by norm_num : (0 : ℝ) < 1 / 4) (Or.inl rfl)
+    crs_P_lieu.1 (toFinite _).isClosed
+    (fun i => by fin_cases i <;> first | exact Or.inl rfl | exact Or.inr rfl)
+    (fun i => by fin_cases i <;> norm_num) (fun i t h0 h1 => (crs_P_UAY i t h0 h1).1.1)
+    crs_P_inj crs_P_notMem crs_P_cov
+
+theorem crs_regImm_Y : RegImm crsX crsY := by
+  refine regImm_of_segments ![(0, -1), (1, 0), (1, 0)] ![(0, 1), (-1, 0), (1, 0)]
+    (by norm_num : (0 : ℝ) < 1 / 4) (Or.inl rfl) crs_Y_lieu.1 (toFinite _).isClosed
+    (fun i => by fin_cases i <;> first | exact Or.inl rfl | exact Or.inr rfl)
+    (fun i => by fin_cases i <;> norm_num) ?_ ?_ ?_ ?_
+  · intro i t ht0 ht1
+    fin_cases i
+    · exact Or.inr ⟨by simp [brPt], by simp [brPt]; linarith, by simp [brPt]; linarith⟩
+    · exact Or.inl ⟨by simp [brPt]; linarith, by simp [brPt]; linarith, by simp [brPt]⟩
+    · exact Or.inl ⟨by simp [brPt]; linarith, by simp [brPt]; linarith, by simp [brPt]⟩
+  · intro i j t s ht0 ht1 hs0 hs1 h
+    fin_cases i <;> fin_cases j <;> simp [brPt, Prod.ext_iff] at h ⊢ <;> linarith
+  · intro i t ht0 ht1 h
+    fin_cases i <;> rcases h with e | e <;> simp [brPt, Prod.ext_iff] at e <;> linarith
+  · rintro ⟨a, b⟩ hp hpY hd
+    obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨(0, -1), Or.inl rfl⟩).1 hd
+    rcases hq with rfl | rfl
+    · obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+      rcases hp with ⟨-, -, hb⟩ | ⟨ha, hb1, -⟩
+      · exfalso
+        linarith [show b = 0 from hb]
+      · have : b ≠ -1 := fun e => hpY (Or.inl (Prod.ext ha e))
+        have : -1 < b := lt_of_le_of_ne hb1 this.symm
+        exact ⟨0, b + 1, by linarith, by linarith, by simp [brPt, show a = 0 from ha]⟩
+    · obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq
+      rcases hp with ⟨-, -, hb⟩ | ⟨ha, -⟩
+      · rcases lt_trichotomy a 1 with ha | ha | ha
+        · exact ⟨1, 1 - a, by linarith, by linarith, by simp [brPt, show b = 0 from hb]⟩
+        · exact absurd (Or.inr (Prod.ext ha hb)) hpY
+        · exact ⟨2, a - 1, by linarith, by linarith, by simp [brPt, show b = 0 from hb]⟩
+      · exfalso
+        linarith [show a = 0 from ha]
+
+theorem crs_regImm_P_Y : RegImm (xSide crsX crsY crsA) crsP := by
+  rw [crs_Y_lieu.xSide_eq, crs_split_Y.side_eq_left]
+  refine regImm_of_segments crscP crsdP (by norm_num : (0 : ℝ) < 1 / 4) (Or.inl rfl) ?_
+    (toFinite _).isClosed
+    (fun i => by fin_cases i <;> first | exact Or.inl rfl | exact Or.inr rfl)
+    (fun i => by fin_cases i <;> norm_num) (fun i t h0 h1 => Or.inl (crs_P_UAY i t h0 h1))
+    crs_P_inj crs_P_notMem ?_
+  · rintro p (rfl | rfl)
+    · exact Or.inl (by simpa [brPt] using crs_P_UAY 0 0 le_rfl (by norm_num))
+    · exact Or.inl (by simpa [brPt] using crs_P_UAY 2 0 le_rfl (by norm_num))
+  · rintro p (⟨⟨hpX, -⟩, -⟩ | hpY) hpP hd
+    · exact crs_P_cov p hpX hpP hd
+    · exfalso
+      obtain ⟨q, hq, hdq⟩ := (infDist_lt_iff ⟨(-1, 0), Or.inl rfl⟩).1 hd
+      rcases hpY with rfl | rfl <;> rcases hq with rfl | rfl <;>
+        obtain ⟨⟨h1, h2⟩, h3, h4⟩ := abs_lt_of_dist_lt hdq <;> linarith
+
+/-- **Page 9, c) is false, for the lieux of page 6** (those of the page): the cross is a faille,
+`x < y` for the order of page 8 on the lieux of page 6, and no lieu lies strictly between them.
+The lieu `x` holds the free end `(0,1)` of a branch, `y` the free end `(0,-1)`: Li a) of page 4
+allows it. -/
+@[montpellier "156-2, 9"]
+theorem propP9Page_cross_false : Faille crsX crsA crsB ∧ ¬ PropP9Page crsX crsA crsB := by
+  refine ⟨⟨crs_faille, crs_regImm_A, crs_regImm_B⟩, fun h => ?_⟩
+  obtain ⟨-, -, -, -, hc⟩ := h
+  have hF := crs_faille
+  have hle : LieuLeReg crsX crsA crsB crsP crsY := by
+    have hle := crs_P_le_Y
+    unfold LieuLe lieuxF at hle
+    unfold LieuLeReg lieuxFReg
+    rw [ite_eq_right (crs_Y_lieu.ne_left hF), ite_eq_right (crs_Y_lieu.ne_right hF)] at hle ⊢
+    exact ⟨hle, Or.inr (Or.inr crs_regImm_P_Y)⟩
+  obtain ⟨w, hw, ⟨h1, h1'⟩, h2, h2'⟩ := hc crsP
+    ⟨Or.inr (Or.inr crs_P_lieu), Or.inr (Or.inr crs_regImm_P)⟩ crsY
+    ⟨Or.inr (Or.inr crs_Y_lieu), Or.inr (Or.inr crs_regImm_Y)⟩ ⟨hle, crs_P_ne_Y⟩
+  exact crs_no_between hw.1 (lieuLeReg_lieuLe h1) h1' (lieuLeReg_lieuLe h2) h2'
+
+end Cross
 
 end Grothendieck.Folder156_2
