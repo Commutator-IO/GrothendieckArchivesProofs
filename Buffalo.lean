@@ -154,6 +154,7 @@ public import Buffalo.CategoryTheory.ToposDiaconescu
 public import Buffalo.CategoryTheory.ToposFreeProducts
 public import Buffalo.CategoryTheory.ToposObjectSubtopoi
 public import Buffalo.CategoryTheory.ToposSierpinski
+public import Buffalo.CategoryTheory.ToposClassifiedPoints
 public import Buffalo.Topology.EtaleSpaces
 public import Buffalo.Topology.EtaleSheafTopos
 public import Buffalo.Topology.EquivariantEtale
