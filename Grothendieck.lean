@@ -726,6 +726,7 @@ public import Grothendieck.Topology.Folder140_2SplittingsSurfaces
 public import Grothendieck.Topology.Folder140_2SplittingsTopological
 public import Grothendieck.Topology.Folder140_2Strip
 public import Grothendieck.Topology.Folder145FixedPoints
+public import Grothendieck.Topology.Folder147Stratification
 public import Grothendieck.Topology.Folder150
 public import Grothendieck.Topology.Folder151
 public import Grothendieck.Topology.Folder42
