@@ -48,7 +48,7 @@ moved by automorphisms, and the numbers come by double counting.
 ## Not formalised
 
 The equivalence of (10), p. 48, as one of categories (the triangles of biliées triads against the
-pavés with a coorientation); p. 50.
+pavés with a coorientation); p. 50, except the groups of (12) b) and c), in `Folder74Groups`.
 
 ## References
 
