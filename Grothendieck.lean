@@ -191,6 +191,7 @@ public import Grothendieck.Combinatorics.Folder74Loops
 public import Grothendieck.Combinatorics.Folder74Orders
 public import Grothendieck.Combinatorics.Folder74Positions
 public import Grothendieck.Combinatorics.Folder74Shadows
+public import Grothendieck.Combinatorics.Folder74Stabilisers
 public import Grothendieck.Combinatorics.Folder74Symmetries
 public import Grothendieck.Combinatorics.Folder74Transitive
 public import Grothendieck.Combinatorics.Folder76
