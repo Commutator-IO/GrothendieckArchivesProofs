@@ -78,14 +78,14 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 |---|---|---|---|---|
 | 5 (G. 1) | Prop. 1.1: a topos all of whose objects are locally constant is a category `Ĉ`, `C` a groupoid (multigaloisian topos) | M | Galois categories, no topoi | located via Kokuno, not checked |
 | 7 (G. 2) | Prop. 1.5: in a multigaloisian topos, `S` 1-connected ⇔ 0-connected and projective ⇔ `Hom(S, −)` a fibre functor | M | `PreGaloisCategory` (finite case) | located via Kokuno, not checked |
-| 19 (G. 8) | Lemme 5.2: for `U = X − S` a curve over `Ω` algebraically closed, `π₁(U)` non-abelian ⇔ `2g − 2 + n > 0` | Ét | — | located via Kokuno, not checked |
-| 22 | Conjecture 5.5 (the anabelian conjecture: `X ↦ π₁(X) → π₁(K)` fully faithful on anabelian curves); 5.5 bis; margin « un peu faux », cf. § 7 | Ét | — | checked; settled since for hyperbolic curves over number fields (Nakamura, Tamagawa, Mochizuki) |
-| 34 | Conjecture « bordélique » 7.1: the same for pairs `(X, S)` | Ét | — | located via Kokuno, not checked |
+| 19 (G. 8) | Lemme 5.2: for `U = X − S` a curve over `Ω` algebraically closed, `π₁(U)` non-abelian ⇔ `2g − 2 + n > 0` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
+| 22 | Conjecture 5.5 (the anabelian conjecture: `X ↦ π₁(X) → π₁(K)` fully faithful on anabelian curves); 5.5 bis; margin « un peu faux », cf. § 7 | Ét | — | checked; settled since for hyperbolic curves over number fields (Nakamura, Tamagawa, Mochizuki); recorded in `OpenProblems/LongueMarche.lean` (step 4) |
+| 34 | Conjecture « bordélique » 7.1: the same for pairs `(X, S)` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 64 | « une approche de la conjecture de Mordell » (and of Fermat) via splittings of `1 → π → E → Γ → 1` | R | — | located via Kokuno, not checked; the section conjecture |
 | 68, 83 | `Trans_E(L_i^d, L_i) = E_i`; `N_E(L_i) = E_i` for the loop subgroups | M | — | located via Kokuno, not checked |
 | 100–101 | essential surjectivity: is every finite subgroup of the extended Teichmüller group realised? « un problème ouvert » | M | — | located via Kokuno, not checked; Nielsen realisation (Kerckhoff, 1983) |
 | 117 | the centre of `π`, and the centraliser of every open subgroup, is trivial (anabelian case); margin: proved in no profinite case | M | `FreeGroup` centre (discrete) | located via Kokuno, not checked |
-| 128 | Prop.: cohomology of `U_ét` computed by the Galois side, if `H^i(ℰ, F) ≃ H^i(U_ét, F)` | Ét | — | located via Kokuno, not checked |
+| 128 | Prop.: cohomology of `U_ét` computed by the Galois side, if `H^i(ℰ, F) ≃ H^i(U_ét, F)` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 139–149 | Théorème, « Lemme fondamental », Théorème, Corollaire-Scholie: a finite group acting faithfully on a surface; fixed points ↔ conjugacy classes of splittings of `1 → π → ℰ → Γ → 1` | M | — | located via Kokuno, not checked |
 | 193, 197 | a direct automorphism of finite order normalising a loop subgroup is the identity; the normaliser of a finite subgroup of `Aut_lac(π)⁰` is its centraliser | M | — | located via Kokuno, not checked |
 | 212 | `Ũ_{g,ν}` simply connected; `B_{g,ν}/B°_{g,ν} ≃ Π_{g,ν}` | M | — | located via Kokuno, not checked |
@@ -96,29 +96,29 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 256 | Teichmüller space `M̃_{g,ν} ≃ ℂ^{3g−3+ν}` | M | — | located via Kokuno, not checked |
 | 285 | Conjecture: an exterior action of a finite group on a loop group comes from a surface | M | — | located via Kokuno, not checked |
 | 303 | Théorème: `π₀(SA_{g,ν}) ≃ SΓ^{!+}_{g,ν}`, `(SA_{g,ν})⁰` ∞-connected | M | — | located via Kokuno, not checked |
-| 340, 355 | the « conjecture fondamentale »: the arithmetic groups `Γ_{g,ν}` are `Gal(ℚ̄/ℚ)` | Ét | `OpenProblems/ModuliGalois.lean` (folder 143 form) | located via Kokuno, not checked |
-| 345, 348 | Lemme (margin « pas prouvé »); Corollaire `Γ_{g,ν} ≃ Γ_{g,ν−1} ≃ ⋯` | Ét | — | located via Kokuno, not checked |
+| 340, 355 | the « conjecture fondamentale »: the arithmetic groups `Γ_{g,ν}` are `Gal(ℚ̄/ℚ)` | Ét | `OpenProblems/ModuliGalois.lean` (folder 143 form) | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
+| 345, 348 | Lemme (margin « pas prouvé »); Corollaire `Γ_{g,ν} ≃ Γ_{g,ν−1} ≃ ⋯` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 351, 352 | Conjecture and Corollaire: `Discret(π) → Discret(π′)` injective | R | — | located via Kokuno, not checked |
 | 404 | « Question liminaire » | R | — | located via Kokuno, not checked |
 | 430 | « Conjecture provisoire profinie » on admissible actions; margin « Canulé » | R | — | located via Kokuno, not checked |
 | 438 | Proposition and Corollaire: exactly `g + 1` classes of anti-involutions `(X, σ)` of a compact orientable surface of genus `g`; two margins restrict them | M | — | checked |
 | 439–451 | Lemme: an anti-involution of the disc is conjugate to `z ↦ z̄`; Théorème; Corollaires 1–3; Proposition (construction of `(X_g, σ_i)`) | M | — | located via Kokuno, not checked |
-| 478 | `Γ_ℚ → Γ_{0,3}` an isomorphism (expected, after a result communicated to him) | Ét | — | located via Kokuno, not checked |
-| 482 | Conjecture: the loop structure of `π` is the only one invariant under `Γ⁺` | Ét | — | located via Kokuno, not checked |
-| 490 (G. 249) | Théorème 1: `Gal(ℚ̄/ℚ) → Autext_lac(Π̂_{0,3})` is injective (by Belyi's theorem) | Ét | — | checked; Belyi (1979) |
-| 490 | Lemme 1 (`x ∈ U_{0,3}(ℚ)`, `Ker Θ` acts trivially), Lemme 3 (p. 492), Lemme 4 (p. 494) | Ét | — | checked (pp. 490, 492) |
+| 478 | `Γ_ℚ → Γ_{0,3}` an isomorphism (expected, after a result communicated to him) | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
+| 482 | Conjecture: the loop structure of `π` is the only one invariant under `Γ⁺` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
+| 490 (G. 249) | Théorème 1: `Gal(ℚ̄/ℚ) → Autext_lac(Π̂_{0,3})` is injective (by Belyi's theorem) | Ét | — | checked; Belyi (1979); recorded in `OpenProblems/LongueMarche.lean` (step 4) |
+| 490 | Lemme 1 (`x ∈ U_{0,3}(ℚ)`, `Ker Θ` acts trivially), Lemme 3 (p. 492), Lemme 4 (p. 494) | Ét | — | checked (pp. 490, 492); recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 492 (G. 250) | Lemme 2: an inner automorphism of finite order of `Π̂_{0,3}` is trivial; `Π̂_{0,3}` has trivial centre and no torsion | M | no free profinite group | checked |
 | 495 | Théorème 2: a free profinite group on a finite set of cardinal `≥ 2` has trivial centre and no torsion; « je cale sur a) » | M | no free profinite group | checked |
-| 496, 498 | Corollaires 1, 2 of Th. 1: the outer Galois action on `π₁` of an anabelian curve over a number field is faithful | Ét | — | located via Kokuno, not checked; Matsumoto, Hoshi–Mochizuki |
+| 496, 498 | Corollaires 1, 2 of Th. 1: the outer Galois action on `π₁` of an anabelian curve over a number field is faithful | Ét | — | located via Kokuno, not checked; Matsumoto, Hoshi–Mochizuki; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 497 | Lemme 5: an automorphism of a profinite loop group inner on an open subgroup is inner | M | — | located via Kokuno, not checked |
 | 503–504 | faithfulness on the profinite mapping class groups of genus `g ≥ 2`; « peut-être est-ce tout à fait faux ? » | R | — | located via Kokuno, not checked |
-| 505 | Proposition: `Γ_ℚ` acts faithfully on `Π̂′_{0,3}` | Ét | — | located via Kokuno, not checked |
-| 529 | Théorème: `Γ_ℚ` acts faithfully on `𝒯̂⁺_{1,1} = SL(2, ℤ)^` and on `𝒯̂⁺_{1,1}/±1`; Corollaire: `Γ_ℚ → Γ_{1,ν}` injective, hence isomorphisms | Ét | — | checked |
+| 505 | Proposition: `Γ_ℚ` acts faithfully on `Π̂′_{0,3}` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
+| 529 | Théorème: `Γ_ℚ` acts faithfully on `𝒯̂⁺_{1,1} = SL(2, ℤ)^` and on `𝒯̂⁺_{1,1}/±1`; Corollaire: `Γ_ℚ → Γ_{1,ν}` injective, hence isomorphisms | Ét | — | checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 532, 533 | Proposition and Corollaire: `Π₁(X, G; x) ≃ Π₁((Y, d), y)` for a discrete group acting properly on a surface | M | — | located via Kokuno, not checked |
-| 542, 543 | Proposition: exactly two critical orbits of `Γ_n` on `M_{1,1}[n]`, stabilisers `ℤ/4` and `ℤ/6`; Corollaire: in `Γ′_n`, `ℤ/2` and `ℤ/3` (margin restricts `n`) | E + Ét | `ModularGroup` | checked (p. 542); the orders of `S` and `ST` **done**: `F140_2.orderOf_S` (4), `F140_2.orderOf_ST` (6), `F140_2.orderOf_mk_S` (2), `F140_2.orderOf_mk_ST` (3), `n ≥ 3` |
+| 542, 543 | Proposition: exactly two critical orbits of `Γ_n` on `M_{1,1}[n]`, stabilisers `ℤ/4` and `ℤ/6`; Corollaire: in `Γ′_n`, `ℤ/2` and `ℤ/3` (margin restricts `n`) | E + Ét | `ModularGroup` | checked (p. 542); the orders of `S` and `ST` **done**: `F140_2.orderOf_S` (4), `F140_2.orderOf_ST` (6), `F140_2.orderOf_mk_S` (2), `F140_2.orderOf_mk_ST` (3), `n ≥ 3`; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 551 | Proposition: the Klein four-group `V(I) ⊂ 𝔖_I` acts trivially on `M^!_{0,I}`, `card I = 4` (the cross-ratio is invariant under the double transpositions); Corollaire | E | no cross-ratio | checked; **done** on affine coordinates: `F140_2.inV_iff`, `F140_2.crossRatio_comp_of_inV`, `F140_2.corollaire_p551` |
 | 554, 555 | `U_{0,3} ≃ M_{1,1}[2]′` over `ℤ[1/2]` (Legendre), compatible with `𝔖₃` | M | — | located via Kokuno, not checked |
-| 556 | `π₁(M_{1,1})` is a central extension of `π₁(M′_{1,1})` by `{±1}` | Ét | — | located via Kokuno, not checked |
+| 556 | `π₁(M_{1,1})` is a central extension of `π₁(M′_{1,1})` by `{±1}` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 562 | `M̃_{1,1} ≃ 𝔼¹_ℤ` (the `j`-line) | M | — | located via Kokuno, not checked |
 | 567 | Proposition: `Ker(SL(2, ℤ/4) → SL(2, ℤ/2)) ≃ 𝔰𝔩(2, 𝔽₂)` (trace-zero matrices), with the action of `SL(2, 𝔽₂)`; `±1` ↔ scalars; the quotient `SΓ′_{4,2}`, of order 4, is `𝔽₂²` | E | `Matrix.SpecialLinearGroup` | checked; **done**: `F140_2.sGammaEquiv` (`A ↦ 1 + 2Ã`), `F140_2.card_sGamma42`, `F140_2.liftM_conj`, `F140_2.liftM_eq_pm_one_iff`, `F140_2.quotEquiv`, `F140_2.card_quot` |
 
@@ -152,7 +152,7 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 601–607 | Proposition: `x² = 1` in `ℰ` ⇔ …; Corollaire 1 (p. 602): `ℰ` has exactly two elements of order 4; Corollaire 2: the central extension `ℰ` of `μ × μ` by `μ` is not split; Corollaire p. 607: `ℰ` is not commutative | R | — | checked (p. 602); `ℰ` is defined by (84), a quotient of a profinite group: abstractly a non-commutative group of order 8 with two elements of order 4, i.e. the dihedral group |
 | 605, 606 | Lemme, Proposition: `c, d ∈ Ẑ` with `c² + cd + d²` a unit; `a = τ′(cρ + d)` | E | — | located via Kokuno, not checked |
 | 617, 639–660 | Proposition `N^{*!}_{ρ0} → γ_{ρ,σ} = Γ̃_ℚ` injective; normalisers of `ℳ^!_0`; `Z_{ρ,σ}` a subgroup | M | — | located via Kokuno, not checked |
-| 297–307 (G.) | § 39: congruence properties of the action of `Γ_ℚ` on `Π̂_{0,3}`, the homomorphism `N_{1,1} → GL(2, Ẑ)` | Ét | — | located via Kokuno, not checked |
+| 297–307 (G.) | § 39: congruence properties of the action of `Γ_ℚ` on `Π̂_{0,3}`, the homomorphism `N_{1,1} → GL(2, Ẑ)` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 
 ## Folder 140-4 (G. 650bis–787)
 
@@ -168,9 +168,9 @@ Located through the edition's transcription and reading `transcripts/140-1/140-1
 | 80, 81 | Proposition and Corollaires 1–4 on `G^♮_{ρ,σ}`, `N_ρ`, exact sequence (172) | M | — | located via Kokuno, not checked |
 | 108–117 | extensions `𝔖⁺/μ` of `𝔖₃` by `M`: split, splittings a torsor under `M`; `G_{ρ,σ}` of `𝕆_{12}^* × H⁺` by `M` not split | M | — | located via Kokuno, not checked |
 | 129, 132 | Proposition (topos with a geometric point, discrete or profinite context); Corollaire: `M^Γ = H¹(Γ̃, M) = 0` | M | — | located via Kokuno, not checked |
-| 136 | Théorème: a pro-étale pro-covering `U_∞` of `(U_{0,3,ℚ}, 𝔖₃)` | Ét | — | located via Kokuno, not checked |
+| 136 | Théorème: a pro-étale pro-covering `U_∞` of `(U_{0,3,ℚ}, 𝔖₃)` | Ét | — | located via Kokuno, not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 148 | Proposition and Corollaires: `𝒥⁰ = 𝔾_m^{{0,1,∞}}/𝔾_m`; the unique `𝔖₃`-compatible `ψ : U_{0,3} → 𝒥⁰` | M | — | located via Kokuno, not checked |
-| 173–178 | Fermat via the non-existence of splittings other than those at infinity, through nilpotent approximations of `π₁` | Ét | — | checked (p. 173) |
+| 173–178 | Fermat via the non-existence of splittings other than those at infinity, through nilpotent approximations of `π₁` | Ét | — | checked (p. 173); recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 183–189 | « ∀ L-groupe » from a finite group acting on a surface; centraliser conditions | R | — | located via Kokuno, not checked |
 | 185 (G. 740) | Lemme: if `Π ⊲ 𝔖⁺_{0,3} = ⟨ρ, σ ∣ ρ³ = σ² = 1⟩` with quotient `𝔖₃`, then `Π = Π_{0,3}`; more precisely every surjection `𝔖⁺_{0,3} → 𝔖₃` is the canonical one up to an automorphism of `𝔖₃` | E | `Monoid.Coprod`, `PresentedGroup` | checked; **done**: `F140_4.lemme_p185` (up to an inner automorphism), `F140_4.ker_eq_of_surjective` |
 | 193–221 | modular multiplicities over `ℚ` and `ℤ`; axioms of Galois–Teichmüller structures; quasi-unipotent homomorphisms | R | — | located via Kokuno, not checked |
@@ -187,7 +187,7 @@ Located through the edition's transcription and reading `transcripts/141/141.mod
 | Page | Statement (in our words) | Class | Mathlib / GAP | Status |
 |---|---|---|---|---|
 | 1 | Kummer theory over a complete discretely valued field: `K^*/K^{*n} ≃ ℤ/n`, tame Galois group `lim μ_n(k)` | M | `Field` Kummer theory, no tame Galois group | checked |
-| 3, 5 | the Kummer sequence `0 → Γ(𝒪^*)/n → H¹(X, μ_n) → Pic(X)[n] → 0` | Ét | — | not checked |
+| 3, 5 | the Kummer sequence `0 → Γ(𝒪^*)/n → H¹(X, μ_n) → Pic(X)[n] → 0` | Ét | — | not checked; recorded in `OpenProblems/LongueMarche.lean` (step 4) |
 | 7, 8 | Théorème: `[X, B] ≃ H¹(X, π)` for `B` with contractible universal cover | M | — | checked (p. 7) |
 | 9 | the cartographic group `⟨σ₀, σ₁, σ₂ ∣ σᵢ² = (σ₀σ₂)² = 1⟩`; its even subgroup `≃ ℤ * ℤ/2`; `Γ⁰_{∞,3} ≃ ℤ/2 * ℤ/3 ≃ PSL(2, ℤ)` | E (the first two) + M | `PresentedGroup`, `Monoid.Coprod` | checked |
 | 10 | maps with holes | R | — | not checked |
