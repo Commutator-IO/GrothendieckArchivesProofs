@@ -37,7 +37,8 @@ a specialist.
 
 ## Main definitions
 
-* `PresheafToposConjecture` (p:presheaf): false.
+* `PresheafToposConjecture` (p:presheaf): false; refuted in Lean (`not_presheafToposConjecture`,
+  `Buffalo/CategoryTheory/PresheafTopos.lean`).
 * `PushforwardWithRightAdjointIsEquivalence` (p:fshriek): false; refuted in Lean
   (`not_pushforwardWithRightAdjointIsEquivalence`).
 * `AlgebraicTheoriesAreRepresentable` (p:representable): false (yes for small `R`); refuted in
@@ -90,15 +91,14 @@ The second questions of the problems, and the smaller questions answered in the 
 Each proposition is settled in Lean, or open in Lean for the reason given:
 
 * proved: `SemigroupsAreMonoidsIsFactorisationProperty`;
-* refuted: `PushforwardWithRightAdjointIsEquivalence`, `AccessibleSelfDualIsPoint`,
+* refuted: `PresheafToposConjecture`, `PushforwardWithRightAdjointIsEquivalence`,
+  `AccessibleSelfDualIsPoint`,
   `ExactnessPropertiesAreFactorisationConditions`, `ColimitOfSmallAccessibleIsAccessible` (in
   universe `0`), `FiniteEquivalenceRelationsEffective`;
 * refuted modulo `SetIsNotAlgebraic` (true by the companion article, which needs Kelly's
   sketches, not in Mathlib): `AlgebraicTheoriesAreRepresentable`, `ProblemThreeUnconditional`,
   `ProblemThreeUnconditionalLimits`;
-* false, open in Lean: `PresheafToposConjecture` (needs (A) and (B) for the sheaves on the frame
-  `[0,1)` and the absence of projectives there: Mathlib has locales and sheaves on them but not
-  these computations), `ImmersionDescendsFpqc` and `SubschemeDescentExact` (need the scheme
+* false, open in Lean: `ImmersionDescendsFpqc` and `SubschemeDescentExact` (need the scheme
   `Spec ∏_p ℤ_(p)`, the identification `∏_q ℤ_(q)/p ≅ 𝔽_p` and fpqc descent of morphisms),
   `NoetherianSpectrumOfPrimeACC` (an infinite product of fields; the comparison of its spectrum
   with the Stone–Čech compactification is not written), `SchemeHasClosedPoint` and
@@ -231,7 +231,8 @@ for the Grothendieck topoi `Sheaf J (Type u)` on a small site: if they satisfy (
 `ProductsOfEpisAreEpi` and (B) `ProductsDistributeOverCoproducts`, they are equivalent to
 presheaves on a small category.
 
-Status: false, by the note's own argument (not checked by a specialist). The sheaves on `[0,1)`
+Status: false, by the note's own argument; refuted in Lean (`not_presheafToposConjecture`), with
+the sheaves on the ordered set `ℚ` where the `b < a` cover `a`. In the note, the sheaves on `[0,1)`
 for the topology of the intervals `[0,a)` satisfy (A) and (B), since that frame is a complete
 chain, but have no nonzero projective object. What (A) and (B) together characterise is not
 settled by the note: Lucyshyn-Wright (1.5.5) shows that the totally distributive topoi of

@@ -37,12 +37,14 @@ component of `toPerm` is `−1` in this case.
   permute the conjugacy classes of the `lᵢ`, up to a common inversion;
 * `toPerm_surjective`, `kerToPermEquiv`: `1 → Π_{0,3} → T04 → 𝔖₄ × {±1} → 1`, the first row;
 * `toPGL_surjective`, `kerToPGLEquiv`: `1 → V(4) → T04 → PGL(2, ℤ) → 1`;
-* `square`: the square formed by `T04 → 𝔖₄`, `PGL(2, ℤ) → 𝔖₃` and the two quotients by `V(4)`.
+* `square`: the square formed by `T04 → 𝔖₄`, `PGL(2, ℤ) → 𝔖₃` and the two quotients by `V(4)`; the
+  page has, near this square, a word that we read “cart” (cartesian), a doubtful reading.
 
 ## Not formalised
 
-The Teichmüller groups, and that every automorphism of `Π_{0,4}` that permutes the classes of the
-`lᵢ` comes from `T04`.
+The Teichmüller groups, and the third row of the page, `𝒯_{1,1} → 𝔖̃₃`, where some signs are
+doubtful. That every automorphism of `Π_{0,4}` which permutes the classes of the `lᵢ` comes from
+`T04` is proved in `Folder140_3FourPoints`.
 
 ## References
 

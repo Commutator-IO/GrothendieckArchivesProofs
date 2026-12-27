@@ -30,8 +30,8 @@ study it:
 
 * (35 bis) of page 580, `[u, σ] ≡ ε₂(u)` modulo `Π̂₀`: field `bracket`;
 * (51), (52) of page 586, the existence of `a` and `b` over each `u`: field `lift`;
-* `(ε₃, ε₂)` maps `Z^!_{ρ,σ}` onto `{±1} × {±1}`: field `surj`. The order 8 depends on it. On the
-  pages it comes from the action of the Galois group of `ℚ` on roots of unity.
+* `(ε₃, ε₂)` maps `Z^!_{ρ,σ}` onto `{±1} × {±1}`: field `surj`. The order 8 depends on it; on
+  pages 599 and 600 it is used without proof, (84).
 
 The theorems below are therefore theorems on every `LacetFrame`; that the group `𝓜` of the pages
 gives one is not proved. `Folder140_3EpsilonGL` gives an example, with `M = GL(2, ℤ/12)`.

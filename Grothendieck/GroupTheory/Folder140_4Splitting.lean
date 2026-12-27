@@ -27,7 +27,8 @@ import Grothendieck.Attr
 ## Not formalised
 
 The pages work with sheaves of groups on an arbitrary base `S`, with `M ⊗ 𝔾ₐ` in place of `M`; here
-only the discrete groups, which the pages also mention. The extension `G_{ρ,σ}/μ` of
+only the discrete groups, which the pages also mention. The end of the Proposition of page 115 and
+the second half of (268) are in `Folder140_4SplittingMu`. The extension `G_{ρ,σ}/μ` of
 `𝕆₁₂^* × 𝔖₃` (pages 109 to 113), and its consequences for `𝓜_{0,3}`, are not treated.
 
 ## References
