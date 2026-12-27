@@ -198,4 +198,5 @@ public import Buffalo.CategoryTheory.ToposGeneratedSubtopos
 public import Buffalo.Topology.TensorDirectFactor
 public import Buffalo.CategoryTheory.FpqcAffine
 public import Buffalo.CategoryTheory.ToposPresheafTwoFunctor
+public import Buffalo.Topology.InternalTopology
 @[expose] public section

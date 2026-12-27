@@ -128,7 +128,7 @@ def equivTopology : SheafTopology p ≃
   invFun := ofTopology
   left_inv T := SheafTopology.ext (funext fun U => funext fun W =>
     propext (T.isOpenOver_iff U W).symm)
-  right_inv t := Subtype.ext (TopologicalSpace.ext (funext fun _ =>
+  right_inv _ := Subtype.ext (TopologicalSpace.ext (funext fun _ =>
     propext ⟨fun h => h.1, fun h => ⟨h, Set.subset_univ _⟩⟩))
 
 /-- The discrete topology on a sheaf: all the subsheaves are open. -/
