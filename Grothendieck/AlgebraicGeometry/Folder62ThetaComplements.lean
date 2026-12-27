@@ -13,7 +13,21 @@ public import Grothendieck.AlgebraicGeometry.Folder62Zeta
 import Grothendieck.Attr
 
 /-!
-# Folder 62, pages 81, 85 and 89: complements on `σ` and `Θ`
+# Folder 62, pages 81 and 85: the expansion of `σ`, and `Θ` characterised by (4)
+
+## Main results
+
+* `p81_sigma_simple`: the zeros of `σ` are simple.
+* `p81_sigma_expansion`: `σu = u − (c₁/12)u⁵ − (c₂/30)u⁷ + O(u⁹)`, (15).
+* `p85_theta_characterisation`: an entire function with the relations (4) of `Θ(·|t)`, `Im t > 0`,
+  is a constant multiple of `Θ(·|t)`. The proof goes through `σ`: an entire function with the
+  quasi-periods of `σ` is a multiple of `σ` (`eq_const_mul_sigma'`).
+
+## References
+
+* A. Grothendieck, folder 62, pp. 81, 85; transcription
+  `transcripts/62/batch-05.fr.tex`; modernised reading
+  `transcripts/62/62.modern.tex`
 -/
 
 @[expose] public section
@@ -60,12 +74,13 @@ theorem p81_sigma_simple {l : ℂ} (hl : l ∈ L.lattice) : deriv (weierstrassSi
   rw [d2.unique d1]
   exact hF0 0
 
-/-- **Page 81, (15)**: `σu = u − (c₁/12)u⁵ − (c₂/30)u⁷ + O(u⁹)` at `0`, with the coefficients
-`c₁ = 3G₄`, `c₂ = 5G₆` of `℘` (p. 78). The page writes the three terms and stops. -/
-@[montpellier "62, 81"]
-theorem p81_sigma_expansion (L : PeriodPair) :
-    (fun u => weierstrassSigma L u - (u - cCoeff L 1 * u ^ 5 / 12 - cCoeff L 2 * u ^ 7 / 30))
-      =O[𝓝 0] fun u => u ^ 9 := by
+/-- The derivatives at `0`, up to order 7, of the product `S = σu/u`, from `S' = (ζ − 1/u)S`. -/
+theorem sigmaProd_derivatives (L : PeriodPair) :
+    iteratedDeriv 0 (sigmaProd L) 0 = 1 ∧ iteratedDeriv 1 (sigmaProd L) 0 = 0 ∧
+      iteratedDeriv 2 (sigmaProd L) 0 = 0 ∧ iteratedDeriv 3 (sigmaProd L) 0 = 0 ∧
+      iteratedDeriv 4 (sigmaProd L) 0 = -(6 * L.G 4) ∧ iteratedDeriv 5 (sigmaProd L) 0 = 0 ∧
+      iteratedDeriv 6 (sigmaProd L) 0 = -(120 * L.G 6) ∧
+      iteratedDeriv 7 (sigmaProd L) 0 = 0 := by
   have hSd := differentiable_sigmaProd L
   have hSa : AnalyticAt ℂ (sigmaProd L) 0 := hSd.analyticAt 0
   have hEa : AnalyticAt ℂ (zetaExcept L) 0 :=
@@ -129,6 +144,16 @@ theorem p81_sigma_expansion (L : PeriodPair) :
     rw [hrec 6]
     simp [Finset.sum_range_succ, E0, hE1, E2, E4, E6, S1, S3, -iteratedDeriv_zero,
       -iteratedDeriv_one]
+  exact ⟨S0, S1, S2, S3, S4, S5, S6, S7⟩
+
+/-- **Page 81, (15)**: `σu = u − (c₁/12)u⁵ − (c₂/30)u⁷ + O(u⁹)` at `0`, with the coefficients
+`c₁ = 3G₄`, `c₂ = 5G₆` of `℘` (p. 78). The page writes the three terms and stops. -/
+@[montpellier "62, 81"]
+theorem p81_sigma_expansion (L : PeriodPair) :
+    (fun u => weierstrassSigma L u - (u - cCoeff L 1 * u ^ 5 / 12 - cCoeff L 2 * u ^ 7 / 30))
+      =O[𝓝 0] fun u => u ^ 9 := by
+  have hSa : AnalyticAt ℂ (sigmaProd L) 0 := (differentiable_sigmaProd L).analyticAt 0
+  obtain ⟨S0, S1, S2, S3, S4, S5, S6, S7⟩ := sigmaProd_derivatives L
   have h1 := hSa.hasFPowerSeriesAt.isBigO_sub_partialSum_pow 8
   have h2 : (fun u => sigmaProd L u - (1 - cCoeff L 1 * u ^ 4 / 12 - cCoeff L 2 * u ^ 6 / 30))
       =O[𝓝 0] fun u : ℂ => u ^ 8 := by

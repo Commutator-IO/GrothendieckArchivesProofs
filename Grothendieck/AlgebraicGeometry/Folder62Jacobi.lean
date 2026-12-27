@@ -48,7 +48,9 @@ so do two lines of the period table of `cn` on p. 68, whose indices are hard to 
 ## Not formalised
 
 That every `k` with `k² ≠ 0, 1` is the `k₁` of some lattice with `e₂ − e₁ = 1` (p. 65, the
-existence of `sn` for given `k`), and formula (1) of p. 65 for the functions.
+existence of `sn` for given `k`). Formula (1) of p. 65 for the function `sn` is in
+`Folder62JacobiFirst`; poles, values through `σ` and period groups are in
+`Folder62JacobiComplements`.
 
 ## References
 

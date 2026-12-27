@@ -16,6 +16,22 @@ import Grothendieck.Attr
 # Folder 62, pages 65–94: periods, poles and values of `σᵢ/σ`, `sn`, `cn`, `dn`
 
 Complements to `Folder62Jacobi` and `Folder62JacobiModulus`, with the same notation.
+
+## Main results
+
+* `p71_poles`, `p94_poles`: the functions tend to `∞` at their poles; residues at `±ω₁`.
+* `p78_zeros`: the zeros of `℘'`; the values `eᵢ` are taken twice at the `ωᵢ` and are distinct.
+* `p68_sigma_values`: values at `ω₂`, `ω₃` through `σ`.
+* `p93_degenerate_dn`: `dn = 1` for `k = 0`.
+* `p65_independent`: `sn` depends only on `k²`, not on the lattice.
+* `p84_periods`, `p94_periods`: the exact period groups of the `σᵢ/σ` and of `sn`, `cn`, `dn`.
+* `p94_orders`: orders 2 and 4 of `sn`, `cn`, `dn`.
+
+## References
+
+* A. Grothendieck, folder 62, pp. 65–94; transcriptions
+  `transcripts/62/batch-04.fr.tex`, `transcripts/62/batch-05.fr.tex`; modernised reading
+  `transcripts/62/62.modern.tex`
 -/
 
 @[expose] public section
