@@ -318,6 +318,7 @@ public import Grothendieck.GroupTheory.Folder140_1Modular
 public import Grothendieck.GroupTheory.Folder140_2
 public import Grothendieck.GroupTheory.Folder140_2AutLac
 public import Grothendieck.GroupTheory.Folder140_2DiscreteLac
+public import Grothendieck.GroupTheory.Folder140_2FiniteOrder
 public import Grothendieck.GroupTheory.Folder140_2Klein
 public import Grothendieck.GroupTheory.Folder140_2Loops
 public import Grothendieck.GroupTheory.Folder140_2Orders
@@ -331,6 +332,8 @@ public import Grothendieck.GroupTheory.Folder140_3Torsion
 public import Grothendieck.GroupTheory.Folder140_4
 public import Grothendieck.GroupTheory.Folder140_4Covering
 public import Grothendieck.GroupTheory.Folder140_4PSL
+public import Grothendieck.GroupTheory.Folder140_4Preimages
+public import Grothendieck.GroupTheory.Folder140_4PuncturedTorus
 public import Grothendieck.GroupTheory.Folder140_4RealCovering
 public import Grothendieck.GroupTheory.Folder140_4RealExtensions
 public import Grothendieck.GroupTheory.Folder140_4Tower
