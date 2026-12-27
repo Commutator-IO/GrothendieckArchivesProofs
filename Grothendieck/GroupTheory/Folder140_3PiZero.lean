@@ -42,7 +42,8 @@ and `frameZHat` are the two examples.
 
 The group `𝓜` is not formalised. The page reduces the stability of `Π̂₀` to that under the `u`
 with `u(λ₀) = λ₀^μ`, (21), up to an inner automorphism, and (21) is the only property of `u` that is
-kept in `Frame.map_piHat`. That `μ = {±1}` is the centre of `𝔖̂⁺`, (22), is not proved.
+kept in `Frame.map_piHat`. That `μ = {±1}` is the centre of `𝔖̂⁺`, (22), is in
+`Folder140_3Centre`.
 
 The pages were located through the transcription of KokunoYumeto/grothendieck-longue-marche
 (edition 18, AI-produced, checked by no person) and read on the Montpellier facsimile; page
