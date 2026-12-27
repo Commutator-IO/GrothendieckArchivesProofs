@@ -136,6 +136,7 @@ public import Grothendieck.AlgebraicGeometry.Folder63Periods
 public import Grothendieck.AlgebraicGeometry.Folder64
 public import Grothendieck.AlgebraicGeometry.Folder64Legendre
 public import Grothendieck.AlgebraicGeometry.Folder64LegendreQuotient
+public import Grothendieck.AlgebraicGeometry.Folder67Octahedral
 public import Grothendieck.AlgebraicGeometry.Folder82
 public import Grothendieck.AlgebraicGeometry.Folder83
 public import Grothendieck.AlgebraicGeometry.Folder83Rank4
@@ -274,6 +275,7 @@ public import Grothendieck.Combinatorics.Folder74Categories
 public import Grothendieck.Combinatorics.Folder74Counts
 public import Grothendieck.Combinatorics.Folder74Couples
 public import Grothendieck.Combinatorics.Folder74Coverings
+public import Grothendieck.Combinatorics.Folder74Exchanges
 public import Grothendieck.Combinatorics.Folder74Groups
 public import Grothendieck.Combinatorics.Folder74Hexagons
 public import Grothendieck.Combinatorics.Folder74Labels
@@ -283,7 +285,9 @@ public import Grothendieck.Combinatorics.Folder74OppPairs
 public import Grothendieck.Combinatorics.Folder74Opposite
 public import Grothendieck.Combinatorics.Folder74Orbits
 public import Grothendieck.Combinatorics.Folder74Orders
+public import Grothendieck.Combinatorics.Folder74Polygons
 public import Grothendieck.Combinatorics.Folder74Positions
+public import Grothendieck.Combinatorics.Folder74Quadratic
 public import Grothendieck.Combinatorics.Folder74Shadows
 public import Grothendieck.Combinatorics.Folder74SmallHexagons
 public import Grothendieck.Combinatorics.Folder74Squares
@@ -293,6 +297,7 @@ public import Grothendieck.Combinatorics.Folder74System
 public import Grothendieck.Combinatorics.Folder74Transitive
 public import Grothendieck.Combinatorics.Folder74Trihexagon
 public import Grothendieck.Combinatorics.Folder74Types
+public import Grothendieck.Combinatorics.Folder74Wreath
 public import Grothendieck.Combinatorics.Folder76
 public import Grothendieck.Combinatorics.Folder76Characterisations
 public import Grothendieck.Combinatorics.Folder76CubeAutomorphisms
@@ -336,6 +341,8 @@ public import Grothendieck.Geometry.Folder70
 public import Grothendieck.Geometry.Folder70Group
 public import Grothendieck.Geometry.Folder72
 public import Grothendieck.Geometry.Folder72Continuants
+public import Grothendieck.Geometry.Folder72Count
+public import Grothendieck.Geometry.Folder72Direction
 public import Grothendieck.Geometry.Folder72Expansion
 public import Grothendieck.Geometry.Folder72Antipode
 public import Grothendieck.Geometry.Folder72InvariantForm
@@ -667,6 +674,8 @@ public import Grothendieck.RingTheory.Folder84Coordinates
 public import Grothendieck.RingTheory.Folder84Lemma2
 public import Grothendieck.RingTheory.Folder84Morphism
 public import Grothendieck.RingTheory.Folder84QuadCovers
+public import Grothendieck.RingTheory.Folder84QuasiQuadratic
+public import Grothendieck.RingTheory.Folder84Triple
 public import Grothendieck.RingTheory.Folder94
 public import Grothendieck.RingTheory.Folder94GenericFlatness
 public import Grothendieck.RingTheory.Folder94Koszul
