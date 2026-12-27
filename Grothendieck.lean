@@ -197,13 +197,16 @@ public import Grothendieck.Combinatorics.Folder154Zonogon
 public import Grothendieck.Combinatorics.Folder68Arrangements
 public import Grothendieck.Combinatorics.Folder68Games
 public import Grothendieck.Combinatorics.Folder74
+public import Grothendieck.Combinatorics.Folder74Bands
 public import Grothendieck.Combinatorics.Folder74Categories
 public import Grothendieck.Combinatorics.Folder74Counts
 public import Grothendieck.Combinatorics.Folder74Couples
 public import Grothendieck.Combinatorics.Folder74Groups
 public import Grothendieck.Combinatorics.Folder74Hexagons
+public import Grothendieck.Combinatorics.Folder74Labels
 public import Grothendieck.Combinatorics.Folder74Lines
 public import Grothendieck.Combinatorics.Folder74Loops
+public import Grothendieck.Combinatorics.Folder74OppPairs
 public import Grothendieck.Combinatorics.Folder74Orbits
 public import Grothendieck.Combinatorics.Folder74Orders
 public import Grothendieck.Combinatorics.Folder74Positions
@@ -212,6 +215,7 @@ public import Grothendieck.Combinatorics.Folder74SmallHexagons
 public import Grothendieck.Combinatorics.Folder74Squares
 public import Grothendieck.Combinatorics.Folder74Stabilisers
 public import Grothendieck.Combinatorics.Folder74Symmetries
+public import Grothendieck.Combinatorics.Folder74System
 public import Grothendieck.Combinatorics.Folder74Transitive
 public import Grothendieck.Combinatorics.Folder74Trihexagon
 public import Grothendieck.Combinatorics.Folder74Types
