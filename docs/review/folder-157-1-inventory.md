@@ -1,0 +1,75 @@
+# Folder 157-1 (*Les Dérivateurs*, chapters I–IV): inventory
+
+Steps 2–3 of [issue #414](https://github.com/Commutator-IO/GrothendieckArchivesProofs/issues/414),
+folder 157-1 only.
+
+**Pages.** A page here is the archivists' page, i.e. the Montpellier PDF page minus one (the PDF
+opens with a generated cover sheet); this is the edition's `\page{N}` convention. His own
+pagination restarts with each chapter and is given as « his p. ». The facsimile is
+`https://grothendieck.umontpellier.fr/157-1.pdf` (271 PDF pages, archivists' pages 1–270).
+
+**Sources.** Statements were *located* with the AI transcription of KokunoYumeto
+(`raw/clean_book/VI/pages/fr/157-1`, file `scanN` = our page `N − 1`), which is never used as
+evidence. A row marked *facsimile* was checked on the facsimile page. The typed edition
+(M. Künzer, with J. Malgoire and G. Maltsiniotis, `webusers.imj-prg.fr/~georges.maltsiniotis/groth/Derivateurs.html`)
+is matched at chapter level only: its PDFs embed Type 3 fonts with no text layer, so the exact
+section of each statement in it is not yet recorded.
+
+`F157` is [`Grothendieck/CategoryTheory/Folder157Derivateurs.lean`](../../Grothendieck/CategoryTheory/Folder157Derivateurs.lean)
+(namespace `Grothendieck.Folder157.Prederivator`).
+
+## Structure
+
+| Chapter | Title (typed edition) | Our pages | His pages | Typed edition |
+|---|---|---|---|---|
+| — | contents of the five folders, a question on `f^!` | 1–2 | — | — |
+| I | Généralités sur les (pré)dérivateurs | 3–130 | 1–126, then unnumbered sheets 120–130 | `Der-ChI-234.pdf`, 76 pp. |
+| II | Cofinalité (à droite et à gauche) | 131–245 | 1–99 (contents on p. 132: §§ 1–7) | `Der-ChII-234.pdf`, 65 pp. |
+| III | Hom externes dans les dérivateurs | 246–258 | 1–12 | `Der-ChIII-567.pdf`, 10 pp. |
+| IV | Diagrammes substantiels | 259–270 | 73–83 | `Der-ChIV-567.pdf`, 9 pp. |
+
+Chapter II's own contents (p. 132): 1. Mise en train (his pp. 1–10); 2. locally filtering and
+locally strictly 0-connected categories (11–36 ter); 3. cofinality and `W`-asphericity (37–49);
+4. biaspheric functors (49–68); 5. formal dualities (69–83); 6. transporters, representabilisers
+relative to `W` (83–89); 7. cofiltering and locally cofiltering morphisms (90–96).
+
+## Chapter I: the definitions and the axioms
+
+| Page | Statement (in our words) | Checked | Lean |
+|---|---|---|---|
+| 3 | `A(I) = Hom(I°, A)`, presheaves on an index category with values in a coefficient category; for `f : I → J`, `f* : A(J) → A(I)` and its successive adjoints | located | the presheaf convention is that of `F157.ofCategory` |
+| 6 | a *dérivateur* on a sub-2-category `Dia` of `Cat` (possibly all of `Cat`) is a 2-functor `𝔻 : Dia° → Cat` with conditions; `f* : 𝔻(J) → 𝔻(I)`; assumed strict « pour simplifier » | facsimile | `F157.Prederivator` (with `Dia` = all small categories) |
+| 7 | a 2-cell `u : f ⇒ g` gives `u* : g* ⇒ f*`; `(vu)* = u* v*`, `id* = id` | facsimile | `F157.Prederivator.map₂`, `map₂_comp`, `map₂_id` |
+| 8 | first form of Der 1: every `f*` has a right and a left adjoint (`f_!`, `f^*`, `f_*`); left and right derivators | located | superseded by Der 3 of p. 37 |
+| 9 | first form of Der 2: biadjoints for closed and open immersions; marginal `Dér 2'`: `𝔻(I ⊔ J) ≃ 𝔻(I) × 𝔻(J)` | located | superseded by Der 1 of p. 36 |
+| 10–12 | the cartesian / cocartesian squares of a pair of complementary immersions, to be « globalised » as coefficients over `I × Δ₁ × Δ₁` | located | not formalised (heuristic) |
+| 13 | the fundamental category `𝒜 = 𝔻(e)`; first form of Der 3: `𝔻(I) → Hom(I°, 𝒜)` is conservative; Cor.: so is `𝔻(I × J) → Hom(J°, 𝔻(I))` | facsimile | `F157.Prederivator.Der2` (in this form) |
+| 14 | the prederivator of a category with equivalences: `ℳ_I = Hom(I°, ℳ)`, `Σ_I` the fibrewise equivalences, `𝒜_I = ℳ_I Σ_I⁻¹` | facsimile | `F157.sigmaI`, `F157.locMap`, `F157.locMap₂` (strict functoriality; horizontal composition not proved) |
+| 15 | `𝒜_I` is 2-functorial in `I`; existence of `f_!`, `f_*` for Quillen model categories attributed to Thomason; the derivator `HOT` | located | not formalised |
+| 35 | the prederivator `𝔻_{ℳ,Σ}`, `𝔻_ℳ` for `Σ = ∅`; the 2-category `PREDER`; induced prederivators `𝔻_I = (J ↦ 𝔻(I × J))` | facsimile | `F157.ofCategory` (`Σ = ∅`); `𝔻_I` not formalised |
+| 36 | dual prederivator `𝔻°(I) = 𝔻(I°)°`; **Der 1** a) `𝔻(I ⊔ J) → 𝔻(I) × 𝔻(J)` equivalence, b) `𝔻(∅)` final; Cor. for finite sums; **Der 2** `𝔻(I) → Hom(I°, 𝔻(e))` conservative | facsimile | `F157.Der1`, `F157.Der2`; `F157.ofCategory_der2` (Der 2 for `𝔻_ℳ`) |
+| 37 | *dérivateur à gauche*: Der 1, Der 2 and the (g) axioms; **Der 3 (g)** right adjoints `f_*`, `(gf)_* ≃ g_* f_*`; Cor.: finite products in `𝔻(I)`; **Der 3 (d)** left adjoints `f_!`; the (g)/(d) convention | facsimile | `F157.Der3g`, `F157.Der3d`, `F157.IsLeftDerivator`, `F157.IsRightDerivator` |
+| 38 | Der 4₀ (g), (d): for complementary immersions `i`, `j`, `i*i_* ≃ id`, essential image of `i_*`; marked « inutile comme axiome, va devenir un théorème » | facsimile | not formalised |
+| 39 | **Der 4 (g)** (written « Der 5 », corrected to « Der 4 »): the base change `f_*(F)_y → Γ(X_{/y}, q*F)` is an isomorphism; the struck « Der 5 (g) » on constant coefficients | facsimile | `F157.Der4g`; its dual `F157.Der4d` |
+| 60 | Théorème 1 (`D`-costrict equivalences, three equivalent conditions); « Je vais renuméroter les 4 axiomes »: Dér 3 becomes the asphericity axiom | facsimile | not formalised |
+| 61 | the renumbered list: Der 4 (g)/(d) existence of `f_*`/`f_!`, Der 5 (g)/(d) fibres of `f_*`/`f_!`; Théorème 2 | located | not formalised; `F157` keeps the numbering of pp. 36–39 |
+
+## Located, not yet checked on the facsimile
+
+Labelled statements found with the transcription, by our page. Struck statements may be
+included; nothing here is formalised.
+
+* **Chapter I.** 40 (Der 5 (g), Remarque, Cor. 1 (g)); 42 (Der 4 (g), Der 5 (g), Cor. 3 (g), Cor 1); 43 (Cor. 5 (g), Der 6 (g), Cor. 3); 44 (Remarque); 45 (Dér 6 (g)); 46 (Proposition); 47 (Prop); 48 (Proposition); 49 (Cor. 1, Cor 2, Théorème (g)); 55 (Prop. 1, Prop 2, Déf. 2); 56 (Proposition 2); 57 (Der 4 (g), Prop. 2'); 58 (Définition 3, Prop. 3, Der 5); 59 (Der 5' (g), Proposition 4, Der 4 (d)); 60 (Théorème 1, Dér 3); 61 (Der 5 (g), Théorème 2); 62 (Der 5 (d), Der 5 (g)); 63 (Cor. 1, Déf. 4, Cor. 2, Cor 2'); 64 (Corollaire 3, Prop. 5, Prop. 6); 65 (Th. 3); 68 (Proposition 1, Corollaire 1, Corollaire 2); 69 (Prop 1); 70 (Définition 1); 72 (Proposition 2); 74 (Définition 2, Proposition 3); 76 (Proposition 4, Cor, Proposition 5); 77 (Définition 3, Proposition 6); 78 (Lemme); 81 (Lemme); 90 (Der 3); 91 (Der 3); 92 (Proposition, Der 3, Définition); 93 (Der 3, Définition); 94 (Définition 1, Der 3, Prop. 1, Définition 2); 95 (Prop 2, Cor. 1); 96 (Prop 3, Cor. 2); 97 (Der 3, Prop. 4); 98 (Définition 3); 102 (Lemme); 104 (Der 3); 106 (Définition 1); 108 (Prop. 1, Prop. 1'); 109 (Définition 2, Prop 2, Prop. 3); 110 (Définition 3); 111 (Prop 6, Cor); 112 (Prop. 7, Définition 4); 113 (Prop. 8, Cor, Proposition 9); 114 (Définition 5); 118 (Proposition 10, Corollaire 1); 119 (Cor. 2).
+* **Chapter II.** 139 (Prop); 142 (Proposition); 146 (Remarque); 155 (Proposition 2.1); 156 (Définition 2.2); 158 (Proposition 2.3); 159 (Définition 2.4, Proposition 2.5); 161 (Corollaire 2); 162 (Corollaire 2.8); 166 (Lemme 2.9); 167 (Lemme 2.10); 169 (Corollaire 2.12); 170 (Définition 2.13); 171 (Cor. 2.14); 173 (Proposition 2.15); 175 (Corollaire 2.16, Corollaire 2.17); 176 (Corollaire 2.18); 177 (Prop. 2.19, Corollaire); 186 (Proposition 3.2); 188 (Définition 3.3, Corollaire 3.4); 195 (Proposition 4.1); 199 (Corollaire 4.2); 201 (Corollaire 4.3); 203 (Proposition 4.4); 208 (Corollaire 4.7); 210 (Corollaire 4); 216 (Proposition 5.1); 217 (Corollaire 5.2); 231 (Proposition 6.1); 234 (Définition 7.1, Remarque 7.2, Proposition 7.3); 235 (Corollaire 7.3, Remarque 7.4); 236 (Proposition 7.4); 237 (Lemme); 239 (Remarque 7.5).
+* **Chapter III.** 250 (Théorème); 252 (Proposition).
+* **Chapter IV** (pp. 259–270): the construction of *diagrammes substantiels* (objects of
+  `𝔻(I)`, as opposed to diagrams `I° → 𝒜`), no labelled statement located.
+
+## What Mathlib has
+
+Bicategories, `Cat` as a strict bicategory, pseudofunctors and strict pseudofunctors, but no
+bicategory dual reversing both 1- and 2-cells (`Bᶜᵒᵒᵖ` is noted as work in progress), hence the
+direct definition of `Prederivator`. Localization of categories (`MorphismProperty.Localization`,
+the strict universal property `Localization.Construction.lift`, `uniq`), mates
+(`mateEquiv`), comma categories (`CostructuredArrow`, `StructuredArrow`) and Kan extensions.
+No derivators, no homotopy category `Hot` of `Cat`, no fundamental localisers.
