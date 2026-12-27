@@ -21,7 +21,8 @@ and `F` is [`Grothendieck/CategoryTheory/Folder157PathFactorisation.lean`](../..
 `Loc` is [`Grothendieck/CategoryTheory/Folder157Localisateur.lean`](../../Grothendieck/CategoryTheory/Folder157Localisateur.lean),
 `Comp` is [`Grothendieck/CategoryTheory/Folder157Composantes.lean`](../../Grothendieck/CategoryTheory/Folder157Composantes.lean),
 `D` is [`Grothendieck/CategoryTheory/Folder157Dualite.lean`](../../Grothendieck/CategoryTheory/Folder157Dualite.lean),
-`S` is [`Grothendieck/CategoryTheory/Folder157EquivalencesSurS.lean`](../../Grothendieck/CategoryTheory/Folder157EquivalencesSurS.lean)
+`S` is [`Grothendieck/CategoryTheory/Folder157EquivalencesSurS.lean`](../../Grothendieck/CategoryTheory/Folder157EquivalencesSurS.lean),
+`Adj` is [`Grothendieck/CategoryTheory/Folder157AdjointC.lean`](../../Grothendieck/CategoryTheory/Folder157AdjointC.lean)
 (namespace `Grothendieck.Folder157`). Arrows are named by their source vertex in
 `C`; the page numbers the arrows of `Φ_k` from `1` to `2k`.
 
@@ -86,6 +87,10 @@ l'origine »; KokunoYumeto's transcription does not have it.
 | 98 | L 5 (for `X, Y` Hot-fibred, `f ∈ W` ⇒ `W`-equivalence par fibres); L 6 | facsimile | `S.L5`; L 6 is not formalised |
 | 99 | L 7 a), b); **Lemme**: L 7 ⟺ (`f ∈ W` iff `π₀(f)` bijective and the `f_i` in `W`); L 4 bis | facsimile | `S.L7a`, `S.L7b`, `S.ConditionComposantes`; `S.conditionComposantes_iff` (for `W` fundamental, the condition is L a) plus `f ∈ W ⇒ f_i ∈ W`), `S.L7b_of_conditionComposantes`; L 7 a) ⟺ the condition is not formalised; L 4 bis is LC (`Folder114.LocalisateurFondamental.theoremeA`) |
 | 100 | The axioms of a « localiseur fondamental » (L 1, L 3 quater, L 4 bis, L 7); « L4 bis implique l'axiome dual »; **Proposition 2**: `f ∈ W ⟺ f^o ∈ W` | facsimile | `D.prop2_p100` (for `W` fundamental, LA–LC, through the twisted arrows `D.Tordu`, which are not on the page); `D.theoremeA_dual`, `D.aspherique_op_iff` |
+| 121 | `C̄` should be right adjoint to `ρ : AΣ₀⁻¹ → AΣ⁻¹` (`A = Cat_{/S}`, `Σ₀ = W_S^d`, `Σ = W_S`), with unit `i` and counit `p = i⁻¹`; the first triangle identity is « tautologique » | facsimile | `Adj.adjonction_p121` (abstract: `Σ₀ ⊂ Σ`, `C(Σ) ⊂ Σ₀`, `i_X ∈ Σ`, a common retraction `r`); `C` built from paths is not formalised |
+| 122–123 | **Lemme**: `i_{C(X)} = C(i_X) : C(X) ⇉ C²(X)` in `(Cat_{/S})(W_S^d)⁻¹`; proof by the composition of paths `r : C²(X) → C(X)` | facsimile | `Adj.lemme_p122` (abstract form of the proof) |
+| 124–126 | **Théorème-Scholie**, I–III: the localizations of the 13 categories of the diagram p. 8 by `W_S`, `W_S^d`, `W_S^g`, `HOT_W^lc(S)`, `HOT_W(S)`, `HOT_W°(S)`; `ρ`, `σ` are localization functors | facsimile | not formalised (the categories of the diagram p. 8 are not defined); the margin of I is `E.emballage` (p. 86) |
+| 126–127 | **Théorème-Scholie**, IV: `ρ` is left adjoint to `i`, `σ` right adjoint to `j`; hence `i`, `j` are fully faithful | facsimile | `Adj.adjonction_p121`, `Adj.cBar_pleinementFidele` (abstract setting) |
 
 ## Located, not yet checked on the facsimile
 
@@ -93,6 +98,6 @@ Pages with a labelled statement (Proposition, Lemme, Corollaire, Théorème, Dé
 transcription:
 
 - **V**: none left before p. 53.
-- **VI**: 115 (Prop); 122 (Lemme); 124 (Théorème; Prop); 128 (Prop); 129 (Prop; Prop; Prop; Prop); 145 (Lemme); 146 (Corollaire); 149 (Lemme); 162 (Théorème-Scholie 2); 167 (Corollaire); 172 (Prop 1); 173 (Corollaire 1); 174 (Corollaire 2); 175 (Lemme); 176 (Corollaire 3); 177 (Proposition 2); 180 (Corollaire 1); 184 (Der); 190 (Déf 1); 204 (Théorème); 205 (Proposition); 206 (Corollaire); 207 (Proposition); 208 (Corollaire 1 rectifié); 210 (Corollaire 2); 216 (Théorème); 218 (Proposition); 220 (Corollaire 1; Lemme); 222 (Corollaire 2); 223 (Lemme); 236 (Corollaire); 249 (Proposition).
+- **VI**: 145 (Lemme); 146 (Corollaire); 149 (Lemme); 162 (Théorème-Scholie 2); 167 (Corollaire); 172 (Prop 1); 173 (Corollaire 1); 174 (Corollaire 2); 175 (Lemme); 176 (Corollaire 3); 177 (Proposition 2); 180 (Corollaire 1); 184 (Der); 190 (Déf 1); 204 (Théorème); 205 (Proposition); 206 (Corollaire); 207 (Proposition); 208 (Corollaire 1 rectifié); 210 (Corollaire 2); 216 (Théorème); 218 (Proposition); 220 (Corollaire 1; Lemme); 222 (Corollaire 2); 223 (Lemme); 236 (Corollaire); 249 (Proposition).
 - **VII**: 263 (Proposition 1; Corollaire; Proposition 2); 265 (Proposition 2); 267 (Proposition); 268 (Prop.); 269 (Proposition 4; Proposition); 270 (Corollaire; Définition; Cor.); 273 (Proposition 7); 289 (Propriétés); 290 (Proposition); 291 (Lemme; Prop 7); 292 (Cor 1); 293 (Corollaire 2); 294 (Cor.); 295 (Cor 4; Cor. 5); 296 (Cor 5); 297 (Proposition 8); 298 (Cor. 1); 300 (Corollaire 2); 318 (Remarque); 343 (Lemme 1); 344 (Proposition 1); 354 (Théorème d'homotopie pour les catégories de chemins); 357 (Théorème); 420 (Lemme).
 - **VIII**: 436 (Th); 439 (Théorème); 440 (Théorème ?; Théorème ?); 441 (Corollaire).
