@@ -7,6 +7,7 @@ module
 
 public import Grothendieck.Geometry.Folder69SkewPairs
 public import Mathlib.Data.Finset.Powerset
+public import LeanPool.TwentySevenLines.TrihedralPairs
 import Grothendieck.Attr
 
 /-!
@@ -41,6 +42,7 @@ pp. 46–49 and the relative positions of p. 62.
 
 * A. Grothendieck, folder 74, pp. 28–29, 46–47, 63–66, 120; modernised reading
   `transcripts/74/74.modern.tex`
+* lean-pool, `LeanPool.TwentySevenLines` (the proofs taken from there)
 -/
 
 @[expose] public section
@@ -59,13 +61,13 @@ def triads : Finset (Finset (Fin 27)) :=
 
 /-- **Pages 28, 29, 120.** The cubic graph has `45` triangles. -/
 @[montpellier "74, 29"]
-theorem card_triangles : triangles.card = 45 := by
-  decide +kernel
+theorem card_triangles : triangles.card = 45 :=
+  LeanPool.TwentySevenLines.card_tritangentPlanes
 
 /-- **Pages 46, 66.** The cubic graph has `720` triads. -/
 @[montpellier "74, 66"]
-theorem card_triads : triads.card = 720 := by
-  decide +kernel
+theorem card_triads : triads.card = 720 :=
+  LeanPool.TwentySevenLines.card_skewTriples
 
 /-- `ν_τ(x)` for `τ = {a, b, c}`. -/
 def nu (a b c x : Fin 27) : ℕ := (mt x a).toNat + (mt x b).toNat + (mt x c).toNat
@@ -99,18 +101,7 @@ def first (l : List (Fin 27)) (q : Fin 27 → Bool) : Fin 27 := (l.find? q).getD
 point, is the cell `(0, 0)`; `r₁` (its first neighbour) and `r₂` (the third vertex of their
 triangle) complete its row; `c₁, c₂` (the next neighbour and the third vertex of that triangle)
 its column; the cell `(i, j)`, `i, j ≠ 0`, is the point other than `p` linked to `cᵢ` and `rⱼ`. -/
-def paveCells (l : List (Fin 27)) : List (Fin 27) :=
-  let p := l.headD 0
-  let r₁ := first l fun z => mt p z
-  let r₂ := first l fun z => mt p z && mt r₁ z
-  let c₁ := first l fun z => mt p z && z != r₁ && z != r₂
-  let c₂ := first l fun z => mt p z && mt c₁ z
-  let row := [p, r₁, r₂]
-  let col := [p, c₁, c₂]
-  (List.finRange 9).map fun k =>
-    if k.val / 3 = 0 then row.getD (k.val % 3) 0
-    else if k.val % 3 = 0 then col.getD (k.val / 3) 0
-    else first l fun z => z != p && mt (col.getD (k.val / 3) 0) z && mt (row.getD (k.val % 3) 0) z
+def paveCells (l : List (Fin 27)) : List (Fin 27) := LeanPool.TwentySevenLines.gridCells l
 
 /-- **Page 64, the bitriangle `bit(τ)`.** For every triad `{a, b, c}`, the nine points with
 `ν = 1` form a pavé `3 × 3`: `paveCells` lists them without repetition, and two of them are
