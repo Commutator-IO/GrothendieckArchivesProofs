@@ -474,6 +474,8 @@ public import Buffalo.CategoryTheory.UniverseAxiom
 public import Buffalo.Topology.RadonMeasures
 public import Buffalo.CategoryTheory.FlatInverseImage
 public import Buffalo.AlgebraicGeometry.ConstructibleSpectrum
+public import Buffalo.AlgebraicGeometry.GroupesPart01v
+public import Buffalo.AlgebraicGeometry.GroupesPart01w
 public import Buffalo.AlgebraicGeometry.GroupesPart02y
 public import Buffalo.Topology.SubtopoiCounterexample
 public import Buffalo.CategoryTheory.OppositeNotAccessible
