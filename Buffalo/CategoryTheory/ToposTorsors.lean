@@ -359,7 +359,7 @@ group `G`: for every topos `E`, the category of the inverse images `B_G ⥤ E` i
 restriction to the regular representation, to that of the `G_E`-torsors of `E`, with the morphisms
 commuting with `G`. This is also the case of the constant group, over the base topos `Set`, of
 URU5jgTvjhU-37271 (10:21:11) [thm] and of ORG14LNb5gE-12798 (3:33:18) [prop]; the case of a group
-object of an arbitrary base topos is not treated. -/
+object of an arbitrary base topos is `Buffalo.Topos.Classify.torsorsClassifiedOver`. -/
 @[buffalo "ORG14LNb5gE-11667", buffalo "URU5jgTvjhU-37271", buffalo "ORG14LNb5gE-12798"]
 noncomputable def torsorsClassified (hE : IsGiraudTopos E) :
     InvIm ((OneObj G)ᵒᵖ ⥤ Type v) E ≌ (IsConstTorsor G E).FullSubcategory :=
