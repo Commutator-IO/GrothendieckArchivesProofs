@@ -407,4 +407,5 @@ public import Buffalo.Topology.EquivariantCohomology
 public import Buffalo.CategoryTheory.ToposContractedProduct
 public import Buffalo.CategoryTheory.ToposTorsorsBase
 public import Buffalo.CategoryTheory.LocallyIsomorphic
+public import Buffalo.CategoryTheory.LocallyFreeStack
 @[expose] public section
