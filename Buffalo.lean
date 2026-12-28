@@ -488,4 +488,5 @@ public import Buffalo.CategoryTheory.ToposStrictlyLocal
 public import Buffalo.CategoryTheory.FilteredLexColimit
 public import Buffalo.CategoryTheory.CocartesianFractions
 public import Buffalo.CategoryTheory.ToposTwoColimitGenerates
+public import Buffalo.CategoryTheory.PseudoToposEnvelope
 @[expose] public section
