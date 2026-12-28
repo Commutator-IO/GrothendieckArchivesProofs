@@ -579,4 +579,13 @@ public import Buffalo.CategoryTheory.LieSheafification
 public import Buffalo.CategoryTheory.GroupRingModels
 public import Buffalo.Topology.CoveringProGroup
 public import Buffalo.Topology.ProGroupCoverings
+public import Buffalo.CategoryTheory.CartesianGluing
+public import Buffalo.CategoryTheory.StackRestriction
+public import Buffalo.CategoryTheory.StackRestrictionHom
+public import Buffalo.CategoryTheory.StackExtension
+public import Buffalo.CategoryTheory.StackEquivalence
+public import Buffalo.CategoryTheory.StackSheaves
+public import Buffalo.CategoryTheory.ChosenLimits
+public import Buffalo.CategoryTheory.InitialModels
+public import Buffalo.CategoryTheory.SmallClassRules
 @[expose] public section

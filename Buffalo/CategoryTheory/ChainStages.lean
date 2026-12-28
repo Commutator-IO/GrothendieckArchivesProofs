@@ -8,6 +8,7 @@ module
 public import Buffalo.CategoryTheory.StrictCocones
 public import Buffalo.CategoryTheory.ChainEquivalence
 public import Buffalo.CategoryTheory.TwoColimitsExistence
+public import Buffalo.CategoryTheory.SmallClassRules
 import Grothendieck.Attr
 
 /-!
@@ -24,6 +25,10 @@ construct:
   (`exists_step_eq`);
 * the 2-colimit in `Cat_D` of a chain of such categories, with a cocone in the strict sense
   (`exists_limit_stage`).
+
+Only the constructions on essentially small categories are used (`HasSmallRules`). They exist for
+every small class `D` (`hasRules_of_small`), and the theorems whose names end in `_of_rules` or
+`_of_isSmall` do not suppose (H).
 
 ## References
 
@@ -195,24 +200,49 @@ def Identifies {X Y : Slice R} (m : X ⟶ Y) : Prop :=
   ∀ (x y : X.cat) (f g : x ⟶ y), X.fn.map f = X.fn.map g →
     (Slice.func m).map f = (Slice.func m).map g
 
-variable (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, u} D) [HasDLimits D R]
+/-- The free constructions exist for the essentially small categories of `Cat_D`. -/
+abbrev HasSmallRules (D : ShapeClass.{v, t}) : Prop :=
+  HasRules.{v, t, v, u} D fun R _ => HasDLimits D R ∧ EssentiallySmall.{v} R
 
-include hD hH
+omit [Category.{v} R] in
+theorem HypothesisH.hasSmallRules (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, u} D) :
+    HasSmallRules.{t, v, u} D where
+  envelope I := by
+    obtain ⟨R, _, j, h⟩ := hH.envelope (Discrete I)
+    have := h.hasDLimits
+    exact ⟨R, _, j, ⟨this, (h.conditionG D).essentiallySmall hD⟩, h⟩
+  arrowAdjunction R _ κ a b := fun ⟨_, _⟩ => by
+    obtain ⟨R', _, F, γ, h⟩ := hH.arrowAdjunction R κ a b
+    have := h.hasDLimits
+    have hs : IsStep D F := .inr (.inr ⟨κ, _, _, γ, h⟩)
+    exact ⟨R', _, F, γ, ⟨this, hs.essentiallySmall hD⟩, h⟩
+  equalisation R _ κ a b f g := fun ⟨_, _⟩ => by
+    obtain ⟨R', _, F, h⟩ := hH.equalisation R κ a b f g
+    have := h.hasDLimits
+    have hs : IsStep D F := .inr (.inl ⟨κ, _, _, _, _, h⟩)
+    exact ⟨R', _, F, ⟨this, hs.essentiallySmall hD⟩, h⟩
+  localisation R _ κ s := fun ⟨_, _⟩ => by
+    obtain ⟨R', _, F, h⟩ := hH.localisation R κ s
+    have := h.hasDLimits
+    have hs : IsStep D F := .inl ⟨κ, s, h⟩
+    exact ⟨R', _, F, ⟨this, hs.essentiallySmall hD⟩, h⟩
 
-theorem exists_step_map {X : Slice R} (hX : IsGood D X) : ∃ (Y : Slice R) (m : X ⟶ Y),
+theorem exists_step_map_of_rules [HasDLimits D R] (hG : HasSmallRules.{t, v, u} D)
+    {X : Slice R} (hX : IsGood D X) : ∃ (Y : Slice R) (m : X ⟶ Y),
     IsGood D Y ∧ IsDFunctor D (Slice.func m) ∧ IsStep D (Slice.func m) ∧ LiftsArrows m := by
   have := hX.hasDLimits
   have := hX.essentiallySmall
   let o := smallObj X.cat
   let κ := Σ p : SmallModel.{v} X.cat × SmallModel.{v} X.cat,
     (X.fn.obj (o p.1) ⟶ X.fn.obj (o p.2))
-  obtain ⟨R', _, F, γ, h⟩ := hH.arrowAdjunction X.cat κ (fun k => o k.1.1) (fun k => o k.1.2)
+  obtain ⟨R', _, F, γ, ⟨_, hR'⟩, h⟩ := hG.arrowAdjunction X.cat κ (fun k => o k.1.1)
+    (fun k => o k.1.2) ⟨inferInstance, inferInstance⟩
   have := h.hasDLimits
   obtain ⟨r, e, hr, he⟩ := h.exists_lift R X.fn (fun k => k.2) hX.isDFunctor
   have hs : IsStep D F := .inr (.inr ⟨κ, _, _, γ, h⟩)
   let Y : Slice R := ⟨Cat.of R', r⟩
   let m : X ⟶ Y := ⟨F.toCatHom, e⟩
-  refine ⟨Y, m, ⟨h.hasDLimits, hr, hs.essentiallySmall hD⟩, h.isDFunctor, hs, fun x y u => ?_⟩
+  refine ⟨Y, m, ⟨h.hasDLimits, hr, hR'⟩, h.isDFunctor, hs, fun x y u => ?_⟩
   obtain ⟨a, ⟨i⟩⟩ := smallObj_surjective X.cat x
   obtain ⟨b, ⟨j⟩⟩ := smallObj_surjective X.cat y
   let k : κ := ⟨(a, b), X.fn.map i.hom ≫ u ≫ X.fn.map j.inv⟩
@@ -234,21 +264,22 @@ theorem exists_step_map {X : Slice R} (hX : IsGood D X) : ∃ (Y : Slice R) (m :
     j.inv_hom_id]
   simp
 
-theorem exists_step_eq {X : Slice R} (hX : IsGood D X) : ∃ (Y : Slice R) (m : X ⟶ Y),
+theorem exists_step_eq_of_rules [HasDLimits D R] (hG : HasSmallRules.{t, v, u} D)
+    {X : Slice R} (hX : IsGood D X) : ∃ (Y : Slice R) (m : X ⟶ Y),
     IsGood D Y ∧ IsDFunctor D (Slice.func m) ∧ IsStep D (Slice.func m) ∧ Identifies m := by
   have := hX.hasDLimits
   have := hX.essentiallySmall
   let o := smallObj X.cat
   let κ := Σ p : SmallModel.{v} X.cat × SmallModel.{v} X.cat,
     {q : (o p.1 ⟶ o p.2) × (o p.1 ⟶ o p.2) // X.fn.map q.1 = X.fn.map q.2}
-  obtain ⟨R', _, F, h⟩ := hH.equalisation X.cat κ (fun k => o k.1.1) (fun k => o k.1.2)
-    (fun k => k.2.val.1) (fun k => k.2.val.2)
+  obtain ⟨R', _, F, ⟨_, hR'⟩, h⟩ := hG.equalisation X.cat κ (fun k => o k.1.1)
+    (fun k => o k.1.2) (fun k => k.2.val.1) (fun k => k.2.val.2) ⟨inferInstance, inferInstance⟩
   have := h.hasDLimits
   obtain ⟨r, hr, ⟨e⟩⟩ := h.exists_lift R X.fn hX.isDFunctor (fun k => k.2.property)
   have hs : IsStep D F := .inr (.inl ⟨κ, _, _, _, _, h⟩)
   let Y : Slice R := ⟨Cat.of R', r⟩
   let m : X ⟶ Y := ⟨F.toCatHom, e⟩
-  refine ⟨Y, m, ⟨h.hasDLimits, hr, hs.essentiallySmall hD⟩, h.isDFunctor, hs, fun x y f g u => ?_⟩
+  refine ⟨Y, m, ⟨h.hasDLimits, hr, hR'⟩, h.isDFunctor, hs, fun x y f g u => ?_⟩
   obtain ⟨a, ⟨i⟩⟩ := smallObj_surjective X.cat x
   obtain ⟨b, ⟨j⟩⟩ := smallObj_surjective X.cat y
   have := h.map_eq ⟨(a, b), ⟨(i.hom ≫ f ≫ j.inv, i.hom ≫ g ≫ j.inv), by simp [u]⟩⟩
@@ -256,6 +287,16 @@ theorem exists_step_eq {X : Slice R} (hX : IsGood D X) : ∃ (Y : Slice R) (m : 
   dsimp only at this
   rw [Functor.map_comp, Functor.map_comp, Functor.map_comp, Functor.map_comp] at this
   rw [← cancel_epi (F.map i.hom), ← cancel_mono (F.map j.inv), Category.assoc, Category.assoc, this]
+
+theorem exists_step_map (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, u} D) [HasDLimits D R]
+    {X : Slice R} (hX : IsGood D X) : ∃ (Y : Slice R) (m : X ⟶ Y),
+    IsGood D Y ∧ IsDFunctor D (Slice.func m) ∧ IsStep D (Slice.func m) ∧ LiftsArrows m :=
+  exists_step_map_of_rules (hH.hasSmallRules hD) hX
+
+theorem exists_step_eq (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, u} D) [HasDLimits D R]
+    {X : Slice R} (hX : IsGood D X) : ∃ (Y : Slice R) (m : X ⟶ Y),
+    IsGood D Y ∧ IsDFunctor D (Slice.func m) ∧ IsStep D (Slice.func m) ∧ Identifies m :=
+  exists_step_eq_of_rules (hH.hasSmallRules hD) hX
 
 end Steps
 
@@ -328,8 +369,9 @@ theorem eq_comp_of_square {A : Type*} [Category* A] {w x y z : A} (a : w ⟶ x) 
   have : t = a ≫ s ≫ i' := by rw [← h, ← Category.assoc, ha, Category.id_comp]
   rw [this, Category.assoc, Category.assoc, hi, Category.comp_id]
 
-/-- The 2-colimit in `Cat_D` of a chain of good categories over `R`, given by a strict cocone. -/
-theorem exists_limit_stage (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, v + 1} D) [HasDLimits D R]
+/-- The 2-colimit in `Cat_D` of a chain of good categories over `R`, given by a strict cocone, for a
+small class `D`, without hypothesis (H). -/
+theorem exists_limit_stage_of_isSmall (hD : D.IsSmall) [HasDLimits D R]
     {K : Type v} [LinearOrder K] (F : K ⥤ Slice R) (hF : ∀ k, IsGood D (F.obj k)) :
     ∃ c : Cocone F, IsGood D c.pt ∧ (∀ k, IsDFunctor D (Slice.func (c.ι.app k))) ∧
       IsBicolimitD D (F ⋙ Slice.forget) c.pt.cat
@@ -337,13 +379,11 @@ theorem exists_limit_stage (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, v + 1} D
   let Ψ := F ⋙ Slice.forget
   have (k : K) : HasDLimits D (Ψ.obj k) := (hF k).hasDLimits
   have (k : K) : EssentiallySmall.{v} (Ψ.obj k) := (hF k).essentiallySmall
-  obtain ⟨X, _, G, hG, -, hX⟩ := exists_isBicolimitD_of_small hD hH Ψ
-    (fun k => smallObj (Ψ.obj k)) fun k => conditionG_of_surjective (smallObj_surjective _)
+  obtain ⟨X, _, G, hG, _⟩ := exists_isBicolimitD.{v, t, v + 1} hD Ψ
   obtain ⟨ψ, hψ, ⟨e₁⟩⟩ := hG.exists_lift R (Slice.toR F)
     (isPseudoCoconeD_toR F fun k => (hF k).isDFunctor)
   obtain ⟨c, q, hq, ⟨e⟩⟩ := exists_strict_cocone Ψ G hG.isPseudoCocone.1
   have hc := hG.of_isEquivalence (coconeFunctor Ψ c) q e
-  have : EssentiallySmall.{v} X := hX.essentiallySmall hD
   let Θ : coconeFunctor Ψ c ⋙ q ⋙ ψ ≅ Slice.toR F := isoWhiskerRight e ψ ≪≫ e₁
   let l (k : K) : leg c k ⋙ q ⋙ ψ ≅ (F.obj k).fn :=
     isoWhiskerRight (ιTot c k).symm (q ⋙ ψ) ≪≫ isoWhiskerLeft (Grothendieck.ι Ψ k) Θ ≪≫
@@ -379,6 +419,15 @@ theorem exists_limit_stage (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, v + 1} D
   exact ⟨s, ⟨hc.hasDLimits, (isDFunctor_of_isEquivalence q).comp D hψ,
     essentiallySmall_of_fully_faithful q⟩,
     fun k => (hc.isPseudoCocone.2 k).of_iso D (ιTot c k), hc⟩
+
+/-- The 2-colimit in `Cat_D` of a chain of good categories over `R`, given by a strict cocone. -/
+theorem exists_limit_stage (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, v + 1} D) [HasDLimits D R]
+    {K : Type v} [LinearOrder K] (F : K ⥤ Slice R) (hF : ∀ k, IsGood D (F.obj k)) :
+    ∃ c : Cocone F, IsGood D c.pt ∧ (∀ k, IsDFunctor D (Slice.func (c.ι.app k))) ∧
+      IsBicolimitD D (F ⋙ Slice.forget) c.pt.cat
+        (coconeFunctor (F ⋙ Slice.forget) (Slice.forget.mapCocone c)) :=
+  have _ := hH
+  exists_limit_stage_of_isSmall hD F hF
 
 end Limit
 
