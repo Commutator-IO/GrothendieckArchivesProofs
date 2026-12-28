@@ -210,6 +210,7 @@ section Hom
 
 variable [q.IsFibered]
 
+omit [q.IsFibered] in
 /-- The arrows are glued in the extension along the arrows from the objects of `C`. -/
 theorem gluesHom [i.Full] [i.Faithful] (E : S) :
     GluesHom (proj q i) (CostructuredArrow.toOver i E) := GluesHom.of_id fun D c w hw β hβ hβw => by

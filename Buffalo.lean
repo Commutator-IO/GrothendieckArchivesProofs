@@ -583,4 +583,5 @@ public import Buffalo.CategoryTheory.CartesianGluing
 public import Buffalo.CategoryTheory.StackRestriction
 public import Buffalo.CategoryTheory.StackRestrictionHom
 public import Buffalo.CategoryTheory.StackExtension
+public import Buffalo.CategoryTheory.StackEquivalence
 @[expose] public section
