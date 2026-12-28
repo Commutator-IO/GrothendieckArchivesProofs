@@ -101,6 +101,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07FieldStacks
 public import Buffalo.AlgebraicGeometry.AGPart07FiniteTypeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07GeneratedStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Generization
+public import Buffalo.AlgebraicGeometry.AGPart07LineDegree
 public import Buffalo.AlgebraicGeometry.AGPart07MainTheoremStacks
 public import Buffalo.AlgebraicGeometry.AGPart07MultipleOrigin
 public import Buffalo.AlgebraicGeometry.AGPart07NodalCurve
