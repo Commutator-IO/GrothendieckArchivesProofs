@@ -565,4 +565,5 @@ public import Buffalo.CategoryTheory.StrictCocones
 public import Buffalo.CategoryTheory.ChainEquivalence
 public import Buffalo.CategoryTheory.RegularRingsCategory
 public import Buffalo.CategoryTheory.ChainStages
+public import Buffalo.CategoryTheory.SmallClassBasic
 @[expose] public section
