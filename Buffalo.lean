@@ -479,4 +479,5 @@ public import Buffalo.CategoryTheory.ToposSumsOfPoints
 public import Buffalo.CategoryTheory.RingsWithComponents
 public import Buffalo.CategoryTheory.GenerationByProducts
 public import Buffalo.CategoryTheory.ToposTwoColimitBase
+public import Buffalo.CategoryTheory.ToposTwoColimitModel
 @[expose] public section
