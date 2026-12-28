@@ -94,6 +94,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientGroupSheaf
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientSheaf
 public import Buffalo.AlgebraicGeometry.AGPart09StableOpenStacks
+public import Buffalo.AlgebraicGeometry.AGPart09StableSubsets
 public import Buffalo.AlgebraicGeometry.AGPart09Topos
 public import Buffalo.AlgebraicGeometry.AGPart09UniversallyEffective
 public import Buffalo.AlgebraicGeometry.AGPart09a
