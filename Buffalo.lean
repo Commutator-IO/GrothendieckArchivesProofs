@@ -47,6 +47,7 @@ public import Buffalo.AlgebraicGeometry.AGPart04h
 public import Buffalo.AlgebraicGeometry.AGPart04i
 public import Buffalo.AlgebraicGeometry.AGPart05
 public import Buffalo.AlgebraicGeometry.AGPart05Stacks
+public import Buffalo.AlgebraicGeometry.AGPart05Torsors
 public import Buffalo.AlgebraicGeometry.AGPart05a
 public import Buffalo.AlgebraicGeometry.AGPart05b
 public import Buffalo.AlgebraicGeometry.AGPart05boards
