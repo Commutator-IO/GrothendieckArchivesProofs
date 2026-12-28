@@ -118,6 +118,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08FpqcDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08LocallyFreeStacks
 public import Buffalo.AlgebraicGeometry.AGPart08MiracleFlatness
 public import Buffalo.AlgebraicGeometry.AGPart08ModuleDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart08MonoNotImmersion
 public import Buffalo.AlgebraicGeometry.AGPart08NonEffective
 public import Buffalo.AlgebraicGeometry.AGPart08QuotientDescent
 public import Buffalo.AlgebraicGeometry.AGPart08RegularCurve
