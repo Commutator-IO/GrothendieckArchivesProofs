@@ -31,7 +31,8 @@ of objects of an envelope of four objects generates it in a small number of step
 
 **These results are conditional**: the existence of the envelope, as a category with small sets of
 morphisms, is a hypothesis. In particular, for finite limits and all small colimits, it is not
-proved here.
+proved here. For the products of two objects and all small coproducts, it is proved in
+`Buffalo/CategoryTheory/FreeProductsCoproducts.lean`.
 
 ## The proof
 
