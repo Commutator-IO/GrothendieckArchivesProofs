@@ -601,4 +601,5 @@ public import Buffalo.CategoryTheory.SequenceLifts
 public import Buffalo.CategoryTheory.CellularCategories
 public import Buffalo.CategoryTheory.SequenceTransformations
 public import Buffalo.CategoryTheory.SequenceFunctors
+public import Buffalo.CategoryTheory.BasicOfConditionG
 @[expose] public section
