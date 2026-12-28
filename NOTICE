@@ -20,6 +20,12 @@ licensed under the Apache License, Version 2.0.
    (StacksFrontier/RingTheory/Descent/CocycleOfComparisonMaps.lean),
    Module.Descent.exists_grMap_sub_grMap_eq and Module.Descent.exists_eq_of_isNilpotent_ker
    (StacksFrontier/RingTheory/Descent/NilpotentEqualizerLift.lean) at commit f56a316.
+   In Buffalo/AlgebraicGeometry/AGPart07BundleQuotientsStacks.lean, the passage from the sections
+   of a projective bundle to the morphisms to it is adapted from ProjectiveBundle/
+   {TautologicalDatumBaseChange, TautologicalDatumBaseChangeSpec, TautologicalDatumUniversalOver}
+   and Chow/GenuineChern/BundleBaseChangeTwist of StacksFrontier/AlgebraicGeometry, at commit
+   ea58435. In Grothendieck/RingTheory/Folder22Uniqueness.lean, three topological helpers and the
+   lifting lemma are adapted from private lemmas of the same library, named in that file.
 
 2. Mordell, https://github.com/AxiomMath/Mordell (Apache License, Version 2.0; its LICENSE is
    copied in Vendored/Mordell/LICENSE)
@@ -36,7 +42,7 @@ licensed under the Apache License, Version 2.0.
    at c703fbf for the root file only, is no longer a dependency: no proof here uses it.
 
 3. lean-pool, https://github.com/LeanPool/lean-pool (Apache License, Version 2.0)
-   Required as a Lake dependency at commit 84d51a262167ea55ac5e999dba244842617a380a
+   Required as a Lake dependency at commit f7c31f6056aaa0852c697e748ff9420615f93794
    (lakefile.toml), from Michel Hua's pull requests there: ToposTheoreticBridges (classifying
    topoi of geometric theories, Morita equivalence, Boolean and De Morgan presheaf topoi) and the
    general lemmas of CategoryTheoryToolkit, CommutativeAlgebraToolkit and
