@@ -301,4 +301,5 @@ public import Buffalo.Topology.TensorSections
 public import Buffalo.CategoryTheory.SheavesStack
 public import Buffalo.CategoryTheory.StructuredStack
 public import Buffalo.CategoryTheory.TorsorsStack
+public import Buffalo.Topology.FibreSpacesStack
 @[expose] public section

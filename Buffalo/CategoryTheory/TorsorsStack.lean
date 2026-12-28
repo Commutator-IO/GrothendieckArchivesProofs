@@ -421,7 +421,7 @@ theorem torsorDisp_isLocal (G : Sheaf J GrpCat.{max u v}) : (torsorDisp G).IsLoc
       exact map_iso_inj (ObjectProperty.FullSubcategory.obj M) c h2
     exact ⟨s₀, fun i => ⟨fun U g x => (h₁ i U g x).symm, fun U g x => h₁ i U g x⟩⟩
 
-/-- URU5jgTvjhU-27167 (7:32:47) [ex] The torsors under the restrictions of a sheaf of groups `G`
+/-- The torsors under the restrictions of a sheaf of groups `G`
 on a site, `X ↦ G|_X`-torsors, form a stack: equivariant morphisms glue, and a descent datum of
 torsors along a covering sieve comes from a torsor, unique up to unique isomorphism. -/
 theorem torsors_isStack (G : Sheaf J GrpCat.{max u v}) : (torsorDisp G).total.IsStack J :=
