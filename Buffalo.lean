@@ -433,4 +433,5 @@ public import Buffalo.AlgebraicGeometry.ConstructibleSpectrum
 public import Buffalo.Topology.SubtopoiCounterexample
 public import Buffalo.CategoryTheory.OppositeNotAccessible
 public import Buffalo.Topology.DenseSubtopos
+public import Buffalo.Topology.LocallyConstantColimits
 @[expose] public section
