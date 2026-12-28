@@ -295,4 +295,5 @@ public import Buffalo.CategoryTheory.ToposFieldRings
 public import Buffalo.Topology.EquivariantSections
 public import Buffalo.CategoryTheory.ToposFiniteCoverings
 public import Buffalo.CategoryTheory.EnvelopeExactness
+public import Buffalo.Topology.EquivariantHom
 @[expose] public section
