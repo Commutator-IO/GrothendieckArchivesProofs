@@ -48,7 +48,7 @@ attained types only `(1, 2)` and `(2, 1)` are left out.
 
 ## The page
 
-Read on the facsimile. Four readings settle doubts of the transcription
+Read on the facsimile. Four readings, now in the transcription
 (`transcripts/88/batch-01.fr.tex`):
 
 * page 14, `(c₂)`: the overwritten words are « `Γ_{p,q}` infini et non résoluble ». This is the
@@ -72,10 +72,12 @@ depends.
 
 ## Not formalised
 
-That the complement of `K₀` is a union of cells, so that `(X₀, K₀, S₀)` is a cellular map in the
-sense of page 10; b) of page 12, on the isomorphisms between two geodesic maps, and the equivalence
-of categories which follows; that the surfaces of page 11 are the only homogeneous ones; the
-metric, the complex structure and the algebraic curve of page 15 on the quotients.
+That the surfaces of page 11 are the only homogeneous ones; the metric, the complex structure and
+the algebraic curve of page 15 on the quotients. The sequel is in other modules: `Folder88Cells`
+(the complement of `K₀` is a union of cells), `Folder88Rigidity` and `Folder88Forget` (the
+isometries of the map and the equivalence of categories of page 13), `Folder88Quotient` (the
+quotients of page 15 and their fundamental group), `Folder88Degenerate` (the types `(1, 2)` and
+`(2, 1)`).
 
 ## References
 

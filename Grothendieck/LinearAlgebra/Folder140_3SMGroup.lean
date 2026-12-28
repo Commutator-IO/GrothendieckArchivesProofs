@@ -31,7 +31,12 @@ with values in a commutative ring `R`, where the pages have group schemes.
 * `eps_mu_unique` (page 470): `ε` and `μ` are determined by `(α, β)`;
 * `phi_mul` (pages 384, 388): the law of composition in terms of the `(α, β, f)`;
 * `phi_L0` (page 474): (41), the translations by `L₀`;
-* `phi_bijOn_f_one` (pages 470, 471): the part `f = 1`, which is `ℳ[0]`.
+* `phi_bijOn_f_one` (pages 470, 471): the part `f = 1`, which is `ℳ[0]`;
+* `phi_bijOn_trace` (ours), `phi_bijOn_one`: what remains of the Théorème without `Tr σ = 0`, and
+  `sig_not_subset` (ours): it does not remain as it stands.
+
+The condition `Tr σ = 0` is in force on the pages from page 378 on; the page adds that one can do
+without it with `𝒢` in the place of `𝒢*`, that is with `ε = 1` (`phi_bijOn_one`).
 
 ## One point on the pages
 
@@ -342,6 +347,133 @@ theorem phi_bijOn_f_one (u v : Rˣ) (w : R) (hs : (sigma u v w).val.trace = 0) :
     have hg : g = x.1 := mul_inv_eq_one.1 e3
     subst hg
     exact ⟨x, ⟨hM, hB, trivial⟩, Prod.ext e1 e2⟩
+
+/-! ## Without the condition `Tr σ = 0` -/
+
+/-- `ε Tr σ = Tr σ` for the `ε` of an element of `N'_σ`. -/
+lemma trace_of_mem_N {s b : G R} {e : Rˣ} (h : (b, e) ∈ N s) :
+    (e : R) * s.val.trace = s.val.trace := by
+  have h1 := congrArg (fun g : G R => g.val.trace) h.2
+  simp only [scal_val, trace_smul, (coe_conj _ _).1, smul_eq_mul] at h1
+  exact h1.symm
+
+/-- Ours: the Théorème of page 473 without hypothesis on `Tr σ`. The image of `Sℳ_{ρ,σ}` is the set
+of the triples that satisfy (27), and (31) with an `ε` such that `ε Tr σ = Tr σ`. -/
+theorem phi_bijOn_trace (u v : Rˣ) (w : R) :
+    Set.BijOn phi (SM (rho u v w) (sigma u v w) : Set (P R × G R))
+      {y | (y.1.det ^ 2 = 1 ∧ y.2.1.det = 1 ∧ y.2.2.det = 1) ∧ ∃ e m : Rˣ, e ^ 2 = 1 ∧
+        (e : R) * (sigma u v w).val.trace = (sigma u v w).val.trace ∧
+        ⁅y.1, rho u v w⁆ = scal e * ⁅y.2.1, sigma u v w⁆ * eps1 ((m : R) - 1)} := by
+  refine ⟨fun y hy => ?_, fun y hy y' hy' h => ?_, ?_⟩
+  · obtain ⟨hM, hB, hd⟩ := mem_SM.1 hy
+    obtain ⟨⟨ha, hb⟩, h1, h2⟩ := mem_M.1 hM
+    refine ⟨⟨?_, ?_, ?_⟩, y.1.2.2.2, y.2.det, hb.1, trace_of_mem_N hb,
+      comm_param u v w hB ha hb⟩
+    · change (y.2 * y.1.2.1⁻¹).det ^ 2 = 1
+      rw [map_mul, map_inv, mul_pow, inv_pow, ← h2, ← h1, hd, mul_inv_cancel]
+    · change (y.2 * y.1.2.2.1⁻¹).det = 1
+      rw [map_mul, map_inv, ← h1, hd, mul_inv_cancel]
+    · change (y.2 * y.1.1⁻¹).det = 1
+      rw [map_mul, map_inv, hd, mul_inv_cancel]
+  · obtain ⟨hM, hB, hd⟩ := mem_SM.1 hy
+    obtain ⟨hM', hB', hd'⟩ := mem_SM.1 hy'
+    obtain ⟨h1, h⟩ := Prod.mk.inj h
+    obtain ⟨h2, h3⟩ := Prod.mk.inj h
+    have hT : y.2⁻¹ * y'.2 ∈ T (rho u v w) := by
+      rw [show y.2⁻¹ * y'.2 = y.1.2.1⁻¹ * y'.1.2.1 by
+        rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, h1, inv_mul_cancel_right]]
+      exact mul_mem (inv_mem (mem_M.1 hM).1.1) (mem_M.1 hM').1.1
+    have hu : y.2 = y'.2 := inv_mul_eq_one.1 (B0_inf_T u v w (mul_mem (inv_mem hB) hB') hT)
+    rw [hu] at h1 h2 h3
+    refine Prod.ext (M_injOn _ _ hM hM' ?_) hu
+    exact Prod.ext (inv_injective (mul_left_cancel h3))
+      (Prod.ext (inv_injective (mul_left_cancel h1)) (inv_injective (mul_left_cancel h2)))
+  · rintro ⟨α, β, f⟩ ⟨⟨h1, h2, h3⟩, e, m, he, ht, h⟩
+    rw [sigma, trace_rho] at ht
+    obtain ⟨⟨g, a, b⟩, ⟨⟨hg, ha, hb⟩, hα, hβ, -⟩, -⟩ :=
+      (solutions_iff_aux u v w _ α β he ht).1 h
+    have hα : α = g * a⁻¹ := hα
+    have hβ : β = g * b⁻¹ := hβ
+    have h1 : α.det ^ 2 = 1 := h1
+    have h2 : β.det = 1 := h2
+    have h3 : f.det = 1 := h3
+    rw [hα, map_mul, map_inv, mul_pow, inv_pow, mul_inv_eq_one] at h1
+    rw [hβ, map_mul, map_inv, mul_inv_eq_one] at h2
+    have hf : (f⁻¹ * g).det = g.det := by rw [map_mul, map_inv, h3, inv_one, one_mul]
+    refine ⟨((f⁻¹ * g, a, b, e), g), mem_SM.2 ⟨mem_M.2 ⟨⟨ha, hb⟩, hf.trans h2, ?_⟩, hg, hf⟩, ?_⟩
+    · change b.det ^ 2 = a.det ^ 2
+      rw [← h1, h2]
+    · refine Prod.ext hα.symm (Prod.ext hβ.symm ?_)
+      change g * (f⁻¹ * g)⁻¹ = f
+      group
+
+/-- Page 378 says that the construction can be made without `Tr σ = 0`, with `𝒢_{ρ,σ}` in the place
+of `𝒢*_{ρ,σ}`. The Théorème of page 473 for this variant: the part `ε = 1` of `Sℳ_{ρ,σ}` is in
+bijection with the triples that satisfy (27) and the relation of the loops with `ε = 1`. -/
+@[montpellier "140-3, 378", montpellier "140-3, 473"]
+theorem phi_bijOn_one (u v : Rˣ) (w : R) :
+    Set.BijOn phi {y | y ∈ SM (rho u v w) (sigma u v w) ∧ y.1.2.2.2 = 1}
+      {y | (y.1.det ^ 2 = 1 ∧ y.2.1.det = 1 ∧ y.2.2.det = 1) ∧ ∃ m : Rˣ,
+        ⁅y.1, rho u v w⁆ = ⁅y.2.1, sigma u v w⁆ * eps1 ((m : R) - 1)} := by
+  have hb := phi_bijOn_trace u v w
+  refine ⟨fun y hy => ⟨(hb.mapsTo hy.1).1, y.2.det, ?_⟩,
+    fun y hy y' hy' h => hb.injOn hy.1 hy'.1 h, ?_⟩
+  · obtain ⟨hM, hB, hd⟩ := mem_SM.1 hy.1
+    have h := comm_param u v w hB (mem_M.1 hM).1.1 (mem_M.1 hM).1.2
+    rwa [hy.2, map_one, one_mul] at h
+  · rintro ⟨α, β, f⟩ ⟨⟨h1, h2, h3⟩, m, h⟩
+    obtain ⟨⟨g, a, b⟩, ⟨⟨hg, ha, hb⟩, hα, hβ, -⟩, -⟩ := (solutions_iff u v w _ α β).1 h
+    have hα : α = g * a⁻¹ := hα
+    have hβ : β = g * b⁻¹ := hβ
+    have h1 : α.det ^ 2 = 1 := h1
+    have h2 : β.det = 1 := h2
+    have h3 : f.det = 1 := h3
+    rw [hα, map_mul, map_inv, mul_pow, inv_pow, mul_inv_eq_one] at h1
+    rw [hβ, map_mul, map_inv, mul_inv_eq_one] at h2
+    have hf : (f⁻¹ * g).det = g.det := by rw [map_mul, map_inv, h3, inv_one, one_mul]
+    refine ⟨((f⁻¹ * g, a, b, 1), g),
+      ⟨mem_SM.2 ⟨mem_M.2 ⟨⟨ha, mem_N_one.2 hb⟩, hf.trans h2, ?_⟩, hg, hf⟩, rfl⟩, ?_⟩
+    · change b.det ^ 2 = a.det ^ 2
+      rw [← h1, h2]
+    · refine Prod.ext hα.symm (Prod.ext hβ.symm ?_)
+      change g * (f⁻¹ * g)⁻¹ = f
+      group
+
+/-- Ours: `α = (0 1; 1 0)`. -/
+def alphaEx : G R := ⟨!![0, 1; 1, 0], !![0, 1; 1, 0], by simp [one_fin_two],
+  by simp [one_fin_two]⟩
+
+/-- Ours: without the condition `Tr σ = 0`, a solution of (27) and (31) need not come from
+`Sℳ_{ρ,σ}`. For `ρ = (0 1; −1 0)`, `σ = (0 −1; 1 1)`, with `Tr σ = 1`, over any commutative ring in
+which `2 ≠ 0`, the triple `(α, 1, 1)`, `α = (0 1; 1 0)`, satisfies `[α, ρ] = −1`, which is (31) with
+`ε = −1`, `μ = 1`. -/
+theorem sig_not_subset (h2 : (2 : R) ≠ 0) :
+    ((alphaEx, 1, 1) : G R × G R × G R) ∈ Sig (rho 1 (-1) (0 : R)) (sigma 1 (-1) 0) ∧
+      ((alphaEx, 1, 1) : G R × G R × G R) ∉
+        phi '' (SM (rho 1 (-1) (0 : R)) (sigma 1 (-1) 0) : Set (P R × G R)) := by
+  have hc : ⁅(alphaEx : G R), (rho 1 (-1) 0 : G R)⁆ = scal (-1) := by
+    rw [commutatorElement_def, mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul]
+    refine Units.ext ?_
+    simp [alphaEx, rho, scal]
+  have hd : (alphaEx : G R).det = -1 := Units.ext (by simp [alphaEx])
+  refine ⟨⟨⟨?_, map_one _, map_one _⟩, -1, 1, by simp, ?_⟩, fun hy => ?_⟩
+  · change (alphaEx : G R).det ^ 2 = 1
+    rw [hd]
+    simp
+  · change ⁅(alphaEx : G R), (rho 1 (-1) 0 : G R)⁆ = scal (-1) *
+      ⁅(1 : G R), (sigma 1 (-1) 0 : G R)⁆ * _
+    rw [hc, commutatorElement_one_left, mul_one, Units.val_one, sub_self,
+      show (eps1 0 : G R) = 1 from Units.ext (by simp [eps1, one_fin_two]), mul_one]
+  · rw [(phi_bijOn_trace 1 (-1) 0).image_eq] at hy
+    obtain ⟨-, e, m, -, ht, h⟩ := hy
+    have ht : (e : R) * (sigma 1 (-1) (0 : R)).val.trace = (sigma 1 (-1) (0 : R)).val.trace := ht
+    rw [sigma, trace_rho, Units.val_one, sub_zero, mul_one] at ht
+    obtain rfl : e = 1 := Units.ext ht
+    have h : ⁅(alphaEx : G R), (rho 1 (-1) 0 : G R)⁆ =
+      scal 1 * ⁅(1 : G R), (sigma 1 (-1) 0 : G R)⁆ * eps1 _ := h
+    rw [hc, map_one, commutatorElement_one_left, one_mul, one_mul] at h
+    have h0 : (-1 : R) = 1 := by simpa [scal, eps1] using congrArg (fun g : G R => g.val 0 0) h
+    exact h2 (by linear_combination -h0)
 
 /-- (25) and (28) of page 384, (34) of page 388: the law of composition. If `(x', u')` and `(x, u)`
 give `(α', β', f')` and `(α, β, f)`, their product gives `(u'(α)α', u'(β)β', u'(f)f')`, where

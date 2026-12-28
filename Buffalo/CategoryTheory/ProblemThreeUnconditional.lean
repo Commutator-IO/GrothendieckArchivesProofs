@@ -18,8 +18,9 @@ with (H) dropped (`ProblemThreeUnconditional`, `ProblemThreeUnconditionalLimits`
 counterexample `{2} → Set` of the companion article (`docs/problem-three/article.tex`, §7)
 refutes the question only where (H) is known to hold, which for all small limits it is not; the
 article's Theorem 7.5 uses no part of (H), and refutes the question without it. This file checks
-the reduction of that refutation to the one statement that is not formalised, « `Set` is not
-algebraic » (`OpenProblems.Buffalo.SetIsNotAlgebraic`). It is a separate module because the
+the reduction of that refutation to one statement, « `Set` is not
+algebraic » (`OpenProblems.Buffalo.SetIsNotAlgebraic`), which is proved in
+`Buffalo/CategoryTheory/SetNotAlgebraic.lean`. It is a separate module because the
 imports of `Buffalo/CategoryTheory/ProblemThree.lean` slow the instance search of
 `OpenProblems/Buffalo.lean` beyond the default limit.
 
