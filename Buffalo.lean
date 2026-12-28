@@ -290,4 +290,5 @@ public import Buffalo.Topology.SoberSheaves
 public import Buffalo.Topology.SoberTopos
 public import Buffalo.Topology.TensorDirectFactor
 public import Buffalo.Topology.TorsorObjects
+public import Buffalo.CategoryTheory.ToposGeometricAxioms
 @[expose] public section
