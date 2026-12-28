@@ -419,4 +419,8 @@ public import Buffalo.CategoryTheory.ToposTorsorsBase
 public import Buffalo.CategoryTheory.LocallyIsomorphic
 public import Buffalo.CategoryTheory.LocallyFreeStack
 public import Buffalo.CategoryTheory.NotAlgebraicTheories
+public import Buffalo.CategoryTheory.ElementaryTopos
+public import Buffalo.CategoryTheory.UniverseAxiom
+public import Buffalo.Topology.RadonMeasures
+public import Buffalo.CategoryTheory.FlatInverseImage
 @[expose] public section
