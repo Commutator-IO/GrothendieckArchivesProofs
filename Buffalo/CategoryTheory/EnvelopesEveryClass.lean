@@ -164,11 +164,13 @@ theorem conditionG_normal_iff {I : Type w} {C : Type u} [Category.{v} C] {i : I 
   · rintro ⟨_, k, rfl⟩
     exact hc k
 
-/-- PqCQM3Pcl6Q-20613 (5:43:33) [rem] **Existence of the envelopes, for every class `D`.** Every
-essentially small category `A` has a `D`-envelope `j : A ⥤ E`, with small sets of arrows. It is
-obtained by adjoining the limits of type `D'` and the colimits of type `D''`: every full subcategory
-of `E` which contains the image of `A` and is stable under isomorphisms, under these limits and
-under these colimits is `E` (condition (G)). Neither `D'` nor `D''` is supposed to be small. -/
+/-- PqCQM3Pcl6Q-20613 (5:43:33) [rem, partial] **Existence of the envelopes, for every class `D`.**
+Every essentially small category `A` has a `D`-envelope `j : A ⥤ E`, with small sets of arrows. It
+is obtained by adjoining the limits of type `D'` and the colimits of type `D''`: every full
+subcategory of `E` which contains the image of `A` and is stable under isomorphisms, under these
+limits and under these colimits is `E` (condition (G)). Neither `D'` nor `D''` is supposed to be
+small. (The index entry is about every category `A`; the categories which are not essentially small
+are not treated here.) -/
 @[buffalo "PqCQM3Pcl6Q-20613"]
 theorem exists_isEnvelope_of_essentiallySmall (D : ShapeClass.{w, t}) (A : Type u₀)
     [Category.{v₀} A] [EssentiallySmall.{w} A] :
