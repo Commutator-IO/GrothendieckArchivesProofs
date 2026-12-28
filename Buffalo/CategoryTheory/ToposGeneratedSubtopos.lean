@@ -65,13 +65,13 @@ lemma generates_inducedFunctor : Generates (inducedFunctor u.obj) :=
 variable [HasFiniteLimits R] (hR : GiraudAxioms R)
 
 /-- The topology on the full subcategory of the images of `u`. -/
-abbrev imageTopology : GrothendieckTopology (InducedCategory R u.obj) :=
+abbrev imagesTopology : GrothendieckTopology (InducedCategory R u.obj) :=
   giraudTopology hR (generates_inducedFunctor hg)
 
 include hu in
-lemma isDense : (toImage u).IsCoverDense (imageTopology hg hR) ∧
-    (toImage u).IsLocallyFull (imageTopology hg hR) ∧
-    (toImage u).IsLocallyFaithful (imageTopology hg hR) := by
+lemma isDense : (toImage u).IsCoverDense (imagesTopology hg hR) ∧
+    (toImage u).IsLocallyFull (imagesTopology hg hR) ∧
+    (toImage u).IsLocallyFaithful (imagesTopology hg hR) := by
   refine ⟨⟨fun U => ?_⟩, ⟨fun {U V} f => ?_⟩, ⟨fun {U V} f₁ f₂ e => ?_⟩⟩
   · refine (GrothendieckTopology.covering_of_eq_top _ ?_)
     rw [← Sieve.id_mem_iff_eq_top]
@@ -92,7 +92,7 @@ category equivalent to `R`, by an equivalence which extends `u`. -/
 theorem exists_equivalence : ∃ (K : GrothendieckTopology C) (e : Sheaf K (Type v) ≌ R),
     Nonempty (genObj K ⋙ e.functor ≅ u) := by
   obtain ⟨h1, h2, h3⟩ := isDense hu hg hR
-  let T := imageTopology hg hR
+  let T := imagesTopology hg hR
   let G := toImage u
   let K := G.inducedTopology T
   have h4 : G.IsDenseSubsite K T := inferInstance
