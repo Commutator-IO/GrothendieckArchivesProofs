@@ -146,12 +146,15 @@ public import Buffalo.AlgebraicGeometry.AGPart08NonEffective
 public import Buffalo.AlgebraicGeometry.AGPart08QuotientDescent
 public import Buffalo.AlgebraicGeometry.AGPart08RegularCurve
 public import Buffalo.AlgebraicGeometry.AGPart08SubmoduleDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart08VeryAmpleDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart08VeryAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart08a
 public import Buffalo.AlgebraicGeometry.AGPart08b
 public import Buffalo.AlgebraicGeometry.AGPart08boards
 public import Buffalo.AlgebraicGeometry.AGPart08c
 public import Buffalo.AlgebraicGeometry.AGPart09
 public import Buffalo.AlgebraicGeometry.AGPart09AlgebraicSpaces
+public import Buffalo.AlgebraicGeometry.AGPart09AmpleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
 public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
