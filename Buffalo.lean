@@ -94,6 +94,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07AmpleMordell
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07CoherentModules
 public import Buffalo.AlgebraicGeometry.AGPart07FieldStacks
+public import Buffalo.AlgebraicGeometry.AGPart07FiniteTypeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07GeneratedStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Generization
 public import Buffalo.AlgebraicGeometry.AGPart07MainTheoremStacks
@@ -106,6 +107,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07SegreStacks
 public import Buffalo.AlgebraicGeometry.AGPart07SingularCurves
 public import Buffalo.AlgebraicGeometry.AGPart07Stacks
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeStacks
+public import Buffalo.AlgebraicGeometry.AGPart07VeryAmplePowersStacks
 public import Buffalo.AlgebraicGeometry.AGPart07a
 public import Buffalo.AlgebraicGeometry.AGPart07aStacks
 public import Buffalo.AlgebraicGeometry.AGPart07b
