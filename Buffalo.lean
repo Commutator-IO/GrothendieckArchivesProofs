@@ -123,6 +123,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07TwistFunctorStacks
 public import Buffalo.AlgebraicGeometry.AGPart07TwoChartGluing
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeStacks
+public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleCompositionStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleFiniteTypeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmplePowersStacks
 public import Buffalo.AlgebraicGeometry.AGPart07a
@@ -160,6 +161,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09
 public import Buffalo.AlgebraicGeometry.AGPart09AlgebraicSpaces
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09AmplePowersDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart09AmplePullbackExample
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
 public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
@@ -172,6 +174,8 @@ public import Buffalo.AlgebraicGeometry.AGPart09FiniteQuotientStacks
 public import Buffalo.AlgebraicGeometry.AGPart09GaloisActions
 public import Buffalo.AlgebraicGeometry.AGPart09NormAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
+public import Buffalo.AlgebraicGeometry.AGPart09NormVaryingStacks
+public import Buffalo.AlgebraicGeometry.AGPart09NotUniversallyEffective
 public import Buffalo.AlgebraicGeometry.AGPart09PairDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuasiProjectiveStacks
@@ -507,4 +511,11 @@ public import Buffalo.CategoryTheory.CocartesianFractions
 public import Buffalo.CategoryTheory.ToposTwoColimitGenerates
 public import Buffalo.CategoryTheory.PseudoToposLocal
 public import Buffalo.CategoryTheory.PseudoToposEnvelope
+public import Buffalo.CategoryTheory.ToposStep
+public import Buffalo.CategoryTheory.ToposStepGeneration
+public import Buffalo.CategoryTheory.ToposBasicFamilies
+public import Buffalo.CategoryTheory.ToposStepExistence
+public import Buffalo.CategoryTheory.ToposThreeSteps
+public import Buffalo.CategoryTheory.ToposFiniteLimitsNotGenerate
+public import Buffalo.CategoryTheory.ToposFiniteDiagrams
 @[expose] public section
