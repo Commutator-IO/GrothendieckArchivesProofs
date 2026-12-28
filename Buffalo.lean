@@ -108,6 +108,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08DescentRankStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FaithfullyFlatStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FiniteDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FpqcDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart08LocallyFreeStacks
 public import Buffalo.AlgebraicGeometry.AGPart08MiracleFlatness
 public import Buffalo.AlgebraicGeometry.AGPart08ModuleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08NonEffective
