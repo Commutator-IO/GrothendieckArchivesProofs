@@ -477,4 +477,5 @@ public import Buffalo.AlgebraicGeometry.LimitFibres
 public import Buffalo.CategoryTheory.ToposTimesPresheaves
 public import Buffalo.CategoryTheory.ToposSumsOfPoints
 public import Buffalo.CategoryTheory.RingsWithComponents
+public import Buffalo.CategoryTheory.GenerationByProducts
 @[expose] public section
