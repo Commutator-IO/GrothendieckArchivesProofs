@@ -411,4 +411,7 @@ public import Buffalo.CategoryTheory.ToposAbelianObjects
 public import Buffalo.Topology.EquivariantCohomology
 public import Buffalo.CategoryTheory.ToposContractedProduct
 public import Buffalo.CategoryTheory.ToposTorsorsBase
+public import Buffalo.CategoryTheory.LocallyIsomorphic
+public import Buffalo.CategoryTheory.LocallyFreeStack
+public import Buffalo.CategoryTheory.NotAlgebraicTheories
 @[expose] public section
