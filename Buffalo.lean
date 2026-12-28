@@ -412,4 +412,5 @@ public import Buffalo.CategoryTheory.NotAlgebraicTheories
 public import Buffalo.CategoryTheory.ElementaryTopos
 public import Buffalo.CategoryTheory.UniverseAxiom
 public import Buffalo.Topology.RadonMeasures
+public import Buffalo.CategoryTheory.FlatInverseImage
 @[expose] public section
