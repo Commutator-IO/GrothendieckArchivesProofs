@@ -101,9 +101,14 @@ public import Buffalo.AlgebraicGeometry.AGPart07FieldStacks
 public import Buffalo.AlgebraicGeometry.AGPart07FiniteTypeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07GeneratedStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Generization
+public import Buffalo.AlgebraicGeometry.AGPart07LineCharts
+public import Buffalo.AlgebraicGeometry.AGPart07LineDegree
+public import Buffalo.AlgebraicGeometry.AGPart07LineFamily
 public import Buffalo.AlgebraicGeometry.AGPart07MainTheoremStacks
 public import Buffalo.AlgebraicGeometry.AGPart07MultipleOrigin
 public import Buffalo.AlgebraicGeometry.AGPart07NodalCurve
+public import Buffalo.AlgebraicGeometry.AGPart07NotLocalExamples
+public import Buffalo.AlgebraicGeometry.AGPart07NotLocalStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart07QuasiAffineStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Schemes
@@ -113,6 +118,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07SingularCurves
 public import Buffalo.AlgebraicGeometry.AGPart07Stacks
 public import Buffalo.AlgebraicGeometry.AGPart07TensorQuotientStacks
 public import Buffalo.AlgebraicGeometry.AGPart07TwistFunctorStacks
+public import Buffalo.AlgebraicGeometry.AGPart07TwoChartGluing
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmplePowersStacks
@@ -480,4 +486,7 @@ public import Buffalo.CategoryTheory.ToposTwoColimitBase
 public import Buffalo.CategoryTheory.ToposTwoColimitModel
 public import Buffalo.CategoryTheory.ToposTwoColimitRestrict
 public import Buffalo.CategoryTheory.ToposTwoColimit
+public import Buffalo.CategoryTheory.StrictlyLocalRings
+public import Buffalo.CategoryTheory.EtaleDescent
+public import Buffalo.CategoryTheory.ToposStrictlyLocal
 @[expose] public section
