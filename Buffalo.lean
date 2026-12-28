@@ -164,6 +164,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09AmplePullbackExample
 public import Buffalo.AlgebraicGeometry.AGPart09AmplePowersDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
+public import Buffalo.AlgebraicGeometry.AGPart09DenseQuotient
 public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
 public import Buffalo.AlgebraicGeometry.AGPart09DirectImageDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09EffectiveClasses
@@ -189,6 +190,8 @@ public import Buffalo.AlgebraicGeometry.AGPart09a
 public import Buffalo.AlgebraicGeometry.AGPart09b
 public import Buffalo.AlgebraicGeometry.AGPart09boards
 public import Buffalo.Basic
+public import Buffalo.AlgebraicGeometry.FlatQuotientDense
+public import Buffalo.AlgebraicGeometry.FlatQuotientSpace
 public import Buffalo.AlgebraicGeometry.GroupesPart01
 public import Buffalo.AlgebraicGeometry.GroupesPart01a
 public import Buffalo.AlgebraicGeometry.GroupesPart01b
