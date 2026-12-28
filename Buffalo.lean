@@ -123,6 +123,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09
 public import Buffalo.AlgebraicGeometry.AGPart09AlgebraicSpaces
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
+public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
 public import Buffalo.AlgebraicGeometry.AGPart09EffectiveClasses
 public import Buffalo.AlgebraicGeometry.AGPart09EffectiveDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09FamilyDescent
