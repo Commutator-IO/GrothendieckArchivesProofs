@@ -184,6 +184,9 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02s
 public import Buffalo.AlgebraicGeometry.GroupesPart02t
 public import Buffalo.AlgebraicGeometry.GroupesPart02u
 public import Buffalo.AlgebraicGeometry.GroupesPart02v
+public import Buffalo.AlgebraicGeometry.GroupesPart02za
+public import Buffalo.AlgebraicGeometry.GroupesPart02zb
+public import Buffalo.AlgebraicGeometry.GroupesPart02zc
 public import Buffalo.AlgebraicGeometry.GroupesPart02zt
 public import Buffalo.AlgebraicGeometry.GroupesPart02zu
 public import Buffalo.AlgebraicGeometry.GroupesPart02zv
@@ -217,11 +220,13 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03m
 public import Buffalo.AlgebraicGeometry.GroupesPart03n
 public import Buffalo.AlgebraicGeometry.GroupesPart03o
 public import Buffalo.AlgebraicGeometry.GroupesPart03s
+public import Buffalo.AlgebraicGeometry.GroupesPart03za
 public import Buffalo.AlgebraicGeometry.GroupesPart03zt
 public import Buffalo.AlgebraicGeometry.GroupesPart03zu
 public import Buffalo.AlgebraicGeometry.GroupesPart03zv
 public import Buffalo.AlgebraicGeometry.GroupesPart03zw
 public import Buffalo.AlgebraicGeometry.GroupesPart03zx
+public import Buffalo.AlgebraicGeometry.GroupesPart03zy
 public import Buffalo.CategoryTheory.ClassifyingTopoi
 public import Buffalo.CategoryTheory.ProblemThree
 public import Buffalo.CategoryTheory.ProblemThreeUnconditional
@@ -430,4 +435,10 @@ public import Buffalo.CategoryTheory.UniverseAxiom
 public import Buffalo.Topology.RadonMeasures
 public import Buffalo.CategoryTheory.FlatInverseImage
 public import Buffalo.AlgebraicGeometry.ConstructibleSpectrum
+public import Buffalo.Topology.SubtopoiCounterexample
+public import Buffalo.CategoryTheory.OppositeNotAccessible
+public import Buffalo.Topology.DenseSubtopos
+public import Buffalo.Topology.LocallyConstantColimits
+public import Buffalo.CategoryTheory.SubtheoriesTopologies
+public import Buffalo.CategoryTheory.RingComponents
 @[expose] public section
