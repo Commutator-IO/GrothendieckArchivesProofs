@@ -20,6 +20,7 @@ public import Buffalo.AlgebraicGeometry.AGPart02boards
 public import Buffalo.AlgebraicGeometry.AGPart02c
 public import Buffalo.AlgebraicGeometry.AGPart02d
 public import Buffalo.AlgebraicGeometry.AGPart02e
+public import Buffalo.AlgebraicGeometry.AGPart02eStacks
 public import Buffalo.AlgebraicGeometry.AGPart03
 public import Buffalo.AlgebraicGeometry.AGPart03a
 public import Buffalo.AlgebraicGeometry.AGPart03b
