@@ -178,8 +178,9 @@ be left exact. If the images of the arrows of `C` and the arrows `u h` come from
 values of `M` generate `R'`. -/
 theorem IsStep.separating (hF : IsStep F S T u Sig) (hR : IsGiraudTopos R) (hR' : IsGiraudTopos R')
     {C : Type v} [SmallCategory C] [HasFiniteLimits C] {i : C ⥤ R} [i.Full] [i.Faithful]
+    [PreservesFiniteLimits i]
     (hi : Generates i) {s t : H → C} (es : ∀ h, i.obj (s h) ≅ S h) (et : ∀ h, i.obj (t h) ≅ T h)
-    {D : Type v} [SmallCategory D] [HasFiniteLimits D] (j : C ⥤ D) [PreservesFiniteLimits j]
+    {D : Type v} [SmallCategory D] [HasFiniteLimits D] (j : C ⥤ D)
     (M : D ⥤ R') [PreservesFiniteLimits M] (φ : j ⋙ M ≅ i ⋙ F)
     (w : ∀ h, j.obj (s h) ⟶ j.obj (t h))
     (hw : ∀ h, M.map (w h) ≫ φ.hom.app (t h) ≫ F.map (et h).hom =
@@ -194,7 +195,20 @@ theorem IsStep.separating (hF : IsStep F S T u Sig) (hR : IsGiraudTopos R) (hR' 
   let F' : InvIm R R' := ⟨F, hF.isInverseImage⟩
   -- the functor from `R` to the sheaves
   have hN : LexCont (giraudTopology hR₀ hi) (Sheaf τ (Type v)) (j ⋙ genObj τ) := by
-    refine ⟨comp_preservesFiniteLimits _ _, fun c S hS Z g h H => ?_⟩
+    have hj : PreservesFiniteLimits (j ⋙ genObj τ) := by
+      have h2 : PreservesFiniteLimits (i ⋙ F) :=
+        have := hF.isInverseImage.1
+        comp_preservesFiniteLimits _ _
+      have h3 : PreservesFiniteLimits ((j ⋙ genObj τ) ⋙ G) :=
+        preservesFiniteLimits_of_natIso (Functor.isoWhiskerLeft j γ ≪≫ φ).symm
+      have h4 : G.ReflectsIsomorphisms :=
+        ⟨fun f _ => reflects_isos_of_imageTopology hR' M hG γ f⟩
+      have := hY.finiteLimits
+      refine ⟨fun S _ _ => ?_⟩
+      have := h3.preservesFiniteLimits S
+      have : ReflectsLimitsOfShape S G := reflectsLimitsOfShape_of_reflectsIsomorphisms
+      exact preservesLimitsOfShape_of_reflects_of_preserves _ G
+    refine ⟨hj, fun c S hS Z g h H => ?_⟩
     have h1 : S.functorPushforward j ∈ τ (j.obj c) := by
       intro Z' g' h' H'
       refine ((restrict_lexCont hR₀ hi R' F').2.of_iso _ φ.symm) S hS g' h' fun y f hf => ?_
