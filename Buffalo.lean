@@ -298,4 +298,5 @@ public import Buffalo.CategoryTheory.EnvelopeExactness
 public import Buffalo.Topology.EquivariantHom
 public import Buffalo.CategoryTheory.ToposGroupLocalization
 public import Buffalo.Topology.TensorSections
+public import Buffalo.CategoryTheory.SheavesStack
 @[expose] public section
