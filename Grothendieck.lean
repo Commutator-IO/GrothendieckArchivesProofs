@@ -342,6 +342,7 @@ public import Grothendieck.Combinatorics.Folder88Forget
 public import Grothendieck.Combinatorics.Folder88Geodesic
 public import Grothendieck.Combinatorics.Folder88Geometries
 public import Grothendieck.Combinatorics.Folder88Hyperbolic
+public import Grothendieck.Combinatorics.Folder88Incidence
 public import Grothendieck.Combinatorics.Folder88MapOrders
 public import Grothendieck.Combinatorics.Folder88Maps
 public import Grothendieck.Combinatorics.Folder88Mirrors
