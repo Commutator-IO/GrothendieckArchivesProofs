@@ -586,4 +586,5 @@ public import Buffalo.CategoryTheory.StackExtension
 public import Buffalo.CategoryTheory.StackEquivalence
 public import Buffalo.CategoryTheory.StackSheaves
 public import Buffalo.CategoryTheory.ChosenLimits
+public import Buffalo.CategoryTheory.InitialModels
 @[expose] public section
