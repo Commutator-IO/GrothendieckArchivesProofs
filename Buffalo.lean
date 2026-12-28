@@ -302,4 +302,5 @@ public import Buffalo.CategoryTheory.SheavesStack
 public import Buffalo.CategoryTheory.StructuredStack
 public import Buffalo.CategoryTheory.TorsorsStack
 public import Buffalo.Topology.FibreSpacesStack
+public import Buffalo.Topology.StackExamples
 @[expose] public section
