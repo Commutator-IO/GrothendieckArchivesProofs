@@ -35,6 +35,9 @@ licensed under the Apache License, Version 2.0.
    and in the second file the additivity of the norm follows NormInvertible/TensorAdditive.lean,
    NormInvertible/WellDefined.lean and NormAmple/TensorPower.lean (StacksFrontier/
    AlgebraicGeometry), at the same commit.
+   In Buffalo/AlgebraicGeometry/AGPart08InfiniteDimensionCex.lean, the chain of prime ideals in
+   exists_chain and the argument on the local rings in isRegularRing_of_formallySmooth are
+   adapted from StacksFrontier/RingTheory/NagataInfiniteDimension.lean, at the same commit.
 
 2. Mordell, https://github.com/AxiomMath/Mordell (Apache License, Version 2.0; its LICENSE is
    copied in Vendored/Mordell/LICENSE)
