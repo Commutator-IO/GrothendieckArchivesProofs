@@ -573,4 +573,5 @@ public import Buffalo.CategoryTheory.TorsorGerbe
 public import Buffalo.CategoryTheory.LieSheafification
 public import Buffalo.CategoryTheory.GroupRingModels
 public import Buffalo.Topology.CoveringProGroup
+public import Buffalo.Topology.ProGroupCoverings
 @[expose] public section
