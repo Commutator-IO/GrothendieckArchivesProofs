@@ -155,8 +155,8 @@ theorem hasSmallPresentation_stage (j : s.J) : HasSmallPresentation D (s.Φ.obj 
 
 end BasicSequence
 
-/-- PqCQM3Pcl6Q-33783 (9:23:03) [rem] **For every class `D`, a category is algebraic if and only if
-it has a small presentation**: it is the universal model, in `Cat_D`, of a small family of
+/-- PqCQM3Pcl6Q-33783 (9:23:03) [def] On this definition: **for every class `D`, a category is
+algebraic if and only if it has a small presentation**: it is the universal model, in `Cat_D`, of a small family of
 conditions on a small category. -/
 @[buffalo "PqCQM3Pcl6Q-33783"]
 theorem isDAlgebraic_iff_hasSmallPresentation :

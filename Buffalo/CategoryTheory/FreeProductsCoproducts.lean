@@ -23,9 +23,10 @@ import Grothendieck.Attr
   category on four objects is a basic category in which no small family of objects generates in a
   small number of steps. No hypothesis of existence is left.
 
-The shapes are discrete here. For finite limits and all small colimits, the existence of the
-envelope is not proved, and the result remains conditional
-(`IsEnvelope.not_bounded_finiteLimitsColimits`).
+The shapes are discrete here, and the envelope is described by formal trees. For an arbitrary class
+of shapes, the existence of the envelope is proved by another method in
+`Buffalo/CategoryTheory/EnvelopesEveryClass.lean`, with the result for finite limits and all small
+colimits.
 
 ## The proof
 
