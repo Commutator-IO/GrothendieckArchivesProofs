@@ -102,6 +102,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07Schemes
 public import Buffalo.AlgebraicGeometry.AGPart07SegreStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Stacks
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeStacks
+public import Buffalo.AlgebraicGeometry.AGPart07VeryAmplePowersStacks
 public import Buffalo.AlgebraicGeometry.AGPart07a
 public import Buffalo.AlgebraicGeometry.AGPart07aStacks
 public import Buffalo.AlgebraicGeometry.AGPart07b
