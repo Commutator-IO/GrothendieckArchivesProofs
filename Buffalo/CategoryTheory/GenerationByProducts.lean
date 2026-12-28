@@ -29,6 +29,8 @@ objects and of the arrows which are added do generate.)
 ## Main results
 
 * `isEmpty_pow_hom_fix`, `not_generated_by_powers`: the powers of `U` do not generate `R`;
+* `eq_of_app_univ`: `U` is a base object, that is, the realisations of `R` are objects with an
+  additional structure;
 * `not_generated_by_images`: the images of the objects of the classifying topos of the objects do
   not generate `R`.
 
@@ -198,5 +200,14 @@ theorem exists_underlying : IsGiraudTopos Top ∧ ∃ p : InvIm (J₁ᵒᵖ ⥤ 
   have h : IsGiraudTopos Top := Exactness.sheaf_isGiraudTopos _
   obtain ⟨p, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (F := (objectClassified h).functor) univ
   exact ⟨h, p, ⟨e⟩⟩
+
+/-- The universal object is a base object: for every topos `E`, a morphism between inverse images
+`Top ⥤ E` is determined by its component on the universal object. -/
+theorem eq_of_app_univ {E : Type 1} [Category.{0} E] (hE : IsGiraudTopos E) {F G : InvIm Top E}
+    (a b : F ⟶ G) (h : a.hom.app univ = b.hom.app univ) : a = b :=
+  (diagramsClassified Shape hE).functor.map_injective
+    (NatTrans.ext (funext fun x => by
+      obtain rfl : x = SingleObj.star _ := Subsingleton.elim _ _
+      exact h))
 
 end Buffalo.Topos.Classify.Endo
