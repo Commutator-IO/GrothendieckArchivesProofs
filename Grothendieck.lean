@@ -520,6 +520,7 @@ public import Grothendieck.LinearAlgebra.Folder140_4QuasiUnipotent
 public import Grothendieck.LinearAlgebra.Folder146Plane
 public import Grothendieck.LinearAlgebra.Folder146Polygon
 public import Grothendieck.LinearAlgebra.Folder1DeterminantContinuity
+public import Grothendieck.LinearAlgebra.Folder1HilbertTensor
 public import Grothendieck.LinearAlgebra.Folder133Witt
 public import Grothendieck.LinearAlgebra.Folder140_3
 public import Grothendieck.LinearAlgebra.Folder140_3Congruence
