@@ -293,4 +293,5 @@ public import Buffalo.Topology.TorsorObjects
 public import Buffalo.CategoryTheory.ToposGeometricAxioms
 public import Buffalo.CategoryTheory.ToposFieldRings
 public import Buffalo.Topology.EquivariantSections
+public import Buffalo.CategoryTheory.ToposFiniteCoverings
 @[expose] public section
