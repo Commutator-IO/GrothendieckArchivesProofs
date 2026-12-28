@@ -86,6 +86,7 @@ public import Buffalo.AlgebraicGeometry.AGPart06j
 public import Buffalo.AlgebraicGeometry.AGPart06k
 public import Buffalo.AlgebraicGeometry.AGPart06l
 public import Buffalo.AlgebraicGeometry.AGPart07
+public import Buffalo.AlgebraicGeometry.AGPart07AmpleConeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleMordell
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07CoherentModules
@@ -97,6 +98,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07MultipleOrigin
 public import Buffalo.AlgebraicGeometry.AGPart07NodalCurve
 public import Buffalo.AlgebraicGeometry.AGPart07QuasiAffineStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Schemes
+public import Buffalo.AlgebraicGeometry.AGPart07SegreStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Stacks
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07a
@@ -111,6 +113,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08DescentRankStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FaithfullyFlatStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FiniteDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FpqcDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart08LocallyFreeStacks
 public import Buffalo.AlgebraicGeometry.AGPart08MiracleFlatness
 public import Buffalo.AlgebraicGeometry.AGPart08ModuleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08NonEffective
@@ -125,11 +128,13 @@ public import Buffalo.AlgebraicGeometry.AGPart09
 public import Buffalo.AlgebraicGeometry.AGPart09AlgebraicSpaces
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
+public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
 public import Buffalo.AlgebraicGeometry.AGPart09EffectiveClasses
 public import Buffalo.AlgebraicGeometry.AGPart09EffectiveDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09FamilyDescent
 public import Buffalo.AlgebraicGeometry.AGPart09FiniteExtension
 public import Buffalo.AlgebraicGeometry.AGPart09FiniteQuotientStacks
+public import Buffalo.AlgebraicGeometry.AGPart09GaloisActions
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientGroupSheaf
