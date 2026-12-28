@@ -197,13 +197,11 @@ public import Buffalo.Basic
 public import Buffalo.AlgebraicGeometry.FlatQuotientDense
 public import Buffalo.AlgebraicGeometry.FlatQuotientSpace
 public import Buffalo.AlgebraicGeometry.FlatQuotientAction
-public import Buffalo.AlgebraicGeometry.FlatQuotientDense
 public import Buffalo.AlgebraicGeometry.FlatQuotientGroup
 public import Buffalo.AlgebraicGeometry.FlatQuotientKernel
 public import Buffalo.AlgebraicGeometry.FlatQuotientOver
 public import Buffalo.AlgebraicGeometry.FlatQuotientPoints
 public import Buffalo.AlgebraicGeometry.FlatQuotientScheme
-public import Buffalo.AlgebraicGeometry.FlatQuotientSpace
 public import Buffalo.AlgebraicGeometry.FlatQuotientSubgroup
 public import Buffalo.AlgebraicGeometry.GroupesPart01
 public import Buffalo.AlgebraicGeometry.GroupesPart01a
@@ -555,4 +553,5 @@ public import Buffalo.CategoryTheory.AccessibleGeneration
 public import Buffalo.AlgebraicGeometry.ConstructibleFunctionsUniversal
 public import Buffalo.CategoryTheory.ToposRegularFields
 public import Buffalo.CategoryTheory.ToposUniversalField
+public import Buffalo.CategoryTheory.RegularRingsCategory
 @[expose] public section
