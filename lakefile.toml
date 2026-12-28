@@ -20,8 +20,12 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below (6c9a0a0), and only the
 # modules this repository imports are compiled, with lean-pool's own options. Its requirement on
 # Tau Ceti is replaced by the direct one below; only the Tau Ceti modules used are built.
-# Follows upstream LeanPool/lean-pool main, pinned at f7c31f6 (27 December 2026), the merge of
-# #1700. It contains #1658 (LinearGroupsZModN: the orders of GL and SL over ℤ/N, adapted from this
+# Follows upstream LeanPool/lean-pool main, pinned at 421cfbd (28 December 2026), the merge of
+# #1723. Since f7c31f6, it contains, from this repository, #1708 (UniversalCoverSL2R), #1709
+# (OutFreeGroupTwo), #1712 (PeriodicPlaneHomeomorphisms), #1713 (GrothendieckTeichmullerGroup),
+# #1720 (GiraudTheorem), #1722 (ManySortedBirkhoff), #1723 (UnipotentGroups) and #1724
+# (StacksDenseSubsite); no module imported here before has changed.
+# It also contains #1658 (LinearGroupsZModN: the orders of GL and SL over ℤ/N, adapted from this
 # repository and imported by Folder79Matrices), #1695 (Chudnovsky, ClassicalEllipticFunctions:
 # named subtype projections; ζ, σ, θ and Legendre's relation, imported by Folder62Zeta and
 # Folder62Classical), TwentySevenLines (the 27 lines of a cubic surface, imported by
@@ -50,7 +54,7 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 [[require]]
 name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
-rev = "f7c31f6056aaa0852c697e748ff9420615f93794"
+rev = "421cfbd3592994650d3ca903da6205f6ffdc3407"
 
 # Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
 # on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is
