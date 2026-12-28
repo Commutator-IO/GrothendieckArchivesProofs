@@ -434,4 +434,5 @@ public import Buffalo.Topology.SubtopoiCounterexample
 public import Buffalo.CategoryTheory.OppositeNotAccessible
 public import Buffalo.Topology.DenseSubtopos
 public import Buffalo.Topology.LocallyConstantColimits
+public import Buffalo.CategoryTheory.SubtheoriesTopologies
 @[expose] public section
