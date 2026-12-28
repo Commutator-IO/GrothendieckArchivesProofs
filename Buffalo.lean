@@ -606,4 +606,5 @@ public import Buffalo.CategoryTheory.SequenceFunctors
 public import Buffalo.CategoryTheory.BasicOfConditionG
 public import Buffalo.CategoryTheory.BasicSmallLimits
 public import Buffalo.CategoryTheory.ThreeSteps
+public import Buffalo.CategoryTheory.StrictCogeneration
 @[expose] public section
