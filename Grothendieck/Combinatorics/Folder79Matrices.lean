@@ -8,6 +8,7 @@ module
 public import Mathlib
 import Grothendieck.Attr
 import LeanPool.FLTEichlerShimura.Theorems.Thm_ModularGroup_exists_mulEquiv_freeProduct_quotient_center
+import LeanPool.LinearGroupsZModN.Order
 
 /-!
 # Folder 79: the triangles of a free module of rank two, and the matrices of the flags
@@ -369,61 +370,25 @@ open Finset
 theorem card_filter_comp_surj {G H : Type*} [AddGroup G] [AddGroup H] [Fintype G] [Fintype H]
     (f : G →+ H) (hf : Function.Surjective f) (P : H → Prop)
     [DecidablePred P] : #{g | P (f g)} * Fintype.card H = #{h | P h} * Fintype.card G := by
-  classical
-  have hfib (h : H) : #{g | f g = h} = #{g | f g = 0} :=
-    AddMonoidHom.card_fiber_eq_of_mem_range f (hf h) (hf 0)
-  have h1 : #{g | P (f g)} = #{h | P h} * #{g | f g = 0} := by
-    rw [card_eq_sum_card_fiberwise (f := f) (t := ({h | P h} : Finset H))
-      (fun g hg => by simpa using hg), ← smul_eq_mul, ← sum_const]
-    refine sum_congr rfl fun h hh => ?_
-    rw [← hfib h, filter_filter]
-    congr 1
-    ext g
-    simp only [mem_filter, mem_univ, true_and] at hh ⊢
-    exact ⟨fun h' => h'.2, fun h' => ⟨h' ▸ hh, h'⟩⟩
-  have h2 : Fintype.card G = Fintype.card H * #{g | f g = 0} := by
-    rw [← card_univ, card_eq_sum_card_fiberwise (f := f) (t := univ) (fun _ _ => mem_univ _),
-      ← card_univ (α := H), ← smul_eq_mul, ← sum_const]
-    exact sum_congr rfl fun h _ => hfib h
-  rw [h1, h2]
+  have h (T : Set H) := LeanPool.LinearGroupsZModN.card_preimage_of_surjective f hf T
+  have hP := h {h | P h}
+  have hG := h Set.univ
+  simp only [Set.mem_univ, Set.mem_ofPred_eq, Set.coe_ofPred,
+    Nat.card_eq_fintype_card, Fintype.card_subtype, filter_true, card_univ] at hP hG
+  rw [hP, hG]
   ring
 
 /-- The units of a finite monoid, counted as the elements that are units. -/
 theorem natCard_units_eq_card_isUnit {M : Type*} [Monoid M] [Fintype M]
     [DecidablePred (IsUnit : M → Prop)] : Nat.card Mˣ = #{x : M | IsUnit x} := by
-  rw [Nat.card_congr (Submonoid.unitsTypeEquivIsUnitSubmonoid.toEquiv.trans
-    (Equiv.subtypeEquivRight fun x => IsUnit.mem_submonoid_iff x)), Nat.card_eq_fintype_card,
+  rw [Nat.card_congr LeanPool.LinearGroupsZModN.unitsEquivIsUnit, Nat.card_eq_fintype_card,
     Fintype.card_subtype]
 
-/-- `|GL(2, ℤ/p^{m+1})| = p^{4m} (p² − 1)(p² − p)`: a matrix is invertible iff its reduction
-modulo `p` is, and the reduction is onto with kernel of order `p^{4m}`. -/
+/-- `|GL(2, ℤ/p^{m+1})| = p^{4m} (p² − 1)(p² − p)`, from lean-pool's order of `GL(n, ℤ/p^e)`. -/
 theorem card_GL_zmod_prime_pow (p m : ℕ) [hp : Fact p.Prime] :
     Nat.card (GL (Fin 2) (ZMod (p ^ (m + 1)))) = p ^ (4 * m) * ((p ^ 2 - 1) * (p ^ 2 - p)) := by
-  set red : ZMod (p ^ (m + 1)) →+* ZMod p := ZMod.castHom (dvd_pow_self p m.succ_ne_zero) _
-  have : IsLocalHom red := ZMod.isLocalHom_castHom_pow m.succ_ne_zero
-  have hunit (A : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (m + 1)))) :
-      IsUnit A ↔ IsUnit (red.mapMatrix A) := by
-    rw [isUnit_iff_isUnit_det, isUnit_iff_isUnit_det, ← RingHom.map_det, isUnit_map_iff]
-  have hsurj : Function.Surjective (red.mapMatrix : Matrix (Fin 2) (Fin 2) _ →+* _) := by
-    intro B
-    have hr := ZMod.castHom_surjective (dvd_pow_self p m.succ_ne_zero)
-    exact ⟨Matrix.of fun i j => Function.surjInv hr (B i j), by
-      ext i j; exact Function.surjInv_eq hr (B i j)⟩
-  have key := card_filter_comp_surj
-    (red.mapMatrix : Matrix (Fin 2) (Fin 2) _ →+* _).toAddMonoidHom hsurj IsUnit
-  have hGLp := Matrix.card_GL_field (𝔽 := ZMod p) 2
-  rw [natCard_units_eq_card_isUnit] at hGLp
-  rw [natCard_units_eq_card_isUnit]
-  have hc (q : ℕ) [NeZero q] : Fintype.card (Matrix (Fin 2) (Fin 2) (ZMod q)) = q ^ 4 := by
-    rw [← Nat.card_eq_fintype_card, card_matrix]
-    simp
-  simp only [RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_ofClass, ← hunit, hc] at key
-  rw [hGLp, Fin.prod_univ_two] at key
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, ZMod.card] at key
-  have hp0 : 0 < p ^ 4 := by have := hp.out.pos; positivity
-  apply Nat.eq_of_mul_eq_mul_right hp0
-  rw [key]
-  ring
+  rw [LeanPool.LinearGroupsZModN.card_GL_zmod_prime_pow m.succ_ne_zero, card_GL_field]
+  simp [mul_comm m]
 
 /-- **Page 24, (54).** The order of `SL(2, ℤ/p^ν)`, `ν ≥ 1`, is `p(p − 1)(p + 1) p^{3(ν−1)}`
 (« d'ordre »; for `ν = 1` this is `Matrix.card_SL_field`). -/
@@ -447,14 +412,9 @@ theorem page24_card_SL_prime_pow (p : ℕ) [hp : Fact p.Prime] {ν : ℕ} (hν :
   ring
 
 /-- `M₂(R × S) ≃ M₂(R) × M₂(S)`. -/
-noncomputable def matrixProdEquiv (R S : Type*) [CommRing R] [CommRing S] :
+abbrev matrixProdEquiv (R S : Type*) [CommRing R] [CommRing S] :
     Matrix (Fin 2) (Fin 2) (R × S) ≃+* Matrix (Fin 2) (Fin 2) R × Matrix (Fin 2) (Fin 2) S :=
-  RingEquiv.ofBijective ((RingHom.fst R S).mapMatrix.prod (RingHom.snd R S).mapMatrix)
-    ⟨fun A B h => by
-      ext i j
-      · exact congrFun (congrFun (congrArg Prod.fst h) i) j
-      · exact congrFun (congrFun (congrArg Prod.snd h) i) j,
-     fun AB => ⟨Matrix.of fun i j => (AB.1 i j, AB.2 i j), rfl⟩⟩
+  Matrix.prodRingEquiv _ _ _
 
 /-- **Page 24, (54), Chinese remainders.** For `m, n` coprime,
 `|SL(2, ℤ/mn)| = |SL(2, ℤ/m)| · |SL(2, ℤ/n)|`. -/
@@ -462,22 +422,8 @@ noncomputable def matrixProdEquiv (R S : Type*) [CommRing R] [CommRing S] :
 theorem page24_card_SL_mul {m n : ℕ} [NeZero m] [NeZero n] (h : m.Coprime n) :
     Nat.card (SpecialLinearGroup (Fin 2) (ZMod (m * n))) =
       Nat.card (SpecialLinearGroup (Fin 2) (ZMod m)) *
-        Nat.card (SpecialLinearGroup (Fin 2) (ZMod n)) := by
-  have e : GL (Fin 2) (ZMod (m * n)) ≃ GL (Fin 2) (ZMod m) × GL (Fin 2) (ZMod n) :=
-    ((Units.mapEquiv ((ZMod.chineseRemainder h).mapMatrix.trans
-      (matrixProdEquiv _ _)).toMulEquiv).trans MulEquiv.prodUnits).toEquiv
-  have hGL := Nat.card_congr e
-  rw [Nat.card_prod, ← card_SL_mul_card_units, ← card_SL_mul_card_units,
-    ← card_SL_mul_card_units] at hGL
-  simp only [Nat.card_eq_fintype_card (α := (ZMod _)ˣ), ZMod.card_units_eq_totient,
-    Nat.totient_mul h] at hGL
-  have hpos : 0 < m.totient * n.totient := by
-    have := NeZero.pos m
-    have := NeZero.pos n
-    positivity
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [hGL]
-  ring
+        Nat.card (SpecialLinearGroup (Fin 2) (ZMod n)) :=
+  LeanPool.LinearGroupsZModN.card_SL_zmod_mul _ h
 
 /-- **Page 24, (55 a).** For `n = ∏ p^{ν_p} ≠ 0`,
 `card SL(2, ℤ/n) = ∏ p(p − 1)(p + 1) p^{3(ν_p − 1)} = N`. -/
@@ -485,40 +431,19 @@ theorem page24_card_SL_mul {m n : ℕ} [NeZero m] [NeZero n] (h : m.Coprime n) :
 theorem page24_card_SL {n : ℕ} (hn : n ≠ 0) :
     Nat.card (SpecialLinearGroup (Fin 2) (ZMod n)) =
       n.factorization.prod fun p ν => p * (p - 1) * (p + 1) * p ^ (3 * (ν - 1)) := by
-  have h1 : Nat.card (SpecialLinearGroup (Fin 2) (ZMod 1)) = 1 :=
-    Nat.card_eq_one_iff_unique.2 ⟨⟨fun a b => by ext i j; exact Subsingleton.elim _ _⟩, ⟨1⟩⟩
-  rw [Nat.multiplicative_factorization (fun k => Nat.card (SpecialLinearGroup (Fin 2) (ZMod k)))
-    ?_ h1 hn]
-  · refine Finsupp.prod_congr fun p hp => ?_
-    have : Fact p.Prime := ⟨Nat.prime_of_mem_primeFactors (Nat.support_factorization n ▸ hp)⟩
-    exact page24_card_SL_prime_pow p (Finsupp.mem_support_iff.1 hp)
-  · intro x y hxy
-    rcases Nat.eq_zero_or_pos x with rfl | hx
-    · obtain rfl := (Nat.coprime_zero_left _).1 hxy
-      simp only [mul_one, h1]
-    rcases Nat.eq_zero_or_pos y with rfl | hy
-    · obtain rfl := (Nat.coprime_zero_right _).1 hxy
-      simp only [h1, one_mul]
-    have : NeZero x := ⟨hx.ne'⟩
-    have : NeZero y := ⟨hy.ne'⟩
-    exact page24_card_SL_mul hxy
+  rw [LeanPool.LinearGroupsZModN.card_SL_zmod_eq_prod hn, Finsupp.prod, Nat.support_factorization]
+  refine prod_congr rfl fun p hp => ?_
+  have : Fact p.Prime := ⟨Nat.prime_of_mem_primeFactors hp⟩
+  have h := page24_card_SL_prime_pow p one_ne_zero
+  rw [pow_one, Nat.sub_self, mul_zero, pow_zero, mul_one] at h
+  rw [h, mul_comm, mul_comm (n.factorization p - 1)]
 
 /-- **Page 24, (55 a), as `N = n³ ∏ (1 − 1/p²)`**, cleared of denominators. -/
 @[montpellier "79, 24"]
 theorem page24_card_SL_primeFactors {n : ℕ} (hn : n ≠ 0) :
     Nat.card (SpecialLinearGroup (Fin 2) (ZMod n)) * ∏ p ∈ n.primeFactors, p ^ 2 =
-      n ^ 3 * ∏ p ∈ n.primeFactors, (p ^ 2 - 1) := by
-  conv_rhs => enter [1, 1]; rw [← Nat.prod_factorization_pow_eq_self hn]
-  rw [page24_card_SL hn, Finsupp.prod, Finsupp.prod, Nat.support_factorization,
-    ← Finset.prod_pow, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-  refine Finset.prod_congr rfl fun p hp => ?_
-  have h1 : 1 ≤ n.factorization p :=
-    Nat.one_le_iff_ne_zero.2 (Finsupp.mem_support_iff.1 (Nat.support_factorization n ▸ hp))
-  have hp1 : 1 ≤ p := (Nat.prime_of_mem_primeFactors hp).one_lt.le
-  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h1
-  rw [hk, Nat.add_sub_cancel_left]
-  zify [hp1, Nat.one_le_pow 2 p (by omega)]
-  ring
+      n ^ 3 * ∏ p ∈ n.primeFactors, (p ^ 2 - 1) :=
+  LeanPool.LinearGroupsZModN.card_SL_two_zmod_mul_prod hn
 
 /-- **Pages 24 to 26.** `N = card SL(2, ℤ/6) = 144` and `card SL(2, ℤ/7) = 336`: the table
 of pages 24 to 26 (`N'/n = 12, 24` vertices, `page272_counts`). -/

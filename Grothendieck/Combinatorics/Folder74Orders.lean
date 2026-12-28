@@ -10,6 +10,7 @@ public import Grothendieck.Combinatorics.Folder74Transitive
 public import Mathlib.GroupTheory.Perm.Closure
 public import Mathlib.GroupTheory.Index
 import Grothendieck.Attr
+import LeanPool.TwentySevenLines.Automorphisms
 
 /-!
 # Folder 74: orders of the groups of automorphisms (pages 25, 59, 107, 115, 120)
@@ -45,6 +46,7 @@ the pages do not state (`25920`, by machine outside Lean).
 
 * A. Grothendieck, folder 74, pp. 25, 59, 107, 115, 120; modernised reading
   `transcripts/74/74.modern.tex`
+* lean-pool, `LeanPool.TwentySevenLines` (the proofs taken from there)
 -/
 
 @[expose] public section
@@ -573,122 +575,40 @@ def la (i : Fin 6) : Fin 27 := ⟨i.val, by omega⟩
 theorem act27_swap : ∀ i j : Fin 6, (∀ u v, mt (act27 (Equiv.swap i j) u)
     (act27 (Equiv.swap i j) v) = mt u v) ∧ (∀ x, act27 (Equiv.swap i j)
       (act27 (Equiv.swap i j) x) = x) ∧ ∀ k, act27 (Equiv.swap i j) (la k) =
-        la (Equiv.swap i j k) := by
-  decide +kernel
+        la (Equiv.swap i j k) :=
+  LeanPool.TwentySevenLines.permLine_swap
 
 /-- Every permutation of `a₀, …, a₅` is induced by an automorphism. -/
-theorem perm_real (π : Equiv.Perm (Fin 6)) : ∃ g : C ≃g C, ∀ i, g (la i) = la (π i) := by
-  have hm : π ∈ Subgroup.closure {σ : Equiv.Perm (Fin 6) | σ.IsSwap} := by
-    rw [Equiv.Perm.closure_isSwap]
-    exact Subgroup.mem_top π
-  induction hm using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨i, j, -, rfl⟩ := hx
-    obtain ⟨h1, h2, h3⟩ := act27_swap i j
-    exact ⟨isoOf _ (Involutive.injective h2) h1, h3⟩
-  | one => exact ⟨1, fun _ => rfl⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨g, hg⟩ := hx
-    obtain ⟨k, hk⟩ := hy
-    refine ⟨g * k, fun i => ?_⟩
-    change g (k (la i)) = _
-    rw [hk, hg]
-    rfl
-  | inv x _ hx =>
-    obtain ⟨g, hg⟩ := hx
-    refine ⟨g⁻¹, fun i => ?_⟩
-    change g.symm (la i) = _
-    rw [g.symm_apply_eq, hg]
-    exact congrArg la (x.apply_symm_apply i).symm
+theorem perm_real (π : Equiv.Perm (Fin 6)) : ∃ g : C ≃g C, ∀ i, g (la i) = la (π i) :=
+  LeanPool.TwentySevenLines.exists_iso_perm π
 
 /-- The ordered bases: six lines, pairwise distinct and not linked, in a given order. -/
 abbrev OB : Type := {f : Fin 6 → Fin 27 // Injective f ∧ ∀ i j, ¬ C.Adj (f i) (f j)}
 
-theorem image_mem (f : OB) : Finset.univ.image f.val ∈ bases := by
-  rw [mem_bases, Finset.card_image_of_injective _ f.property.1, Finset.card_univ,
-    Fintype.card_fin]
-  refine ⟨rfl, ?_⟩
-  simp only [Finset.forall_mem_image]
-  exact fun x _ y _ => f.property.2 x y
+theorem image_mem (f : OB) : Finset.univ.image f.val ∈ bases :=
+  LeanPool.TwentySevenLines.orderedSix_image_mem f
 
 /-- There are `72 · 720` ordered bases. -/
-theorem card_OB : Nat.card OB = 72 * 720 := by
-  have : Fintype OB := Fintype.ofFinite _
-  let im : OB → {B // B ∈ bases} := fun f => ⟨Finset.univ.image f.val, image_mem f⟩
-  have fib : ∀ B : {B // B ∈ bases}, Nat.card {f // im f = B} = 720 := by
-    rintro ⟨B, hB⟩
-    have mB : ∀ f : {f // im f = ⟨B, hB⟩}, Finset.univ.image f.val.val = B := fun f =>
-      Subtype.ext_iff.1 f.property
-    let E : {f // im f = ⟨B, hB⟩} ≃ (Fin 6 ≃ {x // x ∈ B}) :=
-      { toFun := fun f => Equiv.ofBijective (fun i => ⟨f.val.val i, by
-            have h := Finset.mem_image_of_mem f.val.val (Finset.mem_univ i)
-            rwa [mB f] at h⟩)
-          ⟨fun i j h => f.val.property.1 (Subtype.ext_iff.1 h), fun ⟨x, hx⟩ => by
-            rw [← mB f] at hx
-            obtain ⟨i, -, hi⟩ := Finset.mem_image.1 hx
-            exact ⟨i, Subtype.ext hi⟩⟩
-        invFun := fun e => ⟨⟨fun i => (e i).val, fun i j h => e.injective (Subtype.ext h),
-            fun i j => (mem_bases.1 hB).2 _ (e i).property _ (e j).property⟩, Subtype.ext (by
-            change Finset.univ.image (fun i => (e i).val) = B
-            ext x
-            rw [Finset.mem_image]
-            refine ⟨?_, fun hx => ⟨e.symm ⟨x, hx⟩, Finset.mem_univ _, by
-              rw [e.apply_symm_apply]⟩⟩
-            rintro ⟨i, -, rfl⟩
-            exact (e i).property)⟩
-        left_inv := fun f => rfl
-        right_inv := fun e => Equiv.ext fun i => rfl }
-    have hc : Fintype.card {x // x ∈ B} = 6 := by
-      rw [Fintype.card_coe, (mem_bases.1 hB).1]
-    rw [Nat.card_congr E, Nat.card_eq_fintype_card,
-      Fintype.card_equiv (Fintype.equivOfCardEq (by rw [hc, Fintype.card_fin])), Fintype.card_fin]
-    rfl
-  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv im), Nat.card_sigma,
-    Finset.sum_congr rfl fun B _ => fib B, Finset.sum_const, Finset.card_univ,
-    Fintype.card_coe, card_bases, smul_eq_mul]
+theorem card_OB : Nat.card OB = 72 * 720 :=
+  LeanPool.TwentySevenLines.card_orderedSix
 
 theorem la_inj : Injective la := fun _ _ h => Fin.ext (Fin.mk.inj_iff.1 h)
 
-theorem la_disc : ∀ i j, mt (la i) (la j) = false := by
-  decide +kernel
+theorem la_disc : ∀ i j, mt (la i) (la j) = false :=
+  LeanPool.TwentySevenLines.aLine_skew
 
-theorem la_image : Finset.univ.image la = B₀ := by
-  decide +kernel
+theorem la_image : Finset.univ.image la = B₀ :=
+  LeanPool.TwentySevenLines.aLine_image
 
 theorem la_det : ∀ y z : Fin 27, (∀ i, mt y (la i) = mt z (la i) ∧ (y = la i ↔ z = la i)) →
-    y = z := by
-  decide +kernel
+    y = z :=
+  LeanPool.TwentySevenLines.aLine_separates
 
 /-- The automorphisms are simply transitive on the ordered bases. -/
 theorem ob_bijective : Bijective fun g : C ≃g C => (⟨fun i => g (la i), g.injective.comp la_inj,
     fun i j h => Bool.eq_false_iff.1 (la_disc i j) ((adj_iff _ _).1 (g.map_adj_iff.1 h))⟩ :
-      OB) := by
-  constructor
-  · intro g k h
-    have hi : ∀ i, g (la i) = k (la i) := fun i => congrFun (Subtype.ext_iff.1 h) i
-    have fix : ∀ i, k.symm (g (la i)) = la i := fun i => by rw [hi, k.symm_apply_apply]
-    refine RelIso.ext fun y => ?_
-    rw [← k.symm_apply_eq]
-    refine la_det _ _ fun i => ⟨?_, ?_⟩
-    · have := (k.symm.map_adj_iff (v := g y) (w := g (la i))).trans g.map_adj_iff
-      rw [fix, adj_iff, adj_iff] at this
-      exact Bool.eq_iff_iff.2 this
-    · refine ⟨fun e => ?_, fun e => by rw [e, fix]⟩
-      exact g.injective (k.symm.injective (e.trans (fix i).symm))
-  · intro f
-    obtain ⟨h, hh⟩ := base_transitive (image_mem f)
-    have hr : ∀ i, ∃ j, h (la j) = f.val i := fun i => by
-      have := Finset.mem_image_of_mem f.val (Finset.mem_univ i)
-      rw [hh, ← la_image, Finset.image_image] at this
-      obtain ⟨j, -, hj⟩ := Finset.mem_image.1 this
-      exact ⟨j, hj⟩
-    choose p hp using hr
-    have hpi : Injective p := fun i j e => f.property.1 (by rw [← hp i, ← hp j, e])
-    obtain ⟨k, hk⟩ := perm_real (Equiv.ofBijective p (Finite.injective_iff_bijective.1 hpi))
-    refine ⟨h * k, Subtype.ext (funext fun i => ?_)⟩
-    change h (k (la i)) = _
-    rw [hk]
-    exact hp i
+      OB) :=
+  LeanPool.TwentySevenLines.orderedSix_bijective
 
 /-- **Page 120** (the table, the order of `Aut` for `c = 4`; `128 × 405` on p. 122). The group of
 automorphisms of the cubic graph has order `51840`: it is simply transitive on the `72 · 6!`
@@ -701,52 +621,22 @@ theorem card_aut_c27 : Nat.card (C ≃g C) = 51840 := by
 stabiliser of a member has order `51840 / card F`. -/
 theorem card_stab (F : Finset (Finset (Fin 27))) (X : Finset (Fin 27))
     (hF : ∀ g : C ≃g C, X.image g ∈ F) (ht : ∀ Y ∈ F, ∃ g : C ≃g C, Y = X.image g) :
-    F.card * Nat.card {g : C ≃g C // X.image g = X} = 51840 := by
-  have : Finite (C ≃g C) := Nat.finite_of_card_ne_zero (by rw [card_aut_c27]; decide)
-  let im : (C ≃g C) → {Y // Y ∈ F} := fun g => ⟨X.image g, hF g⟩
-  have fib : ∀ Y : {Y // Y ∈ F}, Nat.card {g // im g = Y} =
-      Nat.card {g : C ≃g C // X.image g = X} := by
-    rintro ⟨Y, hY⟩
-    obtain ⟨k, rfl⟩ := ht Y hY
-    refine Nat.card_congr ⟨fun g => ⟨g.val.trans k.symm, ?_⟩, fun g => ⟨g.val.trans k, ?_⟩,
-      fun g => ?_, fun g => ?_⟩
-    · have : X.image g.val = X.image k := Subtype.ext_iff.1 g.property
-      rw [← image_image', this, image_symm]
-    · refine Subtype.ext ?_
-      change X.image (g.val.trans k) = _
-      rw [← image_image', g.property]
-    · exact Subtype.ext (RelIso.ext fun x => k.apply_symm_apply _)
-    · exact Subtype.ext (RelIso.ext fun x => k.symm_apply_apply _)
-  have h := card_aut_c27
-  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv im), Nat.card_sigma,
-    Finset.sum_congr rfl fun Y _ => fib Y, Finset.sum_const, Finset.card_univ,
-    Fintype.card_coe, smul_eq_mul] at h
-  exact h
+    F.card * Nat.card {g : C ≃g C // X.image g = X} = 51840 :=
+  LeanPool.TwentySevenLines.card_stabilizer_mul F X hF ht
 
 /-- **Page 25, margin.** The stabiliser of a triad has order `72` (`𝔖₃ × 𝔖₃ × 𝔖₂` on the page,
 `Folder74Groups.page25_triad_struct`). -/
 @[montpellier "74, 25"]
 theorem page25_triad {τ : Finset (Fin 27)} (hτ : τ ∈ triads) :
-    Nat.card {g : C ≃g C // τ.image g = τ} = 72 := by
-  have h := card_stab triads τ (fun g => image_mem_triads g hτ) fun σ hσ => by
-    obtain ⟨g, rfl⟩ := triad_transitive hτ
-    obtain ⟨k, rfl⟩ := triad_transitive hσ
-    exact ⟨g.symm.trans k, by rw [← image_image', image_symm]⟩
-  rw [card_triads] at h
-  omega
+    Nat.card {g : C ≃g C // τ.image g = τ} = 72 :=
+  LeanPool.TwentySevenLines.card_stabilizer_skewTriple hτ
 
 /-- **Page 25, margin.** The stabiliser of a pavé has order `6³ · 2 = 432`
 (`(𝔖₃ × 𝔖₃ × 𝔖₃) · 𝔖₂` on the page, `Folder74Stabilisers.page25_pave_struct`). -/
 @[montpellier "74, 25"]
 theorem page25_pave {X : Finset (Fin 27)} (hX : X ∈ paves) :
-    Nat.card {g : C ≃g C // X.image g = X} = 432 := by
-  have h := card_stab paves X (fun g => mem_paves.2 (image_isPave g (mem_paves.1 hX)))
-    fun Y hY => by
-      obtain ⟨g, rfl⟩ := pave_transitive hX
-      obtain ⟨k, rfl⟩ := pave_transitive hY
-      exact ⟨g.symm.trans k, by rw [← image_image', image_symm]⟩
-  rw [card_paves] at h
-  omega
+    Nat.card {g : C ≃g C // X.image g = X} = 432 :=
+  LeanPool.TwentySevenLines.card_stabilizer_trihedralPair hX
 
 end Lines
 
