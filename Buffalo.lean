@@ -121,6 +121,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07TwistFunctorStacks
 public import Buffalo.AlgebraicGeometry.AGPart07TwoChartGluing
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeStacks
+public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleFiniteTypeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmplePowersStacks
 public import Buffalo.AlgebraicGeometry.AGPart07a
 public import Buffalo.AlgebraicGeometry.AGPart07aStacks
@@ -145,12 +146,15 @@ public import Buffalo.AlgebraicGeometry.AGPart08NonEffective
 public import Buffalo.AlgebraicGeometry.AGPart08QuotientDescent
 public import Buffalo.AlgebraicGeometry.AGPart08RegularCurve
 public import Buffalo.AlgebraicGeometry.AGPart08SubmoduleDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart08VeryAmpleDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart08VeryAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart08a
 public import Buffalo.AlgebraicGeometry.AGPart08b
 public import Buffalo.AlgebraicGeometry.AGPart08boards
 public import Buffalo.AlgebraicGeometry.AGPart08c
 public import Buffalo.AlgebraicGeometry.AGPart09
 public import Buffalo.AlgebraicGeometry.AGPart09AlgebraicSpaces
+public import Buffalo.AlgebraicGeometry.AGPart09AmpleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
 public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
@@ -478,6 +482,8 @@ public import Buffalo.CategoryTheory.AssociatedModules
 public import Buffalo.CategoryTheory.TensorObjects
 public import Buffalo.CategoryTheory.FlatTensor
 public import Buffalo.AlgebraicGeometry.NormalizationFiniteType
+public import Buffalo.AlgebraicGeometry.LimitProperties
+public import Buffalo.AlgebraicGeometry.LimitFibres
 public import Buffalo.CategoryTheory.ToposTimesPresheaves
 public import Buffalo.CategoryTheory.ToposSumsOfPoints
 public import Buffalo.CategoryTheory.RingsWithComponents
@@ -489,4 +495,7 @@ public import Buffalo.CategoryTheory.ToposTwoColimit
 public import Buffalo.CategoryTheory.StrictlyLocalRings
 public import Buffalo.CategoryTheory.EtaleDescent
 public import Buffalo.CategoryTheory.ToposStrictlyLocal
+public import Buffalo.CategoryTheory.FilteredLexColimit
+public import Buffalo.CategoryTheory.CocartesianFractions
+public import Buffalo.CategoryTheory.ToposTwoColimitGenerates
 @[expose] public section
