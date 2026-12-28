@@ -274,6 +274,7 @@ public import Grothendieck.Combinatorics.Folder152Criterion
 public import Grothendieck.Combinatorics.Folder152Genus
 public import Grothendieck.Combinatorics.Folder154
 public import Grothendieck.Combinatorics.Folder154Positions
+public import Grothendieck.Combinatorics.Folder154Surfaces
 public import Grothendieck.Combinatorics.Folder154Sweep
 public import Grothendieck.Combinatorics.Folder154Transport
 public import Grothendieck.Combinatorics.Folder154Zonogon
