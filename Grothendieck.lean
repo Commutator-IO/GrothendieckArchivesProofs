@@ -698,6 +698,7 @@ public import Grothendieck.RingTheory.Folder22Uniqueness
 public import Grothendieck.RingTheory.Folder23Koszul
 public import Grothendieck.RingTheory.Folder23KoszulFiltered
 public import Grothendieck.RingTheory.Folder23Normalisation
+public import Grothendieck.RingTheory.Folder23ResidueField
 public import Grothendieck.RingTheory.Folder39
 public import Grothendieck.RingTheory.Folder43
 public import Grothendieck.RingTheory.Folder43LeftExact
