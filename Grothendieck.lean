@@ -273,6 +273,7 @@ public import Grothendieck.Combinatorics.Folder152Catalan
 public import Grothendieck.Combinatorics.Folder152Criterion
 public import Grothendieck.Combinatorics.Folder152Genus
 public import Grothendieck.Combinatorics.Folder154
+public import Grothendieck.Combinatorics.Folder154Moves
 public import Grothendieck.Combinatorics.Folder154Positions
 public import Grothendieck.Combinatorics.Folder154Reflections
 public import Grothendieck.Combinatorics.Folder154Surfaces
