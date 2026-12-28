@@ -369,19 +369,18 @@ theorem eq_comp_of_square {A : Type*} [Category* A] {w x y z : A} (a : w ⟶ x) 
   have : t = a ≫ s ≫ i' := by rw [← h, ← Category.assoc, ha, Category.id_comp]
   rw [this, Category.assoc, Category.assoc, hi, Category.comp_id]
 
-/-- The 2-colimit in `Cat_D` of a chain of good categories over `R`, given by a strict cocone, for a
-small class `D`, without hypothesis (H). -/
-theorem exists_limit_stage_of_isSmall (hD : D.IsSmall) [HasDLimits D R]
-    {K : Type v} [LinearOrder K] (F : K ⥤ Slice R) (hF : ∀ k, IsGood D (F.obj k)) :
-    ∃ c : Cocone F, IsGood D c.pt ∧ (∀ k, IsDFunctor D (Slice.func (c.ι.app k))) ∧
-      IsBicolimitD D (F ⋙ Slice.forget) c.pt.cat
-        (coconeFunctor (F ⋙ Slice.forget) (Slice.forget.mapCocone c)) := by
+/-- A 2-colimit in `Cat_D` of a chain of categories over `R` can be replaced by a strict cocone of
+categories over `R`, whose vertex is equivalent to the given one. -/
+theorem exists_strict_stage [HasDLimits D R] {K : Type v} [LinearOrder K] (F : K ⥤ Slice R)
+    (hF : ∀ k, IsDFunctor D (F.obj k).fn) {X : Type (v + 1)} [Category.{v} X]
+    {G : Grothendieck (F ⋙ Slice.forget) ⥤ X} (hG : IsBicolimitD D (F ⋙ Slice.forget) X G) :
+    ∃ c : Cocone F, (HasDLimits D c.pt.cat ∧ IsDFunctor D c.pt.fn ∧ Nonempty (c.pt.cat ≌ X)) ∧
+      (∀ k, IsDFunctor D (Slice.func (c.ι.app k))) ∧
+        IsBicolimitD D (F ⋙ Slice.forget) c.pt.cat
+          (coconeFunctor (F ⋙ Slice.forget) (Slice.forget.mapCocone c)) := by
   let Ψ := F ⋙ Slice.forget
-  have (k : K) : HasDLimits D (Ψ.obj k) := (hF k).hasDLimits
-  have (k : K) : EssentiallySmall.{v} (Ψ.obj k) := (hF k).essentiallySmall
-  obtain ⟨X, _, G, hG, _⟩ := exists_isBicolimitD.{v, t, v + 1} hD Ψ
   obtain ⟨ψ, hψ, ⟨e₁⟩⟩ := hG.exists_lift R (Slice.toR F)
-    (isPseudoCoconeD_toR F fun k => (hF k).isDFunctor)
+    (isPseudoCoconeD_toR F hF)
   obtain ⟨c, q, hq, ⟨e⟩⟩ := exists_strict_cocone Ψ G hG.isPseudoCocone.1
   have hc := hG.of_isEquivalence (coconeFunctor Ψ c) q e
   let Θ : coconeFunctor Ψ c ⋙ q ⋙ ψ ≅ Slice.toR F := isoWhiskerRight e ψ ≪≫ e₁
@@ -416,9 +415,22 @@ theorem exists_limit_stage_of_isSmall (hD : D.IsSmall) [HasDLimits D R]
             refine (congrArg (· ≫ (F.map f).iso.hom.app x) (hl k y)).trans (h₄.trans ?_)
             exact congrArg ((q ⋙ ψ).map (eqToHom (push_eq c ⟨j, x⟩ (leOfHom f))) ≫ ·)
               ((hl j x).symm.trans (Category.id_comp _).symm) } }
-  exact ⟨s, ⟨hc.hasDLimits, (isDFunctor_of_isEquivalence q).comp D hψ,
-    essentiallySmall_of_fully_faithful q⟩,
+  exact ⟨s, ⟨hc.hasDLimits, (isDFunctor_of_isEquivalence q).comp D hψ, ⟨q.asEquivalence⟩⟩,
     fun k => (hc.isPseudoCocone.2 k).of_iso D (ιTot c k), hc⟩
+
+/-- The 2-colimit in `Cat_D` of a chain of good categories over `R`, given by a strict cocone, for a
+small class `D`, without hypothesis (H). -/
+theorem exists_limit_stage_of_isSmall (hD : D.IsSmall) [HasDLimits D R]
+    {K : Type v} [LinearOrder K] (F : K ⥤ Slice R) (hF : ∀ k, IsGood D (F.obj k)) :
+    ∃ c : Cocone F, IsGood D c.pt ∧ (∀ k, IsDFunctor D (Slice.func (c.ι.app k))) ∧
+      IsBicolimitD D (F ⋙ Slice.forget) c.pt.cat
+        (coconeFunctor (F ⋙ Slice.forget) (Slice.forget.mapCocone c)) := by
+  let Ψ := F ⋙ Slice.forget
+  have (k : K) : HasDLimits D (Ψ.obj k) := (hF k).hasDLimits
+  have (k : K) : EssentiallySmall.{v} (Ψ.obj k) := (hF k).essentiallySmall
+  obtain ⟨X, _, G, hG, _⟩ := exists_isBicolimitD.{v, t, v + 1} hD Ψ
+  obtain ⟨c, ⟨h₁, h₂, ⟨e⟩⟩, h₃, h₄⟩ := exists_strict_stage F (fun k => (hF k).isDFunctor) hG
+  exact ⟨c, ⟨h₁, h₂, essentiallySmall_of_fully_faithful e.functor⟩, h₃, h₄⟩
 
 /-- The 2-colimit in `Cat_D` of a chain of good categories over `R`, given by a strict cocone. -/
 theorem exists_limit_stage (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, v + 1} D) [HasDLimits D R]
