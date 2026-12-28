@@ -180,6 +180,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03c
 public import Buffalo.AlgebraicGeometry.GroupesPart03d
 public import Buffalo.AlgebraicGeometry.GroupesPart03t
 public import Buffalo.AlgebraicGeometry.GroupesPart03u
+public import Buffalo.AlgebraicGeometry.GroupesPart03w
 public import Buffalo.CategoryTheory.ClassifyingTopoi
 public import Buffalo.CategoryTheory.ProblemThree
 public import Buffalo.CategoryTheory.ProblemThreeUnconditional
