@@ -85,6 +85,8 @@ public import Buffalo.AlgebraicGeometry.AGPart06i
 public import Buffalo.AlgebraicGeometry.AGPart06j
 public import Buffalo.AlgebraicGeometry.AGPart06k
 public import Buffalo.AlgebraicGeometry.AGPart06l
+public import Buffalo.AlgebraicGeometry.AGPart06m
+public import Buffalo.AlgebraicGeometry.AGPart06n
 public import Buffalo.AlgebraicGeometry.AGPart07
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleConeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleMordell
