@@ -411,4 +411,5 @@ public import Buffalo.CategoryTheory.LocallyFreeStack
 public import Buffalo.CategoryTheory.NotAlgebraicTheories
 public import Buffalo.CategoryTheory.ElementaryTopos
 public import Buffalo.CategoryTheory.UniverseAxiom
+public import Buffalo.Topology.RadonMeasures
 @[expose] public section
