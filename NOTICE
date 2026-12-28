@@ -30,6 +30,11 @@ licensed under the Apache License, Version 2.0.
    exists_immersion_of_cover follows that of isRelativelyVeryAmple_of_cover
    (StacksFrontier/AlgebraicGeometry/VeryAmpleGlue/Basic.lean), and the choice of the sections
    follows VeryAmpleGlue/ImmersionCover.lean, at commit ea58435.
+   In Buffalo/AlgebraicGeometry/AGPart09NormStacks.lean and AGPart09NormVaryingStacks.lean, the
+   proofs on the norm of a section and on the ampleness of the norm follow NormAmple/Basic.lean,
+   and in the second file the additivity of the norm follows NormInvertible/TensorAdditive.lean,
+   NormInvertible/WellDefined.lean and NormAmple/TensorPower.lean (StacksFrontier/
+   AlgebraicGeometry), at the same commit.
 
 2. Mordell, https://github.com/AxiomMath/Mordell (Apache License, Version 2.0; its LICENSE is
    copied in Vendored/Mordell/LICENSE)
