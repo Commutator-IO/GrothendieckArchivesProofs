@@ -610,4 +610,7 @@ public import Buffalo.CategoryTheory.StrictCogeneration
 public import Buffalo.CategoryTheory.StrictCogenerationColimit
 public import Buffalo.CategoryTheory.StrictCogenerationFails
 public import Buffalo.CategoryTheory.BasicSmallColimits
+public import Buffalo.CategoryTheory.FaithfulLifts
+public import Buffalo.CategoryTheory.UnboundedSteps
+public import Buffalo.CategoryTheory.FreeProductsCoproducts
 @[expose] public section
