@@ -108,6 +108,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07b
 public import Buffalo.AlgebraicGeometry.AGPart07boards
 public import Buffalo.AlgebraicGeometry.AGPart07c
 public import Buffalo.AlgebraicGeometry.AGPart08
+public import Buffalo.AlgebraicGeometry.AGPart08AffineDescent
 public import Buffalo.AlgebraicGeometry.AGPart08BaseChangeStacks
 public import Buffalo.AlgebraicGeometry.AGPart08DescentPropsStacks
 public import Buffalo.AlgebraicGeometry.AGPart08DescentRankStacks
@@ -118,6 +119,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08FpqcDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08LocallyFreeStacks
 public import Buffalo.AlgebraicGeometry.AGPart08MiracleFlatness
 public import Buffalo.AlgebraicGeometry.AGPart08ModuleDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart08MonoNotImmersion
 public import Buffalo.AlgebraicGeometry.AGPart08NonEffective
 public import Buffalo.AlgebraicGeometry.AGPart08QuotientDescent
 public import Buffalo.AlgebraicGeometry.AGPart08RegularCurve
@@ -137,6 +139,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09FamilyDescent
 public import Buffalo.AlgebraicGeometry.AGPart09FiniteExtension
 public import Buffalo.AlgebraicGeometry.AGPart09FiniteQuotientStacks
 public import Buffalo.AlgebraicGeometry.AGPart09GaloisActions
+public import Buffalo.AlgebraicGeometry.AGPart09NormAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuasiProjectiveStacks
@@ -441,4 +444,7 @@ public import Buffalo.Topology.DenseSubtopos
 public import Buffalo.Topology.LocallyConstantColimits
 public import Buffalo.CategoryTheory.SubtheoriesTopologies
 public import Buffalo.CategoryTheory.RingComponents
+public import Buffalo.AlgebraicGeometry.RationalFunctionsSheaf
+public import Buffalo.Topology.MeromorphicSheaf
+public import Buffalo.Topology.DistributionsSheaf
 @[expose] public section
