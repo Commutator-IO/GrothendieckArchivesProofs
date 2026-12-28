@@ -446,4 +446,5 @@ public import Buffalo.CategoryTheory.LieRingCentralSeries
 public import Buffalo.CategoryTheory.FlatExactness
 public import Buffalo.CategoryTheory.ToposTimesPresheaves
 public import Buffalo.CategoryTheory.ToposSumsOfPoints
+public import Buffalo.CategoryTheory.RingsWithComponents
 @[expose] public section
