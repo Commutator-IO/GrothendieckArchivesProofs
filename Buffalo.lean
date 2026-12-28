@@ -171,6 +171,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09GaloisActions
 public import Buffalo.AlgebraicGeometry.AGPart09NormAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormVaryingStacks
+public import Buffalo.AlgebraicGeometry.AGPart09NotUniversallyEffective
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuasiProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientGroupSheaf
