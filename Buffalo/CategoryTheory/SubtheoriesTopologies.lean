@@ -38,13 +38,13 @@ open Buffalo.Topos.Part02 Buffalo.Topos.Exactness LeanPool.ToposTheoreticBridges
 noncomputable section
 
 /-- A topos, as a category satisfying Giraud's axioms. -/
-structure ToposCat : Type (v + 2) where
+structure GiraudCat : Type (v + 2) where
   /-- The objects. -/
   carrier : Type (v + 1)
   [cat : Category.{v} carrier]
   isGiraudTopos : IsGiraudTopos carrier
 
-attribute [instance] ToposCat.cat
+attribute [instance] GiraudCat.cat
 
 variable {C : Type v} [SmallCategory C]
 
@@ -72,7 +72,7 @@ sent to epimorphic families. -/
 abbrev SieveAxioms (C : Type v) [SmallCategory C] : Type v := ∀ X : C, Set (Sieve X)
 
 /-- The inverse images `Sh(C, J) ⥤ E`, for `E` a topos, which satisfy the axioms `A`. -/
-def modelsOf (A : SieveAxioms C) : ∀ E : ToposCat.{v},
+def modelsOf (A : SieveAxioms C) : ∀ E : GiraudCat.{v},
     ObjectProperty (InvIm (Sheaf J (Type v)) E.carrier) :=
   fun _ G => ∀ X, ∀ S ∈ A X, SendsSieve (genObj J ⋙ G.obj) S
 
@@ -80,7 +80,7 @@ def modelsOf (A : SieveAxioms C) : ∀ E : ToposCat.{v},
 the categories of inverse images `Sh(C, J) ⥤ E`, for all topoi `E`, which are defined by a set of
 axioms. They are ordered by inclusion. -/
 abbrev Subtheory : Type _ :=
-  {P : ∀ E : ToposCat.{v}, ObjectProperty (InvIm (Sheaf J (Type v)) E.carrier) //
+  {P : ∀ E : GiraudCat.{v}, ObjectProperty (InvIm (Sheaf J (Type v)) E.carrier) //
     ∃ A : SieveAxioms C, P = modelsOf J A}
 
 variable {J} in
@@ -145,7 +145,7 @@ is the theory represented by the subtopos `Sh(C, J')`: for every topos `E`, comp
 associated sheaf functor `Sh(C, J) ⥤ Sh(C, J')` is an equivalence from the category of the inverse
 images `Sh(C, J') ⥤ E` to that of the models in `E` of this subtheory. -/
 @[buffalo "ORG14LNb5gE-1382"]
-theorem subtheory_represented [HasFiniteLimits C] (J' : Set.Ici J) (E : ToposCat.{v}) :
+theorem subtheory_represented [HasFiniteLimits C] (J' : Set.Ici J) (E : GiraudCat.{v}) :
     ∃ e : InvIm (Sheaf J'.val (Type v)) E.carrier ≌
       ((topologyOrderIsoSubtheory J (OrderDual.toDual J')).val E).FullSubcategory,
       Nonempty (e.functor ⋙ ObjectProperty.ι _ ≅
