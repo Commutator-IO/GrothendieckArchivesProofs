@@ -542,4 +542,5 @@ public import Buffalo.CategoryTheory.ToposRegularFields
 public import Buffalo.CategoryTheory.ToposUniversalField
 public import Buffalo.CategoryTheory.GroupsWithArrow
 public import Buffalo.CategoryTheory.TransfiniteFunctors
+public import Buffalo.CategoryTheory.StrictCocones
 @[expose] public section
