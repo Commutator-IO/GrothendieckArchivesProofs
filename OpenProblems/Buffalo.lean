@@ -47,7 +47,8 @@ a specialist.
 * `EnvelopeLocalisationSmallClasses` (p:envelope): the answer of the literature for small classes.
 * `ProblemThree` (p:three, under hypothesis (H), as on the board): refuted by the note only
   where (H) holds, which for all small limits is not known; `ProblemThreeFiniteLimitsColimits`,
-  its case of finite limits with all small colimits: open as far as the note knows.
+  its case of finite limits with all small colimits: false without (H), hence equivalent to the
+  failure of (H) for this class (`Literature/CategoryTheory/Alderliefste2612_04454SetNotAlgebraic`).
 * `ProblemThreeUnconditional` (p:three with (H) dropped), `ProblemThreeUnconditionalLimits` (its
   case of all small limits): false by the companion article; refuted in Lean
   (`problemThreeUnconditional_false`, `problemThreeUnconditionalLimits_false`,
@@ -361,9 +362,10 @@ free constructions exist in `Cat_D` (hypothesis (H)), is `I → R` basic if and 
 strictly full subcategory of `R` stable under `D`-limits and `D`-colimits and containing the
 image of `I` is `R` itself (condition (G))? Stated for every class `D`.
 
-Status: false in this generality, and settled except for mixed large classes, by the companion
+Status: false in this generality where (H) holds, and settled without (H), by the companion
 article on problem three (the edition's own, not checked by a specialist). Basic implies (G) for
-every `D`; under (H), `I → R` is basic if and only if (G) holds and `R` is algebraic; for a small
+every `D`; `I → R` is basic if and only if (G) holds and `R` is algebraic, for every `D` and
+without (H) (`Buffalo.RelativeLimits.isDBasic_iff`); for a small
 class `D` the equivalence holds with the base fixed, and also for Grothendieck topoi. For `D` all
 small limits it fails: `{2} → Set` satisfies (G) (`Buffalo.RelativeLimits.conditionG_bool`, from
 `Buffalo.ProblemThree.conditionG`) and `Set` is not algebraic (`setIsNotAlgebraic`,
@@ -381,13 +383,16 @@ Choices: as for `AlgebraicTheoriesAreRepresentable`; chains are strict functors 
 def ProblemThree : Prop :=
   ∀ D : ShapeClass.{v, v + 1}, ProblemThreeFor D
 
-/-- **p:three**, the open case (Question 8.1 of the companion article): problem three for the
-mixed large class of finite limits and all small colimits, with no exactness condition. By the
-reduction of the companion article it asks whether every `R` in this `Cat_D` that satisfies (G)
-for some small `I` is algebraic; for instance whether `Setᵒᵖ`, in which `{2}` satisfies (G)
-under colimits alone, is algebraic.
+/-- **p:three**, a mixed large class (Theorem 8.1 of the companion article): problem three for
+finite limits and all small colimits, with no exactness condition. By the reduction of the
+companion article it asks whether every `R` in this `Cat_D` that satisfies (G) for some small `I`
+is algebraic; for instance whether `Setᵒᵖ`, in which `{2}` satisfies (G) under colimits alone, is
+algebraic.
 
-Status: open as far as the note found. For this class it is not even known whether (H) holds:
+Status: without hypothesis (H) the answer is no, proved in Lean: `{2}` satisfies (G) in `Setᵒᵖ`
+and is not basic (`not_problemThreeUnconditionalFor_finiteLimitsColimits`, in
+`Literature/CategoryTheory/Alderliefste2612_04454SetNotAlgebraic.lean`). With (H), as stated here,
+the statement therefore holds if and only if (H) fails for this class, which is not known:
 localisations and 2-colimits of chains may fail to be locally small. -/
 @[buffalo "4gynb9uTEE4-7434"]
 def ProblemThreeFiniteLimitsColimits : Prop :=

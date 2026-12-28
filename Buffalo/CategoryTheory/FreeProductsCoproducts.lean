@@ -40,7 +40,7 @@ coproducts, and the appendix of Alderliefste's paper for all classes of shapes.
 ## References
 
 * the Buffalo lectures on topos theory (1973), video `PqCQM3Pcl6Q`, 8:08:14
-* the companion article on problem three, `docs/problem-three/article.tex`, Question 8.2
+* the companion article on problem three, `docs/problem-three/article.tex`, Theorem 8.2
 * Alderliefste, hexagon:2612.04454, version 2 (https://hexagonmath.org/2612.04454v2; AI-produced
   research programme, not checked by a human), Theorem 1.1 and Proposition A.1
 * J. R. B. Cockett, R. A. G. Seely, *Finite sum-product logic*, Theory Appl. Categ. 8 (2001), 63-99

@@ -52,7 +52,7 @@ sends the four objects to the four generators.
 ## References
 
 * the Buffalo lectures on topos theory (1973), video `PqCQM3Pcl6Q`, 8:08:14
-* the companion article on problem three, `docs/problem-three/article.tex`, Question 8.2
+* the companion article on problem three, `docs/problem-three/article.tex`, Theorem 8.2
 * Alderliefste, hexagon:2612.04454, version 2 (https://hexagonmath.org/2612.04454v2; AI-produced
   research programme, not checked by a human), Theorems 1.1 and 4.2, which announces the answer for
   the envelope of one object, with the exact number of steps. The proof there is different: it

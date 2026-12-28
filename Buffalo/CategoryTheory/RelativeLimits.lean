@@ -45,7 +45,7 @@ of `Cat_D`; hypothesis (H) says that they exist.
   cocartesian arrows, and 2-colimits in `Cat_D`; `coconeFunctor` is the pseudo-cocone of a
   strict cocone.
 * `HypothesisH`: Definition 2.1 of the companion article (« problems one and two solved »).
-* `BasicSequence`, `IsDBasic`, `IsDAlgebraic`: Definition 2.2 of the companion article.
+* `BasicSequence`, `IsDBasic`, `IsDAlgebraic`: Definition 2.4 of the companion article.
 * `ConditionG`: condition (G) of problem three.
 
 ## Main results
@@ -163,7 +163,7 @@ def colimits : ShapeClass.{w, w + 1} where
   colimShape i := i.1
   colimCat i := i.2
 
-/-- The mixed large class of Question 8.1 of the companion article: finite limits and all small
+/-- The mixed large class of Theorem 8.1 of the companion article: finite limits and all small
 colimits, with no exactness condition. -/
 def finiteLimitsColimits : ShapeClass.{w, w + 1} where
   LimIndex := Σ (J : Type w) (_ : SmallCategory J), FinCategory J
@@ -383,7 +383,7 @@ section Basic
 variable {I : Type w} {R : Type u} [Category.{v} R]
 
 /-- 4gynb9uTEE4-7240 (2:00:40) [def]
-A basic sequence for `i : I → R` (Definition 2.2 of the companion article): a strict chain
+A basic sequence for `i : I → R` (Definition 2.4 of the companion article): a strict chain
 `(R_α)_{α ∈ J}` in `Cat_D` indexed by a small well-order with a top element, starting at the
 envelope of the discrete category `I`, whose successor steps are steps (`IsStep`) and whose stage
 at each limit element is the 2-colimit in `Cat_D` of the earlier stages, with an equivalence
