@@ -605,4 +605,5 @@ public import Buffalo.CategoryTheory.SequenceTransformations
 public import Buffalo.CategoryTheory.SequenceFunctors
 public import Buffalo.CategoryTheory.BasicOfConditionG
 public import Buffalo.CategoryTheory.BasicSmallLimits
+public import Buffalo.CategoryTheory.ThreeSteps
 @[expose] public section
