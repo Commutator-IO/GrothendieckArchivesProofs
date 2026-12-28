@@ -409,4 +409,5 @@ public import Buffalo.CategoryTheory.ToposTorsorsBase
 public import Buffalo.CategoryTheory.LocallyIsomorphic
 public import Buffalo.CategoryTheory.LocallyFreeStack
 public import Buffalo.CategoryTheory.NotAlgebraicTheories
+public import Buffalo.CategoryTheory.ElementaryTopos
 @[expose] public section
