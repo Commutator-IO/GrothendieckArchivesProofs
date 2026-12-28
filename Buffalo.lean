@@ -207,6 +207,10 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03g
 public import Buffalo.AlgebraicGeometry.GroupesPart03h
 public import Buffalo.AlgebraicGeometry.GroupesPart03i
 public import Buffalo.AlgebraicGeometry.GroupesPart03j
+public import Buffalo.AlgebraicGeometry.GroupesPart03k
+public import Buffalo.AlgebraicGeometry.GroupesPart03l
+public import Buffalo.AlgebraicGeometry.GroupesPart03m
+public import Buffalo.AlgebraicGeometry.GroupesPart03n
 public import Buffalo.CategoryTheory.ClassifyingTopoi
 public import Buffalo.CategoryTheory.ProblemThree
 public import Buffalo.CategoryTheory.ProblemThreeUnconditional
