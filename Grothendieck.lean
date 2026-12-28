@@ -278,6 +278,7 @@ public import Grothendieck.Combinatorics.Folder154Invariants
 public import Grothendieck.Combinatorics.Folder154Moves
 public import Grothendieck.Combinatorics.Folder154Positions
 public import Grothendieck.Combinatorics.Folder154Reflections
+public import Grothendieck.Combinatorics.Folder154StraightHalfTurn
 public import Grothendieck.Combinatorics.Folder154Surfaces
 public import Grothendieck.Combinatorics.Folder154Sweep
 public import Grothendieck.Combinatorics.Folder154Transport
