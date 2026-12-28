@@ -219,6 +219,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03m
 public import Buffalo.AlgebraicGeometry.GroupesPart03n
 public import Buffalo.AlgebraicGeometry.GroupesPart03o
 public import Buffalo.AlgebraicGeometry.GroupesPart03s
+public import Buffalo.AlgebraicGeometry.GroupesPart03za
 public import Buffalo.AlgebraicGeometry.GroupesPart03zt
 public import Buffalo.AlgebraicGeometry.GroupesPart03zu
 public import Buffalo.AlgebraicGeometry.GroupesPart03zv
