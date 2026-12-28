@@ -26,7 +26,8 @@ Commutator-IO/grothendieck-project#276.
   factorisation property (`Buffalo.Exactness.not_forall_isFactorisationProperty`).
 * `OpenProblems.Buffalo.not_algebraicTheoriesAreRepresentable` (p:representable): `Set` is an
   object of `Cat_D` for `D` all small limits, so the question fails if `Set` is not algebraic
-  (`OpenProblems.Buffalo.SetIsNotAlgebraic`, stated and not proved, as for problem three).
+  (`OpenProblems.Buffalo.SetIsNotAlgebraic`, proved in
+  `Buffalo/CategoryTheory/SetNotAlgebraic.lean`).
 * `OpenProblems.Buffalo.not_accessibleSelfDualIsPoint` (p:dual): the discrete category on two
   objects is its own opposite up to `IsDiscrete`, is accessible, and is not the point.
 
