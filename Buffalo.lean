@@ -410,4 +410,5 @@ public import Buffalo.CategoryTheory.LocallyIsomorphic
 public import Buffalo.CategoryTheory.LocallyFreeStack
 public import Buffalo.CategoryTheory.NotAlgebraicTheories
 public import Buffalo.CategoryTheory.ElementaryTopos
+public import Buffalo.CategoryTheory.UniverseAxiom
 @[expose] public section
