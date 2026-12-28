@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Grothendieck.GroupTheory.Folder140_4RealCovering
+public import LeanPool.UniversalCoverSL2R.FiniteSubgroups
 import Grothendieck.Attr
 
 /-!
@@ -36,6 +37,9 @@ finite subgroup.
 
 The pages were read on the Montpellier facsimile; page numbers are ours (the archivists').
 
+The proofs about `SL(2, ℝ)~` are taken from the lean-pool project `UniversalCoverSL2R`, to which
+they were contributed from this repository.
+
 ## References
 
 * A. Grothendieck, cote 140-4, pp. 227–230; `docs/review/folder-140-inventory.md`
@@ -46,56 +50,24 @@ The pages were read on the Montpellier facsimile; page numbers are ours (the arc
 namespace Grothendieck.Folder140_4RealCovering
 
 open Folder140_4Covering
+
 open scoped MatrixGroups
 
 /-! ## The lift determines the matrix -/
 
-lemma cov_surjective : Function.Surjective cov := fun z =>
-  ⟨(z : ℂ).arg / (2 * Real.pi), by
-    rw [cov_eq_exp, mul_div_cancel₀ _ Real.two_pi_pos.ne', Circle.exp_arg]⟩
+lemma cov_surjective : Function.Surjective cov := LeanPool.UniversalCoverSL2R.circleCover_surjective
 
 /-- A matrix which acts trivially on the half-lines is a positive scalar. -/
 lemma eq_smul_one_of_isLiftR_id {A : Matrix (Fin 2) (Fin 2) ℝ} (h : IsLiftR A id) :
-    ∃ k : ℝ, 0 < k ∧ A = k • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
-  have key : ∀ z : ℂ, z ≠ 0 → ∃ k : ℝ, 0 < k ∧ linR A z = k * z := by
-    intro z hz
-    obtain ⟨t, ht⟩ := cov_surjective (unitOf z hz)
-    obtain ⟨c, hc, h1⟩ := (cov_eq_unitOf_iff hz t).1 ht
-    obtain ⟨k, hk, h2⟩ := h t
-    refine ⟨k, hk, ?_⟩
-    rw [h1, linR_smul, h2, id_eq]
-    ring
-  obtain ⟨k, hk, h1⟩ := key 1 one_ne_zero
-  obtain ⟨l, -, h2⟩ := key Complex.I Complex.I_ne_zero
-  obtain ⟨m, -, h3⟩ := key (1 + Complex.I) (by simp [Complex.ext_iff])
-  simp only [linR, Complex.ext_iff, Complex.re_ofReal_mul, Complex.im_ofReal_mul, Complex.one_re,
-    Complex.one_im, Complex.I_re, Complex.I_im, Complex.add_re, Complex.add_im, mul_one, mul_zero,
-    add_zero, zero_add, Complex.ofReal_re, Complex.ofReal_im] at h1 h2 h3
-  refine ⟨k, hk, ?_⟩
-  have h4 : A 1 1 = k := by linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [h1.1, h1.2, h2.1, h4]
+    ∃ k : ℝ, 0 < k ∧ A = k • (1 : Matrix (Fin 2) (Fin 2) ℝ) :=
+  LeanPool.UniversalCoverSL2R.eq_smul_one_of_isCircleLift_id h
 
 lemma eq_one_of_isLiftR_id {A : Matrix (Fin 2) (Fin 2) ℝ} (h : IsLiftR A id)
-    (hA : A.det = 1 ∨ A.det = -1) : A = 1 := by
-  obtain ⟨k, hk, rfl⟩ := eq_smul_one_of_isLiftR_id h
-  rw [Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin] at hA
-  have h1 : k = 1 := by
-    rcases hA with h | h
-    · nlinarith
-    · nlinarith
-  rw [h1, one_smul]
+    (hA : A.det = 1 ∨ A.det = -1) : A = 1 :=
+  LeanPool.UniversalCoverSL2R.eq_one_of_isCircleLift_id h hA
 
-lemma lift_injective {p q : SLRt} (h : ∀ t, lift p t = lift q t) : p = q := by
-  refine (inv_mul_eq_one.1 ?_).symm
-  have h1 : lift (q⁻¹ * p) = Homeomorph.refl ℝ := by
-    ext t
-    rw [lift_mul, h, ← lift_mul, inv_mul_cancel]
-    rfl
-  have h2 := isLiftR_lift (q⁻¹ * p)
-  rw [h1] at h2
-  refine slrt_ext (t₀ := 0) (Subtype.ext ?_) (by rw [h1]; rfl)
-  exact eq_one_of_isLiftR_id h2 (.inl (projR (q⁻¹ * p)).det_coe)
+lemma lift_injective {p q : SLRt} (h : ∀ t, lift p t = lift q t) : p = q :=
+  LeanPool.UniversalCoverSL2R.lift_injective h
 
 /-! ## The centre of `SL(2, ℝ)~` -/
 
@@ -107,50 +79,17 @@ lemma lift_omegaR (t : ℝ) : lift omegaR t = t + 1 / 2 := rfl
 
 /-- `ω₀² = ω₀′`, page 229, margin. -/
 @[montpellier "140-4, 229"]
-lemma omegaR_sq : omegaR ^ 2 = omegaR' := by
-  rw [omegaR, omegaR', ← map_pow, ← ofAdd_nsmul]
-  norm_num
+lemma omegaR_sq : omegaR ^ 2 = omegaR' := LeanPool.UniversalCoverSL2R.translationHalf_sq
 
-lemma projR_omegaR : projR omegaR = -1 := by
-  apply Subtype.ext
-  change (iwM (cov (1 / 2)) 0 0).val = -1
-  have h : (cov (1 / 2) : ℂ) = -1 := e_half
-  generalize cov (1 / 2) = z at h ⊢
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [iwM, h]
+lemma projR_omegaR : projR omegaR = -1 := LeanPool.UniversalCoverSL2R.proj_translationHalf
 
 lemma omegaR_comm (p : SLRt) : p * omegaR = omegaR * p :=
-  lift_injective fun t => by
-    rw [lift_mul, lift_mul, lift_omegaR, lift_omegaR, lift_add_half]
+  LeanPool.UniversalCoverSL2R.translationHalf_comm p
 
 /-- The centre of `SL(2, ℝ)~` is `ω₀^ℤ`: page 229, Cor. 2, where it is said without proof. -/
 @[montpellier "140-4, 229"]
-theorem center_eq : Subgroup.center SLRt = Subgroup.zpowers omegaR := by
-  apply le_antisymm
-  · intro p hp
-    have h1 : projR p ∈ Subgroup.center SL(2, ℝ) := by
-      rw [Subgroup.mem_center_iff] at hp ⊢
-      intro u
-      obtain ⟨q, rfl⟩ := projR_surjective u
-      rw [← map_mul, hp, map_mul]
-    obtain ⟨r, hr, h2⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 h1
-    rw [Fintype.card_fin] at hr
-    rcases mul_self_eq_one_iff.1 ((sq r).symm.trans hr) with rfl | rfl
-    · obtain ⟨n, hn⟩ := exists_of_mem_ker (p := p) (Subtype.ext (by
-        rw [← h2, map_one]
-        rfl))
-      rw [hn, ← omegaR_sq]
-      exact Subgroup.zpow_mem _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 2) n
-    · obtain ⟨n, hn⟩ := exists_of_mem_ker (p := p * omegaR) (by
-        rw [map_mul, projR_omegaR, mul_neg_one, neg_eq_iff_eq_neg]
-        apply Subtype.ext
-        rw [← h2, map_neg, map_one]
-        rfl)
-      rw [eq_mul_inv_of_mul_eq hn, ← omegaR_sq]
-      exact Subgroup.mul_mem _ (Subgroup.zpow_mem _ (Subgroup.pow_mem _
-        (Subgroup.mem_zpowers _) 2) n) (Subgroup.inv_mem _ (Subgroup.mem_zpowers _))
-  · rw [Subgroup.zpowers_le, Subgroup.mem_center_iff]
-    exact omegaR_comm
+theorem center_eq : Subgroup.center SLRt = Subgroup.zpowers omegaR :=
+  LeanPool.UniversalCoverSL2R.center_eq_zpowers
 
 /-! ## Cor. 1: the inverse images of the finite subgroups -/
 
@@ -158,22 +97,12 @@ section Finite
 
 variable {F : Subgroup SL(2, ℝ)}
 
-lemma lift_npow (p : SLRt) (k : ℕ) (t : ℝ) : lift (p ^ k) t = (lift p)^[k] t := by
-  induction k generalizing t with
-  | zero => rfl
-  | succ k ih => rw [pow_succ, lift_mul, ih, Function.iterate_succ_apply]
+lemma lift_npow (p : SLRt) (k : ℕ) (t : ℝ) : lift (p ^ k) t = (lift p)^[k] t :=
+  LeanPool.UniversalCoverSL2R.lift_pow p k t
 
 /-- `SL(2, ℝ)~` is torsion-free. -/
-lemma eq_one_of_pow_eq_one {p : SLRt} {k : ℕ} (hk : 0 < k) (h : p ^ k = 1) : p = 1 := by
-  refine lift_injective fun t => ?_
-  rw [lift_one']
-  have h1 : (lift p)^[k] t = t := by rw [← lift_npow, h, lift_one']
-  rcases lt_trichotomy (lift p t) t with h2 | h2 | h2
-  · have h3 := (strictMono_lift p).strictAnti_iterate_of_map_lt h2 hk
-    simp only [Function.iterate_zero, id_eq, h1, lt_irrefl] at h3
-  · exact h2
-  · have h3 := (strictMono_lift p).strictMono_iterate_of_lt_map h2 hk
-    simp only [Function.iterate_zero, id_eq, h1, lt_irrefl] at h3
+lemma eq_one_of_pow_eq_one {p : SLRt} {k : ℕ} (hk : 0 < k) (h : p ^ k = 1) : p = 1 :=
+  LeanPool.UniversalCoverSL2R.eq_one_of_pow_eq_one hk h
 
 lemma exists_pow_card [Finite F] {p : SLRt} (hp : projR p ∈ F) :
     ∃ m : ℤ, p ^ Nat.card F = omegaR' ^ m := by
@@ -198,132 +127,16 @@ lemma strictMono_zpow {w : SLRt} (hw : 0 < lift w 0) :
   exact strictMono_lift (w ^ k) hw
 
 lemma exists_generator (F : Subgroup SL(2, ℝ)) [Finite F] :
-    ∃ w : SLRt, 0 < lift w 0 ∧ F.comap projR = Subgroup.zpowers w := by
-  let T : Set SLRt := {p | projR p ∈ F ∧ 0 < lift p 0 ∧ lift p 0 ≤ 1}
-  have hT : T.Finite := by
-    refine Set.Finite.of_finite_image ((Set.toFinite (F : Set SL(2, ℝ))).subset
-      (Set.image_subset_iff.2 fun p hp => hp.1)) fun p hp q hq h => ?_
-    obtain ⟨m, hm⟩ := exists_of_mem_ker (p := p * q⁻¹) (by rw [map_mul, map_inv, h,
-      mul_inv_cancel])
-    have h1 : p = omegaR' ^ m * q := (eq_mul_inv_iff_mul_eq.1 hm.symm).symm
-    have h2 : lift p 0 = lift q 0 + m := by rw [h1, lift_mul, lift_omegaR'_zpow]
-    have h3 : (m : ℝ) < 1 := by linarith [hp.2.2, hq.2.1]
-    have h4 : (-1 : ℝ) < m := by linarith [hp.2.1, hq.2.2]
-    have h5 : m = 0 := by
-      have : m < 1 := by exact_mod_cast h3
-      have : -1 < m := by exact_mod_cast h4
-      omega
-    rw [h1, h5, zpow_zero, one_mul]
-  have hne : T.Nonempty := by
-    refine ⟨omegaR', ?_, ?_⟩
-    · rw [← zpow_one omegaR', projR_omegaR'_zpow]
-      exact F.one_mem
-    · rw [← zpow_one omegaR', lift_omegaR'_zpow]
-      simp
-  obtain ⟨w, hwT, hmin⟩ := Set.exists_min_image T (fun p => lift p 0) hT hne
-  have hw : 0 < lift w 0 := hwT.2.1
-  refine ⟨w, hw, le_antisymm (fun p hp => ?_) ((Subgroup.zpowers_le).2 hwT.1)⟩
-  have hp : projR p ∈ F := hp
-  have hmono := strictMono_zpow hw
-  obtain ⟨m, hm⟩ := exists_pow_card hwT.1
-  have hn : (0 : ℤ) < Nat.card F := by exact_mod_cast Nat.card_pos (α := F)
-  have hv : ∀ j : ℤ, lift (w ^ ((Nat.card F : ℤ) * j)) 0 = m * j := by
-    intro j
-    rw [zpow_mul, zpow_natCast, hm, ← zpow_mul, lift_omegaR'_zpow, zero_add, Int.cast_mul]
-  have hm1 : (1 : ℝ) ≤ m := by
-    have h1 := hmono hn
-    have h2 := hv 1
-    simp only [mul_one, zpow_zero, lift_one', Int.cast_one] at h1 h2
-    rw [h2] at h1
-    exact_mod_cast h1
-  obtain ⟨k, hk, hk2⟩ := Int.exists_greatest_of_bdd (P := fun k => lift (w ^ k) 0 ≤ lift p 0)
-    (by
-      refine ⟨(Nat.card F : ℤ) * (⌈|lift p 0|⌉ + 1), fun z hz => ?_⟩
-      refine (hmono.lt_iff_lt.1 (hz.trans_lt ?_)).le
-      rw [hv]
-      have h1 := Int.le_ceil |lift p 0|
-      have h2 := le_abs_self (lift p 0)
-      have h3 := abs_nonneg (lift p 0)
-      push_cast
-      nlinarith)
-    (by
-      refine ⟨(Nat.card F : ℤ) * (-⌈|lift p 0|⌉), ?_⟩
-      rw [hv]
-      have h1 := Int.le_ceil |lift p 0|
-      have h2 := neg_abs_le (lift p 0)
-      have h3 := abs_nonneg (lift p 0)
-      push_cast
-      nlinarith)
-  have hg : lift (w ^ k) (lift ((w ^ k)⁻¹ * p) 0) = lift p 0 := by
-    rw [← lift_mul, mul_inv_cancel_left]
-  have hgF : projR ((w ^ k)⁻¹ * p) ∈ F := by
-    rw [map_mul, map_inv, map_zpow]
-    exact F.mul_mem (F.inv_mem (F.zpow_mem hwT.1 k)) hp
-  have h0 : 0 ≤ lift ((w ^ k)⁻¹ * p) 0 := by
-    rw [← (strictMono_lift (w ^ k)).le_iff_le, hg]
-    exact hk
-  have h1 : lift ((w ^ k)⁻¹ * p) 0 < lift w 0 := by
-    by_contra! h
-    have h2 := (strictMono_lift (w ^ k)).monotone h
-    rw [hg, ← lift_mul, ← zpow_add_one] at h2
-    have := hk2 _ h2
-    omega
-  have h2 : lift ((w ^ k)⁻¹ * p) 0 = 0 := by
-    by_contra h
-    exact absurd (hmin _ ⟨hgF, lt_of_le_of_ne h0 (Ne.symm h), h1.le.trans hwT.2.2⟩)
-      (not_le.2 h1)
-  exact Subgroup.mem_zpowers_iff.2 ⟨k, inv_mul_eq_one.1 (eq_one_of_lift_zero hgF h2)⟩
+    ∃ w : SLRt, 0 < lift w 0 ∧ F.comap projR = Subgroup.zpowers w :=
+  LeanPool.UniversalCoverSL2R.exists_generator F
 
 /-- Cor. 1 of page 229: the inverse image in `SL(2, ℝ)~` of a finite subgroup of order `n` of
 `SL(2, ℝ)` is generated by a unique `ω` with `ωⁿ = ω₀′`. The page states it for a cyclic subgroup,
 which every finite subgroup of `SL(2, ℝ)` is, as the theorem shows. -/
 @[montpellier "140-4, 229"]
 theorem cor1 (F : Subgroup SL(2, ℝ)) [Finite F] :
-    ∃! w : SLRt, w ^ Nat.card F = omegaR' ∧ F.comap projR = Subgroup.zpowers w := by
-  obtain ⟨w, hw, hF⟩ := exists_generator F
-  have hinj : Function.Injective fun k : ℤ => w ^ k := fun a b h =>
-    (strictMono_zpow hw).injective (congrArg (fun p => lift p 0) h)
-  have hwF : projR w ∈ F := by
-    have : w ∈ F.comap projR := hF ▸ Subgroup.mem_zpowers w
-    exact this
-  have hn : 0 < Nat.card F := Nat.card_pos
-  have hF2 : F = Subgroup.zpowers (projR w) := by
-    rw [← MonoidHom.map_zpowers, ← hF, Subgroup.map_comap_eq_self_of_surjective projR_surjective]
-  have hord : orderOf (projR w) = Nat.card F := by rw [← Nat.card_zpowers, ← hF2]
-  obtain ⟨m, hm⟩ := exists_pow_card hwF
-  obtain ⟨j, hj⟩ : omegaR' ∈ Subgroup.zpowers w := by
-    rw [← hF, Subgroup.mem_comap, ← zpow_one omegaR', projR_omegaR'_zpow]
-    exact F.one_mem
-  have hj : w ^ j = omegaR' := hj
-  have h1 : (Nat.card F : ℤ) = j * m := hinj (by
-    change w ^ (Nat.card F : ℤ) = w ^ (j * m)
-    rw [zpow_natCast, hm, zpow_mul, hj])
-  have h2 : (Nat.card F : ℤ) ∣ j := by
-    rw [← hord, orderOf_dvd_iff_zpow_eq_one, ← map_zpow, hj, ← zpow_one omegaR',
-      projR_omegaR'_zpow]
-  have hj0 : 0 < j := by
-    rw [← (strictMono_zpow hw).lt_iff_lt]
-    change lift (w ^ (0 : ℤ)) 0 < lift (w ^ j) 0
-    rw [hj, ← zpow_one omegaR', lift_omegaR'_zpow, zpow_zero, lift_one']
-    simp
-  have h3 : j = Nat.card F := by
-    have h4 : 0 < m := by
-      by_contra! h
-      nlinarith
-    exact le_antisymm (by nlinarith) (Int.le_of_dvd hj0 h2)
-  rw [h3, zpow_natCast] at hj
-  refine ⟨w, ⟨hj, hF⟩, fun v hv => ?_⟩
-  obtain ⟨i, hi⟩ : v ∈ Subgroup.zpowers w := by
-    rw [← hF, hv.2]
-    exact Subgroup.mem_zpowers v
-  have hi : w ^ i = v := hi
-  have h5 : i * Nat.card F = Nat.card F := hinj (by
-    change w ^ (i * (Nat.card F : ℤ)) = w ^ (Nat.card F : ℤ)
-    rw [zpow_mul, hi, zpow_natCast, zpow_natCast, hv.1, hj])
-  have h6 : i = 1 := by
-    have : (Nat.card F : ℤ) ≠ 0 := by exact_mod_cast hn.ne'
-    exact mul_right_cancel₀ this (by rw [h5, one_mul])
-  rw [← hi, h6, zpow_one]
+    ∃! w : SLRt, w ^ Nat.card F = omegaR' ∧ F.comap projR = Subgroup.zpowers w :=
+  LeanPool.UniversalCoverSL2R.existsUnique_generator_comap F
 
 end Finite
 
@@ -338,11 +151,8 @@ lemma zpowers_equiv {G : Type*} [Group G] {g : G} (h : Function.Injective fun k 
 subgroup of `SL(2, ℝ)` is isomorphic to `ℤ`. -/
 @[montpellier "140-4, 229, 230"]
 theorem cor1_equiv (F : Subgroup SL(2, ℝ)) [Finite F] :
-    Nonempty (F.comap projR ≃* Multiplicative ℤ) := by
-  obtain ⟨w, hw, hF⟩ := exists_generator F
-  rw [hF]
-  exact zpowers_equiv fun a b h =>
-    (strictMono_zpow hw).injective (congrArg (fun p => lift p 0) h)
+    Nonempty (F.comap projR ≃* Multiplicative ℤ) :=
+  LeanPool.UniversalCoverSL2R.nonempty_comap_mulEquiv_int F
 
 /-! ## The extension (13) of `GL(2, ℝ)^{±1}` -/
 
