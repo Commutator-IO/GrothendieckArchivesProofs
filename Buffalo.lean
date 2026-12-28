@@ -568,4 +568,5 @@ public import Buffalo.CategoryTheory.ChainStages
 public import Buffalo.CategoryTheory.SmallClassBasic
 public import Buffalo.CategoryTheory.BandedGerbes
 public import Buffalo.CategoryTheory.AbelianBandedGerbes
+public import Buffalo.CategoryTheory.NeutralGerbe
 @[expose] public section
