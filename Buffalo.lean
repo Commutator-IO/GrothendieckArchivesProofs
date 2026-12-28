@@ -598,4 +598,5 @@ public import Buffalo.CategoryTheory.SaturationSteps
 public import Buffalo.CategoryTheory.GroupsWithArrowSmall
 public import Buffalo.CategoryTheory.SequenceStates
 public import Buffalo.CategoryTheory.BasicStates
+public import Buffalo.CategoryTheory.UniversalAbelian
 @[expose] public section

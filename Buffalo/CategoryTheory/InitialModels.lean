@@ -140,6 +140,36 @@ end Models
 
 section Product
 
+/-- The limits in the product are chosen component by component. -/
+def Choice.pi {ι : Type*} {X : ι → Type u} [∀ i, Category.{v} (X i)] (c : ∀ i, Choice D (X i)) :
+    Choice D (∀ i, X i) where
+  lim k F :=
+    { cone := { pt := fun i => ((c i).lim k (F ⋙ Pi.eval _ i)).cone.pt
+                π := { app := fun j i => ((c i).lim k (F ⋙ Pi.eval _ i)).cone.π.app j
+                       naturality := fun _ _ f => funext fun i =>
+                        ((c i).lim k (F ⋙ Pi.eval _ i)).cone.π.naturality f } }
+      isLimit :=
+        { lift := fun s i => ((c i).lim k (F ⋙ Pi.eval _ i)).isLimit.lift ((Pi.eval _ i).mapCone s)
+          fac := fun _ j => funext fun i => ((c i).lim k (F ⋙ Pi.eval _ i)).isLimit.fac _ j
+          uniq := fun s m hm => funext fun i => ((c i).lim k (F ⋙ Pi.eval _ i)).isLimit.uniq
+            ((Pi.eval _ i).mapCone s) (m i) fun j => congrFun (hm j) i } }
+  colim k F :=
+    { cocone := { pt := fun i => ((c i).colim k (F ⋙ Pi.eval _ i)).cocone.pt
+                  ι := { app := fun j i => ((c i).colim k (F ⋙ Pi.eval _ i)).cocone.ι.app j
+                         naturality := fun _ _ f => funext fun i =>
+                          ((c i).colim k (F ⋙ Pi.eval _ i)).cocone.ι.naturality f } }
+      isColimit :=
+        { desc := fun s i =>
+            ((c i).colim k (F ⋙ Pi.eval _ i)).isColimit.desc ((Pi.eval _ i).mapCocone s)
+          fac := fun _ j => funext fun i => ((c i).colim k (F ⋙ Pi.eval _ i)).isColimit.fac _ j
+          uniq := fun s m hm => funext fun i => ((c i).colim k (F ⋙ Pi.eval _ i)).isColimit.uniq
+            ((Pi.eval _ i).mapCocone s) (m i) fun j => congrFun (hm j) i } }
+
+theorem Choice.isStrict_eval {ι : Type*} {X : ι → Type u} [∀ i, Category.{v} (X i)]
+    (c : ∀ i, Choice D (X i)) (i : ι) : IsStrict (Choice.pi c) (c i) (Pi.eval _ i) :=
+  ⟨fun _ _ => rfl, fun _ _ _ => (Category.id_comp _).symm, fun _ _ => rfl,
+    fun _ _ _ => (Category.comp_id _).symm⟩
+
 variable {A : Type w} [SmallCategory A] (S : Spec.{w, t, w, w, ℓ} D A)
 
 /-- A model with values in a small category with chosen limits. -/
@@ -155,33 +185,12 @@ structure SmallModels where
 
 attribute [instance] SmallModels.cat
 
-/-- The limits in the product are chosen component by component. -/
-def piChoice : Choice D (∀ i : SmallModels S, i.C) where
-  lim k F :=
-    { cone := { pt := fun i => (i.c.lim k (F ⋙ Pi.eval _ i)).cone.pt
-                π := { app := fun j i => (i.c.lim k (F ⋙ Pi.eval _ i)).cone.π.app j
-                       naturality := fun _ _ f => funext fun i =>
-                        (i.c.lim k (F ⋙ Pi.eval _ i)).cone.π.naturality f } }
-      isLimit :=
-        { lift := fun s i => (i.c.lim k (F ⋙ Pi.eval _ i)).isLimit.lift ((Pi.eval _ i).mapCone s)
-          fac := fun _ j => funext fun i => (i.c.lim k (F ⋙ Pi.eval _ i)).isLimit.fac _ j
-          uniq := fun s m hm => funext fun i => (i.c.lim k (F ⋙ Pi.eval _ i)).isLimit.uniq
-            ((Pi.eval _ i).mapCone s) (m i) fun j => congrFun (hm j) i } }
-  colim k F :=
-    { cocone := { pt := fun i => (i.c.colim k (F ⋙ Pi.eval _ i)).cocone.pt
-                  ι := { app := fun j i => (i.c.colim k (F ⋙ Pi.eval _ i)).cocone.ι.app j
-                         naturality := fun _ _ f => funext fun i =>
-                          (i.c.colim k (F ⋙ Pi.eval _ i)).cocone.ι.naturality f } }
-      isColimit :=
-        { desc := fun s i =>
-            (i.c.colim k (F ⋙ Pi.eval _ i)).isColimit.desc ((Pi.eval _ i).mapCocone s)
-          fac := fun _ j => funext fun i => (i.c.colim k (F ⋙ Pi.eval _ i)).isColimit.fac _ j
-          uniq := fun s m hm => funext fun i => (i.c.colim k (F ⋙ Pi.eval _ i)).isColimit.uniq
-            ((Pi.eval _ i).mapCocone s) (m i) fun j => congrFun (hm j) i } }
+/-- The limits in the product of the small models are chosen component by component. -/
+def piChoice : Choice D (∀ i : SmallModels S, i.C) :=
+  Choice.pi fun i => i.c
 
 theorem isStrict_eval (i : SmallModels S) : IsStrict (piChoice S) i.c (Pi.eval _ i) :=
-  ⟨fun _ _ => rfl, fun _ _ _ => (Category.id_comp _).symm, fun _ _ => rfl,
-    fun _ _ _ => (Category.comp_id _).symm⟩
+  Choice.isStrict_eval _ i
 
 /-- `j : A ⥤ E` is an initial model for the strict functors, and generates `E`. -/
 structure IsInitialModel {E : Type w} [SmallCategory E] (e : Choice D E) (j : A ⥤ E) : Prop where
@@ -363,6 +372,17 @@ theorem arr_eq {X : Inserter r r'} {x : E} {t : r.obj x ⟶ r'.obj x} (h : X = �
   subst h
   simp
 
+/-- A section of the projection which extends `ofTrans σ` gives an extension of `σ`. -/
+theorem exists_whiskerLeft_eq {A : Type u₀} [Category.{v₀} A] {j : A ⥤ E} {σ : j ⋙ r ⟶ j ⋙ r'}
+    {s : E ⥤ Inserter r r'} (hs : s ⋙ proj r r' = 𝟭 E) (hj : j ⋙ s = ofTrans σ) :
+    ∃ τ : r ⟶ r', whiskerLeft j τ = σ := by
+  let τ : r ⟶ r' := eqToHom (congrArg (· ⋙ r) hs).symm ≫ whiskerLeft s taut ≫
+    eqToHom (congrArg (· ⋙ r') hs)
+  refine ⟨τ, NatTrans.ext (funext fun a => ?_)⟩
+  change (eqToHom _ ≫ _ ≫ eqToHom _ : r ⟶ r').app (j.obj a) = σ.app a
+  rw [NatTrans.comp_app, NatTrans.comp_app, eqToHom_app, eqToHom_app]
+  exact arr_eq (Functor.congr_obj hj a) _ _
+
 end Inserter
 
 end Inserter
@@ -386,12 +406,7 @@ theorem IsInitialModel.bijective (h : IsInitialModel S e j) {r r' : E ⥤ C}
     (isModel_of_comp (Inserter.choice e hr hr') hq.isDFunctor h.isModel)
   have hsq : s ⋙ Inserter.proj r r' = 𝟭 E := h.functor_ext (hs.comp hq) (IsStrict.id e)
     (congrArg (· ⋙ Inserter.proj r r') hj)
-  let τ : r ⟶ r' := eqToHom (congrArg (· ⋙ r) hsq).symm ≫ whiskerLeft s Inserter.taut ≫
-    eqToHom (congrArg (· ⋙ r') hsq)
-  refine ⟨τ, NatTrans.ext (funext fun a => ?_)⟩
-  change (eqToHom _ ≫ _ ≫ eqToHom _ : r ⟶ r').app (j.obj a) = σ.app a
-  rw [NatTrans.comp_app, NatTrans.comp_app, eqToHom_app, eqToHom_app]
-  exact Inserter.arr_eq (Functor.congr_obj hj a) _ _
+  exact Inserter.exists_whiskerLeft_eq hsq hj
 
 end Universal
 

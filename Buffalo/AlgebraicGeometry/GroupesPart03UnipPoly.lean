@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Buffalo.AlgebraicGeometry.GroupesPart03UnipRel
+public import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
 public import TauCeti.Algebra.HopfAlgebra.Basic
 
 /-!
@@ -27,6 +28,10 @@ namespace Buffalo.Groupes.Part03.UnipCore
 open TensorProduct Coalgebra Polynomial
 
 universe u
+
+-- `B[X]` has here the structure of `polyHopf`, and not the one of a monoid algebra
+attribute [-instance] AddMonoidAlgebra.instCoalgebra AddMonoidAlgebra.instBialgebra
+  AddMonoidAlgebra.instHopfAlgebraStruct AddMonoidAlgebra.instHopfAlgebra
 
 section Transfer
 

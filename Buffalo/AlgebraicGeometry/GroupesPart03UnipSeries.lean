@@ -9,6 +9,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03UnipChoice
 public import Grothendieck.Attr
 public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 public import Mathlib.RingTheory.Bialgebra.SymmetricAlgebra
+public import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
 public import TauCeti.Algebra.AlgebraicGroup.Unipotent.Embedding
 public import TauCeti.Algebra.AlgebraicGroup.Unipotent.Reduced
@@ -34,6 +35,10 @@ namespace Buffalo.Groupes.Part03.UnipCore
 open TensorProduct Coalgebra Polynomial TauCeti
 
 universe u
+
+-- `B[X]` has here the structure of `polyHopf`, and not the one of a monoid algebra
+attribute [-instance] AddMonoidAlgebra.instCoalgebra AddMonoidAlgebra.instBialgebra
+  AddMonoidAlgebra.instHopfAlgebraStruct AddMonoidAlgebra.instHopfAlgebra
 
 variable {k : Type u} [Field k]
 
