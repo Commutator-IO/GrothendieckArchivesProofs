@@ -613,4 +613,8 @@ public import Buffalo.CategoryTheory.BasicSmallColimits
 public import Buffalo.CategoryTheory.FaithfulLifts
 public import Buffalo.CategoryTheory.UnboundedSteps
 public import Buffalo.CategoryTheory.FreeProductsCoproducts
+public import Buffalo.CategoryTheory.UniversalModelAllHoms
+public import Buffalo.CategoryTheory.GluingFullyFaithful
+public import Buffalo.CategoryTheory.SmallStages
+public import Buffalo.CategoryTheory.EnvelopesEveryClass
 @[expose] public section
