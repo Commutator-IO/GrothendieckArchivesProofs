@@ -168,8 +168,12 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02i
 public import Buffalo.AlgebraicGeometry.GroupesPart02k
 public import Buffalo.AlgebraicGeometry.GroupesPart02l
 public import Buffalo.AlgebraicGeometry.GroupesPart02m
+public import Buffalo.AlgebraicGeometry.GroupesPart02n
 public import Buffalo.AlgebraicGeometry.GroupesPart02p
 public import Buffalo.AlgebraicGeometry.GroupesPart02q
+public import Buffalo.AlgebraicGeometry.GroupesPart02r
+public import Buffalo.AlgebraicGeometry.GroupesPart02s
+public import Buffalo.AlgebraicGeometry.GroupesPart02t
 public import Buffalo.AlgebraicGeometry.GroupesPart02zt
 public import Buffalo.AlgebraicGeometry.GroupesPart02zu
 public import Buffalo.AlgebraicGeometry.GroupesPart02zv
@@ -182,6 +186,10 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03b
 public import Buffalo.AlgebraicGeometry.GroupesPart03boards
 public import Buffalo.AlgebraicGeometry.GroupesPart03c
 public import Buffalo.AlgebraicGeometry.GroupesPart03d
+public import Buffalo.AlgebraicGeometry.GroupesPart03g
+public import Buffalo.AlgebraicGeometry.GroupesPart03h
+public import Buffalo.AlgebraicGeometry.GroupesPart03i
+public import Buffalo.AlgebraicGeometry.GroupesPart03j
 public import Buffalo.CategoryTheory.ClassifyingTopoi
 public import Buffalo.CategoryTheory.ProblemThree
 public import Buffalo.CategoryTheory.ProblemThreeUnconditional
