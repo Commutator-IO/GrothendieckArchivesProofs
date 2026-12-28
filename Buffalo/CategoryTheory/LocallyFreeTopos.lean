@@ -61,11 +61,11 @@ lemma lc_single (e : n → N) (j : n) : lc (Pi.single j (1 : R)) e = e j := by
     (fun h => (h (Finset.mem_univ j)).elim), Pi.single_eq_same, one_smul]
 
 /-- The left action of `GL_n(R)` on the families of `n` vectors. -/
-def act (g : GL n R) (e : n → N) : n → N := fun j => lc (fun i => (g⁻¹).val i j) e
+def glAct (g : GL n R) (e : n → N) : n → N := fun j => lc (fun i => (g⁻¹).val i j) e
 
 lemma lc_act (g : GL n R) (a : n → R) (e : n → N) :
-    lc a (act g e) = lc ((g⁻¹).val.mulVec a) e := by
-  simp only [lc, act, Matrix.mulVec, dotProduct, Finset.smul_sum, Finset.sum_smul, smul_smul]
+    lc a (glAct g e) = lc ((g⁻¹).val.mulVec a) e := by
+  simp only [lc, glAct, Matrix.mulVec, dotProduct, Finset.smul_sum, Finset.sum_smul, smul_smul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by rw [mul_comm]
 
@@ -76,20 +76,22 @@ lemma mulVec_inv' (g : GL n R) (a : n → R) : g.val.mulVec ((g⁻¹).val.mulVec
   rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
 
 lemma lc_mulVec_act (g : GL n R) (a : n → R) (e : n → N) :
-    lc (g.val.mulVec a) (act g e) = lc a e := by rw [lc_act, mulVec_inv]
+    lc (g.val.mulVec a) (glAct g e) = lc a e := by rw [lc_act, mulVec_inv]
 
-lemma act_one (e : n → N) : act (1 : GL n R) e = e := funext fun j => by
+lemma act_one (e : n → N) : glAct (1 : GL n R) e = e := funext fun j => by
   have h := lc_act (1 : GL n R) (Pi.single j 1) e
   rw [lc_single, inv_one, Units.val_one, Matrix.one_mulVec, lc_single] at h
   exact h
 
-lemma act_mul (g h : GL n R) (e : n → N) : act (g * h) e = act g (act h e) := funext fun j => by
-  rw [← lc_single (R := R) (act (g * h) e) j, ← lc_single (R := R) (act g (act h e)) j, lc_act,
+lemma act_mul (g h : GL n R) (e : n → N) :
+    glAct (g * h) e = glAct g (glAct h e) := funext fun j => by
+  rw [← lc_single (R := R) (glAct (g * h) e) j, ← lc_single (R := R) (glAct g (glAct h e)) j,
+    lc_act,
     lc_act, lc_act, Matrix.mulVec_mulVec, mul_inv_rev, Units.val_mul]
 
 /-- Two bases differ by a unique invertible matrix: existence. -/
 lemma exists_act {e e' : n → N} (h : Function.Bijective fun a : n → R => lc a e)
-    (h' : Function.Bijective fun a : n → R => lc a e') : ∃ g : GL n R, act g e = e' := by
+    (h' : Function.Bijective fun a : n → R => lc a e') : ∃ g : GL n R, glAct g e = e' := by
   choose c hc using fun j => h.2 (e' j)
   choose d hd using fun j => h'.2 (e j)
   let B : Matrix n n R := Matrix.of fun i j => c j i
@@ -113,19 +115,19 @@ lemma exists_act {e e' : n → N} (h : Function.Bijective fun a : n → R => lc 
     change lc _ e' = lc _ e'
     rw [← Matrix.mulVec_mulVec, ← hD, ← hB, Matrix.one_mulVec])
   refine ⟨⟨D, B, h2, h1⟩, funext fun j => ?_⟩
-  rw [← lc_single (R := R) (act _ e) j, lc_act]
+  rw [← lc_single (R := R) (glAct _ e) j, lc_act]
   exact (hB _).symm.trans (lc_single e' j)
 
 /-- Two bases differ by a unique invertible matrix: uniqueness. -/
 lemma act_free {e : n → N} (h : Function.Bijective fun a : n → R => lc a e) {g : GL n R}
-    (hg : act g e = e) : g = 1 := by
+    (hg : glAct g e = e) : g = 1 := by
   refine inv_eq_one.1 (Units.ext (Matrix.ext_of_mulVec_single fun j => h.1 ?_))
   change lc _ e = lc _ e
   rw [← lc_act, hg, Units.val_one, Matrix.one_mulVec]
 
 lemma act_bijective {e : n → N} (h : Function.Bijective fun a : n → R => lc a e) (g : GL n R) :
-    Function.Bijective fun a : n → R => lc a (act g e) := by
-  have h1 : (fun a : n → R => lc a (act g e)) =
+    Function.Bijective fun a : n → R => lc a (glAct g e) := by
+  have h1 : (fun a : n → R => lc a (glAct g e)) =
       (fun a : n → R => lc a e) ∘ fun a => (g⁻¹).val.mulVec a := funext fun a => lc_act g a e
   rw [h1]
   exact h.comp ⟨Function.LeftInverse.injective (mulVec_inv' g),
@@ -172,18 +174,18 @@ lemma comp_lc {T T' : X} (s : T' ⟶ T) (a : n → (T ⟶ A)) (e : n → (T ⟶ 
 variable (A) in
 /-- A family of `n` points of `M` on `T` is a basis of `M` over `T` if every point of `M`, on an
 object over `T`, is in a unique way a linear combination of these points. -/
-def IsBasis {T : X} (e : n → (T ⟶ M)) : Prop :=
+def IsFreeBasis {T : X} (e : n → (T ⟶ M)) : Prop :=
   ∀ {T' : X} (s : T' ⟶ T), Function.Bijective fun a : n → (T' ⟶ A) => lc a fun i => s ≫ e i
 
 omit [DecidableEq n] in
-lemma IsBasis.comp {T T' : X} {e : n → (T ⟶ M)} (h : IsBasis A e) (s : T' ⟶ T) :
-    IsBasis A fun i => s ≫ e i := fun s' => by
+lemma IsFreeBasis.comp {T T' : X} {e : n → (T ⟶ M)} (h : IsFreeBasis A e) (s : T' ⟶ T) :
+    IsFreeBasis A fun i => s ≫ e i := fun s' => by
   have h1 := h (s' ≫ s)
   simp only [Category.assoc] at h1
   exact h1
 
 omit [DecidableEq n] in
-lemma IsBasis.bij {T : X} {e : n → (T ⟶ M)} (h : IsBasis A e) :
+lemma IsFreeBasis.bij {T : X} {e : n → (T ⟶ M)} (h : IsFreeBasis A e) :
     Function.Bijective fun a : n → (T ⟶ A) => lc a e := by
   have h1 := h (𝟙 T)
   simp only [Category.id_comp] at h1
@@ -203,8 +205,8 @@ lemma IsLin.lc {h : M ⟶ N} (hh : IsLin A h) {T : X} (a : n → (T ⟶ A)) (e :
     (Finset.sum_congr rfl fun _ _ => hh.smul _ _)
 
 omit [DecidableEq n] in
-lemma IsBasis.map {h : M ⟶ N} (hh : IsLin A h) [IsIso h] {T : X} {e : n → (T ⟶ M)}
-    (he : IsBasis A e) : IsBasis A fun i => e i ≫ h := fun {T'} s => by
+lemma IsFreeBasis.map {h : M ⟶ N} (hh : IsLin A h) [IsIso h] {T : X} {e : n → (T ⟶ M)}
+    (he : IsFreeBasis A e) : IsFreeBasis A fun i => e i ≫ h := fun {T'} s => by
   have h1 : (fun a : n → (T' ⟶ A) => Classify.lc a fun i => s ≫ e i ≫ h) =
       (fun x => x ≫ h) ∘ fun a : n → (T' ⟶ A) => Classify.lc a fun i => s ≫ e i :=
     funext fun a => by
@@ -214,8 +216,8 @@ lemma IsBasis.map {h : M ⟶ N} (hh : IsLin A h) [IsIso h] {T : X} {e : n → (T
     fun y => ⟨y ≫ inv h, by simp⟩⟩ (he s)
 
 omit [DecidableEq n] in
-lemma IsBasis.of_local (hX : IsGiraudTopos X) {T T₀ : X} {e : n → (T ⟶ M)} (k : T₀ ⟶ T) [Epi k]
-    (h : IsBasis A fun i => k ≫ e i) : IsBasis A e := fun {S} s => by
+lemma IsFreeBasis.of_local (hX : IsGiraudTopos X) {T T₀ : X} {e : n → (T ⟶ M)} (k : T₀ ⟶ T) [Epi k]
+    (h : IsFreeBasis A fun i => k ≫ e i) : IsFreeBasis A e := fun {S} s => by
   obtain ⟨S', l, t, _, hl⟩ := exists_epi_lift hX k s
   have h1 := h t
   have e1 : (fun i => t ≫ k ≫ e i) = fun i => l ≫ s ≫ e i := funext fun i => by
@@ -266,17 +268,17 @@ structure GLRep (G : X) [GrpObj G] where
 variable {G : X} [GrpObj G] (ρ : GLRep A n G)
 
 lemma comp_act {T T' : X} (s : T' ⟶ T) (g : T ⟶ G) (e : n → (T ⟶ M)) (j : n) :
-    s ≫ act (ρ.equiv T g) e j = act (ρ.equiv T' (s ≫ g)) (fun i => s ≫ e i) j := by
-  rw [act, act, comp_lc]
+    s ≫ glAct (ρ.equiv T g) e j = glAct (ρ.equiv T' (s ≫ g)) (fun i => s ≫ e i) j := by
+  rw [glAct, glAct, comp_lc]
   congr 1
   funext i
   rw [← map_inv, ← map_inv, ← GrpObj.comp_inv, ρ.comp]
 
 /-- The torsor `P`, with the points `fr i`, is the torsor of the bases of the module `M`. -/
 structure IsFrame (P : ActObj G) (fr : n → (P.A ⟶ M)) : Prop where
-  basis : IsBasis A fr
+  basis : IsFreeBasis A fr
   smul : ∀ {T : X} (g : T ⟶ G) (p : T ⟶ P.A) (i : n),
-    sm P g p ≫ fr i = act (ρ.equiv T g) (fun j => p ≫ fr j) i
+    sm P g p ≫ fr i = glAct (ρ.equiv T g) (fun j => p ≫ fr j) i
 
 variable {ρ}
 
@@ -284,14 +286,14 @@ variable {ρ}
 lemma IsFrame.ext {P : ActObj G} (hP : IsTorsor P) {fr : n → (P.A ⟶ M)} (h : IsFrame ρ P fr)
     {T : X} {p q : T ⟶ P.A} (hpq : ∀ i, p ≫ fr i = q ≫ fr i) : p = q := by
   obtain ⟨g, rfl⟩ := hP.trans p q
-  have h1 : act (ρ.equiv T g) (fun j => p ≫ fr j) = fun j => p ≫ fr j := funext fun i =>
+  have h1 : glAct (ρ.equiv T g) (fun j => p ≫ fr j) = fun j => p ≫ fr j := funext fun i =>
     (h.smul g p i).symm.trans (hpq i).symm
   have h2 := act_free (h.basis p) h1
   rw [(map_eq_one_iff (ρ.equiv T) (ρ.equiv T).injective).1 h2, one_sm]
 
 /-- A basis over `T` is given by a unique point of the torsor of bases: existence. -/
 lemma IsFrame.exists_point (hX : IsGiraudTopos X) {P : ActObj G} (hP : IsTorsor P)
-    {fr : n → (P.A ⟶ M)} (h : IsFrame ρ P fr) {T : X} {e : n → (T ⟶ M)} (he : IsBasis A e) :
+    {fr : n → (P.A ⟶ M)} (h : IsFrame ρ P fr) {T : X} {e : n → (T ⟶ M)} (he : IsFreeBasis A e) :
     ∃ p : T ⟶ P.A, ∀ i, p ≫ fr i = e i := by
   have := hP.epi
   obtain ⟨T', k, q, _, -⟩ := exists_epi_lift hX (toUnit P.A) (toUnit T)
@@ -367,7 +369,7 @@ theorem IsFrame.isTwist (hX : IsGiraudTopos X) {P : ActObj G} (hP : IsTorsor P)
     exact congrArg (lift k' x ≫ ·) huv⟩
   rel {T} p p' a a' := by
     have h0 : ∀ g : T ⟶ G, (fun i => sm P g p ≫ fr i) =
-      act (ρ.equiv T g) fun i => p ≫ fr i := fun g => funext (h.smul g p)
+      glAct (ρ.equiv T g) fun i => p ≫ fr i := fun g => funext (h.smul g p)
     constructor
     · intro haa
       obtain ⟨g, rfl⟩ := hP.trans p p'

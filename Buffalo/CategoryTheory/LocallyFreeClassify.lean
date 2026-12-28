@@ -48,15 +48,15 @@ variable {X : Type w} [Category.{v} X] {A M : X} [RingStr A] [AbStr M] [ModStr A
 variable (A n M) in
 /-- The module `M` is locally free of rank `n`: it has a basis over an object which covers the
 terminal object. -/
-def IsLocFree : Prop := ∃ T : X, Epi (toUnit T) ∧ ∃ e : n → (T ⟶ M), IsBasis A e
+def IsLocFree : Prop := ∃ T : X, Epi (toUnit T) ∧ ∃ e : n → (T ⟶ M), IsFreeBasis A e
 
 variable {G : X} [GrpObj G] {ρ : GLRep A n G} [HasFiniteLimits X]
 
 omit [CartesianMonoidalCategory X] [HasFiniteLimits X] in
-lemma IsBasis.act' {T : X} {e : n → (T ⟶ M)} (h : IsBasis A e) (g : GL n (T ⟶ A)) :
-    IsBasis A (act g e) := fun {T'} s => by
+lemma IsFreeBasis.glAct' {T : X} {e : n → (T ⟶ M)} (h : IsFreeBasis A e) (g : GL n (T ⟶ A)) :
+    IsFreeBasis A (glAct g e) := fun {T'} s => by
   let g' : GL n (T' ⟶ A) := Units.map (RingStr.pre (O := A) s).mapMatrix.toMonoidHom g
-  have h1 : (fun i => s ≫ act g e i) = act g' fun i => s ≫ e i := funext fun j => comp_lc _ _ _
+  have h1 : (fun i => s ≫ glAct g e i) = glAct g' fun i => s ≫ e i := funext fun j => comp_lc _ _ _
   rw [h1]
   exact act_bijective (h s) g'
 
@@ -65,28 +65,28 @@ theorem IsLocFree.exists_frame (hX : IsGiraudTopos X) (ρ : GLRep A n G) (h : Is
     ∃ (P : ActObj G) (fr : n → (P.A ⟶ M)), IsTorsor P ∧ IsFrame ρ P fr := by
   obtain ⟨T₀, hT₀, e₀, he₀⟩ := h
   obtain ⟨f, hf⟩ := exists_co fun i : n =>
-    act (ρ.equiv _ (snd T₀ G)) (fun j => fst T₀ G ≫ e₀ j) i
+    glAct (ρ.equiv _ (snd T₀ G)) (fun j => fst T₀ G ≫ e₀ j) i
   obtain ⟨P, q, m, hqm, hm, hq, -⟩ := (isGiraudTopos_iff.1 hX).exists_factor f
   have hqe : Epi q := ⟨fun a b hab => hq (𝟙 _) a b fun _ Z k k' hk => by
     rw [Category.comp_id] at hk
     rw [hk, Category.assoc, Category.assoc, hab]⟩
   let fr : n → (P ⟶ M) := fun i => m ≫ Pi.π (fun _ : n => M) i
   have hfr : ∀ {T : X} (t : T ⟶ T₀) (g : T ⟶ G), (fun i => (lift t g ≫ q) ≫ fr i) =
-      act (ρ.equiv T g) fun j => t ≫ e₀ j := fun t g => funext fun i => by
+      glAct (ρ.equiv T g) fun j => t ≫ e₀ j := fun t g => funext fun i => by
     have h1 : (lift t g ≫ q) ≫ fr i = lift t g ≫ f ≫ Pi.π (fun _ : n => M) i := by
       rw [← hqm]; simp only [fr, Category.assoc]
     rw [h1, hf, comp_act, lift_snd]
     simp only [lift_fst_assoc]
-  have hb : IsBasis A fr := by
-    refine IsBasis.of_local hX q ?_
+  have hb : IsFreeBasis A fr := by
+    refine IsFreeBasis.of_local hX q ?_
     have h1 := hfr (fst T₀ G) (snd T₀ G)
     rw [lift_fst_snd, Category.id_comp] at h1
     rw [h1]
-    have h2 : IsBasis A fun j => fst T₀ G ≫ e₀ j := fun s => he₀.comp _ s
-    exact fun {_} s => IsBasis.act' h2 _ s
+    have h2 : IsFreeBasis A fun j => fst T₀ G ≫ e₀ j := fun s => he₀.comp _ s
+    exact fun {_} s => IsFreeBasis.glAct' h2 _ s
   have hext : ∀ {T : X} {p p' : T ⟶ P}, (∀ i, p ≫ fr i = p' ≫ fr i) → p = p' := fun hp =>
     (cancel_mono m).1 (Pi.hom_ext _ _ fun i => by simpa only [Category.assoc] using hp i)
-  have hex : ∀ {T : X} {e : n → (T ⟶ M)}, IsBasis A e → ∃ p : T ⟶ P, ∀ i, p ≫ fr i = e i :=
+  have hex : ∀ {T : X} {e : n → (T ⟶ M)}, IsFreeBasis A e → ∃ p : T ⟶ P, ∀ i, p ≫ fr i = e i :=
     fun {T e} he => by
       obtain ⟨T', k, t, _, -⟩ := exists_epi_lift hX (toUnit T₀) (toUnit T)
       obtain ⟨g, hg⟩ := exists_act (he₀ t) (he k)
@@ -96,11 +96,11 @@ theorem IsLocFree.exists_frame (hX : IsGiraudTopos X) (ρ : GLRep A n G) (h : Is
       obtain ⟨p, hp⟩ := exists_descend hX k (lift t g ≫ q) fun a b hab => hext fun i => by
         rw [Category.assoc a, Category.assoc b, h1, reassoc_of% hab]
       exact ⟨p, fun i => (cancel_epi k).1 (by rw [← Category.assoc, hp, h1])⟩
-  obtain ⟨a, ha⟩ := hex (IsBasis.act' (hb.comp (snd G P)) (ρ.equiv _ (fst G P)))
+  obtain ⟨a, ha⟩ := hex (IsFreeBasis.glAct' (hb.comp (snd G P)) (ρ.equiv _ (fst G P)))
   have key : ∀ {T : X} (g : T ⟶ G) (p : T ⟶ P), (fun i => (lift g p ≫ a) ≫ fr i) =
-      act (ρ.equiv T g) fun j => p ≫ fr j := fun g p => funext fun i => by
+      glAct (ρ.equiv T g) fun j => p ≫ fr j := fun g p => funext fun i => by
     rw [Category.assoc, ha, comp_act, lift_fst]
-    exact congrArg (fun e => act (ρ.equiv _ g) e i) (funext fun j => lift_snd_assoc _ _ _)
+    exact congrArg (fun e => glAct (ρ.equiv _ g) e i) (funext fun j => lift_snd_assoc _ _ _)
   let P' : ActObj G := ActObj.ofPoints P a
     (fun x => hext fun i => by
       have h1 := congrFun (key 1 x) i
@@ -116,9 +116,9 @@ theorem IsLocFree.exists_frame (hX : IsGiraudTopos X) (ρ : GLRep A n G) (h : Is
   · obtain ⟨g, hg⟩ := exists_act (hb p) (hb p')
     obtain ⟨g, rfl⟩ := (ρ.equiv T).surjective g
     exact ⟨g, hext fun i => (congrFun ((key g p).trans hg) i).symm⟩
-  · have h1 : act (ρ.equiv T g) (fun j => p ≫ fr j) = act (ρ.equiv T g') fun j => p ≫ fr j :=
+  · have h1 : glAct (ρ.equiv T g) (fun j => p ≫ fr j) = glAct (ρ.equiv T g') fun j => p ≫ fr j :=
       (key g p).symm.trans ((congrArg (fun k : T ⟶ P => fun i => k ≫ fr i) hgg).trans (key g' p))
-    have h2 : act (ρ.equiv T (g'⁻¹ * g)) (fun j => p ≫ fr j) = fun j => p ≫ fr j := by
+    have h2 : glAct (ρ.equiv T (g'⁻¹ * g)) (fun j => p ≫ fr j) = fun j => p ≫ fr j := by
       rw [map_mul, act_mul, h1, ← act_mul, ← map_mul, inv_mul_cancel, map_one, act_one]
     have h3 := act_free (hb p) h2
     exact (inv_mul_eq_one.1 ((map_eq_one_iff (ρ.equiv T) (ρ.equiv T).injective).1 h3)).symm
@@ -434,11 +434,11 @@ lemma IsFrame.exists_hom {ρ : GLRep A n G} (hX : IsGiraudTopos X) {M N : X} [Ab
     [AbStr N] [ModStr A N] {P Q : ActObj G} (hQ : IsTorsor Q) {fr : n → (P.A ⟶ M)}
     (h : IsFrame ρ P fr) {fr' : n → (Q.A ⟶ N)} (h' : IsFrame ρ Q fr') {t : M ⟶ N}
     (ht : IsLin A t) [IsIso t] : ∃ φ : P ⟶ Q, ∀ i, φ.f ≫ fr' i = fr i ≫ t := by
-  obtain ⟨φ, hφ⟩ := h'.exists_point hX hQ (IsBasis.map ht h.basis)
+  obtain ⟨φ, hφ⟩ := h'.exists_point hX hQ (IsFreeBasis.map ht h.basis)
   refine ⟨ActObj.homMk φ fun {T} g p => h'.ext hQ fun i => ?_, hφ⟩
   have h1 : (fun j => (p ≫ φ) ≫ fr' j) = fun j => (p ≫ fr j) ≫ t := funext fun j => by
     rw [Category.assoc, hφ, Category.assoc]
-  rw [Category.assoc, hφ, ← Category.assoc, h.smul, h'.smul, h1, act, act, ht.lc]
+  rw [Category.assoc, hφ, ← Category.assoc, h.smul, h'.smul, h1, glAct, glAct, ht.lc]
 
 variable (hX : IsGiraudTopos X) (ρ : GLRep A n G)
 
