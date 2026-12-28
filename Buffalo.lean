@@ -107,6 +107,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07LineFamily
 public import Buffalo.AlgebraicGeometry.AGPart07MainTheoremStacks
 public import Buffalo.AlgebraicGeometry.AGPart07MultipleOrigin
 public import Buffalo.AlgebraicGeometry.AGPart07NodalCurve
+public import Buffalo.AlgebraicGeometry.AGPart07NotLocalExamples
 public import Buffalo.AlgebraicGeometry.AGPart07NotLocalStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart07QuasiAffineStacks
