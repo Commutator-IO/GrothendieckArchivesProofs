@@ -460,4 +460,5 @@ public import Buffalo.CategoryTheory.ToposCollage
 public import Buffalo.CategoryTheory.AssociatedModules
 public import Buffalo.CategoryTheory.TensorObjects
 public import Buffalo.CategoryTheory.FlatTensor
+public import Buffalo.AlgebraicGeometry.NormalizationFiniteType
 @[expose] public section
