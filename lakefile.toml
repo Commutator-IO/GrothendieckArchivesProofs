@@ -74,12 +74,14 @@ rev = "f7c31f6056aaa0852c697e748ff9420615f93794"
 # libraries are imported together since the Buffalo lectures, algebraic geometry, parts 01 to 06.
 # At a274f74, the non-abelian H1 of a site (Homology/Ext, NonabelianCohomology), for the torsors of
 # the Buffalo lectures.
+# At 67176e0, the same suffix on `RingHom.IsStableUnderBaseChange.quotientMap`, for the radical of an
+# affine group in the Buffalo lectures on group schemes.
 # Its root requirement takes precedence over the one lean-pool brings. Back to TauCetiProject at the
 # move to Lean v4.37.
 [[require]]
 name = "TauCeti"
 git = "https://github.com/mycaule/TauCeti"
-rev = "5e9bff1773dc4463735dbd9dae0555b7afe236b2"
+rev = "67176e005105ffdca4b9203bf495d59ee4758fa7"
 
 # Low-dimensional topology and geometry (Beardon's Geometry of Discrete Groups, Imayoshi-Taniguchi),
 # https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), on Lean v4.36.0 with
