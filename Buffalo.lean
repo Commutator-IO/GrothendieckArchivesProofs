@@ -292,4 +292,5 @@ public import Buffalo.Topology.TensorDirectFactor
 public import Buffalo.Topology.TorsorObjects
 public import Buffalo.CategoryTheory.ToposGeometricAxioms
 public import Buffalo.CategoryTheory.ToposFieldRings
+public import Buffalo.Topology.EquivariantSections
 @[expose] public section
