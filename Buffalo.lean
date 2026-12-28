@@ -111,8 +111,10 @@ public import Buffalo.AlgebraicGeometry.AGPart07NotLocalExamples
 public import Buffalo.AlgebraicGeometry.AGPart07NotLocalStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart07QuasiAffineStacks
+public import Buffalo.AlgebraicGeometry.AGPart07RelativeGenerationStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Schemes
 public import Buffalo.AlgebraicGeometry.AGPart07SegreBundleStacks
+public import Buffalo.AlgebraicGeometry.AGPart07SegreProductStacks
 public import Buffalo.AlgebraicGeometry.AGPart07SegreStacks
 public import Buffalo.AlgebraicGeometry.AGPart07SingularCurves
 public import Buffalo.AlgebraicGeometry.AGPart07Stacks
