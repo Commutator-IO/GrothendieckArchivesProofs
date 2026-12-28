@@ -610,4 +610,5 @@ public import Buffalo.CategoryTheory.StrictCogeneration
 public import Buffalo.CategoryTheory.StrictCogenerationColimit
 public import Buffalo.CategoryTheory.StrictCogenerationFails
 public import Buffalo.CategoryTheory.BasicSmallColimits
+public import Buffalo.CategoryTheory.FaithfulLifts
 @[expose] public section
