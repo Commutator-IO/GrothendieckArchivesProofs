@@ -353,8 +353,9 @@ def opensSheaf (U : Opens X) : Sheaf (Opens.grothendieckTopology X) (Type u) :=
   ⟨yoneda.obj U, isSheaf_yoneda_opens U⟩
 
 /-- ORG14LNb5gE-1059 (0:17:39) [prop] A continuous map `f : X → Y` induces an embedding of topoi
-`Sh(X) → Sh(Y)` if and only if the topology of `X` is the inverse image of that of `Y`. (Not
-formalised: that the subtopoi of `Sh(Y)` do not all come from subspaces.) -/
+`Sh(X) → Sh(Y)` if and only if the topology of `X` is the inverse image of that of `Y`. (That the
+subtopoi of `Sh(Y)` do not all come from subspaces is proved in
+`Buffalo.Topology.DenseSubtopos`.) -/
 @[buffalo "ORG14LNb5gE-1059"]
 theorem isEmbedding_iff_isInducing :
     IsEmbedding (topMorOfContinuous f) ↔ Topology.IsInducing f := by
