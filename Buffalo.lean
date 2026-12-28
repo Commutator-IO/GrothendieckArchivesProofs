@@ -576,4 +576,5 @@ public import Buffalo.CategoryTheory.LieSheafification
 public import Buffalo.CategoryTheory.GroupRingModels
 public import Buffalo.Topology.CoveringProGroup
 public import Buffalo.Topology.ProGroupCoverings
+public import Buffalo.CategoryTheory.CartesianGluing
 @[expose] public section
