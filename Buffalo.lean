@@ -89,6 +89,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleConeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleMordell
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleStacks
+public import Buffalo.AlgebraicGeometry.AGPart07BundleQuotientsStacks
 public import Buffalo.AlgebraicGeometry.AGPart07CoherentModules
 public import Buffalo.AlgebraicGeometry.AGPart07FieldStacks
 public import Buffalo.AlgebraicGeometry.AGPart07FiniteTypeBundleStacks
