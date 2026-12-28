@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Buffalo.AlgebraicGeometry.GroupesPart03UnipPoly
+public import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
 public import TauCeti.FieldTheory.AlgebraicClosure
 
 /-!
@@ -30,6 +31,10 @@ namespace Buffalo.Groupes.Part03.UnipCore
 open TensorProduct Coalgebra Polynomial
 
 universe u
+
+-- `B[X]` has here the structure of `polyHopf`, and not the one of a monoid algebra
+attribute [-instance] AddMonoidAlgebra.instCoalgebra AddMonoidAlgebra.instBialgebra
+  AddMonoidAlgebra.instHopfAlgebraStruct AddMonoidAlgebra.instHopfAlgebra
 
 variable {k : Type u} [Field k] {A B : Type u} [CommRing A] [HopfAlgebra k A] [CommRing B]
   [HopfAlgebra k B] (j : B →ₐc[k] A)
@@ -92,7 +97,7 @@ theorem additiveSpan_pow {g x : A} (hx : x ∈ additiveSpan j p g) (l : ℕ) :
     obtain ⟨b, n, δ, rfl⟩ := mem_additiveSpan.1 hx
     rw [add_pow_char_pow, sum_pow_char_pow, ← map_pow]
     refine add_mem (range_le_additiveSpan _ _) (sum_mem fun i _ ↦ ?_)
-    rw [smul_pow, ← pow_mul, ← pow_add]
+    rw [_root_.smul_pow, ← pow_mul, ← pow_add]
     exact Submodule.smul_mem _ _ (Submodule.mem_sup_right (Submodule.subset_span ⟨i + l, rfl⟩))
 
 theorem addMod_pow {x : A} (hx : x ∈ addMod j) (l : ℕ) : x ^ p ^ l ∈ addMod j := by
@@ -152,7 +157,7 @@ theorem exists_common [Nontrivial B] [PerfectRing k p] (hs : Saturated j) (N : �
         rw [add_assoc, Finset.sum_range_add, Finset.sum_eq_zero fun i hi ↦ by
           rw [hδ0 (Finset.mem_range.1 hi), zero_smul], zero_add]
         refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [hδ1, smul_pow, mul_smul, ← pow_mul, ← pow_add]
+        rw [hδ1, _root_.smul_pow, mul_smul, ← pow_mul, ← pow_add]
       have h2 : ∑ i ∈ Finset.range (m + 1), γ i • (c + l • a ^ p ^ r) ^ p ^ i =
           ∑ i ∈ Finset.range (m + 1), γ i • c ^ p ^ i +
             ∑ i ∈ Finset.range (m + 1), γ i • (l • a ^ p ^ r) ^ p ^ i := by
