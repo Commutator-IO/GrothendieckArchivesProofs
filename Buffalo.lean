@@ -61,6 +61,7 @@ public import Buffalo.AlgebraicGeometry.AGPart05k
 public import Buffalo.AlgebraicGeometry.AGPart05l
 public import Buffalo.AlgebraicGeometry.AGPart05m
 public import Buffalo.AlgebraicGeometry.AGPart05n
+public import Buffalo.AlgebraicGeometry.AGPart05o
 public import Buffalo.AlgebraicGeometry.AGPart05p
 public import Buffalo.AlgebraicGeometry.AGPart06
 public import Buffalo.AlgebraicGeometry.AGPart06CohenStacks
