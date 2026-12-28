@@ -564,4 +564,5 @@ public import Buffalo.CategoryTheory.TransfiniteFunctors
 public import Buffalo.CategoryTheory.StrictCocones
 public import Buffalo.CategoryTheory.ChainEquivalence
 public import Buffalo.CategoryTheory.RegularRingsCategory
+public import Buffalo.CategoryTheory.ChainStages
 @[expose] public section
