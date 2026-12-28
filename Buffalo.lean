@@ -577,4 +577,5 @@ public import Buffalo.CategoryTheory.GroupRingModels
 public import Buffalo.Topology.CoveringProGroup
 public import Buffalo.Topology.ProGroupCoverings
 public import Buffalo.CategoryTheory.CartesianGluing
+public import Buffalo.CategoryTheory.StackRestriction
 @[expose] public section
