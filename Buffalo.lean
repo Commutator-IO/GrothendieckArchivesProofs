@@ -481,4 +481,5 @@ public import Buffalo.CategoryTheory.GenerationByProducts
 public import Buffalo.CategoryTheory.ToposTwoColimitBase
 public import Buffalo.CategoryTheory.ToposTwoColimitModel
 public import Buffalo.CategoryTheory.ToposTwoColimitRestrict
+public import Buffalo.CategoryTheory.ToposTwoColimit
 @[expose] public section
