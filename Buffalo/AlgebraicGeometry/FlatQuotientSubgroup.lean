@@ -99,7 +99,7 @@ theorem IsFlatQuotient.prop_diagonal (P : MorphismProperty Scheme.{u})
     rw [reassoc_of% (hc c).choose_spec.1, h₂]
   have hsq' := hsq.map (Over.forget S)
   have hqq : (@Surjective ⊓ @Flat ⊓ @QuasiCompact : MorphismProperty Scheme.{u}) (q ⊗ₘ q).left := by
-    rw [tensorHom_def, Over.comp_left]
+    rw [MonoidalCategory.tensorHom_def, Over.comp_left]
     have h₁ := prop_whiskerRight @Flat X q inferInstance
     have h₂ := prop_whiskerRight @Surjective X q inferInstance
     have h₃ := prop_whiskerRight @QuasiCompact X q inferInstance
