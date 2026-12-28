@@ -440,4 +440,5 @@ public import Buffalo.AlgebraicGeometry.RationalFunctionsSheaf
 public import Buffalo.Topology.MeromorphicSheaf
 public import Buffalo.Topology.DistributionsSheaf
 public import Buffalo.CategoryTheory.LocallyFreeTopos
+public import Buffalo.CategoryTheory.LocallyFreeClassify
 @[expose] public section
