@@ -96,6 +96,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07Generization
 public import Buffalo.AlgebraicGeometry.AGPart07MainTheoremStacks
 public import Buffalo.AlgebraicGeometry.AGPart07MultipleOrigin
 public import Buffalo.AlgebraicGeometry.AGPart07NodalCurve
+public import Buffalo.AlgebraicGeometry.AGPart07ProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart07QuasiAffineStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Schemes
 public import Buffalo.AlgebraicGeometry.AGPart07SegreStacks
@@ -110,6 +111,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08
 public import Buffalo.AlgebraicGeometry.AGPart08BaseChangeStacks
 public import Buffalo.AlgebraicGeometry.AGPart08DescentPropsStacks
 public import Buffalo.AlgebraicGeometry.AGPart08DescentRankStacks
+public import Buffalo.AlgebraicGeometry.AGPart08FaithfullyFlatPullbackStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FaithfullyFlatStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FiniteDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FpqcDescentStacks
@@ -137,6 +139,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09FiniteQuotientStacks
 public import Buffalo.AlgebraicGeometry.AGPart09GaloisActions
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
+public import Buffalo.AlgebraicGeometry.AGPart09QuasiProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientGroupSheaf
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientSheaf
 public import Buffalo.AlgebraicGeometry.AGPart09StableOpenStacks
@@ -179,6 +182,8 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02q
 public import Buffalo.AlgebraicGeometry.GroupesPart02r
 public import Buffalo.AlgebraicGeometry.GroupesPart02s
 public import Buffalo.AlgebraicGeometry.GroupesPart02t
+public import Buffalo.AlgebraicGeometry.GroupesPart02u
+public import Buffalo.AlgebraicGeometry.GroupesPart02v
 public import Buffalo.AlgebraicGeometry.GroupesPart02zt
 public import Buffalo.AlgebraicGeometry.GroupesPart02zu
 public import Buffalo.AlgebraicGeometry.GroupesPart02zv
@@ -206,6 +211,17 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03g
 public import Buffalo.AlgebraicGeometry.GroupesPart03h
 public import Buffalo.AlgebraicGeometry.GroupesPart03i
 public import Buffalo.AlgebraicGeometry.GroupesPart03j
+public import Buffalo.AlgebraicGeometry.GroupesPart03k
+public import Buffalo.AlgebraicGeometry.GroupesPart03l
+public import Buffalo.AlgebraicGeometry.GroupesPart03m
+public import Buffalo.AlgebraicGeometry.GroupesPart03n
+public import Buffalo.AlgebraicGeometry.GroupesPart03o
+public import Buffalo.AlgebraicGeometry.GroupesPart03s
+public import Buffalo.AlgebraicGeometry.GroupesPart03zt
+public import Buffalo.AlgebraicGeometry.GroupesPart03zu
+public import Buffalo.AlgebraicGeometry.GroupesPart03zv
+public import Buffalo.AlgebraicGeometry.GroupesPart03zw
+public import Buffalo.AlgebraicGeometry.GroupesPart03zx
 public import Buffalo.CategoryTheory.ClassifyingTopoi
 public import Buffalo.CategoryTheory.ProblemThree
 public import Buffalo.CategoryTheory.ProblemThreeUnconditional
