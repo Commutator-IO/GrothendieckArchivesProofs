@@ -53,6 +53,35 @@ hexagon:2612.06611 (AI-produced, checked by no person); of conjecture B,
 `Alderliefste2612_06611WeakEquivalences.lean` proves one direction (a weak equivalence of models
 induces a weak equivalence of categories of elements); the other is not proved.
 
+## Literature of 2026
+
+`Literature/` checks statements of recent texts that bear on these archives, one file per paper and
+subject. Our thanks to the authors whose 2026 texts are checked, answered or used here, in
+alphabetical order, under the names they sign with:
+
+- **Floris Alderliefste**: thirty-seven Hexagon papers on questions of the Montpellier folders,
+  *Pursuing Stacks* and the Buffalo lectures (AI-produced, checked by no person, as they say);
+- **Isaac Carcacía-Campos**: a master monoid for homotopy types,
+  [arXiv:2611.32655](https://arxiv.org/abs/2611.32655);
+- **Zixuan He**: the first announcements, on 12 December 2026, that the opposite of the category of
+  sets is not algebraic for finite limits and small colimits
+  ([10.5281/zenodo.25123908](https://doi.org/10.5281/zenodo.25123908)) and that quasi-coherent
+  descent can fail in ZFC ([10.5281/zenodo.25131296](https://doi.org/10.5281/zenodo.25131296)); the
+  two Zenodo records have since been deleted, and only their abstracts were read;
+- **John Hessler**: *Reading Grothendieck's Buffalo Lectures on Topoi*,
+  [hexagon:2612.07760](https://hexagonmath.org/2612.07760), and *The Workshop behind the Sketch*,
+  on folder 154;
+- **KokunoYumeto**: the
+  [grothendieck-montpellier-archive](https://github.com/KokunoYumeto/grothendieck-montpellier-archive),
+  a second transcription and its commentary (AI-produced);
+- **Arne Mertens**: the category of necklaces is a test category,
+  [arXiv:2607.25399](https://arxiv.org/abs/2607.25399);
+- **Michel Planat**: Picard groups of configurations on the projective line,
+  [arXiv:2612.15142](https://arxiv.org/abs/2612.15142).
+
+Being listed here does not mean that an author has read or approved these files. What each file
+confirms, corrects or leaves out is said in its header.
+
 ## Versions
 
 Everything the build depends on is pinned in two files:
@@ -60,7 +89,7 @@ Everything the build depends on is pinned in two files:
 - `lean-toolchain`: Lean `v4.36.0` (elan installs it on the first `lake` command);
 - `lake-manifest.json`: the exact commits of every dependency — Mathlib `6c9a0a0`, the
   [Stacks project](https://github.com/AxiomMath/Stacks) `ea58435` (the Mathlib and Lean of
-  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `0bb22b9` (built against that
+  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `f7c31f6` (built against that
   Mathlib, not its own `fc4f59e`), and their own dependencies. `lakefile.toml` names the direct
   ones.
 
