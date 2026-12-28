@@ -584,4 +584,5 @@ public import Buffalo.CategoryTheory.StackRestriction
 public import Buffalo.CategoryTheory.StackRestrictionHom
 public import Buffalo.CategoryTheory.StackExtension
 public import Buffalo.CategoryTheory.StackEquivalence
+public import Buffalo.CategoryTheory.StackSheaves
 @[expose] public section
