@@ -515,4 +515,5 @@ public import Buffalo.CategoryTheory.RingsOverSheaf
 public import Buffalo.CategoryTheory.RingsOverSheafFactor
 public import Buffalo.CategoryTheory.RingsOverSheafIdempotents
 public import Buffalo.CategoryTheory.RingsLocallyComponents
+public import Buffalo.CategoryTheory.RingsLocallyComponentsSets
 @[expose] public section
