@@ -602,4 +602,5 @@ public import Buffalo.CategoryTheory.CellularCategories
 public import Buffalo.CategoryTheory.SequenceTransformations
 public import Buffalo.CategoryTheory.SequenceFunctors
 public import Buffalo.CategoryTheory.BasicOfConditionG
+public import Buffalo.CategoryTheory.BasicSmallLimits
 @[expose] public section
