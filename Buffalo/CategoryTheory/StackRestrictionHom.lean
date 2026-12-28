@@ -70,7 +70,7 @@ variable (i : C ⥤ S) {X : BasedCategory.{v₂, u₂} S} {Y : BasedCategory.{v�
 
 /-- The restriction of a functor over `S`. -/
 def restrFunctor (F : X ⥤ᵇ Y) : restrBased i X ⥤ᵇ restrBased i Y where
-  obj a := ⟨a.base, F.obj a.pt, (F.w_obj a.pt).trans a.over⟩
+  obj a := ⟨a.base, F.obj a.pt, (F.w_obj a.pt).trans a.isOver⟩
   map φ := ⟨φ.base, F.map φ.map, have := φ.lift; F.preserves_isHomLift _ _⟩
   map_id a := Restr.Hom.ext rfl (F.map_id a.pt)
   map_comp φ ψ := Restr.Hom.ext rfl (F.map_comp φ.map ψ.map)
@@ -78,12 +78,12 @@ def restrFunctor (F : X ⥤ᵇ Y) : restrBased i X ⥤ᵇ restrBased i Y where
 
 /-- The restriction of a transformation over `S`. -/
 def restrTrans {F G : X ⥤ᵇ Y} (α : F ⟶ G) : restrFunctor i F ⟶ restrFunctor i G where
-  app a := ⟨𝟙 _, α.app a.pt, by rw [i.map_id]; exact α.isHomLift a.over⟩
+  app a := ⟨𝟙 _, α.app a.pt, by rw [i.map_id]; exact α.isHomLift a.isOver⟩
   naturality a b φ := Restr.Hom.ext ((Category.comp_id _).trans (Category.id_comp _).symm)
     (α.naturality φ.map)
   isHomLift' a := Restr.isHomLift_base (p := Y.p) (i := i)
     (a := ((restrFunctor i F).obj a)) (b := ((restrFunctor i G).obj a))
-    ⟨𝟙 _, α.app a.pt, by rw [i.map_id]; exact α.isHomLift a.over⟩
+    ⟨𝟙 _, α.app a.pt, by rw [i.map_id]; exact α.isHomLift a.isOver⟩
 
 /-- The restriction functor on the categories of cartesian functors. -/
 def restrHom [X.p.IsFibered] [Y.p.IsFibered] :
@@ -186,7 +186,7 @@ noncomputable def mapSection (F : CartHom X Y) (x : X.obj) :
 @[simps]
 noncomputable def mapGlue (F : CartHom X Y) (x : X.obj) : (mapSection (i := i) F x).Glue where
   pt := F.obj.obj x
-  over := F.obj.w_obj x
+  isOver := F.obj.w_obj x
   leg s := F.obj.map ((objGlue i x).leg s)
   cart s := F.property _ _ ((objGlue i x).cart s)
   w h := by
@@ -288,8 +288,8 @@ theorem restrHom_full : (restrHom i : CartHom X Y ⥤ _).Full where
     ext a
     refine Restr.hom_ext (p := Y.p) (i := i) ((restrTrans i α).isHomLift' a)
       (γ.hom.isHomLift' a) ?_
-    have h1 := key (a := a) (x := a.pt) (eqToHom a.over.symm) (𝟙 _)
-      (IsHomLift.id_lift_eqToHom_domain a.over.symm a.over)
+    have h1 := key (a := a) (x := a.pt) (eqToHom a.isOver.symm) (𝟙 _)
+      (IsHomLift.id_lift_eqToHom_domain a.isOver.symm a.isOver)
     rw [F.obj.map_id, G.obj.map_id, Category.id_comp, Category.comp_id] at h1
     exact h1
 
@@ -380,7 +380,7 @@ theorem exists_imageMap (m : x ⟶ x') :
           imageLeg hY Φ (n ≫ m) (comp_over hn (IsHomLift.map X.p m)) := by
   have hl (s) : X.p.IsHomLift s.hom ((objGlue i x).leg s) := ((objGlue i x).cart s).toIsHomLift
   obtain ⟨φ, ⟨hφ, eφ⟩, -⟩ := gluesHom_toOver i hY (X.p.obj x) _ (imageGlue hY Φ x) (X.p.map m)
-    (imageGlue hY Φ x').over
+    (imageGlue hY Φ x').isOver
     (fun s => imageLeg hY Φ (a := (objRestr i x).obj s) ((objGlue i x).leg s ≫ m)
       (comp_over (hl s) (IsHomLift.map X.p m)))
     (fun s => imageLeg_over hY Φ (a := (objRestr i x).obj s) ((objGlue i x).leg s ≫ m)
@@ -432,7 +432,7 @@ noncomputable def extend : X ⥤ᵇ Y where
   obj x := (imageGlue hY Φ x).pt
   map m := imageMap hY Φ m
   map_id x := image_ext hY Φ (imageMap_over hY Φ (𝟙 x))
-    (by rw [X.p.map_id]; exact IsHomLift.id (imageGlue hY Φ x).over) fun a t n hn => by
+    (by rw [X.p.map_id]; exact IsHomLift.id (imageGlue hY Φ x).isOver) fun a t n hn => by
       rw [imageLeg_map]
       exact (imageLeg_congr hY Φ _ _ (Category.comp_id _) (by simp)).trans
         (Category.comp_id _).symm
@@ -441,7 +441,7 @@ noncomputable def extend : X ⥤ᵇ Y where
     fun a t l hl => by
       rw [imageLeg_map, imageLeg_map_assoc, imageLeg_map]
       exact imageLeg_congr hY Φ _ _ (Category.assoc _ _ _).symm (by simp)
-  w := CategoryTheory.Functor.ext (fun x => (imageGlue hY Φ x).over) fun x y m => by
+  w := CategoryTheory.Functor.ext (fun x => (imageGlue hY Φ x).isOver) fun x y m => by
     have := imageMap_over hY Φ m
     exact IsHomLift.fac' Y.p (X.p.map m) (imageMap hY Φ m)
 
@@ -459,14 +459,14 @@ theorem extend_cart ⦃R T : S⦄ (f : R ⟶ T) ⦃x y : X.obj⦄ (m : x ⟶ y)
 
 omit [i.Full] [i.Faithful] [X.p.IsFibered] in
 theorem self_over (a : (restrBased i X).obj) :
-    X.p.IsHomLift (eqToHom a.over.symm) (𝟙 a.pt) :=
-  IsHomLift.id_lift_eqToHom_domain a.over.symm a.over
+    X.p.IsHomLift (eqToHom a.isOver.symm) (𝟙 a.pt) :=
+  IsHomLift.id_lift_eqToHom_domain a.isOver.symm a.isOver
 
 omit [i.Full] [i.Faithful] [X.p.IsFibered] in
 theorem self_cart (a : (restrBased i X).obj) :
-    X.p.IsCartesian (eqToHom a.over.symm) (𝟙 a.pt) := by
+    X.p.IsCartesian (eqToHom a.isOver.symm) (𝟙 a.pt) := by
   have h := self_over a
-  exact (Functor.IsStronglyCartesian.of_isIso X.p (eqToHom a.over.symm)
+  exact (Functor.IsStronglyCartesian.of_isIso X.p (eqToHom a.isOver.symm)
     (𝟙 a.pt)).isCartesian_of_isStronglyCartesian
 
 omit [Y.p.IsFibered] in
@@ -480,13 +480,13 @@ noncomputable def extendComp (a : (restrBased i X).obj) :
   Restr.homMk (p := Y.p) (i := i) (𝟙 a.base) (Φ.obj.w_obj a) rfl
     (imageLeg hY Φ (𝟙 a.pt) (self_over a)) (by
       rw [i.map_id]
-      exact (lift_of_eqToHom a.over.symm (imageLeg_cart hY Φ _ (self_cart a))).toIsHomLift)
+      exact (lift_of_eqToHom a.isOver.symm (imageLeg_cart hY Φ _ (self_cart a))).toIsHomLift)
 
 theorem extendComp_cart (a : (restrBased i X).obj) :
     (restrBased i Y).p.IsCartesian (𝟙 a.base) (extendComp hY Φ a) :=
   Restr.isCartesian_of_map (Restr.homMk_lift ..) (by
     rw [i.map_id]
-    exact lift_of_eqToHom a.over.symm (imageLeg_cart hY Φ _ (self_cart a)))
+    exact lift_of_eqToHom a.isOver.symm (imageLeg_cart hY Φ _ (self_cart a)))
 
 theorem extendComp_isIso (a : (restrBased i X).obj) : IsIso (extendComp hY Φ a) := by
   have := extendComp_cart hY Φ a

@@ -53,7 +53,7 @@ structure Restr (p : X ⥤ S) (i : C ⥤ S) where
   base : C
   /-- The object of `X`. -/
   pt : X
-  over : p.obj pt = i.obj base
+  isOver : p.obj pt = i.obj base
 
 namespace Restr
 
@@ -70,7 +70,7 @@ structure Hom (a b : Restr p i) where
 
 instance : Category (Restr p i) where
   Hom := Hom
-  id a := ⟨𝟙 _, 𝟙 _, by rw [i.map_id]; exact IsHomLift.id a.over⟩
+  id a := ⟨𝟙 _, 𝟙 _, by rw [i.map_id]; exact IsHomLift.id a.isOver⟩
   comp f g := ⟨f.base ≫ g.base, f.map ≫ g.map, by
     have := f.lift
     have := g.lift
@@ -146,8 +146,8 @@ theorem exists_cartesian {R T : C} (f : R ⟶ T) (b : Restr p i) (hb : b.base = 
     ∃ (a : Restr p i) (φ : a ⟶ b),
       (proj p i).IsCartesian f φ ∧ p.IsCartesian (i.map f) φ.map := by
   subst hb
-  let a : Restr p i := ⟨R, _, Functor.IsPreFibered.pullbackObj_proj b.over (i.map f)⟩
-  have h : p.IsCartesian (i.map f) (Functor.IsPreFibered.pullbackMap b.over (i.map f)) :=
+  let a : Restr p i := ⟨R, _, Functor.IsPreFibered.pullbackObj_proj b.isOver (i.map f)⟩
+  have h : p.IsCartesian (i.map f) (Functor.IsPreFibered.pullbackMap b.isOver (i.map f)) :=
     inferInstance
   exact ⟨a, homMk f rfl rfl _ h.toIsHomLift, isCartesian_of_map (homMk_lift ..) h, h⟩
 
@@ -193,21 +193,21 @@ def toBase (D : CartSection (proj p i) P) : CartSection p (P ⋙ Over.post i) wh
 /-- A gluing in the restriction gives a gluing in `X`. -/
 def toBaseGlue {D : CartSection (proj p i) P} (c : D.Glue) : (toBase D).Glue where
   pt := c.pt.pt
-  over := c.pt.over.trans (congrArg i.obj c.over)
+  isOver := c.pt.isOver.trans (congrArg i.obj c.isOver)
   leg a := (c.leg a).map
   cart a := isCartesian_map (c.cart a)
   w h := congrArg Hom.map (c.w h)
 
 /-- The object of the restriction given by a gluing in `X`. -/
 def ofBaseGlue {D : CartSection (proj p i) P} (c : (toBase D).Glue) : D.Glue where
-  pt := ⟨U, c.pt, c.over⟩
-  over := rfl
+  pt := ⟨U, c.pt, c.isOver⟩
+  isOver := rfl
   leg a := homMk (P.obj a).hom (D.over_left a) rfl (c.leg a) (c.cart a).toIsHomLift
   cart a := isCartesian_of_map (homMk_lift ..) (c.cart a)
   w {a b} h := hom_ext (f := (P.obj a).hom)
     (by
       have h1 := (D.cart h).toIsHomLift
-      have h2 := homMk_lift (P.obj b).hom (D.over_left b) (b := ⟨U, c.pt, c.over⟩)
+      have h2 := homMk_lift (P.obj b).hom (D.over_left b) (b := ⟨U, c.pt, c.isOver⟩)
         rfl (c.leg b) (c.cart b).toIsHomLift
       rw [← Over.w (P.map h)]
       infer_instance)
@@ -258,14 +258,14 @@ theorem gluesHom_iff : GluesHom (proj p i) P ↔ GluesHom p (P ⋙ Over.post i) 
     exact hom_ext (f := (P.obj a).hom) inferInstance (homMk_lift ..) (hψ.2 a)
   · have h0 : w.base = E' := hw
     obtain ⟨φ, ⟨hφ, eφ⟩, hu⟩ := h (toBase D) (toBaseGlue c) (i.map g)
-      (w.over.trans (congrArg i.obj h0)) (fun a => (β a).map)
+      (w.isOver.trans (congrArg i.obj h0)) (fun a => (β a).map)
       (fun a => by
         have := lift_map _ _ (hβ a)
         rwa [i.map_comp] at this)
       (fun k => congrArg Hom.map (hβw k))
-    refine ⟨homMk g c.over h0 φ hφ, ⟨homMk_lift .., fun a => ?_⟩, fun ψ hψ => ?_⟩
+    refine ⟨homMk g c.isOver h0 φ hφ, ⟨homMk_lift .., fun a => ?_⟩, fun ψ hψ => ?_⟩
     · have h1 := (c.cart a).toIsHomLift
-      have h2 := homMk_lift (a := c.pt) (b := w) g c.over h0 φ hφ
+      have h2 := homMk_lift (a := c.pt) (b := w) g c.isOver h0 φ hφ
       exact hom_ext (f := (P.obj a).hom ≫ g) inferInstance (hβ a) (eφ a)
     · exact hom_ext hψ.1 (homMk_lift ..)
         (hu ψ.map ⟨lift_map _ _ hψ.1, fun a => congrArg Hom.map (hψ.2 a)⟩)

@@ -120,7 +120,7 @@ theorem CartSection.over_left (D : CartSection p P) (a : I) :
 structure CartSection.Glue (D : CartSection p P) where
   /-- The object over `E`. -/
   pt : X
-  over : p.obj pt = E
+  isOver : p.obj pt = E
   /-- The cartesian arrows. -/
   leg : ∀ a, D.F.obj a ⟶ pt
   cart : ∀ a, p.IsCartesian (P.obj a).hom (leg a)
@@ -184,7 +184,7 @@ theorem GluesHom.isCartesian [p.IsFibered] (hP : GluesHom p P) {D : CartSection 
   have e : χ ≫ l = φ := lift_fac ..
   let c' : D.Glue :=
     { pt := Functor.IsPreFibered.pullbackObj hw g
-      over := Functor.IsPreFibered.pullbackObj_proj hw g
+      isOver := Functor.IsPreFibered.pullbackObj_proj hw g
       leg := fun a => c.leg a ≫ χ
       cart := fun a => by
         have := c.cart a
@@ -192,11 +192,11 @@ theorem GluesHom.isCartesian [p.IsFibered] (hP : GluesHom p P) {D : CartSection 
         rw [Category.assoc, e]
         exact h a
       w := fun k => by rw [← Category.assoc, c.w] }
-  obtain ⟨ψ, ⟨hψ, eψ⟩, -⟩ := hP D c' (𝟙 E) c.over c.leg
+  obtain ⟨ψ, ⟨hψ, eψ⟩, -⟩ := hP D c' (𝟙 E) c.isOver c.leg
     (fun a => by have := c.cart a; rw [Category.comp_id]; infer_instance) c.w
-  have h1 : χ ≫ ψ = 𝟙 _ := hP.ext c (g := 𝟙 E) inferInstance (IsHomLift.id c.over)
+  have h1 : χ ≫ ψ = 𝟙 _ := hP.ext c (g := 𝟙 E) inferInstance (IsHomLift.id c.isOver)
     fun a => by rw [← Category.assoc, Category.comp_id]; exact eψ a
-  have h2 : ψ ≫ χ = 𝟙 _ := hP.ext c' (g := 𝟙 E) (φ := ψ ≫ χ) inferInstance (IsHomLift.id c'.over)
+  have h2 : ψ ≫ χ = 𝟙 _ := hP.ext c' (g := 𝟙 E) (φ := ψ ≫ χ) inferInstance (IsHomLift.id c'.isOver)
     fun a => by rw [← Category.assoc, eψ a, Category.comp_id]
   let i : c.pt ≅ c'.pt := ⟨χ, ψ, h1, h2⟩
   have : p.IsHomLift (𝟙 E) i.hom := hχ
@@ -236,7 +236,7 @@ noncomputable def CartSection.ofObj [p.IsFibered] (P : I ⥤ Over E) {y : X} (hy
 noncomputable def CartSection.ofObjGlue [p.IsFibered] (P : I ⥤ Over E) {y : X}
     (hy : p.obj y = E) : (CartSection.ofObj P hy).Glue where
   pt := y
-  over := hy
+  isOver := hy
   leg a := Functor.IsPreFibered.pullbackMap hy (P.obj a).hom
   cart _ := inferInstance
   w {_ b} h := lift_fac (Functor.IsPreFibered.pullbackMap.IsCartesian hy (P.obj b).hom)
@@ -254,7 +254,7 @@ def CartSection.precomp {I' : Type u₄} [Category.{v₄} I'] (D : CartSection p
 def CartSection.Glue.precomp {I' : Type u₄} [Category.{v₄} I'] {D : CartSection p P} (c : D.Glue)
     (K : I' ⥤ I) : (D.precomp K).Glue where
   pt := c.pt
-  over := c.over
+  isOver := c.isOver
   leg a := c.leg (K.obj a)
   cart a := c.cart (K.obj a)
   w h := c.w (K.map h)
@@ -312,7 +312,7 @@ theorem CartSection.Glue.map_sliceLeg {a b : I} (h : a ⟶ b) (m : P.obj a ⟶ f
 /-- An object over `f` with a cartesian arrow to a glued object glues the section over `f`. -/
 noncomputable def CartSection.Glue.slice : (D.slice f).Glue where
   pt := z
-  over := IsHomLift.domain_eq p f.hom l
+  isOver := IsHomLift.domain_eq p f.hom l
   leg a := c.sliceLeg hl a.hom
   cart a := c.sliceLeg_cart hl a.hom
   w h := c.map_sliceLeg hl h.left _ _ (CostructuredArrow.w h)
@@ -330,8 +330,8 @@ object of `Q`, they are glued along `P`. -/
 theorem GluesHom.trans (hQ : GluesHom p Q) (hs : ∀ b, GluesHom p (slice P (Q.obj b)))
     (j : I ⥤ B) (θ : P ⟶ j ⋙ Q) : GluesHom p P := by
   intro D c E' g w hw β hβ hβw
-  let A := CartSection.ofObj Q c.over
-  let a : A.Glue := CartSection.ofObjGlue Q c.over
+  let A := CartSection.ofObj Q c.isOver
+  let a : A.Glue := CartSection.ofObjGlue Q c.isOver
   have H (b : B) := hs b (D.slice (Q.obj b)) (c.slice (a.cart b)) ((Q.obj b).hom ≫ g) hw
     (fun m => β m.left) (fun m => by
       have h1 := hβ m.left
@@ -378,7 +378,7 @@ theorem GluesObj.trans (hQ : GluesObj p Q) (hs : ∀ b, GluesHom p (slice P (Q.o
   have ζw (b : B) {i i' : I} (h : i ⟶ i') (m : P.obj i ⟶ Q.obj b) (n : P.obj i' ⟶ Q.obj b)
       (e : P.map h ≫ n = m) : D.F.map h ≫ ζ b i' n = ζ b i m :=
     (z b).w (CostructuredArrow.homMk h e : CostructuredArrow.mk m ⟶ CostructuredArrow.mk n)
-  have H {b b' : B} (h : b ⟶ b') := hs b _ (z b) (Q.map h).left (z b').over
+  have H {b b' : B} (h : b ⟶ b') := hs b _ (z b) (Q.map h).left (z b').isOver
     (fun m => ζ b' m.left (m.hom ≫ Q.map h))
     (fun m => (hζ b' m.left (m.hom ≫ Q.map h)).toIsHomLift)
     (fun k => ζw b' k.left _ _ (by rw [← Category.assoc, CostructuredArrow.w k]))
@@ -394,7 +394,7 @@ theorem GluesObj.trans (hQ : GluesObj p Q) (hs : ∀ b, GluesHom p (slice P (Q.o
         { obj := fun b => (z b).pt
           map := fun h => f h
           map_id := fun b => (hfu (𝟙 b) _ ⟨by
-              rw [Q.map_id]; exact IsHomLift.id (z b).over, fun m => by
+              rw [Q.map_id]; exact IsHomLift.id (z b).isOver, fun m => by
               rw [Category.comp_id, Q.map_id, Category.comp_id]
               rfl⟩).symm
           map_comp := fun {b b' b''} h k => (hfu (h ≫ k) _ ⟨by
@@ -409,7 +409,7 @@ theorem GluesObj.trans (hQ : GluesObj p Q) (hs : ∀ b, GluesHom p (slice P (Q.o
   obtain ⟨y⟩ := hQ Z
   exact ⟨{
     pt := y.pt
-    over := y.over
+    isOver := y.isOver
     leg := fun i => ζ (j.obj i) i (θ.app i) ≫ y.leg (j.obj i)
     cart := fun i => by
       have h1 := hζ (j.obj i) i (θ.app i)
@@ -435,7 +435,7 @@ theorem CartSection.map_preimage_w (D : CartSection p P) {a b i : I} (h : a ⟶ 
 noncomputable def CartSection.selfGlue (D : CartSection p P) (i : I) :
     ((D.precomp K).slice (P.obj i)).Glue where
   pt := D.F.obj i
-  over := by
+  isOver := by
     have := D.cart (𝟙 i)
     exact IsHomLift.codomain_eq p (P.map (𝟙 i)).left (D.F.map (𝟙 i))
   leg m := D.F.map (P.preimage m.hom)
@@ -463,14 +463,14 @@ theorem GluesObj.refine (hK : GluesObj p (K ⋙ P))
     (hs : ∀ i, GluesHom p (slice (K ⋙ P) (P.obj i))) : GluesObj p P := by
   intro D
   obtain ⟨y⟩ := hK (D.precomp K)
-  have H (i : I) := hs i _ (D.selfGlue K i) (P.obj i).hom y.over (fun m => y.leg m.left)
+  have H (i : I) := hs i _ (D.selfGlue K i) (P.obj i).hom y.isOver (fun m => y.leg m.left)
     (fun m => (y.leg_cart m.hom).toIsHomLift) (fun h => y.w h.left)
   choose f hf hfu using H
   have key (i : I) (d : J) (m : P.obj (K.obj d) ⟶ P.obj i) :
       D.F.map (P.preimage m) ≫ f i = y.leg d := (hf i).2 (CostructuredArrow.mk m)
   exact ⟨{
     pt := y.pt
-    over := y.over
+    isOver := y.isOver
     leg := f
     cart := fun i => (hs i).isCartesian (D.selfGlue K i) (hf i).1 fun m => by
       rw [(hf i).2 m]
@@ -586,8 +586,8 @@ theorem IsDescentStack.gluesHom_of_covers (hp : IsDescentStack p K) (hP : Covers
     rw [main hk hr e, main hk' hr' e']
   let R := sieveOf P (Over.mk (𝟙 E))
   have hR : R ∈ K E := hP (Over.mk (𝟙 E))
-  let A := CartSection.ofObj (p := p) (sieveDiagram R) c.over
-  let a : A.Glue := CartSection.ofObjGlue (sieveDiagram R) c.over
+  let A := CartSection.ofObj (p := p) (sieveDiagram R) c.isOver
+  let a : A.Glue := CartSection.ofObjGlue (sieveDiagram R) c.isOver
   have H (f : ObjectProperty.FullSubcategory (fun f : Over E => R f.hom)) :
       ∃ (i : I) (k : f.obj.left ⟶ (P.obj i).left), k ≫ (P.obj i).hom = f.obj.hom := by
     obtain ⟨i, m, k, hk⟩ := f.property
@@ -646,7 +646,7 @@ theorem IsDescentStack.gluesObj_of_covers (hp : IsDescentStack p K) (hP : Covers
   obtain ⟨i, m, k, hk⟩ := f.property
   have hk' : k ≫ (P.obj i).hom = f.obj.hom := by rw [← hk, ← Over.w m]; simp
   let n : f.obj ⟶ P.obj i := Over.homMk k hk'
-  have h0 : p.obj (D.F.obj i) = (P.obj i).left := (D.selfGlue (𝟭 I) i).over
+  have h0 : p.obj (D.F.obj i) = (P.obj i).left := (D.selfGlue (𝟭 I) i).isOver
   let l := Functor.IsPreFibered.pullbackMap h0 k
   have hl : p.IsCartesian k l := inferInstance
   let r := D.selfGlue (𝟭 I) i
@@ -656,7 +656,7 @@ theorem IsDescentStack.gluesObj_of_covers (hp : IsDescentStack p K) (hP : Covers
     Over.homMk m.hom.left
   exact ⟨{
     pt := _
-    over := IsHomLift.domain_eq p k l
+    isOver := IsHomLift.domain_eq p k l
     leg := fun m => r.sliceLeg (f := Over.mk k) hl (t m)
     cart := fun m => r.sliceLeg_cart (f := Over.mk k) hl (t m)
     w := fun {m m'} h => r.map_sliceLeg (f := Over.mk k) hl
