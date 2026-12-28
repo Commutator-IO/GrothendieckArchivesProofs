@@ -18,6 +18,10 @@ version 2 (https://hexagonmath.org/2612.04454v2). It bears on problem three of t
 lectures (1973, video `4gynb9uTEE4`, 2:03:54) and answers Question 8.1 of the companion article
 `docs/problem-three/article.tex`.
 
+For finite limits and all small colimits, the result was first announced by Zixuan He (12 December
+2026, doi:10.5281/zenodo.25123908); the record has since been deleted, only its abstract was read,
+and its argument, by an Ind-completion, is not the one used here.
+
 `D` is a class of small limits and colimits, without any exactness condition. A category is
 algebraic if it is obtained from a small set by a small sequence of steps (`IsDAlgebraic`).
 
