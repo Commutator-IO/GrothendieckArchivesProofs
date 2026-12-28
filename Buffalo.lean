@@ -164,8 +164,11 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02i
 public import Buffalo.AlgebraicGeometry.GroupesPart02k
 public import Buffalo.AlgebraicGeometry.GroupesPart02l
 public import Buffalo.AlgebraicGeometry.GroupesPart02m
+public import Buffalo.AlgebraicGeometry.GroupesPart02n
 public import Buffalo.AlgebraicGeometry.GroupesPart02p
 public import Buffalo.AlgebraicGeometry.GroupesPart02q
+public import Buffalo.AlgebraicGeometry.GroupesPart02r
+public import Buffalo.AlgebraicGeometry.GroupesPart02t
 public import Buffalo.AlgebraicGeometry.GroupesPart02zt
 public import Buffalo.AlgebraicGeometry.GroupesPart02zu
 public import Buffalo.AlgebraicGeometry.GroupesPart02zv
