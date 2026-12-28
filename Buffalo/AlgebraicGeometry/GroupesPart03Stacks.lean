@@ -54,7 +54,7 @@ theorem fst_mem (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange] {X
 
 /-! ## Topology -/
 
-/-- _3ULFIl_2Wis-8898 (2:28:18) [prop] In a quasi-compact scheme, supposed quasi-separated, the
+/-- 3ULFIl_2Wis-8898 (2:28:18) [prop] In a quasi-compact scheme, supposed quasi-separated, the
 connected component of a point is the intersection of the open and closed subsets containing it.
 (Quasi-separatedness, automatic for the group schemes over a field of the lecture, is an added
 hypothesis.) -/
@@ -75,7 +75,7 @@ theorem mem_irreducibleComponents_of_isIrreducible {X : Type*} [TopologicalSpace
   ⟨h, fun _ (hZ : IsIrreducible _) hle ↦
     hZ.isConnected.isPreconnected.subset_connectedComponent (hle mem_connectedComponent)⟩
 
-/-- _3ULFIl_2Wis-13937 (3:52:17) [prop] In a locally noetherian space, the connected components are
+/-- 3ULFIl_2Wis-13937 (3:52:17) [prop] In a locally noetherian space, the connected components are
 the irreducible components iff only one irreducible component passes through each point. -/
 @[buffalo "3ULFIl_2Wis-13937"]
 theorem connected_eq_irreducible_iff_locally {X : Type*} [TopologicalSpace X]
@@ -129,7 +129,7 @@ section Identity
 
 variable {k : Type u} [Field k] (G : Grp (Over (Spec (.of k))))
 
-/-- _3ULFIl_2Wis-18681 (5:11:21) [prop] For every group scheme `G` over a field (no finiteness),
+/-- 3ULFIl_2Wis-18681 (5:11:21) [prop] For every group scheme `G` over a field (no finiteness),
 `G⁰` is the underlying space of a closed subgroup scheme of `G`, flat over `G` (its structure sheaf
 is the induced one) and geometrically irreducible. -/
 @[buffalo "3ULFIl_2Wis-18681"]
@@ -139,7 +139,7 @@ theorem identity_subgroup : ∃ H : ClosedSubgroupScheme G,
   ⟨identityComponent k G, identityComponent_range k G, identityComponent_flat k G,
     identityComponent_geometricallyIrreducible k G⟩
 
-/-- _3ULFIl_2Wis-14933 (4:08:53) [prop] The connected component of the neutral element of a group
+/-- 3ULFIl_2Wis-14933 (4:08:53) [prop] The connected component of the neutral element of a group
 scheme over a field is irreducible and quasi-compact. -/
 @[buffalo "3ULFIl_2Wis-14933"]
 theorem identity_irreducible_compact :
@@ -231,7 +231,7 @@ theorem component_irreducible [LocallyOfFiniteType G.X.hom] (x : G.X.left) :
   rw [h6]
   exact ⟨hD.1.image _ π.continuous.continuousOn, hD.2.image π.continuous⟩
 
-/-- _3ULFIl_2Wis-13803 (3:50:03) [prop] **If `G` is locally of finite type over `k`, the connected
+/-- 3ULFIl_2Wis-13803 (3:50:03) [prop] **If `G` is locally of finite type over `k`, the connected
 components of `G` are its irreducible components.** -/
 @[buffalo "3ULFIl_2Wis-13803"]
 theorem components_eq_irreducibleComponents [LocallyOfFiniteType G.X.hom] :
@@ -246,7 +246,7 @@ theorem components_eq_irreducibleComponents [LocallyOfFiniteType G.X.hom] :
     have hsub := (hZ.1 : IsIrreducible Z).isConnected.isPreconnected.subset_connectedComponent hx
     exact ⟨x, le_antisymm (hZ.2 (component_irreducible G x).1 hsub) hsub⟩
 
-/-- _3ULFIl_2Wis-14933 (4:08:53) [prop] For `G` locally of finite type over a field, all the
+/-- 3ULFIl_2Wis-14933 (4:08:53) [prop] For `G` locally of finite type over a field, all the
 connected components are quasi-compact (and open). -/
 @[buffalo "3ULFIl_2Wis-14933"]
 theorem components_compact [LocallyOfFiniteType G.X.hom] (x : G.X.left) :
@@ -255,7 +255,7 @@ theorem components_compact [LocallyOfFiniteType G.X.hom] (x : G.X.left) :
 
 /-! ## Reduction over a perfect field -/
 
-/-- _3ULFIl_2Wis-13739 (3:48:59) [prop] If `k` is perfect, `G_red` is a closed subgroup scheme of
+/-- 3ULFIl_2Wis-13739 (3:48:59) [prop] If `k` is perfect, `G_red` is a closed subgroup scheme of
 `G`, geometrically reduced, and smooth if `G` is locally of finite type. (Geometric normality
 without finiteness is not proved.) -/
 @[buffalo "3ULFIl_2Wis-13739"]
@@ -283,7 +283,7 @@ theorem reduced_smooth [PerfectField k] :
   let _ : GrpObj (Over.mk H.carrier.X.hom) := H.carrier.grp
   exact smooth_of_grpObj H.carrier.X.hom
 
-/-- _3ULFIl_2Wis-18745 (5:12:25) [prop] Over a perfect field, `G⁰_red` is a closed subgroup scheme
+/-- 3ULFIl_2Wis-18745 (5:12:25) [prop] Over a perfect field, `G⁰_red` is a closed subgroup scheme
 of `G`, geometrically connected, and smooth if `G` is locally of finite type. (The assertions on the
 quotients `G/G⁰` and `G⁰/G⁰_red` are not proved here.) -/
 @[buffalo "3ULFIl_2Wis-18745"]
@@ -325,13 +325,13 @@ section Actions
 
 variable {k : Type u} [Field k]
 
-/-- _3ULFIl_2Wis-14253 (3:57:33) [prop] For *every* group scheme over a field, the composition law
+/-- 3ULFIl_2Wis-14253 (3:57:33) [prop] For *every* group scheme over a field, the composition law
 `G × G → G` is open. -/
 @[buffalo "3ULFIl_2Wis-14253"]
 theorem mul_isOpenMap_general (G : Over (Spec (.of k))) [GrpObj G] : IsOpenMap μ[G].left :=
   isOpenMap_mul G
 
-/-- _3ULFIl_2Wis-14392 (3:59:52) [prop] If `(g, x) ↦ (g x, x)` is an isomorphism `G × X ≅ X × X`,
+/-- 3ULFIl_2Wis-14392 (3:59:52) [prop] If `(g, x) ↦ (g x, x)` is an isomorphism `G × X ≅ X × X`,
 the action `G × X → X` is universally open and flat, and faithfully flat if `X ≠ ∅`. No finiteness
 is assumed on `G` or `X`. -/
 @[buffalo "3ULFIl_2Wis-14392"]

@@ -161,14 +161,14 @@ instance : (etalePoints k Ω).EssSurj where
 
 instance : (etalePoints k Ω).IsEquivalence where
 
-/-- _3ULFIl_2Wis-3644 (1:00:44) [thm] **The functor `X ↦ X(Ω)` is an equivalence from the category
+/-- 3ULFIl_2Wis-3644 (1:00:44) [thm] **The functor `X ↦ X(Ω)` is an equivalence from the category
 of étale `k`-schemes to that of discrete sets with a continuous action of `π = Gal(Ω/k)`**, for
 `Ω` a separable closure of `k`. No finiteness is assumed. -/
 @[buffalo "3ULFIl_2Wis-3644"]
 noncomputable def etaleEquiv : (Spec (.of k)).Etale ≌ PiSet Gal(Ω/k) :=
   (etalePoints k Ω).asEquivalence
 
-/-- _3ULFIl_2Wis-3706 (1:01:46) [prop] Finite limits of étale `k`-schemes exist, are computed in
+/-- 3ULFIl_2Wis-3706 (1:01:46) [prop] Finite limits of étale `k`-schemes exist, are computed in
 the category of all `k`-schemes, and correspond to the finite limits of the `π`-sets. -/
 @[buffalo "3ULFIl_2Wis-3706"]
 theorem etale_limits : HasFiniteLimits (Spec (.of k)).Etale ∧
@@ -176,7 +176,7 @@ theorem etale_limits : HasFiniteLimits (Spec (.of k)).Etale ∧
     PreservesFiniteLimits (etalePoints k Ω) :=
   ⟨inferInstance, inferInstance, inferInstance⟩
 
-/-- _3ULFIl_2Wis-3836 (1:03:56) [prop] **Arbitrary colimits of étale `k`-schemes exist, are computed
+/-- 3ULFIl_2Wis-3836 (1:03:56) [prop] **Arbitrary colimits of étale `k`-schemes exist, are computed
 in the category of all schemes, and correspond to the colimits of the discrete `π`-sets**, which
 are those of the underlying sets with action. -/
 @[buffalo "3ULFIl_2Wis-3836"]
