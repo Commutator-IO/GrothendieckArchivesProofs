@@ -28,7 +28,8 @@ in the sides only, which generate a subgroup of index `2`.
   has index `1` or `2`, and one more element gives everything; `lam_mem_iff`, `closure_side_lam`:
   for `n` even the half-turn around a line of the system is such an element, for `n` odd it is not;
 * `mem_sideGroup_of_chain`, `image_eq_sideGroup`: a circuit without a supersingular crossing keeps
-  the two classes of sides, so that the image is then this subgroup of index `2`.
+  the two classes of sides, so that the image is then this subgroup of index `2`;
+* `half_turn_three`: the half-turn around one of three lines, side by side.
 
 ## What the page asserts and does not justify
 
@@ -329,5 +330,26 @@ theorem image_eq_sideGroup {G : Subgroup (DihedralGroup (2 * n))} (h : ∀ t, si
   have e := (index_of_side_le h).resolve_left
     fun h1 => hne (top_le_iff.1 (Subgroup.index_eq_one.1 h1 ▸ hG))
   exact ⟨e, e ▸ hne⟩
+
+/-! ### Three lines: the half-turn around one of them, side by side -/
+
+/-- The names of the lines `0, 1, 2` on `D`, close to the line `0`, before the half-turn around it,
+between its two sweeps, and after. -/
+def names₃ : Fin 3 → Fin 6 → Fin 3 :=
+  ![![0, 1, 2, 0, 1, 2], ![1, 0, 2, 1, 0, 2], ![1, 2, 0, 1, 2, 0]]
+
+/-- The regions of the sides of `D`, in the double covering of the plane. -/
+def regions₃ (k : Fin 3) (t : Fin 6) (l : Fin 3) : ZMod 2 :=
+  ∑ s : Fin 6, if s < t ∧ names₃ k s = l then 1 else 0
+
+/-- **For three lines the two identifications differ.** The positions before and after the half-turn
+are on the two sides of the line `0`, and their sides have the same regions but for this line,
+exactly when the places are compared by the translation by `1`; the translation by `-(n - 1)`, which
+is `4` modulo `6`, matches the names of the lines only. -/
+@[montpellier "154, 57"]
+theorem half_turn_three :
+    (∀ c, (∀ t, regions₃ 2 t = regions₃ 0 (t + c) + Pi.single 0 1) ↔ c = 1) ∧
+      ∀ c, (∀ t, names₃ 2 t = names₃ 0 (t + c)) ↔ c = 1 ∨ c = 4 := by
+  decide
 
 end Grothendieck.Folder154Reflections
