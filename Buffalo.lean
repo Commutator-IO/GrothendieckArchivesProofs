@@ -478,6 +478,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart01v
 public import Buffalo.AlgebraicGeometry.GroupesPart01w
 public import Buffalo.AlgebraicGeometry.GroupesPart01x
 public import Buffalo.AlgebraicGeometry.GroupesPart02y
+public import Buffalo.AlgebraicGeometry.GroupesPart03zz
 public import Buffalo.Topology.SubtopoiCounterexample
 public import Buffalo.CategoryTheory.OppositeNotAccessible
 public import Buffalo.Topology.DenseSubtopos
