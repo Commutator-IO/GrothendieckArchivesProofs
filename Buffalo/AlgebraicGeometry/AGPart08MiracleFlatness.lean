@@ -20,9 +20,8 @@ Cohen–Macaulay. Then `f` is flat if and only if, for every `x` with image `y`,
 
 The dimensions in the criterion are those of the local rings. With the topological dimensions of
 `X`, `Y` and `X_y` at the points `x` and `y` (the lower bound of the dimensions of the
-neighbourhoods of the point) the equality fails for the affine line over a discrete valuation ring,
-which is flat, at a point of the generic fibre which is closed in `X`: the three dimensions are `2`,
-`0` and `1`.
+neighbourhoods of the point) the equality does not imply that `f` is flat if these dimensions are
+infinite: see `Buffalo.AG.Part08.cex_712`, in `AGPart08InfiniteDimensionCex`.
 
 ## Main results
 
