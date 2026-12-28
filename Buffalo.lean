@@ -98,6 +98,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07BundleQuotientsStacks
 public import Buffalo.AlgebraicGeometry.AGPart07BundleTwistStacks
 public import Buffalo.AlgebraicGeometry.AGPart07CoherentModules
+public import Buffalo.AlgebraicGeometry.AGPart07Doubled
 public import Buffalo.AlgebraicGeometry.AGPart07FieldStacks
 public import Buffalo.AlgebraicGeometry.AGPart07FiniteTypeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07GeneratedStacks
@@ -486,6 +487,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart01w
 public import Buffalo.AlgebraicGeometry.GroupesPart01x
 public import Buffalo.AlgebraicGeometry.GroupesPart02y
 public import Buffalo.AlgebraicGeometry.GroupesPart02zz
+public import Buffalo.AlgebraicGeometry.GroupesPart03DoubledCex
 public import Buffalo.AlgebraicGeometry.GroupesPart03zz
 public import Buffalo.Topology.SubtopoiCounterexample
 public import Buffalo.CategoryTheory.OppositeNotAccessible
