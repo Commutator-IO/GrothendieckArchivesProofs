@@ -157,7 +157,8 @@ variable (D : Type v) [SmallCategory D]
 
 /-- The left exact functors. For `D = Kᵒᵖ`, `K` being the category of the finitely presented rings,
 and for a topos `E`, they are the rings of `E`. -/
-abbrev LexFun (E : Type*) [Category* E] := ObjectProperty.FullSubcategory fun F : D ⥤ E => PreservesFiniteLimits F
+abbrev LexFun (E : Type*) [Category* E] :=
+  ObjectProperty.FullSubcategory fun F : D ⥤ E => PreservesFiniteLimits F
 
 variable {D} {E : Type w} [Category.{v} E]
 
