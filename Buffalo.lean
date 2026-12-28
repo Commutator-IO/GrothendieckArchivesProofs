@@ -437,4 +437,10 @@ public import Buffalo.CategoryTheory.UniverseAxiom
 public import Buffalo.Topology.RadonMeasures
 public import Buffalo.CategoryTheory.FlatInverseImage
 public import Buffalo.AlgebraicGeometry.ConstructibleSpectrum
+public import Buffalo.Topology.SubtopoiCounterexample
+public import Buffalo.CategoryTheory.OppositeNotAccessible
+public import Buffalo.Topology.DenseSubtopos
+public import Buffalo.Topology.LocallyConstantColimits
+public import Buffalo.CategoryTheory.SubtheoriesTopologies
+public import Buffalo.CategoryTheory.RingComponents
 @[expose] public section
