@@ -12,16 +12,16 @@ import Grothendieck.Attr
 /-!
 # Problem three for a small class of limits and colimits
 
-Let `D` be a small class of limits and colimits, for which the free constructions exist
-(hypothesis (H)), let `R` be a category of `Cat_D` and `i : I → R` a small family of objects. We
-prove that `i` is basic, that is, that `R` is obtained from the envelope of the set `I` by a
-transfinite sequence of steps, if and only if condition (G) holds: every strictly full subcategory
-of `R` which contains the image of `i` and is stable under the limits and colimits with shapes in
-`D` is `R` itself. The set `I` is not enlarged.
+Let `D` be a small class of limits and colimits, let `R` be a category of `Cat_D` and `i : I → R` a
+small family of objects. We prove that `i` is basic, that is, that `R` is obtained from the envelope
+of the set `I` by a transfinite sequence of steps, if and only if condition (G) holds: every
+strictly full subcategory of `R` which contains the image of `i` and is stable under the limits and
+colimits with shapes in `D` is `R` itself. The set `I` is not enlarged. The free constructions which
+are used exist, `D` being small (`hasRules_of_small`); hypothesis (H) is not needed.
 
 It follows that the product of a small family of algebraic theories with bases `I α` is algebraic
-with base `∐ I α`, and that the 2-limit of a small connected
-diagram of algebraic theories with base `I` is algebraic with base `I`.
+with base `∐ I α`, and that the 2-limit of a small connected diagram of algebraic theories with base
+`I` is algebraic with base `I`.
 
 The sequence is indexed by a regular cardinal greater than the shapes of `D`. Its steps adjoin
 alternately the arrows of `R` between the objects already constructed, and the equalities which
@@ -30,6 +30,8 @@ hold in `R`.
 ## Main results
 
 * `isDBasic_iff_conditionG`: the equivalence above;
+* `isDBasic_iff_conditionG_of_isSmall`, `exists_twoSum_isDBasic_of_isSmall`,
+  `exists_isTwoColimit_isDBasic_of_isSmall`: the same three statements without hypothesis (H);
 * `exists_twoSum_isDBasic`: the product of a small family of algebraic theories;
 * `exists_isTwoColimit_isDBasic`: the 2-limit of algebraic theories with a common base.
 
@@ -121,27 +123,27 @@ structure StageCond [OrderBot J] [SuccOrder J] (D : ShapeClass.{v, t}) (i : I �
   limit : Order.IsSuccLimit j → IsBicolimitD D (F ⋙ Slice.forget) c.pt.cat
     (coconeFunctor (F ⋙ Slice.forget) (Slice.forget.mapCocone c))
 
-variable [OrderBot J] [SuccOrder J] (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, v + 1} D)
+variable [OrderBot J] [SuccOrder J] (hD : D.IsSmall)
   [HasDLimits D R] (i : I → R) (τ : J → Bool)
 
-include hD hH
+include hD
 
 open TransfiniteFunctors in
-theorem exists_stageCond (j : J) (F : Set.Iio j ⥤ Slice R)
+theorem exists_stageCond_of_isSmall (j : J) (F : Set.Iio j ⥤ Slice R)
     (h : ∀ k (hk : k < j), StageCond D i τ k (lt (resIio hk F)) (top (resIio hk F))) :
     ∃ c, StageCond D i τ j F c := by
+  have hG : HasSmallRules.{t, v, v + 1} D := hasRules_of_small.{v, t, v + 1} hD
   by_cases hj : j = ⊥
   · subst hj
-    obtain ⟨S, _, b, hb⟩ := hH.envelope (Discrete I)
+    obtain ⟨S, _, b, hb, hS, -⟩ := exists_isEnvelope.{v, t, v + 1} hD (Discrete I)
     have := hb.hasDLimits
     obtain ⟨r, hr, ⟨e⟩⟩ := hb.exists_lift R (Discrete.functor i)
-    have hS : EssentiallySmall.{v} S := (hb.conditionG D).essentiallySmall hD
     refine ⟨⟨⟨Cat.of S, r⟩, ⟨fun k => (not_lt_bot k.property).elim,
       fun k => (not_lt_bot k.property).elim⟩⟩, ⟨‹_›, hr, hS⟩,
       fun k => (not_lt_bot k.property).elim, fun _ => ⟨b, hb, ⟨e⟩⟩,
       fun k => (not_lt_bot k.property).elim, fun hl => (hl.not_isMin isMin_bot).elim⟩
   by_cases hl : Order.IsSuccLimit j
-  · obtain ⟨c, h₁, h₂, h₃⟩ := exists_limit_stage hD hH F fun k => (h k.val k.property).good
+  · obtain ⟨c, h₁, h₂, h₃⟩ := exists_limit_stage_of_isSmall hD F fun k => (h k.val k.property).good
     exact ⟨c, h₁, h₂, fun e => (hj e).elim, fun k hk => by
       have := hl.succ_lt k.property
       exact (this.ne hk).elim, fun _ => h₃⟩
@@ -155,10 +157,10 @@ theorem exists_stageCond (j : J) (F : Set.Iio j ⥤ Slice R)
           (τ k = true → LiftsArrows m) ∧ (τ k = false → Identifies m) := by
       cases hτ : τ k with
       | true =>
-        obtain ⟨Y, m, h₁, h₂, h₃, h₄⟩ := exists_step_map hD hH (h k hk').good
+        obtain ⟨Y, m, h₁, h₂, h₃, h₄⟩ := exists_step_map_of_rules hG (h k hk').good
         exact ⟨Y, m, h₁, h₂, h₃, fun _ => h₄, by simp⟩
       | false =>
-        obtain ⟨Y, m, h₁, h₂, h₃, h₄⟩ := exists_step_eq hD hH (h k hk').good
+        obtain ⟨Y, m, h₁, h₂, h₃, h₄⟩ := exists_step_eq_of_rules hG (h k hk').good
         exact ⟨Y, m, h₁, h₂, h₃, by simp, fun _ => h₄⟩
     have hle (l : Set.Iio (Order.succ k)) : l ≤ k₀ :=
       (Order.lt_succ_iff_of_not_isMax hk).1 l.property
@@ -185,13 +187,13 @@ theorem exists_stageCond (j : J) (F : Set.Iio j ⥤ Slice R)
       exact ⟨h₃, h₄, h₅⟩
 
 /-- The theorem, for an index with the required properties. -/
-theorem isDBasic_of_index [OrderTop J] [WellFoundedLT J] (hJ : Order.IsSuccLimit (⊤ : J))
+theorem isDBasic_of_index_of_isSmall [OrderTop J] [WellFoundedLT J] (hJ : Order.IsSuccLimit (⊤ : J))
     (hL : ∀ (k : D.LimIndex) (a : D.limShape k → Set.Iio (⊤ : J)), ∃ m, ∀ j, a j ≤ m)
     (hM : ∀ (k : D.ColimIndex) (a : D.colimShape k → Set.Iio (⊤ : J)), ∃ m, ∀ j, a j ≤ m)
     (hτ : ∀ (b : Bool) (k : J), k < ⊤ → ∃ m, k ≤ m ∧ m < ⊤ ∧ τ m = b) (hi : ConditionG D i) :
     IsDBasic D i := by
   obtain ⟨Φ, hΦ⟩ := TransfiniteFunctors.exists_functor (J := J) (StageCond D i τ)
-    (exists_stageCond hD hH i τ)
+    (exists_stageCond_of_isSmall hD i τ)
   obtain ⟨b, hb, ⟨e⟩⟩ := (hΦ ⊥).base rfl
   let F : Set.Iio (⊤ : J) ⥤ Slice R := (Set.principalSegIio ⊤).monotone.functor ⋙ Φ
   let c : Cocone F := (Set.principalSegIio ⊤).cocone Φ
@@ -239,6 +241,32 @@ theorem isDBasic_of_index [OrderTop J] [WellFoundedLT J] (hJ : Order.IsSuccLimit
 
 end Chain
 
+section Chain
+
+variable {J : Type v} [LinearOrder J] {D : ShapeClass.{v, t}} {R : Type (v + 1)} [Category.{v} R]
+  {I : Type v} [OrderBot J] [SuccOrder J] (hD : D.IsSmall) (hH : HypothesisH.{v, t, v, v + 1} D)
+  [HasDLimits D R] (i : I → R) (τ : J → Bool)
+
+include hD hH
+
+open TransfiniteFunctors in
+theorem exists_stageCond (j : J) (F : Set.Iio j ⥤ Slice R)
+    (h : ∀ k (hk : k < j), StageCond D i τ k (lt (resIio hk F)) (top (resIio hk F))) :
+    ∃ c, StageCond D i τ j F c :=
+  have _ := hH
+  exists_stageCond_of_isSmall hD i τ j F h
+
+/-- The theorem, for an index with the required properties. -/
+theorem isDBasic_of_index [OrderTop J] [WellFoundedLT J] (hJ : Order.IsSuccLimit (⊤ : J))
+    (hL : ∀ (k : D.LimIndex) (a : D.limShape k → Set.Iio (⊤ : J)), ∃ m, ∀ j, a j ≤ m)
+    (hM : ∀ (k : D.ColimIndex) (a : D.colimShape k → Set.Iio (⊤ : J)), ∃ m, ∀ j, a j ≤ m)
+    (hτ : ∀ (b : Bool) (k : J), k < ⊤ → ∃ m, k ≤ m ∧ m < ⊤ ∧ τ m = b) (hi : ConditionG D i) :
+    IsDBasic D i :=
+  have _ := hH
+  isDBasic_of_index_of_isSmall hD i τ hJ hL hM hτ hi
+
+end Chain
+
 /-! ## The index -/
 
 section Index
@@ -275,11 +303,13 @@ theorem exists_alternate {J : Type v} [LinearOrder J] [SuccOrder J] [WellFounded
 
 end Index
 
-/-- **Problem three for a small class.** For a small class `D` and under hypothesis (H), a small
-family `i : I → R` of objects of a category of `Cat_D` is basic if and only if it satisfies
-condition (G). -/
-theorem isDBasic_iff_conditionG {D : ShapeClass.{v, t}} (hD : D.IsSmall)
-    (hH : HypothesisH.{v, t, v, v + 1} D) {R : Type (v + 1)} [Category.{v} R] [HasDLimits D R]
+/-- 4gynb9uTEE4-7434 (2:03:54) [q, partial] **Problem three for a small class, without hypothesis
+(H).** If the classes `D'` and `D''` are small, a small family `i : I → R` of objects of a category
+of `Cat_D` is basic if and only if it satisfies condition (G). The arrows of the categories are in
+`Type v` and their objects in `Type (v + 1)`. -/
+@[buffalo "4gynb9uTEE4-7434"]
+theorem isDBasic_iff_conditionG_of_isSmall {D : ShapeClass.{v, t}} (hD : D.IsSmall)
+    {R : Type (v + 1)} [Category.{v} R] [HasDLimits D R]
     {I : Type v} (i : I → R) : IsDBasic D i ↔ ConditionG D i := by
   refine ⟨fun h => h.conditionG D, fun hi => ?_⟩
   obtain ⟨κ, hκ, h₁, h₂⟩ := exists_regular hD
@@ -298,10 +328,65 @@ theorem isDBasic_iff_conditionG {D : ShapeClass.{v, t}} (hD : D.IsSmall)
       obtain ⟨c, hc⟩ := hlt a
       exact hb.2 (WithTop.coe_lt_coe.2 hc) (WithTop.coe_lt_top c)
   obtain ⟨τ, hτ⟩ := exists_alternate hJ
-  exact isDBasic_of_index hD hH i τ hJ (fun k a => exists_bound hκ (h₁ k) a)
+  exact isDBasic_of_index_of_isSmall hD i τ hJ (fun k a => exists_bound hκ (h₁ k) a)
     (fun k a => exists_bound hκ (h₂ k) a) hτ hi
 
+/-- **Problem three for a small class.** For a small class `D` and under hypothesis (H), a small
+family `i : I → R` of objects of a category of `Cat_D` is basic if and only if it satisfies
+condition (G). Hypothesis (H) is not used: see `isDBasic_iff_conditionG_of_isSmall`. -/
+theorem isDBasic_iff_conditionG {D : ShapeClass.{v, t}} (hD : D.IsSmall)
+    (hH : HypothesisH.{v, t, v, v + 1} D) {R : Type (v + 1)} [Category.{v} R] [HasDLimits D R]
+    {I : Type v} (i : I → R) : IsDBasic D i ↔ ConditionG D i :=
+  have _ := hH
+  isDBasic_iff_conditionG_of_isSmall hD i
+
 /-! ## Products and 2-limits of algebraic theories -/
+
+/-- PqCQM3Pcl6Q-33138 (9:12:18) [def] Rule 4: for a small class `D`, the product of a small family
+of algebraic theories with bases `i α : I α → R α` is an algebraic theory with base `∐ I α`: it is
+represented by the 2-sum `X` of the `R α` in `Cat_D`, and the family of the images in `X` of the
+objects of all the bases is basic. This is `exists_twoSum_isDBasic` without hypothesis (H). -/
+@[buffalo "PqCQM3Pcl6Q-33138"]
+theorem exists_twoSum_isDBasic_of_isSmall {D : ShapeClass.{v, t}} (hD : D.IsSmall)
+    {ι : Type v} (R : ι → Type (v + 1))
+    [∀ α, Category.{v} (R α)] [hR : ∀ α, HasDLimits D (R α)] {I : ι → Type v}
+    (i : ∀ α, I α → R α) (hi : ∀ α, IsDBasic D (i α)) :
+    ∃ (X : Type (v + 1)) (_ : Category.{v} X) (G : Grothendieck (famDiagram R) ⥤ X)
+      (hG : IsPseudoCoconeD D (famDiagram R) G), HasDLimits D X ∧
+        (∀ (C : Type (v + 1)) [Category.{v} C] [HasDLimits D C],
+          (famRestrict hG C).IsEquivalence) ∧
+            IsDBasic D (fun x : Σ α, I α => (famInc G x.1).obj (i x.1 x.2)) := by
+  have (k : Discrete ι) : HasDLimits D ((famDiagram R).obj k) := hR k.as
+  have (k : Discrete ι) : EssentiallySmall.{v} ((famDiagram R).obj k) :=
+    ((hi k.as).conditionG D).essentiallySmall hD
+  obtain ⟨X, _, G, h, -⟩ := exists_isBicolimitD.{v, t, v + 1} hD (famDiagram R)
+  have := h.hasDLimits
+  have hG := h.conditionG_sigma (fun k => i k.as) fun k => (hi k.as).conditionG
+  exact ⟨X, _, G, h.isPseudoCocone, this, fun C _ _ => isTwoSum_isEquivalence h C,
+    (isDBasic_iff_conditionG_of_isSmall hD _).2 fun P hP hI =>
+      hG P hP fun x => hI ⟨x.1.as, x.2⟩⟩
+
+/-- 4gynb9uTEE4-7050 (1:57:30) [prop] For a small class `D`, let `Φ` be a small connected diagram of
+algebraic theories (a filtered one, for instance) with the same base `I`: there are basic families
+`i k : I → Φ(k)`, and the transition functors transform `i k` into `i l`, up to isomorphism. Then
+the 2-limit of these theories is an algebraic theory with base `I`: it is represented by the
+2-colimit `X`, and the family `I → X` is basic, for every `k`. This is
+`exists_isTwoColimit_isDBasic` without hypothesis (H). -/
+@[buffalo "4gynb9uTEE4-7050"]
+theorem exists_isTwoColimit_isDBasic_of_isSmall {D : ShapeClass.{v, t}} (hD : D.IsSmall)
+    {K : Type v} [SmallCategory K] [IsConnected K]
+    (Φ : K ⥤ Cat.{v, v + 1}) [∀ k, HasDLimits D (Φ.obj k)]
+    (hΦ : ∀ {k l : K} (f : k ⟶ l), IsDFunctor D (Φ.map f).toFunctor) {I : Type v}
+    (i : ∀ k, I → Φ.obj k) (hi : ∀ k, IsDBasic D (i k))
+    (c : ∀ {k l : K} (f : k ⟶ l) (x : I), Nonempty ((Φ.map f).toFunctor.obj (i k x) ≅ i l x)) :
+    ∃ (X : Type (v + 1)) (_ : Category.{v} X)
+      (ξ : CartesianSections (cohomPseudo D Φ.toPseudofunctor' hΦ X)),
+      IsTwoColimit X ξ ∧ ∀ k, IsDBasic D (fun x => (ξ.obj.obj (.op k)).obj.obj (i k x)) := by
+  have (k : K) : EssentiallySmall.{v} (Φ.obj k) := ((hi k).conditionG D).essentiallySmall hD
+  obtain ⟨X, _, G, h, -⟩ := exists_isBicolimitD.{v, t, v + 1} hD Φ
+  have := h.hasDLimits
+  exact ⟨X, _, _, h.isTwoColimit hΦ, fun k => (isDBasic_iff_conditionG_of_isSmall hD _).2
+    (conditionG_common_base h i (fun k => (hi k).conditionG) c k)⟩
 
 /-- PqCQM3Pcl6Q-33138 (9:12:18) [def] Rule 4: for a small class `D` and under hypothesis (H), the
 product of a small family of algebraic theories with bases `i α : I α → R α` is an algebraic theory
