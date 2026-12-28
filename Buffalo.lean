@@ -514,4 +514,5 @@ public import Buffalo.CategoryTheory.ToposFiniteDiagrams
 public import Buffalo.CategoryTheory.RingsOverSheaf
 public import Buffalo.CategoryTheory.RingsOverSheafFactor
 public import Buffalo.CategoryTheory.RingsOverSheafIdempotents
+public import Buffalo.CategoryTheory.RingsLocallyComponents
 @[expose] public section
