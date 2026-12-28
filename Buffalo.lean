@@ -569,4 +569,5 @@ public import Buffalo.CategoryTheory.SmallClassBasic
 public import Buffalo.CategoryTheory.BandedGerbes
 public import Buffalo.CategoryTheory.AbelianBandedGerbes
 public import Buffalo.CategoryTheory.NeutralGerbe
+public import Buffalo.CategoryTheory.TorsorGerbe
 @[expose] public section
