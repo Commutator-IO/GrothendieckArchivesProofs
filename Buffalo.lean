@@ -578,4 +578,5 @@ public import Buffalo.Topology.CoveringProGroup
 public import Buffalo.Topology.ProGroupCoverings
 public import Buffalo.CategoryTheory.CartesianGluing
 public import Buffalo.CategoryTheory.StackRestriction
+public import Buffalo.CategoryTheory.StackRestrictionHom
 @[expose] public section
