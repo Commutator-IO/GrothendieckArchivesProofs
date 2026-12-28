@@ -127,6 +127,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07TwistFunctorStacks
 public import Buffalo.AlgebraicGeometry.AGPart07TwoChartGluing
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeStacks
+public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleCompositionCexStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleCompositionStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleFiniteTypeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmplePowersStacks
