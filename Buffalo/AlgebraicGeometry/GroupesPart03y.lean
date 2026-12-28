@@ -15,12 +15,14 @@ import Grothendieck.Attr
 /-!
 # Buffalo, algebraic groups, Part 03 (y): geometric regularity and smoothness
 
-Entries `3ULFIl_2Wis-9541`, `-10920`, `-11314` and `-13091` of `docs/buffalo-groupes/index.tex`.
-`X` is locally of finite type over a field `k`.
+Entries `3ULFIl_2Wis-9541`, `-10920`, `-10989`, `-11054`, `-11314` and `-13091` of
+`docs/buffalo-groupes/index.tex`. `X` is locally of finite type over a field `k`.
 
 ## Main results
 
 * `geomRegularAt_iff_smooth`: geometric regularity at a point is smoothness at the point.
+* `geomRegularAt_of_separable`, `geomRegularAt_iff_etale_affineSpace`: regular points with separable
+  residue field, and the Jacobian criterion.
 * `smooth_iff_geomRegular`, `isSmoothGR_iff`: smooth means geometrically regular.
 * `grp_smooth_tfae`: for a group scheme locally of finite type, geometrically reduced, geometrically
   normal and smooth are equivalent.
@@ -69,6 +71,24 @@ theorem geomRegularAt_iff_smooth (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f
   refine ((geometricallyRegularAt_tfae k X f x).out 1 2).symm.trans
     ((isGeometricallyRegularAt_iff_smoothAt f x).trans
       (exists_congr fun U ↦ and_congr_right fun _ ↦ smooth_resLE_top_iff f U))
+
+/-- 3ULFIl_2Wis-10989 (3:03:09) [prop] **If `X` is locally of finite type over `k` and regular at
+`x`, with residue field separable over `k`, then `X` is geometrically regular at `x`.** -/
+@[buffalo "3ULFIl_2Wis-10989"]
+theorem geomRegularAt_of_separable (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : X)
+    (h : IsRegularLocalRing (X.presheaf.stalk x))
+    (hs : letI := (Spec.preimage (X.fromSpecResidueField x ≫ f)).hom.toAlgebra
+      Algebra.IsTranscendentalSeparable k (X.residueField x)) : GeomRegularAt f x :=
+  (geomRegularAt_iff_smooth f x).2 (smooth_near_of_separable f x h hs)
+
+/-- 3ULFIl_2Wis-11054 (3:04:14) [thm] **Jacobian criterion**: `X`, locally of finite type over `k`,
+is geometrically regular at `x` iff an open neighbourhood of `x` is étale over an affine space. -/
+@[buffalo "3ULFIl_2Wis-11054"]
+theorem geomRegularAt_iff_etale_affineSpace (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : X) :
+    GeomRegularAt f x ↔
+      ∃ (n : ℕ) (U : X.Opens) (π : U.toScheme ⟶ 𝔸(ULift.{u} (Fin n); Spec (.of k))),
+        x ∈ U ∧ Etale π ∧ π ≫ (𝔸(ULift.{u} (Fin n); Spec (.of k)) ↘ Spec (.of k)) = U.ι ≫ f :=
+  (geomRegularAt_iff_smooth f x).trans (smooth_near_iff_etale_affineSpace f x)
 
 /-- 3ULFIl_2Wis-9541 (2:39:01) [def] **`X` is smooth over `k` iff it is geometrically regular** (`X`
 locally of finite type). -/
