@@ -182,6 +182,8 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02s
 public import Buffalo.AlgebraicGeometry.GroupesPart02t
 public import Buffalo.AlgebraicGeometry.GroupesPart02u
 public import Buffalo.AlgebraicGeometry.GroupesPart02v
+public import Buffalo.AlgebraicGeometry.GroupesPart02za
+public import Buffalo.AlgebraicGeometry.GroupesPart02zb
 public import Buffalo.AlgebraicGeometry.GroupesPart02zt
 public import Buffalo.AlgebraicGeometry.GroupesPart02zu
 public import Buffalo.AlgebraicGeometry.GroupesPart02zv
