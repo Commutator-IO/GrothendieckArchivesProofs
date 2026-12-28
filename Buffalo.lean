@@ -372,4 +372,5 @@ public import Buffalo.CategoryTheory.StructuredStack
 public import Buffalo.CategoryTheory.TorsorsStack
 public import Buffalo.Topology.FibreSpacesStack
 public import Buffalo.Topology.StackExamples
+public import Buffalo.Topology.SheafTorsorClasses
 @[expose] public section
