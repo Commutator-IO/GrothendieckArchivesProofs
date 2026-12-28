@@ -162,6 +162,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09AmplePullbackExample
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
 public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
+public import Buffalo.AlgebraicGeometry.AGPart09DirectImageDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09EffectiveClasses
 public import Buffalo.AlgebraicGeometry.AGPart09EffectiveDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09FamilyDescent
@@ -172,6 +173,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09NormAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormVaryingStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NotUniversallyEffective
+public import Buffalo.AlgebraicGeometry.AGPart09PairDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuasiProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientGroupSheaf
@@ -504,4 +506,6 @@ public import Buffalo.CategoryTheory.ToposStrictlyLocal
 public import Buffalo.CategoryTheory.FilteredLexColimit
 public import Buffalo.CategoryTheory.CocartesianFractions
 public import Buffalo.CategoryTheory.ToposTwoColimitGenerates
+public import Buffalo.CategoryTheory.PseudoToposLocal
+public import Buffalo.CategoryTheory.PseudoToposEnvelope
 @[expose] public section
