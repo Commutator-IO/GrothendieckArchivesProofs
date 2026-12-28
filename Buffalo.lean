@@ -441,4 +441,5 @@ public import Buffalo.Topology.MeromorphicSheaf
 public import Buffalo.Topology.DistributionsSheaf
 public import Buffalo.CategoryTheory.LocallyFreeTopos
 public import Buffalo.CategoryTheory.LocallyFreeClassify
+public import Buffalo.CategoryTheory.FlatIdeals
 @[expose] public section
