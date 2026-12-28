@@ -31,7 +31,7 @@ a monoid scheme of finite presentation whose left translations are monomorphisms
   isomorphism.
 * `exists_grpObj_of_leftCancel`: a left cancellative monoid scheme of finite presentation is a
   group.
-* `exists_grpObj_of_mono`: a monoid scheme of finite presentation which embeds in a group is a
+* `exists_grpObj_of_mono_group`: a monoid scheme of finite presentation which embeds in a group is a
   group.
 
 ## References
@@ -280,7 +280,7 @@ theorem exists_grpObj_of_leftCancel
 /-- _lTf_L0yvrU-25126 (6:58:46) [prop] **A monoid scheme of finite presentation over `S` which
 embeds in a group is a group.** -/
 @[buffalo "_lTf_L0yvrU-25126"]
-theorem exists_grpObj_of_mono {G : Over S} [GrpObj G] (i : M ⟶ G) [IsMonHom i] [Mono i] :
+theorem exists_grpObj_of_mono_group {G : Over S} [GrpObj G] (i : M ⟶ G) [IsMonHom i] [Mono i] :
     ∃ g : GrpObj M, g.toMonObj = ‹MonObj M› :=
   exists_grpObj_of_leftCancel M fun x y z h ↦ by
     have h4 := congr($h ≫ i)
