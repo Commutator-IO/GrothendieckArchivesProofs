@@ -201,7 +201,7 @@ variable {D : ShapeClass.{w, w + 1}} {A : Type w} [SmallCategory A]
 /-- The conditions `S`, for a subclass of `D` which contains the shapes of `S`. -/
 def Spec.restrict (S : Spec.{w, w + 1, w, w, ℓ} D A) {a : Set D.LimIndex} {b : Set D.ColimIndex}
     (ha : ∀ l, S.ax.shapeL l ∈ a) (hb : ∀ m, S.ax.shapeM m ∈ b) :
-    Spec.{w, w + 1, w, w, ℓ} (D.sub a b) A where
+    Spec.{w, w + 1, w, w, ℓ} (D.subset a b) A where
   ax := { L := S.ax.L
           shapeL := fun l => ⟨S.ax.shapeL l, ha l⟩
           diagL := S.ax.diagL
@@ -221,23 +221,23 @@ theorem Spec.isModel_restrict_iff (S : Spec.{w, w + 1, w, w, ℓ} D A) {a : Set 
 variable {S : Spec.{w, w + 1, w, w, ℓ} D A} {C : Type (w + 1)} [Category.{w + 1} C] {i : A ⥤ C}
 
 variable (S i) in
-/-- The initial model of `S` for a small subclass `D.sub a b` of `D`, with its comparison `t` with
-the universal model `i : A ⥤ C` for `D`. -/
+/-- The initial model of `S` for a small subclass `D.subset a b` of `D`, with its comparison `t`
+with the universal model `i : A ⥤ C` for `D`. -/
 structure Stage (a : Set D.LimIndex) (b : Set D.ColimIndex) where
-  small : (D.sub a b).IsSmall
+  small : (D.subset a b).IsSmall
   memL (l : S.ax.L) : S.ax.shapeL l ∈ a
   memM (m : S.ax.M) : S.ax.shapeM m ∈ b
   /-- The initial model for the subclass. -/
   E : Type w
   [cat : SmallCategory E]
   /-- Its chosen limits. -/
-  e : Choice (D.sub a b) E
+  e : Choice (D.subset a b) E
   /-- The functor from `A`. -/
   j : A ⥤ E
   init : IsInitialModel (S.restrict memL memM) e j
   /-- The comparison. -/
   t : E ⥤ C
-  isDFunctor : IsDFunctor (D.sub a b) t
+  isDFunctor : IsDFunctor (D.subset a b) t
   /-- The comparison extends `i`. -/
   iso : j ⋙ t ≅ i
 
@@ -245,10 +245,11 @@ attribute [instance] Stage.cat
 
 variable {a a' : Set D.LimIndex} {b b' : Set D.ColimIndex}
 
-theorem IsBigModel.nonempty_stage (h : IsBigModel S i) (hs : (D.sub a b).IsSmall)
-    (ha : ∀ l, S.ax.shapeL l ∈ a) (hb : ∀ m, S.ax.shapeM m ∈ b) : Nonempty (Stage S i a b) := by
+theorem IsBigModel.nonempty_stage (h : IsBigModel S i) (hs : (D.subset a b).IsSmall)
+    (ha : ∀ l, S.ax.shapeL l ∈ a) (hb : ∀ m, S.ax.shapeM m ∈ b) :
+    Nonempty (Stage S i a b) := by
   obtain ⟨E, _, e, j, hj⟩ := exists_initial_model (S.restrict ha hb) hs
-  have := h.hasDLimits.sub (a := a) (b := b)
+  have := h.hasDLimits.subset (a := a) (b := b)
   obtain ⟨t, ht, ⟨c⟩⟩ := (hj.isUniversalFor hs C).exists_lift i
     ((S.isModel_restrict_iff ha hb).2 h.isModel)
   exact ⟨⟨hs, ha, hb, E, e, j, hj, t, ht, c⟩⟩
@@ -266,13 +267,13 @@ theorem Stage.full_faithful (T : Stage S i a b) (h : IsBigModel S i) :
 theorem Stage.essImage_le (T : Stage S i a b) (T' : Stage S i a' b') (h : IsBigModel S i)
     (ha : a ⊆ a') (hb : b ⊆ b') : T.t.essImage ≤ T'.t.essImage := by
   have hE := T'.e.hasDLimits
-  have ht : IsDFunctor (D.sub a b) T'.t :=
+  have ht : IsDFunctor (D.subset a b) T'.t :=
     ⟨fun k => T'.isDFunctor.1 ⟨k.val, ha k.property⟩,
       fun k => T'.isDFunctor.2 ⟨k.val, hb k.property⟩⟩
-  have : HasDLimits (D.sub a b) T'.E :=
+  have : HasDLimits (D.subset a b) T'.E :=
     ⟨fun k => hE.hasLimitsOfShape ⟨k.val, ha k.property⟩,
       fun k => hE.hasColimitsOfShape ⟨k.val, hb k.property⟩⟩
-  have := h.hasDLimits.sub (a := a) (b := b)
+  have := h.hasDLimits.subset (a := a) (b := b)
   obtain ⟨r, hr, ⟨c⟩⟩ := (T.init.isUniversalFor T.small T'.E).exists_lift T'.j
     ((S.isModel_restrict_iff T.memL T.memM).2
       ((S.isModel_restrict_iff T'.memL T'.memM).1 T'.init.isModel))
@@ -281,13 +282,13 @@ theorem Stage.essImage_le (T : Stage S i a b) (T' : Stage S i a' b') (h : IsBigM
   rintro X ⟨x, ⟨u⟩⟩
   exact ⟨r.obj x, ⟨τ.app x ≪≫ u⟩⟩
 
-theorem sub_isSmall_iUnion {κ : Type w} {α : κ → Set D.LimIndex} {β : κ → Set D.ColimIndex}
-    (h : ∀ k, (D.sub (α k) (β k)).IsSmall) : (D.sub (⋃ k, α k) (⋃ k, β k)).IsSmall :=
+theorem subset_isSmall_iUnion {κ : Type w} {α : κ → Set D.LimIndex} {β : κ → Set D.ColimIndex}
+    (h : ∀ k, (D.subset (α k) (β k)).IsSmall) : (D.subset (⋃ k, α k) (⋃ k, β k)).IsSmall :=
   ⟨have (k : κ) : Small.{w} (α k) := (h k).1; small_iUnion α,
     have (k : κ) : Small.{w} (β k) := (h k).2; small_iUnion β⟩
 
-theorem sub_isSmall_union (h : (D.sub a b).IsSmall) (h' : (D.sub a' b').IsSmall) :
-    (D.sub (a ∪ a') (b ∪ b')).IsSmall :=
+theorem subset_isSmall_union (h : (D.subset a b).IsSmall) (h' : (D.subset a' b').IsSmall) :
+    (D.subset (a ∪ a') (b ∪ b')).IsSmall :=
   ⟨have : Small.{w} a := h.1; have : Small.{w} a' := h'.1; small_union a a',
     have : Small.{w} b := h.2; have : Small.{w} b' := h'.2; small_union b b'⟩
 
@@ -299,14 +300,15 @@ def Reached (S : Spec.{w, w + 1, w, w, ℓ} D A) : ObjectProperty C := fun X =>
 /-- A small family of objects which come from stages comes from one stage, which can be chosen
 larger than any given small subclass. -/
 theorem IsBigModel.exists_stage_of_reached (h : IsBigModel S i) [Small.{w} S.ax.L]
-    [Small.{w} S.ax.M] (hs : (D.sub a b).IsSmall) {κ : Type w} {X : κ → C}
+    [Small.{w} S.ax.M] (hs : (D.subset a b).IsSmall) {κ : Type w} {X : κ → C}
     (hX : ∀ k, Reached i S (X k)) :
     ∃ (a' : Set D.LimIndex) (b' : Set D.ColimIndex) (T : Stage S i a' b'), a ⊆ a' ∧ b ⊆ b' ∧
       ∀ k, T.t.essImage (X k) := by
   choose α β T hT using hX
-  have h₀ : (D.sub (Set.range S.ax.shapeL) (Set.range S.ax.shapeM)).IsSmall :=
+  have h₀ : (D.subset (Set.range S.ax.shapeL) (Set.range S.ax.shapeM)).IsSmall :=
     ⟨small_range _, small_range _⟩
-  have h₁ := sub_isSmall_union (sub_isSmall_union hs h₀) (sub_isSmall_iUnion fun k => (T k).small)
+  have h₁ := subset_isSmall_union (subset_isSmall_union hs h₀)
+    (subset_isSmall_iUnion fun k => (T k).small)
   obtain ⟨T'⟩ := h.nonempty_stage h₁ (fun l => .inl (.inr ⟨l, rfl⟩)) fun m => .inl (.inr ⟨m, rfl⟩)
   exact ⟨_, _, T', fun _ hx => .inl (.inl hx), fun _ hx => .inl (.inl hx), fun k =>
     (T k).essImage_le T' h (fun _ hx => .inr (Set.mem_iUnion.2 ⟨k, hx⟩))
@@ -315,21 +317,21 @@ theorem IsBigModel.exists_stage_of_reached (h : IsBigModel S i) [Small.{w} S.ax.
 /-- Every object comes from a stage. -/
 theorem IsBigModel.reached (h : IsBigModel S i) [Small.{w} S.ax.L] [Small.{w} S.ax.M] (X : C) :
     Reached i S X := by
-  have hsing (k : D.LimIndex) : (D.sub {k} ∅).IsSmall :=
+  have hsing (k : D.LimIndex) : (D.subset {k} ∅).IsSmall :=
     ⟨inferInstanceAs (Small.{w} ({k} : Set _)), inferInstanceAs (Small.{w} (∅ : Set _))⟩
-  have hsing' (k : D.ColimIndex) : (D.sub ∅ {k}).IsSmall :=
+  have hsing' (k : D.ColimIndex) : (D.subset ∅ {k}).IsSmall :=
     ⟨inferInstanceAs (Small.{w} (∅ : Set _)), inferInstanceAs (Small.{w} ({k} : Set _))⟩
   refine h.conditionG (Reached i S) ⟨?_⟩ (fun x => ?_) (fun k => ⟨?_⟩) (fun k => ⟨?_⟩) X
   · rintro X Y u ⟨a, b, T, hT⟩
     exact ⟨a, b, T, T.t.essImage.prop_of_iso u hT⟩
-  · have h₀ : (D.sub (Set.range S.ax.shapeL) (Set.range S.ax.shapeM)).IsSmall :=
+  · have h₀ : (D.subset (Set.range S.ax.shapeL) (Set.range S.ax.shapeM)).IsSmall :=
       ⟨small_range _, small_range _⟩
     obtain ⟨T⟩ := h.nonempty_stage h₀ (fun l => ⟨l, rfl⟩) fun m => ⟨m, rfl⟩
     exact ⟨_, _, T, T.j.obj x, ⟨T.iso.app x⟩⟩
   · rintro X ⟨p⟩
     obtain ⟨a, b, T, ha, -, hT⟩ := h.exists_stage_of_reached (hsing k) p.prop_diag_obj
     obtain ⟨_, _⟩ := T.full_faithful h
-    let k' : (D.sub a b).LimIndex := ⟨k, ha rfl⟩
+    let k' : (D.subset a b).LimIndex := ⟨k, ha rfl⟩
     let F := essImage.liftFunctor p.diag T.t hT
     have := T.e.hasDLimits.hasLimitsOfShape k'
     have : HasLimitsOfShape (D.limShape k) T.E := this
@@ -339,7 +341,7 @@ theorem IsBigModel.reached (h : IsBigModel S i) [Small.{w} S.ax.L] [Small.{w} S.
   · rintro X ⟨p⟩
     obtain ⟨a, b, T, -, hb, hT⟩ := h.exists_stage_of_reached (hsing' k) p.prop_diag_obj
     obtain ⟨_, _⟩ := T.full_faithful h
-    let k' : (D.sub a b).ColimIndex := ⟨k, hb rfl⟩
+    let k' : (D.subset a b).ColimIndex := ⟨k, hb rfl⟩
     let F := essImage.liftFunctor p.diag T.t hT
     have := T.e.hasDLimits.hasColimitsOfShape k'
     have : HasColimitsOfShape (D.colimShape k) T.E := this
@@ -351,7 +353,7 @@ theorem IsBigModel.reached (h : IsBigModel S i) [Small.{w} S.ax.L] [Small.{w} S.
 /-- **Every small family of objects of the universal model comes from one stage**, which can be
 chosen larger than any given small subclass. -/
 theorem IsBigModel.exists_stage (h : IsBigModel S i) [Small.{w} S.ax.L] [Small.{w} S.ax.M]
-    (hs : (D.sub a b).IsSmall) {κ : Type w} (X : κ → C) :
+    (hs : (D.subset a b).IsSmall) {κ : Type w} (X : κ → C) :
     ∃ (a' : Set D.LimIndex) (b' : Set D.ColimIndex) (T : Stage S i a' b'), a ⊆ a' ∧ b ⊆ b' ∧
       ∀ k, T.t.essImage (X k) :=
   h.exists_stage_of_reached hs fun k => h.reached (X k)
@@ -360,7 +362,7 @@ theorem IsBigModel.exists_stage (h : IsBigModel S i) [Small.{w} S.ax.L] [Small.{
 theorem IsBigModel.locallySmall_hom (h : IsBigModel S i) [Small.{w} S.ax.L] [Small.{w} S.ax.M] :
     LocallySmall.{w} C where
   hom_small X Y := by
-    have h₀ : (D.sub ∅ ∅).IsSmall :=
+    have h₀ : (D.subset ∅ ∅).IsSmall :=
       ⟨inferInstanceAs (Small.{w} (∅ : Set _)), inferInstanceAs (Small.{w} (∅ : Set _))⟩
     obtain ⟨a, b, T, -, -, hT⟩ := h.exists_stage h₀
       fun x : ULift.{w} Bool => if x.down then X else Y

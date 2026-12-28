@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Buffalo.CategoryTheory.ContinuousModels
+public import Buffalo.CategoryTheory.EnvelopeChange
 public import Buffalo.CategoryTheory.UniversalModelAllHoms
 import Grothendieck.Attr
 
@@ -209,23 +210,18 @@ end Target
 section Subclass
 
 /-- The subclass of `D` given by a set of limit shapes and a set of colimit shapes. -/
-def ShapeClass.sub (D : ShapeClass.{w, t}) (a : Set D.LimIndex) (b : Set D.ColimIndex) :
-    ShapeClass.{w, t} where
-  LimIndex := a
-  limShape k := D.limShape k.val
-  limCat k := D.limCat k.val
-  ColimIndex := b
-  colimShape k := D.colimShape k.val
-  colimCat k := D.colimCat k.val
+abbrev ShapeClass.subset (D : ShapeClass.{w, t}) (a : Set D.LimIndex) (b : Set D.ColimIndex) :
+    ShapeClass.{w, t} :=
+  D.sub (Subtype.val : a → D.LimIndex) (Subtype.val : b → D.ColimIndex)
 
 variable {D : ShapeClass.{w, t}} {a : Set D.LimIndex} {b : Set D.ColimIndex}
 
-theorem IsDFunctor.sub {X : Type u₁} [Category.{v₁} X] {Y : Type u₂} [Category.{v₂} Y] {F : X ⥤ Y}
-    (hF : IsDFunctor D F) : IsDFunctor (D.sub a b) F :=
+theorem IsDFunctor.subset {X : Type u₁} [Category.{v₁} X] {Y : Type u₂} [Category.{v₂} Y]
+    {F : X ⥤ Y} (hF : IsDFunctor D F) : IsDFunctor (D.subset a b) F :=
   ⟨fun k => hF.1 k.val, fun k => hF.2 k.val⟩
 
-theorem HasDLimits.sub {X : Type u₁} [Category.{v₁} X] (h : HasDLimits D X) :
-    HasDLimits (D.sub a b) X :=
+theorem HasDLimits.subset {X : Type u₁} [Category.{v₁} X] (h : HasDLimits D X) :
+    HasDLimits (D.subset a b) X :=
   ⟨fun k => h.hasLimitsOfShape k.val, fun k => h.hasColimitsOfShape k.val⟩
 
 end Subclass
@@ -235,36 +231,36 @@ end Subclass
 section Comparison
 
 variable {a : Set D.LimIndex} {b : Set D.ColimIndex} {A : Type w} [SmallCategory A]
-  {S : Spec.{w, w + 1, w, w, ℓ} (D.sub a b) A} {E : Type w} [SmallCategory E]
-  {e : Choice (D.sub a b) E} {j : A ⥤ E} {C : Type (w + 1)} [Category.{w + 1} C] {i : A ⥤ C}
+  {S : Spec.{w, w + 1, w, w, ℓ} (D.subset a b) A} {E : Type w} [SmallCategory E]
+  {e : Choice (D.subset a b) E} {j : A ⥤ E} {C : Type (w + 1)} [Category.{w + 1} C] {i : A ⥤ C}
 
-/-- **The comparison of two universal models is fully faithful.** Let `D₀ = D.sub a b` be a small
+/-- **The comparison of two universal models is fully faithful.** Let `D₀ = D.subset a b` be a small
 subclass of `D` and let `j : A ⥤ E` be the initial model of `S` for `D₀`. Let `i : A ⥤ C` be a
 functor to a category of `Cat_D` such that the models of `S` extend to `D`-functors on `C` and the
 transformations between two `D`-functors `C ⥤ C` are determined on `A`. Then every `D₀`-functor
 `t : E ⥤ C` which extends `i` is fully faithful. -/
-theorem full_faithful_of_lift [hC : HasDLimits D C] (hD : (D.sub a b).IsSmall)
+theorem full_faithful_of_lift [hC : HasDLimits D C] (hD : (D.subset a b).IsSmall)
     (h : IsInitialModel S e j)
     (hi : ∀ (X : Type (w + 2)) [Category.{w + 1} X] [HasDLimits D X] (G : A ⥤ X), S.IsModel G →
       ∃ r : C ⥤ X, IsDFunctor D r ∧ Nonempty (i ⋙ r ≅ G))
     (hb : ∀ r r' : C ⥤ C, IsDFunctor D r → IsDFunctor D r' →
       Function.Bijective (fun τ : r ⟶ r' => whiskerLeft i τ))
-    {t : E ⥤ C} (ht : IsDFunctor (D.sub a b) t) (c : j ⋙ t ≅ i) : t.Full ∧ t.Faithful := by
-  have := hC.sub (a := a) (b := b)
+    {t : E ⥤ C} (ht : IsDFunctor (D.subset a b) t) (c : j ⋙ t ≅ i) : t.Full ∧ t.Faithful := by
+  have := hC.subset (a := a) (b := b)
   have hG := hasDLimits_gluedCat t ht D
-  have hG₀ := hG.sub (a := a) (b := b)
+  have hG₀ := hG.subset (a := a) (b := b)
   have hsnd := isDFunctor_gluedCat_snd t ht D
   have hglue := isDFunctor_glue t ht
   obtain ⟨Φ, hΦ, ⟨σ₀⟩⟩ := hi (GluedCat t ht) (j ⋙ glue t ht) (h.isModel.comp hglue)
-  let q := Comma.snd (𝟭 (LexPresheaves (D.sub a b) E)) (nerve t ht)
+  let q := Comma.snd (𝟭 (LexPresheaves (D.subset a b) E)) (nerve t ht)
   obtain ⟨β, hβ⟩ := (h.isUniversalFor hD (GluedCat t ht)).exists_iso
-    (r := t ⋙ Φ) (r' := glue t ht) (ht.comp _ hΦ.sub) hglue (isoWhiskerRight c Φ ≪≫ σ₀)
+    (r := t ⋙ Φ) (r' := glue t ht) (ht.comp _ hΦ.subset) hglue (isoWhiskerRight c Φ ≪≫ σ₀)
   have hid : IsDFunctor D (𝟭 C) := ⟨fun _ => inferInstance, fun _ => inferInstance⟩
   obtain ⟨s, hs⟩ := (hb (Φ ⋙ q) (𝟭 C) (hΦ.comp _ hsnd) hid).2
     ((whiskerRight σ₀.hom q ≫ c.hom : i ⋙ Φ ⋙ q ⟶ i))
   have key : whiskerRight β.hom q = (whiskerLeft t s : t ⋙ Φ ⋙ q ⟶ t) := by
     refine ((h.isUniversalFor hD C).bijective (t ⋙ Φ ⋙ q) t
-      (ht.comp _ (hΦ.comp _ hsnd).sub) ht).1 (NatTrans.ext (funext fun x => ?_))
+      (ht.comp _ (hΦ.comp _ hsnd).subset) ht).1 (NatTrans.ext (funext fun x => ?_))
     have h₁ : β.hom.app (j.obj x) = Φ.map (c.hom.app x) ≫ σ₀.hom.app x := NatTrans.congr_app hβ x
     have h₂ : s.app (i.obj x) = q.map (σ₀.hom.app x) ≫ c.hom.app x := NatTrans.congr_app hs x
     change q.map (β.hom.app (j.obj x)) = s.app (t.obj (j.obj x))
