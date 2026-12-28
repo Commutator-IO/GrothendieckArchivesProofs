@@ -484,4 +484,5 @@ public import Buffalo.CategoryTheory.ToposTwoColimitRestrict
 public import Buffalo.CategoryTheory.ToposTwoColimit
 public import Buffalo.CategoryTheory.StrictlyLocalRings
 public import Buffalo.CategoryTheory.EtaleDescent
+public import Buffalo.CategoryTheory.ToposStrictlyLocal
 @[expose] public section
