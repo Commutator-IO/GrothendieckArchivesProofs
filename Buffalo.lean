@@ -408,4 +408,5 @@ public import Buffalo.CategoryTheory.ToposContractedProduct
 public import Buffalo.CategoryTheory.ToposTorsorsBase
 public import Buffalo.CategoryTheory.LocallyIsomorphic
 public import Buffalo.CategoryTheory.LocallyFreeStack
+public import Buffalo.CategoryTheory.NotAlgebraicTheories
 @[expose] public section
