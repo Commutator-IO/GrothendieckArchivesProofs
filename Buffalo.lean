@@ -142,6 +142,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08FaithfullyFlatStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FiniteDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FlatModulesStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FpqcDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart08LocalEffectivityStacks
 public import Buffalo.AlgebraicGeometry.AGPart08LocallyFreeStacks
 public import Buffalo.AlgebraicGeometry.AGPart08MiracleFlatness
 public import Buffalo.AlgebraicGeometry.AGPart08ModuleDescentStacks
@@ -159,8 +160,8 @@ public import Buffalo.AlgebraicGeometry.AGPart08c
 public import Buffalo.AlgebraicGeometry.AGPart09
 public import Buffalo.AlgebraicGeometry.AGPart09AlgebraicSpaces
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleDescentStacks
-public import Buffalo.AlgebraicGeometry.AGPart09AmplePullbackExample
 public import Buffalo.AlgebraicGeometry.AGPart09AmplePowersDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart09AmplePullbackExample
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
 public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
@@ -473,6 +474,9 @@ public import Buffalo.CategoryTheory.UniverseAxiom
 public import Buffalo.Topology.RadonMeasures
 public import Buffalo.CategoryTheory.FlatInverseImage
 public import Buffalo.AlgebraicGeometry.ConstructibleSpectrum
+public import Buffalo.AlgebraicGeometry.GroupesPart01v
+public import Buffalo.AlgebraicGeometry.GroupesPart01w
+public import Buffalo.AlgebraicGeometry.GroupesPart02y
 public import Buffalo.Topology.SubtopoiCounterexample
 public import Buffalo.CategoryTheory.OppositeNotAccessible
 public import Buffalo.Topology.DenseSubtopos
