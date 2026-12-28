@@ -193,6 +193,7 @@ public import Buffalo.Basic
 public import Buffalo.AlgebraicGeometry.FlatQuotientAction
 public import Buffalo.AlgebraicGeometry.FlatQuotientDense
 public import Buffalo.AlgebraicGeometry.FlatQuotientGroup
+public import Buffalo.AlgebraicGeometry.FlatQuotientKernel
 public import Buffalo.AlgebraicGeometry.FlatQuotientOver
 public import Buffalo.AlgebraicGeometry.FlatQuotientPoints
 public import Buffalo.AlgebraicGeometry.FlatQuotientScheme
