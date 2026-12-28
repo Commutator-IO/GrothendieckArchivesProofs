@@ -26,6 +26,11 @@ licensed under the Apache License, Version 2.0.
    and Chow/GenuineChern/BundleBaseChangeTwist of StacksFrontier/AlgebraicGeometry, at commit
    ea58435. In Grothendieck/RingTheory/Folder22Uniqueness.lean, three topological helpers and the
    lifting lemma are adapted from private lemmas of the same library, named in that file.
+   In Grothendieck/RingTheory/Folder23KoszulFiltered.lean, isKoszulRegularOn_iff_ker_le_range,
+   seqComplexTensorIso, isKoszulRegularOn_comp_perm and relation_coefficient_mem are adapted from
+   the private lemmas exact_differentials, tensorComplexIso, isH1RegularOn_comp_perm and
+   relation_coefficient_mem (with coordinate_mem_of_mem_relSpan) of
+   StacksFrontier/RingTheory/Koszul/Quasiregular.lean, at commit ea58435.
    In Buffalo/AlgebraicGeometry/AGPart07VeryAmpleFiniteTypeStacks.lean, the proof of
    exists_immersion_of_cover follows that of isRelativelyVeryAmple_of_cover
    (StacksFrontier/AlgebraicGeometry/VeryAmpleGlue/Basic.lean), and the choice of the sections
