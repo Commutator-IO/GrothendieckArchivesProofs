@@ -145,6 +145,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08NonEffective
 public import Buffalo.AlgebraicGeometry.AGPart08QuotientDescent
 public import Buffalo.AlgebraicGeometry.AGPart08RegularCurve
 public import Buffalo.AlgebraicGeometry.AGPart08SubmoduleDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart08VeryAmpleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08VeryAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart08a
 public import Buffalo.AlgebraicGeometry.AGPart08b
