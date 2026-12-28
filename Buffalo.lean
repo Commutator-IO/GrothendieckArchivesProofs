@@ -374,4 +374,5 @@ public import Buffalo.Topology.FibreSpacesStack
 public import Buffalo.Topology.StackExamples
 public import Buffalo.Topology.SheafTorsorClasses
 public import Buffalo.CategoryTheory.ExtDerived
+public import Buffalo.CategoryTheory.ToposAbelianObjects
 @[expose] public section
