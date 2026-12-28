@@ -572,4 +572,5 @@ public import Buffalo.CategoryTheory.NeutralGerbe
 public import Buffalo.CategoryTheory.TorsorGerbe
 public import Buffalo.CategoryTheory.LieSheafification
 public import Buffalo.CategoryTheory.GroupRingModels
+public import Buffalo.Topology.CoveringProGroup
 @[expose] public section
