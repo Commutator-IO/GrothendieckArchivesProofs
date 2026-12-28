@@ -24,7 +24,9 @@ Page 8 says that the surfaces under `𝒳₂` and `𝒳₃` are homeomorphic, an
 * `Collapse M N`: flatten faces with two sides, which are different edges, into one edge;
 * `star M F`: put a vertex inside the faces of `F` and join it to their corners.
 
-`Step` is one of these moves and `SameSurface` the equivalence relation they generate.
+`Step` is one of these moves and `SameSurface` the equivalence relation they generate. The last move
+is a generator, not a composite of the others: they act on disjoint stars, so that the number of
+steps needed to join a new vertex to the corners of a face would depend on its number of sides.
 
 ## Main results
 
@@ -91,6 +93,10 @@ structure Contract (M : GMap D) (N : GMap D') where
   E_a2 : ∀ x, E (M.a2 x) ↔ E x
   leaf : ∀ x, E x → ∃ z, (z = x ∨ z = M.a0 x) ∧ M.vtx (M.a0 z) ≠ M.vtx z ∧
     ∀ y, E y → M.vtx y = M.vtx z → y = z ∨ y = M.a2 z
+  /-- Something is left of each component of `M`. Without this condition the sphere with one edge
+  and two vertices (four flags) would contract to the map without flags, and the Euler
+  characteristic would go from `2` to `0`. -/
+  stops : ∀ x, E x → ∃ y, Through M E x y
   /-- The other flags are those of `N`. -/
   f : D' → D
   f_inj : Injective f
@@ -100,7 +106,7 @@ structure Contract (M : GMap D) (N : GMap D') where
   f_a1 : ∀ d, Through M E (M.a1 (f d)) (f (N.a1 d))
 
 /-- `N` is `M` with the two-sided faces `B` flattened: the two sides of each are glued. No side is
-between two faces of `B`. -/
+between two faces of `B` (`B_a2`), so that something is left of each component of `M`. -/
 @[montpellier "154, 8"]
 structure Collapse (M : GMap D) (N : GMap D') where
   /-- The flags of the flattened faces. -/
@@ -286,6 +292,9 @@ noncomputable def contract_X₃ : Contract K.X₃ (cutBand K).map where
         · rcases base_vtx_X₃ K h hv with h'' | h''
           · exact .inl ((Flag4.tr.injEq _ _ _ _).mpr h'')
           · exact .inr ((Flag4.tr.injEq _ _ _ _).mpr h'')
+  stops := by
+    rintro (d | ⟨d, h⟩ | ⟨d, h⟩ | ⟨d, h⟩) hd
+    exacts [hd.elim, hd.elim, hd.elim, ⟨_, .next _ _ hd (.stop _ id)⟩]
   f
     | .old d => .old d
     | .out d h => .out d h
@@ -441,6 +450,12 @@ noncomputable def contract_X₁ : Contract K.X₁' K.X₁ where
       have := key h hd _ rfl y hy e
       rcases y with e' | ⟨e', he⟩ | ⟨e', he⟩ <;> obtain rfl : e' = d := this
       exacts [hy.elim, .inr rfl, .inl rfl]
+  stops := by
+    rintro (d | ⟨d, h⟩ | ⟨d, h⟩) hd
+    · exact hd.elim
+    · exact ⟨_, .next _ _ hd (.stop _ id)⟩
+    · refine ⟨_, .next _ _ hd (.stop _ (not_not.2 ?_))⟩
+      exact (K.sub_a2 _ ((K.S_a1 d).2 h)).2 (mt (K.sub_a1 d h).1 hd)
   f
     | .old d => .old d
     | .out d h => .out d h.1
@@ -539,6 +554,10 @@ noncomputable def contract_star : Contract (coned K) (cutLoops K).map where
       exacts [ht.elim, ht.elim, ⟨_, .inl rfl, main d h⟩]
     · rcases t with d | ⟨d, h⟩ | ⟨d, h⟩
       exacts [ht.elim, ht.elim, ⟨_, .inr rfl, main d h⟩]
+  stops := by
+    rintro (t | ⟨t, ht⟩ | ⟨t, ht⟩) hd
+    exacts [hd.elim, ⟨_, .next _ _ hd (.next _ _ trivial (.stop _ id))⟩,
+      ⟨_, .next _ _ hd (.stop _ id)⟩]
   f t := .old t
   f_inj _ _ h := by injection h
   f_range := by
@@ -610,6 +629,10 @@ noncomputable def erase_loops : Contract (dual (cutLoops K).map) (dual M) where
         exacts [.inl rfl, .inr rfl]
     rintro (d | ⟨d, h⟩ | ⟨d, h⟩) hd
     exacts [hd.elim, ⟨_, .inr rfl, main d h⟩, ⟨_, .inl rfl, main d h⟩]
+  stops := by
+    rintro (d | ⟨d, h⟩ | ⟨d, h⟩) hd
+    exacts [hd.elim, ⟨_, .next _ _ hd (.next _ _ trivial (.stop _ id))⟩,
+      ⟨_, .next _ _ hd (.stop _ id)⟩]
   f d := .old d
   f_inj _ _ h := by injection h
   f_range := by

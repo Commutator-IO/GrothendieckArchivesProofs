@@ -39,11 +39,8 @@ the vertices in the closed arc (`ends`). For `n ≥ 3` none of them lies over th
 
 ## Main results
 
-* `card_stable`, `card_substable`, `card_position`, `kind_add_one`, `facet_eq_iff`: `2m` stable and
-  `2m` sub-stable positions, alternating, `4m` in all, two for each facet of `D_i`;
-* `four_mul_lt`: `m ≤ n - 1`, so the order `4m` of the vertex of `𝒳₀` is less than `4n`. As read,
-  page 1 writes « d'ordre `4n` »; with the numbers of the same page it is `4 (n - 1)` for a simple
-  system;
+* `card_stable`, `card_substable`, `kind_add_one`, `facet_eq_iff`: `2m` stable and
+  `2m` sub-stable positions, alternating, two for each facet of `D_i`;
 * `ends_substable₁`, `ends_stable₁`, `freeEnds₁`: the free ends of `𝒳₁`, face by face and in all,
   with their places (`arcEnds_two_of_odd`, `arcEnds_of_even`);
 * `ends_substable₁'`, `ends_stable₁'`, `freeEnds₁'`: those of `𝒳₁'`. For `n` even a sub-stable face
@@ -62,8 +59,9 @@ place this point by the same rule. How the ends are joined across the boundary i
 ## References
 
 * A. Grothendieck, Folder 154, pp. 1, 2, 4 (reading `transcripts/154/154.modern.tex`)
-* J. Hessler, *The Workshop behind the Sketch*, December 2026: the count `4 nᵢ` against the `4n` of
-  page 1, and the reading `0` of the digit of page 2
+* J. Hessler, *The Workshop behind the Sketch*, December 2026: the reading `0` of the digit of
+  page 2. His count `4 nᵢ` against the `4n` of page 1 is in
+  `Literature.Combinatorics.Hessler2612Workshop`
 -/
 
 @[expose] public section
@@ -124,10 +122,6 @@ variable [NeZero m]
 
 instance : NeZero (4 * m) := ⟨by have := NeZero.ne m; omega⟩
 
-/-- `4m` positions in all: the order of the supersingular vertex of `𝒳₀`. -/
-@[montpellier "154, 1"]
-theorem card_position (m : ℕ) [NeZero m] : Fintype.card (ZMod (4 * m)) = 4 * m := ZMod.card _
-
 omit [NeZero m] in
 theorem card_kind_eq (c d : ZMod 2) (h : d = c + 1) :
     {p : ZMod (4 * m) | kind m p = c}.ncard = {p : ZMod (4 * m) | kind m p = d}.ncard := by
@@ -156,26 +150,6 @@ sur `D_i` ». -/
 @[montpellier "154, 1"]
 theorem card_substable (m : ℕ) [NeZero m] : {p : ZMod (4 * m) | kind m p = 1}.ncard = 2 * m := by
   rw [← card_kind_eq (m := m) 0 1 (by decide), card_stable]
-
-omit [NeZero m] in
-/-- If the `m` vertices of `D_i` have orders `ν j ≥ 2` and carry together the `n - 1` other lines,
-the number `4m` of positions close to `D_i` is less than `4n`. As read, page 1 writes that the
-supersingular vertices of `𝒳₀` are of order `4n`. -/
-@[montpellier "154, 1"]
-theorem four_mul_lt {n : ℕ} (ν : Fin m → ℕ) (h2 : ∀ j, 2 ≤ ν j) (hs : ∑ j, (ν j - 1) + 1 = n) :
-    4 * m < 4 * n := by
-  have : ∑ _j : Fin m, 1 ≤ ∑ j, (ν j - 1) :=
-    Finset.sum_le_sum fun j _ => by have := h2 j; omega
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at this
-  omega
-
-omit [NeZero m] in
-/-- When all the vertices of `D_i` are double, `m = n - 1` and the order is `4 (n - 1)`. -/
-@[montpellier "154, 1"]
-theorem four_mul_eq_of_simple {n : ℕ} (ν : Fin m → ℕ) (h2 : ∀ j, ν j = 2)
-    (hs : ∑ j, (ν j - 1) + 1 = n) : 4 * m = 4 * (n - 1) := by
-  simp only [h2, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hs
-  omega
 
 /-- The flags of `D_i`, « paires `(s, a)` », are numbered by `ℤ/2m`, the flag `q` being formed of
 the consecutive facets `q` and `q + 1`: there are `2m` of them. -/

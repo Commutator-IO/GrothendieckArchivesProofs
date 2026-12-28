@@ -254,6 +254,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02zx
 public import Buffalo.AlgebraicGeometry.GroupesPart02zy
 public import Buffalo.AlgebraicGeometry.GroupesPart03
 public import Buffalo.AlgebraicGeometry.GroupesPart03Quotients
+public import Buffalo.AlgebraicGeometry.GroupesPart03Radical
 public import Buffalo.AlgebraicGeometry.GroupesPart03ReducedQuotient
 public import Buffalo.AlgebraicGeometry.GroupesPart03Stacks
 public import Buffalo.AlgebraicGeometry.GroupesPart03a
@@ -597,4 +598,11 @@ public import Buffalo.CategoryTheory.SaturationSteps
 public import Buffalo.CategoryTheory.GroupsWithArrowSmall
 public import Buffalo.CategoryTheory.SequenceStates
 public import Buffalo.CategoryTheory.BasicStates
+public import Buffalo.CategoryTheory.UniversalAbelian
+public import Buffalo.CategoryTheory.SequenceLifts
+public import Buffalo.CategoryTheory.CellularCategories
+public import Buffalo.CategoryTheory.SequenceTransformations
+public import Buffalo.CategoryTheory.SequenceFunctors
+public import Buffalo.CategoryTheory.BasicOfConditionG
+public import Buffalo.CategoryTheory.BasicSmallLimits
 @[expose] public section
