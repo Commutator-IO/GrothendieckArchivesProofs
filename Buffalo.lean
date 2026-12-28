@@ -599,4 +599,10 @@ public import Buffalo.CategoryTheory.GroupsWithArrowSmall
 public import Buffalo.CategoryTheory.SequenceStates
 public import Buffalo.CategoryTheory.BasicStates
 public import Buffalo.CategoryTheory.UniversalAbelian
+public import Buffalo.CategoryTheory.SequenceLifts
+public import Buffalo.CategoryTheory.CellularCategories
+public import Buffalo.CategoryTheory.SequenceTransformations
+public import Buffalo.CategoryTheory.SequenceFunctors
+public import Buffalo.CategoryTheory.BasicOfConditionG
+public import Buffalo.CategoryTheory.BasicSmallLimits
 @[expose] public section
