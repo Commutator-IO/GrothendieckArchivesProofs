@@ -112,6 +112,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07SingularCurves
 public import Buffalo.AlgebraicGeometry.AGPart07Stacks
 public import Buffalo.AlgebraicGeometry.AGPart07TensorQuotientStacks
 public import Buffalo.AlgebraicGeometry.AGPart07TwistFunctorStacks
+public import Buffalo.AlgebraicGeometry.AGPart07ValuativeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmplePowersStacks
 public import Buffalo.AlgebraicGeometry.AGPart07a
