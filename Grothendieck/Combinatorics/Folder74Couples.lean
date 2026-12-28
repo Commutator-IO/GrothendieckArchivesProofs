@@ -7,6 +7,7 @@ module
 
 public import Grothendieck.Combinatorics.Folder74Positions
 import Grothendieck.Attr
+import LeanPool.TwentySevenLines.RelativePositions
 
 /-!
 # Folder 74: the couples `(a, u)` of page 62 and the type III of page 63
@@ -40,6 +41,7 @@ The « système transitif d'isomorphismes » between the `I_α` that the type II
 ## References
 
 * A. Grothendieck, folder 74, pp. 62–63; modernised reading `transcripts/74/74.modern.tex`
+* lean-pool, `LeanPool.TwentySevenLines` (the proofs taken from there)
 -/
 
 @[expose] public section
@@ -54,10 +56,8 @@ def bitri (X u : Finset (Fin 27)) (a : Fin 27) : Finset (Fin 27) :=
   star X a ∪ u.filter fun y => ¬ C.Adj a y
 
 theorem bitri_image (h : C ≃g C) (X u : Finset (Fin 27)) (a : Fin 27) :
-    bitri (X.image h) (u.image h) (h a) = (bitri X u a).image h := by
-  rw [bitri, bitri, star_image, Finset.image_union, Finset.filter_image]
-  exact congrArg ((star X a).image h ∪ ·) (congrArg (Finset.image h)
-    (Finset.filter_congr fun _ _ => not_congr h.map_adj_iff))
+    bitri (X.image h) (u.image h) (h a) = (bitri X u a).image h :=
+  LeanPool.TwentySevenLines.starPair_image h X u a
 
 theorem au_X₀ : ∀ a ∈ X₀, ∀ i : Fin 120,
     (X₀ ∩ pv i = star X₀ a ↔ ∃ j : Fin 3, pv i = bitri X₀ (diagM j) a) := by
@@ -68,11 +68,8 @@ theorem au_inj_X₀ : ∀ a ∈ X₀, ∀ b ∈ X₀, ∀ j l : Fin 3,
   decide +kernel
 
 theorem exists_pv {Y : Finset (Fin 27)} (h : C ≃g C) (hY : Y ∈ paves) :
-    ∃ i, Y = (pv i).image h := by
-  have hY' : Y.image h.symm ∈ paves := mem_paves.2 (image_isPave h.symm (mem_paves.1 hY))
-  rw [paves_eq] at hY'
-  obtain ⟨i, -, hi⟩ := Finset.mem_image.1 hY'
-  exact ⟨i, by rw [hi, symm_image]⟩
+    ∃ i, Y = (pv i).image h :=
+  LeanPool.TwentySevenLines.exists_listedPair h hY
 
 /-- **Page 62.** Let `X` be a bitriangle and `a ∈ X`. The bitriangles `Y` meeting `X` in the
 « 2-étoile » of `a` (the two triangles of `X` through `a`) are the `bitri X u a`, `u` one of the
@@ -81,62 +78,30 @@ linked to `a`. -/
 @[montpellier "74, 62"]
 theorem page62_au {X : Finset (Fin 27)} (hX : X ∈ paves) {a : Fin 27} (ha : a ∈ X)
     {Y : Finset (Fin 27)} (hY : Y ∈ paves) :
-    X ∩ Y = star X a ↔ ∃ u ∈ diagT X, Y = bitri X u a := by
-  obtain ⟨h, rfl⟩ := pave_transitive hX
-  obtain ⟨a, ha', rfl⟩ := Finset.mem_image.1 ha
-  obtain ⟨i, rfl⟩ := exists_pv h hY
-  rw [star_image, inter_eq_image_iff, au_X₀ a ha' i, diagT_image]
-  constructor
-  · rintro ⟨j, hj⟩
-    refine ⟨(diagM j).image h, Finset.mem_image_of_mem _ ((mem_diagT_X₀ _).2 ⟨j, rfl⟩), ?_⟩
-    rw [bitri_image, hj]
-  · rintro ⟨_, hu, e⟩
-    obtain ⟨u, hu', rfl⟩ := Finset.mem_image.1 hu
-    obtain ⟨j, hj⟩ := (mem_diagT_X₀ u).1 hu'
-    rw [bitri_image, hj] at e
-    exact ⟨j, Finset.image_injective h.injective e⟩
+    X ∩ Y = star X a ↔ ∃ u ∈ diagT X, Y = bitri X u a :=
+  LeanPool.TwentySevenLines.meet_star_iff hX ha hY
 
 /-- **Page 62.** Distinct couples `(a, u)` give distinct bitriangles. -/
 @[montpellier "74, 62"]
 theorem page62_au_inj {X : Finset (Fin 27)} (hX : X ∈ paves) {a b : Fin 27} (ha : a ∈ X)
     (hb : b ∈ X) {u v : Finset (Fin 27)} (hu : u ∈ diagT X) (hv : v ∈ diagT X)
-    (e : bitri X u a = bitri X v b) : a = b ∧ u = v := by
-  obtain ⟨h, rfl⟩ := pave_transitive hX
-  obtain ⟨a, ha', rfl⟩ := Finset.mem_image.1 ha
-  obtain ⟨b, hb', rfl⟩ := Finset.mem_image.1 hb
-  rw [diagT_image] at hu hv
-  obtain ⟨u, hu', rfl⟩ := Finset.mem_image.1 hu
-  obtain ⟨v, hv', rfl⟩ := Finset.mem_image.1 hv
-  obtain ⟨j, hj⟩ := (mem_diagT_X₀ u).1 hu'
-  obtain ⟨l, hl⟩ := (mem_diagT_X₀ v).1 hv'
-  rw [bitri_image, bitri_image, hj, hl] at e
-  obtain ⟨hab, hjl⟩ := au_inj_X₀ a ha' b hb' j l (Finset.image_injective h.injective e)
-  refine ⟨congrArg h hab, ?_⟩
-  rw [hj, hl, hjl]
+    (e : bitri X u a = bitri X v b) : a = b ∧ u = v :=
+  LeanPool.TwentySevenLines.starPair_injective hX ha hb hu hv e
 
 /-! ## Page 63: type III -/
 
 theorem typeIII_X₀ : ∀ i : Fin 120,
     ((X₀ ∩ pv i).card = 3 ∧ ∀ x ∈ X₀ ∩ pv i, ∀ y ∈ X₀ ∩ pv i, x ≠ y → C.Adj x y) →
       ((X₁ ∩ pv i).card = 3 ∧ ∀ x ∈ X₁ ∩ pv i, ∀ y ∈ X₁ ∩ pv i, x ≠ y → C.Adj x y) ∧
-      ((X₂ ∩ pv i).card = 3 ∧ ∀ x ∈ X₂ ∩ pv i, ∀ y ∈ X₂ ∩ pv i, x ≠ y → C.Adj x y) := by
-  decide +kernel
+      ((X₂ ∩ pv i).card = 3 ∧ ∀ x ∈ X₂ ∩ pv i, ∀ y ∈ X₂ ∩ pv i, x ≠ y → C.Adj x y) :=
+  LeanPool.TwentySevenLines.meet_plane_pair₀
 
 /-- **Page 63.** Type III: a bitriangle `Y` meeting the bitriangle `X` in a triangle meets each
 bitriangle `Z` disjoint from `X` (the two other pavés of the trihexagon of `X`) in a triangle; `Y`
 is the union of three triangles, one in each. -/
 @[montpellier "74, 63"]
 theorem page63_typeIII {X Y Z : Finset (Fin 27)} (hX : X ∈ paves) (hY : Y ∈ paves)
-    (hZ : Z ∈ paves) (hXZ : Disjoint X Z) (ht : X ∩ Y ∈ triangles) : Z ∩ Y ∈ triangles := by
-  obtain ⟨h, rfl⟩ := pave_transitive hX
-  obtain ⟨i, rfl⟩ := exists_pv h hY
-  obtain ⟨k, rfl⟩ := exists_pv h hZ
-  rw [Finset.disjoint_image h.injective] at hXZ
-  rw [inter_image, image_mem_triangles_iff, mem_triangles_iff] at ht ⊢
-  have hk : pv k ∈ paves := by
-    rw [paves_eq]
-    exact Finset.mem_image_of_mem _ (Finset.mem_univ k)
-  rcases disj_X₀ hk hXZ with e | e <;> rw [e]
-  exacts [(typeIII_X₀ i ht).1, (typeIII_X₀ i ht).2]
+    (hZ : Z ∈ paves) (hXZ : Disjoint X Z) (ht : X ∩ Y ∈ triangles) : Z ∩ Y ∈ triangles :=
+  LeanPool.TwentySevenLines.meet_tritangentPlane_of_disjoint hX hY hZ hXZ ht
 
 end Grothendieck.Folder74Couples
