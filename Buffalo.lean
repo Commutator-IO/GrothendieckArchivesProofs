@@ -571,4 +571,5 @@ public import Buffalo.CategoryTheory.AbelianBandedGerbes
 public import Buffalo.CategoryTheory.NeutralGerbe
 public import Buffalo.CategoryTheory.TorsorGerbe
 public import Buffalo.CategoryTheory.LieSheafification
+public import Buffalo.CategoryTheory.GroupRingModels
 @[expose] public section
