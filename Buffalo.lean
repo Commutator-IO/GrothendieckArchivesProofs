@@ -375,4 +375,5 @@ public import Buffalo.Topology.StackExamples
 public import Buffalo.Topology.SheafTorsorClasses
 public import Buffalo.CategoryTheory.ExtDerived
 public import Buffalo.CategoryTheory.ToposAbelianObjects
+public import Buffalo.Topology.EquivariantCohomology
 @[expose] public section
