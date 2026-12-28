@@ -435,4 +435,5 @@ public import Buffalo.CategoryTheory.OppositeNotAccessible
 public import Buffalo.Topology.DenseSubtopos
 public import Buffalo.Topology.LocallyConstantColimits
 public import Buffalo.CategoryTheory.SubtheoriesTopologies
+public import Buffalo.CategoryTheory.RingComponents
 @[expose] public section
