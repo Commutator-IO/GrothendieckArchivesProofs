@@ -82,7 +82,7 @@ Everything the build depends on is pinned in two files:
 - `lean-toolchain`: Lean `v4.36.0` (elan installs it on the first `lake` command);
 - `lake-manifest.json`: the exact commits of every dependency — Mathlib `6c9a0a0`, the
   [Stacks project](https://github.com/AxiomMath/Stacks) `ea58435` (the Mathlib and Lean of
-  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `f7c31f6` (built against that
+  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `421cfbd` (built against that
   Mathlib, not its own `fc4f59e`), and their own dependencies. `lakefile.toml` names the direct
   ones.
 

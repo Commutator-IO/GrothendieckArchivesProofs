@@ -54,7 +54,7 @@ licensed under the Apache License, Version 2.0.
    at c703fbf for the root file only, is no longer a dependency: no proof here uses it.
 
 3. lean-pool, https://github.com/LeanPool/lean-pool (Apache License, Version 2.0)
-   Required as a Lake dependency at commit f7c31f6056aaa0852c697e748ff9420615f93794
+   Required as a Lake dependency at commit 421cfbd3592994650d3ca903da6205f6ffdc3407
    (lakefile.toml), from Michel Hua's pull requests there: ToposTheoreticBridges (classifying
    topoi of geometric theories, Morita equivalence, Boolean and De Morgan presheaf topoi) and the
    general lemmas of CategoryTheoryToolkit, CommutativeAlgebraToolkit and
