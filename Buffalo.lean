@@ -609,4 +609,5 @@ public import Buffalo.CategoryTheory.ThreeSteps
 public import Buffalo.CategoryTheory.StrictCogeneration
 public import Buffalo.CategoryTheory.StrictCogenerationColimit
 public import Buffalo.CategoryTheory.StrictCogenerationFails
+public import Buffalo.CategoryTheory.BasicSmallColimits
 @[expose] public section
