@@ -35,6 +35,7 @@ the description of the models in the category of sets; the models in a topos are
 universe u
 
 open CategoryTheory Limits DirectSum Subgroup
+open scoped commutatorElement
 
 namespace Buffalo.Topos.LieSeries
 
@@ -154,8 +155,9 @@ lemma bracket_right_add {i j : ℕ} {x y z : G} (hx : x ∈ γ G i) (hy : y ∈ 
   have h1 : ⁅x, y * z⁆ * (⁅x, y⁆ * ⁅x, z⁆)⁻¹ = ⁅x, y⁆ * ⁅y, ⁅x, z⁆⁆ * ⁅x, y⁆⁻¹ := by
     simp [commutatorElement_def, mul_assoc]
   rw [h1]
-  exact Subgroup.Normal.conj_mem inferInstance _
-    (comm_mem (by omega) hy (comm_mem le_rfl hx hz)) _
+  have h2 : ⁅y, ⁅x, z⁆⁆ ∈ γ G (i + j + 1 + 1) :=
+    comm_mem (by omega) hy (comm_mem (k := i + j + 1) le_rfl hx hz)
+  exact (Subgroup.lowerCentralSeries_normal ⊤ (i + j + 1 + 1)).conj_mem _ h2 _
 
 lemma bracket_symm {i j : ℕ} {x y : G} (hx : x ∈ γ G i) (hy : y ∈ γ G j) :
     cl (i + j + 1) ⁅x, y⁆ (comm_mem le_rfl hx hy) +
@@ -196,7 +198,7 @@ lemma br_symm (x y : LieGr G) : br x y + br y x = 0 := by
   have h1 : br + br.flip = (0 : LieGr G →+ LieGr G →+ LieGr G) := hom_ext' fun i x hx =>
     hom_ext' fun j y hy => by
       change br _ _ + br _ _ = 0
-      rw [br_cl, br_cl, bracket_symm]
+      rw [br_cl hx hy, br_cl hy hx, bracket_symm hx hy]
   exact congrArg (fun F : LieGr G →+ LieGr G →+ LieGr G => F x y) h1
 
 lemma br_self (x : LieGr G) : br x x = 0 := by
@@ -206,7 +208,8 @@ lemma br_self (x : LieGr G) : br x x = 0 := by
     rw [br_cl]
     exact (cl_eq _ (one_mem _) (by simp)).trans (cl_zero (one_mem _))
   | h2 x y hx hy =>
-    rw [map_add, AddMonoidHom.add_apply, map_add, map_add, hx, hy, zero_add, add_zero, br_symm]
+    rw [map_add, map_add, AddMonoidHom.add_apply, AddMonoidHom.add_apply, hx, hy, zero_add,
+      add_zero, br_symm]
 
 /-- The Jacobi identity, on the classes: it follows from the identity of Hall and Witt. -/
 lemma jacobi_cl {i j k : ℕ} {a b c : G} (ha : a ∈ γ G i) (hb : b ∈ γ G j) (hc : c ∈ γ G k) :
@@ -214,7 +217,7 @@ lemma jacobi_cl {i j k : ℕ} {a b c : G} (ha : a ∈ γ G i) (hb : b ∈ γ G j
       br (br (cl k c hc) (cl i a ha)) (cl j b hb) = 0 := by
   have hconj : ∀ {n m : ℕ} {x y : G} (hx : x ∈ γ G n) (_ : y ∈ γ G m),
       ∃ h : y * x * y⁻¹ ∈ γ G n, cl n x hx = cl n (y * x * y⁻¹) h := fun {n m x y} hx hy => by
-    refine ⟨Subgroup.Normal.conj_mem inferInstance _ hx _, cl_eq _ _ ?_⟩
+    refine ⟨(Subgroup.lowerCentralSeries_normal ⊤ n).conj_mem _ hx _, cl_eq _ _ ?_⟩
     have h1 : x * (y * x * y⁻¹)⁻¹ = ⁅x, y⁆ := by simp [commutatorElement_def, mul_assoc]
     rw [h1]
     exact comm_mem (by omega) hx hy
@@ -270,5 +273,118 @@ noncomputable instance : LieRing (LieGr G) where
 
 lemma lie_cl {i j : ℕ} {x y : G} (hx : x ∈ γ G i) (hy : y ∈ γ G j) :
     ⁅cl i x hx, cl j y hy⁆ = cl (i + j + 1) ⁅x, y⁆ (comm_mem le_rfl hx hy) := br_cl hx hy
+
+/-! ## Functoriality -/
+
+section Functor
+
+variable {H : Type u} [Group H]
+
+lemma map_mem_γ (f : G →* H) {n : ℕ} {x : G} (hx : x ∈ γ G n) : f x ∈ γ H n := by
+  have h1 : (γ G n).map f = (Subgroup.map f ⊤).lowerCentralSeries n :=
+    Subgroup.map_lowerCentralSeries _ f n
+  have h2 : f x ∈ (γ G n).map f := ⟨x, hx, rfl⟩
+  rw [h1] at h2
+  exact Subgroup.lowerCentralSeries_mono n le_top h2
+
+lemma exists_lieMap (f : G →* H) : ∃ F : LieGr G →ₗ⁅ℤ⁆ LieGr H,
+    ∀ n x hx, F (cl n x hx) = cl n (f x) (map_mem_γ f hx) := by
+  obtain ⟨F, hF⟩ := exists_hom (fun n x hx => cl n (f x) (map_mem_γ f hx))
+    (fun n x y hx hy => by
+      rw [← cl_mul]
+      congr 1
+      exact map_mul f x y)
+    fun n x hx => cl_zero (map_mem_γ f hx)
+  have h1 : ∀ x y, F (br x y) = br (F x) (F y) := fun x y => by
+    have h2 : F.compHom.comp br = (br.compl₂ F).comp F := hom_ext' fun i x hx =>
+      hom_ext' fun j y hy => by
+        change F (br _ _) = br (F _) (F _)
+        rw [br_cl hx hy, hF, hF, hF, br_cl (map_mem_γ f hx) (map_mem_γ f hy)]
+        congr 1
+        exact map_commutatorElement f x y
+    exact congrArg (fun K : LieGr G →+ LieGr G →+ LieGr H => K x y) h2
+  exact ⟨{ F.toIntLinearMap with map_lie' := fun {x y} => h1 x y }, hF⟩
+
+/-- The morphism of Lie rings attached to a homomorphism of groups. -/
+noncomputable def lieMap (f : G →* H) : LieGr G →ₗ⁅ℤ⁆ LieGr H := (exists_lieMap f).choose
+
+lemma lieMap_cl (f : G →* H) {n : ℕ} {x : G} (hx : x ∈ γ G n) :
+    lieMap f (cl n x hx) = cl n (f x) (map_mem_γ f hx) := (exists_lieMap f).choose_spec n x hx
+
+lemma lie_hom_ext {L : Type*} [LieRing L] {F F' : LieGr G →ₗ⁅ℤ⁆ L}
+    (h : ∀ n x hx, F (cl n x hx) = F' (cl n x hx)) : F = F' :=
+  LieHom.ext (cl_induction (by rw [map_zero, map_zero]) h
+    fun x y hx hy => by rw [map_add, map_add, hx, hy])
+
+end Functor
+
+/-! ## The category of Lie rings and the 2-fibre product -/
+
+/-- The Lie rings. -/
+structure LieRng : Type (u + 1) where
+  /-- The underlying set. -/
+  carrier : Type u
+  /-- The structure. -/
+  [str : LieRing carrier]
+
+attribute [instance] LieRng.str
+
+instance : Category.{u} LieRng.{u} where
+  Hom L L' := L.carrier →ₗ⁅ℤ⁆ L'.carrier
+  id L := LieHom.id
+  comp f g := g.comp f
+
+/-- The Lie ring of the lower central series, as a functor. -/
+noncomputable def lieOfGroup : GrpCat.{u} ⥤ LieRng.{u} where
+  obj G := ⟨LieGr G⟩
+  map f := lieMap f.hom
+  map_id G := lie_hom_ext fun n x hx => lieMap_cl _ hx
+  map_comp f g := lie_hom_ext fun n x hx => by
+    refine (lieMap_cl _ hx).trans ?_
+    change _ = lieMap g.hom (lieMap f.hom (cl n x hx))
+    rw [lieMap_cl, lieMap_cl]
+    rfl
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- The Lie ring of a ring, for the bracket `x y - y x`, as a functor. -/
+def lieOfRing : RingCat.{u} ⥤ LieRng.{u} where
+  obj A := ⟨A⟩
+  map {A B} f := ({ f.hom.toAddMonoidHom.toIntLinearMap with
+    map_lie' := fun {x y} => by
+      change f.hom (x * y - y * x) = f.hom x * f.hom y - f.hom y * f.hom x
+      rw [map_sub, map_mul, map_mul] } : A →ₗ⁅ℤ⁆ B)
+
+/-- The isomorphisms of the category of Lie rings are the isomorphisms of Lie rings. -/
+def lieIsoEquiv (L L' : LieRng.{u}) : (L ≅ L') ≃ (L.carrier ≃ₗ⁅ℤ⁆ L'.carrier) where
+  toFun e := { (show L.carrier →ₗ⁅ℤ⁆ L'.carrier from e.hom) with
+    invFun := (show L'.carrier →ₗ⁅ℤ⁆ L.carrier from e.inv)
+    left_inv := fun x => LieHom.congr_fun e.hom_inv_id x
+    right_inv := fun x => LieHom.congr_fun e.inv_hom_id x }
+  invFun e := ⟨e.toLieHom, e.symm.toLieHom, LieHom.ext e.symm_apply_apply,
+    LieHom.ext e.apply_symm_apply⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- PqCQM3Pcl6Q-33551 (9:19:11) [ex] The objects of the 2-fibre product of the category of groups
+and of the category of rings over the category of Lie rings, for the functors « Lie ring of the
+lower central series » and « bracket `x y - y x` », are the triples formed of a group, a ring and an
+isomorphism between their Lie rings. This is the case of the models in the category of sets. -/
+@[buffalo "PqCQM3Pcl6Q-33551"]
+noncomputable def groupRingEquiv : CategoricalPullback lieOfGroup.{u} lieOfRing.{u} ≃
+    Σ (G : GrpCat.{u}) (A : RingCat.{u}), LieGr G ≃ₗ⁅ℤ⁆ A where
+  toFun x := ⟨x.fst, x.snd, lieIsoEquiv _ _ x.iso⟩
+  invFun x := ⟨x.1, x.2.1, (lieIsoEquiv (lieOfGroup.obj x.1) (lieOfRing.obj x.2.1)).symm x.2.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- The universal property of the 2-fibre product: the functors from a category `X` to the category
+of the triples are the pairs of a functor to the groups and of a functor to the rings, with an
+isomorphism between the functors to the Lie rings which they define. -/
+@[buffalo "PqCQM3Pcl6Q-33551"]
+noncomputable def groupRingFunctors (X : Type*) [Category* X] :
+    (X ⥤ CategoricalPullback lieOfGroup.{u} lieOfRing.{u}) ≌
+      CategoricalPullback.CatCommSqOver lieOfGroup.{u} lieOfRing.{u} X :=
+  CategoricalPullback.functorEquiv _ _ X
 
 end Buffalo.Topos.LieSeries
