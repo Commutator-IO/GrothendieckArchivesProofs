@@ -322,7 +322,8 @@ instance hasLimits : HasLimitsOfSize.{u, u} (EquivEtale X G) :=
 
 /-- URU5jgTvjhU-36307 (10:05:07) [prop] In `Sh(X, G)`, limits are computed in `Sh(X)`: forgetting
 the action of `G` commutes with small limits. (With small colimits as well:
-`preservesColimits_forgetAct`. The internal `Hom` and the power object are not treated here.) -/
+`preservesColimits_forgetAct`. For the internal `Hom` and the power objects, see
+`Buffalo.Topology.EquivariantHom`.) -/
 @[buffalo "URU5jgTvjhU-36307"]
 instance preservesLimits_forgetAct : PreservesLimitsOfSize.{u, u} (forgetAct X G) :=
   (freeAdj X G).rightAdjoint_preservesLimits

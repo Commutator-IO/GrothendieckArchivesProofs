@@ -335,4 +335,14 @@ public import Buffalo.Topology.TorsorObjects
 public import Buffalo.CategoryTheory.ToposGeometricAxioms
 public import Buffalo.CategoryTheory.ToposFieldRings
 public import Buffalo.Topology.EquivariantSections
+public import Buffalo.CategoryTheory.ToposFiniteCoverings
+public import Buffalo.CategoryTheory.EnvelopeExactness
+public import Buffalo.Topology.EquivariantHom
+public import Buffalo.CategoryTheory.ToposGroupLocalization
+public import Buffalo.Topology.TensorSections
+public import Buffalo.CategoryTheory.SheavesStack
+public import Buffalo.CategoryTheory.StructuredStack
+public import Buffalo.CategoryTheory.TorsorsStack
+public import Buffalo.Topology.FibreSpacesStack
+public import Buffalo.Topology.StackExamples
 @[expose] public section
