@@ -502,4 +502,5 @@ public import Buffalo.CategoryTheory.PseudoToposLocal
 public import Buffalo.CategoryTheory.PseudoToposEnvelope
 public import Buffalo.CategoryTheory.ToposStep
 public import Buffalo.CategoryTheory.ToposStepGeneration
+public import Buffalo.CategoryTheory.ToposBasicFamilies
 @[expose] public section
