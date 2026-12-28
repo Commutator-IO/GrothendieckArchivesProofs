@@ -439,4 +439,5 @@ public import Buffalo.CategoryTheory.RingComponents
 public import Buffalo.AlgebraicGeometry.RationalFunctionsSheaf
 public import Buffalo.Topology.MeromorphicSheaf
 public import Buffalo.Topology.DistributionsSheaf
+public import Buffalo.CategoryTheory.LocallyFreeTopos
 @[expose] public section
