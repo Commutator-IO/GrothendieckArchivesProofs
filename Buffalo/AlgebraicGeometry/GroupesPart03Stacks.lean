@@ -56,8 +56,8 @@ theorem fst_mem (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange] {X
 
 /-- 3ULFIl_2Wis-8898 (2:28:18) [prop] In a quasi-compact scheme, supposed quasi-separated, the
 connected component of a point is the intersection of the open and closed subsets containing it.
-(Quasi-separatedness, automatic for the group schemes over a field of the lecture, is an added
-hypothesis.) -/
+(Quasi-separatedness, automatic for group schemes over a field, is an added hypothesis; without it
+the statement is false, see `cex_8898` in `GroupesPart03DoubledCex`.) -/
 @[buffalo "3ULFIl_2Wis-8898"]
 theorem connectedComponent_eq_iInter (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
     (x : X) : connectedComponent x = ⋂ U : {U : Set X // IsClopen U ∧ x ∈ U}, U.val := by
@@ -257,7 +257,7 @@ theorem components_compact [LocallyOfFiniteType G.X.hom] (x : G.X.left) :
 
 /-- 3ULFIl_2Wis-13739 (3:48:59) [prop] If `k` is perfect, `G_red` is a closed subgroup scheme of
 `G`, geometrically reduced, and smooth if `G` is locally of finite type. (Geometric normality
-without finiteness is not proved.) -/
+without finiteness hypothesis is `reduced_geomNormal`, in `GroupesPart03zz`.) -/
 @[buffalo "3ULFIl_2Wis-13739"]
 theorem reduced_smooth [PerfectField k] :
     ∃ H : ClosedSubgroupScheme G,

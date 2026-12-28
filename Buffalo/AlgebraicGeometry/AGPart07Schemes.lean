@@ -30,12 +30,9 @@ arbitrary schemes.
 
 ## Implementation notes
 
-The entry 21188 supposes only that `X` is quasi-compact. The statement is then false. Let `V` be a
-valuation ring whose maximal ideal `m` is the union of an increasing sequence of primes `p_n ≠ m`,
-and `X` the scheme obtained by gluing two copies of `Spec V` along the complement of the closed
-point (which is not quasi-compact, so `X` is not quasi-separated). The closure `Z_n` in `X` of the
-point `p_n` is irreducible and `Z_n ⟶ X` is a closed immersion, but the limit of the `Z_n` is their
-intersection, which consists of the two closed points. This counterexample is not formalised here.
+The entry 21188 supposes only that `X` is quasi-compact. The statement is then false: see
+`Buffalo.AG.Part07.cex_21188`, in `AGPart07Doubled`, for a decreasing sequence of irreducible closed
+subschemes of an affine space with two origins, whose intersection is the set of the two origins.
 
 ## References
 
@@ -222,7 +219,7 @@ theorem prop_23618_iff (X : Scheme.{u}) :
 /-- Oqhr-Gt66es-21188 (5:53:08) [prop] Let `X` be a quasi-compact and quasi-separated scheme. A
 filtered projective limit of connected schemes affine over `X` is connected.
 
-The entry asks only that `X` be quasi-compact, which is not enough: see the module docstring. -/
+The entry asks only that `X` be quasi-compact, which is not enough: see `cex_21188`. -/
 @[buffalo "Oqhr-Gt66es-21188"]
 theorem prop_21188_scheme {I : Type u} [Category.{u} I] [IsCofiltered I] (D : I ⥤ Scheme.{u})
     (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X] (p : D ⟶ (Functor.const I).obj X)
