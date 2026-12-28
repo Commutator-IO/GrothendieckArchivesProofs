@@ -441,4 +441,7 @@ public import Buffalo.Topology.DenseSubtopos
 public import Buffalo.Topology.LocallyConstantColimits
 public import Buffalo.CategoryTheory.SubtheoriesTopologies
 public import Buffalo.CategoryTheory.RingComponents
+public import Buffalo.AlgebraicGeometry.RationalFunctionsSheaf
+public import Buffalo.Topology.MeromorphicSheaf
+public import Buffalo.Topology.DistributionsSheaf
 @[expose] public section
