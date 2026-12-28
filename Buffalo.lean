@@ -622,4 +622,5 @@ public import Buffalo.CategoryTheory.RulesEveryClass
 public import Buffalo.CategoryTheory.ChainsEveryClass
 public import Buffalo.CategoryTheory.BasicEveryClass
 public import Buffalo.CategoryTheory.EnvelopeFullyFaithful
+public import Buffalo.CategoryTheory.UniversalAbelianUnique
 @[expose] public section
