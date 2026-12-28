@@ -562,6 +562,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03Enveloping
 public import Buffalo.AlgebraicGeometry.GroupesPart03HeightOne
 public import Buffalo.AlgebraicGeometry.GroupesPart03HeightOneLie
 public import Buffalo.AlgebraicGeometry.GroupesPart03Simple
+public import Buffalo.AlgebraicGeometry.GroupesPart03UnipCore
 public import Buffalo.CategoryTheory.ToposRegularFields
 public import Buffalo.CategoryTheory.ToposUniversalField
 public import Buffalo.CategoryTheory.GroupsWithArrow
