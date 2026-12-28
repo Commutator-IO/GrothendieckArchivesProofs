@@ -566,4 +566,5 @@ public import Buffalo.CategoryTheory.ChainEquivalence
 public import Buffalo.CategoryTheory.RegularRingsCategory
 public import Buffalo.CategoryTheory.ChainStages
 public import Buffalo.CategoryTheory.SmallClassBasic
+public import Buffalo.CategoryTheory.BandedGerbes
 @[expose] public section
