@@ -201,6 +201,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03w
 public import Buffalo.AlgebraicGeometry.GroupesPart03x
 public import Buffalo.AlgebraicGeometry.GroupesPart03y
 public import Buffalo.AlgebraicGeometry.GroupesPart03z
+public import Buffalo.AlgebraicGeometry.GroupesPart03eStacks
 public import Buffalo.AlgebraicGeometry.GroupesPart03g
 public import Buffalo.AlgebraicGeometry.GroupesPart03h
 public import Buffalo.AlgebraicGeometry.GroupesPart03i
