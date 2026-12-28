@@ -618,4 +618,5 @@ public import Buffalo.CategoryTheory.GluingFullyFaithful
 public import Buffalo.CategoryTheory.SmallStages
 public import Buffalo.CategoryTheory.EnvelopesEveryClass
 public import Buffalo.CategoryTheory.SmallCores
+public import Buffalo.CategoryTheory.RulesEveryClass
 @[expose] public section
