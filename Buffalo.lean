@@ -190,6 +190,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09a
 public import Buffalo.AlgebraicGeometry.AGPart09b
 public import Buffalo.AlgebraicGeometry.AGPart09boards
 public import Buffalo.Basic
+public import Buffalo.AlgebraicGeometry.FlatQuotientAction
 public import Buffalo.AlgebraicGeometry.FlatQuotientDense
 public import Buffalo.AlgebraicGeometry.FlatQuotientSpace
 public import Buffalo.AlgebraicGeometry.GroupesPart01
