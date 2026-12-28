@@ -273,6 +273,7 @@ public import Grothendieck.Combinatorics.Folder152Catalan
 public import Grothendieck.Combinatorics.Folder152Criterion
 public import Grothendieck.Combinatorics.Folder152Genus
 public import Grothendieck.Combinatorics.Folder154
+public import Grothendieck.Combinatorics.Folder154HalfTurn
 public import Grothendieck.Combinatorics.Folder154Invariants
 public import Grothendieck.Combinatorics.Folder154Moves
 public import Grothendieck.Combinatorics.Folder154Positions
