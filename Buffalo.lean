@@ -377,4 +377,5 @@ public import Buffalo.CategoryTheory.ExtDerived
 public import Buffalo.CategoryTheory.ToposAbelianObjects
 public import Buffalo.Topology.EquivariantCohomology
 public import Buffalo.CategoryTheory.ToposContractedProduct
+public import Buffalo.CategoryTheory.ToposTorsorsBase
 @[expose] public section
