@@ -10,6 +10,16 @@ import Grothendieck.Attr
 
 /-!
 # Buffalo, topos theory: objects of a stack with a local structure
+
+Let `F` be a fibred category over `C`, given as a pseudofunctor, and `T` a kind of structure on
+the objects of `F` that is compatible with the restrictions (`Disp`). The objects of `F` with a
+structure form a fibred category `T.total`. If `F` is a stack for a topology and the structures
+are local for it (`Disp.IsLocal`), then `T.total` is a stack (`Disp.IsLocal.isStack`). This is
+used for the examples of stacks of URU5jgTvjhU-27167.
+
+## References
+
+* the Buffalo lectures on topos theory (1973), video `URU5jgTvjhU`, 7:32:47 (18 May 1973)
 -/
 
 @[expose] public section
