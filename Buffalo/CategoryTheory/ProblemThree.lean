@@ -49,7 +49,7 @@ edition's, not the lecturer's. This file checks its two concrete halves, with `S
   categories (`Buffalo/CategoryTheory/OppositePresentable.lean`). The conclusions « `Setᵒᵖ` is not
   algebraic » and « `{2} → Set` satisfies (G) without being basic » are in
   `Buffalo/CategoryTheory/SetNotAlgebraic.lean` (`OpenProblems.Buffalo.setIsNotAlgebraic`).
-* The transfinite saturation of Proposition 2.4: only the finite stages are defined, which
+* The transfinite saturation of Proposition 2.6: only the finite stages are defined, which
   suffices since `I₂` is everything; the transfinite one is in
   `Buffalo/CategoryTheory/Saturation.lean`. (« Basic », « algebraic » and (H) are defined in
   `RelativeLimits.lean`.)

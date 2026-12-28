@@ -40,7 +40,7 @@ Hence its sets of arrows are small.
 ## References
 
 * the Buffalo lectures on topos theory (1973), video `PqCQM3Pcl6Q`, 5:43:33 and 8:08:14
-* the companion article on problem three, `docs/problem-three/article.tex`, Question 8.2
+* the companion article on problem three, `docs/problem-three/article.tex`, Theorem 8.2
 * A. Joyal, *Free bicomplete categories*, C. R. Math. Rep. Acad. Sci. Canada 17 (1995), 219-224:
   the free categories with all small limits and colimits
 * Alderliefste, hexagon:2612.04454, version 2 (https://hexagonmath.org/2612.04454v2; AI-produced

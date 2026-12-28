@@ -505,7 +505,7 @@ theorem not_problemThreeUnconditionalFor_limitsWith (D : ShapeClass.{0, 1}) :
   (conditionG_and_not_isDBasic D).2 ((h _ _ _).2 (conditionG_and_not_isDBasic D).1)
 
 open OpenProblems.Buffalo in
-/-- Question 8.1 of the companion article, without hypothesis (H): problem three has a negative
+/-- Theorem 8.1 of the companion article, without hypothesis (H): problem three has a negative
 answer for finite limits and all small colimits. -/
 theorem not_problemThreeUnconditionalFor_finiteLimitsColimits :
     ¬ ProblemThreeUnconditionalFor ShapeClass.finiteLimitsColimits.{0} := fun h =>
