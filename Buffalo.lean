@@ -216,6 +216,9 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03n
 public import Buffalo.AlgebraicGeometry.GroupesPart03o
 public import Buffalo.AlgebraicGeometry.GroupesPart03s
 public import Buffalo.AlgebraicGeometry.GroupesPart03zt
+public import Buffalo.AlgebraicGeometry.GroupesPart03zu
+public import Buffalo.AlgebraicGeometry.GroupesPart03zv
+public import Buffalo.AlgebraicGeometry.GroupesPart03zw
 public import Buffalo.CategoryTheory.ClassifyingTopoi
 public import Buffalo.CategoryTheory.ProblemThree
 public import Buffalo.CategoryTheory.ProblemThreeUnconditional
