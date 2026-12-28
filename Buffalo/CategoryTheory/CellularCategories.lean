@@ -124,14 +124,13 @@ theorem cocart_comp_eqToHom {k l : K} (f : k ⟶ l) (p : Ψ.obj k) (q : Ψ.obj l
   exact Category.comp_id _
 
 /-- The images of a family in the terms of a diagram and in the vertex of a pseudo-cocone, with the
-coherent isomorphisms between them. -/
+coherent isomorphisms with the vertex. -/
 structure ColimBase (G : Grothendieck Ψ ⥤ X) (b : ∀ k, I → Ψ.obj k) (c : I → X) where
-  /-- The isomorphisms between the terms. -/
-  tr {k l : K} (f : k ⟶ l) (x : I) : (Ψ.map f).toFunctor.obj (b k x) ≅ b l x
+  tr {k l : K} (f : k ⟶ l) (x : I) : (Ψ.map f).toFunctor.obj (b k x) = b l x
   /-- The isomorphisms with the vertex. -/
   e (k : K) (x : I) : G.obj ⟨k, b k x⟩ ≅ c x
   compat {k l : K} (f : k ⟶ l) (x : I) :
-    G.map (cocart f (b k x)) ≫ G.map ((Grothendieck.ι Ψ l).map (tr f x).hom) ≫ (e l x).hom =
+    G.map (cocart f (b k x)) ≫ G.map ((Grothendieck.ι Ψ l).map (eqToHom (tr f x))) ≫ (e l x).hom =
       (e k x).hom
 
 theorem coconeFunctor_map (c : Cocone Ψ) {x y : Grothendieck Ψ} (a : x ⟶ y) :
@@ -144,12 +143,12 @@ def ColimBase.ofCocone (c : Cocone Ψ) (b : ∀ k, I → Ψ.obj k) (b' : I → c
     (h : ∀ {k l : K} (f : k ⟶ l) (x : I), (Ψ.map f).toFunctor.obj (b k x) = b l x)
     (h' : ∀ k x, (c.ι.app k).toFunctor.obj (b k x) = b' x) :
     ColimBase (coconeFunctor Ψ c) b b' where
-  tr f x := eqToIso (h f x)
+  tr := h
   e k x := eqToIso (h' k x)
   compat {k l} f x := by
     obtain ⟨h₁, h₂⟩ := coconeFunctor_map c
       (⟨f, eqToHom (h f x)⟩ : (⟨k, b k x⟩ : Grothendieck Ψ) ⟶ ⟨l, b l x⟩)
-    rw [← Category.assoc, ← Functor.map_comp, eqToIso.hom, cocart_comp_eqToHom, h₂]
+    rw [← Category.assoc, ← Functor.map_comp, cocart_comp_eqToHom, h₂]
     simp only [eqToHom_map]
     simp
 
@@ -172,16 +171,16 @@ theorem IsBicolimitD.exists_trans [Nonempty K] {G : Grothendieck Ψ ⥤ X}
       ((hΨ f).comp D ((h.isPseudoCocone.2 l).comp D hH')) fun x => ?_
     change H.map (G.map (cocart f (b k x))) ≫ (ε l).app _ =
       (ε k).app (b k x) ≫ H'.map (G.map (cocart f (b k x)))
-    have : IsIso (G.map ((Grothendieck.ι Ψ l).map (d.tr f x).hom)) := inferInstanceAs
-      (IsIso ((Grothendieck.ι Ψ l ⋙ G).map (d.tr f x).hom))
-    have h₂ : H.map (G.map ((Grothendieck.ι Ψ l).map (d.tr f x).hom)) ≫ (ε l).app (b l x) =
-      (ε l).app _ ≫ H'.map (G.map ((Grothendieck.ι Ψ l).map (d.tr f x).hom)) :=
-        (ε l).naturality (d.tr f x).hom
-    rw [← cancel_mono (H'.map (G.map ((Grothendieck.ι Ψ l).map (d.tr f x).hom))),
+    have : IsIso (G.map ((Grothendieck.ι Ψ l).map (eqToHom (d.tr f x)))) := inferInstanceAs
+      (IsIso ((Grothendieck.ι Ψ l ⋙ G).map (eqToHom (d.tr f x))))
+    have h₂ : H.map (G.map ((Grothendieck.ι Ψ l).map (eqToHom (d.tr f x)))) ≫ (ε l).app (b l x) =
+      (ε l).app _ ≫ H'.map (G.map ((Grothendieck.ι Ψ l).map (eqToHom (d.tr f x)))) :=
+        (ε l).naturality (eqToHom (d.tr f x))
+    rw [← cancel_mono (H'.map (G.map ((Grothendieck.ι Ψ l).map (eqToHom (d.tr f x))))),
       ← cancel_mono (H'.map (d.e l x).hom)]
     simp only [Category.assoc]
     have h₃ : (ε k).app (b k x) ≫ H'.map (G.map (cocart f (b k x))) ≫
-        H'.map (G.map ((Grothendieck.ι Ψ l).map (d.tr f x).hom)) ≫ H'.map (d.e l x).hom =
+        H'.map (G.map ((Grothendieck.ι Ψ l).map (eqToHom (d.tr f x)))) ≫ H'.map (d.e l x).hom =
           H.map (d.e k x).hom ≫ σ x := by
       rw [← Functor.map_comp, ← Functor.map_comp, d.compat, hε]
     rw [← reassoc_of% h₂, hε, h₃, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc,
