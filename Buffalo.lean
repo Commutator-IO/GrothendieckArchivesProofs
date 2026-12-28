@@ -296,4 +296,5 @@ public import Buffalo.Topology.EquivariantSections
 public import Buffalo.CategoryTheory.ToposFiniteCoverings
 public import Buffalo.CategoryTheory.EnvelopeExactness
 public import Buffalo.Topology.EquivariantHom
+public import Buffalo.CategoryTheory.ToposGroupLocalization
 @[expose] public section
