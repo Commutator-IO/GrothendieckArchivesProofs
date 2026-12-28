@@ -26,6 +26,9 @@ licensed under the Apache License, Version 2.0.
    and Chow/GenuineChern/BundleBaseChangeTwist of StacksFrontier/AlgebraicGeometry, at commit
    ea58435. In Grothendieck/RingTheory/Folder22Uniqueness.lean, three topological helpers and the
    lifting lemma are adapted from private lemmas of the same library, named in that file.
+   In Buffalo/AlgebraicGeometry/AGPart07VeryAmpleFiniteTypeStacks.lean, the proof of
+   exists_immersion_of_cover follows that of isRelativelyVeryAmple_of_cover
+   (StacksFrontier/AlgebraicGeometry/VeryAmpleGlue/ImmersionCover.lean) at commit ea58435.
 
 2. Mordell, https://github.com/AxiomMath/Mordell (Apache License, Version 2.0; its LICENSE is
    copied in Vendored/Mordell/LICENSE)
