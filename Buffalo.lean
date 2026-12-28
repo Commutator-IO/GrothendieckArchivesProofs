@@ -619,4 +619,5 @@ public import Buffalo.CategoryTheory.SmallStages
 public import Buffalo.CategoryTheory.EnvelopesEveryClass
 public import Buffalo.CategoryTheory.SmallCores
 public import Buffalo.CategoryTheory.RulesEveryClass
+public import Buffalo.CategoryTheory.ChainsEveryClass
 @[expose] public section
