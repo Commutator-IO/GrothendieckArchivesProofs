@@ -64,15 +64,15 @@ rev = "f10ab2f41feeb23165357f5198cd5bce846ead23"
 # At 1f888ed, AlgebraicTopology/Sphere/Puncture and SimplyConnected, for folder 88 (the first
 # name again), and RingTheory/Grassmannian/Basic, for the Buffalo lectures: `Set.image_congr'`
 # takes the equality of the sets.
-# At 2611e5a, the suffix `_tauCeti` on ten names that StacksFrontier also declares (projective
-# spectra, homogeneous localisations, flat products, symmetric algebras): the two libraries are
-# imported together since the Buffalo lectures, algebraic geometry, parts 01 to 06.
+# At 2611e5a and 23839ad, the suffix `_tauCeti` on eleven names that StacksFrontier also declares
+# (projective spectra, homogeneous localisations, flat modules, symmetric algebras): the two
+# libraries are imported together since the Buffalo lectures, algebraic geometry, parts 01 to 06.
 # Its root requirement takes precedence over the one lean-pool brings. Back to TauCetiProject at the
 # move to Lean v4.37.
 [[require]]
 name = "TauCeti"
 git = "https://github.com/mycaule/TauCeti"
-rev = "2611e5ab09711e2d8d73bcc1e51dfee221feec91"
+rev = "23839adcab77ed8f60d6591bf5a71f3966b3f16a"
 
 # Low-dimensional topology and geometry (Beardon's Geometry of Discrete Groups, Imayoshi-Taniguchi),
 # https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), on Lean v4.36.0 with

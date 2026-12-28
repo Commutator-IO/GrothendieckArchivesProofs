@@ -595,7 +595,8 @@ abbrev IsStackOver (F : FibredCategoryOver X) : Prop :=
   F.IsStack (Opens.grothendieckTopology X)
 
 /-- URU5jgTvjhU-27167 (7:32:47) [ex] The fibred category `U ↦ Sh(U)` (Mathlib's
-`pseudofunctorOver`, with `Sh(𝒪(X)/U) ≃ Sh(U)`). -/
+`pseudofunctorOver`, with `Sh(𝒪(X)/U) ≃ Sh(U)`). It is a stack, and so are the three other examples
+of the entry: `Buffalo.Topos.Stack.stackExamples`. -/
 @[buffalo "URU5jgTvjhU-27167"]
 abbrev sheavesFibred (X : TopCat.{u}) :=
   (Opens.grothendieckTopology X).pseudofunctorOver (Type u)

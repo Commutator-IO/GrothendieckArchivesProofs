@@ -437,8 +437,10 @@ theorem sections_isAccessibleCategory : IsAccessibleCategory.{w} (Sections F) :=
 
 /-- 4gynb9uTEE4-4931 (1:22:11) [prop] If `F → I` is fibred over `I` small, with accessible fibres
 and transition functors, the category of cartesian sections (2-limit) is accessible; and the
-functors `x ↦ x(j)` are accessible. -/
-@[buffalo "4gynb9uTEE4-4931"]
+functors `x ↦ x(j)` are accessible. This is also ORG14LNb5gE-5791 (1:36:31) [prop]: a 2-limit,
+indexed by a small category, of accessible categories with accessible transition functors is
+accessible. -/
+@[buffalo "4gynb9uTEE4-4931", buffalo "ORG14LNb5gE-5791"]
 theorem cartesianSections_isAccessibleCategory : IsAccessibleCategory.{w} (CartesianSections F) ∧
     ∀ j, ((Sections.isCartesian F).ι ⋙ Sections.forget ⋙
       Pi.eval (fun j : J => F.obj ⟨j⟩) j).IsAccessible.{w} := by
