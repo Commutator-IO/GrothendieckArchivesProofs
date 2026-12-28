@@ -300,4 +300,5 @@ public import Buffalo.CategoryTheory.ToposGroupLocalization
 public import Buffalo.Topology.TensorSections
 public import Buffalo.CategoryTheory.SheavesStack
 public import Buffalo.CategoryTheory.StructuredStack
+public import Buffalo.CategoryTheory.TorsorsStack
 @[expose] public section
