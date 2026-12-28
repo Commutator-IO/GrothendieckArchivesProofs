@@ -562,6 +562,11 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03Enveloping
 public import Buffalo.AlgebraicGeometry.GroupesPart03HeightOne
 public import Buffalo.AlgebraicGeometry.GroupesPart03HeightOneLie
 public import Buffalo.AlgebraicGeometry.GroupesPart03Simple
+public import Buffalo.AlgebraicGeometry.GroupesPart03UnipChoice
+public import Buffalo.AlgebraicGeometry.GroupesPart03UnipCore
+public import Buffalo.AlgebraicGeometry.GroupesPart03UnipPoly
+public import Buffalo.AlgebraicGeometry.GroupesPart03UnipRel
+public import Buffalo.AlgebraicGeometry.GroupesPart03UnipSeries
 public import Buffalo.CategoryTheory.ToposRegularFields
 public import Buffalo.CategoryTheory.ToposUniversalField
 public import Buffalo.CategoryTheory.GroupsWithArrow
@@ -590,4 +595,6 @@ public import Buffalo.CategoryTheory.InitialModels
 public import Buffalo.CategoryTheory.SmallClassRules
 public import Buffalo.CategoryTheory.SaturationSteps
 public import Buffalo.CategoryTheory.GroupsWithArrowSmall
+public import Buffalo.CategoryTheory.SequenceStates
+public import Buffalo.CategoryTheory.BasicStates
 @[expose] public section

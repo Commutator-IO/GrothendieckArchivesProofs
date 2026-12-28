@@ -59,6 +59,12 @@ numbers `l_s`, `l_a` of page 55 are taken from the page. That page takes a chain
 page 58 corrects the number to `2 (n - 1)`; only its parity matters in `rho_eq`, and `rho_eq_lam`
 has two faces for each vertex of `D_i`. The image of `π₁` is not computed here.
 
+The word gives names of lines, not points. On the double covering of the plane, a crossing point
+which goes once along `D_i` arrives at the opposite point, that is on the other bank. So the formula
+of the page supposes that the positions before and after the half-turn, on each side of `D_i`, are
+identified with an exchange of the banks; identified point by point, they give `t + 1`, the other
+translation of `translation_iff`. The full turn does not depend on this.
+
 ## References
 
 * A. Grothendieck, Folder 154, pp. 3, 6, 55, 57 (reading `transcripts/154/154.modern.tex`)
