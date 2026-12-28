@@ -65,10 +65,12 @@ theorem prop_whiskerRight (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBase
     (A : Over S) (f : X ⟶ Y) (hf : P f.left) : P (f ▷ A).left :=
   MorphismProperty.of_isPullback ((isPullback_whiskerRight A f).map (Over.forget S)).flip hf
 
-/-- **Separated quotients.** The quotient `Y` is separated when `R` is closed in `X × X`. -/
-theorem IsFlatQuotient.isSeparated {R : Over S} {t s : R ⟶ X} {q : X ⟶ Y}
-    (h : IsFlatQuotient t s q) [QuasiCompact q.left] (hR : IsClosedImmersion (lift t s).left) :
-    IsSeparated Y.hom := by
+/-- **The diagonal of a quotient.** A property which descends along flat, surjective and
+quasi-compact morphisms passes from `R ⟶ X × X` to the diagonal of `Y`. -/
+theorem IsFlatQuotient.prop_diagonal (P : MorphismProperty Scheme.{u})
+    [P.DescendsAlong (@Surjective ⊓ @Flat ⊓ @QuasiCompact)] {R : Over S} {t s : R ⟶ X} {q : X ⟶ Y}
+    (h : IsFlatQuotient t s q) [QuasiCompact q.left] (hR : P (lift t s).left) :
+    P (pullback.diagonal Y.hom) := by
   have := h.flat
   have := h.surj
   have hq : t ≫ q = s ≫ q := Over.OverMorphism.ext h.isPullback.w
@@ -105,15 +107,19 @@ theorem IsFlatQuotient.isSeparated {R : Over S} {t s : R ⟶ X} {q : X ⟶ Y}
     have h₂' := prop_whiskerLeft @Surjective Y q inferInstance
     have h₃' := prop_whiskerLeft @QuasiCompact Y q inferInstance
     exact ⟨⟨inferInstance, inferInstance⟩, inferInstance⟩
-  have hΔ : UniversallyClosed (lift (𝟙 Y) (𝟙 Y)).left :=
-    MorphismProperty.of_isPullback_of_descendsAlong (P := @UniversallyClosed)
-      (Q := @Surjective ⊓ @Flat ⊓ @QuasiCompact) hsq'.flip hqq
-      (inferInstanceAs (UniversallyClosed (lift t s).left))
   have hΔ' : (lift (𝟙 Y) (𝟙 Y)).left = pullback.diagonal Y.hom := by
     refine pullback.hom_ext ?_ ?_
     · simp
     · simp
-  rw [hΔ'] at hΔ
+  rw [← hΔ']
+  exact MorphismProperty.of_isPullback_of_descendsAlong (P := P)
+    (Q := @Surjective ⊓ @Flat ⊓ @QuasiCompact) hsq'.flip hqq hR
+
+/-- **Separated quotients.** The quotient `Y` is separated when `R` is closed in `X × X`. -/
+theorem IsFlatQuotient.isSeparated {R : Over S} {t s : R ⟶ X} {q : X ⟶ Y}
+    (h : IsFlatQuotient t s q) [QuasiCompact q.left] (hR : IsClosedImmersion (lift t s).left) :
+    IsSeparated Y.hom := by
+  have := h.prop_diagonal @UniversallyClosed inferInstance
   exact ⟨.of_isPreimmersion _ (pullback.diagonal Y.hom).isClosedMap.isClosed_range⟩
 
 end Over
@@ -175,6 +181,28 @@ theorem exists_cosetIso (j : H ⟶ G) : ∃ θ : G ⊗ H ≅ G ⊗ H, θ.hom ≫
     · simp
   · simp
 
+omit [GrpObj H] in
+/-- A property stable under base change passes from `j : H ⟶ G` to the relation
+`G × H ⟶ G × G`, `(g, h) ↦ (g, g h)`. -/
+theorem prop_lift_cosetMap (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange]
+    [P.RespectsIso] (j : H ⟶ G) (hj : P j.left) : P (lift (fst G H) (cosetMap j)).left := by
+  obtain ⟨τ, hτ⟩ : ∃ τ : G ⊗ G ≅ G ⊗ G, τ.hom = lift (fst G G) (fst G G * snd G G) :=
+    ⟨⟨lift (fst G G) (fst G G * snd G G), lift (fst G G) ((fst G G)⁻¹ * snd G G), by
+      ext1
+      · simp
+      · rw [Category.assoc, lift_snd, comp_mul, GrpObj.comp_inv, lift_fst, lift_snd,
+          inv_mul_cancel_left, Category.id_comp], by
+      ext1
+      · simp
+      · rw [Category.assoc, lift_snd, comp_mul, lift_fst, lift_snd,
+          mul_inv_cancel_left, Category.id_comp]⟩, rfl⟩
+  have h : lift (fst G H) (cosetMap j) = G ◁ j ≫ τ.hom := by
+    ext1
+    · simp [hτ]
+    · simp only [hτ, lift_snd, Category.assoc, comp_mul, whiskerLeft_fst, whiskerLeft_snd]
+  rw [h, Over.comp_left]
+  exact (P.cancel_right_of_respectsIso _ _).2 (prop_whiskerLeft P G j hj)
+
 /-- **The quotient of an algebraic group by a subgroup.** Let `G` be a group scheme of finite type
 over a field `k`, and let `j : H ⟶ G` be a monomorphism of group schemes over `k`, `H` being of
 finite type. The quotient `Y = G/H` exists: it is a scheme of finite type over `k`, with a
@@ -228,23 +256,7 @@ theorem exists_quotient_subgroup [LocallyOfFiniteType G.hom] [QuasiCompact G.hom
     inferInstance hinv
   obtain ⟨a, ha⟩ := hq.exists_action hinv
   refine ⟨Y, q, a, h₁, h₂, fun hj ↦ hq.isSeparated ?_, hq, fun T x y ↦ ?_, ha⟩
-  · obtain ⟨τ, hτ⟩ : ∃ τ : G ⊗ G ≅ G ⊗ G, τ.hom = lift (fst G G) (fst G G * snd G G) :=
-      ⟨⟨lift (fst G G) (fst G G * snd G G), lift (fst G G) ((fst G G)⁻¹ * snd G G), by
-        ext1
-        · simp
-        · rw [Category.assoc, lift_snd, comp_mul, GrpObj.comp_inv, lift_fst, lift_snd,
-            inv_mul_cancel_left, Category.id_comp], by
-        ext1
-        · simp
-        · rw [Category.assoc, lift_snd, comp_mul, lift_fst, lift_snd,
-            mul_inv_cancel_left, Category.id_comp]⟩, rfl⟩
-    have h : lift (fst G H) (cosetMap j) = G ◁ j ≫ τ.hom := by
-      ext1
-      · simp [hτ]
-      · simp only [hτ, lift_snd, Category.assoc, comp_mul, whiskerLeft_fst, whiskerLeft_snd]
-    have := prop_whiskerLeft @IsClosedImmersion G j hj
-    rw [h, Over.comp_left]
-    infer_instance
+  · exact prop_lift_cosetMap @IsClosedImmersion j hj
   · rw [hq.comp_eq_iff]
     constructor
     · rintro ⟨r, rfl, rfl⟩
