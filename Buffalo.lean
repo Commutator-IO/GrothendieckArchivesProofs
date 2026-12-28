@@ -175,6 +175,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09FamilyDescent
 public import Buffalo.AlgebraicGeometry.AGPart09FiniteExtension
 public import Buffalo.AlgebraicGeometry.AGPart09FiniteQuotientStacks
 public import Buffalo.AlgebraicGeometry.AGPart09GaloisActions
+public import Buffalo.AlgebraicGeometry.AGPart09ImmersionDescentCex
 public import Buffalo.AlgebraicGeometry.AGPart09NormAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormVaryingStacks
