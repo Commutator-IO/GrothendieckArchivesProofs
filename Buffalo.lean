@@ -147,6 +147,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02h
 public import Buffalo.AlgebraicGeometry.GroupesPart02i
 public import Buffalo.AlgebraicGeometry.GroupesPart02k
 public import Buffalo.AlgebraicGeometry.GroupesPart03
+public import Buffalo.AlgebraicGeometry.GroupesPart03Stacks
 public import Buffalo.AlgebraicGeometry.GroupesPart03a
 public import Buffalo.AlgebraicGeometry.GroupesPart03b
 public import Buffalo.AlgebraicGeometry.GroupesPart03boards
