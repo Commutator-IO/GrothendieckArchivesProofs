@@ -558,6 +558,9 @@ public import Buffalo.CategoryTheory.RingsConnectedIdempotents
 public import Buffalo.CategoryTheory.RingsLocallyComponentsEquivalence
 public import Buffalo.CategoryTheory.AccessibleGeneration
 public import Buffalo.AlgebraicGeometry.ConstructibleFunctionsUniversal
+public import Buffalo.AlgebraicGeometry.GroupesPart03Enveloping
+public import Buffalo.AlgebraicGeometry.GroupesPart03HeightOne
+public import Buffalo.AlgebraicGeometry.GroupesPart03HeightOneLie
 public import Buffalo.AlgebraicGeometry.GroupesPart03Simple
 public import Buffalo.CategoryTheory.ToposRegularFields
 public import Buffalo.CategoryTheory.ToposUniversalField
