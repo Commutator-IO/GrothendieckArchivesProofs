@@ -151,6 +151,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02t
 public import Buffalo.AlgebraicGeometry.GroupesPart02u
 public import Buffalo.AlgebraicGeometry.GroupesPart02v
 public import Buffalo.AlgebraicGeometry.GroupesPart02w
+public import Buffalo.AlgebraicGeometry.GroupesPart02x
 public import Buffalo.AlgebraicGeometry.GroupesPart03
 public import Buffalo.AlgebraicGeometry.GroupesPart03a
 public import Buffalo.AlgebraicGeometry.GroupesPart03b
