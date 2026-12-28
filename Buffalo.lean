@@ -431,4 +431,5 @@ public import Buffalo.Topology.RadonMeasures
 public import Buffalo.CategoryTheory.FlatInverseImage
 public import Buffalo.AlgebraicGeometry.ConstructibleSpectrum
 public import Buffalo.Topology.SubtopoiCounterexample
+public import Buffalo.CategoryTheory.OppositeNotAccessible
 @[expose] public section
