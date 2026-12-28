@@ -138,6 +138,14 @@ theorem coconeFunctor_map (c : Cocone Ψ) {x y : Grothendieck Ψ} (a : x ⟶ y) 
   ⟨(congrArg (fun m => m.toFunctor.obj x.fiber) (c.w a.base)).symm,
     by simp [coconeFunctor, constProj, Grothendieck.map]⟩
 
+theorem coconeFunctor_map_ι (c : Cocone Ψ) (k : K) {x y : Ψ.obj k} (a : x ⟶ y) :
+    (coconeFunctor Ψ c).map ((Grothendieck.ι Ψ k).map a) = (c.ι.app k).toFunctor.map a := by
+  obtain ⟨h, e⟩ := coconeFunctor_map c ((Grothendieck.ι Ψ k).map a)
+  rw [e]
+  change eqToHom h ≫ (c.ι.app k).toFunctor.map (eqToHom _ ≫ a) = _
+  rw [Functor.map_comp, eqToHom_map, eqToHom_trans_assoc]
+  exact Category.id_comp _
+
 /-- The strict case. -/
 def ColimBase.ofCocone (c : Cocone Ψ) (b : ∀ k, I → Ψ.obj k) (b' : I → c.pt)
     (h : ∀ {k l : K} (f : k ⟶ l) (x : I), (Ψ.map f).toFunctor.obj (b k x) = b l x)
@@ -267,16 +275,33 @@ variable {Good : ∀ (R : Type (v + 1)) [Category.{v} R], Prop}
 
 open TransfiniteFunctors
 
-/-- The last categories of the extensions of `s`, with the image of `I`. -/
-theorem Seq.exists_base (s : Seq D Good i) : ∃ β : I → s.pt.cat,
-    (∀ (r : Seq D Good i) (h : s ≤ r),
-      Cellular.{v + 1} D fun x => (Slice.func (State.hom h)).obj (β x)) ∧
-      ∀ x, Nonempty (s.pt.fn.obj (β x) ≅ i x) := by
-  obtain ⟨b, hb, ⟨e⟩⟩ := (s.cond 0 bot_le).base rfl
+/-- The family `β` of the last category of `s` is the image of `I`: in every extension `r` of `s`
+there are images of `I` in all the terms, compatible with the functors of `r` and with `β`. -/
+def Seq.IsBase (s : Seq D Good i) (β : I → s.pt.cat) : Prop :=
+  ∀ (r : Seq D Good i) (_ : s ≤ r), ∃ B : ∀ k : Set.Iic r.len, I → (r.Φ.obj k).cat,
+    (∀ k, Cellular.{v + 1} D (B k)) ∧
+    (∀ {k l : Set.Iic r.len} (f : k ⟶ l) x, (Slice.func (r.Φ.map f)).obj (B k x) = B l x) ∧
+    ∀ j (hj : j ≤ r.len) (h : s ≤ r.res j hj) x,
+      B ⟨j, hj⟩ x = (Slice.func (State.hom h)).obj (β x)
+
+theorem Seq.IsBase.hom {s r : Seq D Good i} {β : I → s.pt.cat} (hβ : s.IsBase β) (h : s ≤ r) :
+    r.IsBase fun x => (Slice.func (State.hom h)).obj (β x) := by
+  intro r' h'
+  obtain ⟨B, h₁, h₂, h₃⟩ := hβ r' (h.trans h')
+  exact ⟨B, h₁, h₂, fun j hj h'' x => (h₃ j hj (h.trans h'') x).trans
+    (congrArg (fun m => (Slice.func m).obj (β x)) (State.hom_trans h h''))⟩
+
+theorem Seq.IsBase.cellular {s : Seq D Good i} {β : I → s.pt.cat} (hβ : s.IsBase β) :
+    Cellular.{v + 1} D β := by
+  obtain ⟨B, h₁, -, h₃⟩ := hβ s le_rfl
+  refine .iso _ _ (fun x => eqToIso ((h₃ s.len le_rfl le_rfl x).trans ?_)) (h₁ _)
+  exact congrArg (fun m => (Slice.func m).obj (β x)) (State.hom_refl s)
+
+theorem Seq.exists_base (s : Seq D Good i) : ∃ β : I → s.pt.cat, s.IsBase β := by
+  obtain ⟨b, hb, -⟩ := (s.cond 0 bot_le).base rfl
   refine ⟨fun x => (Slice.func (s.Φ.map (homOfLE bot_le : (⟨0, Set.mem_Iic.2 bot_le⟩ :
-    Set.Iic s.len) ⟶ ⟨s.len, Set.self_mem_Iic⟩))).obj (b.obj ⟨x⟩), ?_, fun x =>
-    ⟨(s.Φ.map _).iso.app _ ≪≫ e.app ⟨x⟩⟩⟩
-  rintro r ⟨j, hj, rfl⟩
+    Set.Iic s.len) ⟶ ⟨s.len, Set.self_mem_Iic⟩))).obj (b.obj ⟨x⟩), ?_⟩
+  rintro r ⟨j₀, hj₀, rfl⟩
   have h0 (k : Ordinal.{v}) : 0 ≤ k := bot_le
   let β (k : Set.Iic r.len) (x : I) : (r.Φ.obj k).cat :=
     (Slice.func (r.Φ.map (homOfLE (h0 k.val) :
@@ -305,10 +330,12 @@ theorem Seq.exists_base (s : Seq D Good i) : ∃ β : I → s.pt.cat,
         fun l => ih l.val l.property _
       · exact hβ _ x
       · exact hβ _ x
-  refine .iso _ _ (fun x => eqToIso ?_) (key r.len le_rfl)
-  rw [State.hom_res]
-  exact (hβ (homOfLE hj : (⟨j, Set.mem_Iic.2 hj⟩ : Set.Iic r.len) ⟶ ⟨r.len, Set.self_mem_Iic⟩)
-    x).symm
+  refine ⟨β, fun k => key k.val k.property, hβ, fun j hj h x => ?_⟩
+  obtain ⟨j', hj', h'⟩ := h
+  obtain rfl : j' = j₀ := congrArg State.len h'
+  have h₁ := State.hom_res (r.res j hj) j' hj'
+  refine Eq.trans ?_ (congrArg (fun m => (Slice.func m).obj _) h₁).symm
+  exact (hβ (homOfLE hj' : (⟨j', Set.mem_Iic.2 hj₀⟩ : Set.Iic r.len) ⟶ ⟨j, hj⟩) x).symm
 
 end Stages
 
