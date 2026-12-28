@@ -131,6 +131,7 @@ public import Buffalo.AlgebraicGeometry.SchemeConstantGroupAction
 public import Buffalo.AlgebraicGeometry.SchemeDescent
 public import Buffalo.AlgebraicGeometry.SchemeDescentAction
 public import Buffalo.AlgebraicGeometry.SchemeGaloisDescent
+public import Buffalo.AlgebraicGeometry.SchemeGaloisGroupScheme
 public import Buffalo.CategoryTheory.ExactnessSequents
 public import Buffalo.CategoryTheory.ToposPart01
 public import Buffalo.CategoryTheory.ToposPart01a
