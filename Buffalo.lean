@@ -68,6 +68,7 @@ public import Buffalo.AlgebraicGeometry.AGPart05o
 public import Buffalo.AlgebraicGeometry.AGPart05p
 public import Buffalo.AlgebraicGeometry.AGPart06
 public import Buffalo.AlgebraicGeometry.AGPart06CohenStacks
+public import Buffalo.AlgebraicGeometry.AGPart06HigherDirectImages
 public import Buffalo.AlgebraicGeometry.AGPart06RegularSequenceStacks
 public import Buffalo.AlgebraicGeometry.AGPart06SerreStacks
 public import Buffalo.AlgebraicGeometry.AGPart06Stacks
