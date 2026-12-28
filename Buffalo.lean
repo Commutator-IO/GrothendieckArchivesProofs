@@ -75,6 +75,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08ModuleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08NonEffective
 public import Buffalo.AlgebraicGeometry.AGPart08QuotientDescent
 public import Buffalo.AlgebraicGeometry.AGPart08RegularCurve
+public import Buffalo.AlgebraicGeometry.AGPart08SubmoduleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08a
 public import Buffalo.AlgebraicGeometry.AGPart08b
 public import Buffalo.AlgebraicGeometry.AGPart08boards
