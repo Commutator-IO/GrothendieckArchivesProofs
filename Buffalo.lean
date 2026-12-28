@@ -617,4 +617,5 @@ public import Buffalo.CategoryTheory.UniversalModelAllHoms
 public import Buffalo.CategoryTheory.GluingFullyFaithful
 public import Buffalo.CategoryTheory.SmallStages
 public import Buffalo.CategoryTheory.EnvelopesEveryClass
+public import Buffalo.CategoryTheory.SmallCores
 @[expose] public section
