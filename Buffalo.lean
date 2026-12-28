@@ -511,4 +511,5 @@ public import Buffalo.CategoryTheory.ToposStepExistence
 public import Buffalo.CategoryTheory.ToposThreeSteps
 public import Buffalo.CategoryTheory.ToposFiniteLimitsNotGenerate
 public import Buffalo.CategoryTheory.ToposFiniteDiagrams
+public import Buffalo.CategoryTheory.RingsOverSheaf
 @[expose] public section
