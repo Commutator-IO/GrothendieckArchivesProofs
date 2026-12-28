@@ -500,4 +500,5 @@ public import Buffalo.CategoryTheory.CocartesianFractions
 public import Buffalo.CategoryTheory.ToposTwoColimitGenerates
 public import Buffalo.CategoryTheory.PseudoToposLocal
 public import Buffalo.CategoryTheory.PseudoToposEnvelope
+public import Buffalo.CategoryTheory.ToposStep
 @[expose] public section
