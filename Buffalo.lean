@@ -127,6 +127,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07TwistFunctorStacks
 public import Buffalo.AlgebraicGeometry.AGPart07TwoChartGluing
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeStacks
+public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleCompositionCexStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleCompositionStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleFiniteTypeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmplePowersStacks
@@ -557,7 +558,14 @@ public import Buffalo.CategoryTheory.RingsConnectedIdempotents
 public import Buffalo.CategoryTheory.RingsLocallyComponentsEquivalence
 public import Buffalo.CategoryTheory.AccessibleGeneration
 public import Buffalo.AlgebraicGeometry.ConstructibleFunctionsUniversal
+public import Buffalo.AlgebraicGeometry.GroupesPart03Simple
 public import Buffalo.CategoryTheory.ToposRegularFields
 public import Buffalo.CategoryTheory.ToposUniversalField
+public import Buffalo.CategoryTheory.GroupsWithArrow
+public import Buffalo.CategoryTheory.TransfiniteFunctors
+public import Buffalo.CategoryTheory.StrictCocones
+public import Buffalo.CategoryTheory.ChainEquivalence
 public import Buffalo.CategoryTheory.RegularRingsCategory
+public import Buffalo.CategoryTheory.ChainStages
+public import Buffalo.CategoryTheory.SmallClassBasic
 @[expose] public section

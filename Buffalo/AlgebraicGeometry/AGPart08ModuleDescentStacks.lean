@@ -5,6 +5,7 @@ Authors: Michel Hua
 -/
 module
 
+public import StacksFrontier.AlgebraicGeometry.Descent.Modules.EffectiveDescent
 public import StacksFrontier.AlgebraicGeometry.Descent.Modules.FaithfullyFlatEffectiveDescent
 public import StacksFrontier.AlgebraicGeometry.Descent.Modules.InvariantsInverseFunctor
 public import StacksFrontier.AlgebraicGeometry.Descent.QuasiCoherent.FpqcEffectiveUnconditional
@@ -229,6 +230,27 @@ theorem prop_8840_scheme {T S S' : Scheme.{u}} (p : T ⟶ S) (g : S' ⟶ S) (h :
   · have : qcohPseudofunctor.{u}.IsStackFor (Sieve.generate (Presieve.singleton p)).arrows := by
       simpa using hs
     simpa using Pseudofunctor.IsStackFor.of_le' _ this hJ hle
+
+/-- vuys5SNs2eQ-8840 (2:27:20) [prop] For affine schemes no other hypothesis is needed: let
+`R ⟶ A ⟶ B` be ring maps such that `R ⟶ B` is a descent morphism for modules. Then `R ⟶ A` is a
+descent morphism, and it is even of effective descent. Indeed `R ⟶ B` is universally injective,
+hence `R ⟶ A` also, and this property characterizes the morphisms of effective descent. -/
+@[buffalo "vuys5SNs2eQ-8840"]
+theorem prop_8840_affine (R A B : Type u) [CommRing R] [CommRing A] [CommRing B] [Algebra R A]
+    [Algebra R B] [Algebra A B] [IsScalarTower R A B]
+    (h : ModuleCat.IsDescentMorphismForModules.{u, u, u} R B) :
+    ModuleCat.IsDescentMorphismForModules.{u, u, u} R A ∧
+      ModuleCat.IsEffectiveDescentMorphismForModules.{u, u, u} R A := by
+  have h1 := (ModuleCat.isDescentMorphismForModules_iff_universallyInjective R B).1 h
+  have h2 : Algebra.UniversallyInjective R A := fun Q _ _ ↦ by
+    have h3 : Algebra.linearMap R B =
+        (IsScalarTower.toAlgHom R A B).toLinearMap ∘ₗ Algebra.linearMap R A :=
+      LinearMap.ext fun r ↦ IsScalarTower.algebraMap_apply R A B r
+    have h4 := h1 Q
+    rw [h3, LinearMap.rTensor_comp] at h4
+    exact Function.Injective.of_comp h4
+  exact ⟨(ModuleCat.isDescentMorphismForModules_iff_universallyInjective R A).2 h2,
+    (ModuleCat.isEffectiveDescentMorphismForModules_iff_universallyInjective R A).2 h2⟩
 
 /-- vuys5SNs2eQ-8903 (2:28:23) [prop] A morphism `g : S' ⟶ S` which has a section is of effective
 descent for the quasi-coherent modules. -/
