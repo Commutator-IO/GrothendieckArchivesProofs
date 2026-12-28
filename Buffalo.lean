@@ -178,6 +178,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03b
 public import Buffalo.AlgebraicGeometry.GroupesPart03boards
 public import Buffalo.AlgebraicGeometry.GroupesPart03c
 public import Buffalo.AlgebraicGeometry.GroupesPart03d
+public import Buffalo.AlgebraicGeometry.GroupesPart03p
 public import Buffalo.AlgebraicGeometry.GroupesPart03q
 public import Buffalo.AlgebraicGeometry.GroupesPart03t
 public import Buffalo.AlgebraicGeometry.GroupesPart03u

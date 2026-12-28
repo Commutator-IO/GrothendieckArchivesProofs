@@ -14,8 +14,8 @@ import Grothendieck.Attr
 /-!
 # Buffalo, algebraic groups, Part 03 (v): regularity and normality of products of schemes
 
-Entries `3ULFIl_2Wis-9030`, `-9412`, `-10265`, `-10463`, `-10525`, `-10598`, `-12756`, `-12948` and
-`-13011` of `docs/buffalo-groupes/index.tex`, for schemes over a field `k`.
+Entries `3ULFIl_2Wis-9030`, `-9412`, `-10265`, `-10463`, `-10598`, `-12756` and `-12948` of
+`docs/buffalo-groupes/index.tex`, for schemes over a field `k`.
 
 ## Main results
 

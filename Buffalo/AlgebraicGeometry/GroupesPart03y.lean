@@ -15,16 +15,15 @@ import Grothendieck.Attr
 /-!
 # Buffalo, algebraic groups, Part 03 (y): geometric regularity and smoothness
 
-Entries `3ULFIl_2Wis-9541`, `-10920`, `-13091` and `-19065` of `docs/buffalo-groupes/index.tex`.
+Entries `3ULFIl_2Wis-9541`, `-10920`, `-11314` and `-13091` of `docs/buffalo-groupes/index.tex`.
 `X` is locally of finite type over a field `k`.
 
 ## Main results
 
-* `geomRegularAt_iff_mem_smoothLocus`: geometric regularity at a point is smoothness at the point.
-* `smooth_iff_geomRegular`, `smooth_iff_geometricallyRegular`: smooth means geometrically regular.
+* `geomRegularAt_iff_smooth`: geometric regularity at a point is smoothness at the point.
+* `smooth_iff_geomRegular`, `isSmoothGR_iff`: smooth means geometrically regular.
 * `grp_smooth_tfae`: for a group scheme locally of finite type, geometrically reduced, geometrically
   normal and smooth are equivalent.
-* `grp_smooth_of_charZero`: in characteristic `0`, group schemes locally of finite type are smooth.
 
 ## References
 
