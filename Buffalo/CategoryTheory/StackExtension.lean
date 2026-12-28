@@ -450,6 +450,7 @@ theorem preimage_w {V : C} (s : i.obj V ⟶ a.pt.base) (t : i.obj V ⟶ b.pt.bas
   rw [← e]; simp [below]
 
 include hψ in
+omit [q.IsFibered] [i.Faithful] in
 theorem preimage_over {V : C} (s : i.obj V ⟶ a.pt.base) :
     q.IsHomLift (𝟙 V ≫ below a s ≫ h)
       (a.pt.F.map (arrow (below a s) s (unit a) (below_w a s)) ≫ ψ) := by
@@ -463,6 +464,7 @@ noncomputable def preimageApp {V : C} (s : i.obj V ⟶ a.pt.base) (t : i.obj V �
   lift (b.pt.cart (arrow (below a s ≫ h) t (unit b) (preimage_w s t e))) (𝟙 V) _
     (preimage_over hψ s)
 
+omit [i.Faithful] in
 @[reassoc]
 theorem preimageApp_fac {V : C} (s : i.obj V ⟶ a.pt.base) (t : i.obj V ⟶ b.pt.base)
     (e : s ≫ eqToHom a.isOver ≫ i.map h ≫ unit b = t) :
