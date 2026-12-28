@@ -432,4 +432,5 @@ public import Buffalo.CategoryTheory.FlatInverseImage
 public import Buffalo.AlgebraicGeometry.ConstructibleSpectrum
 public import Buffalo.Topology.SubtopoiCounterexample
 public import Buffalo.CategoryTheory.OppositeNotAccessible
+public import Buffalo.Topology.DenseSubtopos
 @[expose] public section
