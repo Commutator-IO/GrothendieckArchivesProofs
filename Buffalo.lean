@@ -182,6 +182,8 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02q
 public import Buffalo.AlgebraicGeometry.GroupesPart02r
 public import Buffalo.AlgebraicGeometry.GroupesPart02s
 public import Buffalo.AlgebraicGeometry.GroupesPart02t
+public import Buffalo.AlgebraicGeometry.GroupesPart02u
+public import Buffalo.AlgebraicGeometry.GroupesPart02v
 public import Buffalo.AlgebraicGeometry.GroupesPart02zt
 public import Buffalo.AlgebraicGeometry.GroupesPart02zu
 public import Buffalo.AlgebraicGeometry.GroupesPart02zv
@@ -213,6 +215,13 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03k
 public import Buffalo.AlgebraicGeometry.GroupesPart03l
 public import Buffalo.AlgebraicGeometry.GroupesPart03m
 public import Buffalo.AlgebraicGeometry.GroupesPart03n
+public import Buffalo.AlgebraicGeometry.GroupesPart03o
+public import Buffalo.AlgebraicGeometry.GroupesPart03s
+public import Buffalo.AlgebraicGeometry.GroupesPart03zt
+public import Buffalo.AlgebraicGeometry.GroupesPart03zu
+public import Buffalo.AlgebraicGeometry.GroupesPart03zv
+public import Buffalo.AlgebraicGeometry.GroupesPart03zw
+public import Buffalo.AlgebraicGeometry.GroupesPart03zx
 public import Buffalo.CategoryTheory.ClassifyingTopoi
 public import Buffalo.CategoryTheory.ProblemThree
 public import Buffalo.CategoryTheory.ProblemThreeUnconditional
@@ -413,4 +422,12 @@ public import Buffalo.CategoryTheory.ToposAbelianObjects
 public import Buffalo.Topology.EquivariantCohomology
 public import Buffalo.CategoryTheory.ToposContractedProduct
 public import Buffalo.CategoryTheory.ToposTorsorsBase
+public import Buffalo.CategoryTheory.LocallyIsomorphic
+public import Buffalo.CategoryTheory.LocallyFreeStack
+public import Buffalo.CategoryTheory.NotAlgebraicTheories
+public import Buffalo.CategoryTheory.ElementaryTopos
+public import Buffalo.CategoryTheory.UniverseAxiom
+public import Buffalo.Topology.RadonMeasures
+public import Buffalo.CategoryTheory.FlatInverseImage
+public import Buffalo.AlgebraicGeometry.ConstructibleSpectrum
 @[expose] public section
