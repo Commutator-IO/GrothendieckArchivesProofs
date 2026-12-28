@@ -69,9 +69,6 @@ alphabetical order, under the names they sign with:
 - **John Hessler**: *Reading Grothendieck's Buffalo Lectures on Topoi*,
   [hexagon:2612.07760](https://hexagonmath.org/2612.07760), and *The Workshop behind the Sketch*,
   on folder 154;
-- **KokunoYumeto**: the
-  [grothendieck-montpellier-archive](https://github.com/KokunoYumeto/grothendieck-montpellier-archive),
-  a second transcription and its commentary (AI-produced);
 - **Michel Planat**: Picard groups of configurations on the projective line,
   [arXiv:2612.15142](https://arxiv.org/abs/2612.15142).
 
