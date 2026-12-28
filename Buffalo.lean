@@ -621,4 +621,5 @@ public import Buffalo.CategoryTheory.SmallCores
 public import Buffalo.CategoryTheory.RulesEveryClass
 public import Buffalo.CategoryTheory.ChainsEveryClass
 public import Buffalo.CategoryTheory.BasicEveryClass
+public import Buffalo.CategoryTheory.EnvelopeFullyFaithful
 @[expose] public section
