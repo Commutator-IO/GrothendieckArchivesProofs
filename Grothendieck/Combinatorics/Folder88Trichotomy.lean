@@ -47,8 +47,7 @@ These are ours, or of the modern reading:
   `24` for `(3, 3)`, `48` for `(3, 4)` and `120` for `(3, 5)`.
 * `not_isSolvable_three_five`: `Γ_{3,5}`, finite, is not solvable. So « non résoluble » alone would
   not describe the hyperbolic case; the page has, at `(c₂)`, « infini et non résoluble », which is
-  `infinite_and_not_isSolvable_iff`. (The transcription has only « non », with doubt, for the
-  overwritten words; « infini et non » was read on the facsimile.)
+  `infinite_and_not_isSolvable_iff`.
 
 ## Implementation notes
 
