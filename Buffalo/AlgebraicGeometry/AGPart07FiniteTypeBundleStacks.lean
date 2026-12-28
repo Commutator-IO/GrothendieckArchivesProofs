@@ -21,7 +21,8 @@ very ample relative to `Y`. The projective morphisms, defined as the morphisms w
 quasi-projective, are those with a closed immersion into such a bundle.
 
 The implications which start from an immersion need `f` quasi-compact: a nonquasi-compact open
-subscheme of an affine scheme `Y` is immersed into `ℙ(𝒪_Y) = Y`.
+subscheme of an affine scheme `Y` is immersed into `ℙ(𝒪_Y) = Y` (`cex_26255` and `cex_27481`, in
+`AGPart07NotQuasiCompactStacks`).
 
 ## Main results
 
