@@ -221,6 +221,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03zt
 public import Buffalo.AlgebraicGeometry.GroupesPart03zu
 public import Buffalo.AlgebraicGeometry.GroupesPart03zv
 public import Buffalo.AlgebraicGeometry.GroupesPart03zw
+public import Buffalo.AlgebraicGeometry.GroupesPart03zx
 public import Buffalo.CategoryTheory.ClassifyingTopoi
 public import Buffalo.CategoryTheory.ProblemThree
 public import Buffalo.CategoryTheory.ProblemThreeUnconditional
@@ -428,4 +429,5 @@ public import Buffalo.CategoryTheory.ElementaryTopos
 public import Buffalo.CategoryTheory.UniverseAxiom
 public import Buffalo.Topology.RadonMeasures
 public import Buffalo.CategoryTheory.FlatInverseImage
+public import Buffalo.AlgebraicGeometry.ConstructibleSpectrum
 @[expose] public section
