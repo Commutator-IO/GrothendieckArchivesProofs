@@ -590,4 +590,5 @@ public import Buffalo.CategoryTheory.InitialModels
 public import Buffalo.CategoryTheory.SmallClassRules
 public import Buffalo.CategoryTheory.SaturationSteps
 public import Buffalo.CategoryTheory.GroupsWithArrowSmall
+public import Buffalo.CategoryTheory.SequenceStates
 @[expose] public section
