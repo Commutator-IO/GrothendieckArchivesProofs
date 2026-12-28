@@ -512,4 +512,5 @@ public import Buffalo.CategoryTheory.ToposThreeSteps
 public import Buffalo.CategoryTheory.ToposFiniteLimitsNotGenerate
 public import Buffalo.CategoryTheory.ToposFiniteDiagrams
 public import Buffalo.CategoryTheory.RingsOverSheaf
+public import Buffalo.CategoryTheory.RingsOverSheafFactor
 @[expose] public section
