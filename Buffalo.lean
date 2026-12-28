@@ -197,6 +197,7 @@ public import Buffalo.AlgebraicGeometry.FlatQuotientOver
 public import Buffalo.AlgebraicGeometry.FlatQuotientPoints
 public import Buffalo.AlgebraicGeometry.FlatQuotientScheme
 public import Buffalo.AlgebraicGeometry.FlatQuotientSpace
+public import Buffalo.AlgebraicGeometry.FlatQuotientSubgroup
 public import Buffalo.AlgebraicGeometry.GroupesPart01
 public import Buffalo.AlgebraicGeometry.GroupesPart01a
 public import Buffalo.AlgebraicGeometry.GroupesPart01b
