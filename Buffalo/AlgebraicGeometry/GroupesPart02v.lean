@@ -8,6 +8,7 @@ module
 public import Buffalo.AlgebraicGeometry.GroupesPart02t
 public import Buffalo.AlgebraicGeometry.GroupesPart02u
 public import Mathlib.AlgebraicGeometry.Group.Affine
+public import Mathlib.AlgebraicGeometry.Group.Smooth
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.RingTheory.Filtration
 public import Mathlib.RingTheory.Jacobson.Ring
@@ -272,6 +273,39 @@ theorem isIso_of_radicial (k : Type u) [Field k] [CharZero k] (G : Scheme.{u})
     (ConcreteCategory.isIso_iff_bijective _).2 hb
   have h3 : IsIso (G.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap k A))) := inferInstance
   exact h2 ▸ h3
+
+open CategoryTheory AlgebraicGeometry Limits in
+/-- 3ULFIl_2Wis-19065 (5:17:45) [prop] In characteristic `0`, an affine group scheme of finite type
+over a field is smooth. -/
+@[buffalo "3ULFIl_2Wis-19065"]
+theorem smooth_of_charZero (k : Type u) [Field k] [CharZero k] (G : Scheme.{u})
+    [G.Over (Spec (.of k))] [GrpObj (G.asOver (Spec (.of k)))] [IsAffine G]
+    [LocallyOfFiniteType (G ↘ Spec (.of k))] : Smooth (G ↘ Spec (.of k)) := by
+  obtain ⟨h, h2⟩ := exists_hopfAlgebra (.of k) G
+  let _ : HopfAlgebra k Γ(G, ⊤) := h
+  have hft : Algebra.FiniteType k Γ(G, ⊤) := by
+    have h3 : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap k Γ(G, ⊤)))) := by
+      rw [(Iso.eq_inv_comp _).2 h2]
+      infer_instance
+    exact RingHom.finiteType_algebraMap.1
+      ((HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).1 h3)
+  have hred : GeometricallyReduced (Spec.map (CommRingCat.ofHom (algebraMap k Γ(G, ⊤)))) := by
+    refine ⟨geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms.2 fun K _ _ ↦ ?_⟩
+    have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
+    have : IsReduced (K ⊗[k] Γ(G, ⊤)) := isReduced_of_charZero K _
+    have h4 : AlgebraicGeometry.IsReduced (Spec (.of (K ⊗[k] Γ(G, ⊤)))) := inferInstance
+    exact isReduced_of_isOpenImmersion ((pullbackSymmetry _ _).hom ≫
+      (pullbackSpecIso k K Γ(G, ⊤)).hom)
+  have : GeometricallyReduced (G ↘ Spec (.of k)) := by
+    rw [← h2]
+    have : MorphismProperty.RespectsIso @GeometricallyReduced := .of_respects_arrow_iso _
+      fun f g e h ↦
+      (MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @GeometricallyReduced)
+        (IsPullback.of_horiz_isIso ⟨e.inv.w⟩) h)
+    exact (MorphismProperty.cancel_left_of_respectsIso (P := @GeometricallyReduced) _ _).2 hred
+  let _ : GrpObj (Over.mk (G ↘ Spec (.of k))) :=
+    inferInstanceAs (GrpObj (G.asOver (Spec (.of k))))
+  exact smooth_of_grpObj (G ↘ Spec (.of k))
 
 end Cartier
 

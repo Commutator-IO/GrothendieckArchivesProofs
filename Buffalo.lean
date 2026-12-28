@@ -133,6 +133,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart01d
 public import Buffalo.AlgebraicGeometry.GroupesPart01e
 public import Buffalo.AlgebraicGeometry.GroupesPart01f
 public import Buffalo.AlgebraicGeometry.GroupesPart01g
+public import Buffalo.AlgebraicGeometry.GroupesPart01t
 public import Buffalo.AlgebraicGeometry.GroupesPart02
 public import Buffalo.AlgebraicGeometry.GroupesPart02Stacks
 public import Buffalo.AlgebraicGeometry.GroupesPart02a
@@ -146,6 +147,10 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02g
 public import Buffalo.AlgebraicGeometry.GroupesPart02h
 public import Buffalo.AlgebraicGeometry.GroupesPart02i
 public import Buffalo.AlgebraicGeometry.GroupesPart02k
+public import Buffalo.AlgebraicGeometry.GroupesPart02t
+public import Buffalo.AlgebraicGeometry.GroupesPart02u
+public import Buffalo.AlgebraicGeometry.GroupesPart02v
+public import Buffalo.AlgebraicGeometry.GroupesPart02w
 public import Buffalo.AlgebraicGeometry.GroupesPart03
 public import Buffalo.AlgebraicGeometry.GroupesPart03a
 public import Buffalo.AlgebraicGeometry.GroupesPart03b
