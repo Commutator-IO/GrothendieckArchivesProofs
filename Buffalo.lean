@@ -193,6 +193,15 @@ public import Buffalo.AlgebraicGeometry.AGPart09boards
 public import Buffalo.Basic
 public import Buffalo.AlgebraicGeometry.FlatQuotientDense
 public import Buffalo.AlgebraicGeometry.FlatQuotientSpace
+public import Buffalo.AlgebraicGeometry.FlatQuotientAction
+public import Buffalo.AlgebraicGeometry.FlatQuotientDense
+public import Buffalo.AlgebraicGeometry.FlatQuotientGroup
+public import Buffalo.AlgebraicGeometry.FlatQuotientKernel
+public import Buffalo.AlgebraicGeometry.FlatQuotientOver
+public import Buffalo.AlgebraicGeometry.FlatQuotientPoints
+public import Buffalo.AlgebraicGeometry.FlatQuotientScheme
+public import Buffalo.AlgebraicGeometry.FlatQuotientSpace
+public import Buffalo.AlgebraicGeometry.FlatQuotientSubgroup
 public import Buffalo.AlgebraicGeometry.GroupesPart01
 public import Buffalo.AlgebraicGeometry.GroupesPart01a
 public import Buffalo.AlgebraicGeometry.GroupesPart01b
@@ -237,6 +246,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02zw
 public import Buffalo.AlgebraicGeometry.GroupesPart02zx
 public import Buffalo.AlgebraicGeometry.GroupesPart02zy
 public import Buffalo.AlgebraicGeometry.GroupesPart03
+public import Buffalo.AlgebraicGeometry.GroupesPart03Quotients
 public import Buffalo.AlgebraicGeometry.GroupesPart03Stacks
 public import Buffalo.AlgebraicGeometry.GroupesPart03a
 public import Buffalo.AlgebraicGeometry.GroupesPart03b
