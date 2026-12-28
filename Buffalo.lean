@@ -413,4 +413,5 @@ public import Buffalo.CategoryTheory.ElementaryTopos
 public import Buffalo.CategoryTheory.UniverseAxiom
 public import Buffalo.Topology.RadonMeasures
 public import Buffalo.CategoryTheory.FlatInverseImage
+public import Buffalo.AlgebraicGeometry.ConstructibleSpectrum
 @[expose] public section
