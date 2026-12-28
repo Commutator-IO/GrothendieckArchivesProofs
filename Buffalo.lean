@@ -111,8 +111,10 @@ public import Buffalo.AlgebraicGeometry.AGPart07NotLocalExamples
 public import Buffalo.AlgebraicGeometry.AGPart07NotLocalStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart07QuasiAffineStacks
+public import Buffalo.AlgebraicGeometry.AGPart07RelativeGenerationStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Schemes
 public import Buffalo.AlgebraicGeometry.AGPart07SegreBundleStacks
+public import Buffalo.AlgebraicGeometry.AGPart07SegreProductStacks
 public import Buffalo.AlgebraicGeometry.AGPart07SegreStacks
 public import Buffalo.AlgebraicGeometry.AGPart07SingularCurves
 public import Buffalo.AlgebraicGeometry.AGPart07Stacks
@@ -158,6 +160,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09AmpleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
 public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
+public import Buffalo.AlgebraicGeometry.AGPart09DirectImageDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09EffectiveClasses
 public import Buffalo.AlgebraicGeometry.AGPart09EffectiveDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09FamilyDescent
@@ -166,6 +169,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09FiniteQuotientStacks
 public import Buffalo.AlgebraicGeometry.AGPart09GaloisActions
 public import Buffalo.AlgebraicGeometry.AGPart09NormAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
+public import Buffalo.AlgebraicGeometry.AGPart09PairDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuasiProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientGroupSheaf
