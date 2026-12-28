@@ -122,7 +122,7 @@ theorem exists_quotient_kernel [LocallyOfFiniteType G.hom] [QuasiCompact G.hom]
     rw [← cancel_epi c₁, ← cancel_epi c₂, ← hx, ← hy, ← Category.assoc, hqf, ← hi,
       Category.assoc, reassoc_of% hx, reassoc_of% hy, hab]
   have hqq : Flat (q ⊗ₘ q).left ∧ Surjective (q ⊗ₘ q).left ∧ QuasiCompact (q ⊗ₘ q).left := by
-    rw [tensorHom_def, Over.comp_left]
+    rw [MonoidalCategory.tensorHom_def, Over.comp_left]
     have h₁ := prop_whiskerRight @Flat G q inferInstance
     have h₂ := prop_whiskerRight @Surjective G q inferInstance
     have h₃ := prop_whiskerRight @QuasiCompact G q inferInstance
