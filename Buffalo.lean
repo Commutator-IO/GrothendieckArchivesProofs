@@ -567,4 +567,5 @@ public import Buffalo.CategoryTheory.RegularRingsCategory
 public import Buffalo.CategoryTheory.ChainStages
 public import Buffalo.CategoryTheory.SmallClassBasic
 public import Buffalo.CategoryTheory.BandedGerbes
+public import Buffalo.CategoryTheory.AbelianBandedGerbes
 @[expose] public section
