@@ -162,20 +162,6 @@ theorem bivarInv_bivar (φ : B[X] ⊗[k] B[X]) : bivarInv k B (bivar k B φ) = �
       rw [bivar_X_right, bivarInv_X]
   exact AlgHom.congr_fun this φ
 
-theorem bivar_bivarInv (F : (B ⊗[k] B)[X][X]) : bivar k B (bivarInv k B F) = F := by
-  have : (bivar k B).comp (bivarInv k B) = AlgHom.id k _ := by
-    refine polyAlgHom_ext k (fun F ↦ ?_) ?_
-    · have : ((bivar k B).comp (bivarInv k B)).comp CAlgHom = CAlgHom := by
-        refine polyAlgHom_ext k (fun s ↦ ?_) ?_
-        · change bivar k B (bivarInv k B (C (C s))) = C (C s)
-          rw [bivarInv_C_C, bivar_incl]
-        · change bivar k B (bivarInv k B (C X)) = C X
-          rw [bivarInv_C_X, bivar_X_left]
-      exact AlgHom.congr_fun this F
-    · change bivar k B (bivarInv k B X) = X
-      rw [bivarInv_X, bivar_X_right]
-  exact AlgHom.congr_fun this F
-
 /-- If `B ⊗ B` is a domain, so is `B[X] ⊗ B[X]`. -/
 theorem isDomain_poly [IsDomain (B ⊗[k] B)] : IsDomain (B[X] ⊗[k] B[X]) :=
   Function.Injective.isDomain (bivar k B).toRingHom
@@ -186,12 +172,6 @@ variable (B) in
 the first variable is sent to `X Z`, the second one to `Z`. -/
 noncomputable def tot : B[X] ⊗[k] B[X] →ₐ[k] (B ⊗[k] B)[X][X] :=
   (aevalTower (aevalTower (CAlgHom.comp CAlgHom) (C X * X)) X).comp (bivar k B)
-
-theorem tot_C_left (x : B) : tot k B (C x ⊗ₜ 1) = C (C (x ⊗ₜ 1)) := by
-  rw [tot, AlgHom.comp_apply, bivar_C_left]; simp
-
-theorem tot_C_right (x : B) : tot k B (1 ⊗ₜ C x) = C (C (1 ⊗ₜ x)) := by
-  rw [tot, AlgHom.comp_apply, bivar_C_right]; simp
 
 theorem tot_X_left : tot k B (X ⊗ₜ 1) = C X * X := by
   rw [tot, AlgHom.comp_apply, bivar_X_left]; simp
@@ -250,33 +230,27 @@ theorem mem_range_of_natDegree_tot {φ : B[X] ⊗[k] B[X]} (h : (tot k B φ).nat
   change incl k B _ = φ
   rw [← bivarInv_C_C, ← h1, bivarInv_bivar]
 
-theorem natDegree_tot_incl (s : B ⊗[k] B) : (tot k B (incl k B s)).natDegree = 0 := by
-  rw [tot_incl, natDegree_C]
-
 end Degree
 
 section Leading
 
 variable {k : Type u} [Field k] {B : Type u} [CommRing B] [Algebra k B]
-  {Δ : B[X] →ₐ[k] B[X] ⊗[k] B[X]} {δ : B →ₐ[k] B ⊗[k] B} {s : B ⊗[k] B}
 
-/-- The top coefficient of the total degree of `Δ b`. -/
-theorem tot_comul (hC : ∀ x, Δ (C x) = incl k B (δ x))
-    (hX : Δ X = X ⊗ₜ 1 + 1 ⊗ₜ X + incl k B s) (N : ℕ) (b : B[X]) (hb : b.natDegree ≤ N) :
-    (tot k B (Δ b)).natDegree ≤ N ∧
-      (tot k B (Δ b)).coeff N = C (δ (b.coeff N)) * (X + 1) ^ N := by
-  have h1 : tot k B (Δ X) = C (X + 1) * X + C (C s) := by
-    rw [hX, map_add, map_add, tot_X_left, tot_X_right, tot_incl, C_add, C_1]
-    ring
-  have h2 : (tot k B (Δ X)).natDegree ≤ 1 := h1 ▸ natDegree_linear_le
-  have h3 : (tot k B (Δ X)).coeff 1 = X + 1 := by
-    rw [h1, coeff_add, coeff_C_mul, coeff_X_one, mul_one, coeff_C_of_ne_zero one_ne_zero, add_zero]
-  refine induction_with_natDegree_le (fun b ↦ (tot k B (Δ b)).natDegree ≤ N ∧
-    (tot k B (Δ b)).coeff N = C (δ (b.coeff N)) * (X + 1) ^ N) N (by simp)
-    (fun n x _ hn ↦ ?_) (fun f g _ _ hf hg ↦ ?_) b hb
-  · have h4 : (tot k B (Δ X) ^ n).natDegree ≤ n :=
+/-- The top coefficient of the total degree of `f b`, for a morphism `f` with `f(X)` of degree
+one. -/
+theorem tot_algHom (f : B[X] →ₐ[k] B[X] ⊗[k] B[X]) (g : B →ₐ[k] B ⊗[k] B) (u : (B ⊗[k] B)[X])
+    (s : B ⊗[k] B) (hC : ∀ x, f (C x) = incl k B (g x))
+    (hX : tot k B (f X) = C u * X + C (C s)) (N : ℕ) (b : B[X]) (hb : b.natDegree ≤ N) :
+    (tot k B (f b)).natDegree ≤ N ∧ (tot k B (f b)).coeff N = C (g (b.coeff N)) * u ^ N := by
+  have h2 : (tot k B (f X)).natDegree ≤ 1 := hX ▸ natDegree_linear_le
+  have h3 : (tot k B (f X)).coeff 1 = u := by
+    rw [hX, coeff_add, coeff_C_mul, coeff_X_one, mul_one, coeff_C_of_ne_zero one_ne_zero, add_zero]
+  refine induction_with_natDegree_le (fun b ↦ (tot k B (f b)).natDegree ≤ N ∧
+    (tot k B (f b)).coeff N = C (g (b.coeff N)) * u ^ N) N (by simp)
+    (fun n x _ hn ↦ ?_) (fun p q _ _ hp hq ↦ ?_) b hb
+  · have h4 : (tot k B (f X) ^ n).natDegree ≤ n :=
       (natDegree_pow_le_of_le n h2).trans (mul_one n).le
-    have h5 : (tot k B (Δ X) ^ n).coeff n = (X + 1) ^ n := by
+    have h5 : (tot k B (f X) ^ n).coeff n = u ^ n := by
       have := coeff_pow_of_natDegree_le (m := n) h2
       rwa [mul_one, h3] at this
     rw [map_mul, map_pow, map_mul, map_pow, hC, tot_incl]
@@ -286,48 +260,10 @@ theorem tot_comul (hC : ∀ x, Δ (C x) = incl k B (δ x))
     · rw [h5, coeff_C_mul, coeff_X_pow_self, mul_one]
     · rw [coeff_eq_zero_of_natDegree_lt (h4.trans_lt h), coeff_C_mul, coeff_X_pow,
         ite_eq_right h.ne', mul_zero, mul_zero, map_zero, C_0, zero_mul]
-  · refine ⟨?_, ?_⟩
-    · rw [map_add, map_add]
-      exact natDegree_add_le_of_degree_le hf.1 hg.1
-    · rw [map_add, map_add, coeff_add, hf.2, hg.2, coeff_add, map_add, C_add, add_mul]
+  · rw [map_add, map_add, coeff_add, hp.2, hq.2, coeff_add, map_add, C_add, add_mul]
+    exact ⟨natDegree_add_le_of_degree_le hp.1 hq.1, rfl⟩
 
-theorem tot_left (N : ℕ) (b : B[X]) (hb : b.natDegree ≤ N) :
-    (tot k B (b ⊗ₜ 1)).natDegree ≤ N ∧
-      (tot k B (b ⊗ₜ 1)).coeff N = C (b.coeff N ⊗ₜ 1) * X ^ N := by
-  refine induction_with_natDegree_le (fun b ↦ (tot k B (b ⊗ₜ 1)).natDegree ≤ N ∧
-    (tot k B (b ⊗ₜ 1)).coeff N = C (b.coeff N ⊗ₜ 1) * X ^ N) N (by simp)
-    (fun n x _ hn ↦ ?_) (fun f g _ _ hf hg ↦ ?_) b hb
-  · have h1 : (C x * X ^ n) ⊗ₜ[k] (1 : B[X]) = (C x ⊗ₜ 1) * (X ⊗ₜ 1) ^ n := by
-      rw [Algebra.TensorProduct.tmul_pow, Algebra.TensorProduct.tmul_mul_tmul, one_pow, one_mul]
-    rw [h1, map_mul, map_pow, tot_C_left, tot_X_left, mul_pow, ← C_pow, ← mul_assoc, ← C_mul]
-    refine ⟨(natDegree_C_mul_X_pow_le _ _).trans hn, ?_⟩
-    rw [coeff_C_mul, coeff_X_pow, coeff_C_mul, coeff_X_pow]
-    split_ifs with h
-    · rw [h, mul_one, mul_one]
-    · rw [mul_zero, mul_zero, zero_tmul, C_0, zero_mul]
-  · refine ⟨?_, ?_⟩
-    · rw [add_tmul, map_add]
-      exact natDegree_add_le_of_degree_le hf.1 hg.1
-    · rw [add_tmul, map_add, coeff_add, hf.2, hg.2, coeff_add, add_tmul, C_add, add_mul]
-
-theorem tot_right (N : ℕ) (b : B[X]) (hb : b.natDegree ≤ N) :
-    (tot k B (1 ⊗ₜ b)).natDegree ≤ N ∧
-      (tot k B (1 ⊗ₜ b)).coeff N = C (1 ⊗ₜ b.coeff N) := by
-  refine induction_with_natDegree_le (fun b ↦ (tot k B (1 ⊗ₜ b)).natDegree ≤ N ∧
-    (tot k B (1 ⊗ₜ b)).coeff N = C (1 ⊗ₜ b.coeff N)) N (by simp)
-    (fun n x _ hn ↦ ?_) (fun f g _ _ hf hg ↦ ?_) b hb
-  · have h1 : (1 : B[X]) ⊗ₜ[k] (C x * X ^ n) = (1 ⊗ₜ C x) * (1 ⊗ₜ X) ^ n := by
-      rw [Algebra.TensorProduct.tmul_pow, Algebra.TensorProduct.tmul_mul_tmul, one_pow, one_mul]
-    rw [h1, map_mul, map_pow, tot_C_right, tot_X_right]
-    refine ⟨(natDegree_C_mul_X_pow_le _ _).trans hn, ?_⟩
-    rw [coeff_C_mul, coeff_X_pow, coeff_C_mul, coeff_X_pow]
-    split_ifs with h
-    · rw [mul_one, mul_one]
-    · rw [mul_zero, mul_zero, tmul_zero, C_0]
-  · refine ⟨?_, ?_⟩
-    · rw [tmul_add, map_add]
-      exact natDegree_add_le_of_degree_le hf.1 hg.1
-    · rw [tmul_add, map_add, coeff_add, hf.2, hg.2, coeff_add, tmul_add, C_add]
+variable {Δ : B[X] →ₐ[k] B[X] ⊗[k] B[X]} {δ : B →ₐ[k] B ⊗[k] B} {s : B ⊗[k] B}
 
 /-- The top coefficient of the total degree of the defect of additivity. -/
 theorem tot_defect (hC : ∀ x, Δ (C x) = incl k B (δ x))
@@ -335,12 +271,19 @@ theorem tot_defect (hC : ∀ x, Δ (C x) = incl k B (δ x))
     (tot k B (defect Δ b)).natDegree ≤ N ∧
       (tot k B (defect Δ b)).coeff N =
         C (δ (b.coeff N)) * (X + 1) ^ N - C (b.coeff N ⊗ₜ 1) * X ^ N - C (1 ⊗ₜ b.coeff N) := by
-  obtain ⟨h1, h2⟩ := tot_comul hC hX N b hb
-  obtain ⟨h3, h4⟩ := tot_left (k := k) N b hb
-  obtain ⟨h5, h6⟩ := tot_right (k := k) N b hb
+  obtain ⟨h1, h2⟩ := tot_algHom Δ δ (X + 1) s hC (by
+    rw [hX, map_add, map_add, tot_X_left, tot_X_right, tot_incl, C_add, C_1]; ring) N b hb
+  obtain ⟨h3, h4⟩ := tot_algHom (k := k)
+    (Algebra.TensorProduct.includeLeft : B[X] →ₐ[k] _) Algebra.TensorProduct.includeLeft X 0
+    (fun x ↦ by simp [incl_tmul]) (by simpa using tot_X_left k) N b hb
+  obtain ⟨h5, h6⟩ := tot_algHom (k := k)
+    (Algebra.TensorProduct.includeRight : B[X] →ₐ[k] _) Algebra.TensorProduct.includeRight 1 0
+    (fun x ↦ by simp [incl_tmul]) (by simpa using tot_X_right k) N b hb
+  rw [one_pow, mul_one] at h6
   rw [defect_apply, map_sub, map_sub]
   exact ⟨(natDegree_sub_le_of_le (natDegree_sub_le_of_le h1 h3) h5).trans (by simp), by
-    rw [coeff_sub, coeff_sub, h2, h4, h6]⟩
+    rw [coeff_sub, coeff_sub, h2]
+    exact congrArg₂ _ (congrArg₂ _ rfl h4) h6⟩
 
 variable (p : ℕ) [Fact p.Prime]
 
@@ -542,11 +485,9 @@ theorem mem_additive_of_defect_mem [Nontrivial B] (ε : B →ₐ[k] k)
     obtain ⟨⟨c, hc⟩, r, hr⟩ := lead_eq_zero p ε hβ (by lia) h2.symm
     have h3 : b = b.eraseLead + c • X ^ p ^ r := by
       conv_lhs => rw [← eraseLead_add_C_mul_X_pow b, hc, hr]
-      rw [Algebra.smul_def]
-      rfl
+      rw [Algebra.smul_def]; rfl
     have h4 : defect Δ (X : B[X]) = incl k B s := by
-      rw [defect_apply, hX]
-      ring
+      rw [defect_apply, hX]; ring
     rw [h3]
     refine Submodule.add_mem _ (ih _ ((eraseLead_natDegree_le b).trans (by lia)) ?_)
       (Submodule.smul_mem _ _ (Submodule.mem_sup_right (Submodule.subset_span ⟨r, rfl⟩)))

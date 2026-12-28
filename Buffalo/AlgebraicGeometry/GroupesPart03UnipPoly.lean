@@ -33,26 +33,11 @@ section Transfer
 variable {k : Type u} [Field k] {A R : Type u} [CommRing A] [HopfAlgebra k A] [CommRing R]
   [Algebra k R] (j : R →ₐ[k] A) (hj : Function.Injective j)
 
-include hj in
-theorem map_injective : Function.Injective (Algebra.TensorProduct.map j j) := by
-  have h : Algebra.TensorProduct.map j j = (Algebra.TensorProduct.map j (AlgHom.id k A)).comp
-      (Algebra.TensorProduct.map (AlgHom.id k R) j) := by
-    rw [← Algebra.TensorProduct.map_comp, AlgHom.id_comp, AlgHom.comp_id]
-  rw [h]
-  exact (Module.Flat.rTensor_preserves_injective_linearMap (M := A) j.toLinearMap hj).comp
-    (Module.Flat.lTensor_preserves_injective_linearMap (M := R) j.toLinearMap hj)
-
-include hj in
-theorem map_map_injective :
-    Function.Injective (Algebra.TensorProduct.map j (Algebra.TensorProduct.map j j)) := by
-  have h : Algebra.TensorProduct.map j (Algebra.TensorProduct.map j j) =
-      (Algebra.TensorProduct.map j (AlgHom.id k (A ⊗[k] A))).comp
-        (Algebra.TensorProduct.map (AlgHom.id k R) (Algebra.TensorProduct.map j j)) := by
-    rw [← Algebra.TensorProduct.map_comp, AlgHom.id_comp, AlgHom.comp_id]
-  rw [h]
-  exact (Module.Flat.rTensor_preserves_injective_linearMap (M := A ⊗[k] A) j.toLinearMap hj).comp
-    (Module.Flat.lTensor_preserves_injective_linearMap (M := R)
-      (Algebra.TensorProduct.map j j).toLinearMap (map_injective j hj))
+theorem map_injective {S T U V : Type*} [CommRing S] [Algebra k S] [CommRing T] [Algebra k T]
+    [CommRing U] [Algebra k U] [CommRing V] [Algebra k V] {f : S →ₐ[k] T} {g : U →ₐ[k] V}
+    (hf : Function.Injective f) (hg : Function.Injective g) :
+    Function.Injective (Algebra.TensorProduct.map f g) :=
+  TensorProduct.map_injective_of_flat_flat f.toLinearMap g.toLinearMap hf hg
 
 /-- The factorization of a morphism of algebras through an injective one. -/
 noncomputable def factor {S T : Type u} [CommRing S] [Algebra k S] [CommRing T] [Algebra k T]
@@ -65,103 +50,70 @@ theorem apply_factor {S T : Type u} [CommRing S] [Algebra k S] [CommRing T] [Alg
     i (factor i hi f hf x) = f x :=
   congrArg Subtype.val ((AlgEquiv.ofInjective i hi).apply_symm_apply ⟨f x, hf x⟩)
 
-/-- Two morphisms from a tensor product agree if they agree on the pure tensors. -/
-theorem tensor_ext {S T U : Type*} [CommRing S] [Algebra k S] [CommRing T] [Algebra k T]
-    [CommRing U] [Algebra k U] {f g : S ⊗[k] T →ₐ[k] U}
-    (h : ∀ x y, f (x ⊗ₜ y) = g (x ⊗ₜ y)) (t : S ⊗[k] T) : f t = g t := by
-  induction t with
-  | tmul x y => exact h x y
-  | add x y hx hy => rw [map_add, map_add, hx, hy]
-
 variable (hΔ : ∀ r, Bialgebra.comulAlgHom k A (j r) ∈ (Algebra.TensorProduct.map j j).range)
   (hS : ∀ r, HopfAlgebra.antipodeAlgHom k A (j r) ∈ j.range)
 
 /-- The comultiplication of `R`. -/
 noncomputable def comulOfInjective : R →ₐ[k] R ⊗[k] R :=
-  factor (Algebra.TensorProduct.map j j) (map_injective j hj)
+  factor (Algebra.TensorProduct.map j j) (map_injective hj hj)
     ((Bialgebra.comulAlgHom k A).comp j) hΔ
 
 theorem map_comulOfInjective (r : R) :
     Algebra.TensorProduct.map j j (comulOfInjective j hj hΔ r) = Bialgebra.comulAlgHom k A (j r) :=
   apply_factor _ _ _ _ r
 
+theorem map_comp_comulOfInjective : (Algebra.TensorProduct.map j j).comp
+    (comulOfInjective j hj hΔ) = (Bialgebra.comulAlgHom k A).comp j :=
+  AlgHom.ext (map_comulOfInjective j hj hΔ)
+
 /-- The structure of bialgebra on `R`. -/
 noncomputable abbrev bialgebraOfInjective : Bialgebra k R :=
   Bialgebra.ofAlgHom (comulOfInjective j hj hΔ) ((Bialgebra.counitAlgHom k A).comp j)
     (AlgHom.ext fun r ↦ by
-      apply map_map_injective j hj
-      have h1 : ∀ t : (R ⊗[k] R) ⊗[k] R,
-          Algebra.TensorProduct.map j (Algebra.TensorProduct.map j j)
-            ((Algebra.TensorProduct.assoc k k k R R R).toAlgHom t) =
-          (Algebra.TensorProduct.assoc k k k A A A).toAlgHom
-            (Algebra.TensorProduct.map (Algebra.TensorProduct.map j j) j t) := fun t ↦ by
-        induction t with
-        | tmul x y =>
-          induction x with
-          | tmul x z => rfl
-          | add x z hx hz => simp only [add_tmul, map_add, hx, hz]
-        | add x y hx hy => simp only [map_add, hx, hy]
-      have h2 : ∀ t : R ⊗[k] R, Algebra.TensorProduct.map (Algebra.TensorProduct.map j j) j
-          (Algebra.TensorProduct.map (comulOfInjective j hj hΔ) (AlgHom.id k R) t) =
-          Algebra.TensorProduct.map (Bialgebra.comulAlgHom k A) (AlgHom.id k A)
-            (Algebra.TensorProduct.map j j t) := fun t ↦ by
-        induction t with
-        | tmul x y =>
-          change Algebra.TensorProduct.map j j (comulOfInjective j hj hΔ x) ⊗ₜ j y = _
-          rw [map_comulOfInjective]
-          rfl
-        | add x y hx hy => simp only [map_add, hx, hy]
-      have h3 : ∀ t : R ⊗[k] R, Algebra.TensorProduct.map j (Algebra.TensorProduct.map j j)
-          (Algebra.TensorProduct.map (AlgHom.id k R) (comulOfInjective j hj hΔ) t) =
-          Algebra.TensorProduct.map (AlgHom.id k A) (Bialgebra.comulAlgHom k A)
-            (Algebra.TensorProduct.map j j t) := fun t ↦ by
-        induction t with
-        | tmul x y =>
-          change j x ⊗ₜ Algebra.TensorProduct.map j j (comulOfInjective j hj hΔ y) = _
-          rw [map_comulOfInjective]
-          rfl
-        | add x y hx hy => simp only [map_add, hx, hy]
-      refine (h1 _).trans ?_
-      refine Eq.trans ?_ (h3 _).symm
+      apply map_injective hj (map_injective hj hj)
+      have h1 : (Algebra.TensorProduct.map j (Algebra.TensorProduct.map j j)).comp
+          (Algebra.TensorProduct.assoc k k k R R R).toAlgHom =
+          (Algebra.TensorProduct.assoc k k k A A A).toAlgHom.comp
+            (Algebra.TensorProduct.map (Algebra.TensorProduct.map j j) j) := by
+        ext <;> rfl
+      have h2 : (Algebra.TensorProduct.map (Algebra.TensorProduct.map j j) j).comp
+          (Algebra.TensorProduct.map (comulOfInjective j hj hΔ) (AlgHom.id k R)) =
+          (Algebra.TensorProduct.map (Bialgebra.comulAlgHom k A) (AlgHom.id k A)).comp
+            (Algebra.TensorProduct.map j j) := by
+        rw [← Algebra.TensorProduct.map_comp, ← Algebra.TensorProduct.map_comp,
+          map_comp_comulOfInjective, AlgHom.comp_id, AlgHom.id_comp]
+      have h3 : (Algebra.TensorProduct.map j (Algebra.TensorProduct.map j j)).comp
+          (Algebra.TensorProduct.map (AlgHom.id k R) (comulOfInjective j hj hΔ)) =
+          (Algebra.TensorProduct.map (AlgHom.id k A) (Bialgebra.comulAlgHom k A)).comp
+            (Algebra.TensorProduct.map j j) := by
+        rw [← Algebra.TensorProduct.map_comp, ← Algebra.TensorProduct.map_comp,
+          map_comp_comulOfInjective, AlgHom.comp_id, AlgHom.id_comp]
       have h4 := map_comulOfInjective j hj hΔ r
-      refine (congrArg (Algebra.TensorProduct.assoc k k k A A A) ((h2 _).trans
-        (congrArg (Algebra.TensorProduct.map (Bialgebra.comulAlgHom k A) (AlgHom.id k A))
-          h4))).trans ?_
-      refine Eq.trans ?_ (congrArg (Algebra.TensorProduct.map (AlgHom.id k A)
-        (Bialgebra.comulAlgHom k A)) h4).symm
-      exact Coalgebra.coassoc_apply (R := k) (j r))
+      refine (AlgHom.congr_fun h1 _).trans ((congrArg (Algebra.TensorProduct.assoc k k k A A A)
+        ((AlgHom.congr_fun h2 _).trans (congrArg (Algebra.TensorProduct.map
+          (Bialgebra.comulAlgHom k A) (AlgHom.id k A)) h4))).trans ?_)
+      refine Eq.trans (Coalgebra.coassoc_apply (R := k) (j r)) ((AlgHom.congr_fun h3 _).trans
+        (congrArg (Algebra.TensorProduct.map (AlgHom.id k A) (Bialgebra.comulAlgHom k A)) h4)).symm)
     (AlgHom.ext fun r ↦ by
-      apply (Algebra.TensorProduct.lid k R).injective
-      apply hj
-      have h1 : ∀ t : R ⊗[k] R, j (Algebra.TensorProduct.lid k R (Algebra.TensorProduct.map
-          ((Bialgebra.counitAlgHom k A).comp j) (AlgHom.id k R) t)) =
-          Algebra.TensorProduct.lid k A (Algebra.TensorProduct.map (Bialgebra.counitAlgHom k A)
-            (AlgHom.id k A) (Algebra.TensorProduct.map j j t)) := fun t ↦ by
-        induction t with
-        | tmul x y => exact map_smul j _ _
-        | add x y hx hy => simp only [map_add, hx, hy]
-      refine (h1 _).trans ?_
-      refine (congrArg (fun t ↦ Algebra.TensorProduct.lid k A (Algebra.TensorProduct.map
-        (Bialgebra.counitAlgHom k A) (AlgHom.id k A) t)) (map_comulOfInjective j hj hΔ r)).trans ?_
-      refine (congrArg (Algebra.TensorProduct.lid k A)
-        (Coalgebra.rTensor_counit_comul (R := k) (j r))).trans ?_
-      simp)
+      apply map_injective (f := AlgHom.id k k) Function.injective_id hj
+      have h1 : (Algebra.TensorProduct.map (AlgHom.id k k) j).comp
+          (Algebra.TensorProduct.map ((Bialgebra.counitAlgHom k A).comp j) (AlgHom.id k R)) =
+          (Algebra.TensorProduct.map (Bialgebra.counitAlgHom k A) (AlgHom.id k A)).comp
+            (Algebra.TensorProduct.map j j) := by
+        rw [← Algebra.TensorProduct.map_comp, ← Algebra.TensorProduct.map_comp]; rfl
+      exact (AlgHom.congr_fun h1 _).trans ((congrArg (Algebra.TensorProduct.map
+        (Bialgebra.counitAlgHom k A) (AlgHom.id k A)) (map_comulOfInjective j hj hΔ r)).trans
+          (Coalgebra.rTensor_counit_comul (R := k) (j r))))
     (AlgHom.ext fun r ↦ by
-      apply (Algebra.TensorProduct.rid k k R).injective
-      apply hj
-      have h1 : ∀ t : R ⊗[k] R, j (Algebra.TensorProduct.rid k k R (Algebra.TensorProduct.map
-          (AlgHom.id k R) ((Bialgebra.counitAlgHom k A).comp j) t)) =
-          Algebra.TensorProduct.rid k k A (Algebra.TensorProduct.map (AlgHom.id k A)
-            (Bialgebra.counitAlgHom k A) (Algebra.TensorProduct.map j j t)) := fun t ↦ by
-        induction t with
-        | tmul x y => exact map_smul j _ _
-        | add x y hx hy => simp only [map_add, hx, hy]
-      refine (h1 _).trans ?_
-      refine (congrArg (fun t ↦ Algebra.TensorProduct.rid k k A (Algebra.TensorProduct.map
-        (AlgHom.id k A) (Bialgebra.counitAlgHom k A) t)) (map_comulOfInjective j hj hΔ r)).trans ?_
-      refine (congrArg (Algebra.TensorProduct.rid k k A)
-        (Coalgebra.lTensor_counit_comul (R := k) (j r))).trans ?_
-      simp)
+      apply map_injective (g := AlgHom.id k k) hj Function.injective_id
+      have h1 : (Algebra.TensorProduct.map j (AlgHom.id k k)).comp
+          (Algebra.TensorProduct.map (AlgHom.id k R) ((Bialgebra.counitAlgHom k A).comp j)) =
+          (Algebra.TensorProduct.map (AlgHom.id k A) (Bialgebra.counitAlgHom k A)).comp
+            (Algebra.TensorProduct.map j j) := by
+        rw [← Algebra.TensorProduct.map_comp, ← Algebra.TensorProduct.map_comp]; rfl
+      exact (AlgHom.congr_fun h1 _).trans ((congrArg (Algebra.TensorProduct.map
+        (AlgHom.id k A) (Bialgebra.counitAlgHom k A)) (map_comulOfInjective j hj hΔ r)).trans
+          (Coalgebra.lTensor_counit_comul (R := k) (j r))))
 
 theorem lift_antipode_left (x : A) :
     Algebra.TensorProduct.lift (HopfAlgebra.antipodeAlgHom k A) (.id k A)
@@ -303,14 +255,14 @@ theorem polyHom_apply (P : B[X]) : letI := polyHopf hs hinj; polyHom hs hinj P =
 theorem comul_poly_C (b : B) : letI := polyHopf hs hinj;
     Bialgebra.comulAlgHom k B[X] (C b) = incl k B (Bialgebra.comulAlgHom k B b) := by
   let := polyHopf hs hinj
-  apply map_injective _ hinj
+  apply map_injective hinj hinj
   refine (map_comulOfInjective _ hinj (comul_evX_mem hs) _).trans ?_
   rw [map_evX_incl, evX_C, sq_comul]
 
 theorem comul_poly_X : letI := polyHopf hs hinj;
     Bialgebra.comulAlgHom k B[X] X = X ⊗ₜ 1 + 1 ⊗ₜ X + incl k B s := by
   let := polyHopf hs hinj
-  apply map_injective _ hinj
+  apply map_injective hinj hinj
   refine (map_comulOfInjective _ hinj (comul_evX_mem hs) _).trans ?_
   rw [map_add, map_evX_incl, map_add, Algebra.TensorProduct.map_tmul,
     Algebra.TensorProduct.map_tmul, evX_X, map_one, ← hs, defect_apply]
@@ -325,8 +277,6 @@ noncomputable def polyIncl : letI := polyHopf hs hinj; B →ₐc[k] B[X] :=
       rw [evX_C]
       exact CoalgHomClass.counit_comp_apply j b)
     (AlgHom.ext fun b ↦ (comul_poly_C hs hinj b).symm)
-
-theorem polyIncl_apply (b : B) : letI := polyHopf hs hinj; polyIncl hs hinj b = C b := rfl
 
 end Poly
 

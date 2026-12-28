@@ -283,8 +283,7 @@ theorem saturated_poly_of_charP [IsDomain (B ⊗[k] B)] [Nontrivial B] [PerfectR
   obtain ⟨m, γ, b, hb⟩ := exists_additive_relation (polyHom has hinj) hinj p hψ hQ h
   have h2 (b : B[X]) : sq (polyHom has hinj) (defect (Bialgebra.comulAlgHom k B[X]) b) =
       defect (Bialgebra.comulAlgHom k A) (evX j a b) := by
-    rw [defect_apply, defect_apply, map_sub, map_sub, sq_comul, sq_tmul, sq_tmul, map_one]
-    rfl
+    rw [defect_apply, defect_apply, map_sub, map_sub, sq_comul, sq_tmul, sq_tmul, map_one]; rfl
   have h1 : ψ ^ p ^ m + ∑ i ∈ Finset.range m, γ i • ψ ^ p ^ i =
       defect (Bialgebra.comulAlgHom k B[X]) b := by
     apply sq_injective (polyHom has hinj) hinj
@@ -387,8 +386,7 @@ theorem stepField_le (hF : Function.Injective (algebraMap A F)) (hj : Function.I
   · rw [map_sub, aeval_C, aeval_def, eval₂_map]
     refine sub_eq_zero.2 ?_
     refine Eq.trans ?_ (congrArg (algebraMap A F) hP)
-    rw [evX_eq_eval₂, hom_eval₂]
-    rfl
+    rw [evX_eq_eval₂, hom_eval₂]; rfl
 
 end Fields
 

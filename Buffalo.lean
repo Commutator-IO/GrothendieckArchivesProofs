@@ -566,6 +566,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03UnipChoice
 public import Buffalo.AlgebraicGeometry.GroupesPart03UnipCore
 public import Buffalo.AlgebraicGeometry.GroupesPart03UnipPoly
 public import Buffalo.AlgebraicGeometry.GroupesPart03UnipRel
+public import Buffalo.AlgebraicGeometry.GroupesPart03UnipSeries
 public import Buffalo.CategoryTheory.ToposRegularFields
 public import Buffalo.CategoryTheory.ToposUniversalField
 public import Buffalo.CategoryTheory.GroupsWithArrow
