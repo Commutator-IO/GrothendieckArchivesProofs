@@ -165,6 +165,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09FiniteQuotientStacks
 public import Buffalo.AlgebraicGeometry.AGPart09GaloisActions
 public import Buffalo.AlgebraicGeometry.AGPart09NormAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
+public import Buffalo.AlgebraicGeometry.AGPart09PairDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuasiProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart09QuotientGroupSheaf
