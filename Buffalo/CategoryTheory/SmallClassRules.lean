@@ -25,12 +25,14 @@ essentially small.
 
 * `exists_isEnvelope`: the envelope of an essentially small category;
 * `hasRules_of_small`: the free constructions for the essentially small categories;
-* `exists_isBicolimitD`: the 2-colimits of the small diagrams of essentially small categories.
+* `exists_isBicolimitD`: the 2-colimits of the small diagrams of essentially small categories;
+* `isDAlgebraic_iff_essentiallySmall_of_isSmall`, `exists_isTwoColimit_of_isSmall`: the algebraic
+  objects of `Cat_D` and their 2-colimits, without hypothesis (H).
 
 ## References
 
-* the Buffalo lectures on topos theory (1973), video `PqCQM3Pcl6Q`, 5:43:33, 7:11:55, and video
-  `4gynb9uTEE4`, 2:50:40
+* the Buffalo lectures on topos theory (1973), video `PqCQM3Pcl6Q`, 5:43:33, 7:11:55, 9:17:10, and
+  video `4gynb9uTEE4`, 2:08:14, 2:50:40
 -/
 
 @[expose] public section
@@ -40,6 +42,7 @@ set_option backward.isDefEq.respectTransparency false
 universe w t v u v₀ u₀ ℓ ℓ₁
 
 open CategoryTheory Limits Functor
+open Buffalo.Topos.Envelope
 
 namespace Buffalo.RelativeLimits
 
@@ -432,6 +435,46 @@ theorem isDAlgebraic_restriction_of_small (hD : D.IsSmall) {L₀ M₀ : Type ℓ
     ∃ (R' : Type (max w u)) (_ : Category.{w} R') (j : R ⥤ R'),
       IsRelativeEnvelope (D.sub a b) D j ∧ IsDAlgebraic D R' :=
   isDAlgebraic_restriction a b (hasRules_of_small.{w, t, u} hD) hR
+
+/-! ## Algebraic theories -/
+
+/-- 4gynb9uTEE4-7694 (2:08:14) [prop] If `D'` and `D''` are small, the algebraic objects of `Cat_D`
+are exactly the essentially small ones. The problems one and two are solvable for these categories
+(`hasRules_of_small`), and there is no other hypothesis. -/
+@[buffalo "4gynb9uTEE4-7694"]
+theorem isDAlgebraic_iff_essentiallySmall_of_isSmall (hD : D.IsSmall) (R : Type (max w u))
+    [Category.{w} R] [HasDLimits D R] : IsDAlgebraic D R ↔ EssentiallySmall.{w} R := by
+  constructor
+  · rintro ⟨I, i, hi⟩
+    exact (hi.conditionG D).essentiallySmall hD
+  · intro _
+    have e := (equivSmallModel.{w} R).symm
+    have : HasDLimits D (SmallModel.{w} R) := ⟨fun k =>
+      have := HasDLimits.hasLimitsOfShape (D := D) (C := R) k
+      Adjunction.hasLimitsOfShape_of_equivalence e.functor, fun k =>
+      have := HasDLimits.hasColimitsOfShape (D := D) (C := R) k
+      Adjunction.hasColimitsOfShape_of_equivalence e.functor⟩
+    exact ⟨_, _, isDBasic_of_small hD (hasRules_of_small.{w, t, u} hD) e⟩
+
+/-- PqCQM3Pcl6Q-33430 (9:17:10) [prop] For a small class `D`, the 2-limit of a small diagram of
+algebraic theories is an algebraic theory: it is represented by the 2-colimit `X` of the `Φ(k)`,
+which is algebraic, and the union of the bases satisfies condition (G) in `X`. This is
+`exists_isTwoColimit_of_small` without hypothesis (H). -/
+@[buffalo "PqCQM3Pcl6Q-33430"]
+theorem exists_isTwoColimit_of_isSmall {D : ShapeClass.{v, t}} (hD : D.IsSmall) {K : Type v}
+    [SmallCategory K] (Φ : K ⥤ Cat.{v, v + 1}) [∀ k, HasDLimits D (Φ.obj k)]
+    (hΦ : ∀ {k l : K} (f : k ⟶ l), IsDFunctor D (Φ.map f).toFunctor) {I : K → Type v}
+    (i : ∀ k, I k → Φ.obj k) (hi : ∀ k, IsDBasic D (i k)) :
+    ∃ (X : Type (v + 1)) (_ : Category.{v} X)
+      (ξ : CartesianSections (cohomPseudo D Φ.toPseudofunctor' hΦ X)),
+      IsTwoColimit X ξ ∧ IsDAlgebraic D X ∧
+        ConditionG D (fun x : Σ k, I k => (ξ.obj.obj (.op x.1)).obj.obj (i x.1 x.2)) := by
+  have (k : K) : EssentiallySmall.{v} (Φ.obj k) := ((hi k).conditionG D).essentiallySmall hD
+  obtain ⟨X, _, G, h, hX⟩ := exists_isBicolimitD.{v, t, v + 1} hD Φ
+  have := h.hasDLimits
+  exact ⟨X, _, _, h.isTwoColimit hΦ,
+    (isDAlgebraic_iff_essentiallySmall_of_isSmall.{v, t, v + 1} hD X).2 hX,
+    h.conditionG_sigma i fun k => (hi k).conditionG⟩
 
 end
 
