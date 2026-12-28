@@ -133,6 +133,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07boards
 public import Buffalo.AlgebraicGeometry.AGPart07c
 public import Buffalo.AlgebraicGeometry.AGPart08
 public import Buffalo.AlgebraicGeometry.AGPart08AffineDescent
+public import Buffalo.AlgebraicGeometry.AGPart08AlgebraDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08BaseChangeStacks
 public import Buffalo.AlgebraicGeometry.AGPart08DescentPropsStacks
 public import Buffalo.AlgebraicGeometry.AGPart08DescentRankStacks
@@ -159,6 +160,7 @@ public import Buffalo.AlgebraicGeometry.AGPart09
 public import Buffalo.AlgebraicGeometry.AGPart09AlgebraicSpaces
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09AmplePullbackExample
+public import Buffalo.AlgebraicGeometry.AGPart09AmplePowersDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
 public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
@@ -508,4 +510,11 @@ public import Buffalo.CategoryTheory.CocartesianFractions
 public import Buffalo.CategoryTheory.ToposTwoColimitGenerates
 public import Buffalo.CategoryTheory.PseudoToposLocal
 public import Buffalo.CategoryTheory.PseudoToposEnvelope
+public import Buffalo.CategoryTheory.ToposStep
+public import Buffalo.CategoryTheory.ToposStepGeneration
+public import Buffalo.CategoryTheory.ToposBasicFamilies
+public import Buffalo.CategoryTheory.ToposStepExistence
+public import Buffalo.CategoryTheory.ToposThreeSteps
+public import Buffalo.CategoryTheory.ToposFiniteLimitsNotGenerate
+public import Buffalo.CategoryTheory.ToposFiniteDiagrams
 @[expose] public section
