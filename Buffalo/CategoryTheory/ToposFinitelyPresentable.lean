@@ -264,6 +264,21 @@ end LFP
 
 section Examples
 
+/-- An object `G` such that the functor `Hom(G, -)` is faithful and reflects the isomorphisms is a
+strong generator. -/
+theorem isStrongGenerator_ofObj {A : Type u} [Category.{v} A] (G : A)
+    [(coyoneda.obj (op G)).Faithful] [(coyoneda.obj (op G)).ReflectsIsomorphisms] :
+    (ObjectProperty.ofObj fun _ : PUnit.{v + 1} => G).IsStrongGenerator := by
+  have h0 : ObjectProperty.ofObj (fun _ : PUnit.{v + 1} => G) G := ⟨PUnit.unit⟩
+  refine ObjectProperty.isStrongGenerator_iff.2 ⟨fun X Y f g h => ?_, fun X Y f _ h => ?_⟩
+  · refine (coyoneda.obj (op G)).map_injective ?_
+    ext a
+    exact h G h0 a
+  · have : IsIso ((coyoneda.obj (op G)).map f) := by
+      rw [isIso_iff_bijective]
+      exact ⟨fun a b hab => (cancel_mono f).1 hab, h G h0⟩
+    exact isIso_of_reflects_iso f (coyoneda.obj (op G))
+
 /-- A category with small colimits is locally finitely presentable if it has an object `G` such that
 the functor `Hom(G, -)` is faithful, reflects the isomorphisms and commutes with the filtered
 colimits. -/
@@ -273,18 +288,9 @@ theorem isLocallyFinitelyPresentable_of_generator {A : Type u} [Category.{v} A]
     (hG : PreservesFilteredColimitsOfSize.{v, v} (coyoneda.obj (op G))) :
     IsLocallyFinitelyPresentable.{v} A := by
   refine (IsCardinalLocallyPresentable.iff_exists_isStrongGenerator A Cardinal.aleph0.{v}).2
-    ⟨ObjectProperty.ofObj fun _ : PUnit.{v + 1} => G, inferInstance, ?_, ?_⟩
-  · have h0 : ObjectProperty.ofObj (fun _ : PUnit.{v + 1} => G) G := ⟨PUnit.unit⟩
-    refine ObjectProperty.isStrongGenerator_iff.2 ⟨fun X Y f g h => ?_, fun X Y f _ h => ?_⟩
-    · refine (coyoneda.obj (op G)).map_injective ?_
-      ext a
-      exact h G h0 a
-    · have : IsIso ((coyoneda.obj (op G)).map f) := by
-        rw [isIso_iff_bijective]
-        exact ⟨fun a b hab => (cancel_mono f).1 hab, h G h0⟩
-      exact isIso_of_reflects_iso f (coyoneda.obj (op G))
-  · rintro _ ⟨_⟩
-    exact isFinitelyPresentable_iff_preservesFilteredColimitsOfSize.2 hG
+    ⟨ObjectProperty.ofObj fun _ : PUnit.{v + 1} => G, inferInstance, isStrongGenerator_ofObj G, ?_⟩
+  rintro _ ⟨_⟩
+  exact isFinitelyPresentable_iff_preservesFilteredColimitsOfSize.2 hG
 
 /-- A variant of `isLocallyFinitelyPresentable_of_generator` for a corepresentable functor. -/
 theorem isLocallyFinitelyPresentable_of_iso {A : Type u} [Category.{v} A]
