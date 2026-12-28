@@ -110,6 +110,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08
 public import Buffalo.AlgebraicGeometry.AGPart08BaseChangeStacks
 public import Buffalo.AlgebraicGeometry.AGPart08DescentPropsStacks
 public import Buffalo.AlgebraicGeometry.AGPart08DescentRankStacks
+public import Buffalo.AlgebraicGeometry.AGPart08FaithfullyFlatPullbackStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FaithfullyFlatStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FiniteDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08FpqcDescentStacks
@@ -405,4 +406,9 @@ public import Buffalo.CategoryTheory.TorsorsStack
 public import Buffalo.Topology.FibreSpacesStack
 public import Buffalo.Topology.StackExamples
 public import Buffalo.Topology.SheafTorsorClasses
+public import Buffalo.CategoryTheory.ExtDerived
+public import Buffalo.CategoryTheory.ToposAbelianObjects
+public import Buffalo.Topology.EquivariantCohomology
+public import Buffalo.CategoryTheory.ToposContractedProduct
+public import Buffalo.CategoryTheory.ToposTorsorsBase
 @[expose] public section

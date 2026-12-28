@@ -17,7 +17,8 @@ import Grothendieck.Attr
   sections over `X` which are invariant under `G`.
 
 The equivariant cohomology is defined by the derived functors of the functor of the invariant
-sections; the comparison of the derived functors is not treated here.
+sections; they are compared with the cohomology of `Sh(X, G)` in
+`Buffalo.Topology.EquivariantCohomology`.
 
 ## References
 
@@ -54,8 +55,7 @@ def unitIsTerminal : IsTerminal (unitObj X G) :=
 
 /-- URU5jgTvjhU-33954 (9:25:54) [prop], a first step: the sections of `F ∈ Sh(X, G)` over the
 terminal object are the global sections of the étalé space `F` over `X` which are invariant under
-`G`, that is `Γ(X, F)^G`. The identification of the derived functors with the equivariant cohomology
-`H^i(X; G, M)` is not formalised. -/
+`G`, that is `Γ(X, F)^G`. For the derived functors see `equivariantCohomologyIso`. -/
 @[buffalo "URU5jgTvjhU-33954"]
 def sectionsEquiv (F : EquivEtale X G) : (unitObj X G ⟶ F) ≃
     {s : X → F.E // Continuous s ∧ (∀ x, F.p (s x) = x) ∧ ∀ (g : G) x, s (g • x) = g • s x} where
