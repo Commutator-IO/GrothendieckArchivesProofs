@@ -88,6 +88,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02f
 public import Buffalo.AlgebraicGeometry.GroupesPart02g
 public import Buffalo.AlgebraicGeometry.GroupesPart02h
 public import Buffalo.AlgebraicGeometry.GroupesPart02i
+public import Buffalo.AlgebraicGeometry.GroupesPart02k
 public import Buffalo.AlgebraicGeometry.GroupesPart03
 public import Buffalo.AlgebraicGeometry.GroupesPart03a
 public import Buffalo.AlgebraicGeometry.GroupesPart03b
