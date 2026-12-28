@@ -478,4 +478,5 @@ public import Buffalo.CategoryTheory.ToposTimesPresheaves
 public import Buffalo.CategoryTheory.ToposSumsOfPoints
 public import Buffalo.CategoryTheory.RingsWithComponents
 public import Buffalo.CategoryTheory.GenerationByProducts
+public import Buffalo.CategoryTheory.ToposTwoColimitBase
 @[expose] public section
