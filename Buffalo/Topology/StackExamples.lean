@@ -28,7 +28,7 @@ the site of the open sets over `U`.
 
 universe u
 
-open CategoryTheory TopologicalSpace
+open CategoryTheory TopologicalSpace Buffalo.Topos.Part02
 
 namespace Buffalo.Topos.Stack
 
