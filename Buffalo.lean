@@ -487,4 +487,5 @@ public import Buffalo.CategoryTheory.EtaleDescent
 public import Buffalo.CategoryTheory.ToposStrictlyLocal
 public import Buffalo.CategoryTheory.FilteredLexColimit
 public import Buffalo.CategoryTheory.CocartesianFractions
+public import Buffalo.CategoryTheory.ToposTwoColimitGenerates
 @[expose] public section
