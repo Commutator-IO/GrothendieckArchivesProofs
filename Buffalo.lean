@@ -153,6 +153,7 @@ public import Buffalo.AlgebraicGeometry.AGPart08boards
 public import Buffalo.AlgebraicGeometry.AGPart08c
 public import Buffalo.AlgebraicGeometry.AGPart09
 public import Buffalo.AlgebraicGeometry.AGPart09AlgebraicSpaces
+public import Buffalo.AlgebraicGeometry.AGPart09AmpleDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
 public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
