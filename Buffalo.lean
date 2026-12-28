@@ -505,4 +505,5 @@ public import Buffalo.CategoryTheory.ToposStepGeneration
 public import Buffalo.CategoryTheory.ToposBasicFamilies
 public import Buffalo.CategoryTheory.ToposStepExistence
 public import Buffalo.CategoryTheory.ToposThreeSteps
+public import Buffalo.CategoryTheory.ToposFiniteLimitsNotGenerate
 @[expose] public section
