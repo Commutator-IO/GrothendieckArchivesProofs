@@ -74,25 +74,19 @@ The definitions used, from AxiomMath/Stacks:
 
 Grothendieck's « coherent » scheme is a quasi-compact quasi-separated one.
 
-## Not formalised
+## Where the other entries are
 
-Status suggested for the Buffalo index in brackets.
+This file has the entries which follow from the definitions of the Stacks library alone. The other
+entries on `ℙ(E)` and ample modules are in separate files of this directory:
 
-* Part 07: 25093 [def, ℙ(E) of a finite type module: AxiomMath/Stacks has `relativeProj` of
-  `Sym E` but not the naive projective morphism], 25350 [base change of ℙ(E): not formalised],
-  25477, 25603, 33188 [counterexamples: not constructed], 25734 [universal property of ℙ(E):
-  not stated here], 25800 [def: Stacks 01VM, stated above as the predicate used, not restated],
-  26255, 27481 [immersions into ℙ(E) of finite type: not formalised], 26447 [base change of very
-  ample sheaves: Stacks 0B3F exists but its import closure is about 2,500 further modules],
-  26511, 32732 [Segre: not formalised], 26648 [Stacks 01VU, closure too large], 27035, 27219
-  [ample cone: not formalised], 31560 [Stacks 01Q3 clauses (5)-(8): closure of about 470 further
-  modules, left out], 31946 [def: Stacks 01PS, the predicate used], 32204 [not formalised], 32997
-  [ℙ(E ⊗ I): not formalised], 33600 [not formalised], 28486 [Chow: not formalised].
-* Part 07, already partial and not changed here: 25222, 28411, 28613, 30771, 30835, 30898.
-* Parts 01, 04, 05: 17536, 24233, 28043, 28112, 29283 [ℙ(M) as a functor of invertible quotients:
-  not formalised]; 32636, 32959, 33086 unchanged.
-* Parts 08, 09: 13514, 14220, 15139, 15264, 18219, 18281, 18420, 18808, 18872, 19653, 24670,
-  24799, 20037 [relative ampleness and descent data: not formalised].
+* 25734, the functor represented by `ℙ(E)` for every quasi-coherent module `E`, and the entries
+  25350, 26447, 26511, 32732, 32997 (base change, Segre, twist): `AGPart07ProjectiveStacks`,
+  `AGPart07BundleQuotientsStacks`, `AGPart07BundleTwistStacks`, `AGPart07SegreStacks` and
+  `AGPart07SegreBundleStacks`;
+* 26255, 27481, 32204, 32398 (immersions in `ℙ(E)`, finite type, large twists):
+  `AGPart07FiniteTypeBundleStacks`, `AGPart07RelativeGenerationStacks` and
+  `AGPart07VeryAmpleCompositionStacks`; these add finiteness hypotheses, stated there;
+* the counterexamples 25477, 25603, 33188: `AGPart07NotLocalExamples`.
 
 ## References
 

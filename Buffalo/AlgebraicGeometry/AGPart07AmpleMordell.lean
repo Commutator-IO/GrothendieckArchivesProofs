@@ -36,12 +36,12 @@ The ample predicates are those of AxiomMath/Stacks (Apache-2.0): `Stacks.Ample.I
 (an embedding `φ : X ⟶ ℙⁿ_k` with `L ≅ φ^* 𝒪(1)`), from the files of AxiomMath/Mordell copied
 under `Vendored/Mordell/` (see `NOTICE`).
 
-## Not formalised
+## Not in this file
 
-27219 for an ample `L` over a quasi-compact base `Y`, and its corollary that the ample cone spans
-`Pic(X) ⊗ ℚ`. The convex cone of 27035. Stability of ampleness under base change (the other
-clause of 26840). The Segre embedding `ℙ(E) × ℙ(F) → ℙ(E ⊗ F)` over a base (26511, 32732):
-Mordell has it only for `ℙʳ_S × ℙᵐ_S` with the twisting sheaves, not for `ℙ(E)`.
+The entry 27219 for an ample `L`, the cone of 27035 and the stability of ampleness under base
+change are in other files of this directory. So is the Segre morphism
+`ℙ(E) × ℙ(F) ⟶ ℙ(E ⊗ F)` over a base, for every quasi-coherent `E` and `F` (26511, 32732):
+Mordell has it only for `ℙʳ_S × ℙᵐ_S` with the twisting sheaves.
 
 ## References
 
