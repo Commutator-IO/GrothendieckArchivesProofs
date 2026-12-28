@@ -6,7 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
-public import TauCeti.Algebra.Category.ModuleCat.Sheaf.InternalHom.Basic
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafHom
 import Grothendieck.Attr
 
 /-!
@@ -80,22 +80,60 @@ noncomputable section
 
 variable {R : CommRingCat.{u}}
 
+section Restriction
+
+variable (H : (Spec R).Modules)
+
+/-- The open set `D(f)` of the scheme `Spec R`. -/
+abbrev dOpen (f : R) : (Spec R).Opens := basicOpen f
+
+/-- The restriction to `D(f)` of the global sections of a sheaf of modules. -/
+def restrictHom (f : R) : Γ(H, ⊤) →ₗ[R] Γ(H, dOpen f) :=
+  ((modulesSpecToSheaf.obj H).obj.map (homOfLE le_top).op).hom
+
+theorem restrictHom_apply (f : R) (s : Γ(H, ⊤)) :
+    restrictHom H f s = H.presheaf.map (homOfLE le_top : dOpen f ⟶ ⊤).op s := rfl
+
+variable {H} in
+theorem isIso_fromTildeΓ (h : ∀ f, IsLocalizedModule (Submonoid.powers f) (restrictHom H f)) :
+    IsIso H.fromTildeΓ :=
+  (isIso_fromTildeΓ_iff_isLocalizing _).2 h
+
+/-- The sections of `M~` over `U` which come from `M`. -/
+def sec (M : ModuleCat.{u} R) (U : (Spec R).Opens) : M →ₗ[R] Γ(tilde M, U) :=
+  (tilde.toOpen M U).hom
+
+variable {H} {P : Type u} [AddCommGroup P] [Module R P]
+
+/-- The morphism `P~ ⟶ H` defined by a homomorphism from `P` to the global sections of `H`. -/
+def tildeLift (e : P ≃ₗ[R] Γ(H, ⊤)) : tilde (ModuleCat.of R P) ⟶ H :=
+  tilde.map e.toModuleIso.hom ≫ H.fromTildeΓ
+
+theorem tildeLift_app (e : P ≃ₗ[R] Γ(H, ⊤)) (p : P) :
+    (modulesSpecToSheaf.map (tildeLift e)).hom.app (op ⊤) (sec (ModuleCat.of R P) ⊤ p) = e p := by
+  have h1 := ConcreteCategory.congr_hom (tilde.toOpen_map_app e.toModuleIso.hom ⊤) p
+  have h2 := ConcreteCategory.congr_hom (Scheme.Modules.toOpen_fromTildeΓ_app H ⊤) (e p)
+  have h3 : (modulesSpecToSheaf.obj H).obj.map (homOfLE (le_top : (⊤ : (Spec R).Opens) ≤ ⊤)).op =
+      𝟙 _ := (modulesSpecToSheaf.obj H).obj.map_id _
+  exact (congrArg ((modulesSpecToSheaf.map H.fromTildeΓ).hom.app (op ⊤)) h1).trans
+    (h2.trans (ConcreteCategory.congr_hom h3 _))
+
+theorem isIso_tildeLift (e : P ≃ₗ[R] Γ(H, ⊤)) (h : IsIso H.fromTildeΓ) : IsIso (tildeLift e) := by
+  have h1 : IsIso (tilde.map e.toModuleIso.hom) :=
+    inferInstanceAs (IsIso ((tilde.functor R).map e.toModuleIso.hom))
+  exact @IsIso.comp_isIso _ _ _ _ _ _ _ h1 h
+
+end Restriction
+
 /-- The sheaf of homomorphisms between two sheaves of modules on `Spec R`: its sections over `U`
 are the homomorphisms `F|_U ⟶ G|_U`. -/
 def sheafHom (F G : (Spec R).Modules) : (Spec R).Modules :=
-  let F' : SheafOfModules.{u} (TauCeti.SheafOfModules.ringCatSheaf (Spec R).sheaf) := F
-  let G' : SheafOfModules.{u} (TauCeti.SheafOfModules.ringCatSheaf (Spec R).sheaf) := G
-  (ihom F').obj G'
-
-/-- The sections of `sheafHom F G` over `U` are the homomorphisms from `F|_U` to `G|_U`. -/
-def sheafHomEquiv (F G : (Spec R).Modules) (U : (Spec R).Opens) :
-    (sheafHom F G).val.obj (op U) ≃ (SheafOfModules.over F U ⟶ SheafOfModules.over G U) :=
-  SheafOfModules.ihomObjEquiv (R := (Spec R).sheaf) F G U
+  Stacks.SheafOfModules.sheafHom (Spec R).presheaf (Spec R).ringCatSheaf.property F G
 
 /-- The value on the sections over `V` of a section of `sheafHom F G` over `U ⊇ V`. -/
 def evalAt {F G : (Spec R).Modules} {U V : (Spec R).Opens} (g : V ⟶ U)
     (s : Γ(sheafHom F G, U)) (m : Γ(F, V)) : Γ(G, V) :=
-  (sheafHomEquiv F G U s).val.app (op (Over.mk g)) m
+  (PresheafOfModules.Hom.app s (op (Over.mk g))).hom m
 
 section Eval
 
@@ -103,38 +141,36 @@ variable {F G : (Spec R).Modules} {U V : (Spec R).Opens}
 
 theorem evalAt_add (g : V ⟶ U) (s t : Γ(sheafHom F G, U)) (m : Γ(F, V)) :
     evalAt g (s + t) m = evalAt g s m + evalAt g t m :=
-  SheafOfModules.ihomObjEquiv_add_app (R := (Spec R).sheaf) F G U s t g m
+  rfl
 
 theorem evalAt_smul (g : V ⟶ U) (r : Γ(Spec R, U))
     (s : Γ(sheafHom F G, U)) (m : Γ(F, V)) :
     evalAt g (r • s) m = (Spec R).presheaf.map g.op r • evalAt g s m :=
-  SheafOfModules.ihomObjEquiv_smul_app (R := (Spec R).sheaf) F G U r s g m
+  rfl
 
 theorem evalAt_map {W : (Spec R).Opens} (g : V ⟶ U) (h : W ⟶ V)
     (s : Γ(sheafHom F G, U)) (m : Γ(F, W)) :
     evalAt h ((sheafHom F G).presheaf.map g.op s) m = evalAt (h ≫ g) s m :=
-  SheafOfModules.ihomObjEquiv_map_app (R := (Spec R).sheaf) F G s g h m
+  rfl
 
 theorem evalAt_apply_add (g : V ⟶ U) (s : Γ(sheafHom F G, U))
     (m n : Γ(F, V)) : evalAt g s (m + n) = evalAt g s m + evalAt g s n :=
-  ((sheafHomEquiv F G U s).val.app (op (Over.mk g))).hom.map_add m n
+  (PresheafOfModules.Hom.app s (op (Over.mk g))).hom.map_add m n
 
 theorem evalAt_apply_smul (g : V ⟶ U) (s : Γ(sheafHom F G, U))
     (r : Γ(Spec R, V)) (m : Γ(F, V)) :
     evalAt g s (r • m) = r • evalAt g s m :=
-  ((sheafHomEquiv F G U s).val.app (op (Over.mk g))).hom.map_smul r m
+  (PresheafOfModules.Hom.app s (op (Over.mk g))).hom.map_smul r m
 
 theorem map_evalAt {W : (Spec R).Opens} (g : V ⟶ U) (h : W ⟶ V)
     (s : Γ(sheafHom F G, U)) (m : Γ(F, V)) :
     G.presheaf.map h.op (evalAt g s m) = evalAt (h ≫ g) s (F.presheaf.map h.op m) :=
-  (PresheafOfModules.naturality_apply (sheafHomEquiv F G U s).val
+  (PresheafOfModules.naturality_apply s
     (Over.homMk h : Over.mk (h ≫ g) ⟶ Over.mk g).op m).symm
 
 theorem sheafHom_ext {s t : Γ(sheafHom F G, U)}
     (h : ∀ (V : (Spec R).Opens) (g : V ⟶ U) (m : Γ(F, V)), evalAt g s m = evalAt g t m) :
     s = t := by
-  apply (sheafHomEquiv F G U).injective
-  apply SheafOfModules.hom_ext
   apply PresheafOfModules.hom_ext
   intro W
   refine ModuleCat.hom_ext (LinearMap.ext fun m ↦ ?_)
@@ -196,10 +232,6 @@ theorem evalHom_injective (U : (Spec R).Opens) :
   refine ⟨basicOpen r, hrV, hxr, ?_⟩
   exact evalAt_restrict_eq (homOfLE hrV) g hst m
 
-/-- The sections of `M~` over `U` which come from `M`. -/
-def sec (M : ModuleCat.{u} R) (U : (Spec R).Opens) : M →ₗ[R] Γ(tilde M, U) :=
-  (tilde.toOpen M U).hom
-
 theorem map_sec {U V : (Spec R).Opens} (g : V ⟶ U) (x : M) :
     (tilde M).presheaf.map g.op (sec M U x) = sec M V x := rfl
 
@@ -211,13 +243,13 @@ theorem evalHom_top_surjective :
   let eM := LinearEquiv.ofBijective _ (sec_top_bijective M)
   let eN := LinearEquiv.ofBijective _ (sec_top_bijective N)
   let u : M ⟶ N := ModuleCat.ofHom (eN.symm.toLinearMap ∘ₗ w ∘ₗ eM.toLinearMap)
-  refine ⟨(sheafHomEquiv _ _ ⊤).symm (SheafOfModules.Hom.over (tilde.map u) ⊤),
-    LinearMap.ext fun y ↦ ?_⟩
+  let v : (tilde M).val ⟶ (tilde N).val := (tilde.map u).val
+  let s : Γ(sheafHom (tilde M) (tilde N), ⊤) :=
+    (restrFun (Spec R).presheaf ⊤).map v
+  refine ⟨s, LinearMap.ext fun y ↦ ?_⟩
   obtain ⟨x, rfl⟩ := (sec_top_bijective M).2 y
-  have h1 : evalAt (𝟙 ⊤) ((sheafHomEquiv _ _ ⊤).symm (SheafOfModules.Hom.over (tilde.map u) ⊤))
-      (sec M ⊤ x) = (modulesSpecToSheaf.map (tilde.map u)).hom.app (op ⊤) (sec M ⊤ x) :=
-    congrArg (fun α : SheafOfModules.over (tilde M) ⊤ ⟶ SheafOfModules.over (tilde N) ⊤ ↦
-      α.val.app (op (Over.mk (𝟙 ⊤))) (sec M ⊤ x)) (Equiv.apply_symm_apply _ _)
+  have h1 : evalAt (𝟙 ⊤) s (sec M ⊤ x) =
+      (modulesSpecToSheaf.map (tilde.map u)).hom.app (op ⊤) (sec M ⊤ x) := rfl
   refine h1.trans ((ConcreteCategory.congr_hom (tilde.toOpen_map_app u ⊤) x).trans ?_)
   exact eN.apply_symm_apply _
 
@@ -239,18 +271,10 @@ theorem evalHom_homEquivSections (u : M →ₗ[R] N) (x : M) :
   rw [h1, LinearEquiv.arrowCongr_apply]
   exact congrArg (fun z ↦ eN (u z)) (eM.symm_apply_apply x)
 
-/-- The open set `D(f)` of the scheme `Spec R`. -/
-abbrev dOpen (f : R) : (Spec R).Opens := basicOpen f
-
-variable (M N) in
-/-- The restriction to `D(f)` of the global sections of `sheafHom M~ N~`. -/
-def restrictHom (f : R) : Γ(sheafHom (tilde M) (tilde N), ⊤) →ₗ[R]
-    Γ(sheafHom (tilde M) (tilde N), (dOpen f)) :=
-  ((modulesSpecToSheaf.obj (sheafHom (tilde M) (tilde N))).obj.map (homOfLE le_top).op).hom
-
 theorem evalHom_restrictHom (f : R) (u : M →ₗ[R] N) (x : M) :
-    evalHom _ (restrictHom M N f (homEquivSections M N u)) (sec M (dOpen f) x) =
+    evalHom _ (restrictHom _ f (homEquivSections M N u)) (sec M (dOpen f) x) =
       sec N (dOpen f) (u x) := by
+  rw [restrictHom_apply]
   let D : (Spec R).Opens := dOpen f
   let g : D ⟶ ⊤ := homOfLE le_top
   refine (evalAt_map g (𝟙 D) (homEquivSections M N u) (sec M D x)).trans ?_
@@ -265,9 +289,9 @@ variable [Module.FinitePresentation R M]
 /-- The two assertions on the sections over `D(f)` used for the comparison. -/
 theorem evalHom_bijective_and_isLocalizedModule (f : R) :
     Function.Bijective (evalHom (F := tilde M) (G := tilde N) (dOpen f)) ∧
-      IsLocalizedModule (Submonoid.powers f) (restrictHom M N f) :=
+      IsLocalizedModule (Submonoid.powers f) (restrictHom (sheafHom (tilde M) (tilde N)) f) :=
   bijective_and_isLocalizedModule f (sec M (dOpen f)) (sec N (dOpen f)) (homEquivSections M N)
-    (restrictHom M N f) (evalHom (dOpen f)) (evalHom_injective _)
+    (restrictHom _ f) (evalHom (dOpen f)) (evalHom_injective _)
     (isUnit_algebraMap_end_of_le_basicOpen f le_rfl) (evalHom_restrictHom f)
 
 /-- **The sections of `ℋom(M~, N~)` over `D(f)` are the homomorphisms `M_f → N_f`** if `M` is
@@ -276,43 +300,25 @@ theorem evalHom_bijective (f : R) :
     Function.Bijective (evalHom (F := tilde M) (G := tilde N) (dOpen f)) :=
   (evalHom_bijective_and_isLocalizedModule f).1
 
-instance isIso_fromTildeΓ_sheafHom :
-    IsIso (Scheme.Modules.fromTildeΓ (sheafHom (tilde M) (tilde N))) :=
-  (isIso_fromTildeΓ_iff_isLocalizing _).2 fun f ↦
-    (evalHom_bijective_and_isLocalizedModule (M := M) (N := N) f).2
-
 variable (M N) in
 /-- The morphism `Hom_R(M, N)~ ⟶ ℋom(M~, N~)` corresponding to the homomorphisms `M~ ⟶ N~` defined
 by the homomorphisms `M → N`. -/
 def tildeHomMap : tilde (ModuleCat.of R (M →ₗ[R] N)) ⟶ sheafHom (tilde M) (tilde N) :=
-  tilde.map (homEquivSections M N).toModuleIso.hom ≫
-    Scheme.Modules.fromTildeΓ (sheafHom (tilde M) (tilde N))
+  tildeLift (homEquivSections M N)
 
 /-- thSz9ZHDK9o-3792 (1:03:12) [prop] **For `M` finitely presented, `Hom_R(M, N)~ ≅ ℋom(M~, N~)`.**
 -/
 @[buffalo "thSz9ZHDK9o-3792"]
-instance isIso_tildeHomMap : IsIso (tildeHomMap M N) := by
-  have h1 : IsIso (tilde.map (homEquivSections M N).toModuleIso.hom) :=
-    inferInstanceAs (IsIso ((tilde.functor R).map (homEquivSections M N).toModuleIso.hom))
-  have h2 : IsIso (Scheme.Modules.fromTildeΓ (sheafHom (tilde M) (tilde N))) :=
-    isIso_fromTildeΓ_sheafHom
-  exact @IsIso.comp_isIso _ _ _ _ _ _ _ h1 h2
+instance isIso_tildeHomMap : IsIso (tildeHomMap M N) :=
+  isIso_tildeLift _ (isIso_fromTildeΓ fun f ↦ (evalHom_bijective_and_isLocalizedModule f).2)
 
 omit [Module.FinitePresentation R M] in
 /-- The global section of `ℋom(M~, N~)` which corresponds to `u : M → N` induces `u`. -/
 theorem evalHom_tildeHomMap (u : M →ₗ[R] N) (x : M) :
     evalHom ⊤ ((modulesSpecToSheaf.map (tildeHomMap M N)).hom.app (op ⊤)
-      (sec (ModuleCat.of R (M →ₗ[R] N)) ⊤ u)) (sec M ⊤ x) = sec N ⊤ (u x) := by
-  refine Eq.trans ?_ (evalHom_homEquivSections u x)
-  refine congrArg (fun z ↦ evalHom ⊤ z (sec M ⊤ x)) ?_
-  let H := sheafHom (tilde M) (tilde N)
-  let e := (homEquivSections M N).toModuleIso.hom
-  have h1 := ConcreteCategory.congr_hom (tilde.toOpen_map_app e ⊤) u
-  have h2 := ConcreteCategory.congr_hom (Scheme.Modules.toOpen_fromTildeΓ_app H ⊤) (e u)
-  have h3 : (modulesSpecToSheaf.obj H).obj.map (homOfLE (le_top : (⊤ : (Spec R).Opens) ≤ ⊤)).op =
-      𝟙 _ := (modulesSpecToSheaf.obj H).obj.map_id _
-  exact (congrArg ((modulesSpecToSheaf.map H.fromTildeΓ).hom.app (op ⊤)) h1).trans
-    (h2.trans (ConcreteCategory.congr_hom h3 _))
+      (sec (ModuleCat.of R (M →ₗ[R] N)) ⊤ u)) (sec M ⊤ x) = sec N ⊤ (u x) :=
+  (congrArg (fun z ↦ evalHom ⊤ z (sec M ⊤ x)) (tildeLift_app (homEquivSections M N) u)).trans
+    (evalHom_homEquivSections u x)
 
 end Tilde
 
