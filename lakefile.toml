@@ -24,9 +24,10 @@ rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 # #1700. It contains #1658 (LinearGroupsZModN: the orders of GL and SL over ℤ/N, adapted from this
 # repository and imported by Folder79Matrices), #1695 (Chudnovsky, ClassicalEllipticFunctions:
 # named subtype projections; ζ, σ, θ and Legendre's relation, imported by Folder62Zeta and
-# Folder62Classical), #1689 (FLTEichlerShimura: named subtype projections, which Mathlib 6c9a0a0's
-# numeric-projection linter needs; `SL(2, ℤ)/{±1}` as a free product, imported by
-# Folder79Matrices),
+# Folder62Classical), TwentySevenLines (the 27 lines of a cubic surface, imported by
+# Folder69SkewPairs and the folder 74 files), #1689 (FLTEichlerShimura: named subtype
+# projections, which Mathlib 6c9a0a0's numeric-projection linter needs; `SL(2, ℤ)/{±1}` as a free
+# product, imported by Folder79Matrices),
 # #1656 (FundamentalLocalizers: functors in a fundamental localizer, duality, equivalences over a
 # base, localized equivalences, adapted from this repository and imported by the folder 157 files),
 # #1499 (KalaiD5 against Mathlib 6c9a0a0, imported by Combinatorics/Folder76CubeFaces.lean), after
