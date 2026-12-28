@@ -283,7 +283,8 @@ theorem exists_threshold_isRelativelyVeryAmple_comp [IsAffine Z] [LocallyOfFinit
 /-- Oqhr-Gt66es-32398 (8:59:58) [prop] (very ample case) Let `f : X ⟶ Y` be of finite type and
 `g : Y ⟶ Z` quasi-compact, with `Z` quasi-compact, let `L` be very ample relative to `f` and `M`
 very ample relative to `g`. Then `L ⊗ f^* M^{⊗ n}` is very ample relative to `f ≫ g` for all `n`
-large enough. The finiteness hypothesis on `f` is needed: over a field, let `Y` be the projective
+large enough. The hypothesis on `g` is needed, see `Buffalo.AG.Part07.cex_32398`. So is the
+finiteness of `f` (this second example is not formalised): over a field, let `Y` be the projective
 line, `X` the spectrum of the symmetric algebra of the direct sum of all the `𝒪(-k)`, `k > 0`, and
 `L = 𝒪_X`; the sections of `f^* 𝒪(n)` do not involve the generators of degree `k > n`. -/
 @[buffalo "Oqhr-Gt66es-32398", ega "II 4.4.10"]
