@@ -642,7 +642,7 @@ lemma sm_actRestrict (A : ActObj G) {T : S} (h : T ⟶ H) (x : T ⟶ A.A) :
   rfl
 
 omit [CartesianMonoidalCategory S] [HasFiniteLimits S] hQ hS in
-lemma isIso_of_points {X Y : S} (f : X ⟶ Y) (h : ∀ {T : S} (y : T ⟶ Y), ∃ x, x ≫ f = y)
+lemma isIso_of_tPoints {X Y : S} (f : X ⟶ Y) (h : ∀ {T : S} (y : T ⟶ Y), ∃ x, x ≫ f = y)
     (h' : ∀ {T : S} (x x' : T ⟶ X), x ≫ f = x' ≫ f → x = x') : IsIso f := by
   obtain ⟨g, hg⟩ := h (𝟙 Y)
   exact ⟨g, h' _ _ (by rw [Category.assoc, hg]; simp), hg⟩
@@ -686,7 +686,7 @@ def starFibreMap (A : ActObj G) :
 omit hS in
 lemma isIso_starFibreMap (A : ActObj G) : IsIso (starFibreMap hQ A) := by
   have : IsIso ((actMonad H).forget.map (starFibreMap hQ A)) := by
-    refine isIso_of_points (fibInc hQ _ ≫ (starSnd Q A).f) (fun {T} y => ?_) fun {T} x x' h => ?_
+    refine isIso_of_tPoints (fibInc hQ _ ≫ (starSnd Q A).f) (fun {T} y => ?_) fun {T} x x' h => ?_
     · obtain ⟨c, ⟨hc1, hc2⟩, -⟩ := star_points A (toUnit T ≫ q) y
       obtain ⟨x, hx⟩ := exists_fib hQ ((Over.star Q).obj A) c hc1
       exact ⟨x, by rw [← Category.assoc, hx, hc2]⟩
