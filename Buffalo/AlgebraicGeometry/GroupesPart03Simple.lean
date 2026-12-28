@@ -544,7 +544,7 @@ theorem mul_eval (s t : ConvolutionDual k A) (a : A) : (s * t).ofConv a =
 variable [Module.Finite k A]
 
 /-- A linear form on the dual of `A` is the evaluation at an element of `A`. -/
-theorem exists_eval (φ : ConvolutionDual k A →ₗ[k] k) :
+theorem exists_eval_dual (φ : ConvolutionDual k A →ₗ[k] k) :
     ∃ a : A, ∀ s : ConvolutionDual k A, s.ofConv a = φ s :=
   ⟨(ConvolutionDual.evalBialgEquiv k A).symm (toConv φ),
     fun s ↦ ConvolutionDual.evalBialgEquiv_symm_apply_apply k A (toConv φ) s⟩
@@ -562,7 +562,7 @@ theorem exists_groupLike_or_primitive [IsAlgClosed k] (hA : augIdeal k A ≠ ⊥
   by_cases h : ∃ χ : E →ₐ[k] k, χ ≠ ε
   · left
     obtain ⟨χ, hχ⟩ := h
-    obtain ⟨g, hg⟩ := exists_eval χ.toLinearMap
+    obtain ⟨g, hg⟩ := exists_eval_dual χ.toLinearMap
     refine ⟨g, ?_, (hg 1).trans (map_one χ), tensor_ext fun s t ↦ ?_⟩
     · rintro rfl
       exact hχ (AlgHom.ext fun s ↦ (hg s).symm.trans (hε s).symm)
@@ -598,7 +598,7 @@ theorem exists_groupLike_or_primitive [IsAlgClosed k] (hA : augIdeal k A ≠ ⊥
       rw [h4, show counit (R := k) a = 0 from ha, mul_zero])
     obtain ⟨x, hx, hx2⟩ := IsConcreteLE.not_le_iff_exists.1 hm
     obtain ⟨φ, hφ, -, hd⟩ := exists_functional ε (Ideal.pow_le_self two_ne_zero) le_rfl hx hx2
-    obtain ⟨t, ht⟩ := exists_eval φ
+    obtain ⟨t, ht⟩ := exists_eval_dual φ
     refine ⟨t, ?_, ?_, tensor_ext fun s s' ↦ ?_⟩
     · rintro rfl
       exact hφ ((ht x).symm.trans (map_zero _))
