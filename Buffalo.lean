@@ -299,4 +299,5 @@ public import Buffalo.Topology.EquivariantHom
 public import Buffalo.CategoryTheory.ToposGroupLocalization
 public import Buffalo.Topology.TensorSections
 public import Buffalo.CategoryTheory.SheavesStack
+public import Buffalo.CategoryTheory.StructuredStack
 @[expose] public section
