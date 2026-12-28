@@ -123,6 +123,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07TwistFunctorStacks
 public import Buffalo.AlgebraicGeometry.AGPart07TwoChartGluing
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07ValuativeStacks
+public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleCompositionStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmpleFiniteTypeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07VeryAmplePowersStacks
 public import Buffalo.AlgebraicGeometry.AGPart07a
@@ -132,6 +133,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07boards
 public import Buffalo.AlgebraicGeometry.AGPart07c
 public import Buffalo.AlgebraicGeometry.AGPart08
 public import Buffalo.AlgebraicGeometry.AGPart08AffineDescent
+public import Buffalo.AlgebraicGeometry.AGPart08AlgebraDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart08BaseChangeStacks
 public import Buffalo.AlgebraicGeometry.AGPart08DescentPropsStacks
 public import Buffalo.AlgebraicGeometry.AGPart08DescentRankStacks
@@ -157,6 +159,8 @@ public import Buffalo.AlgebraicGeometry.AGPart08c
 public import Buffalo.AlgebraicGeometry.AGPart09
 public import Buffalo.AlgebraicGeometry.AGPart09AlgebraicSpaces
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleDescentStacks
+public import Buffalo.AlgebraicGeometry.AGPart09AmplePullbackExample
+public import Buffalo.AlgebraicGeometry.AGPart09AmplePowersDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09AmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09CartesianSections
 public import Buffalo.AlgebraicGeometry.AGPart09DescentDegreesStacks
@@ -169,6 +173,8 @@ public import Buffalo.AlgebraicGeometry.AGPart09FiniteQuotientStacks
 public import Buffalo.AlgebraicGeometry.AGPart09GaloisActions
 public import Buffalo.AlgebraicGeometry.AGPart09NormAmpleStacks
 public import Buffalo.AlgebraicGeometry.AGPart09NormStacks
+public import Buffalo.AlgebraicGeometry.AGPart09NormVaryingStacks
+public import Buffalo.AlgebraicGeometry.AGPart09NotUniversallyEffective
 public import Buffalo.AlgebraicGeometry.AGPart09PairDescentStacks
 public import Buffalo.AlgebraicGeometry.AGPart09PowerMap
 public import Buffalo.AlgebraicGeometry.AGPart09QuasiProjectiveStacks
