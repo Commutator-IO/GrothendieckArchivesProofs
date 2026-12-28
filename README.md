@@ -61,8 +61,6 @@ alphabetical order, under the names they sign with:
 
 - **Floris Alderliefste**: thirty-seven Hexagon papers on questions of the Montpellier folders,
   *Pursuing Stacks* and the Buffalo lectures (AI-produced, checked by no person, as they say);
-- **Isaac Carcacía-Campos**: a master monoid for homotopy types,
-  [arXiv:2611.32655](https://arxiv.org/abs/2611.32655);
 - **Zixuan He**: the first announcements, on 12 December 2026, that the opposite of the category of
   sets is not algebraic for finite limits and small colimits
   ([10.5281/zenodo.25123908](https://doi.org/10.5281/zenodo.25123908)) and that quasi-coherent
@@ -71,11 +69,6 @@ alphabetical order, under the names they sign with:
 - **John Hessler**: *Reading Grothendieck's Buffalo Lectures on Topoi*,
   [hexagon:2612.07760](https://hexagonmath.org/2612.07760), and *The Workshop behind the Sketch*,
   on folder 154;
-- **KokunoYumeto**: the
-  [grothendieck-montpellier-archive](https://github.com/KokunoYumeto/grothendieck-montpellier-archive),
-  a second transcription and its commentary (AI-produced);
-- **Arne Mertens**: the category of necklaces is a test category,
-  [arXiv:2607.25399](https://arxiv.org/abs/2607.25399);
 - **Michel Planat**: Picard groups of configurations on the projective line,
   [arXiv:2612.15142](https://arxiv.org/abs/2612.15142).
 
