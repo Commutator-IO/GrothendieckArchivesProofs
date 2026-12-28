@@ -7,6 +7,7 @@ module
 
 public import Mathlib
 import Grothendieck.Attr
+import LeanPool.ClassicalEllipticFunctions.Sigma
 
 /-!
 # Folder 62, pages 61–63 and 80–82: the Weierstrass `ζ` and `σ` functions, the quasi-periods
@@ -50,6 +51,22 @@ noncomputable def zetaExcept (z : ℂ) : ℂ := ∑' l : L.lattice, zetaSummand 
 
 /-- The Weierstrass `ζ` function. -/
 noncomputable def weierstrassZeta (z : ℂ) : ℂ := 1 / z + zetaExcept L z
+
+/-- `ζ` is lean-pool's `PeriodPair.weierstrassZeta`, whose series runs over the nonzero periods. -/
+private theorem weierstrassZeta_eq_pool (z : ℂ) : weierstrassZeta L z = L.weierstrassZeta z := by
+  have h : Function.support (zetaSummand L · z) ⊆ {l | l ≠ 0} := fun l hl h0 =>
+    hl (by simp [zetaSummand, h0])
+  rw [weierstrassZeta, zetaExcept, ← tsum_subtype_eq_of_support_subset h]
+  exact congrArg _ (tsum_congr fun l => by
+    have h0 : l.val.val ≠ 0 := fun h => l.property (Subtype.ext h)
+    simp [zetaSummand, h0, weierstrassZetaTerm])
+
+private theorem weierstrassZeta_funext : weierstrassZeta L = L.weierstrassZeta :=
+  funext (weierstrassZeta_eq_pool L)
+
+private theorem zetaExcept_eq_pool : zetaExcept L = fun z => L.weierstrassZeta z - 1 / z := by
+  funext z
+  rw [← weierstrassZeta_eq_pool, weierstrassZeta, add_sub_cancel_left]
 
 theorem zeta_bound (r : ℝ) (hr : 0 < r) (s : ℂ) (hs : ‖s‖ < r) (l : ℂ) (h : 2 * r ≤ ‖l‖) :
     ‖1 / (s - l) + 1 / l + s / l ^ 2‖ ≤ 2 * r ^ 2 * ‖l‖ ^ (-3 : ℝ) := by
@@ -159,21 +176,12 @@ theorem eqOn_deriv_zetaExcept :
       exact .add (.add (.div (by fun_prop) (by fun_prop) hl₁) (by fun_prop)) (by fun_prop)
 
 theorem zetaExcept_neg (z : ℂ) : zetaExcept L (-z) = -zetaExcept L z := by
-  simp only [zetaExcept]
-  rw [← (Equiv.neg L.lattice).tsum_eq, ← tsum_neg]
-  congr 1 with l
-  simp only [zetaSummand, Equiv.neg_apply, NegMemClass.coe_neg, neg_eq_zero]
-  split_ifs
-  · simp
-  · beta_reduce
-    rw [show -z - -(l : ℂ) = -(z - l) by ring]
-    field_simp
-    ring
+  simp only [zetaExcept_eq_pool, L.weierstrassZeta_neg]
+  ring
 
 /-- `ζ` is odd. -/
 theorem weierstrassZeta_neg (z : ℂ) : weierstrassZeta L (-z) = -weierstrassZeta L z := by
-  simp only [weierstrassZeta, zetaExcept_neg]
-  ring
+  simp only [weierstrassZeta_eq_pool, L.weierstrassZeta_neg]
 
 theorem weierstrassPExcept_zero_eq {z : ℂ} :
     L.weierstrassPExcept 0 z = ℘[L] z - 1 / z ^ 2 := by
@@ -186,28 +194,16 @@ theorem weierstrassPExcept_zero_eq {z : ℂ} :
 /-- `ζ' = −℘` off the lattice. -/
 theorem hasDerivAt_weierstrassZeta {z : ℂ} (hz : z ∉ L.lattice) :
     HasDerivAt (weierstrassZeta L) (-℘[L] z) z := by
-  have hz0 : z ≠ 0 := fun h => hz (h ▸ zero_mem _)
-  have hU : (L.lattice \ {0} : Set ℂ)ᶜ ∈ 𝓝 z :=
-    L.isOpen_compl_lattice_sdiff.mem_nhds fun h => hz h.1
-  have hE : HasDerivAt (zetaExcept L) (-L.weierstrassPExcept 0 z) z := by
-    have e := eqOn_deriv_zetaExcept L (x := z) (fun h => hz h.1)
-    simp only at e
-    rw [← e]
-    exact ((differentiableOn_zetaExcept L).differentiableAt hU).hasDerivAt
-  have hI : HasDerivAt (fun w : ℂ => 1 / w) (-1 / z ^ 2) z := by
-    have := (hasDerivAt_const z (1 : ℂ)).div (hasDerivAt_id z) hz0
-    exact this.congr_deriv (by simp)
-  have := hI.add hE
-  rw [weierstrassPExcept_zero_eq] at this
-  exact this.congr_deriv (by ring)
+  rw [weierstrassZeta_funext, ← L.deriv_weierstrassZeta z hz]
+  exact (L.differentiableOn_weierstrassZeta.differentiableAt
+    (L.isClosed_lattice.isOpen_compl.mem_nhds hz)).hasDerivAt
 
 theorem differentiableOn_weierstrassZeta :
     DifferentiableOn ℂ (weierstrassZeta L) (L.lattice : Set ℂ)ᶜ := fun _ hz =>
   (hasDerivAt_weierstrassZeta L hz).differentiableAt.differentiableWithinAt
 
 theorem isPreconnected_compl_lattice : IsPreconnected (L.lattice : Set ℂ)ᶜ :=
-  (Set.Countable.isConnected_compl_of_one_lt_rank (by simp)
-    (countable_of_Lindelof_of_discrete (X := L.lattice))).2
+  LeanPool.ClassicalEllipticFunctions.isPreconnected_compl_lattice L
 
 /-- The quasi-period attached to `l`: `ζ(z + l) − ζ(z)` (constant, `weierstrassZeta_add`). -/
 noncomputable def quasiPeriod (l : ℂ) : ℂ :=
@@ -216,23 +212,9 @@ noncomputable def quasiPeriod (l : ℂ) : ℂ :=
 /-- `ζ(z + l) − ζ(z)` does not depend on `z`. -/
 theorem weierstrassZeta_add {l : ℂ} (hl : l ∈ L.lattice) {z : ℂ} (hz : z ∉ L.lattice) :
     weierstrassZeta L (z + l) = weierstrassZeta L z + quasiPeriod L l := by
-  have hs : IsOpen (L.lattice : Set ℂ)ᶜ := L.isClosed_lattice.isOpen_compl
-  have hshift : ∀ w ∉ L.lattice, w + l ∉ L.lattice := fun w hw h =>
-    hw (by simpa using sub_mem h hl)
-  have hd : ∀ w ∉ L.lattice,
-      HasDerivAt (fun w => weierstrassZeta L (w + l) - weierstrassZeta L w) 0 w := by
-    intro w hw
-    have h1 := (hasDerivAt_weierstrassZeta L (hshift w hw)).comp_add_const w l
-    have := h1.sub (hasDerivAt_weierstrassZeta L hw)
-    refine this.congr_deriv ?_
-    rw [PeriodPair.weierstrassP_add_coe L w ⟨l, hl⟩]
-    ring
-  have hc := hs.is_const_of_deriv_eq_zero (isPreconnected_compl_lattice L)
-    (f := fun w => weierstrassZeta L (w + l) - weierstrassZeta L w)
-    (fun w hw => (hd w hw).differentiableAt.differentiableWithinAt)
-    (fun w hw => (hd w hw).deriv) hz (x := z) (y := L.ω₁ / 2)
-    L.ω₁_div_two_notMem_lattice
-  rw [quasiPeriod, ← hc, add_sub_cancel]
+  simp only [quasiPeriod, weierstrassZeta_eq_pool]
+  rw [← LeanPool.ClassicalEllipticFunctions.weierstrassZeta_add_sub_eq_add_sub L hl hz
+    L.ω₁_div_two_notMem_lattice, add_sub_cancel]
 
 theorem quasiPeriod_add {l l' : ℂ} (hl : l ∈ L.lattice) (hl' : l' ∈ L.lattice) :
     quasiPeriod L (l + l') = quasiPeriod L l + quasiPeriod L l' := by
@@ -262,42 +244,33 @@ theorem continuousAt_zetaExcept_zero : ContinuousAt (zetaExcept L) 0 :=
 /-- `ζ` has a simple pole of residue `1` at `0`. -/
 theorem tendsto_mul_weierstrassZeta :
     Tendsto (fun z => z * weierstrassZeta L z) (𝓝[≠] 0) (𝓝 1) := by
-  have h : Tendsto (fun z => 1 + z * zetaExcept L z) (𝓝 0) (𝓝 (1 + 0 * zetaExcept L 0)) :=
-    tendsto_const_nhds.add (tendsto_id.mul (continuousAt_zetaExcept_zero L))
-  rw [zero_mul, add_zero] at h
-  refine (h.mono_left nhdsWithin_le_nhds).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with z hz
-  simp only [weierstrassZeta, mul_add]
-  rw [mul_one_div_cancel hz]
+  simpa only [weierstrassZeta_eq_pool] using
+    LeanPool.ClassicalEllipticFunctions.tendsto_mul_weierstrassZeta L
 
-theorem half_sum_notMem : (L.ω₁ + L.ω₂) / 2 ∉ L.lattice := by
-  intro h
-  have := (PeriodPair.mul_ω₁_add_mul_ω₂_mem_lattice (L := L) (α := 1 / 2) (β := 1 / 2)).1
-    (by convert h using 1; push_cast; ring)
-  norm_num at this
+theorem half_sum_notMem : (L.ω₁ + L.ω₂) / 2 ∉ L.lattice :=
+  L.add_div_two_notMem_lattice
 
 /-- `η₁ + η₂ + η₃ = 0` for the half-periods `ω₁/2`, `ω₂/2`, `ω₃/2 = −(ω₁ + ω₂)/2`. -/
 theorem eta_sum :
     weierstrassZeta L (L.ω₁ / 2) + weierstrassZeta L (L.ω₂ / 2) +
       weierstrassZeta L (-(L.ω₁ + L.ω₂) / 2) = 0 := by
-  have h1 := quasiPeriod_eq_two_mul L L.ω₁_mem_lattice L.ω₁_div_two_notMem_lattice
-  have h2 := quasiPeriod_eq_two_mul L L.ω₂_mem_lattice L.ω₂_div_two_notMem_lattice
-  have h3 := quasiPeriod_eq_two_mul L (add_mem L.ω₁_mem_lattice L.ω₂_mem_lattice)
-    (half_sum_notMem L)
-  have ha := quasiPeriod_add L L.ω₁_mem_lattice L.ω₂_mem_lattice
-  rw [show -(L.ω₁ + L.ω₂) / 2 = -((L.ω₁ + L.ω₂) / 2) by ring, weierstrassZeta_neg]
-  linear_combination (h3 - ha - h1 - h2) / 2
+  simpa only [weierstrassZeta_eq_pool] using
+    LeanPool.ClassicalEllipticFunctions.weierstrassZeta_half_periods_sum L
+
+/-- Legendre's relation for the periods of `L`, a direct basis (`Folder62Jacobi.p62_legendre`). -/
+theorem quasiPeriod_legendre (h : 0 < (L.ω₂ / L.ω₁).im) :
+    quasiPeriod L L.ω₁ * L.ω₂ - quasiPeriod L L.ω₂ * L.ω₁ = 2 * π * I := by
+  rw [quasiPeriod_eq_two_mul L L.ω₁_mem_lattice L.ω₁_div_two_notMem_lattice,
+    quasiPeriod_eq_two_mul L L.ω₂_mem_lattice L.ω₂_div_two_notMem_lattice]
+  simp only [weierstrassZeta_eq_pool]
+  exact L.legendre_relation h
 
 /-- The Taylor coefficients of `ζ − 1/z` at `0`: `−(n + 1)! G_{n+2}` for the derivative of order
 `n + 1`, `n ≥ 1`. -/
 theorem iteratedDeriv_zetaExcept_zero {n : ℕ} (hn : n ≠ 0) :
     iteratedDeriv (n + 1) (zetaExcept L) 0 = -((n + 1).factorial * L.G (n + 2)) := by
-  have hev : deriv (zetaExcept L) =ᶠ[𝓝 0] fun z => -L.weierstrassPExcept 0 z := by
-    filter_upwards [L.compl_lattice_sdiff_singleton_mem_nhds 0] with z hz
-    exact eqOn_deriv_zetaExcept L hz
-  rw [iteratedDeriv_succ', (hev.iteratedDeriv n).eq_of_nhds, iteratedDeriv_fun_neg,
-    L.iteratedDeriv_weierstrassPExcept_self 0, L.sumInvPow_zero]
-  simp [hn]
+  rw [zetaExcept_eq_pool,
+    LeanPool.ClassicalEllipticFunctions.iteratedDeriv_weierstrassZeta_sub_inv L hn]
 
 theorem differentiableAt_zetaSummand (l : L.lattice) {x : ℂ} (hx : l.val = 0 ∨ x ≠ l) :
     DifferentiableAt ℂ (zetaSummand L l) x := by
@@ -404,68 +377,15 @@ theorem weierstrassZeta_add_sub {ω : ℂ} (hω : ω ∈ L.lattice) (hω0 : ω �
 theorem quasiPeriod_eq_tsum {ω : ℂ} (hω : ω ∈ L.lattice) (hω0 : ω ≠ 0) :
     quasiPeriod L ω = 3 / ω - ω ^ 2 * ∑' l : L.lattice,
       if l.val = 0 ∨ l.val = ω then 0 else 1 / ((l : ℂ) ^ 2 * (l - ω)) := by
-  have hev : ∀ᶠ z in 𝓝[≠] (0 : ℂ), quasiPeriod L ω =
-      1 / (z + ω) + 1 / ω - 1 / (z - ω) + ∑' j, qpSummand L ω j z := by
-    filter_upwards [nhdsWithin_le_nhds (L.compl_lattice_sdiff_singleton_mem_nhds 0),
-      self_mem_nhdsWithin] with z hz hz0
-    have hz' : z ∉ L.lattice := fun h => hz ⟨h, hz0⟩
-    rw [← weierstrassZeta_add_sub L hω hω0 hz', weierstrassZeta_add L hω hz']
-    ring
-  have hc : ContinuousAt (fun z => 1 / (z + ω) + 1 / ω - 1 / (z - ω) +
-      ∑' j, qpSummand L ω j z) 0 := by
-    have h1 : (0 : ℂ) + ω ≠ 0 := by simpa using hω0
-    have h2 : (0 : ℂ) - ω ≠ 0 := by simpa using hω0
-    exact ((continuousAt_const.div (continuousAt_id.add continuousAt_const) h1).add
-      continuousAt_const |>.sub (continuousAt_const.div (continuousAt_id.sub continuousAt_const)
-      h2)).add (continuousAt_tsum_qpSummand L hω)
-  have hlim := (hc.tendsto.mono_left nhdsWithin_le_nhds).congr' (hev.mono fun _ h => h.symm)
-  have := tendsto_nhds_unique tendsto_const_nhds hlim
-  rw [this, zero_add, zero_sub, ← tsum_mul_left]
-  have hterm : ∀ l : L.lattice, qpSummand L ω l 0 = -(ω ^ 2 *
-      if l.val = 0 ∨ l.val = ω then 0 else 1 / ((l : ℂ) ^ 2 * (l - ω))) := by
-    intro l
-    simp only [qpSummand]
-    by_cases h1 : l.val = ω
-    · simp [h1]
-    · simp only [h1, ↓reduceIte, zero_add, zetaSummand_zero, sub_zero, or_false]
-      simp only [zetaSummand]
-      by_cases h0 : l.val = 0
-      · simp [h0]
-      · simp only [h0, ↓reduceIte]
-        have hl : (l : ℂ) - ω ≠ 0 := sub_ne_zero.2 h1
-        have hω' : ω - l ≠ 0 := sub_ne_zero.2 (Ne.symm h1)
-        field_simp
-        ring
-  simp only [hterm, tsum_neg]
-  field_simp
-  ring
+  simp only [quasiPeriod, weierstrassZeta_eq_pool]
+  exact LeanPool.ClassicalEllipticFunctions.weierstrassZeta_add_sub_eq_tsum L hω hω0
+    L.ω₁_div_two_notMem_lattice
 
 /-- `ζ` has a simple pole of residue `1` at every lattice point. -/
 theorem tendsto_sub_mul_weierstrassZeta {w : ℂ} (hw : w ∈ L.lattice) :
     Tendsto (fun z => (z - w) * weierstrassZeta L z) (𝓝[≠] w) (𝓝 1) := by
-  have hT : Tendsto (fun z => z - w) (𝓝[≠] w) (𝓝[≠] 0) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-    · have : Tendsto (fun z => z - w) (𝓝 w) (𝓝 (w - w)) := tendsto_id.sub tendsto_const_nhds
-      rw [sub_self] at this
-      exact this.mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with z hz
-      exact sub_ne_zero.2 hz
-  have h1 := (tendsto_mul_weierstrassZeta L).comp hT
-  have h2 : Tendsto (fun z => (z - w) * quasiPeriod L w) (𝓝[≠] w) (𝓝 0) := by
-    have : Tendsto (fun z => (z - w) * quasiPeriod L w) (𝓝 w) (𝓝 ((w - w) * quasiPeriod L w)) :=
-      (tendsto_id.sub tendsto_const_nhds).mul tendsto_const_nhds
-    rw [sub_self, zero_mul] at this
-    exact this.mono_left nhdsWithin_le_nhds
-  have h := h1.add h2
-  rw [add_zero] at h
-  refine h.congr' ?_
-  filter_upwards [nhdsWithin_le_nhds (L.compl_lattice_sdiff_singleton_mem_nhds w),
-    self_mem_nhdsWithin] with z hz hzw
-  have hz' : z - w ∉ L.lattice := fun h => hz ⟨by simpa using add_mem h hw, hzw⟩
-  have e := weierstrassZeta_add L hw hz'
-  rw [sub_add_cancel] at e
-  simp only [Function.comp_apply, e]
-  ring
+  simpa only [weierstrassZeta_eq_pool] using
+    LeanPool.ClassicalEllipticFunctions.tendsto_sub_mul_weierstrassZeta L hw
 
 /-- **Page 61** (« fonction `ζz` »): `ζ' = −℘`, `ζ` is odd, with simple poles of residue `1` at
 the periods, and `ζ(z + 2ω₁) − ζz = 2ζω₁ = 2η₁` (here the periods are `L.ω₁ = 2ω₁`,
@@ -575,6 +495,17 @@ noncomputable def sigmaFactor (l : L.lattice) : ℂ → ℂ :=
 /-- The Weierstrass `σ` function, `z ∏' (1 − z/l) e^{z/l + z²/2l²}`. -/
 noncomputable def weierstrassSigma (z : ℂ) : ℂ := z * ∏' l : L.lattice, sigmaFactor L l z
 
+/-- `σ` is lean-pool's `PeriodPair.weierstrassSigma`, whose product runs over the nonzero
+periods. -/
+private theorem weierstrassSigma_eq_pool : weierstrassSigma L = L.weierstrassSigma := by
+  funext z
+  have h : Function.mulSupport (sigmaFactor L · z) ⊆ {l | l ≠ 0} := fun l hl h0 =>
+    hl (by simp [sigmaFactor, h0])
+  rw [weierstrassSigma, ← tprod_subtype_eq_of_mulSupport_subset h]
+  exact congrArg _ (tprod_congr fun l => by
+    have h0 : l.val.val ≠ 0 := fun h => l.property (Subtype.ext h)
+    simp [sigmaFactor, h0, weierstrassSigmaTerm, div_pow, div_div, mul_comm])
+
 theorem sigmaFactor_bound {r : ℝ} (hr : 0 < r) {z : ℂ} (hz : ‖z‖ ≤ r) (l : L.lattice)
     (hl : 2 * r ≤ ‖(l : ℂ)‖) : ‖sigmaFactor L l z - 1‖ ≤ 2 * r ^ 3 * ‖(l : ℂ)‖ ^ (-3 : ℝ) := by
   have hl0 : 0 < ‖(l : ℂ)‖ := by linarith
@@ -661,14 +592,13 @@ theorem sigmaProd_ne_zero {z : ℂ} (hz : z ∉ L.lattice) : sigmaProd L z ≠ 0
     rw [norm_norm]
     exact sigmaFactor_bound L hr hzr l hl
 
-theorem weierstrassSigma_ne_zero {z : ℂ} (hz : z ∉ L.lattice) : weierstrassSigma L z ≠ 0 :=
-  mul_ne_zero (fun h => hz (h ▸ zero_mem _)) (sigmaProd_ne_zero L hz)
+theorem weierstrassSigma_ne_zero {z : ℂ} (hz : z ∉ L.lattice) : weierstrassSigma L z ≠ 0 := by
+  rw [weierstrassSigma_eq_pool]
+  exact LeanPool.ClassicalEllipticFunctions.weierstrassSigma_ne_zero L hz
 
 theorem weierstrassSigma_coe (l : L.lattice) : weierstrassSigma L l = 0 := by
-  by_cases h : l.val = 0
-  · simp [weierstrassSigma, h]
-  · simp only [weierstrassSigma]
-    rw [tprod_of_exists_eq_zero ⟨l, by simp [sigmaFactor, h]⟩, mul_zero]
+  rw [weierstrassSigma_eq_pool]
+  exact (L.weierstrassSigma_eq_zero_iff _).2 l.property
 
 /-- `σ(w) = 0` exactly at the periods. -/
 theorem weierstrassSigma_eq_zero_iff {w : ℂ} : weierstrassSigma L w = 0 ↔ w ∈ L.lattice :=
@@ -677,17 +607,7 @@ theorem weierstrassSigma_eq_zero_iff {w : ℂ} : weierstrassSigma L w = 0 ↔ w 
 
 /-- `σ` is odd. -/
 theorem weierstrassSigma_neg (z : ℂ) : weierstrassSigma L (-z) = -weierstrassSigma L z := by
-  simp only [weierstrassSigma]
-  have : ∏' l : L.lattice, sigmaFactor L l (-z) = ∏' l : L.lattice, sigmaFactor L l z := by
-    rw [← (Equiv.neg L.lattice).tprod_eq]
-    congr 1 with l
-    simp only [sigmaFactor, Equiv.neg_apply, NegMemClass.coe_neg, neg_eq_zero]
-    split_ifs
-    · rfl
-    · beta_reduce
-      rw [neg_div_neg_eq]
-  rw [this]
-  ring
+  rw [weierstrassSigma_eq_pool, L.weierstrassSigma_neg]
 
 theorem logDeriv_sigmaFactor (l : L.lattice) {z : ℂ} (hz : z ∉ L.lattice) :
     logDeriv (sigmaFactor L l) z = zetaSummand L l z := by
@@ -735,55 +655,16 @@ theorem hasDerivAt_sigmaProd {z : ℂ} (hz : z ∉ L.lattice) :
 /-- `σ'/σ = ζ`. -/
 theorem hasDerivAt_weierstrassSigma {z : ℂ} (hz : z ∉ L.lattice) :
     HasDerivAt (weierstrassSigma L) (weierstrassZeta L z * weierstrassSigma L z) z := by
-  have hz0 : z ≠ 0 := fun h => hz (h ▸ zero_mem _)
-  have := (hasDerivAt_id z).mul (hasDerivAt_sigmaProd L hz)
-  refine this.congr_deriv ?_
-  simp only [id, weierstrassZeta, weierstrassSigma, sigmaProd]
-  field_simp
+  rw [weierstrassSigma_eq_pool, weierstrassZeta_eq_pool]
+  exact LeanPool.ClassicalEllipticFunctions.hasDerivAt_weierstrassSigma L hz
 
 /-- Quasi-periodicity: `σ(z + ω) = −e^{η(z + ω/2)} σ(z)` with `η = ζ(z + ω) − ζ(z)`, for a period
 `ω` with `ω/2` not a period. -/
 theorem weierstrassSigma_add {ω : ℂ} (hω : ω ∈ L.lattice) (h2 : ω / 2 ∉ L.lattice) (z : ℂ) :
     weierstrassSigma L (z + ω) =
       -exp (quasiPeriod L ω * (z + ω / 2)) * weierstrassSigma L z := by
-  set η := quasiPeriod L ω with hη
-  by_cases hz : z ∈ L.lattice
-  · rw [(weierstrassSigma_eq_zero_iff L).2 hz, (weierstrassSigma_eq_zero_iff L).2 (add_mem hz hω),
-      mul_zero]
-  have hs : IsOpen (L.lattice : Set ℂ)ᶜ := L.isClosed_lattice.isOpen_compl
-  have hshift : ∀ w ∉ L.lattice, w + ω ∉ L.lattice := fun w hw h =>
-    hw (by simpa using sub_mem h hω)
-  set k : ℂ → ℂ := fun w =>
-    weierstrassSigma L (w + ω) * exp (-(η * w)) / weierstrassSigma L w with hk
-  have hd : ∀ w ∉ L.lattice, HasDerivAt k 0 w := by
-    intro w hw
-    have hA := (hasDerivAt_weierstrassSigma L (hshift w hw)).comp_add_const w ω
-    have hB := ((hasDerivAt_id w).const_mul η).neg.cexp
-    have hC := hasDerivAt_weierstrassSigma L hw
-    have := (hA.mul hB).div hC (weierstrassSigma_ne_zero L hw)
-    refine this.congr_deriv ?_
-    have e := weierstrassZeta_add L hω hw
-    rw [← hη] at e
-    simp only [id, mul_one, Pi.mul_apply, Pi.neg_apply]
-    rw [e]
-    have := weierstrassSigma_ne_zero L hw
-    field_simp
-    ring
-  have hc := hs.is_const_of_deriv_eq_zero (isPreconnected_compl_lattice L) (f := k)
-    (fun w hw => (hd w hw).differentiableAt.differentiableWithinAt)
-    (fun w hw => (hd w hw).deriv) hz (x := z) (y := -(ω / 2))
-    (fun h => h2 (by simpa using neg_mem h))
-  have hσ2 := weierstrassSigma_ne_zero L h2
-  have hσz := weierstrassSigma_ne_zero L hz
-  simp only [hk, show -(ω / 2) + ω = ω / 2 by ring, weierstrassSigma_neg] at hc
-  rw [div_eq_div_iff hσz (neg_ne_zero.2 hσ2)] at hc
-  have hE : exp (-(η * z)) * exp (η * (z + ω / 2)) = exp (η * (ω / 2)) := by
-    rw [← Complex.exp_add]; ring_nf
-  have hE' : exp (-(η * -(ω / 2))) = exp (η * (ω / 2)) := by ring_nf
-  rw [hE'] at hc
-  have hne := Complex.exp_ne_zero (-(η * z))
-  apply mul_left_cancel₀ (mul_ne_zero hσ2 hne)
-  linear_combination (-1 : ℂ) * hc + weierstrassSigma L (ω / 2) * weierstrassSigma L z * hE
+  rw [quasiPeriod_eq_two_mul L hω h2, weierstrassSigma_eq_pool, weierstrassZeta_eq_pool,
+    LeanPool.ClassicalEllipticFunctions.weierstrassSigma_add L hω h2]
 
 theorem weierstrassSigma_add_ω₁ (z : ℂ) : weierstrassSigma L (z + L.ω₁) =
     -exp (2 * weierstrassZeta L (L.ω₁ / 2) * (z + L.ω₁ / 2)) * weierstrassSigma L z := by
