@@ -540,4 +540,5 @@ public import Buffalo.CategoryTheory.AccessibleGeneration
 public import Buffalo.AlgebraicGeometry.ConstructibleFunctionsUniversal
 public import Buffalo.CategoryTheory.ToposRegularFields
 public import Buffalo.CategoryTheory.ToposUniversalField
+public import Buffalo.CategoryTheory.GroupsWithArrow
 @[expose] public section
