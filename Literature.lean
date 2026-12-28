@@ -53,6 +53,7 @@ public import Literature.Combinatorics.Alderliefste2612_00481Envelope
 public import Literature.Combinatorics.Alderliefste2612_00481Functions
 public import Literature.Combinatorics.Alderliefste2612_00481Symmetries
 public import Literature.Combinatorics.Alderliefste2612_06486EvenGraphs
+public import Literature.Combinatorics.Hessler2612Workshop
 public import Literature.Geometry.Alderliefste2612_00006A4Counts
 public import Literature.Geometry.Alderliefste2612_00006Abelianization
 public import Literature.Geometry.Alderliefste2612_00006Cantor
