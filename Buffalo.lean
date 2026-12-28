@@ -291,4 +291,5 @@ public import Buffalo.Topology.SoberTopos
 public import Buffalo.Topology.TensorDirectFactor
 public import Buffalo.Topology.TorsorObjects
 public import Buffalo.CategoryTheory.ToposGeometricAxioms
+public import Buffalo.CategoryTheory.ToposFieldRings
 @[expose] public section
