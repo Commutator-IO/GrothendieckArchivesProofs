@@ -96,6 +96,7 @@ public import Buffalo.AlgebraicGeometry.AGPart07Generization
 public import Buffalo.AlgebraicGeometry.AGPart07MainTheoremStacks
 public import Buffalo.AlgebraicGeometry.AGPart07MultipleOrigin
 public import Buffalo.AlgebraicGeometry.AGPart07NodalCurve
+public import Buffalo.AlgebraicGeometry.AGPart07ProjectiveStacks
 public import Buffalo.AlgebraicGeometry.AGPart07QuasiAffineStacks
 public import Buffalo.AlgebraicGeometry.AGPart07Schemes
 public import Buffalo.AlgebraicGeometry.AGPart07SegreStacks
