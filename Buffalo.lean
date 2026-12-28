@@ -457,4 +457,5 @@ public import Buffalo.CategoryTheory.FlatIdeals
 public import Buffalo.CategoryTheory.LieRingCentralSeries
 public import Buffalo.CategoryTheory.FlatExactness
 public import Buffalo.CategoryTheory.ToposCollage
+public import Buffalo.CategoryTheory.AssociatedModules
 @[expose] public section
