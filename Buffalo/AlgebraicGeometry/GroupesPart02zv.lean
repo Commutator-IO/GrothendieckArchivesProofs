@@ -5,8 +5,8 @@ Authors: Michel Hua
 -/
 module
 
-public import Buffalo.AlgebraicGeometry.GroupesPart02t
-public import Buffalo.AlgebraicGeometry.GroupesPart02u
+public import Buffalo.AlgebraicGeometry.GroupesPart02zt
+public import Buffalo.AlgebraicGeometry.GroupesPart02zu
 public import Mathlib.AlgebraicGeometry.Group.Affine
 public import Mathlib.AlgebraicGeometry.Group.Smooth
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
@@ -16,7 +16,7 @@ public import Mathlib.RingTheory.Nilpotent.GeometricallyReduced
 import Grothendieck.Attr
 
 /-!
-# Buffalo, algebraic groups, Part 02 (v): groups over a field of characteristic `0`
+# Buffalo, algebraic groups, Part 02 (zv): groups over a field of characteristic `0`
 
 Entries `_lTf_L0yvrU-8899`, `3ULFIl_2Wis-19004` and `3ULFIl_2Wis-19065` of
 `docs/buffalo-groupes/index.tex`: Cartier's theorem for affine groups.

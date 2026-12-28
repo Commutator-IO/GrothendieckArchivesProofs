@@ -15,7 +15,7 @@ public import StacksFrontier.AlgebraicGeometry.GroupScheme.Examples.Multiplicati
 import Grothendieck.Attr
 
 /-!
-# Buffalo, algebraic groups, Part 02 (w): constant schemes
+# Buffalo, algebraic groups, Part 02 (zw): constant schemes
 
 Entries `3ULFIl_2Wis-4291`, `_lTf_L0yvrU-9215`, `_lTf_L0yvrU-29527`, `_lTf_L0yvrU-29590`,
 `_lTf_L0yvrU-29654` and `_lTf_L0yvrU-29781` of `docs/buffalo-groupes/index.tex`: the constant

@@ -11,7 +11,7 @@ public import TauCeti.Algebra.HopfAlgebra.Subalgebra
 import Grothendieck.Attr
 
 /-!
-# Buffalo, algebraic groups, Part 02 (u): affine groups as limits of groups of finite type
+# Buffalo, algebraic groups, Part 02 (zu): affine groups as limits of groups of finite type
 
 Entries `_lTf_L0yvrU-23061`, `_lTf_L0yvrU-23196` and `_lTf_L0yvrU-23455` of
 `docs/buffalo-groupes/index.tex`. Let `k` be a field.

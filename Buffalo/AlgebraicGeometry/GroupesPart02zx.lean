@@ -6,11 +6,11 @@ Authors: Michel Hua
 module
 
 public import Buffalo.AlgebraicGeometry.GroupesPart02i
-public import Buffalo.AlgebraicGeometry.GroupesPart02w
+public import Buffalo.AlgebraicGeometry.GroupesPart02zw
 import Grothendieck.Attr
 
 /-!
-# Buffalo, algebraic groups, Part 02 (x): the bidual of a constant group
+# Buffalo, algebraic groups, Part 02 (zx): the bidual of a constant group
 
 Entries `_lTf_L0yvrU-30047` and `_lTf_L0yvrU-30490` of `docs/buffalo-groupes/index.tex`, over an
 arbitrary base scheme `S`.

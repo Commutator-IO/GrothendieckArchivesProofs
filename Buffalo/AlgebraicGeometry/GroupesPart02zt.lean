@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.HopfAlgebra.TensorProduct
 import Grothendieck.Attr
 
 /-!
-# Buffalo, algebraic groups, Part 02 (t): the Lie algebra inside the hyperalgebra
+# Buffalo, algebraic groups, Part 02 (zt): the Lie algebra inside the hyperalgebra
 
 Entries `_lTf_L0yvrU-27965`, `_lTf_L0yvrU-28035`, `_lTf_L0yvrU-28160`, and `3ULFIl_2Wis-19382`,
 `3ULFIl_2Wis-19444` of `docs/buffalo-groupes/index.tex`. Let `G = Spec A` be an affine monoid over

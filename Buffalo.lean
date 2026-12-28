@@ -147,11 +147,11 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02g
 public import Buffalo.AlgebraicGeometry.GroupesPart02h
 public import Buffalo.AlgebraicGeometry.GroupesPart02i
 public import Buffalo.AlgebraicGeometry.GroupesPart02k
-public import Buffalo.AlgebraicGeometry.GroupesPart02t
-public import Buffalo.AlgebraicGeometry.GroupesPart02u
-public import Buffalo.AlgebraicGeometry.GroupesPart02v
-public import Buffalo.AlgebraicGeometry.GroupesPart02w
-public import Buffalo.AlgebraicGeometry.GroupesPart02x
+public import Buffalo.AlgebraicGeometry.GroupesPart02zt
+public import Buffalo.AlgebraicGeometry.GroupesPart02zu
+public import Buffalo.AlgebraicGeometry.GroupesPart02zv
+public import Buffalo.AlgebraicGeometry.GroupesPart02zw
+public import Buffalo.AlgebraicGeometry.GroupesPart02zx
 public import Buffalo.AlgebraicGeometry.GroupesPart03
 public import Buffalo.AlgebraicGeometry.GroupesPart03a
 public import Buffalo.AlgebraicGeometry.GroupesPart03b
