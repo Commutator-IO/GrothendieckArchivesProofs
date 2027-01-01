@@ -1,0 +1,14 @@
+tag	category	status	title
+003Q	semantic	fixed-at-c496df0	Definition mismatch: unique 2-cells versus one class of maps
+06N8	semantic	fixed-at-c496df0	Statement mismatch and proof replacement: base compatibility and cancellation
+09Y0	semantic	fixed-at-c496df0	Definition mismatch: the frontier condition without locally closed strata
+09Y1	semantic	fixed-at-c496df0	Definition mismatch: ordered closure bounds without locally closed strata
+00WV	semantic	fixed-at-c496df0	Definition mismatch: image families versus their factorization closure
+08LX	semantic	fixed-at-c496df0	Definition mismatch: pushforward image versus domain-forgetful image
+090L	semantic	new-mismatch	Definition mismatch: selected coverings versus covering generated sieves
+00O6	semantic	new-mismatch	Definition mismatch: global dimension of the zero ring
+0FX5	semantic	new-mismatch	Statement mismatch: finite sums omit the empty sum
+0FX7	semantic	new-mismatch	Statement mismatch: generation bounds omit the empty-sum case
+07E8	semantic	new-mismatch	Definition mismatch: ideals of definition without a linear topology
+08TG	semantic	new-mismatch	Definition mismatch: polynomial variables restricted to a sheaf of rings
+0B56	semantic	new-mismatch	Statement mismatch: projection formula restricted to site-presented morphisms
