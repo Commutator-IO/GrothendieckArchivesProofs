@@ -156,9 +156,9 @@ jobs:
       # - comparator (issue #31, question 3): each statement of Challenge.lean (Mathlib alone,
       #   unproved) is proved with exactly that statement by Solution/, using only the three axioms
       #   (comparator.json). lake comparator sandboxes the build with bubblewrap.
-      # - stacks faithfulness (issue #712): transitive Stacks-tag dependencies are cross-referenced
-      #   with the HumanLean semantic-mismatch crosswalk for the pinned Stacks revision.
-      - name: Run the checks (axioms, definitions, duplicates, sources, stacks, comparator)
+      # - dependency faithfulness (issue #712): all transitive external dependencies are inventoried,
+      #   Stacks tags are cross-referenced with the HumanLean crosswalk, and unexpected axioms are listed.
+      - name: Run the checks (axioms, definitions, duplicates, sources, dependencies, comparator)
         run: |
           LIBS="GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool"
           LOGS="$RUNNER_TEMP/checks"
@@ -184,12 +184,12 @@ jobs:
               source-index.md GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature &&
               cat source-index.md
           }
-          stacks() {
+          dependencies() {
             lake env lean --run scripts/StacksFaithfulnessAudit.lean GrothendieckArchivesProofs \
-              docs/review/stacks-faithfulness-audit.tsv stacks-faithfulness-audit.md \
+              docs/review/stacks-faithfulness-audit.tsv dependency-faithfulness-audit.md \
               ea58435651f8d008abd1b5ec5e534e75a56957bb \
               Grothendieck Buffalo OpenProblems Literature Mordell LeanPool &&
-              cat stacks-faithfulness-audit.md
+              cat dependency-faithfulness-audit.md
           }
           comparator() {
             if ! command -v bwrap >/dev/null && sudo -n true 2>/dev/null; then
@@ -203,7 +203,7 @@ jobs:
             lake comparator
           }
 
-          checks=(axioms definitions duplicates sources stacks comparator)
+          checks=(axioms definitions duplicates sources dependencies comparator)
           pids=()
           for c in "${checks[@]}"; do
             (
@@ -251,11 +251,11 @@ jobs:
           name: source-index
           path: source-index.md
 
-      - name: Upload the Stacks faithfulness audit
+      - name: Upload the dependency faithfulness audit
         uses: actions/upload-artifact@v4
         with:
-          name: stacks-faithfulness-audit
-          path: stacks-faithfulness-audit.md
+          name: dependency-faithfulness-audit
+          path: dependency-faithfulness-audit.md
 
       # Only main writes the store, after a green build. The new entry is written next to the old
       # one and swapped in under a lock, so a job reading the store never sees a half-written copy.

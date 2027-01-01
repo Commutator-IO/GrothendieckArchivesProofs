@@ -147,8 +147,10 @@ Mathlib (#39):
   record the folder and page, or the Buffalo index entry, of a statement; Stacks' `@[ega …]` and
   `@[sga …]` mark a declaration that proves that EGA or SGA item. `scripts/SourceIndex.lean` lists
   the declarations by source, and the CI keeps the list as an artifact.
-- **Stacks faithfulness audit.** `scripts/StacksFaithfulnessAudit.lean` lists Stacks-tagged
-  declarations reached transitively from this repository and cross-references them with
+- **Dependency faithfulness audit.** `scripts/StacksFaithfulnessAudit.lean` inventories every
+  external dependency reached transitively, including LeanPool, TauCeti,
+  lean-low-dimensional-topology, Mordell, Mathlib and Stacks. It also lists reached Stacks tags,
+  unexpected axioms and cross-references Stacks tags with
   `docs/review/stacks-faithfulness-audit.tsv`. A match is a review target, not evidence that a
   mismatch exists.
 - **Topic tree.** `scripts/restructure.py` moved the folder files into topic directories;
