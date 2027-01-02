@@ -126,7 +126,7 @@ jobs:
       - name: Replay the repository's constants through the kernel
         run: |
           set -o pipefail
-          for r in GrothendieckArchivesProofs GrothendieckArchivesProofs.Part2 GrothendieckArchivesProofs.Part3; do
+          for r in GrothendieckArchivesProofs GrothendieckArchivesProofs.TauCetiRoot GrothendieckArchivesProofs.BuffaloRoot; do
             lake env lean --run scripts/ReplayOwn.lean "$r" \
               GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool \
               2>&1 | tee -a kernel-check.log

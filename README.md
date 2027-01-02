@@ -29,7 +29,7 @@ A map of this code, every file placed by folder and topic, as a city or a treema
 [grothendieck.commutator.io/built/map](https://grothendieck.commutator.io/built/map/).
 
 `import GrothendieckArchivesProofs` brings in both, except some thirty files that are imported by
-`GrothendieckArchivesProofs.Part2` and `.Part3`: two of the libraries used declare some names in
+`GrothendieckArchivesProofs.TauCetiRoot` and `.BuffaloRoot`: two of the libraries used declare some names in
 common and cannot always be imported together. Lean's kernel checks every proof; the build
 treats warnings as errors, so a `sorry` fails it.
 
@@ -106,7 +106,7 @@ lake env lean --run scripts/CheckAxioms.lean GrothendieckArchivesProofs \
 `lake build` fails on any warning (`warningAsError = true`), so on any `sorry`. The last command
 walks the dependencies of every constant of this repository, through Mathlib, Stacks and the
 other dependencies, and fails on any axiom other than `propext`, `Classical.choice` and
-`Quot.sound`. Run it also on `GrothendieckArchivesProofs.Part2` and `GrothendieckArchivesProofs.Part3`.
+`Quot.sound`. Run it also on `GrothendieckArchivesProofs.TauCetiRoot` and `GrothendieckArchivesProofs.BuffaloRoot`.
 
 **Cost.** The Stacks modules the proofs import have no cache and are compiled by the build:
 several thousand modules. A cold build took 3 h 50 on GitHub's hosted runner (4 cores, 16 GB of

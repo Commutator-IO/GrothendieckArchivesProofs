@@ -5,8 +5,8 @@ Authors: Michel Hua
 -/
 module
 
--- The files listed in `GrothendieckArchivesProofs/Part2.lean` and `Part3.lean` are imported there,
--- not here: see `Part2.lean` for the reason.
+-- The files listed in `GrothendieckArchivesProofs/TauCetiRoot.lean` and `BuffaloRoot.lean` are
+-- imported there, not here: see `TauCetiRoot.lean` for the reason.
 public import Grothendieck.AlgebraicGeometry.EffectiveNagata12
 public import Grothendieck.AlgebraicGeometry.EffectiveNagata12Question
 public import Grothendieck.AlgebraicGeometry.EffectiveVenken

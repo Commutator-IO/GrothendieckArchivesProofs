@@ -29,7 +29,7 @@ rev = "f8d1d760578b1cbf8ef1321592543a5ec25b1dfe"
 # mycaule/TauCeti (branch v4.36-linter-fixes) is no longer needed: its one-line fixes are upstream.
 # Tau Ceti and StacksFrontier declare some sixty names in common, which is an error for a file that
 # imports both declarations of one name. No proof file does; the modules that import everything are
-# split for this reason (see GrothendieckArchivesProofs/Part2.lean).
+# split for this reason (see GrothendieckArchivesProofs/TauCetiRoot.lean).
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
@@ -61,8 +61,8 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
-# The modules that import every proof file: `GrothendieckArchivesProofs`, and `Part2` and `Part3`
-# for the files that cannot be imported with the others (see Part2.lean).
+# The modules that import every proof file: `GrothendieckArchivesProofs`, and `TauCetiRoot` and `BuffaloRoot`
+# for the files that cannot be imported with the others (see TauCetiRoot.lean).
 [[lean_lib]]
 name = "GrothendieckArchivesProofs"
 globs = ["GrothendieckArchivesProofs.*"]

@@ -6,8 +6,8 @@ Authors: Michel Hua
 module
 
 -- The Buffalo lectures (1973): one module per part of the index.
--- The files listed in `GrothendieckArchivesProofs/Part2.lean` and `Part3.lean` are imported there,
--- not here: see `Part2.lean` for the reason.
+-- The files listed in `GrothendieckArchivesProofs/TauCetiRoot.lean` and `BuffaloRoot.lean` are
+-- imported there, not here: see `TauCetiRoot.lean` for the reason.
 public import Buffalo.AlgebraicGeometry.AGPart01
 public import Buffalo.AlgebraicGeometry.AGPart01a
 public import Buffalo.AlgebraicGeometry.AGPart01b

@@ -5,8 +5,8 @@ Authors: Michel Hua
 -/
 module
 
--- Two files that can be imported neither with `GrothendieckArchivesProofs` nor with `Part2.lean`,
--- for the reason given there.
+-- Two files that can be imported neither with `GrothendieckArchivesProofs` nor with
+-- `TauCetiRoot.lean`, for the reason given there.
 public import Buffalo.AlgebraicGeometry.AGPart06o
 public import Buffalo.AlgebraicGeometry.AGPart07SingularCurves
 

@@ -10,8 +10,8 @@ module
 -- after the author, the paper's number and its subject. They may import the `Grothendieck`
 -- library. `PursuingStacks/` holds the checks of the published text of *Pursuing Stacks*
 -- (issue #412), with the inventory of its statements.
--- The files listed in `GrothendieckArchivesProofs/Part2.lean` and `Part3.lean` are imported there,
--- not here: see `Part2.lean` for the reason.
+-- The files listed in `GrothendieckArchivesProofs/TauCetiRoot.lean` and `BuffaloRoot.lean` are
+-- imported there, not here: see `TauCetiRoot.lean` for the reason.
 public import Literature.Algebra.Alderliefste2612_06644PicardSystems
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987VerticalCorrection
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987Quadric
