@@ -1,6 +1,6 @@
 name = "GrothendieckArchivesProofs"
 version = "0.1.0"
-defaultTargets = ["GrothendieckArchivesProofs", "EnumerativeCombinatorics", "StableAdams", "Mordell"]
+defaultTargets = ["GrothendieckArchivesProofs"]
 
 # A `sorry` is a warning, and a proof with a warning in it proves nothing: the build fails on either.
 [leanOptions]
@@ -45,6 +45,14 @@ rev = "v4.37.0"
 name = "low_dimensional_topology"
 git = "https://github.com/shuxuezhuyi/lean-low-dimensional-topology"
 rev = "32410dd4a6d25ba4f63e21e4a71680a7dfb45d85"
+
+# Files of three AxiomMath projects that are on other versions of Lean (EnumerativeCombinatorics,
+# StableAdams and Mordell, Apache 2.0), reduced to what the proofs use and ported to v4.37.0. The
+# module names are those of the origins; see NOTICE and the READMEs there.
+[[require]]
+name = "vendor-pool"
+git = "https://github.com/Commutator-IO/vendor-pool"
+rev = "0190759cab722d36be5e6001ecc2e2b2d2ea8f91"
 
 # Mathlib v4.37.0, the revision the Stacks project, lean-pool and Tau Ceti are built on (and
 # `lean-toolchain`, Lean v4.37.0). Declared last, so that this pin is the workspace's.
@@ -98,54 +106,6 @@ weak.linter.mathlibStandardSet = true
 [[lean_lib]]
 name = "Literature"
 [lean_lib.leanOptions]
-autoImplicit = false
-relaxedAutoImplicit = false
-maxSynthPendingDepth = 3
-weak.linter.mathlibStandardSet = true
-
-# Code vendored from AxiomMath/EnumerativeCombinatorics (Stanley, Enumerative Combinatorics; Apache
-# 2.0), commit 21382f1, on Lean v4.33.0 there: the chain of `Tree/Dissection/Bijection` (dissections
-# of polygons and their dual trees, folder 152), ported to our Lean and Mathlib.
-# Module names are kept (`EnumerativeCombinatorics.*`), sources under `Vendored/`. Issue #133.
-[[lean_lib]]
-name = "EnumerativeCombinatorics"
-srcDir = "Vendored"
-globs = ["EnumerativeCombinatorics.+"]
-[lean_lib.leanOptions]
-autoImplicit = false
-relaxedAutoImplicit = false
-maxSynthPendingDepth = 3
-weak.linter.mathlibStandardSet = true
-
-# Code vendored from AxiomMath/StableAdams (Kitchloo's p-local stable Adams conjecture; Apache 2.0),
-# commit 7c47f82, on Lean v4.37.0-rc1 there (Mathlib 31ce06e): the 16 files
-# behind the path components of X(C) for X locally of finite type over C (Buffalo entry 26013) and
-# the simplicial homotopy between refinement maps of Cech nerves (Buffalo entry 37068). Module names
-# are kept (`StableAdams.*`), sources under `Vendored/`.
-[[lean_lib]]
-name = "StableAdams"
-srcDir = "Vendored"
-globs = ["StableAdams.+"]
-[lean_lib.leanOptions]
-autoImplicit = false
-relaxedAutoImplicit = false
-
-# Code vendored from AxiomMath/Mordell (Faltings' theorem after Bombieri; Apache 2.0), commit
-# d459852 (d4598524f64807adfb258cf1b739e7178c7f9b1d, head of the bump-v4.36.0 branch of its PR 4,
-# on Lean v4.36.0 with Mathlib 6c9a0a0 and Stacks ea58435, as this repository was before v4.37):
-# the 11 files of the import closure of `Mordell.AlgebraicGeometry.VeryAmple.Twist` (very ample sheaves over a
-# field, the Segre embedding), used by Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean. They
-# import Mathlib and StacksFrontier only. Module names are kept (`Mordell.*`), sources under
-# `Vendored/`, copied verbatim and built with Mordell's own options, under which they give
-# warnings (header linter, deprecations), so warnings are not errors here; the axiom check still
-# rejects a `sorry`.
-[[lean_lib]]
-name = "Mordell"
-srcDir = "Vendored"
-globs = ["Mordell.+"]
-[lean_lib.leanOptions]
-warningAsError = false
-pp.unicode.fun = true
 autoImplicit = false
 relaxedAutoImplicit = false
 maxSynthPendingDepth = 3

@@ -22,8 +22,8 @@ all in the namespace `Buffalo.AG.Part02`. The status of each entry is in
 
 No carrier in mathlib: the smoothness and rationality of reduced affine algebraic groups (entry
 29738). The comparison between the Zariski connectedness of `X` and the connectedness of `X(ℂ)` in
-the complex topology (entry 26013) is `prop_26013` in `Part02b`, through code vendored from
-AxiomMath/StableAdams (`Vendored/StableAdams`).
+the complex topology (entry 26013) is `prop_26013` in `Part02b`, through code of
+AxiomMath/StableAdams (dependency vendor-pool).
 
 ## References
 

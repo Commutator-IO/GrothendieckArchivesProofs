@@ -89,9 +89,8 @@ Everything the build depends on is pinned in two files:
   their own dependencies. `lakefile.toml` names the direct
   ones.
 
-Eleven files of [Mordell](https://github.com/AxiomMath/Mordell) (`d459852`, the head of the
-`bump-v4.36.0` branch of its pull request 4, not merged) are vendored under `Vendored/Mordell/`
-instead of required.
+Files of three other projects of AxiomMath, which are on other versions of Lean, come from
+[vendor-pool](https://github.com/Commutator-IO/vendor-pool), ported to Lean v4.37.0.
 
 ## Building
 
@@ -176,9 +175,9 @@ the issues.
 the manuscripts in comments, in « », are not covered: the rights in Grothendieck's manuscripts are
 held by his heirs.
 
-Eleven files of [AxiomMath/Mordell](https://github.com/AxiomMath/Mordell) (Apache-2.0) are
-copied under `Vendored/Mordell/`, unchanged: very ample sheaves over a field and the Segre
-embedding, for the Buffalo lectures (see `Vendored/Mordell/README.md` and `NOTICE`).
+Files of AxiomMath's EnumerativeCombinatorics, StableAdams and Mordell (Apache-2.0) are used
+through the dependency [vendor-pool](https://github.com/Commutator-IO/vendor-pool), which has their
+licences and the changes made (see `NOTICE`).
 [lean-pool](https://github.com/LeanPool/lean-pool) (Apache-2.0) is a dependency, imported module
 by module: from Michel Hua's pull requests there, classifying topoi of geometric theories
 (`LeanPool.ToposTheoreticBridges`) and the general lemmas of the Montpellier proofs
