@@ -192,7 +192,7 @@ noncomputable def hyperbolicOfBilinLift (Q : QuadraticForm R M)
     set y := (polarEquiv Q hQ).symm f
     set gy := lagMap Q hQ β y
     change Q (x + y + gy) + (-Q) (x + gy) = f x
-    rw [neg_apply, show x + y + gy = (x + gy) + y by abel, quadratic_add,
+    rw [_root_.neg_apply, show x + y + gy = (x + gy) + y by abel, quadratic_add,
       polar_add_left, polar_lagMap, hβ, hf, polarEquiv_apply, polar_comm Q x y]
     ring
 
