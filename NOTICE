@@ -86,3 +86,9 @@ licensed under the Apache License, Version 2.0.
    earlier revision, 0642eae, because the file is no longer in Tau Ceti: the smoothness of a
    reduced group scheme over an algebraically closed field (AlgebraicGeometry/Group/Smooth),
    which is the proof of `prop_29738_smooth` in Buffalo/AlgebraicGeometry/AGPart02e.lean.
+
+7. lean-low-dimensional-topology, https://github.com/shuxuezhuyi/lean-low-dimensional-topology
+   (Apache License, Version 2.0)
+   Parts of 260 of its files, at commit 32410dd4a6d25ba4f63e21e4a71680a7dfb45d85, are used through
+   the same dependency, vendor-pool, which has the licence and the list of changes: hyperbolic
+   triangles with given angles, triangle groups and the Hecke groups, for folder 88.
