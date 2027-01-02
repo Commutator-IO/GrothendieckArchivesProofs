@@ -315,9 +315,9 @@ theorem isHopfIdeal_ker {B : Type u} [CommRing B] [HopfAlgebra k B] (f : B →�
       exact (congrArg toConv h).symm
     have h5 : toConv F * toConv (HopfAlgebra.antipode k ∘ₗ F) = 1 := by
       have h := LinearMap.convMul_comp_coalgHom_distrib (toConv LinearMap.id)
-        (toConv (HopfAlgebra.antipode k (A := A))) (f : B →ₗc[k] A)
+        (toConv (HopfAlgebra.antipode k (A := A))) f.toCoalgHom
       rw [LinearMap.id_mul_antipode] at h
-      exact congrArg toConv (h.symm.trans (LinearMap.convOne_comp_coalgHom (f : B →ₗc[k] A)))
+      exact congrArg toConv (h.symm.trans (LinearMap.convOne_comp_coalgHom f.toCoalgHom))
     have h6 := LinearMap.congr_fun (congrArg ofConv (left_inv_eq_right_inv h4 h5)) x
     have h7 : HopfAlgebra.antipode k (f x) = 0 := by rw [h3, map_zero]
     exact h6.trans h7
@@ -686,7 +686,7 @@ theorem mu_simple : IsCocomm k (MuAlg k p) ∧ IsHeightOne k p (MuAlg k p) ∧
 /-- `α_p` and `μ_p` are not isomorphic. -/
 theorem alpha_mu_not_iso : IsEmpty (AlphaAlg k p 1 ≃ₐc[k] MuAlg k p) := by
   refine ⟨fun e ↦ ?_⟩
-  let f : AlphaAlg k p 1 →ₐc[k] MuAlg k p := e
+  let f : AlphaAlg k p 1 →ₐc[k] MuAlg k p := e.toBialgHom
   let Y := ConvolutionDual.map k f (muLie k p)
   have h1 : Y ^ p = Y := by
     change ConvolutionDual.map k f (muLie k p) ^ p = _

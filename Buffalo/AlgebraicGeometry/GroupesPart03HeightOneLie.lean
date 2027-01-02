@@ -185,7 +185,7 @@ theorem lieMap_surjective (h : IsHeightOne k p A)
     ∃ f : B →ₐc[k] A, lieMap f = φ := by
   let ψ : ConvolutionDual k A →ₐc[k] ConvolutionDual k B :=
     ((envHom k p B).comp (RestrictedLie.envMap _ _ φ hφ)).comp
-      ((envEquiv h).symm : ConvolutionDual k A →ₐc[k] _)
+      (envEquiv h).symm.toBialgHom
   have hψ (u : lieDist (k := k) A k) : ψ u.val = (φ u).val := by
     have h1 : (envEquiv h).symm u.val = RestrictedLie.ofLie _ u := by
       rw [← envEquiv_ofLie h u]
