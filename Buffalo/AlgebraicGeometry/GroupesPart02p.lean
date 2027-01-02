@@ -305,7 +305,7 @@ theorem groupLike_of_surjective {N : Type*} [CommGroup N] (f : MonoidAlgebra k N
     | single v r =>
       rw [MonoidAlgebra.mapDomainBialgHom_single, MonoidAlgebra.coeff_single,
         Finsupp.single_apply, ite_eq_right]
-      exact fun h ↦ (hu ⟨v, h⟩).elim
+      exact fun h ↦ (hu ⟨v, h.symm⟩).elim
   rw [h3, MonoidAlgebra.coeff_single, Finsupp.single_eq_same] at h2
   exact zero_ne_one h2
 

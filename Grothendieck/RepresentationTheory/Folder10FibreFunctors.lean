@@ -971,7 +971,7 @@ def divSubring {Γ : Type*} [AddCommGroup Γ] (d : Γ → ℤ) (h0 : d 0 = 1)
     classical
     rw [AddMonoidAlgebra.one_def, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
     split_ifs with h
-    · rw [← h, h0]
+    · rw [h, h0]
     · exact dvd_zero _
   add_mem' := fun ha hb i => by simpa using dvd_add (ha i) (hb i)
   neg_mem' := fun ha i => by simpa using (ha i)

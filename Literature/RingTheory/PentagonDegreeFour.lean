@@ -164,9 +164,10 @@ lemma coeff_X_mul (a k : Fin 4) (w : List (Fin 4)) (y : A R) :
         rfl⟩
     by_cases h1 : a = k
     · by_cases h2 : u = FreeMonoid.ofList w
-      · rw [ite_eq_left (h.2 ⟨h1, h2⟩), ite_eq_left h1, ite_eq_left h2]
-      · rw [ite_eq_right fun h' => h2 (h.1 h').2, ite_eq_left h1, ite_eq_right h2]
-    · rw [ite_eq_right fun h' => h1 (h.1 h').1, ite_eq_right h1]
+      · rw [ite_eq_left (h.2 ⟨h1, h2⟩).symm, ite_eq_left h1, ite_eq_left h2.symm]
+      · rw [ite_eq_right fun h' => h2 (h.1 h'.symm).2, ite_eq_left h1,
+          ite_eq_right fun h' => h2 h'.symm]
+    · rw [ite_eq_right fun h' => h1 (h.1 h'.symm).1, ite_eq_right h1]
 
 lemma coeff_X_mul_nil (k : Fin 4) (y : A R) :
     (X k * y).coeff (FreeMonoid.ofList []) = 0 := by
@@ -175,7 +176,7 @@ lemma coeff_X_mul_nil (k : Fin 4) (y : A R) :
   | add y y' h h' => rw [mul_add, coeff_add, add_apply, h, h', add_zero]
   | single u r =>
     rw [X, word, single_mul_single, coeff_single, Finsupp.single_apply]
-    exact ite_eq_right fun h => List.cons_ne_nil k u.toList (congrArg FreeMonoid.toList h)
+    exact ite_eq_right fun h => List.cons_ne_nil k u.toList (congrArg FreeMonoid.toList h.symm)
 
 /-- Lists of words with integral coefficients. -/
 abbrev P : Type := List (ℤ × List (Fin 4))
@@ -297,7 +298,7 @@ lemma coeff_D {i j : Fin 4} (hij : i ≠ j) (w : List (Fin 4)) (x : A R) :
       have h0 (m : List (Fin 4)) (hm : m ≠ []) :
           (word (R := R) []).coeff (FreeMonoid.ofList m) = 0 := by
         rw [word, coeff_single, Finsupp.single_apply]
-        exact ite_eq_right fun h => hm (congrArg FreeMonoid.toList h).symm
+        exact ite_eq_right fun h => hm (congrArg FreeMonoid.toList h)
       have h1 (p : P) (hp : ∀ m ∈ p, m.2 ≠ []) : fn p (word (R := R) []) = 0 := by
         induction p with
         | nil => rfl
@@ -435,8 +436,8 @@ lemma fn_X (p : P) : fn p (X (R := R) 0) = atX p := by
     rw [fn, ih, atX, Int.cast_add, X, word, coeff_single, Finsupp.single_apply]
     congr 1
     by_cases h : m.2 = [0]
-    · rw [ite_eq_left h, ite_eq_left (congrArg _ h.symm), mul_one]
-    · rw [ite_eq_right h, ite_eq_right fun h' => h (congrArg FreeMonoid.toList h').symm, mul_zero,
+    · rw [ite_eq_left h, ite_eq_left (congrArg _ h), mul_one]
+    · rw [ite_eq_right h, ite_eq_right fun h' => h (congrArg FreeMonoid.toList h'), mul_zero,
         Int.cast_zero]
 
 lemma atX_pentP :
