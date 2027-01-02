@@ -20,13 +20,15 @@ name: Build
 # `pull_request` event keeps the OIDC identity that may start the VM, which a `workflow_dispatch`
 # on a branch other than main does not have.
 # A push that only touches documentation (`docs/`, Markdown files) does not build: no Lean file
-# reads them.
+# reads them, except the list of findings that the dependency audit reads.
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - 'docs/review/stacks-faithfulness-audit.tsv'
   pull_request:
     types: [labeled]
   workflow_dispatch:
@@ -127,14 +129,14 @@ jobs:
       - name: Build
         run: lake build --log-level=warning
 
-      # The five checks below only read the `.lake` that the Build step left complete, and each
+      # The six checks below only read the `.lake` that the Build step left complete, and each
       # runs on a single core, so they run side by side: about 8 minutes instead of 25 one after
-      # the other. Lean maps the `.olean` files read-only and shared, so five processes take little
+      # the other. Lean maps the `.olean` files read-only and shared, so six processes take little
       # more memory than one. Each check's log is printed in its own group once all have finished
       # (failed ones first, expanded by GitHub's annotations); the step fails if any failed.
       #
       # The `.olean*` files (~12 GB) are read once beforehand, in large sequential reads. Without
-      # it, five processes fault the same mapped files in small random pieces, the data disk hits
+      # it, several processes fault the same mapped files in small random pieces, the data disk hits
       # its IOPS limit (500 on StandardSSD) and the checks took 25 minutes in parallel, on an idle
       # CPU (measured 2026-11-23). The job's `.lake` is a fresh reflink copy, so the page cache
       # left by the store or by an earlier job does not count: this read takes ~20 s.
@@ -156,7 +158,10 @@ jobs:
       # - comparator (issue #31, question 3): each statement of Challenge.lean (Mathlib alone,
       #   unproved) is proved with exactly that statement by Solution/, using only the three axioms
       #   (comparator.json). lake comparator sandboxes the build with bubblewrap.
-      - name: Run the checks (axioms, definitions, duplicates, sources, comparator)
+      # - dependencies (issue #712): the constants reached in each dependency, the Stacks tags
+      #   reached, and which findings of the HumanLean audit of Stacks concern declarations used
+      #   here. A report, kept as an artifact: a finding that is used does not fail the step.
+      - name: Run the checks (axioms, definitions, duplicates, sources, dependencies, comparator)
         run: |
           LIBS="GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool"
           LOGS="$RUNNER_TEMP/checks"
@@ -182,6 +187,12 @@ jobs:
               source-index.md GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature &&
               cat source-index.md
           }
+          dependencies() {
+            lake env lean --run scripts/StacksFaithfulnessAudit.lean GrothendieckArchivesProofs \
+              docs/review/stacks-faithfulness-audit.tsv dependency-faithfulness-audit.md \
+              lake-manifest.json Grothendieck Buffalo OpenProblems Literature &&
+              cat dependency-faithfulness-audit.md
+          }
           comparator() {
             if ! command -v bwrap >/dev/null && sudo -n true 2>/dev/null; then
               sudo apt-get install -y -q bubblewrap
@@ -194,7 +205,7 @@ jobs:
             lake comparator
           }
 
-          checks=(axioms definitions duplicates sources comparator)
+          checks=(axioms definitions duplicates sources dependencies comparator)
           pids=()
           for c in "${checks[@]}"; do
             (
@@ -241,6 +252,12 @@ jobs:
         with:
           name: source-index
           path: source-index.md
+
+      - name: Upload the dependency faithfulness audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-faithfulness-audit
+          path: dependency-faithfulness-audit.md
 
       # Only main writes the store, after a green build. The new entry is written next to the old
       # one and swapped in under a lock, so a job reading the store never sees a half-written copy.

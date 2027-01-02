@@ -1,0 +1,14 @@
+tag	category	status	declarations	title
+003Q	semantic	fixed-at-c496df0	CategoryTheory.Bicategory.IsFinalTwoCommSq	Definition mismatch: unique 2-cells versus one class of maps
+06N8	semantic	fixed-at-c496df0	CategoryTheory.Functor.IsFiberedInGroupoids.amelioration_unique_isEquivalenceOver CategoryTheory.Functor.IsFiberedInGroupoids.amelioration_unique_isEquivalenceOver_of_comp_eq	Statement mismatch and proof replacement: base compatibility and cancellation
+09Y0	semantic	fixed-at-c496df0	IsGoodPartition	Definition mismatch: the frontier condition without locally closed strata
+09Y1	semantic	fixed-at-c496df0	IsStratification	Definition mismatch: ordered closure bounds without locally closed strata
+00WV	semantic	fixed-at-c496df0	Stacks.Sites.Site.IsContinuous	Definition mismatch: image families versus their factorization closure
+08LX	semantic	fixed-at-c496df0	IsOpenSubtopos	Definition mismatch: pushforward image versus domain-forgetful image
+090L	semantic	new-mismatch	CategoryTheory.GrothendieckTopology.HasEnoughObjects	Definition mismatch: selected coverings versus covering generated sieves
+00O6	semantic	new-mismatch	ringGlobalDimension	Definition mismatch: global dimension of the zero ring
+0FX5	semantic	new-mismatch	Stacks.TriangulatedGenerators.isoClosure_strictMap_biSup_shift_eq_and_strictMap_operations_le Stacks.TriangulatedGenerators.retractClosure_extensionProductIter_biSup_shift_inverseImage_of_le	Statement mismatch: finite sums omit the empty sum
+0FX7	semantic	new-mismatch	DerivedCategory.prop_retractClosure_extensionProductIter_of_prop_homology_and_of_prop_X	Statement mismatch: generation bounds omit the empty-sum case
+07E8	semantic	new-mismatch	TopologicalRing.IsIdealOfDefinition	Definition mismatch: ideals of definition without a linear topology
+08TG	semantic	new-mismatch	Stacks.Sheaves.PolynomialAlgebra.polynomialAlgebraSheaf	Definition mismatch: polynomial variables restricted to a sheaf of rings
+0B56	semantic	new-mismatch	Stacks.Cohomology.ProjectionFormulaOnRingedTopoi.projectionFormulaMap Stacks.Cohomology.ProjectionFormulaOnRingedTopoi.projectionFormulaMap_naturality_source Stacks.Cohomology.ProjectionFormulaOnRingedTopoi.projectionFormulaMap_naturality_target Stacks.Cohomology.ProjectionFormulaPerfectOnRingedTopoi.projectionFormulaTransformation	Statement mismatch: projection formula restricted to site-presented morphisms
