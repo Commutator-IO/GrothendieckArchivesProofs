@@ -65,6 +65,20 @@ open TensorProduct
 
 namespace Grothendieck.Folder128
 
+section AlgHom
+
+variable {R S T : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring T] [Algebra R S]
+  [Algebra R T]
+
+private lemma mem_ker_algHom {f : S →ₐ[R] T} {x : S} : x ∈ RingHom.ker f.toRingHom ↔ f x = 0 :=
+  RingHom.mem_ker
+
+private lemma mem_comap_algHom {f : S →ₐ[R] T} {K : Ideal T} {x : S} :
+    x ∈ K.comap f.toRingHom ↔ f x ∈ K :=
+  Iff.rfl
+
+end AlgHom
+
 variable {k A : Type*} [Field k] [CommRing A] [Algebra k A]
 
 variable (k A) in
@@ -87,11 +101,11 @@ reflexive, symmetric and transitive. -/
 @[montpellier "128, 11"]
 structure IsEquivalenceIdeal (I : Ideal (A ⊗[k] A)) : Prop where
   /-- Reflexivity: `I ⊂ Δ = Ker(A ⊗ A → A)`. -/
-  refl : I ≤ RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A)
+  refl : I ≤ RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A).toRingHom
   /-- Symmetry: `I` is stable under `a ⊗ b ↦ b ⊗ a`. -/
   symm : ∀ t ∈ I, Algebra.TensorProduct.comm k A A t ∈ I
   /-- Transitivity: `p₁₃(I) ⊂ p₁₂(I) + p₂₃(I)`. -/
-  trans : I.map (p13 k A) ≤ I.map (p12 k A) ⊔ I.map (p23 k A)
+  trans : I.map (p13 k A).toRingHom ≤ I.map (p12 k A).toRingHom ⊔ I.map (p23 k A).toRingHom
 
 /-- Coordinates in the basis `1, x` when `x ∉ k`. -/
 lemma coords (h2 : Module.finrank k A = 2) {x : A} (hx : ∀ c : k, c • (1 : A) ≠ x) :
@@ -109,7 +123,8 @@ lemma coords (h2 : Module.finrank k A = 2) {x : A} (hx : ∀ c : k, c • (1 : A
 
 /-- `Δ = A · (1 ⊗ x − x ⊗ 1)` for `x ∉ k`. -/
 lemma exists_smul_delta (h2 : Module.finrank k A = 2) {x : A} (hx : ∀ c : k, c • (1 : A) ≠ x)
-    {t : A ⊗[k] A} (ht : t ∈ RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A)) :
+    {t : A ⊗[k] A}
+    (ht : t ∈ RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A).toRingHom) :
     ∃ a : A, a • ((1 : A) ⊗ₜ[k] x - x ⊗ₜ 1) = t := by
   obtain ⟨f₀, f₁, hf, -⟩ := coords h2 hx
   have ht' : t ∈ Submodule.span A (Set.range fun s : A => (1 : A) ⊗ₜ[k] s - s ⊗ₜ 1) := by
@@ -130,7 +145,7 @@ lemma smul_mem {I : Ideal (A ⊗[k] A)} (a : A) {t : A ⊗[k] A} (ht : t ∈ I) 
 /-- If `δ = 1 ⊗ x − x ⊗ 1 ∈ I` then `Δ ⊂ I`. -/
 lemma ker_le (h2 : Module.finrank k A = 2) {x : A} (hx : ∀ c : k, c • (1 : A) ≠ x)
     {I : Ideal (A ⊗[k] A)} (hδ : (1 : A) ⊗ₜ[k] x - x ⊗ₜ 1 ∈ I) :
-    RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A) ≤ I := fun t ht => by
+    RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A).toRingHom ≤ I := fun t ht => by
   obtain ⟨a, rfl⟩ := exists_smul_delta h2 hx ht
   exact smul_mem a hδ
 
@@ -212,13 +227,14 @@ lemma nil_case (h2 : Module.finrank k A = 2) {I : Ideal (A ⊗[k] A)} (hI : IsEq
       (Algebra.TensorProduct.map (AlgHom.id k A) χ)
   let φ := Algebra.TensorProduct.map F (AlgHom.id k A)
   have hχe : χ e = 0 := h0e
-  have hle : I.map (p12 k A) ⊔ I.map (p23 k A) ≤ RingHom.ker φ := by
+  have hle : I.map (p12 k A).toRingHom ⊔ I.map (p23 k A).toRingHom ≤ RingHom.ker φ.toRingHom := by
     refine sup_le (Ideal.map_le_iff_le_comap.2 fun t ht => ?_)
       (Ideal.map_le_iff_le_comap.2 fun t ht => ?_) <;>
     · obtain ⟨d, rfl⟩ := claim t ht
       simp [φ, F, hχe]
   have h0 : e ⊗ₜ[k] e = 0 := by
-    simpa [φ, F, RingHom.mem_ker] using hle (hI.trans (Ideal.mem_map_of_mem (p13 k A) hee))
+    simpa [φ, F, RingHom.mem_ker] using
+      hle (hI.trans (Ideal.mem_map_of_mem (p13 k A).toRingHom hee))
   have : e = 0 := by simpa [h1e] using congr(TensorProduct.rid k A (LinearMap.lTensor A f₁ $h0))
   exact hx 0 (by simp [this])
 
@@ -228,7 +244,7 @@ of `A ⊗[k] A` is `0` or the diagonal ideal `Δ = Ker(A ⊗[k] A → A)`. -/
 @[montpellier "128, 12–13"]
 theorem eq_bot_or_eq_ker (h2 : Module.finrank k A = 2) {I : Ideal (A ⊗[k] A)}
     (hI : IsEquivalenceIdeal I) :
-    I = ⊥ ∨ I = RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A) := by
+    I = ⊥ ∨ I = RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A).toRingHom := by
   suffices ∃ x : A, (∀ c : k, c • (1 : A) ≠ x) ∧ (I = ⊥ ∨ (1 : A) ⊗ₜ[k] x - x ⊗ₜ 1 ∈ I) by
     obtain ⟨x, hx, h | h⟩ := this
     exacts [Or.inl h, Or.inr (le_antisymm hI.refl (ker_le h2 hx h))]
@@ -274,13 +290,15 @@ theorem isEquivalenceIdeal_bot : IsEquivalenceIdeal (⊥ : Ideal (A ⊗[k] A)) w
 /-- `Δ` is an equivalence ideal (the finest relation, the diagonal). -/
 @[montpellier "128, 12–13"]
 theorem isEquivalenceIdeal_ker :
-    IsEquivalenceIdeal (RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A)) where
+    IsEquivalenceIdeal
+      (RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A).toRingHom) where
   refl := le_rfl
-  symm t ht := RingHom.mem_ker.2 <| (LinearMap.mul'_comm (R := k) t).trans ht
+  symm t ht := mem_ker_algHom.2 <| (LinearMap.mul'_comm (R := k) t).trans ht
   trans := by
     rw [show RingHom.ker _ = _ from (KaehlerDifferential.span_range_eq_ideal k A).symm,
       Ideal.map_span, Ideal.span_le]
     rintro _ ⟨_, ⟨s, rfl⟩, rfl⟩
+    change p13 k A ((1 : A) ⊗ₜ[k] s - s ⊗ₜ 1) ∈ _
     have : p13 k A ((1 : A) ⊗ₜ[k] s - s ⊗ₜ 1) =
         p12 k A ((1 : A) ⊗ₜ[k] s - s ⊗ₜ 1) + p23 k A ((1 : A) ⊗ₜ[k] s - s ⊗ₜ 1) := by
       simp [sub_tmul]
@@ -325,7 +343,7 @@ lemma delta_apply (x : A) : delta k A x = (1 : A) ⊗ₜ[k] x - x ⊗ₜ 1 := rf
 variable (k A) in
 /-- The augmentation ideal `Δ = Ker(A ⊗ A → A)`. -/
 noncomputable abbrev diag : Ideal (A ⊗[k] A) :=
-  RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A)
+  RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A).toRingHom
 
 lemma delta_mem (x : A) : delta k A x ∈ diag k A := by
   simp [delta_apply, RingHom.mem_ker]
@@ -360,9 +378,9 @@ lemma mem_span_delta {t : A ⊗[k] A} (ht : t ∈ diag k A) :
 
 /-- `f ≡ δ(φ_χ f)` modulo `𝔪_χ · Δ`, for `f ∈ Δ`. -/
 lemma sub_delta_phi_mem (χ : A →ₐ[k] k) {f : A ⊗[k] A} (hf : f ∈ diag k A) :
-    f - delta k A (phi χ f) ∈ RingHom.ker χ • (diag k A).restrictScalars A := by
+    f - delta k A (phi χ f) ∈ RingHom.ker χ.toRingHom • (diag k A).restrictScalars A := by
   suffices ∀ t ∈ Submodule.span A (Set.range (delta k A)),
-      t - delta k A (phi χ t) ∈ RingHom.ker χ • (diag k A).restrictScalars A from
+      t - delta k A (phi χ t) ∈ RingHom.ker χ.toRingHom • (diag k A).restrictScalars A from
     this f (mem_span_delta hf)
   intro t ht
   induction ht using Submodule.span_induction with
@@ -375,7 +393,8 @@ lemma sub_delta_phi_mem (χ : A →ₐ[k] k) {f : A ⊗[k] A} (hf : f ∈ diag k
   | smul a x hx' hx =>
     have hxD : x ∈ (diag k A).restrictScalars A := by
       rw [← KaehlerDifferential.submodule_span_range_eq_ideal]; exact hx'
-    have h1 : (a - algebraMap k A (χ a)) • x ∈ RingHom.ker χ • (diag k A).restrictScalars A :=
+    have h1 : (a - algebraMap k A (χ a)) • x ∈
+        RingHom.ker χ.toRingHom • (diag k A).restrictScalars A :=
       Submodule.smul_mem_smul (by simp [RingHom.mem_ker]) hxD
     convert add_mem h1 (Submodule.smul_of_tower_mem _ (χ a) hx) using 1
     rw [phi_smul, map_smul, sub_smul, algebraMap_smul, smul_sub]
@@ -405,12 +424,13 @@ lemma le_of_forall_le_sup_smul {R M : Type*} [CommRing R] [AddCommGroup M] [Modu
 /-- If a nonzero `z ∈ 𝔪_χ` generates the ideal `𝔪_χ` whatever it is, `A = k ⊕ 𝔪_χ` with
 `𝔪_χ` simple, hence of dimension `≤ 1`: the case where `J` does not meet the fibre of `χ`. -/
 lemma finrank_le_two_of_simple [Module.Finite k A]
-    (hres : ∀ m : Ideal A, m.IsMaximal → ∃ χ : A →ₐ[k] k, RingHom.ker χ = m) (χ : A →ₐ[k] k)
-    (h : ∀ z ∈ RingHom.ker χ, z ≠ 0 → ∀ y ∈ RingHom.ker χ, y ∈ Ideal.span {z}) :
+    (hres : ∀ m : Ideal A, m.IsMaximal → ∃ χ : A →ₐ[k] k, RingHom.ker χ.toRingHom = m)
+    (χ : A →ₐ[k] k)
+    (h : ∀ z ∈ RingHom.ker χ.toRingHom, z ≠ 0 → ∀ y ∈ RingHom.ker χ.toRingHom, y ∈ Ideal.span {z}) :
     finrank k A ≤ 2 := by
-  have hsplit : ∀ (ψ : A →ₐ[k] k) (a : A), a - algebraMap k A (ψ a) ∈ RingHom.ker ψ :=
+  have hsplit : ∀ (ψ : A →ₐ[k] k) (a : A), a - algebraMap k A (ψ a) ∈ RingHom.ker ψ.toRingHom :=
     fun ψ a => by simp [RingHom.mem_ker]
-  by_cases hm : ∀ z ∈ RingHom.ker χ, z = 0
+  by_cases hm : ∀ z ∈ RingHom.ker χ.toRingHom, z = 0
   · refine (finrank_le_one (1 : A) fun a => ⟨χ a, ?_⟩).trans (by norm_num)
     rw [← Algebra.algebraMap_eq_smul_one, ← sub_eq_zero, ← neg_sub, hm _ (hsplit χ a), neg_zero]
   push Not at hm
@@ -419,11 +439,11 @@ lemma finrank_le_two_of_simple [Module.Finite k A]
     (by rw [Ne, Submodule.eq_top_iff']; push Not; exact ⟨1, by simpa using hz0⟩)
   obtain ⟨χ', rfl⟩ := hres n hn
   -- `𝔪_{χ'}` kills `z`
-  have hkill : ∀ w ∈ RingHom.ker χ', w * z = 0 := fun w hw => by
+  have hkill : ∀ w ∈ RingHom.ker χ'.toRingHom, w * z = 0 := fun w hw => by
     by_contra hwz
     obtain ⟨b, hb⟩ := Ideal.mem_span_singleton'.1
       (h (w * z) (Ideal.mul_mem_left _ w hz) hwz z hz)
-    have : 1 - b * w ∈ RingHom.ker χ' := hIn (by
+    have : 1 - b * w ∈ RingHom.ker χ'.toRingHom := hIn (by
       simp only [LinearMap.mem_ker, LinearMap.toSpanSingleton_apply, smul_eq_mul]
       rw [sub_mul, one_mul, mul_assoc, hb, sub_self])
     exact hn.ne_top ((Ideal.eq_top_iff_one _).2 (by
@@ -444,16 +464,16 @@ lemma finrank_le_two_of_simple [Module.Finite k A]
 /-- For `0 ≠ z ∈ 𝔪_χ` and `y ∈ 𝔪_χ`, the hypothesis `Δ ⊂ (δ z) + J` read through `φ_χ`. -/
 lemma phi_decomp {J : Ideal (A ⊗[k] A)}
     (hgen : ∀ x : A, x ∉ Set.range (algebraMap k A) → diag k A ≤ Ideal.span {delta k A x} ⊔ J)
-    (χ : A →ₐ[k] k) {z : A} (hz : z ∈ RingHom.ker χ) (hz0 : z ≠ 0) {y : A}
-    (hy : y ∈ RingHom.ker χ) : ∃ u : A ⊗[k] A, ∃ j ∈ J, phi χ u * z + phi χ j = y := by
+    (χ : A →ₐ[k] k) {z : A} (hz : z ∈ RingHom.ker χ.toRingHom) (hz0 : z ≠ 0) {y : A}
+    (hy : y ∈ RingHom.ker χ.toRingHom) : ∃ u : A ⊗[k] A, ∃ j ∈ J, phi χ u * z + phi χ j = y := by
   have hzk : z ∉ Set.range (algebraMap k A) := by
     rintro ⟨c, rfl⟩
     exact hz0 (by simp [(by simpa [RingHom.mem_ker] using hz : c = 0)])
   obtain ⟨u, j, hj, e⟩ := Ideal.mem_span_singleton_sup.1 (hgen z hzk (delta_mem y))
   refine ⟨u, j, hj, ?_⟩
   have := congr(phi χ $e)
-  rw [map_add, map_mul, phi_delta, phi_delta, (RingHom.mem_ker).1 hz,
-    (RingHom.mem_ker).1 hy] at this
+  rw [map_add, map_mul, phi_delta, phi_delta, (mem_ker_algHom).1 hz,
+    (mem_ker_algHom).1 hy] at this
   simpa using this
 
 /-- **Folder 128, Prop. 2, field case** (Grothendieck, pages 14–18). Let `A` be a finite
@@ -465,19 +485,19 @@ Then `dim_k A ≤ 2`, i.e. `A/k` has length `≤ 1`. Neither symmetry nor transi
 used, and there is no case split radiciel / non radiciel. -/
 @[montpellier "128, 14–18"]
 theorem finrank_le_two [Module.Finite k A]
-    (hres : ∀ m : Ideal A, m.IsMaximal → ∃ χ : A →ₐ[k] k, RingHom.ker χ = m)
+    (hres : ∀ m : Ideal A, m.IsMaximal → ∃ χ : A →ₐ[k] k, RingHom.ker χ.toRingHom = m)
     {J : Ideal (A ⊗[k] A)} (hJ : J ≤ diag k A)
     (hexact : ∀ x : A, delta k A x ∈ J → x ∈ Set.range (algebraMap k A))
     (hgen : ∀ x : A, x ∉ Set.range (algebraMap k A) → diag k A ≤ Ideal.span {delta k A x} ⊔ J) :
     finrank k A ≤ 2 := by
   by_contra hlt
   -- at each point `χ`, either `J` misses the fibre (then `dim A ≤ 2`) or `𝔪_χ ⊂ φ_χ(J)`
-  have hfib : ∀ χ : A →ₐ[k] k, ∀ y ∈ RingHom.ker χ, ∃ f ∈ J, phi χ f = y := by
+  have hfib : ∀ χ : A →ₐ[k] k, ∀ y ∈ RingHom.ker χ.toRingHom, ∃ f ∈ J, phi χ f = y := by
     intro χ
     by_cases hK : ∃ f ∈ J, phi χ f ≠ 0
     · obtain ⟨f, hf, hf0⟩ := hK
-      have hfm : phi χ f ∈ RingHom.ker χ := by
-        rw [RingHom.mem_ker, chi_phi, (RingHom.mem_ker).1 (hJ hf), map_zero]
+      have hfm : phi χ f ∈ RingHom.ker χ.toRingHom := by
+        rw [mem_ker_algHom, chi_phi, (mem_ker_algHom).1 (hJ hf), map_zero]
       intro y hy
       obtain ⟨u, j, hj, e⟩ := phi_decomp hgen χ hfm hf0 hy
       exact ⟨u * f + j, J.add_mem (J.mul_mem_left u hf) hj, by rw [map_add, map_mul, e]⟩
@@ -495,7 +515,7 @@ theorem finrank_le_two [Module.Finite k A]
     rw [← KaehlerDifferential.submodule_span_range_eq_ideal] at ht
     refine (Submodule.span_le.2 ?_) ht
     rintro _ ⟨x, rfl⟩
-    obtain ⟨f, hf, e⟩ := hfib χ _ (show x - algebraMap k A (χ x) ∈ RingHom.ker χ by
+    obtain ⟨f, hf, e⟩ := hfib χ _ (show x - algebraMap k A (χ x) ∈ RingHom.ker χ.toRingHom by
       simp [RingHom.mem_ker])
     have : (1 : A) ⊗ₜ[k] x - x ⊗ₜ 1 = f - (f - delta k A (phi χ f)) := by
       rw [sub_sub_cancel, e, map_sub, delta_algebraMap, sub_zero, delta_apply]
@@ -527,7 +547,7 @@ of `A ⊗[k] A` with `k → A ⇉ (A ⊗ A)/J` exact and `δ(x)` generating `Δ/
 `A/k` has length `≤ 1`, and if it is `1` then `J = 0`. -/
 @[montpellier "128, 14–18"]
 theorem prop2 [Module.Finite k A]
-    (hres : ∀ m : Ideal A, m.IsMaximal → ∃ χ : A →ₐ[k] k, RingHom.ker χ = m)
+    (hres : ∀ m : Ideal A, m.IsMaximal → ∃ χ : A →ₐ[k] k, RingHom.ker χ.toRingHom = m)
     {J : Ideal (A ⊗[k] A)} (hJ : IsEquivalenceIdeal J)
     (hexact : ∀ x : A, delta k A x ∈ J → x ∈ Set.range (algebraMap k A))
     (hgen : ∀ x : A, x ∉ Set.range (algebraMap k A) → diag k A ≤ Ideal.span {delta k A x} ⊔ J) :
@@ -1763,7 +1783,7 @@ lemma dl_apply (x : B) : dl A B x = (1 : B) ⊗ₜ[A] x - x ⊗ₜ 1 := rfl
 variable (A B) in
 /-- `Δ = Ker(B ⊗_A B → B)`. -/
 noncomputable abbrev diag : Ideal (B ⊗[A] B) :=
-  RingHom.ker (Algebra.TensorProduct.lmul' A : B ⊗[A] B →ₐ[A] B)
+  RingHom.ker (Algebra.TensorProduct.lmul' A : B ⊗[A] B →ₐ[A] B).toRingHom
 
 lemma dl_mem (x : B) : dl A B x ∈ diag A B := by
   simp [dl_apply, RingHom.mem_ker]
@@ -1777,7 +1797,7 @@ lemma mem_span_dl {t : B ⊗[A] B} (ht : t ∈ diag A B) :
     KaehlerDifferential.submodule_span_range_eq_ideal]
 
 /-- A point `χ : B → A/𝔪` kills `𝔪B`. -/
-lemma map_le_ker (χ : B →ₐ[A] A ⧸ 𝔪) : 𝔪.map (algebraMap A B) ≤ RingHom.ker χ := by
+lemma map_le_ker (χ : B →ₐ[A] A ⧸ 𝔪) : 𝔪.map (algebraMap A B) ≤ RingHom.ker χ.toRingHom := by
   rw [Ideal.map_le_iff_le_comap]
   intro m hm
   simp [RingHom.mem_ker, Ideal.Quotient.eq_zero_iff_mem.2 hm]
@@ -1816,9 +1836,9 @@ lemma chibar_phi (χ : B →ₐ[A] A ⧸ 𝔪) (t : B ⊗[A] B) :
 
 /-- Every `t ∈ Δ` is `δ(s)` modulo `𝔫 Δ`, for `𝔫 = Ker χ` (residue field `A/𝔪`). -/
 lemma exists_sub_dl_mem (χ : B →ₐ[A] A ⧸ 𝔪) {t : B ⊗[A] B} (ht : t ∈ diag A B) :
-    ∃ s : B, t - dl A B s ∈ RingHom.ker χ • (diag A B).restrictScalars B := by
+    ∃ s : B, t - dl A B s ∈ RingHom.ker χ.toRingHom • (diag A B).restrictScalars B := by
   suffices ∀ t ∈ Submodule.span B (Set.range (dl A B)),
-      ∃ s : B, t - dl A B s ∈ RingHom.ker χ • (diag A B).restrictScalars B from
+      ∃ s : B, t - dl A B s ∈ RingHom.ker χ.toRingHom • (diag A B).restrictScalars B from
     this t (mem_span_dl ht)
   intro t ht
   induction ht using Submodule.span_induction with
@@ -1832,7 +1852,7 @@ lemma exists_sub_dl_mem (χ : B →ₐ[A] A ⧸ 𝔪) {t : B ⊗[A] B} (ht : t �
     have hxD : x ∈ (diag A B).restrictScalars B := by
       rw [← KaehlerDifferential.submodule_span_range_eq_ideal]; exact hx'
     obtain ⟨c, hc⟩ := Ideal.Quotient.mk_surjective (χ a)
-    have hn : a - algebraMap A B c ∈ RingHom.ker χ := by
+    have hn : a - algebraMap A B c ∈ RingHom.ker χ.toRingHom := by
       simp [RingHom.mem_ker, ← hc]
     refine ⟨c • s, ?_⟩
     have h1 := Submodule.smul_mem_smul hn hxD
@@ -1843,14 +1863,14 @@ lemma exists_sub_dl_mem (χ : B →ₐ[A] A ⧸ 𝔪) {t : B ⊗[A] B} (ht : t �
 
 /-- `φ_χ` kills `𝔫 Δ`. -/
 lemma phi_eq_zero (χ : B →ₐ[A] A ⧸ 𝔪) {t : B ⊗[A] B}
-    (ht : t ∈ RingHom.ker χ • (diag A B).restrictScalars B) : phi 𝔪 χ t = 0 := by
+    (ht : t ∈ RingHom.ker χ.toRingHom • (diag A B).restrictScalars B) : phi 𝔪 χ t = 0 := by
   refine Submodule.smul_induction_on ht (fun r hr n _ => ?_) fun x y hx hy => ?_
-  · rw [phi_smul, (RingHom.mem_ker).1 hr, map_zero, zero_mul]
+  · rw [phi_smul, (mem_ker_algHom).1 hr, map_zero, zero_mul]
   · rw [map_add, hx, hy, add_zero]
 
 /-- `δ(𝔪B) ⊂ 𝔫 Δ`. -/
 lemma dl_mem_smul (χ : B →ₐ[A] A ⧸ 𝔪) {w : B} (hw : w ∈ 𝔪.map (algebraMap A B)) :
-    dl A B w ∈ RingHom.ker χ • (diag A B).restrictScalars B := by
+    dl A B w ∈ RingHom.ker χ.toRingHom • (diag A B).restrictScalars B := by
   rw [← Submodule.restrictScalars_mem A, ← Ideal.smul_top_eq_map] at hw
   refine Submodule.smul_induction_on hw (fun m hm b _ => ?_) fun x y hx hy => ?_
   · rw [map_smul, ← algebraMap_smul B m (dl A B b)]
@@ -1861,12 +1881,13 @@ lemma dl_mem_smul (χ : B →ₐ[A] A ⧸ 𝔪) {w : B} (hw : w ∈ 𝔪.map (al
 /-- The hypothesis `Δ ⊂ (δ z) + J` read in `B/𝔪B` through `φ_χ`. -/
 lemma phi_decomp {J : Ideal (B ⊗[A] B)}
     (hgen : ∀ x : B, x ∉ Set.range (algebraMap A B) → diag A B ≤ Ideal.span {dl A B x} ⊔ J)
-    (χ : B →ₐ[A] A ⧸ 𝔪) {z : B ⧸ 𝔪.map (algebraMap A B)} (hz : z ∈ RingHom.ker (chibar 𝔪 χ))
-    (hz0 : z ≠ 0) {y : B ⧸ 𝔪.map (algebraMap A B)} (hy : y ∈ RingHom.ker (chibar 𝔪 χ)) :
+    (χ : B →ₐ[A] A ⧸ 𝔪) {z : B ⧸ 𝔪.map (algebraMap A B)}
+    (hz : z ∈ RingHom.ker (chibar 𝔪 χ).toRingHom)
+    (hz0 : z ≠ 0) {y : B ⧸ 𝔪.map (algebraMap A B)} (hy : y ∈ RingHom.ker (chibar 𝔪 χ).toRingHom) :
     ∃ u : B ⊗[A] B, ∃ j ∈ J, phi 𝔪 χ u * z + phi 𝔪 χ j = y := by
   obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
   obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y
-  rw [RingHom.mem_ker, chibar_mk] at hz hy
+  rw [mem_ker_algHom, chibar_mk] at hz hy
   have hzk : z ∉ Set.range (algebraMap A B) := by
     rintro ⟨c, rfl⟩
     apply hz0
@@ -1882,20 +1903,20 @@ lemma phi_decomp {J : Ideal (B ⊗[A] B)}
 
 /-- The residue fields of `B/𝔪B` are `A/𝔪` when those of `B` are. -/
 lemma exists_chibar
-    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ = n)
+    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ.toRingHom = n)
     (m : Ideal (B ⧸ 𝔪.map (algebraMap A B))) (hm : m.IsMaximal) :
-    ∃ ψ : B ⧸ 𝔪.map (algebraMap A B) →ₐ[A ⧸ 𝔪] A ⧸ 𝔪, RingHom.ker ψ = m := by
+    ∃ ψ : B ⧸ 𝔪.map (algebraMap A B) →ₐ[A ⧸ 𝔪] A ⧸ 𝔪, RingHom.ker ψ.toRingHom = m := by
   obtain ⟨χ, hχ⟩ := hres _ (Ideal.comap_isMaximal_of_surjective
     (Ideal.Quotient.mk (𝔪.map (algebraMap A B))) Ideal.Quotient.mk_surjective (K := m) (H := hm))
   refine ⟨chibar 𝔪 χ, Ideal.ext fun c => ?_⟩
   obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective c
-  rw [RingHom.mem_ker, chibar_mk, ← RingHom.mem_ker, hχ, Ideal.mem_comap]
+  rw [mem_ker_algHom, chibar_mk, ← mem_ker_algHom, hχ, Ideal.mem_comap]
 
 /-- Nakayama on `B`: if `Δ ⊂ J + 𝔫 Δ` at every point, `Δ ⊂ J`. -/
 lemma diag_le_of [Module.Finite A B] [IsNoetherianRing A]
-    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ = n)
+    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ.toRingHom = n)
     {J : Ideal (B ⊗[A] B)} (h : ∀ χ : B →ₐ[A] A ⧸ 𝔪, (diag A B).restrictScalars B ≤
-      J.restrictScalars B ⊔ RingHom.ker χ • (diag A B).restrictScalars B) :
+      J.restrictScalars B ⊔ RingHom.ker χ.toRingHom • (diag A B).restrictScalars B) :
     diag A B ≤ J := by
   have : IsNoetherian A (B ⊗[A] B) := isNoetherian_of_isNoetherianRing_of_finite A _
   have : IsNoetherian B (B ⊗[A] B) := isNoetherian_of_tower A inferInstance
@@ -1906,8 +1927,8 @@ lemma diag_le_of [Module.Finite A B] [IsNoetherianRing A]
 
 /-- `𝔫 Δ` is an ideal of `B ⊗ B`. -/
 lemma mul_mem_smul (χ : B →ₐ[A] A ⧸ 𝔪) (u : B ⊗[A] B) {t : B ⊗[A] B}
-    (ht : t ∈ RingHom.ker χ • (diag A B).restrictScalars B) :
-    u * t ∈ RingHom.ker χ • (diag A B).restrictScalars B := by
+    (ht : t ∈ RingHom.ker χ.toRingHom • (diag A B).restrictScalars B) :
+    u * t ∈ RingHom.ker χ.toRingHom • (diag A B).restrictScalars B := by
   refine Submodule.smul_induction_on ht (fun r hr n hn => ?_) fun x y hx hy => ?_
   · rw [mul_smul_comm]
     exact Submodule.smul_mem_smul hr (Ideal.mul_mem_left _ u hn)
@@ -1917,7 +1938,7 @@ lemma mul_mem_smul (χ : B →ₐ[A] A ⧸ 𝔪) (u : B ⊗[A] B) {t : B ⊗[A] 
 Nakayama, and exactness would put `x` in `A`. -/
 @[montpellier "128, 14–18"]
 theorem map_le_range [Module.Finite A B] [IsNoetherianRing A]
-    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ = n)
+    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ.toRingHom = n)
     {J : Ideal (B ⊗[A] B)}
     (hexact : ∀ x : B, dl A B x ∈ J → x ∈ Set.range (algebraMap A B))
     (hgen : ∀ x : B, x ∉ Set.range (algebraMap A B) → diag A B ≤ Ideal.span {dl A B x} ⊔ J)
@@ -1932,7 +1953,7 @@ theorem map_le_range [Module.Finite A B] [IsNoetherianRing A]
 
 /-- The field-case argument run in `B/𝔪B`: either `dim_{A/𝔪} B/𝔪B ≤ 2`, or `Δ ⊂ J`. -/
 theorem finrank_le_two_or [𝔪.IsMaximal] [Module.Finite A B] [IsNoetherianRing A]
-    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ = n)
+    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ.toRingHom = n)
     {J : Ideal (B ⊗[A] B)} (hJ : J ≤ diag A B)
     (hgen : ∀ x : B, x ∉ Set.range (algebraMap A B) → diag A B ≤ Ideal.span {dl A B x} ⊔ J) :
     finrank (A ⧸ 𝔪) (B ⧸ 𝔪.map (algebraMap A B)) ≤ 2 ∨ diag A B ≤ J := by
@@ -1940,11 +1961,11 @@ theorem finrank_le_two_or [𝔪.IsMaximal] [Module.Finite A B] [IsNoetherianRing
   have : Module.Finite (A ⧸ 𝔪) (B ⧸ 𝔪.map (algebraMap A B)) :=
     Module.Finite.of_restrictScalars_finite A _ _
   -- at each point, `J` meets the fibre, so `𝔫_χ/𝔪B ⊂ φ_χ(J)`
-  have hfib : ∀ y ∈ RingHom.ker (chibar 𝔪 χ), ∃ f ∈ J, phi 𝔪 χ f = y := by
+  have hfib : ∀ y ∈ RingHom.ker (chibar 𝔪 χ).toRingHom, ∃ f ∈ J, phi 𝔪 χ f = y := by
     by_cases hK : ∃ f ∈ J, phi 𝔪 χ f ≠ 0
     · obtain ⟨f, hf, hf0⟩ := hK
-      have hfm : phi 𝔪 χ f ∈ RingHom.ker (chibar 𝔪 χ) := by
-        rw [RingHom.mem_ker, chibar_phi, (RingHom.mem_ker).1 (hJ hf), map_zero]
+      have hfm : phi 𝔪 χ f ∈ RingHom.ker (chibar 𝔪 χ).toRingHom := by
+        rw [mem_ker_algHom, chibar_phi, (mem_ker_algHom).1 (hJ hf), map_zero]
       intro y hy
       obtain ⟨u, j, hj, e⟩ := phi_decomp 𝔪 hgen χ hfm hf0 hy
       exact ⟨u * f + j, J.add_mem (J.mul_mem_left u hf) hj, by rw [map_add, map_mul, e]⟩
@@ -2054,7 +2075,7 @@ Then `𝔪B ⊂ A` (so `𝔪B = 𝔪` when `A → B` is injective) and `B/A` has
 Neither symmetry nor transitivity of `J` is used. -/
 @[montpellier "128, 14–18"]
 theorem colength_le_one [𝔪.IsMaximal] [Module.Finite A B] [IsNoetherianRing A]
-    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ = n)
+    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ.toRingHom = n)
     {J : Ideal (B ⊗[A] B)} (hJ : J ≤ diag A B)
     (hexact : ∀ x : B, dl A B x ∈ J → x ∈ Set.range (algebraMap A B))
     (hgen : ∀ x : B, x ∉ Set.range (algebraMap A B) → diag A B ≤ Ideal.span {dl A B x} ⊔ J) :
@@ -2121,7 +2142,7 @@ structure IsEquivIdeal (I : Ideal (B ⊗[A] B)) : Prop where
   /-- Symmetry: `I` is stable under `a ⊗ b ↦ b ⊗ a`. -/
   symm : ∀ t ∈ I, Algebra.TensorProduct.comm A B B t ∈ I
   /-- Transitivity: `p₁₃(I) ⊂ p₁₂(I) + p₂₃(I)`. -/
-  trans : I.map (q13 A B) ≤ I.map (q12 A B) ⊔ I.map (q23 A B)
+  trans : I.map (q13 A B).toRingHom ≤ I.map (q12 A B).toRingHom ⊔ I.map (q23 A B).toRingHom
 
 /-- Scalars of `A/𝔪` pass across `⊗_A` on `B/𝔪B`. -/
 instance compatibleSMul : CompatibleSMul A (A ⧸ 𝔪) (B ⧸ 𝔪.map (algebraMap A B))
@@ -2176,15 +2197,17 @@ lemma ker_theta_le {t : B ⊗[A] B} (ht : theta 𝔪 t = 0) :
       (Ideal.Quotient.mkₐ A (𝔪.map (algebraMap A B))) t = 0 :=
     (Algebra.TensorProduct.equivOfCompatibleSMul (A ⧸ 𝔪) A A _ _).injective (by
       rw [map_zero]; exact ht)
-  rw [← RingHom.mem_ker, Algebra.TensorProduct.map_ker _ _ Ideal.Quotient.mk_surjective
+  rw [← mem_ker_algHom, Algebra.TensorProduct.map_ker _ _ Ideal.Quotient.mk_surjective
     Ideal.Quotient.mk_surjective] at h0
   have hIK (f : B →ₐ[A] B ⊗[A] B) :
-      𝔪.map (algebraMap A B) ≤ (𝔪.map (algebraMap A (B ⊗[A] B))).comap f :=
+      𝔪.map (algebraMap A B) ≤ (𝔪.map (algebraMap A (B ⊗[A] B))).comap f.toRingHom :=
     Ideal.map_le_iff_le_comap.2 fun m hm => by
-      rw [Ideal.mem_comap, Ideal.mem_comap, AlgHom.commutes]
+      rw [Ideal.mem_comap, mem_comap_algHom, AlgHom.commutes]
       exact Ideal.mem_map_of_mem _ hm
-  refine (sup_le (Ideal.map_le_iff_le_comap.2 fun b hb => hIK _ ?_)
-    (Ideal.map_le_iff_le_comap.2 fun b hb => hIK _ ?_)) h0 <;>
+  refine (sup_le (Ideal.map_le_iff_le_comap.2 fun b hb =>
+      hIK Algebra.TensorProduct.includeLeft ?_)
+    (Ideal.map_le_iff_le_comap.2 fun b hb =>
+      hIK Algebra.TensorProduct.includeRight ?_)) h0 <;>
     exact Ideal.Quotient.eq_zero_iff_mem.1 hb
 
 /-- Prop. 3 of N° 1 for `I = 𝔪`: when `𝔪B ⊂ A`, every `t ∈ 𝔪 (B ⊗_A B)` is `1 ⊗ μ(t)`, so
@@ -2208,7 +2231,7 @@ lemma eq_tmul_lmul (hI : ∀ w ∈ 𝔪.map (algebraMap A B), w ∈ Set.range (a
 /-- `Θ` is injective on `Δ` once `𝔪B ⊂ A` (Prop. 3 of N° 1: `Δ ≅ Δ₀`). -/
 lemma eq_zero_of_theta (hI : ∀ w ∈ 𝔪.map (algebraMap A B), w ∈ Set.range (algebraMap A B))
     {t : B ⊗[A] B} (htD : t ∈ diag A B) (ht : theta 𝔪 t = 0) : t = 0 := by
-  rw [eq_tmul_lmul 𝔪 hI (ker_theta_le 𝔪 ht), (RingHom.mem_ker).1 htD, tmul_zero]
+  rw [eq_tmul_lmul 𝔪 hI (ker_theta_le 𝔪 ht), (mem_ker_algHom).1 htD, tmul_zero]
 
 section Field
 
@@ -2238,21 +2261,23 @@ lemma theta3_q23 (t : B ⊗[A] B) : theta3 𝔪 (q23 A B t) = p23 (A ⧸ 𝔪) _
 /-- Cor. 2 of N° 1 in the direction used: the reduction `Θ(J)` of an equivalence ideal is an
 equivalence ideal of `B₀ ⊗_k B₀`. -/
 lemma isEquivalenceIdeal_map {J : Ideal (B ⊗[A] B)} (hJ : IsEquivIdeal J) :
-    IsEquivalenceIdeal (J.map (theta 𝔪)) where
+    IsEquivalenceIdeal (J.map (theta 𝔪).toRingHom) where
   refl := Ideal.map_le_iff_le_comap.2 fun j hj => by
-    rw [Ideal.mem_comap, RingHom.mem_ker, theta_lmul, (RingHom.mem_ker).1 (hJ.refl hj), map_zero]
+    rw [mem_comap_algHom, mem_ker_algHom, theta_lmul, (mem_ker_algHom).1 (hJ.refl hj), map_zero]
   symm t ht := by
-    obtain ⟨j, hj, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ (theta_surjective 𝔪)).1 ht
+    obtain ⟨j, hj, rfl⟩ := (Ideal.mem_map_iff_of_surjective (theta 𝔪).toRingHom
+      (theta_surjective 𝔪)).1 ht
     rw [← theta_comm]
     exact Ideal.mem_map_of_mem _ (hJ.symm j hj)
   trans := by
     rw [Ideal.map_le_iff_le_comap, Ideal.map_le_iff_le_comap]
     intro j hj
-    rw [Ideal.mem_comap, Ideal.mem_comap, ← theta3_q13]
-    have h := Ideal.mem_map_of_mem (theta3 𝔪) (hJ.trans (Ideal.mem_map_of_mem (q13 A B) hj))
+    rw [mem_comap_algHom, mem_comap_algHom, ← theta3_q13]
+    have h := Ideal.mem_map_of_mem (theta3 𝔪).toRingHom
+      (hJ.trans (Ideal.mem_map_of_mem (q13 A B).toRingHom hj))
     refine (Ideal.map_le_iff_le_comap.2 (sup_le ?_ ?_)) h <;>
       refine Ideal.map_le_iff_le_comap.2 fun i hi => ?_ <;>
-      rw [Ideal.mem_comap, Ideal.mem_comap]
+      rw [mem_comap_algHom, mem_comap_algHom]
     · rw [theta3_q12]
       exact Ideal.mem_sup_left (Ideal.mem_map_of_mem _ (Ideal.mem_map_of_mem _ hi))
     · rw [theta3_q23]
@@ -2266,7 +2291,7 @@ hypotheses of `colength_le_one`, if `J` is moreover an equivalence ideal and `B/
 would put `δ(z)` in `J` for some `z ∉ A`. -/
 @[montpellier "128, 14–18"]
 theorem eq_bot_of_length_eq_one [Module.Finite A B] [IsNoetherianRing A]
-    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ = n)
+    (hres : ∀ n : Ideal B, n.IsMaximal → ∃ χ : B →ₐ[A] A ⧸ 𝔪, RingHom.ker χ.toRingHom = n)
     {J : Ideal (B ⊗[A] B)} (hJ : IsEquivIdeal J)
     (hexact : ∀ x : B, dl A B x ∈ J → x ∈ Set.range (algebraMap A B))
     (hgen : ∀ x : B, x ∉ Set.range (algebraMap A B) → diag A B ≤ Ideal.span {dl A B x} ⊔ J)
@@ -2292,9 +2317,10 @@ theorem eq_bot_of_length_eq_one [Module.Finite A B] [IsNoetherianRing A]
   · refine eq_bot_iff.2 fun j hj => (Ideal.mem_bot).2 (eq_zero_of_theta 𝔪 hI (hJ.refl hj) ?_)
     rw [← Ideal.mem_bot, ← h0]
     exact Ideal.mem_map_of_mem _ hj
-  · have hzJ : theta 𝔪 (dl A B z) ∈ J.map (theta 𝔪) := by
+  · have hzJ : theta 𝔪 (dl A B z) ∈ J.map (theta 𝔪).toRingHom := by
       rw [hD0, theta_dl]; exact Colength.delta_mem _
-    obtain ⟨j, hj, e⟩ := (Ideal.mem_map_iff_of_surjective _ (theta_surjective 𝔪)).1 hzJ
+    obtain ⟨j, hj, e⟩ := (Ideal.mem_map_iff_of_surjective (theta 𝔪).toRingHom
+      (theta_surjective 𝔪)).1 hzJ
     have := eq_zero_of_theta 𝔪 hI (sub_mem (hJ.refl hj) (dl_mem z)) (by rw [map_sub, e, sub_self])
     rw [sub_eq_zero] at this
     exact (hz (hexact z (this ▸ hj))).elim
@@ -2309,7 +2335,7 @@ particular local artinian) with maximal ideal `𝔪` and residue field `k = A/�
 @[montpellier "128, 14–18"]
 theorem prop2 [IsLocalRing A] [IsNoetherianRing A] [Module.Finite A B]
     (hres : ∀ n : Ideal B, n.IsMaximal →
-      ∃ χ : B →ₐ[A] A ⧸ IsLocalRing.maximalIdeal A, RingHom.ker χ = n)
+      ∃ χ : B →ₐ[A] A ⧸ IsLocalRing.maximalIdeal A, RingHom.ker χ.toRingHom = n)
     {J : Ideal (B ⊗[A] B)} (hJ : IsEquivIdeal J)
     (hexact : ∀ x : B, dl A B x ∈ J → x ∈ Set.range (algebraMap A B))
     (hgen : ∀ x : B, x ∉ Set.range (algebraMap A B) → diag A B ≤ Ideal.span {dl A B x} ⊔ J) :
@@ -2336,11 +2362,12 @@ theorem isEquivIdeal_bot : IsEquivIdeal (⊥ : Ideal (B ⊗[A] B)) where
 /-- `Δ` is an equivalence ideal of `B ⊗_A B`. -/
 theorem isEquivIdeal_diag : IsEquivIdeal (diag A B) where
   refl := le_rfl
-  symm t ht := RingHom.mem_ker.2 <| (LinearMap.mul'_comm (R := A) t).trans ht
+  symm t ht := mem_ker_algHom.2 <| (LinearMap.mul'_comm (R := A) t).trans ht
   trans := by
     rw [show diag A B = _ from (KaehlerDifferential.span_range_eq_ideal A B).symm,
       Ideal.map_span, Ideal.span_le]
     rintro _ ⟨_, ⟨s, rfl⟩, rfl⟩
+    change q13 A B ((1 : B) ⊗ₜ[A] s - s ⊗ₜ 1) ∈ _
     rw [show q13 A B ((1 : B) ⊗ₜ[A] s - s ⊗ₜ 1) =
         q12 A B ((1 : B) ⊗ₜ[A] s - s ⊗ₜ 1) + q23 A B ((1 : B) ⊗ₜ[A] s - s ⊗ₜ 1) by
       simp [sub_tmul]]
@@ -2408,9 +2435,10 @@ theorem prop1_i (e : (B ⧸ LinearMap.range (Algebra.linearMap A B)) ≃ₗ[A] A
     rw [← Ideal.mem_bot, ← h0]
     exact Ideal.mem_map_of_mem _ hj
   · refine Or.inr (le_antisymm hJ.refl fun d hd => ?_)
-    have hdJ : theta 𝔪 d ∈ J.map (theta 𝔪) := by
-      rw [hD0, RingHom.mem_ker, theta_lmul, (RingHom.mem_ker).1 hd, map_zero]
-    obtain ⟨j, hj, hjd⟩ := (Ideal.mem_map_iff_of_surjective _ (theta_surjective 𝔪)).1 hdJ
+    have hdJ : theta 𝔪 d ∈ J.map (theta 𝔪).toRingHom := by
+      rw [hD0, mem_ker_algHom, theta_lmul, (mem_ker_algHom).1 hd, map_zero]
+    obtain ⟨j, hj, hjd⟩ := (Ideal.mem_map_iff_of_surjective (theta 𝔪).toRingHom
+      (theta_surjective 𝔪)).1 hdJ
     have := eq_zero_of_theta 𝔪 hI (sub_mem hd (hJ.refl hj)) (by rw [map_sub, hjd, sub_self])
     rw [sub_eq_zero] at this
     exact this ▸ hj

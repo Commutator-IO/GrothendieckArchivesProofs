@@ -5101,6 +5101,7 @@ theorem RelOpen.inter' {Y P Q : Set α} (hP : RelOpen Y P) (hQ : RelOpen Y Q) :
   obtain ⟨O', hO', h'⟩ := hQ
   exact ⟨O ∩ O', hO.inter hO', fun x hx => by rw [mem_inter_iff, mem_inter_iff, h x hx, h' x hx]⟩
 
+set_option linter.longDeclaration false in
 /-- **The level `t` of a conical neighbourhood of `A` splits the faille (page 6, Exemple), lieux
 of page 4.** With `φ : Cône(S) → X/A` a conical neighbourhood of `a` and `0 < t < 1`, if the
 preimage of the levels `≤ t` misses `B`, the preimage `w` of the level `t` is a lieu, with sides
@@ -5312,6 +5313,7 @@ theorem isSplit_cone_level [TopologicalSpace S] (hF : FailleABC X A B) {a₀ : X
           exact absurd (e ▸ this) hxK
   exact hsplit
 
+set_option linter.longDeclaration false in
 /-- **The boundary of a small conical neighbourhood of `A` is regularly immersed (page 6,
 Exemple).** With `φ : Cône(S) → X/A` a conical neighbourhood of `a`, `S` non-empty, and
 `0 < t ≤ 1/2`, the preimage `w` in `X` of the level `t` is regularly immersed in `X`: the band

@@ -442,14 +442,16 @@ theorem eqOff_proj {F G : Torus L → ℂ} :
   · exact fun h z => (tendsto_proj z).eventually (h (proj L z))
 
 /-- The meromorphic functions on `ℂ/𝔓` equal to `0` off isolated points. -/
-def torusNull (L : PeriodPair) : Ideal (torusAlgebra L) := (nullIdeal L).comap (pullback L)
+def torusNull (L : PeriodPair) : Ideal (torusAlgebra L) :=
+  (nullIdeal L).comap (pullback L).toRingHom
 
 theorem mem_torusNull {F : torusAlgebra L} :
     F ∈ torusNull L ↔ ∀ x, (F : Torus L → ℂ) =ᶠ[𝓝[≠] x] 0 :=
   eqOff_proj (G := 0)
 
 instance (L : PeriodPair) : (torusNull L).IsMaximal :=
-  Ideal.comap_isMaximal_of_surjective (pullback L) pullback_bijective.2
+  Ideal.comap_isMaximal_of_surjective (K := nullIdeal L) (pullback L).toRingHom
+    (pullback_bijective (L := L)).2
 
 /-- The field of the meromorphic functions on `ℂ/𝔓`: two of them are identified if they are equal
 off isolated points (`mem_torusNull`). -/

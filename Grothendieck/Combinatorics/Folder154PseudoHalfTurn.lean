@@ -858,6 +858,7 @@ theorem IsPseudoLine.exists_frame (h : IsPseudoLine N D) (t₀ : ZMod (2 * n)) :
   let ⟨ε, h1, h2⟩ := h.exists_sign t₀
   ⟨ε, D.rank_injective t₀, h1, fun _ => sg_ne _, h2⟩
 
+set_option linter.longDeclaration false in
 /-- **The half-turn exists for pseudo-lines.** Let `Σ` be a system of pseudo-lines, given by its
 chirotope `M`, and `D` a pseudo-line which passes through no vertex of `Σ`, given by the extension
 `N` of `M`. Then `D` can make a half-turn around each of its sides. -/

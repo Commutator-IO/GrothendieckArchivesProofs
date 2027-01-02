@@ -563,14 +563,14 @@ theorem flat_levelMap_one [Module.FaithfullyFlat A B] (hnil : IsNilpotent (RingH
     (RingHom.quotientKerEquivOfSurjective H.surjective_B)
   have hcomm : eB.toRingHom.comp (levelMap πB s t 1) = (algebraMap A B).comp eA.toRingHom := by
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun a => ?_)
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
-      levelMap_mk]
+    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, levelMap_mk]
     change πB (a : B') = algebraMap A B (H.toBase a)
     rw [H.algebraMap_toBase]
   rw [← RingHom.Flat.comp_iff_of_bijective_left (g := eB.toRingHom) eB.bijective, hcomm,
     RingHom.Flat.comp_iff_of_bijective_right (g := eA.toRingHom) eA.bijective]
   exact RingHom.flat_algebraMap_iff.mpr inferInstance
 
+set_option linter.longDeclaration false in
 set_option maxHeartbeats 2000000 in
 -- The induction step elaborates through the algebra structures of several quotient rings
 -- (`B' ⧸ J^k`, `C' ⧸ J^k C'`) and exceeds the default limit.
