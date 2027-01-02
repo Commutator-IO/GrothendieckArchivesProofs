@@ -123,6 +123,15 @@ jobs:
             source_dir=$(ls -1td "$LEAN_CI_STORE"/*/ 2>/dev/null | head -n 1 || true)
           fi
           rm -rf .lake
+          # When main itself changes Lean version, its stored build can serve nobody any more and the
+          # disk cannot hold both: it is removed before the cold build, not after it.
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ] \
+              && [ -n "$source_dir" ] && [ -d "$source_dir" ] \
+              && ! cmp -s "$source_dir/packages/mathlib/lean-toolchain" "$lean"; then
+            echo "main changes Lean version: removing $source_dir"
+            rm -rf "${source_dir%/}"
+            source_dir=
+          fi
           if [ -n "$source_dir" ] && [ -d "$source_dir" ]; then
             echo "Restoring .lake from $source_dir"
             cp -a --reflink=auto "${source_dir%/}" .lake
@@ -150,8 +159,9 @@ jobs:
       # A pull request that changes the pins recompiles the libraries for hours: its `.lake` is kept
       # under its own pins, even when the build failed or was cut, so that the next run resumes. It
       # never touches main's entry; main's next save deletes it. Skipped when the disk is short.
-      - name: Keep the build of a pull request with new pins
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+      # A build of main that fails is kept in the same way, so that the fix does not start cold.
+      - name: Keep the build made with new pins
+        if: ${{ !cancelled() && (github.event_name == 'pull_request' || failure()) }}
         run: |
           main_pins=$(cat "$LEAN_CI_STORE/main-pins" 2>/dev/null || true)
           free=$(df --output=avail -BG "$LEAN_CI_STORE" | tail -1 | tr -dc 0-9)
