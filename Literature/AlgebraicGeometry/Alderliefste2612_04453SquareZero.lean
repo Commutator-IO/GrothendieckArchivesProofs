@@ -155,24 +155,25 @@ theorem le_sup_of_trans {I : Ideal (A ⊗[k] A)}
       (I.map (evalLeft ε).toRingHom).map
         (Algebra.TensorProduct.includeRight : A →ₐ[k] A ⊗[k] A).toRingHom := by
   intro f hf
-  have h1 := Ideal.mem_map_of_mem (evalMiddle ε).toRingHom
-    (h (Ideal.mem_map_of_mem (pr₁₃ k A).toRingHom hf))
+  have h1 : evalMiddle ε (pr₁₃ k A f) ∈ (I.map (pr₁₂ k A).toRingHom ⊔
+      I.map (pr₂₃ k A).toRingHom).map (evalMiddle ε).toRingHom :=
+    Ideal.mem_map_of_mem (evalMiddle ε).toRingHom
+      (h (Ideal.mem_map_of_mem (pr₁₃ k A).toRingHom hf))
   have h2 : evalMiddle ε (pr₁₃ k A f) = f := by
     rw [← AlgHom.comp_apply, evalMiddle_comp_pr₁₃, AlgHom.id_apply]
-  rw [AlgHom.toRingHom_eq_coe, AlgHom.toRingHom_eq_coe,
-      AlgHom.coe_toRingHom, AlgHom.coe_toRingHom, h2, Ideal.map_sup] at h1
+  rw [h2, Ideal.map_sup] at h1
   refine (sup_le_sup (α := Ideal (A ⊗[k] A)) ?_ ?_ :) h1
   · rw [Ideal.map_le_iff_le_comap, Ideal.map_le_iff_le_comap]
     intro x hx
-    rw [Ideal.mem_comap, Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.toRingHom_eq_coe,
-      AlgHom.coe_toRingHom, AlgHom.coe_toRingHom,
-      ← AlgHom.comp_apply, evalMiddle_comp_pr₁₂, AlgHom.comp_apply]
+    rw [Ideal.mem_comap, Ideal.mem_comap]
+    change evalMiddle ε (pr₁₂ k A x) ∈ _
+    rw [← AlgHom.comp_apply, evalMiddle_comp_pr₁₂, AlgHom.comp_apply]
     exact Ideal.mem_map_of_mem _ (Ideal.mem_map_of_mem _ hx)
   · rw [Ideal.map_le_iff_le_comap, Ideal.map_le_iff_le_comap]
     intro x hx
-    rw [Ideal.mem_comap, Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.toRingHom_eq_coe,
-      AlgHom.coe_toRingHom, AlgHom.coe_toRingHom,
-      ← AlgHom.comp_apply, evalMiddle_comp_pr₂₃, AlgHom.comp_apply]
+    rw [Ideal.mem_comap, Ideal.mem_comap]
+    change evalMiddle ε (pr₂₃ k A x) ∈ _
+    rw [← AlgHom.comp_apply, evalMiddle_comp_pr₂₃, AlgHom.comp_apply]
     exact Ideal.mem_map_of_mem _ (Ideal.mem_map_of_mem _ hx)
 
 theorem diag_apply (b : A) : diag k A b = b ⊗ₜ 1 - 1 ⊗ₜ b := rfl
@@ -207,7 +208,8 @@ theorem isEffectiveIdeal_of_evalRight {I : Ideal (A ⊗[k] A)}
   have hL2 : ∀ l ∈ I.map (evalLeft ε).toRingHom, diag k A l ∈ I := by
     intro l hl
     obtain ⟨g, hg, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ (evalLeft_surjective ε)).1 hl
-    rw [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, evalLeft_eq_comp_comm, AlgHom.comp_apply]
+    change diag k A (evalLeft ε g) ∈ I
+    rw [evalLeft_eq_comp_comm, AlgHom.comp_apply]
     exact hL _ (hI.2.1 (Ideal.mem_map_of_mem _ hg))
   have hX : ∀ w, killMul k A (LinearMap.rTensor A
       ((I.map (evalRight ε).toRingHom).restrictScalars k).subtype w) ∈ J := by
