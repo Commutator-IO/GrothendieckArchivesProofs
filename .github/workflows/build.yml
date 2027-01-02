@@ -100,8 +100,8 @@ jobs:
 
       # The store entry for these pins if there is one, otherwise the entry of the last green build
       # of main, named in $LEAN_CI_STORE/main-pins (after a bump of one dependency, the rest of
-      # main's build is still valid and Lake rebuilds only what changed), otherwise the most recent
-      # entry.
+      # main's build is still valid and Lake rebuilds only what changed), or the last one kept for
+      # this Lean version if main's is for another, otherwise the most recent entry.
       - name: Restore .lake from the machine
         env:
           PINS: ${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}
@@ -110,6 +110,14 @@ jobs:
           source_dir="$LEAN_CI_STORE/$PINS"
           if [ ! -d "$source_dir" ] && [ -f "$LEAN_CI_STORE/main-pins" ]; then
             source_dir="$LEAN_CI_STORE/$(cat "$LEAN_CI_STORE/main-pins")"
+          fi
+          # A build kept by an earlier run of a pull request that changes the Lean version is worth
+          # more than main's, of which nothing could be reused.
+          lean=lean-toolchain
+          if ! cmp -s "$source_dir/packages/mathlib/lean-toolchain" "$lean"; then
+            for d in $(ls -1td "$LEAN_CI_STORE"/*/ 2>/dev/null | grep -v '\.tmp\.'); do
+              if cmp -s "$d/packages/mathlib/lean-toolchain" "$lean"; then source_dir=$d; break; fi
+            done
           fi
           if [ ! -d "$source_dir" ]; then
             source_dir=$(ls -1td "$LEAN_CI_STORE"/*/ 2>/dev/null | head -n 1 || true)
