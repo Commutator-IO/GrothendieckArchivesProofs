@@ -137,7 +137,7 @@ theorem exists_retract_filProp [IsCardinalAccessibleCategory E κ] (h : SharplyL
   have : IsCardinalFiltered A.val κ := A.property.1
   have := HasCardinalFilteredColimits.hasColimitsOfShape (C := E) κ A.val
   exact ⟨_, ⟨A.val, inferInstance, A.property.1, A.property.2,
-    ⟨{ toColimitPresentation := .colimit (A.val.mono_coe.functor ⋙ p.diag)
+    ⟨{ toColimitPresentation := .colimit ((Set.subtypeVal_monotone A.val).functor ⋙ p.diag)
        prop_diag_obj := fun a => p.prop_diag_obj a.val }⟩⟩, ⟨⟨r, _, hr⟩⟩⟩
 
 end Filtration

@@ -5,6 +5,8 @@ Authors: Michel Hua
 -/
 module
 
+-- The files listed in `GrothendieckArchivesProofs/TauCetiRoot.lean` and `BuffaloRoot.lean` are
+-- imported there, not here: see `TauCetiRoot.lean` for the reason.
 public import Grothendieck.AlgebraicGeometry.EffectiveNagata12
 public import Grothendieck.AlgebraicGeometry.EffectiveNagata12Question
 public import Grothendieck.AlgebraicGeometry.EffectiveVenken
@@ -136,7 +138,6 @@ public import Grothendieck.AlgebraicGeometry.Folder63Formulaire
 public import Grothendieck.AlgebraicGeometry.Folder63Periods
 public import Grothendieck.AlgebraicGeometry.Folder64
 public import Grothendieck.AlgebraicGeometry.Folder64Legendre
-public import Grothendieck.AlgebraicGeometry.Folder64LegendreQuotient
 public import Grothendieck.AlgebraicGeometry.Folder67Octahedral
 public import Grothendieck.AlgebraicGeometry.Folder82
 public import Grothendieck.AlgebraicGeometry.Folder83
@@ -321,7 +322,6 @@ public import Grothendieck.Combinatorics.Folder76CubeAutomorphisms
 public import Grothendieck.Combinatorics.Folder76CubeFaces
 public import Grothendieck.Combinatorics.Folder76Hyperoctahedral
 public import Grothendieck.Combinatorics.Folder76Orientations
-public import Grothendieck.Combinatorics.Folder79
 public import Grothendieck.Combinatorics.Folder79Matrices
 public import Grothendieck.Combinatorics.Folder80
 public import Grothendieck.Combinatorics.Folder80Count

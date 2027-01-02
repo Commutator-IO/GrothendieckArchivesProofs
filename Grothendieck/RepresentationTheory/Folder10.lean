@@ -203,8 +203,9 @@ theorem string_iso_imp [CharZero K] (p : ℕ) {n n' : ℤ} {k k' : ℕ} (hk : 0 
     refine LinearMap.ext fun w => ?_
     rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply]
     have := congrArg (fun g => g (e.symm w)) hY
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at this
-    simpa only [LinearEquiv.coe_coe] using this
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.apply_symm_apply] at this
+    simpa only [LinearEquiv.coe_toLinearMap] using this
   have ht := LinearMap.trace_conj' (sY p n k) e
   rw [hconj, trace_sY, trace_sY] at ht
   simp only [wt, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -233,7 +234,7 @@ theorem string_dual (p : ℕ) (n : ℤ) (k : ℕ) :
     rw [← Pi.basisFun_apply, Module.Basis.equiv_apply]; rfl
   refine ⟨e, (Pi.basisFun K (Fin k)).ext fun j => ?_, (Pi.basisFun K (Fin k)).ext fun j => ?_⟩
   · refine LinearMap.ext fun u => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Pi.basisFun_apply, sX_single, he,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Pi.basisFun_apply, sX_single, he,
       LinearMap.neg_apply, LinearMap.dualMap_apply, dualStringBasis_apply, sX_apply]
     have hr : ((Fin.rev j : Fin k) : ℕ) = k - (j + 1) := Fin.val_rev j
     split_ifs with h1 h2 h2
@@ -245,7 +246,7 @@ theorem string_dual (p : ℕ) (n : ℤ) (k : ℕ) :
     · exfalso; omega
     · simp
   · refine LinearMap.ext fun u => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Pi.basisFun_apply, sY_single,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Pi.basisFun_apply, sY_single,
       map_smul, he, LinearMap.neg_apply, LinearMap.dualMap_apply, dualStringBasis_apply,
       sY_apply, LinearMap.smul_apply, smul_eq_mul, wt]
     have hr : ((Fin.rev j : Fin k) : ℕ) = k - (j + 1) := Fin.val_rev j
@@ -461,7 +462,7 @@ theorem xi_tensor_string (hk : ((m : K) + 2) ≠ 0) :
     module
   refine ⟨e, src.ext fun i => ?_, src.ext fun i => ?_⟩
   · rcases i with j | i
-    · rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, he, hsrc_l,
+    · rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, he, hsrc_l,
         LinearMap.prodMap_apply, map_zero, sX_single]
       split_ifs with h
       · rw [← hsrc_l, he]
@@ -472,7 +473,7 @@ theorem xi_tensor_string (hk : ((m : K) + 2) ≠ 0) :
         rw [← mul_apply_eq_comp, ← pow_succ', strings_inl, Z_eq_zero (by omega),
           Z_eq_zero (by omega), TensorProduct.tmul_zero, TensorProduct.tmul_zero, smul_zero,
           add_zero]
-    · rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, he, hsrc_r,
+    · rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, he, hsrc_r,
         LinearMap.prodMap_apply, map_zero, sX_single]
       split_ifs with h
       · rw [← hsrc_r, he]
@@ -487,14 +488,14 @@ theorem xi_tensor_string (hk : ((m : K) + 2) ≠ 0) :
   · rcases i with j | i
     · have hs : ((wt p n j : K) • Pi.single j (1 : K), (0 : Fin (m + 1) → K)) =
           (wt p n j : K) • src (Sum.inl j) := by rw [hsrc_l, Prod.smul_mk, smul_zero]
-      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, he, hsrc_l,
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, he, hsrc_l,
         LinearMap.prodMap_apply, map_zero, sY_single, hs, map_smul, he]
       simp only [strings]
       rw [tY_tX_pow hwt0]
       rfl
     · have hs : ((0 : Fin (m + 3) → K), (wt p (n + p) i : K) • Pi.single i (1 : K)) =
           (wt p (n + p) i : K) • src (Sum.inr i) := by rw [hsrc_r, Prod.smul_mk, smul_zero]
-      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, he, hsrc_r,
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, he, hsrc_r,
         LinearMap.prodMap_apply, map_zero, sY_single, hs, map_smul, he]
       simp only [strings]
       rw [tY_tX_pow hwt1]

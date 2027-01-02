@@ -10,6 +10,8 @@ module
 -- after the author, the paper's number and its subject. They may import the `Grothendieck`
 -- library. `PursuingStacks/` holds the checks of the published text of *Pursuing Stacks*
 -- (issue #412), with the inventory of its statements.
+-- The files listed in `GrothendieckArchivesProofs/TauCetiRoot.lean` and `BuffaloRoot.lean` are
+-- imported there, not here: see `TauCetiRoot.lean` for the reason.
 public import Literature.Algebra.Alderliefste2612_06644PicardSystems
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987VerticalCorrection
 public import Literature.AlgebraicGeometry.Alderliefste2612_02987Quadric
@@ -44,15 +46,8 @@ public import Literature.CategoryTheory.Alderliefste2612_06611WeakEquivalences
 public import Literature.CategoryTheory.Hessler2612_07760PresheafTopoi
 public import Literature.CategoryTheory.Hessler2612_07760Subtopoi
 public import Literature.CategoryTheory.UniversalMonoid
-public import Literature.Combinatorics.Alderliefste2612_00009Distance
-public import Literature.Combinatorics.Alderliefste2612_00009Flags
-public import Literature.Combinatorics.Alderliefste2612_00009PSL13
 public import Literature.Combinatorics.Alderliefste2612_00475ContactCounts
 public import Literature.Combinatorics.Alderliefste2612_00478TwoDarts
-public import Literature.Combinatorics.Alderliefste2612_00481Components
-public import Literature.Combinatorics.Alderliefste2612_00481Envelope
-public import Literature.Combinatorics.Alderliefste2612_00481Functions
-public import Literature.Combinatorics.Alderliefste2612_00481Symmetries
 public import Literature.Combinatorics.Alderliefste2612_06486EvenGraphs
 public import Literature.Combinatorics.Hessler2612Workshop
 public import Literature.Geometry.Alderliefste2612_00006A4Counts
@@ -68,7 +63,6 @@ public import Literature.Geometry.Alderliefste2612_00011ConfigurationF5
 public import Literature.Geometry.Alderliefste2612_00011IncidenceF5
 public import Literature.Geometry.Alderliefste2612_00011ParameterRings
 public import Literature.Geometry.Alderliefste2612_00011RotationOrders
-public import Literature.Geometry.Alderliefste2612_00011v4SupportPlanes
 public import Literature.GroupTheory.Alderliefste2612_01507ExteriorSquare
 public import Literature.GroupTheory.Alderliefste2612_01511Automorphisms
 public import Literature.GroupTheory.Alderliefste2612_01511ClassTwo

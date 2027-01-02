@@ -692,6 +692,7 @@ theorem exists_coordinates (hV : Module.finrank ℝ V = 3) {P w : V}
 
 /-! ## The half-turn -/
 
+set_option linter.longDeclaration false in
 /-- **The half-turn exists for straight lines.** Let `Σ` be a system of lines of the real projective
 plane, and `D` a straight line which passes through no vertex of `Σ`. Then `D` can make a half-turn
 around each of its sides. -/

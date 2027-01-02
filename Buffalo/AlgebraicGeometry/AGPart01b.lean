@@ -253,7 +253,7 @@ theorem thm_8327 (K : Type u) [Field K] : StmtB K := by
 `K`-homomorphism to `K`. -/
 theorem exists_algHom_ker_eq {K : Type u} [Field K] (hA : StmtA K) {A : Type u} [CommRing A]
     [Algebra K A] [Algebra.FiniteType K A] (m : Ideal A) [m.IsMaximal] :
-    ∃ u : A →ₐ[K] K, RingHom.ker u = m := by
+    ∃ u : A →ₐ[K] K, RingHom.ker u.toRingHom = m := by
   let : Field (A ⧸ m) := Ideal.Quotient.field m
   let e : K ≃ₐ[K] A ⧸ m := AlgEquiv.ofBijective (Algebra.ofId K _) (hA (A ⧸ m))
   refine ⟨e.symm.toAlgHom.comp (Ideal.Quotient.mkₐ K m), ?_⟩
@@ -286,8 +286,8 @@ theorem thm_8519 (K : Type u) [Field K] : NS K ↔ StmtA K ∧ StmtB K := by
     · refine le_antisymm Ideal.radical_le_jacobson fun f hf => ?_
       rw [mem_nilradical]
       refine hNS A f fun u => ?_
-      have hm : (RingHom.ker u).IsMaximal :=
-        RingHom.ker_isMaximal_of_surjective u fun c => ⟨algebraMap K A c, u.commutes c⟩
+      have hm : (RingHom.ker u.toRingHom).IsMaximal :=
+        RingHom.ker_isMaximal_of_surjective u.toRingHom fun c => ⟨algebraMap K A c, u.commutes c⟩
       exact (RingHom.mem_ker).1 ((mem_jacobson_bot_iff f).1 hf _ hm)
   · rintro ⟨hA, hB⟩ A _ _ _ f hf
     rw [← mem_nilradical, hB A, mem_jacobson_bot_iff]
@@ -317,14 +317,17 @@ bijection from `Hom_K(A, K)` onto the maximal ideals of a finitely generated `A`
 @[buffalo "51wmmpHand0-8452"]
 theorem prop_8452 {K A : Type u} [Field K] [IsAlgClosed K] [CommRing A] [Algebra K A]
     [Algebra.FiniteType K A] :
-    Function.Bijective (fun u : A →ₐ[K] K => (⟨RingHom.ker u, RingHom.ker_isMaximal_of_surjective u
-      (fun c => ⟨algebraMap K A c, u.commutes c⟩)⟩ : {m : Ideal A // m.IsMaximal})) := by
+    Function.Bijective (fun u : A →ₐ[K] K => (⟨RingHom.ker u.toRingHom,
+      RingHom.ker_isMaximal_of_surjective u.toRingHom
+        (fun c => ⟨algebraMap K A c, u.commutes c⟩)⟩ : {m : Ideal A // m.IsMaximal})) := by
   refine ⟨fun u v huv => ?_, fun ⟨m, hm⟩ => ?_⟩
-  · have hker : RingHom.ker u = RingHom.ker v := congrArg Subtype.val huv
+  · have hker : RingHom.ker u.toRingHom = RingHom.ker v.toRingHom := congrArg Subtype.val huv
     ext a
-    have h1 : a - algebraMap K A (u a) ∈ RingHom.ker u := by
-      rw [RingHom.mem_ker, map_sub, AlgHom.commutes, sub_eq_zero]; rfl
-    rw [hker, RingHom.mem_ker, map_sub, AlgHom.commutes, sub_eq_zero] at h1
+    have h1 : a - algebraMap K A (u a) ∈ RingHom.ker u.toRingHom := by
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
+        sub_eq_zero]; rfl
+    rw [hker, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+      AlgHom.commutes, sub_eq_zero] at h1
     exact h1.symm
   · obtain ⟨u, hu⟩ := exists_algHom_ker_eq (thm_8263 K) m
     exact ⟨u, Subtype.ext hu⟩

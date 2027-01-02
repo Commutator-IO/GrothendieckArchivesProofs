@@ -147,9 +147,9 @@ lemma coeff_X_mul (a k : Fin 4) (w : List (Fin 4)) (y : A R) :
     (X k * y).coeff (FreeMonoid.ofList (a :: w)) =
       if a = k then y.coeff (FreeMonoid.ofList w) else 0 := by
   induction y using MonoidAlgebra.induction_linear with
-  | zero => rw [mul_zero, coeff_zero, Finsupp.zero_apply, Finsupp.zero_apply, ite_self]
+  | zero => rw [mul_zero, coeff_zero, zero_apply, zero_apply, ite_self]
   | add y y' h h' =>
-    rw [mul_add, coeff_add, Finsupp.add_apply, h, h', coeff_add, Finsupp.add_apply]
+    rw [mul_add, coeff_add, add_apply, h, h', coeff_add, add_apply]
     split_ifs
     exacts [rfl, add_zero 0]
   | single u r =>
@@ -164,18 +164,19 @@ lemma coeff_X_mul (a k : Fin 4) (w : List (Fin 4)) (y : A R) :
         rfl⟩
     by_cases h1 : a = k
     · by_cases h2 : u = FreeMonoid.ofList w
-      · rw [ite_eq_left (h.2 ⟨h1, h2⟩), ite_eq_left h1, ite_eq_left h2]
-      · rw [ite_eq_right fun h' => h2 (h.1 h').2, ite_eq_left h1, ite_eq_right h2]
-    · rw [ite_eq_right fun h' => h1 (h.1 h').1, ite_eq_right h1]
+      · rw [ite_eq_left (h.2 ⟨h1, h2⟩).symm, ite_eq_left h1, ite_eq_left h2.symm]
+      · rw [ite_eq_right fun h' => h2 (h.1 h'.symm).2, ite_eq_left h1,
+          ite_eq_right fun h' => h2 h'.symm]
+    · rw [ite_eq_right fun h' => h1 (h.1 h'.symm).1, ite_eq_right h1]
 
 lemma coeff_X_mul_nil (k : Fin 4) (y : A R) :
     (X k * y).coeff (FreeMonoid.ofList []) = 0 := by
   induction y using MonoidAlgebra.induction_linear with
-  | zero => rw [mul_zero, coeff_zero, Finsupp.zero_apply]
-  | add y y' h h' => rw [mul_add, coeff_add, Finsupp.add_apply, h, h', add_zero]
+  | zero => rw [mul_zero, coeff_zero, zero_apply]
+  | add y y' h h' => rw [mul_add, coeff_add, add_apply, h, h', add_zero]
   | single u r =>
     rw [X, word, single_mul_single, coeff_single, Finsupp.single_apply]
-    exact ite_eq_right fun h => List.cons_ne_nil k u.toList (congrArg FreeMonoid.toList h)
+    exact ite_eq_right fun h => List.cons_ne_nil k u.toList (congrArg FreeMonoid.toList h.symm)
 
 /-- Lists of words with integral coefficients. -/
 abbrev P : Type := List (ℤ × List (Fin 4))
@@ -193,7 +194,7 @@ lemma fn_append (p q : P) (x : A R) : fn (p ++ q) x = fn p x + fn q x := by
 lemma fn_add (p : P) (x y : A R) : fn p (x + y) = fn p x + fn p y := by
   induction p with
   | nil => exact (add_zero _).symm
-  | cons m p ih => rw [fn, ih, fn, fn, coeff_add, Finsupp.add_apply]; ring
+  | cons m p ih => rw [fn, ih, fn, fn, coeff_add, add_apply]; ring
 
 lemma fn_smul (p : P) (r : R) (x : A R) : fn p (r • x) = r * fn p x := by
   induction p with
@@ -237,7 +238,7 @@ def dualW (i j : Fin 4) : List (Fin 4) → P
 lemma fn_head {i j : Fin 4} (hij : i ≠ j) (a k : Fin 4) (w : List (Fin 4)) (y : A R) :
     (val i j k * y).coeff (FreeMonoid.ofList (a :: w)) = fn (head i j a w) (X k * y) := by
   have sub (p q : A R) (g : FreeMonoid (Fin 4)) : (p - q).coeff g = p.coeff g - q.coeff g := by
-    rw [sub_eq_add_neg, ← neg_one_smul R q, coeff_add, Finsupp.add_apply, coeff_smul_apply,
+    rw [sub_eq_add_neg, ← neg_one_smul R q, coeff_add, add_apply, coeff_smul_apply,
       neg_one_smul, sub_eq_add_neg]
   have two (p q : Fin 4) : (X p * X q * y).coeff (FreeMonoid.ofList (a :: w)) =
       if a = p then (X q * y).coeff (FreeMonoid.ofList w) else 0 := by
@@ -292,12 +293,12 @@ lemma coeff_D {i j : Fin 4} (hij : i ≠ j) (w : List (Fin 4)) (x : A R) :
       (derWord (val i j) u).coeff (FreeMonoid.ofList w) = fn (dualW i j w) (word (R := R) u) := by
     induction u generalizing w with
     | nil =>
-      rw [derWord, coeff_zero, Finsupp.zero_apply]
+      rw [derWord, coeff_zero, zero_apply]
       symm
       have h0 (m : List (Fin 4)) (hm : m ≠ []) :
           (word (R := R) []).coeff (FreeMonoid.ofList m) = 0 := by
         rw [word, coeff_single, Finsupp.single_apply]
-        exact ite_eq_right fun h => hm (congrArg FreeMonoid.toList h).symm
+        exact ite_eq_right fun h => hm (congrArg FreeMonoid.toList h)
       have h1 (p : P) (hp : ∀ m ∈ p, m.2 ≠ []) : fn p (word (R := R) []) = 0 := by
         induction p with
         | nil => rfl
@@ -320,7 +321,7 @@ lemma coeff_D {i j : Fin 4} (hij : i ≠ j) (w : List (Fin 4)) (x : A R) :
         · obtain ⟨m, -, rfl⟩ := List.mem_map.1 hm
           exact List.cons_ne_nil _ _
     | cons k u ih =>
-      rw [derWord, coeff_add, Finsupp.add_apply,
+      rw [derWord, coeff_add, add_apply,
         show word (R := R) (k :: u) = X k * word u from word_append [k] u]
       cases w with
       | nil =>
@@ -329,16 +330,16 @@ lemma coeff_D {i j : Fin 4} (hij : i ≠ j) (w : List (Fin 4)) (x : A R) :
         rw [val]
         split_ifs
         · rw [sub_mul, mul_assoc, mul_assoc, sub_eq_add_neg, ← neg_one_smul R, coeff_add,
-            Finsupp.add_apply, coeff_smul_apply, coeff_X_mul_nil, coeff_X_mul_nil, smul_zero,
+            add_apply, coeff_smul_apply, coeff_X_mul_nil, coeff_X_mul_nil, smul_zero,
             add_zero]
         · rw [sub_mul, mul_assoc, mul_assoc, sub_eq_add_neg, ← neg_one_smul R, coeff_add,
-            Finsupp.add_apply, coeff_smul_apply, coeff_X_mul_nil, coeff_X_mul_nil, smul_zero,
+            add_apply, coeff_smul_apply, coeff_X_mul_nil, coeff_X_mul_nil, smul_zero,
             add_zero]
-        · rw [zero_mul, coeff_zero, Finsupp.zero_apply]
+        · rw [zero_mul, coeff_zero, zero_apply]
       | cons a w => rw [fn_head hij, coeff_X_mul, dualW, fn_append, fn_map_cons, ih]
   induction x using MonoidAlgebra.induction_linear with
-  | zero => rw [map_zero, coeff_zero, Finsupp.zero_apply, fn_zero]
-  | add x y h h' => rw [map_add, coeff_add, Finsupp.add_apply, h, h', fn_add]
+  | zero => rw [map_zero, coeff_zero, zero_apply, fn_zero]
+  | add x y h h' => rw [map_add, coeff_add, add_apply, h, h', fn_add]
   | single u r =>
     have h : single u r = r • word (R := R) u.toList := by
       rw [word, smul_single, smul_eq_mul, mul_one, FreeMonoid.ofList_toList]
@@ -435,8 +436,8 @@ lemma fn_X (p : P) : fn p (X (R := R) 0) = atX p := by
     rw [fn, ih, atX, Int.cast_add, X, word, coeff_single, Finsupp.single_apply]
     congr 1
     by_cases h : m.2 = [0]
-    · rw [ite_eq_left h, ite_eq_left (congrArg _ h.symm), mul_one]
-    · rw [ite_eq_right h, ite_eq_right fun h' => h (congrArg FreeMonoid.toList h').symm, mul_zero,
+    · rw [ite_eq_left h, ite_eq_left (congrArg _ h), mul_one]
+    · rw [ite_eq_right h, ite_eq_right fun h' => h (congrArg FreeMonoid.toList h'), mul_zero,
         Int.cast_zero]
 
 lemma atX_pentP :
@@ -462,7 +463,7 @@ theorem coeff_pentagon (a b c : R) :
 theorem eq_zero_of_pentagon (h3 : ∀ r : R, 3 * r = 0 → r = 0) (h5 : ∀ r : R, 5 * r = 0 → r = 0)
     {a b c : R} (h : pentagon a b c (X 0) = 0) : a = 0 ∧ b = 0 ∧ c = 0 := by
   obtain ⟨e1, e2, e3⟩ := coeff_pentagon a b c
-  rw [h, coeff_zero, Finsupp.zero_apply] at e1 e2 e3
+  rw [h, coeff_zero, zero_apply] at e1 e2 e3
   have ha : a = 0 := h5 a (by linear_combination e1 - 2 * e2)
   have hb : b = 0 := by linear_combination -e2 - ha
   exact ⟨ha, hb, h3 c (by linear_combination -e3 + 2 * hb)⟩

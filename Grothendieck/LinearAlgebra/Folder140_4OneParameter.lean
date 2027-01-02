@@ -115,7 +115,7 @@ lemma upow_eq_sum (t : R) : upow N d t = ∑ i ∈ Finset.range d, Ring.choose t
     ext j
     rw [PowerSeries.coeff_trunc, PowerSeries.binomialSeries_coeff, smul_eq_mul, mul_one,
       finsetSum_coeff]
-    simp only [coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_range]
+    simp only [coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq, Finset.mem_range]
   rw [upow, evSeries, h, map_sum]
   exact Finset.sum_congr rfl fun i _ => by rw [aeval_monomial, Algebra.smul_def]
 

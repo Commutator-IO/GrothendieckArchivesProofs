@@ -125,7 +125,7 @@ theorem exists_act_expansion [Module.Projective k A] (δ : M →ₗ[k] M ⊗[k] 
     | smul c x _ hx =>
       simp only [map_smul, smul_eq_mul, mul_smul, ← Finset.smul_sum, hx]
   refine ⟨I, φ, ?_⟩
-  simp only [act, LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [act, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [← hw]
   clear hw
   induction w using TensorProduct.inductionOn with
@@ -193,7 +193,7 @@ def IsSubBicomodule (N : Submodule k A) : Prop :=
 
 theorem act_comulOp (s : A →ₗ[k] k) (x : A) : act (comulOp k A) s x =
     TensorProduct.lid k A (s.rTensor A (Coalgebra.comul (R := k) x)) := by
-  simp only [act, comulOp, LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [act, comulOp, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   generalize Coalgebra.comul (R := k) x = z
   induction z using TensorProduct.inductionOn with
   | tmul a b => simp
@@ -264,7 +264,7 @@ theorem act_comulOp_counit (x : A) : act (comulOp k A) (Coalgebra.counit (R := k
 /-- The regular comodule. -/
 theorem isComodule_comul : IsComodule k A A (Coalgebra.comul (R := k) (A := A)) where
   counit := LinearMap.ext fun x ↦ by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Coalgebra.lTensor_counit_comul]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Coalgebra.lTensor_counit_comul]
     simp
   coassoc := (Coalgebra.coassoc (R := k) (A := A)).symm
 

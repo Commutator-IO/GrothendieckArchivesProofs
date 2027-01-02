@@ -962,18 +962,18 @@ noncomputable def relNormBilin (b₁ c₁ b₂ c₂ : R) :
       + b₁ * b₂ * x (0, 0) * y (1, 1) - b₂ * c₁ * x (1, 0) * y (1, 1))
     + algebraMap R _ (x (0, 0) * y (1, 1) - x (1, 0) * y (0, 1)) * U _ _)
     (fun _ _ _ => by
-      simp only [map_add, Finsupp.coe_add, Pi.add_apply, map_sub, map_mul]
+      simp only [map_add, FunLike.coe_add, Pi.add_apply, map_sub, map_mul]
       ring)
     (fun _ _ _ => by
-      simp only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+      simp only [map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
       rw [Algebra.smul_def]
       simp only [map_add, map_sub, map_mul]
       ring)
     (fun _ _ _ => by
-      simp only [map_add, Finsupp.coe_add, Pi.add_apply, map_sub, map_mul]
+      simp only [map_add, FunLike.coe_add, Pi.add_apply, map_sub, map_mul]
       ring)
     (fun _ _ _ => by
-      simp only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+      simp only [map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
       rw [Algebra.smul_def]
       simp only [map_add, map_sub, map_mul]
       ring)

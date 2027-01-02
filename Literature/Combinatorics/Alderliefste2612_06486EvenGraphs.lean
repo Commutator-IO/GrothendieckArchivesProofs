@@ -65,7 +65,7 @@ def oddVerts (G : SimpleGraph V) : Set V := {v | Odd (G.neighborSet v).ncard}
 theorem finite_support (h : G.edgeSet.Finite) : G.support.Finite := by
   refine (h.biUnion (t := fun e => {v | v ∈ e}) fun e _ => ?_).subset ?_
   · induction e with
-    | h a b => exact ((Set.finite_singleton b).insert a).subset fun v hv => by simpa using hv
+    | mk a b => exact ((Set.finite_singleton b).insert a).subset fun v hv => by simpa using hv
   · rintro v ⟨w, hw⟩
     exact Set.mem_biUnion (x := s(v, w)) hw (Sym2.mem_mk_left v w)
 

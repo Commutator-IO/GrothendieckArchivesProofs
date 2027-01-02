@@ -665,9 +665,9 @@ theorem nonempty_brackets_iff_dvd [Finite M] [Finite N] [Finite P] {s : M →+ N
   · intro h
     by_contra! hc
     obtain ⟨h1, h2, h3⟩ := hc
-    obtain ⟨x, hx, hx'⟩ := IsConcreteLE.not_le_iff_exists.1 h1
-    obtain ⟨y, hy, hy'⟩ := IsConcreteLE.not_le_iff_exists.1 h2
-    obtain ⟨z, hz, hz'⟩ := IsConcreteLE.not_le_iff_exists.1 h3
+    obtain ⟨x, hx, hx'⟩ := not_le_iff_exists_mem_notMem.1 h1
+    obtain ⟨y, hy, hy'⟩ := not_le_iff_exists_mem_notMem.1 h2
+    obtain ⟨z, hz, hz'⟩ := not_le_iff_exists_mem_notMem.1 h3
     have e1 : s x = y := eq_of_mem_twoTor hN (hs x) hy (fun h => hx' ((hsx x).1 h))
       (by rintro rfl; exact hy' (zero_mem _))
     have e2 : t y = z := eq_of_mem_twoTor hP (ht y) hz (fun h => hy' ((htx y).1 h))
@@ -855,14 +855,14 @@ section Duality
 variable {T : Type*} [AddCommGroup T]
 
 /-- Homomorphisms to a divisible group extend along injections. -/
-theorem exists_extension [DivisibleBy T ℤ] {A B : Type*} [AddCommGroup A] [AddCommGroup B]
+theorem exists_extension [IsDivisibleBy T ℕ] {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (i : A →+ B) (hi : Function.Injective i) (f : A →+ T) : ∃ g : B →+ T, ∀ a, g (i a) = f a := by
-  obtain ⟨g, hg⟩ := (Module.Baer.of_divisible T).extension_property_addMonoidHom i hi f
+  obtain ⟨g, hg⟩ := (Module.Baer.of_isDivisibleBy T).extension_property_addMonoidHom i hi f
   exact ⟨g, DFunLike.congr_fun hg⟩
 
 /-- A homomorphism that vanishes on the kernel of `f : A → B` factors through `f`, up to an
 extension from the image to `B`. -/
-theorem exists_factor [DivisibleBy T ℤ] {A B : Type*} [AddCommGroup A] [AddCommGroup B]
+theorem exists_factor [IsDivisibleBy T ℕ] {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (f : A →+ B) (g : A →+ T) (h : ∀ a, f a = 0 → g a = 0) : ∃ k : B →+ T, k.comp f = g := by
   obtain ⟨k, hk⟩ := exists_extension (QuotientAddGroup.kerLift f)
     (QuotientAddGroup.kerLift_injective f) (QuotientAddGroup.lift f.ker g h)
@@ -876,7 +876,7 @@ def dualMap (T : Type*) [AddCommGroup T] (s : M →+ N) : (N →+ T) →+ (M →
 
 /-- `Hom(M, T)/2Hom(M, T) = Hom(₂M, T)`, by restriction. -/
 noncomputable def quotTwoMulEquiv (M T : Type*) [AddCommGroup M] [AddCommGroup T]
-    [DivisibleBy T ℤ] : (M →+ T) ⧸ twoMul (M →+ T) ≃+ (twoTor M →+ T) :=
+    [IsDivisibleBy T ℕ] : (M →+ T) ⧸ twoMul (M →+ T) ≃+ (twoTor M →+ T) :=
   AddEquiv.ofBijective (QuotientAddGroup.lift _ (dualMap T (twoTor M).subtype) (by
       rintro _ ⟨φ, rfl⟩
       ext x
@@ -897,11 +897,11 @@ noncomputable def quotTwoMulEquiv (M T : Type*) [AddCommGroup M] [AddCommGroup T
       obtain ⟨g, hg⟩ := exists_extension (twoTor M).subtype Subtype.val_injective ψ
       exact ⟨(g : (M →+ T) ⧸ twoMul (M →+ T)), AddMonoidHom.ext hg⟩⟩
 
-@[simp] theorem quotTwoMulEquiv_mk [DivisibleBy T ℤ] (φ : M →+ T) (x : twoTor M) :
+@[simp] theorem quotTwoMulEquiv_mk [IsDivisibleBy T ℕ] (φ : M →+ T) (x : twoTor M) :
     quotTwoMulEquiv M T (φ : (M →+ T) ⧸ twoMul (M →+ T)) x = φ x := rfl
 
 /-- `Hom(M, T)/s*Hom(N, T) = Hom(Ker(s), T)`, by restriction. -/
-noncomputable def quotRangeEquiv (T : Type*) [AddCommGroup T] [DivisibleBy T ℤ] (s : M →+ N) :
+noncomputable def quotRangeEquiv (T : Type*) [AddCommGroup T] [IsDivisibleBy T ℕ] (s : M →+ N) :
     (M →+ T) ⧸ (dualMap T s).range ≃+ (s.ker →+ T) :=
   AddEquiv.ofBijective (QuotientAddGroup.lift _ (dualMap T s.ker.subtype) (by
       rintro _ ⟨φ, rfl⟩
@@ -919,7 +919,7 @@ noncomputable def quotRangeEquiv (T : Type*) [AddCommGroup T] [DivisibleBy T ℤ
       obtain ⟨g, hg⟩ := exists_extension s.ker.subtype Subtype.val_injective ψ
       exact ⟨(g : (M →+ T) ⧸ (dualMap T s).range), AddMonoidHom.ext hg⟩⟩
 
-@[simp] theorem quotRangeEquiv_mk [DivisibleBy T ℤ] (s : M →+ N) (φ : M →+ T) (x : s.ker) :
+@[simp] theorem quotRangeEquiv_mk [IsDivisibleBy T ℕ] (s : M →+ N) (φ : M →+ T) (x : s.ker) :
     quotRangeEquiv T s (φ : (M →+ T) ⧸ (dualMap T s).range) x = φ x := rfl
 
 /-- `₂Hom(P, T) → Hom(P/2P, T)`. -/
@@ -950,7 +950,7 @@ def kerLiftDual (T : Type*) [AddCommGroup T] (t : N →+ P) :
 system `(Hom(P, T), Hom(N, T), Hom(M, T), t*, s*, v*, u*)` with values in a divisible group `T`,
 for example `ℚ/ℤ`. Here `v* : ₂Hom(P, T) → Hom(Ker(s), T)` and `u* : Ker(t*) → Hom(₂M, T)` are
 read through `quotRangeEquiv` and `quotTwoMulEquiv`. -/
-noncomputable def System.dual (T : Type*) [AddCommGroup T] [DivisibleBy T ℤ] (S : System M N P) :
+noncomputable def System.dual (T : Type*) [AddCommGroup T] [IsDivisibleBy T ℕ] (S : System M N P) :
     System (P →+ T) (N →+ T) (M →+ T) where
   s := dualMap T S.t
   t := dualMap T S.s
@@ -989,7 +989,7 @@ noncomputable def System.dual (T : Type*) [AddCommGroup T] [DivisibleBy T ℤ] (
 
 /-- The third homomorphism `v*` of the dual system: its value at `φ` is represented by the
 `ψ : M → T` whose restriction to `Ker(s)` is `φ ∘ v`. -/
-theorem System.dual_u_eq_iff [DivisibleBy T ℤ] (S : System M N P) (φ : twoTor (P →+ T))
+theorem System.dual_u_eq_iff [IsDivisibleBy T ℕ] (S : System M N P) (φ : twoTor (P →+ T))
     (ψ : M →+ T) : (ψ : (M →+ T) ⧸ (S.dual T).t.range) = (S.dual T).br.u φ ↔
       ∀ (x : S.s.ker) (p : P), (p : P ⧸ twoMul P) = S.br.v x → ψ x = φ.val p := by
   refine (AddEquiv.eq_symm_apply (quotRangeEquiv T S.s)).trans ?_
@@ -1006,7 +1006,7 @@ theorem System.dual_u_eq_iff [DivisibleBy T ℤ] (S : System M N P) (φ : twoTor
 
 /-- The fourth homomorphism `u*` of the dual system: its value at `φ` is represented by the
 `ψ : M → T` whose restriction to `₂M` is `φ ∘ u`. -/
-theorem System.dual_v_eq_iff [DivisibleBy T ℤ] (S : System M N P) (φ : (S.dual T).s.ker)
+theorem System.dual_v_eq_iff [IsDivisibleBy T ℕ] (S : System M N P) (φ : (S.dual T).s.ker)
     (ψ : M →+ T) : (ψ : (M →+ T) ⧸ twoMul (M →+ T)) = (S.dual T).br.v φ ↔
       ∀ (x : twoTor M) (p : P), (p : P ⧸ S.t.range) = S.br.u x → ψ x = φ.val p := by
   refine (AddEquiv.eq_symm_apply (quotTwoMulEquiv M T)).trans ?_
@@ -1026,7 +1026,7 @@ theorem System.dual_v_eq_iff [DivisibleBy T ℤ] (S : System M N P) (φ : (S.dua
     rfl
 
 /-- The dual of a morphism of systems, in the other direction. -/
-noncomputable def Hom.dual (T : Type*) [AddCommGroup T] [DivisibleBy T ℤ] {S : System M N P}
+noncomputable def Hom.dual (T : Type*) [AddCommGroup T] [IsDivisibleBy T ℕ] {S : System M N P}
     {S' : System M' N' P'} (f : Hom S S') : Hom (S'.dual T) (S.dual T) where
   m := dualMap T f.p
   n := dualMap T f.n
@@ -1055,7 +1055,7 @@ def evalHom (T : Type*) [AddCommGroup T] (A : Type*) [AddCommGroup A] : A →+ (
     evalHom T A a φ = φ a := rfl
 
 /-- Biduality: evaluation is a morphism from a system to its double dual. -/
-noncomputable def System.toBidual (T : Type*) [AddCommGroup T] [DivisibleBy T ℤ]
+noncomputable def System.toBidual (T : Type*) [AddCommGroup T] [IsDivisibleBy T ℕ]
     (S : System M N P) : Hom S ((S.dual T).dual T) where
   m := evalHom T M
   n := evalHom T N

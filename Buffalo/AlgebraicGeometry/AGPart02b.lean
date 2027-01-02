@@ -214,8 +214,9 @@ correspond to the maximal ideals of `A` (the Nullstellensatz, `Buffalo.AG.Part01
 i.e. to the closed points of `Spec A` (`PrimeSpectrum.isClosed_singleton_iff_isMaximal`). -/
 @[buffalo "51wmmpHand0-25949"]
 theorem prop_25949 (A : Type) [CommRing A] [Algebra ℂ A] [Algebra.FiniteType ℂ A] :
-    Function.Bijective (fun u : A →ₐ[ℂ] ℂ => (⟨RingHom.ker u, RingHom.ker_isMaximal_of_surjective u
-      (fun c => ⟨algebraMap ℂ A c, u.commutes c⟩)⟩ : {m : Ideal A // m.IsMaximal})) ∧
+    Function.Bijective (fun u : A →ₐ[ℂ] ℂ => (⟨RingHom.ker u.toRingHom,
+      RingHom.ker_isMaximal_of_surjective u.toRingHom
+        (fun c => ⟨algebraMap ℂ A c, u.commutes c⟩)⟩ : {m : Ideal A // m.IsMaximal})) ∧
       ∀ x : PrimeSpectrum A, IsClosed ({x} : Set (PrimeSpectrum A)) ↔ x.asIdeal.IsMaximal :=
   ⟨prop_8452, isClosed_singleton_iff_isMaximal⟩
 
@@ -473,8 +474,8 @@ theorem cex_27747 (K : Type*) [Field K] :
   let R := TrivSqZeroExt K (ℕ → K)
   let fst : R →ₐ[K] K := TrivSqZeroExt.fstHom K K (ℕ → K)
   have hfs : Function.Surjective fst := fun c => ⟨TrivSqZeroExt.inl c, rfl⟩
-  have hmax : (RingHom.ker fst).IsMaximal := RingHom.ker_isMaximal_of_surjective _ hfs
-  have hall : ∀ P : Ideal R, P.IsPrime → P = RingHom.ker fst := fun P hP => by
+  have hmax : (RingHom.ker fst.toRingHom).IsMaximal := RingHom.ker_isMaximal_of_surjective _ hfs
+  have hall : ∀ P : Ideal R, P.IsPrime → P = RingHom.ker fst.toRingHom := fun P hP => by
     refine (hmax.eq_of_le hP.ne_top fun x hx => ?_).symm
     have hx0 : x.fst = 0 := hx
     have : x * x = 0 := by
@@ -531,31 +532,38 @@ algebraically closed and `A` finitely generated, these are all the maximal ideal
 (`Buffalo.AG.Part01.prop_8452`). -/
 @[buffalo "51wmmpHand0-28019"]
 theorem prop_28019 {K A : Type u} [Field K] [CommRing A] [Algebra K A] :
-    Function.Injective (fun u : A →ₐ[K] K => RingHom.ker u) ∧
-      Set.range (fun u : A →ₐ[K] K => RingHom.ker u) =
+    Function.Injective (fun u : A →ₐ[K] K => RingHom.ker u.toRingHom) ∧
+      Set.range (fun u : A →ₐ[K] K => RingHom.ker u.toRingHom) =
         {M | M.IsMaximal ∧ Function.Bijective (algebraMap K (A ⧸ M))} := by
   refine ⟨fun u v huv => ?_, ?_⟩
   · ext a
-    have h1 : a - algebraMap K A (u a) ∈ RingHom.ker u := by
-      rw [RingHom.mem_ker, map_sub, AlgHom.commutes, sub_eq_zero]; rfl
+    have h1 : a - algebraMap K A (u a) ∈ RingHom.ker u.toRingHom := by
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
+        sub_eq_zero]; rfl
     simp only at huv
-    rw [huv, RingHom.mem_ker, map_sub, AlgHom.commutes, sub_eq_zero] at h1
+    rw [huv, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+      AlgHom.commutes, sub_eq_zero] at h1
     exact h1.symm
   · ext M
     constructor
     · rintro ⟨u, rfl⟩
-      have hM := RingHom.ker_isMaximal_of_surjective u fun c => ⟨algebraMap K A c, u.commutes c⟩
-      refine ⟨hM, (algebraMap K (A ⧸ RingHom.ker u)).injective, fun x => ?_⟩
+      have hM := RingHom.ker_isMaximal_of_surjective u.toRingHom fun c =>
+        ⟨algebraMap K A c, u.commutes c⟩
+      refine ⟨hM, (algebraMap K (A ⧸ RingHom.ker u.toRingHom)).injective, fun x => ?_⟩
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
       refine ⟨u a, ?_⟩
-      rw [IsScalarTower.algebraMap_apply K A (A ⧸ RingHom.ker u), Ideal.Quotient.algebraMap_eq,
-        Ideal.Quotient.eq, RingHom.mem_ker, map_sub, AlgHom.commutes, sub_eq_zero]
+      rw [IsScalarTower.algebraMap_apply K A (A ⧸ RingHom.ker u.toRingHom),
+        Ideal.Quotient.algebraMap_eq, Ideal.Quotient.eq, RingHom.mem_ker, AlgHom.toRingHom_eq_coe,
+        AlgHom.coe_toRingHom,
+        map_sub, AlgHom.commutes, sub_eq_zero]
       rfl
     · rintro ⟨hM, hb⟩
       let e := (AlgEquiv.ofBijective (Algebra.ofId K (A ⧸ M)) hb).symm
       refine ⟨e.toAlgHom.comp (Ideal.Quotient.mkₐ K M), ?_⟩
       ext a
-      simp only [RingHom.mem_ker, AlgHom.coe_comp, Function.comp_apply, Ideal.Quotient.mkₐ_eq_mk]
+      simp only [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, AlgHom.coe_comp,
+        Function.comp_apply,
+        Ideal.Quotient.mkₐ_eq_mk]
       change e (Ideal.Quotient.mk M a) = 0 ↔ _
       rw [map_eq_zero_iff e e.injective, Ideal.Quotient.eq_zero_iff_mem]
 
@@ -564,17 +572,18 @@ theorem prop_28019 {K A : Type u} [Field K] [CommRing A] [Algebra K A] :
 algebraically closed every closed point arises (`Buffalo.AG.Part01.prop_8452`). -/
 @[buffalo "51wmmpHand0-28083"]
 theorem prop_28083 {K A : Type u} [Field K] [CommRing A] [Algebra K A] :
-    ∀ u : A →ₐ[K] K, IsClosed ({⟨RingHom.ker u, (RingHom.ker_isMaximal_of_surjective u
-      fun c => ⟨algebraMap K A c, u.commutes c⟩).isPrime⟩} : Set (PrimeSpectrum A)) :=
+    ∀ u : A →ₐ[K] K, IsClosed ({⟨RingHom.ker u.toRingHom,
+      (RingHom.ker_isMaximal_of_surjective u.toRingHom
+        fun c => ⟨algebraMap K A c, u.commutes c⟩).isPrime⟩} : Set (PrimeSpectrum A)) :=
   fun u => (isClosed_singleton_iff_isMaximal _).2
-    (RingHom.ker_isMaximal_of_surjective u fun c => ⟨algebraMap K A c, u.commutes c⟩)
+    (RingHom.ker_isMaximal_of_surjective u.toRingHom fun c => ⟨algebraMap K A c, u.commutes c⟩)
 
 /-- 51wmmpHand0-28083 (7:48:03) [prop] If moreover `k` is algebraically closed, every closed
 point of `Spec A` is the kernel of a `k`-point. -/
 @[buffalo "51wmmpHand0-28083"]
 theorem prop_28083_algClosed {K A : Type u} [Field K] [IsAlgClosed K] [CommRing A] [Algebra K A]
     [Algebra.FiniteType K A] (x : PrimeSpectrum A) (hx : IsClosed ({x} : Set (PrimeSpectrum A))) :
-    ∃ u : A →ₐ[K] K, RingHom.ker u = x.asIdeal := by
+    ∃ u : A →ₐ[K] K, RingHom.ker u.toRingHom = x.asIdeal := by
   obtain ⟨u, hu⟩ := (prop_8452 (K := K)).2 ⟨x.asIdeal, (isClosed_singleton_iff_isMaximal x).1 hx⟩
   exact ⟨u, congrArg Subtype.val hu⟩
 
@@ -738,12 +747,13 @@ theorem prop_29114 (K A : Type u) [Field K] [IsAlgClosed K] [CommRing A] [Algebr
     VeryDense (closedPoints (PrimeSpectrum A)) ∧
       Nonempty (Opens (PrimeSpectrum A) ≃o Opens (closedPoints (PrimeSpectrum A))) ∧
       (∀ x : PrimeSpectrum A, x ∈ closedPoints (PrimeSpectrum A) ↔
-        ∃ u : A →ₐ[K] K, RingHom.ker u = x.asIdeal) := by
+        ∃ u : A →ₐ[K] K, RingHom.ker u.toRingHom = x.asIdeal) := by
   refine ⟨prop_28733 K A, ⟨prop_28472 _ (prop_28733 K A)⟩, fun x => ⟨fun hx => ?_, ?_⟩⟩
   · exact prop_28083_algClosed x hx
   · rintro ⟨u, hu⟩
     have := prop_28083 (K := K) (A := A) u
-    rwa [show (⟨RingHom.ker u, _⟩ : PrimeSpectrum A) = x from PrimeSpectrum.ext hu] at this
+    rwa [show (⟨RingHom.ker u.toRingHom, _⟩ : PrimeSpectrum A) = x from
+      PrimeSpectrum.ext hu] at this
 
 /-- 51wmmpHand0-29287 (8:08:07) [rem] The topology of `Spec A` does not determine `A`: `ℤ/4` and
 `(ℤ/4)/nil` have homeomorphic spectra (`prop_23611`) but are not isomorphic, one being reduced

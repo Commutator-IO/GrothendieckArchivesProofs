@@ -189,7 +189,7 @@ lemma cf_mon {s : Exp} (hs : IsStd s) (e : Exp) :
   rw [mon, cf_mk K hs, coeff_monomial]
   by_cases h : s = e
   · simp [h]
-  · have h' : ¬ e.toF = s.toF := fun h' => h (Exp.toF_injective h'.symm)
+  · have h' : ¬ s.toF = e.toF := fun h' => h (Exp.toF_injective h')
     simp [h, h']
 
 /-! ### The monomial basis of `A` -/
@@ -889,10 +889,11 @@ theorem invariants_eq : invariants K = Submodule.span K {1, m K, n K, u K} := by
 
 /-- Reflexivity: the diagonal lies in `R`, i.e. `I_R` is in the kernel of the multiplication. -/
 theorem nagataRel_le_ker_lmul :
-    nagataRel K ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := A K)) := by
+    nagataRel K ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := A K)).toRingHom := by
   rw [nagataRel, Ideal.span_le]
   rintro _ (rfl | rfl | rfl | rfl) <;>
-    simp only [SetLike.mem_coe, RingHom.mem_ker, diag_apply, z, map_sub,
+    simp only [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
+      diag_apply, z, map_sub,
       Algebra.TensorProduct.lmul'_apply_tmul, mul_one, one_mul, sub_self]
   ring
 
@@ -929,12 +930,15 @@ lemma exists_getD {g : List ((ℕ × ℕ) × ℤ)} (hg : g ∈ genData) :
 
 /-- Symmetry: `I_R` is stable under the swap of the factors. -/
 theorem map_comm_nagataRel_le :
-    Ideal.map (Algebra.TensorProduct.comm K (A K) (A K)) (nagataRel K) ≤ nagataRel K := by
+    Ideal.map (Algebra.TensorProduct.comm K (A K) (A K)).toRingEquiv.toRingHom (nagataRel K) ≤
+      nagataRel K := by
   rw [Ideal.map_le_iff_le_comap]
   apply nagataRel_le
   intro g hg
   obtain ⟨i, hi, rfl⟩ := exists_getD hg
-  rw [Ideal.mem_comap, comm_interp]
+  rw [Ideal.mem_comap]
+  change Algebra.TensorProduct.comm K (A K) (A K) _ ∈ _
+  rw [comm_interp]
   exact mem_nagataRel_of_check K (sym_check i hi)
 
 /-! ### Transitivity, in `A ⊗ A ⊗ A` -/
@@ -1042,7 +1046,8 @@ def tgen (k : ℕ) : List ((ℕ × ℕ × ℕ) × ℤ) :=
 theorem tgen_small : ∀ k < 8, Small3 (tgen k) := by decide +kernel
 
 lemma tgen_mem {k : ℕ} (hk : k < 8) :
-    interp3 K (tgen k) ∈ Ideal.map (p₁₂ K) (nagataRel K) ⊔ Ideal.map (p₂₃ K) (nagataRel K) := by
+    interp3 K (tgen k) ∈ Ideal.map (p₁₂ K).toRingHom (nagataRel K) ⊔
+      Ideal.map (p₂₃ K).toRingHom (nagataRel K) := by
   unfold tgen
   split_ifs
   · rw [← p₁₂_interp]
@@ -1082,7 +1087,8 @@ instance (t : List ((ℕ × ℕ × ℕ) × ℤ)) (cert : List ((ℕ × ℕ × �
 
 lemma mem_sup_of_check {t : List ((ℕ × ℕ × ℕ) × ℤ)} {cert : List ((ℕ × ℕ × ℕ × ℕ) × ℤ)}
     (h : MemCheck3 t cert) :
-    interp3 K t ∈ Ideal.map (p₁₂ K) (nagataRel K) ⊔ Ideal.map (p₂₃ K) (nagataRel K) := by
+    interp3 K t ∈ Ideal.map (p₁₂ K).toRingHom (nagataRel K) ⊔
+      Ideal.map (p₂₃ K).toRingHom (nagataRel K) := by
   obtain ⟨hc, hg⟩ := h
   have := sum_eq_of_coefSum
     (fun k : ℕ × ℕ × ℕ => monB K k.1 ⊗ₜ[K] (monB K k.2.1 ⊗ₜ[K] monB K k.2.2)) _ _ hg
@@ -1118,13 +1124,15 @@ theorem trans_check :
 
 /-- Transitivity: `pr₁₃*(I_R) ⊆ pr₁₂*(I_R) + pr₂₃*(I_R)` in `A ⊗ A ⊗ A`. -/
 theorem map_p₁₃_le :
-    Ideal.map (p₁₃ K) (nagataRel K) ≤
-      Ideal.map (p₁₂ K) (nagataRel K) ⊔ Ideal.map (p₂₃ K) (nagataRel K) := by
+    Ideal.map (p₁₃ K).toRingHom (nagataRel K) ≤
+      Ideal.map (p₁₂ K).toRingHom (nagataRel K) ⊔ Ideal.map (p₂₃ K).toRingHom (nagataRel K) := by
   rw [Ideal.map_le_iff_le_comap]
   apply nagataRel_le
   intro g hg
   obtain ⟨i, hi, rfl⟩ := exists_getD hg
-  rw [Ideal.mem_comap, p₁₃_interp]
+  rw [Ideal.mem_comap]
+  change p₁₃ K (interp K (genData.getD i [])) ∈ _
+  rw [p₁₃_interp]
   exact mem_sup_of_check K (trans_check i hi)
 
 /-! ### Summary -/
@@ -1136,10 +1144,11 @@ the closed subscheme `R` of `Spec A × Spec A` of ideal `I_R = J_C + (z)`, with 
 transitive at the level of ideals), its ring of invariants is `C`, the span of `1, m, n, u`, and
 it is not effective: `I_R ≠ J_{A^R}`, as `z ∈ I_R \ J_{A^R}`. -/
 theorem nagata12_not_effective [Nontrivial K] :
-    nagataRel K ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := A K)) ∧
-      Ideal.map (Algebra.TensorProduct.comm K (A K) (A K)) (nagataRel K) ≤ nagataRel K ∧
-      Ideal.map (p₁₃ K) (nagataRel K) ≤
-        Ideal.map (p₁₂ K) (nagataRel K) ⊔ Ideal.map (p₂₃ K) (nagataRel K) ∧
+    nagataRel K ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := A K)).toRingHom ∧
+      Ideal.map (Algebra.TensorProduct.comm K (A K) (A K)).toRingEquiv.toRingHom (nagataRel K) ≤
+        nagataRel K ∧
+      Ideal.map (p₁₃ K).toRingHom (nagataRel K) ≤
+        Ideal.map (p₁₂ K).toRingHom (nagataRel K) ⊔ Ideal.map (p₂₃ K).toRingHom (nagataRel K) ∧
       invariants K = Submodule.span K {1, m K, n K, u K} ∧
       z K ∈ nagataRel K ∧ z K ∉ invariantIdeal K ∧
       invariantIdeal K ≠ nagataRel K :=

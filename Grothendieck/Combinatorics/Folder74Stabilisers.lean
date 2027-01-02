@@ -232,6 +232,7 @@ theorem card_famOn_le (f : Fin 2) : Nat.card (famOn f) ≤ 6 := by
   have hm : Injective m := fun g h e => Subtype.ext (by
     have e' := resHom_injective (congrArg Subtype.val e)
     exact congrArg (fun s : symOn X₀ => s.val) e')
+  have : Finite (Ψ.comp (ι f)).range := Finite.of_equiv _ (MonoidHom.ofInjective hinj).toEquiv
   have := Nat.card_le_card_of_injective m hm
   rwa [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, card_perm3] at this
 

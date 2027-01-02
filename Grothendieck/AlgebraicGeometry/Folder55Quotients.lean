@@ -447,11 +447,11 @@ theorem stalkEquivO_germ {x : Xsp} {U : Opens Xsp} (hx : x ∈ U) (s : (Opre κ 
 variable {κ ε ι} in
 /-- **The stalk `𝒥_x` in Mathlib's stalk `𝒪_x`**: the germs of the sections of `𝒥`. -/
 noncomputable def Jgerm (x : Xsp) : Ideal ((Opre κ ε ι).stalk x) :=
-  (Jst 𝒥 x).comap (stalkEquivO κ ε ι x)
+  (Jst 𝒥 x).comap (stalkEquivO κ ε ι x).toRingHom
 
 variable {κ ε ι} in
 instance (x : Xsp) : (Jgerm 𝒥 x).IsTwoSided :=
-  inferInstanceAs ((Jst 𝒥 x).comap (stalkEquivO κ ε ι x)).IsTwoSided
+  inferInstanceAs ((Jst 𝒥 x).comap (stalkEquivO κ ε ι x).toRingHom).IsTwoSided
 
 variable {κ ε ι} in
 theorem mem_Jgerm {x : Xsp} {g : (Opre κ ε ι).stalk x} :
@@ -750,7 +750,7 @@ rings `F` which kills `𝒥` factors uniquely through it. -/
 theorem quotMap_universal :
     ∃! ψ : Qpre 𝒥 ⟶ F.obj, quotMap 𝒥 ≫ ψ = φ := by
   refine ⟨descQ 𝒥 hφ, ?_, fun ψ hψ => ?_⟩
-  · ext U a
+  · ext ⟨U⟩ a
     refine (isLiftQ_liftQ 𝒥 hφ _).unique 𝒥 hφ fun x => ⟨U, le_rfl, x.property, a, fun _ => rfl, ?_⟩
     rw [show (homOfLE (le_refl U)) = 𝟙 U from rfl, op_id, F.obj.map_id]
     rfl

@@ -229,7 +229,7 @@ theorem det_pi_basis {ι : I → Type*} [∀ i, Fintype (ι i)] [∀ i, Decidabl
   · rw [Basis.det_apply, ← Matrix.det_submatrix_equiv_self (sigmaSubtype i).symm]
     congr 1
     ext x y
-    simp [Matrix.toSquareBlock, Matrix.toSquareBlockProp, sigmaSubtype]
+    simp [Matrix.toSquareBlock, Matrix.toBlock, sigmaSubtype]
 
 variable (d : I → ℕ) {n : ℕ}
 

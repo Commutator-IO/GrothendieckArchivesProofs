@@ -70,7 +70,7 @@ theorem exists_one_tmul_of_fixed {V : Type u} [AddCommGroup V] [Module k V] (z :
       rw [LinearMap.rTensor_tmul, Algebra.TensorProduct.basis_repr_tmul,
         Algebra.TensorProduct.basis_repr_tmul]
       simp
-    | add x y hx hy => simp only [map_add, Finsupp.add_apply, hx, hy]
+    | add x y hx hy => simp only [map_add, add_apply, hx, hy]
   have h2 : ∀ i, ∃ c : k, algebraMap k Ω c = B.repr z i := fun i ↦
     (InfiniteGalois.mem_range_algebraMap_iff_fixed _).2 fun σ ↦ by rw [← h1, hz]
   choose c hc using h2
@@ -191,7 +191,7 @@ theorem exists_bialgHom_of_equivariant [IsGalois k Ω]
     ∃! f : H →ₐc[k] H', (Bialgebra.TensorProduct.map (BialgHom.id Ω Ω) f).mapGroupLike = m := by
   let F : Ω ⊗[k] H →ₐc[Ω] Ω ⊗[k] H' :=
     (MonoidAlgebra.liftGroupLikeBialgHom.comp (MonoidAlgebra.mapDomainBialgHom Ω m)).comp
-      (TauCeti.GroupLike.evaluationBialgEquiv Ω (Ω ⊗[k] H) hH).symm
+      (TauCeti.GroupLike.evaluationBialgEquiv Ω (Ω ⊗[k] H) hH).symm.toBialgHom
   have h1 : ∀ x : Characters k Ω H, F x.val = (m x).val := fun x ↦ by
     have h2 : (TauCeti.GroupLike.evaluationBialgEquiv Ω (Ω ⊗[k] H) hH).symm x.val =
         MonoidAlgebra.single x 1 := by

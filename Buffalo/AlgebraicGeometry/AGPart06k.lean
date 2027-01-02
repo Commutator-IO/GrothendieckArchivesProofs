@@ -94,6 +94,18 @@ theorem gradedToRees_X (i : Fin 2) :
     gradedToRees k (X i) = monomialDegreeOne (X_mem_originIdeal k i) :=
   toRees_X i
 
+private theorem X_mem_irrelevant (i : Fin 2) :
+    (X i : planeRing k) ∈ (HomogeneousIdeal.irrelevant (gr k 1)).toIdeal :=
+  (HomogeneousIdeal.mem_irrelevant_iff (gr k 1) _).2
+    ((GradedRing.proj_apply (gr k 1) 0 _).trans
+      (DirectSum.decompose_of_mem_ne (gr k 1) (X_mem_gr i) one_ne_zero))
+
+private theorem monomialDegreeOne_mem_map (i : Fin 2) :
+    monomialDegreeOne (X_mem_originIdeal k i) ∈
+      (HomogeneousIdeal.irrelevant (gr k 1)).toIdeal.map (gradedToRees k).toRingHom := by
+  have h := Ideal.mem_map_of_mem (gradedToRees k).toRingHom (X_mem_irrelevant (k := k) i)
+  rwa [GradedRingHom.coe_toRingHom, gradedToRees_X] at h
+
 theorem irrelevant_le_map_gradedToRees : HomogeneousIdeal.irrelevant (grade (originIdeal k)) ≤
     (HomogeneousIdeal.irrelevant (gr k 1)).map (gradedToRees k) := by
   refine toIdeal_le_toIdeal_iff.1 ?_
@@ -101,12 +113,7 @@ theorem irrelevant_le_map_gradedToRees : HomogeneousIdeal.irrelevant (grade (ori
     (s := fun i : Fin 2 => (X i : planeRing k)) rfl]
   refine Ideal.span_le.2 ?_
   rintro _ ⟨i, rfl⟩
-  have h : (X i : planeRing k) ∈ (HomogeneousIdeal.irrelevant (gr k 1)).toIdeal :=
-    (HomogeneousIdeal.mem_irrelevant_iff (gr k 1) _).2
-      ((GradedRing.proj_apply (gr k 1) 0 _).trans
-        (DirectSum.decompose_of_mem_ne (gr k 1) (X_mem_gr i) one_ne_zero))
-  exact (congrArg (· ∈ (HomogeneousIdeal.irrelevant (gr k 1)).toIdeal.map (gradedToRees k))
-    (gradedToRees_X i)).mp (Ideal.mem_map_of_mem (gradedToRees k) h)
+  exact monomialDegreeOne_mem_map i
 
 variable (k) in
 /-- The morphism from the blow-up to the projective line, `(x, y) ↦ (x : y)` outside the

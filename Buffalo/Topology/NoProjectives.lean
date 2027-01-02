@@ -111,7 +111,7 @@ lemma isIso_st_zOfHom (V : Opens X) {x : X} (hx : x ∈ V) : IsIso ((st x).map (
 /-- For `U` connected and not contained in `V`, the image of `ℤ_V(U) → ℤ(U)` is zero. -/
 lemma zOfHom_app_eq_zero (V : Opens X) {U : Opens X} (hU : IsPreconnected (U : Set X))
     (hUV : ¬ U ≤ V) (t : (zOf V).obj.obj (op U)) : (zOfHom V).hom.app (op U) t = 0 := by
-  obtain ⟨y, hy, hyV⟩ := IsConcreteLE.not_le_iff_exists.1 hUV
+  obtain ⟨y, hy, hyV⟩ := not_le_iff_exists_mem_notMem.1 hUV
   refine intSheaf_eq_zero hU _ hy ?_
   have : Subsingleton ((st y).obj (zOf V)) :=
     AddCommGrpCat.subsingleton_of_isZero (isZero_st_lowerShriek V _ hyV)

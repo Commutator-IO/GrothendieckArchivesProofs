@@ -172,7 +172,7 @@ theorem mk8_inj [Nontrivial R] {p a₁ a₂ a₁₂ a₃ a₁₃ a₂₃ w p' a�
         (k, 0) = (tBasis b₁ c₁ b₂ c₂).repr X k ∧
       ((tBasis b₁ c₁ b₂ c₂).tensorProduct (qBasis b₃ c₃)).repr (X ⊗ₜ[R] 1 + Y ⊗ₜ[R] U b₃ c₃)
         (k, 1) = (tBasis b₁ c₁ b₂ c₂).repr Y k := by
-    rw [map_add, Finsupp.add_apply, Finsupp.add_apply]
+    rw [map_add, add_apply, add_apply]
     simp only [Module.Basis.tensorProduct_repr_tmul_apply, qBasis_repr_one, qBasis_repr_U]
     constructor <;> simp
   have e0 (k : Fin 2 × Fin 2) := (key _ _ k).1.symm.trans

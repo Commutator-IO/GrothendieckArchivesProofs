@@ -238,11 +238,10 @@ theorem integrable_iff [Fintype n] (ω : Derivation k₀ K K → Matrix n n K) :
   constructor
   · intro h X Y
     have hz : (ω Y).map X - (ω X).map Y - ω ⁅X, Y⁆ + ⁅ω X, ω Y⁆ = 0 := by
-      apply Matrix.toLin'.injective
-      refine LinearMap.ext fun v => ?_
+      refine Matrix.mulVec_injective (funext fun v => ?_)
       have := curvature_eq ω X Y v
       rw [h X Y v, sub_self] at this
-      rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply, this]
+      exact this.symm.trans (Matrix.zero_mulVec v).symm
     rw [← sub_eq_zero, ← hz]
     abel
   · intro h X Y v

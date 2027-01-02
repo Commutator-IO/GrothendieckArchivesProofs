@@ -248,7 +248,7 @@ theorem sheaf_hom_ext_stalks {F G : TopCat.Sheaf (Type u) X} (u v : F ⟶ G) :
       (TopCat.Presheaf.stalkFunctor (Type u) x).map v.hom := by
   refine ⟨fun h _ => h ▸ rfl, fun h => ?_⟩
   apply (TopCat.Sheaf.forget (Type u) X).map_injective
-  ext U s
+  ext ⟨U⟩ s
   apply TopCat.Presheaf.section_ext G U
   intro x hx
   have hu := TopCat.Presheaf.stalkFunctor_map_germ_apply U x hx u.hom s

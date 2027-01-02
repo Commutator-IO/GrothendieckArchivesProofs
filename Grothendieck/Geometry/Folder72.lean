@@ -1179,7 +1179,8 @@ lemma isBasisFam_of_tri {m : ℕ} (b : Basis (Fin m) k M) (v : Fin m → M)
 
 lemma single_apply_fin {m : ℕ} (i j : Fin m) (c : k) :
     Finsupp.single i c j = if (i : ℕ) = j then c else 0 := by
-  simp [Finsupp.single_apply, Fin.ext_iff]
+  rw [Finsupp.single_apply]
+  exact if_congr (eq_comm.trans Fin.ext_iff) rfl rfl
 
 /-- (B̄) ⇒ (Ā). -/
 theorem condA_of_condB {n : ℕ} (hB : CondB n a a' s0) : CondA n a a' s0 := by
@@ -1205,8 +1206,8 @@ theorem condA_of_condB {n : ℕ} (hB : CondB n a a' s0) : CondA n a a' s0 := by
         simp only [ite_eq_right_iff]; omega
       | succ j ih =>
         intro hj i hi
-        rw [sv_succ, map_add, map_smul, hra j (by omega), Finsupp.add_apply,
-          ih (by omega) i (by omega), Finsupp.smul_apply, single_apply_fin]
+        rw [sv_succ, map_add, map_smul, hra j (by omega), add_apply,
+          ih (by omega) i (by omega), smul_apply, single_apply_fin]
         split_ifs with h
         · simp at h; omega
         · simp
@@ -1217,8 +1218,8 @@ theorem condA_of_condB {n : ℕ} (hB : CondB n a a' s0) : CondA n a a' s0 := by
         from rfl, bas_repr hbas]
       simp
     · simp only
-      rw [sv_succ, map_add, map_smul, hra j (by omega), Finsupp.add_apply,
-        hlow j (by omega) ⟨j + 1, hj⟩ (by simp), Finsupp.smul_apply, Finsupp.single_eq_same,
+      rw [sv_succ, map_add, map_smul, hra j (by omega), add_apply,
+        hlow j (by omega) ⟨j + 1, hj⟩ (by simp), smul_apply, Finsupp.single_eq_same,
         zero_add, smul_eq_mul, mul_one, hd j (by omega)]
       exact isUnit_ν_of_le hν j (by omega)
 
@@ -1234,7 +1235,7 @@ theorem condB_of_condA {n : ℕ} (hA : CondA n a a' s0) : CondB n a a' s0 := by
     intro i hi l
     have h := congrArg (fun x => b.repr x l) (show a' i (sv a a' s0 i) • a i =
       sv a a' s0 (i + 1) - sv a a' s0 i by rw [sv_succ]; abel)
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, map_sub, Finsupp.sub_apply,
+    simp only [map_smul, smul_apply, smul_eq_mul, map_sub, sub_apply,
       hsv (i + 1) (by omega), hsv i (by omega), single_apply_fin] at h
     rw [h]; simp [eq_comm]
   have hdu : ∀ i ≤ n, IsUnit (a' i (sv a a' s0 i)) := by
@@ -1257,7 +1258,7 @@ theorem condB_of_condA {n : ℕ} (hA : CondA n a a' s0) : CondB n a a' s0 := by
   have hcancel : ∀ i (hi : i ≤ n) (c : k), c • a i = 0 → c = 0 := by
     intro i hi c h
     have := congrArg (fun x => b.repr x ⟨i + 1, by omega⟩) h
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, map_zero, Finsupp.coe_zero,
+    simp only [map_smul, smul_apply, smul_eq_mul, map_zero, FunLike.coe_zero,
       Pi.zero_apply] at this
     exact (hdiag i hi).mul_left_eq_zero.1 this
   have h11 : ∀ i, 1 ≤ i → i ≤ n → a' i s0 = 0 := by
@@ -1276,13 +1277,13 @@ theorem condB_of_condA {n : ℕ} (hA : CondA n a a' s0) : CondB n a a' s0 := by
     intro i j hij hj
     constructor
     · have h := congrArg (fun x => b.repr x ⟨j + 1, by omega⟩) (hcomm i j hij hj (sv a a' s0 i))
-      simp only [map_smul, Finsupp.smul_apply, smul_eq_mul,
+      simp only [map_smul, smul_apply, smul_eq_mul,
         hoff i (by omega) ⟨j + 1, by omega⟩ (by simp; omega) (by simp; omega), mul_zero] at h
       have h' := h.symm
       rw [mul_assoc] at h'
       exact (hdiag j hj).mul_left_eq_zero.1 ((hdu i (by omega)).mul_right_eq_zero.1 h')
     · have h := congrArg (fun x => b.repr x ⟨i + 1, by omega⟩) (hcomm i j hij hj (sv a a' s0 j))
-      simp only [map_smul, Finsupp.smul_apply, smul_eq_mul,
+      simp only [map_smul, smul_apply, smul_eq_mul,
         hoff j hj ⟨i + 1, by omega⟩ (by simp; omega) (by simp; omega), mul_zero] at h
       rw [mul_assoc] at h
       exact (hdiag i (by omega)).mul_left_eq_zero.1 ((hdu j hj).mul_right_eq_zero.1 h)
@@ -1389,7 +1390,7 @@ theorem pinned_classification {n : ℕ} (hB : CondB n a a' s0) (h0 : a' 0 s0 = 1
   refine ⟨b.equivFun, hφ ⟨0, by omega⟩, fun i hi => b.ext fun j => ?_⟩
   have hai : b.equivFun (a i) = (e n (i + 1) : Fin (n + 2) → k) := hφ ⟨i + 1, by omega⟩
   rw [show b j = av a s0 j from bas_apply hbas j]
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply]
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply]
   rw [ps_apply, map_add, map_smul, hφ, hai, τ_apply]
   congr 2
   obtain ⟨j, hj⟩ := j
@@ -1462,7 +1463,7 @@ theorem invariants_eq {M₂ : Type*} [AddCommGroup M₂] [Module k M₂] {b : �
   have hcancel : ∀ i ≤ n, ∀ c c' : k, c • b i = c' • b i → c = c' := by
     intro i hi c c' h
     have := congrArg (fun x => (bas hB₂.2.2.1).repr x ⟨i + 1, by omega⟩) h
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul] at this
+    simp only [map_smul, smul_apply, smul_eq_mul] at this
     rwa [show b i = av b t0 ((⟨i + 1, by omega⟩ : Fin (n + 2)) : ℕ) from rfl, bas_repr,
       Finsupp.single_eq_same, mul_one, mul_one] at this
   have hτ : ∀ i ≤ n, ∀ x, φ (ps a a' i x) = ps b b' i (φ x) := fun i hi x =>
@@ -1681,7 +1682,7 @@ theorem condB'_iff_of_basis {v : M} (hv : IsBasisFam k (fun j : Fin (n + 2) => a
     rw [map_sum, Fin.sum_univ_succ, Finset.sum_eq_zero fun i _ => by
       rw [map_smul, show av a s0 (i.succ : ℕ) = a i from rfl, Basis.coord_apply,
         hφa i (by omega), Finsupp.single_eq_of_ne' (Fin.ne_of_val_ne (by simp)), smul_zero]] at h
-    rw [Basis.coord_apply, Basis.coord_apply, hv0, add_zero, map_smul, Finsupp.smul_apply,
+    rw [Basis.coord_apply, Basis.coord_apply, hv0, add_zero, map_smul, smul_apply,
       smul_eq_mul, Finsupp.single_eq_same, Fin.val_zero] at h
     exact .of_mul_eq_one_right _ h
   · rintro ⟨h11, h0, hφ⟩
@@ -1822,6 +1823,7 @@ theorem surjective_of_strict [Module.IsReflexive k M]
       show a' j = (b j : Module.Dual k M) by simp [b, Basis.span_apply],
       Submodule.projectionOnto_apply_left, Basis.coord_apply, Basis.repr_self,
       Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   exact fun y => ⟨∑ i, y i • x i, funext fun j => by simp [hx]⟩
 
 /-- **Local existence of the start vector, with the page's « strictement libre »**: over a

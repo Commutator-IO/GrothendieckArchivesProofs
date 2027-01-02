@@ -1004,9 +1004,9 @@ def incl : Qp.{u} ⟶ yoneda.obj (Yc none) where
 abbrev Idx : Type u := ULift.{u} ℕ
 
 instance : IsFiltered Idx.{u} := by
-  have : IsDirected Idx.{u} (· ≤ ·) :=
+  have : IsDirectedOrder Idx.{u} :=
     ⟨fun a b => ⟨⟨max a.down b.down⟩, le_max_left a.down _, le_max_right _ b.down⟩⟩
-  exact isFiltered_of_directed_le_nonempty _
+  infer_instance
 
 abbrev Fd : Idx.{u} ⥤ CatY.{u} where
   obj n := Yc (some n.down)

@@ -387,7 +387,7 @@ theorem page137 (hN : 𝔪 ^ (N + 1) = ⊥) {f g : MvPolynomial σ A}
     (l : σ → A) (hl : ∀ i, l i ∈ 𝔪) : MvPolynomial.eval l f = MvPolynomial.eval l g := by
   rw [← sub_eq_zero, ← map_sub, page137_boxed hN _ l hl]
   refine Finset.sum_eq_zero fun p hp => ?_
-  rw [AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, hfg p (Finset.mem_filter.1 hp).2, sub_self,
+  rw [AddMonoidAlgebra.coeff_sub, sub_apply, hfg p (Finset.mem_filter.1 hp).2, sub_self,
     zero_mul]
 
 /-- **Page 137**, for the page's power series: two polynomials with the same terms of total

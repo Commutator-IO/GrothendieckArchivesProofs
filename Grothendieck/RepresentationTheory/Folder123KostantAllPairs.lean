@@ -89,7 +89,7 @@ theorem opposite_rotate (hc : ∀ i, c i ≠ 0) (s : Fin (m + 1)) (W : Submodule
     refine opposite (fun i => c (i + s)) (fun i => hc _) (W.map (e : _ →ₗ[ℂ] _)) k
       (by rw [LinearEquiv.finrank_map_eq, hW]) ?_ _ ⟨v, hv, he v⟩ h0
     rintro _ ⟨w, hw, rfl⟩
-    exact ⟨_, hE w hw, by simp only [LinearEquiv.coe_coe, he, cyclicElement_mulVec_rotate]⟩
+    exact ⟨_, hE w hw, by simp only [LinearEquiv.coe_toLinearMap, he, cyclicElement_mulVec_rotate]⟩
   funext j
   simpa using congrFun hrot (j - s)
 

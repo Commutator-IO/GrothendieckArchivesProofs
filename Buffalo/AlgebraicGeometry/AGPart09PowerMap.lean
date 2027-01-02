@@ -140,7 +140,7 @@ theorem cex_21857_flat (R : Type*) [CommRing R] [Nontrivial R] (n : ℕ) (hn : 0
   · intro a ha i
     ext q
     have h := congrArg (fun x : R[T;T⁻¹] => x.coeff (n * q + (i : ℕ))) ha
-    simp only [v, coeff_sum, Finsupp.finsetSum_apply, coeff_powerMap_mul_single,
+    simp only [v, coeff_sum, sum_apply, coeff_powerMap_mul_single,
       Finset.sum_ite_eq, Finset.mem_univ, ite_true] at h
     exact h
   · intro x

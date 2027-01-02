@@ -152,7 +152,7 @@ noncomputable def lagMap (Q : QuadraticForm R M) (hQ : Function.Bijective Q.pola
 
 theorem polar_lagMap (Q : QuadraticForm R M) (hQ : Function.Bijective Q.polarBilin)
     (β : LinearMap.BilinMap R M R) (y x : M) : polar Q (lagMap Q hQ β y) x = -β y x := by
-  rw [← polarEquiv_apply Q hQ, lagMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [← polarEquiv_apply Q hQ, lagMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply]
   rfl
 
@@ -192,7 +192,7 @@ noncomputable def hyperbolicOfBilinLift (Q : QuadraticForm R M)
     set y := (polarEquiv Q hQ).symm f
     set gy := lagMap Q hQ β y
     change Q (x + y + gy) + (-Q) (x + gy) = f x
-    rw [neg_apply, show x + y + gy = (x + gy) + y by abel, quadratic_add,
+    rw [_root_.neg_apply, show x + y + gy = (x + gy) + y by abel, quadratic_add,
       polar_add_left, polar_lagMap, hβ, hf, polarEquiv_apply, polar_comm Q x y]
     ring
 

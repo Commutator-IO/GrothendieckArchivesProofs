@@ -92,7 +92,7 @@ theorem universallyInjective_of_isUniversalEffectiveEpi {X U : AffineScheme.{u}}
         (TensorProduct.lid Γ(X.obj, ⊤) Q).toLinearMap := by
     ext q
     simp
-  rw [hfac, LinearMap.coe_comp, LinearEquiv.coe_coe]
+  rw [hfac, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap]
   exact hmk.comp (TensorProduct.lid Γ(X.obj, ⊤) Q).injective
 
 /-- **Theorems A and B of the note on quasi-coherent descent, affine case, for modules.** A

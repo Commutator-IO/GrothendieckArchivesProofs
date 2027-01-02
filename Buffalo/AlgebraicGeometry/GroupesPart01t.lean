@@ -283,7 +283,8 @@ theorem bcP_comp (φ : E →ₐ[k] B) {n : ℕ} (p : (Fin n → k) →ₗ[k] N) 
   | tmul x y =>
     have : φ ∘ TensorProduct.piScalarRight k E E (Fin n) (x ⊗ₜ y) =
         TensorProduct.piScalarRight k B B (Fin n) (φ x ⊗ₜ y) := by ext a; simp
-    simp only [bcP, LinearMap.comp_apply, LinearEquiv.coe_coe, this, LinearEquiv.symm_apply_apply]
+    simp only [bcP, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, this,
+      LinearEquiv.symm_apply_apply]
     simp
   | add x y hx hy =>
     have : φ ∘ TensorProduct.piScalarRight k E E (Fin n) (x + y) =
@@ -358,7 +359,7 @@ def conjGL : Matrix.GeneralLinearGroup n R →* PGLpt n R where
       map_add' X Y := by rw [mul_add, add_mul]
       map_smul' a X := by simp
       left_inv X := by simp [mul_assoc]
-      right_inv X := by simp [mul_assoc] } (by simp) (fun X Y ↦ by simp [mul_assoc])
+      right_inv X := by simp [mul_assoc] } (fun X Y ↦ by simp [mul_assoc])
   map_one' := by ext1 X; simp
   map_mul' g h := by ext1 X; simp [mul_assoc]
 

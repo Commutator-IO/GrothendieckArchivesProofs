@@ -41,7 +41,7 @@ def CptSupp (U : Opens X) : Submodule ℝ C(X, ℝ) where
   carrier := {f | HasCompactSupport f ∧ tsupport f ⊆ U}
   zero_mem' := by
     refine ⟨HasCompactSupport.zero, ?_⟩
-    rw [ContinuousMap.coe_zero, tsupport_zero]
+    rw [FunLike.coe_zero, tsupport_zero]
     exact empty_subset _
   add_mem' := fun {f g} hf hg => ⟨hf.1.add hg.1,
     (tsupport_add f g).trans (union_subset hf.2 hg.2)⟩
@@ -105,8 +105,8 @@ lemma exists_partition [T2Space X] [LocallyCompactSpace X] (hK : IsCompact K)
 lemma Partition.sum_mul (P : Partition U K) {f : C(X, ℝ)} (hf : tsupport f ⊆ K) :
     ∑ k, P.φ k * f = f := by
   ext x
-  rw [ContinuousMap.sum_apply]
-  simp only [ContinuousMap.mul_apply]
+  rw [sum_apply]
+  simp only [mul_apply]
   rw [← Finset.sum_mul]
   by_cases hx : x ∈ K
   · rw [P.sum_eq x hx, one_mul]
@@ -209,7 +209,7 @@ lemma glueLin_isRadon : IsRadon (glueLin hs) := by
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
   rw [ev_eq s (mul_mem_cptSupp (P.mem k) _)]
   refine hM k _ (tsupport_mul_subset_left (f := P.φ k) (g := f.val)) c fun x => ?_
-  rw [ContinuousMap.mul_apply, abs_mul]
+  rw [mul_apply, abs_mul]
   exact (mul_le_of_le_one_left (abs_nonneg _) (P.le_one k x)).trans (hc x)
 
 lemma glueLin_of_mem {i : ι} (f : CptSupp (U i)) :

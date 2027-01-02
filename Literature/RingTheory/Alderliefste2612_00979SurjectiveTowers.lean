@@ -171,7 +171,7 @@ lemma ker_le_ker_sup {F' : V →ₗ[A] M'} {F : V →ₗ[A] M} {τ : M' →ₗ[A
       ← LinearMap.comp_apply, h]
     exact hv
   obtain ⟨w, hw, hwv⟩ := h1
-  refine (add_sub_cancel w v) ▸ add_mem (mem_sup_right hw) (mem_sup_left ?_)
+  refine (add_sub_cancel w v) ▸ add_mem (Submodule.mem_sup_right hw) (Submodule.mem_sup_left ?_)
   rw [mem_ker, map_sub, hwv, sub_self]
 
 /-- From the kernel of a padded cover to `p + q` relations modulo `J`: if
@@ -200,7 +200,7 @@ lemma range_sup_le_of_sub_mem {a b : V →ₗ[A] W} {U : Submodule A W}
   refine sup_le ?_ le_sup_right
   rintro _ ⟨x, rfl⟩
   exact (sub_add_cancel (a x) (b x)) ▸
-    add_mem (mem_sup_right (h x)) (mem_sup_left (mem_range_self b x))
+    add_mem (Submodule.mem_sup_right (h x)) (Submodule.mem_sup_left (mem_range_self b x))
 
 end Submodules
 
@@ -232,7 +232,7 @@ lemma isLimComplete_of_free {J : ℕ → Ideal A} (hA : IsLimComplete J A) [Modu
   let b := Module.Free.chooseBasis A V
   have hc : ∀ i n, b.repr (v (n + 1)) i - b.repr (v n) i ∈ J n • (⊤ : Submodule A A) := by
     intro i n
-    rw [smul_eq_mul, Ideal.mul_top, ← Finsupp.sub_apply, ← map_sub]
+    rw [smul_eq_mul, Ideal.mul_top, ← sub_apply, ← map_sub]
     exact coord_mem_of_mem_smul_top b (hv n) i
   choose y hy using fun i => hA (fun n => b.repr (v n) i) (hc i)
   refine ⟨b.equivFun.symm y, fun n => mem_smul_top_of_coord b _ fun i => ?_⟩
@@ -240,7 +240,7 @@ lemma isLimComplete_of_free {J : ℕ → Ideal A} (hA : IsLimComplete J A) [Modu
   rw [smul_eq_mul, Ideal.mul_top] at this
   have hx : b.repr (b.equivFun.symm y) i = y i := by
     rw [← b.equivFun_apply, LinearEquiv.apply_symm_apply]
-  rwa [map_sub, Finsupp.sub_apply, hx]
+  rwa [map_sub, sub_apply, hx]
 
 /-- Limits of linear maps from a finite free module. -/
 lemma exists_limit_linearMap {J : ℕ → Ideal A} (hV : IsLimComplete J V) [Module.Free A P]
@@ -473,7 +473,7 @@ theorem exists_adic_covers (I : Ideal A) [IsPrecomplete I A] (τ : ∀ n, M (n +
         have hm : m - F (n + 1) v ∈ ker (τ n) := by
           rw [mem_ker, map_sub, ← LinearMap.comp_apply, hFτ, hv, sub_self]
         exact (sub_add_cancel m (F (n + 1) v)) ▸
-          add_mem (mem_sup_right hm) (mem_sup_left (mem_range_self _ v))
+          add_mem (Submodule.mem_sup_right hm) (Submodule.mem_sup_left (mem_range_self _ v))
       have hle : I ^ (n + 1) * I ^ (n + 1) ≤ I ^ (n + 1 + 1) := by
         rw [← pow_add]; exact Ideal.pow_le_pow_right (by omega)
       have h2 := sup_mul_smul_eq_top h1 h1

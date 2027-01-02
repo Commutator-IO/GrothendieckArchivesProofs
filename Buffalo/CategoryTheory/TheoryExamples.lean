@@ -112,7 +112,9 @@ theorem localizationTop_isGroupoid :
   · rintro ⟨i⟩
     exact hG i
   · rintro ⟨x⟩
-    obtain ⟨i, rfl⟩ := (Localization.Construction.objEquiv (⊤ : MorphismProperty I)).surjective x
+    obtain ⟨i, hi⟩ := (Localization.Construction.objEquiv (⊤ : MorphismProperty I)).surjective x
+    rw [Localization.Construction.objEquiv_apply] at hi
+    subst hi
     exact congrArg (mapConnectedComponents (⊤ : MorphismProperty I).Q) (hG i)
 
 end Groupoid

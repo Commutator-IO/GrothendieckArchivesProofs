@@ -6,7 +6,7 @@ Authors: Michel Hua
 module
 
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Coinvariants.ShortExact
-public import TauCeti.Algebra.AlgebraicGroup.Solvable.UnipotentRadical
+public import TauCeti.Algebra.AlgebraicGroup.Solvable.UnipotentRadical.Basic
 public import TauCeti.Algebra.AlgebraicGroup.Semisimple.RadicalQuotient
 import TauCeti.Algebra.AlgebraicGroup.Connected.AlgebraicallyClosed
 import TauCeti.Algebra.AlgebraicGroup.Smooth.GeometricallyReduced

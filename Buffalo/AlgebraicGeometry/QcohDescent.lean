@@ -115,7 +115,7 @@ noncomputable def pullLeft (g : B ⊗[A] M →ₗ[B] B ⊗[A] N) :
 lemma pullRight_tmul (g : B ⊗[A] M →ₗ[B] B ⊗[A] N) (b₁ b₂ : B) (m : M) :
     pullRight g ((b₁ ⊗ₜ b₂) ⊗ₜ m) = (b₁ ⊗ₜ[A] b₂) • coface₂ A B N (g (1 ⊗ₜ m)) := by
   have : b₂ ⊗ₜ[A] m = b₂ • ((1 : B) ⊗ₜ[A] m) := by rw [smul_tmul', smul_eq_mul, mul_one]
-  simp only [pullRight, LinearMap.comp_apply, LinearEquiv.coe_coe, assoc_tmul,
+  simp only [pullRight, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, assoc_tmul,
     LinearMap.lTensor_tmul, LinearMap.restrictScalars_apply, this, map_smul]
   generalize g (1 ⊗ₜ m) = x
   induction x with
@@ -125,7 +125,7 @@ lemma pullRight_tmul (g : B ⊗[A] M →ₗ[B] B ⊗[A] N) (b₁ b₂ : B) (m : 
 
 lemma pullLeft_tmul (g : B ⊗[A] M →ₗ[B] B ⊗[A] N) (b₁ b₂ : B) (m : M) :
     pullLeft g ((b₁ ⊗ₜ b₂) ⊗ₜ m) = (b₁ ⊗ₜ[A] b₂) • coface₁ A B N (g (1 ⊗ₜ m)) := by
-  simp only [pullLeft, LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_coe,
+  simp only [pullLeft, LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
     TensorProduct.comm_tmul, pullRight_tmul]
   generalize g (1 ⊗ₜ m) = x
   induction x with

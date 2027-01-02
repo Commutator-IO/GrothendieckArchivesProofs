@@ -250,11 +250,13 @@ theorem mem_span_of_triPoly_mul_mem {S : Set ι} {α : ι} (hS : ∀ β ∈ S, �
   let J : Ideal (MvPolynomial {β // β ≠ α} R) := Ideal.span (c '' S)
   have hJ (y : MvPolynomial ι R) : y ∈ Ideal.span ((fun β ↦ triPoly R β (G β)) '' S) ↔
       (splitVar R α y).map (Ideal.Quotient.mk J) = 0 := by
-    have e : (Ideal.span ((fun β ↦ triPoly R β (G β)) '' S)).map (splitVar R α) =
+    have e : (Ideal.span ((fun β ↦ triPoly R β (G β)) '' S)).map
+        (RingHomClass.toRingHom (splitVar R α)) =
         J.map Polynomial.C := by
       rw [Ideal.map_span, Ideal.map_span, Set.image_image, Set.image_image]
       exact congrArg _ (Set.image_congr hc)
-    rw [← Ideal.comap_map_of_bijective (splitVar R α) (splitVar R α).bijective
+    rw [← Ideal.comap_map_of_bijective (RingHomClass.toRingHom (splitVar R α))
+      (splitVar R α).bijective
       (I := Ideal.span ((fun β ↦ triPoly R β (G β)) '' S)), Ideal.mem_comap, e, Ideal.mem_map_C_iff]
     exact ⟨fun h ↦ AddMonoidAlgebra.ext <| Finsupp.ext fun n ↦ by
         simpa [Ideal.Quotient.eq_zero_iff_mem] using h n,
@@ -408,7 +410,8 @@ variable [Algebra.IsAlgebraic k K] [WellFoundedLT ι]
 @[montpellier "23, 62"]
 theorem exists_triangular_presentation :
     ∃ G : ∀ α : ι, Polynomial (MvPolynomial {β // β < α} k), (∀ α, (G α).Monic) ∧
-      RingHom.ker (aeval (R := k) x) = Ideal.span (Set.range fun α ↦ triPoly k α (G α)) := by
+      RingHom.ker (RingHomClass.toRingHom (aeval (R := k) x)) =
+        Ideal.span (Set.range fun α ↦ triPoly k α (G α)) := by
   classical
   have hdiv (α : ι) := by
     let π := aeval (R := k) fun β : {β // β < α} ↦ x β
@@ -466,7 +469,7 @@ theorem page62_lifting (k : Type u) (K : Type v) [Field k] [Field K] [Algebra k 
     [Algebra.IsAlgebraic k K] :
     ∃ (ι : Type v) (x : ι → K) (P : ι → MvPolynomial ι k),
       Function.Surjective (aeval (R := k) x) ∧
-      RingHom.ker (aeval (R := k) x) = Ideal.span (Set.range P) ∧
+      RingHom.ker (RingHomClass.toRingHom (aeval (R := k) x)) = Ideal.span (Set.range P) ∧
       ∀ (A : Type w) [CommRing A] (σ : A →+* k), Function.Surjective σ →
         IsNilpotent (RingHom.ker σ) → ∀ f : ι → MvPolynomial ι A, (∀ i, map σ (f i) = P i) →
           Module.Flat A (MvPolynomial ι A ⧸ Ideal.span (Set.range f)) := by

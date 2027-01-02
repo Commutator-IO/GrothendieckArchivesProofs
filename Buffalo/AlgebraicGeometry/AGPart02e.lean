@@ -6,7 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib.AlgebraicGeometry.Group.Affine
-public import TauCeti.AlgebraicGeometry.Group.Smooth
+public import Mathlib.AlgebraicGeometry.Group.Smooth
 import Grothendieck.Attr
 
 /-!
@@ -23,7 +23,7 @@ group, its coordinate ring is a smooth algebra.
 
 @[expose] public section
 
-open CategoryTheory AlgebraicGeometry
+open CategoryTheory AlgebraicGeometry MonObj MonoidalCategory CartesianMonoidalCategory
 
 universe u
 
@@ -37,8 +37,37 @@ regularity of the coordinate ring is not stated separately, and the statement on
 of a connected group is not formalised. -/
 @[buffalo "51wmmpHand0-29738"]
 theorem prop_29738_smooth {G : Scheme.{u}} (f : G ⟶ Spec (.of K)) [LocallyOfFiniteType f]
-    [GrpObj (Over.mk f)] [IsReduced G] : Smooth f :=
-  TauCeti.AlgebraicGeometry.smooth_of_grpObj_of_isAlgClosed_of_isReduced f
+    [GrpObj (Over.mk f)] [IsReduced G] : Smooth f := by
+  -- The proof is that of `smooth_of_grpObj_of_isAlgClosed_of_isReduced` in Tau Ceti (NOTICE, 6), a
+  -- file that Tau Ceti v4.37.0 no longer has; it follows a private lemma of Mathlib.
+  have := LocallyOfFiniteType.jacobsonSpace f
+  have : Nonempty G := ⟨η[Over.mk f].left (IsLocalRing.closedPoint _)⟩
+  rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← TopologicalSpace.Opens.coe_eq_univ,
+    ← not_ne_iff, ← Set.nonempty_compl]
+  intro h
+  obtain ⟨x, hx, hxc⟩ :=
+    nonempty_inter_closedPoints h f.smoothLocus.isOpen.isClosed_compl.isLocallyClosed
+  obtain ⟨y, hy : y ∈ f.smoothLocus, hyc⟩ := nonempty_inter_closedPoints
+    f.dense_smoothLocus_of_perfectField.nonempty f.smoothLocus.isOpen.isLocallyClosed
+  let x' : 𝟙_ _ ⟶ Over.mk f := Over.homMk _ ((pointEquivClosedPoint f).symm ⟨x, hxc⟩).property
+  let y' : 𝟙_ _ ⟶ Over.mk f := Over.homMk _ ((pointEquivClosedPoint f).symm ⟨y, hyc⟩).property
+  let e := (GrpObj.mulRight (A := Over.mk f) x').symm ≪≫ GrpObj.mulRight (A := Over.mk f) y'
+  have he : x' ≫ e.hom = y' := by
+    dsimp only [Iso.trans_hom, Iso.symm_hom, e]
+    rw [← Category.assoc, ← Iso.eq_comp_inv]
+    simp [comp_lift_assoc]
+  have he' : e.hom.left x = y := by
+    have h := congrArg Over.Hom.left he
+    simp only [Over.comp_left, x', y', Over.homMk_left,
+      pointEquivClosedPoint_symm_apply_coe] at h
+    rw [← pointOfClosedPoint_apply f x hxc (IsLocalRing.closedPoint K),
+      ← pointOfClosedPoint_apply f y hyc (IsLocalRing.closedPoint K)]
+    exact congr(($h) (IsLocalRing.closedPoint K))
+  -- `Over.w e.hom` has right-hand side `(Over.mk f).hom`, which is only definitionally `f`;
+  -- restate it with `f` so `rw!` can match `hy` syntactically.
+  have hef : e.hom.left ≫ f = f := Over.w e.hom
+  rw! [← he', ← e.hom.left.mem_preimage, Scheme.Hom.preimage_smoothLocus_eq, hef] at hy
+  exact hx hy
 
 /-- 51wmmpHand0-29738 (8:15:38) [prop] For affine groups: a reduced commutative Hopf algebra of
 finite type over an algebraically closed field is a smooth algebra. Partial, as

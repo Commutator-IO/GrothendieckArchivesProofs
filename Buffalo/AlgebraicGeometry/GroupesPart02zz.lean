@@ -168,7 +168,7 @@ theorem sqDist_mul (i j : ℕ) :
     by_contra hij
     have h1 := DFunLike.congr_fun hl i
     have h2 := DFunLike.congr_fun hl j
-    simp only [Finsupp.add_apply, Finsupp.single_apply] at h1 h2
+    simp only [add_apply, Finsupp.single_apply] at h1 h2
     split_ifs at h1 h2 <;> omega
   · rintro rfl
     exact ⟨j, (Finsupp.single_add _ _ _).symm⟩
@@ -192,7 +192,7 @@ theorem constantCoeff_symEquiv (a : SymN k) :
 theorem sqDist_pow {a : SymN k} (ha : a ∈ augIdeal k (SymN k) ^ 3) : (sqDist k).ofConv a = 0 := by
   classical
   have h1 : augIdeal k (SymN k) ≤
-      (MvPolynomial.idealOfVars ℕ k).comap (symEquiv k) := fun b hb ↦ by
+      (MvPolynomial.idealOfVars ℕ k).comap (symEquiv k).toRingEquiv.toRingHom := fun b hb ↦ by
     rw [Ideal.mem_comap, ← pow_one (MvPolynomial.idealOfVars ℕ k),
       MvPolynomial.mem_pow_idealOfVars_iff']
     intro m hm

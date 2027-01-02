@@ -72,7 +72,7 @@ noncomputable def flipC : A ⊗[k] A →ₗc[k] A ⊗[k] A where
   toLinearMap := (TensorProduct.comm k A A).toLinearMap
   counit_comp := TensorProduct.ext' fun a b => by simp [mul_comm]
   map_comp_comul := TensorProduct.ext' fun a b => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.comm_tmul,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul,
       TensorProduct.comul_tmul]
     generalize comul (R := k) a = p
     generalize comul (R := k) b = q
@@ -195,7 +195,7 @@ noncomputable def toNatMap₂ (Ψ : NatFlip k A) : NatMap₂ k A k where
   η X Y := (TensorProduct.rid k (X.V ⊗[k] Y.V)).symm.toLinearMap ∘ₗ
     (TensorProduct.comm k Y.V X.V).toLinearMap ∘ₗ Ψ.ψ X Y
   natural f g t := by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Ψ.natural, comm_map,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Ψ.natural, comm_map,
       TensorProduct.rid_symm_apply, LinearMap.rTensor_tmul]
 
 /-- The element `σ ∈ (A ⊗ A)*` of a natural family of flips. -/
@@ -294,8 +294,8 @@ theorem twist_invol_iff (σ : A ⊗[k] A →ₗ[k] k) :
   have key : ∀ X Y : FinComod k A, ∀ t, twist σ Y X (twist σ X Y t) =
       TensorProduct.rid k (X.V ⊗[k] Y.V) (actB (toConv (flip σ) * toConv σ).ofConv X Y t) := by
     intro X Y t
-    rw [twist, LinearMap.comp_apply, twist, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      LinearEquiv.coe_coe, twistAct_comm, TensorProduct.comm_comm, twistAct_eq, twistAct_eq,
+    rw [twist, LinearMap.comp_apply, twist, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.coe_toLinearMap, twistAct_comm, TensorProduct.comm_comm, twistAct_eq, twistAct_eq,
       actB_actB]
   rw [conv_eq_one_iff, ← actB_eq_id_iff]
   exact forall_congr' fun X => forall_congr' fun Y => forall_congr' fun t => by rw [key]
@@ -428,7 +428,7 @@ theorem twist_unit_iff (he' : counit (R := k) e = 1) (σ : A ⊗[k] A →ₗ[k] 
       ⟨fun h => LinearMap.ext h, fun h a => LinearMap.congr_fun h a⟩
     rw [this, ← act_eq_id_iff]
     refine forall_congr' fun X => forall_congr' fun x => ?_
-    rw [twist, LinearMap.comp_apply, twistAct_unit_right, LinearEquiv.coe_coe,
+    rw [twist, LinearMap.comp_apply, twistAct_unit_right, LinearEquiv.coe_toLinearMap,
       TensorProduct.comm_tmul]
     exact (unitVec_tmul_injective he').eq_iff
   have hL : (∀ X : FinComod k A, ∀ x : X.V,
@@ -439,7 +439,7 @@ theorem twist_unit_iff (he' : counit (R := k) e = 1) (σ : A ⊗[k] A →ₗ[k] 
       ⟨fun h => LinearMap.ext h, fun h a => LinearMap.congr_fun h a⟩
     rw [this, ← act_eq_id_iff]
     refine forall_congr' fun X => forall_congr' fun x => ?_
-    rw [twist, LinearMap.comp_apply, twistAct_unit_left, LinearEquiv.coe_coe,
+    rw [twist, LinearMap.comp_apply, twistAct_unit_left, LinearEquiv.coe_toLinearMap,
       TensorProduct.comm_tmul]
     exact (tmul_unitVec_injective he').eq_iff
   rw [hR, hL]
@@ -591,7 +591,7 @@ lemma assoc_rTensor_twistAct (σ : A ⊗[k] A →ₗ[k] k) (X Y Z : FinComod k A
   have hF : (TensorProduct.assoc k X.V Y.V Z.V).toLinearMap ∘ₗ (twistAct σ X Y).rTensor Z.V =
       act3 (sigma12 σ) X Y Z ∘ₗ (TensorProduct.assoc k X.V Y.V Z.V).toLinearMap :=
     TensorProduct.ext_threefold fun x y z => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.rTensor_tmul,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.rTensor_tmul,
         TensorProduct.assoc_tmul]
       rw [act3_apply, rho3_tmul, twistAct_eq, actB, LinearMap.comp_apply, rhoXY_tmul]
       have hz : z = TensorProduct.rid k Z.V (Coalgebra.counit.lTensor Z.V (Z.ρ z)) := by
@@ -645,7 +645,8 @@ lemma lTensor_twistAct_swap12 (σ : A ⊗[k] A →ₗ[k] k) (X Y Z : FinComod k 
   have hF : (twistAct σ X Z).lTensor Y.V ∘ₗ (swap12 X Y Z).toLinearMap =
       (swap12 X Y Z).toLinearMap ∘ₗ act3 (sigma13 σ) X Y Z :=
     TensorProduct.ext_threefold' fun x y z => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, swap12_tmul, LinearMap.lTensor_tmul]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, swap12_tmul,
+        LinearMap.lTensor_tmul]
       rw [act3_apply, rho3_tmul, twistAct_eq, actB, LinearMap.comp_apply, rhoXY_tmul]
       have hy : y = TensorProduct.rid k Y.V (Coalgebra.counit.lTensor Y.V (Y.ρ y)) := by
         rw [Y.counit, TensorProduct.rid_tmul, one_smul]

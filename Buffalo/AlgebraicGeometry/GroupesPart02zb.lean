@@ -99,7 +99,8 @@ theorem mk_f (j : ι) : Ideal.Quotient.mk (Ideal.span (Set.range D.f)) (D.f j) =
 noncomputable def endo : D.Quot →ₐ[R] D.Quot :=
   Ideal.Quotient.liftₐ _ ((Ideal.Quotient.mkₐ R _).comp (aeval D.g)) fun p hp ↦ by
     have h1 : Ideal.span (Set.range D.f) ≤
-        RingHom.ker ((Ideal.Quotient.mkₐ R (Ideal.span (Set.range D.f))).comp (aeval D.g)) := by
+        RingHom.ker
+          ((Ideal.Quotient.mkₐ R (Ideal.span (Set.range D.f))).comp (aeval D.g)).toRingHom := by
       refine Ideal.span_le.2 ?_
       rintro _ ⟨j, rfl⟩
       change Ideal.Quotient.mk (Ideal.span (Set.range D.f)) (aeval D.g (D.f j)) = 0

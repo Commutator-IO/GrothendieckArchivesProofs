@@ -57,7 +57,7 @@ theorem exists_algebraMap_eq_of_invariant [IsGalois k K] {A : Type u} [CommRing 
     intro σ y i
     induction y using TensorProduct.inductionOn with
     | tmul a c => simp [e, tensorGaloisAut_apply]
-    | add y z hy hz => simp only [map_add, Finsupp.add_apply, hy, hz]
+    | add y z hy hz => simp only [map_add, add_apply, hy, hz]
   have hfix : ∀ i, ∃ c : k, algebraMap k K c = e x i := by
     intro i
     have h : e x i ∈ IntermediateField.fixedField (⊤ : Subgroup (K ≃ₐ[k] K)) := by
@@ -69,7 +69,7 @@ theorem exists_algebraMap_eq_of_invariant [IsGalois k K] {A : Type u} [CommRing 
   choose c hc using hfix
   refine ⟨∑ i ∈ (e x).support, c i • b i, e.injective (Finsupp.ext fun i => ?_)⟩
   classical
-  rw [TensorProduct.sum_tmul, map_sum, Finsupp.finsetSum_apply]
+  rw [TensorProduct.sum_tmul, map_sum, sum_apply]
   have h1 : ∀ j, e ((c j • b j) ⊗ₜ[k] (1 : K)) i = if j = i then e x j else 0 := by
     intro j
     rw [← hc]

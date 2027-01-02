@@ -56,7 +56,7 @@ theorem filProp_of_isCardinalPresentable {E : Type u₁} [Category.{v₁} E] {P 
     have := A.property.1
     exact filProp_isCardinalPresentable h.le hP.le_isCardinalPresentable _
       ⟨A.val, inferInstance, A.property.1, A.property.2,
-        ⟨{ toColimitPresentation := .colimit (A.val.mono_coe.functor ⋙ p.diag)
+        ⟨{ toColimitPresentation := .colimit ((Set.subtypeVal_monotone A.val).functor ⋙ p.diag)
            prop_diag_obj := fun a => p₀.prop_diag_obj a.val }⟩⟩
   -- the retraction becomes an isomorphism after passing from `A` to `N(A)`
   have hN (A : K) : ∃ (B : K) (h₀ : A₀ ≤ B) (h₁ : A ≤ B),
@@ -144,7 +144,7 @@ theorem filProp_of_isCardinalPresentable {E : Type u₁} [Category.{v₁} E] {P 
   have := HasCardinalFilteredColimits.hasColimitsOfShape (C := E) κ A.val
   exact ⟨A.val, inferInstance, A.property.1, A.property.2,
     ⟨{ toColimitPresentation := (ColimitPresentation.colimit
-          (A.val.mono_coe.functor ⋙ p.diag)).ofIso e
+          ((Set.subtypeVal_monotone A.val).functor ⋙ p.diag)).ofIso e
        prop_diag_obj := fun a => p₀.prop_diag_obj a.val }⟩⟩
 
 /-- The objects of `Fil^{π'}` are the `π'`-accessible objects, if `π' ^ π = π'`. -/

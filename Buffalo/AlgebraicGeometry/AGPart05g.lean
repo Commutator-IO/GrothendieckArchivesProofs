@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Sites.LocallyBijective
 public import Mathlib.GroupTheory.GroupAction.Defs
-public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor
+public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.Basic
 import Grothendieck.Attr
 
 /-!

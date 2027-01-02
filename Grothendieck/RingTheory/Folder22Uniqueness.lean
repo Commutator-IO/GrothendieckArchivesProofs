@@ -381,7 +381,7 @@ noncomputable def specialFiberEquivResidueField {A : Type u} {B : Type v} [CommR
     (ResidueField A ⊗[A] B) ≃ₐ[ResidueField A] ResidueField B :=
   letI : Algebra A B := f.toAlgebra
   letI : Algebra (ResidueField A) (ResidueField B) := (ResidueField.map f).toAlgebra
-  AlgEquiv.ofRingEquiv
+  AlgEquiv.ofCommutes
     (f := (Algebra.TensorProduct.quotIdealMapEquivQuotTensor B
       (maximalIdeal A)).symm.toRingEquiv.trans (Ideal.quotEquivOfEq hm.symm))
     (by

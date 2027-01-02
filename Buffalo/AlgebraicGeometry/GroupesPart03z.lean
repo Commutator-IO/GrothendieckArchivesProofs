@@ -102,7 +102,7 @@ theorem smooth_near_of_separable_point (f : X ⟶ Spec (.of k)) [LocallyOfFinite
           rw [Spec.map_comp, hφ, ← c.comp, ← Category.assoc, hb, ha])
         exact congr($(h1).hom r) }
   let q : PrimeSpectrum c.A := p
-  have hq : RingHom.ker ψ = q.asIdeal := by
+  have hq : RingHom.ker ψ.toRingHom = q.asIdeal := by
     have h1 : q = PrimeSpectrum.comap φ.hom z := by
       change p = _
       rw [hpz, ← hφ]

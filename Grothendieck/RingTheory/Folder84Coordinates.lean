@@ -243,7 +243,7 @@ lemma isUnit_of_span_scaled [Finite ι] (b : Module.Basis ι' R M) (σ : ι ≃ 
     by_cases h : i = k
     · subst h
       simp
-    · simp [h, σ.injective.ne h]
+    · simp [h, σ.injective.ne (Ne.symm h)]
   have := congrArg (b.coord (σ k)) hc
   rw [map_sum, Finset.sum_congr rfl (fun i _ => key i)] at this
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Module.Basis.coord_apply,

@@ -1156,7 +1156,7 @@ theorem kunT_bijective (n : ℕ) : Function.Bijective (kunT (k := k) (P := P) n)
   let L : Pow k P n ⊗[k] Pow k P 0 ≃ₗ[k] Pow k P (n + 1) :=
     (tmulEquiv k P).trans (reindex k (fun _ => P) (finSumFinEquiv (m := n + 1) (n := 1)))
   have : (kunT (k := k) (P := P) n).toLinearMap = L.toLinearMap := tensor_ext fun x y => by
-    simp only [AlgHom.toLinearMap_apply, kunT_tprod, LinearEquiv.coe_coe, L,
+    simp only [AlgHom.toLinearMap_apply, kunT_tprod, LinearEquiv.coe_toLinearMap, L,
       LinearEquiv.trans_apply, tmulEquiv_apply, reindex_tprod]
     congr 1
     funext j

@@ -420,13 +420,13 @@ noncomputable def skewPetersenEquiv : Cᶜ.edgeSet ≃ {S // IsPetersenSet S} :=
   Equiv.ofBijective (fun e => ⟨nbarSym e.val, by
       obtain ⟨e, he⟩ := e
       induction e using Sym2.ind with
-      | h l m => exact (isPetersenSet_iff _).2 ⟨l, m, he, rfl⟩⟩) (by
+      | mk l m => exact (isPetersenSet_iff _).2 ⟨l, m, he, rfl⟩⟩) (by
     constructor
     · rintro ⟨e, he⟩ ⟨e', he'⟩ h
       induction e using Sym2.ind with
-      | h l m =>
+      | mk l m =>
         induction e' using Sym2.ind with
-        | h l' m' => exact Subtype.ext (nbar_injective he he' (congrArg Subtype.val h))
+        | mk l' m' => exact Subtype.ext (nbar_injective he he' (congrArg Subtype.val h))
     · rintro ⟨S, hS⟩
       obtain ⟨l, m, h, rfl⟩ := (isPetersenSet_iff S).1 hS
       exact ⟨⟨s(l, m), h⟩, rfl⟩)

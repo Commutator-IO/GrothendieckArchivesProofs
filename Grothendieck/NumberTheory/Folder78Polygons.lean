@@ -787,7 +787,7 @@ theorem page66_fails {n : ℕ} (hn : 1 ≤ n) {ζ : K} (hζ : ζ ≠ 0) :
       fun a b hab => by
         rw [hmon, MvPolynomial.coeff_monomial]
         split_ifs with h
-        · exact absurd (hm a b h) hab
+        · exact absurd (hm a b h.symm) hab
         · rfl
     intro hmem
     have hle : Submodule.span K (insert 1 {q | ∃ a i : ℕ, 1 ≤ i ∧ q = phi n a i}) ≤

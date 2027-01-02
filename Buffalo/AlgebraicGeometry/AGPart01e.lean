@@ -624,7 +624,7 @@ theorem mem_PGLRing_of_invariant (f : GLRing k m)
       rw [map_zero ρ, AddMonoidAlgebra.coeff_zero]
       exact Submodule.zero_mem _
     | add z w _ _ hz hw =>
-      rw [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
+      rw [map_add, AddMonoidAlgebra.coeff_add, add_apply]
       exact Submodule.add_mem _ hz hw
     | smul a z _ hz =>
       rw [map_smul]

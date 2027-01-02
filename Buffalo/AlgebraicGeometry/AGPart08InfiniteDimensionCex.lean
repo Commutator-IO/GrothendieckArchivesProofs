@@ -73,7 +73,7 @@ theorem formallySmooth_outside (i : ℕ) :
       rw [map_mul, map_mul, ha, map_mul, MvPolynomial.rename_X]
       congr 1
       simp [e, Equiv.sumCompl_symm_apply_of_neg (p := fun v : Var ↦ v.1 = i) v.property]
-  exact .of_equiv (AlgEquiv.ofRingEquiv (f := e.toRingEquiv) he).symm
+  exact .of_equiv (AlgEquiv.ofCommutes (e.toRingEquiv) he).symm
 
 /-- A noetherian and formally smooth algebra over Nagata's ring is a regular ring. -/
 theorem isRegularRing_of_formallySmooth (B : Type u) [CommRing B] [Algebra (NagataRing k) B]
@@ -131,7 +131,8 @@ theorem exists_chain {a : NagataRing k} (ha : a ≠ 0) (n : ℕ) :
       (disjoint_submonoid_prime m).mono_right (hle j)⟩
   have hq : StrictMono q := by
     intro j j' hjj'
-    rw [Subtype.mk_lt_mk, ← PrimeSpectrum.asIdeal_lt_asIdeal, IsConcreteLE.lt_iff_le_and_exists]
+    rw [Subtype.mk_lt_mk, ← PrimeSpectrum.asIdeal_lt_asIdeal,
+      lt_iff_le_and_exists_mem_notMem]
     have hj : j.val < 2 ^ m := (Nat.lt_succ_iff.mp j.isLt).trans_lt m.lt_two_pow_self
     refine ⟨Ideal.span_mono (Set.image_mono fun v hv ↦ ⟨hv.1, hv.2.trans hjj'⟩),
       MvPolynomial.X ⟨m, ⟨j.val, hj⟩⟩, ?_, ?_⟩

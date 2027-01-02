@@ -100,8 +100,8 @@ jobs:
 
       # The store entry for these pins if there is one, otherwise the entry of the last green build
       # of main, named in $LEAN_CI_STORE/main-pins (after a bump of one dependency, the rest of
-      # main's build is still valid and Lake rebuilds only what changed), otherwise the most recent
-      # entry.
+      # main's build is still valid and Lake rebuilds only what changed), or the last one kept for
+      # this Lean version if main's is for another, otherwise the most recent entry.
       - name: Restore .lake from the machine
         env:
           PINS: ${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}
@@ -111,23 +111,76 @@ jobs:
           if [ ! -d "$source_dir" ] && [ -f "$LEAN_CI_STORE/main-pins" ]; then
             source_dir="$LEAN_CI_STORE/$(cat "$LEAN_CI_STORE/main-pins")"
           fi
+          # A build kept by an earlier run of a pull request that changes the Lean version is worth
+          # more than main's, of which nothing could be reused.
+          lean=lean-toolchain
+          if ! cmp -s "$source_dir/packages/mathlib/lean-toolchain" "$lean"; then
+            for d in $(ls -1td "$LEAN_CI_STORE"/*/ 2>/dev/null | grep -v '\.tmp\.'); do
+              if cmp -s "$d/packages/mathlib/lean-toolchain" "$lean"; then source_dir=$d; break; fi
+            done
+          fi
           if [ ! -d "$source_dir" ]; then
             source_dir=$(ls -1td "$LEAN_CI_STORE"/*/ 2>/dev/null | head -n 1 || true)
           fi
           rm -rf .lake
+          # When main itself changes Lean version, its stored build can serve nobody any more and the
+          # disk cannot hold both: it is removed before the cold build, not after it.
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ] \
+              && [ -n "$source_dir" ] && [ -d "$source_dir" ] \
+              && ! cmp -s "$source_dir/packages/mathlib/lean-toolchain" "$lean"; then
+            echo "main changes Lean version: removing $source_dir"
+            rm -rf "${source_dir%/}"
+            source_dir=
+          fi
           if [ -n "$source_dir" ] && [ -d "$source_dir" ]; then
             echo "Restoring .lake from $source_dir"
             cp -a --reflink=auto "${source_dir%/}" .lake
           else
             echo "No stored .lake: cold build"
           fi
+          # After a change of Lean version nothing compiled before is valid: keep the packages' git
+          # clones only, so that the disk does not hold both builds in this job's copy.
+          old=$(cat .lake/packages/mathlib/lean-toolchain 2>/dev/null || true)
+          if [ -n "$old" ] && [ "$old" != "$(cat lean-toolchain)" ]; then
+            echo "The stored build is for $old: its compiled files are dropped from this copy"
+            rm -rf .lake/build .lake/packages/*/.lake/build
+          fi
           df -h . | tail -1
 
       - name: Fetch the Mathlib cache
         run: lake exe cache get
 
+      # The time limit is below the job's, so that the partial build of a pull request that changes
+      # the pins can be saved (next step) and continued by the next run.
       - name: Build
+        timeout-minutes: 200
         run: lake build --log-level=warning
+
+      # A pull request that changes the pins recompiles the libraries for hours: its `.lake` is kept
+      # under its own pins, even when the build failed or was cut, so that the next run resumes. It
+      # never touches main's entry; main's next save deletes it. Skipped when the disk is short.
+      # A build of main that fails is kept in the same way, so that the fix does not start cold.
+      - name: Keep the build made with new pins
+        if: ${{ !cancelled() && (github.event_name == 'pull_request' || failure()) }}
+        run: |
+          main_pins=$(cat "$LEAN_CI_STORE/main-pins" 2>/dev/null || true)
+          free=$(df --output=avail -BG "$LEAN_CI_STORE" | tail -1 | tr -dc 0-9)
+          df -h "$LEAN_CI_STORE" | tail -1
+          if [ ! -d .lake ] || [ -z "$main_pins" ] || [ "$(basename "$STORE_ENTRY")" = "$main_pins" ]; then
+            echo "Same pins as main, or nothing to keep"
+          elif [ "$free" -lt 8 ]; then
+            echo "::warning title=Build not kept::$free GB free on the store's disk"
+          else
+            (
+              flock 9
+              tmp="$STORE_ENTRY.tmp.$GITHUB_RUN_ID"
+              rm -rf "$tmp"
+              cp -a --reflink=auto .lake "$tmp"
+              rm -rf "$STORE_ENTRY"
+              mv "$tmp" "$STORE_ENTRY"
+            ) 9>"$LEAN_CI_STORE/.lock"
+            echo "Kept under $STORE_ENTRY"
+          fi
 
       # The six checks below only read the `.lake` that the Build step left complete, and each
       # runs on a single core, so they run side by side: about 8 minutes instead of 25 one after
@@ -164,6 +217,11 @@ jobs:
       - name: Run the checks (axioms, definitions, duplicates, sources, dependencies, comparator)
         run: |
           LIBS="GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool"
+          # The modules that import every proof file: three, because some proof files cannot be
+          # imported together (GrothendieckArchivesProofs/TauCetiRoot.lean). The checks below take them
+          # one after the other, and write one report each (`name.md`, `name-TauCetiRoot.md`, …).
+          ROOTS="GrothendieckArchivesProofs GrothendieckArchivesProofs.TauCetiRoot GrothendieckArchivesProofs.BuffaloRoot"
+          suffix() { case "$1" in *.*) echo "-${1##*.}" ;; esac; }
           LOGS="$RUNNER_TEMP/checks"
           rm -rf "$LOGS" && mkdir -p "$LOGS"
 
@@ -172,26 +230,40 @@ jobs:
           echo "Read the .olean files into the page cache in $((SECONDS - start)) s"
 
           axioms() {
-            lake env lean --run scripts/CheckAxioms.lean GrothendieckArchivesProofs $LIBS
+            for r in $ROOTS; do
+              lake env lean --run scripts/CheckAxioms.lean "$r" $LIBS || return 1
+            done
           }
           definitions() {
-            lake env lean --run scripts/StatementDefs.lean GrothendieckArchivesProofs \
-              statement-definitions.md --mathlib-only mathlib-only-statements.md $LIBS
+            for r in $ROOTS; do
+              x=$(suffix "$r")
+              lake env lean --run scripts/StatementDefs.lean "$r" "statement-definitions$x.md" \
+                --mathlib-only "mathlib-only-statements$x.md" $LIBS || return 1
+            done
           }
           duplicates() {
-            lake env lean --run scripts/FindDuplicates.lean GrothendieckArchivesProofs \
-              duplicates.md Grothendieck Buffalo OpenProblems Literature && cat duplicates.md
+            for r in $ROOTS; do
+              x=$(suffix "$r")
+              lake env lean --run scripts/FindDuplicates.lean "$r" "duplicates$x.md" \
+                Grothendieck Buffalo OpenProblems Literature && cat "duplicates$x.md" || return 1
+            done
           }
           sources() {
-            lake env lean --run scripts/SourceIndex.lean GrothendieckArchivesProofs \
-              source-index.md GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature &&
-              cat source-index.md
+            for r in $ROOTS; do
+              x=$(suffix "$r")
+              lake env lean --run scripts/SourceIndex.lean "$r" "source-index$x.md" \
+                GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature &&
+                cat "source-index$x.md" || return 1
+            done
           }
           dependencies() {
-            lake env lean --run scripts/StacksFaithfulnessAudit.lean GrothendieckArchivesProofs \
-              docs/review/stacks-faithfulness-audit.tsv dependency-faithfulness-audit.md \
-              lake-manifest.json Grothendieck Buffalo OpenProblems Literature &&
-              cat dependency-faithfulness-audit.md
+            for r in $ROOTS; do
+              x=$(suffix "$r")
+              lake env lean --run scripts/StacksFaithfulnessAudit.lean "$r" \
+                docs/review/stacks-faithfulness-audit.tsv "dependency-faithfulness-audit$x.md" \
+                lake-manifest.json Grothendieck Buffalo OpenProblems Literature &&
+                cat "dependency-faithfulness-audit$x.md" || return 1
+            done
           }
           comparator() {
             if ! command -v bwrap >/dev/null && sudo -n true 2>/dev/null; then
@@ -238,26 +310,26 @@ jobs:
         with:
           name: statement-definitions
           path: |
-            statement-definitions.md
-            mathlib-only-statements.md
+            statement-definitions*.md
+            mathlib-only-statements*.md
 
       - name: Upload the duplicates
         uses: actions/upload-artifact@v4
         with:
           name: duplicates
-          path: duplicates.md
+          path: duplicates*.md
 
       - name: Upload the source index
         uses: actions/upload-artifact@v4
         with:
           name: source-index
-          path: source-index.md
+          path: source-index*.md
 
       - name: Upload the dependency faithfulness audit
         uses: actions/upload-artifact@v4
         with:
           name: dependency-faithfulness-audit
-          path: dependency-faithfulness-audit.md
+          path: dependency-faithfulness-audit*.md
 
       # Only main writes the store, after a green build. The new entry is written next to the old
       # one and swapped in under a lock, so a job reading the store never sees a half-written copy.

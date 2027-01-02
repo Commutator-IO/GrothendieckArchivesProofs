@@ -156,7 +156,7 @@ theorem eqvFun_apply_smul (f : eqvFun k Ω P) (σ : Gal(Ω/k)) (p : P) :
 
 /-- The point of `eqvFun k Ω P` defined by a point of `P`. -/
 noncomputable def pointEval (p : P) : GPts k Ω (eqvFun k Ω P) :=
-  ((LocallyConstant.evalₐ Ω p).restrictScalars k).comp (eqvFun k Ω P).val
+  ((FunLike.evalAlgHom Ω _ p).restrictScalars k).comp (eqvFun k Ω P).val
 
 theorem pointEval_val (p : P) (f : eqvFun k Ω P) : (pointEval p).val f = f.val p := rfl
 
@@ -282,7 +282,7 @@ theorem evalPts_bijective (h : IsIndEtale k A) : Function.Bijective (evalPts k �
             Module.Basis.baseChange_repr_tmul, map_smul]
           rfl
         | add x y hx hy =>
-          rw [map_add, map_add, map_add, Finsupp.add_apply, Finsupp.add_apply, hx, hy, map_add]
+          rw [map_add, map_add, map_add, add_apply, add_apply, hx, hy, map_add]
       have hc : ∀ i, ∃ c : k, algebraMap k Ω c = B.repr z i := by
         intro i
         refine (InfiniteGalois.mem_range_algebraMap_iff_fixed (k := k) _).2 fun σ ↦ ?_
@@ -349,7 +349,7 @@ theorem exists_eqvFun_ne [T2Space P] [TotallyDisconnectedSpace P] {p q : P} (h :
   let F (ℓ : L) : LocallyConstant P Ω := ∑ g, (⟨c g, hc g⟩ : LocallyConstant P Ω) *
     LocallyConstant.const P (g ℓ : Ω)
   have hF : ∀ ℓ x, F ℓ x = ∑ g, c g x * (g ℓ : Ω) := fun ℓ x ↦ by
-    change LocallyConstant.evalₐ Ω x (F ℓ) = _
+    change FunLike.evalAlgHom Ω _ x (F ℓ) = _
     rw [map_sum]
     rfl
   have hF' : ∀ ℓ, F ℓ ∈ eqvFun k Ω P := fun ℓ σ x ↦ by

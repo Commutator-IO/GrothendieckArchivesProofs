@@ -349,7 +349,7 @@ theorem grouplike_connected [Nontrivial k] (hk : ∀ e : k, IsIdempotentElem e �
     rw [Finsupp.single_apply]
     split_ifs with h'
     · subst h'; exact hm1
-    · exact hother n (Ne.symm h')
+    · exact hother n h'
   refine ⟨m, ?_, fun n hn ↦ ?_⟩
   · ext n; rw [hu']; rfl
   · by_contra h

@@ -55,11 +55,11 @@ theorem minimal_iff_single {S : Type*} (x : S →₀ ℕ) :
     (x ≠ 0 ∧ ∀ y, y ≤ x → y ≠ 0 → y = x) ↔ ∃ σ, x = Finsupp.single σ 1 := by
   classical
   have hs : ∀ σ τ, (Finsupp.single σ 1 : S →₀ ℕ) τ = if σ = τ then 1 else 0 :=
-    fun σ τ => Finsupp.single_apply
+    fun σ τ => Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
   constructor
   · rintro ⟨hx, hmin⟩
     obtain ⟨σ, hσ⟩ := Finsupp.ne_iff.mp hx
-    rw [Finsupp.coe_zero, Pi.zero_apply] at hσ
+    rw [FunLike.coe_zero, Pi.zero_apply] at hσ
     refine ⟨σ, (hmin _ (fun τ => ?_) ?_).symm⟩
     · rw [hs]
       split_ifs with h
@@ -67,15 +67,15 @@ theorem minimal_iff_single {S : Type*} (x : S →₀ ℕ) :
       · exact Nat.zero_le _
     · intro h0
       have := congrArg (fun f : S →₀ ℕ => f σ) h0
-      simp only [hs, ↓reduceIte, Finsupp.coe_zero, Pi.zero_apply] at this
+      simp only [hs, ↓reduceIte, FunLike.coe_zero, Pi.zero_apply] at this
       exact one_ne_zero this
   · rintro ⟨σ, rfl⟩
     refine ⟨fun h0 => ?_, fun y hy hy0 => ?_⟩
     · have := congrArg (fun f : S →₀ ℕ => f σ) h0
-      simp only [hs, ↓reduceIte, Finsupp.coe_zero, Pi.zero_apply] at this
+      simp only [hs, ↓reduceIte, FunLike.coe_zero, Pi.zero_apply] at this
       exact one_ne_zero this
     obtain ⟨τ, hτ⟩ := Finsupp.ne_iff.mp hy0
-    rw [Finsupp.coe_zero, Pi.zero_apply] at hτ
+    rw [FunLike.coe_zero, Pi.zero_apply] at hτ
     have hτσ : σ = τ := by
       by_contra h
       have := hy τ

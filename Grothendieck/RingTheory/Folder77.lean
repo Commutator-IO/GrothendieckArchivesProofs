@@ -1315,7 +1315,7 @@ theorem extension_across_two_counterexample_algEquiv :
     have := IsLocalization.ringHom_ext (Submonoid.powers (3 : ℤ)) (S := Z3)
       (j := e₁.toRingHom.comp (algebraMap Z3 _)) (k := algebraMap Z3 _) (RingHom.ext_int _ _)
     exact fun x => RingHom.congr_fun this x
-  exact ⟨AlgEquiv.ofRingEquiv (f := e₁) hc⟩
+  exact ⟨AlgEquiv.ofCommutes e₁ hc⟩
 
 end ExtensionAcrossTwoExample
 
@@ -1706,7 +1706,7 @@ theorem B3_not_etale : ¬ Algebra.Etale Z3 B3 := by
     exact fun x => RingHom.congr_fun this x
   obtain ⟨b, c, h⟩ := prop85_c_imp_a (A := ℤ) (Δ := 3)
     (fun x hx => by omega) (by rw [Ideal.mem_span_singleton]; decide) B3
-    (AlgEquiv.ofRingEquiv (f := e₁) hc)
+    (AlgEquiv.ofCommutes e₁ hc)
   exact sq_sub_four_mul_ne_three b c h
 
 end Prop85Consequences
@@ -2203,7 +2203,7 @@ noncomputable def awayAlgEquiv {R B B' : Type*} [CommRing R] [CommRing B] [CommR
     Localization.Away (algebraMap R B s) ≃ₐ[R] Localization.Away (algebraMap R B' s) :=
   have hM : (Submonoid.powers (algebraMap R B s)).map e.toRingEquiv.toMonoidHom =
       Submonoid.powers (algebraMap R B' s) := by rw [Submonoid.map_powers]; simp
-  AlgEquiv.ofRingEquiv (f := IsLocalization.ringEquivOfRingEquiv
+  AlgEquiv.ofCommutes (IsLocalization.ringEquivOfRingEquiv
     (Localization.Away (algebraMap R B s)) (Localization.Away (algebraMap R B' s))
     e.toRingEquiv hM) fun r => by
     rw [IsScalarTower.algebraMap_apply R B (Localization.Away _) r,

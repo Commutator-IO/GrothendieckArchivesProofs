@@ -54,7 +54,7 @@ localization is computed in `Cat` (4gynb9uTEE4-11886). -/
 theorem localization_surjective_obj {C : Type u} [Category.{v} C] (W : MorphismProperty C)
     (Y : W.Localization) : ∃ X : C, W.Q.obj X = Y := by
   obtain ⟨X, rfl⟩ := (Localization.Construction.objEquiv W).surjective Y
-  exact ⟨X, rfl⟩
+  exact ⟨X, (Localization.Construction.objEquiv_apply W X).symm⟩
 
 /-! ## Strictly generating subcategories -/
 

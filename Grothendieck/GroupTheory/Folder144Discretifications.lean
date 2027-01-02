@@ -176,7 +176,7 @@ theorem page27 {K K' L : Type*} [Field K] [Field K'] [Algebra K K'] [IsAlgClosur
     let _ : Algebra K' L := φ.toAlgebra
     let _ : Algebra K L := (φ.comp (algebraMap K K')).toAlgebra
     have : IsScalarTower K K' L := .of_algebraMap_eq fun _ => rfl
-    let ψ : K' →ₐ[K] L := ⟨φ', fun a => (h a).symm⟩
+    let ψ : K' →ₐ[K] L := { φ' with commutes' := fun a => (h a).symm }
     exact ⟨ψ.restrictNormal' K', RingHom.ext fun x => (ψ.restrictNormal_commutes K' x).symm⟩
   have h2 : (∃ γ : K' ≃ₐ[K] K', φ' = φ.comp (γ : K' →+* K')) → φ.range = φ'.range := by
     rintro ⟨γ, rfl⟩

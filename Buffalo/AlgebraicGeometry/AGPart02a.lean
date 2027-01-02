@@ -150,20 +150,21 @@ closed immersions: `V_B → V_A` is then injective, with image the closed subspa
 theorem cex_18446_surj {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [Algebra k B]
     (f : A →ₐ[k] B) (hf : Function.Surjective f) (k' : CommAlgCat.{u} k) :
     Function.Injective ((Vmap k f).app k') ∧ ∀ x : (V k A).obj k',
-      x ∈ (YJ k (RingHom.ker f)).obj k' ↔ x ∈ Set.range ((Vmap k f).app k') := by
+      x ∈ (YJ k (RingHom.ker f.toRingHom)).obj k' ↔ x ∈ Set.range ((Vmap k f).app k') := by
   refine ⟨fun φ ψ h => AlgHom.ext fun b => ?_, fun x => ⟨fun hx => ?_, ?_⟩⟩
   · obtain ⟨a, rfl⟩ := hf b
     exact DFunLike.congr_fun (show (pt k φ).comp f = (pt k ψ).comp f from h) a
   · let e := Ideal.quotientKerAlgEquivOfSurjective hf
-    let ψ : B →ₐ[k] k' := (Ideal.Quotient.liftₐ (RingHom.ker f) (pt k x) hx).comp e.symm.toAlgHom
+    let ψ : B →ₐ[k] k' :=
+      (Ideal.Quotient.liftₐ (RingHom.ker f.toRingHom) (pt k x) hx).comp e.symm.toAlgHom
     refine ⟨ψ, AlgHom.ext fun a => ?_⟩
     have he : e.symm (f a) = Ideal.Quotient.mk _ a := e.symm_apply_eq.2 rfl
-    change Ideal.Quotient.liftₐ (RingHom.ker f) (pt k x) hx (e.symm (f a)) = pt k x a
+    change Ideal.Quotient.liftₐ (RingHom.ker f.toRingHom) (pt k x) hx (e.symm (f a)) = pt k x a
     rw [he]
     rfl
   · rintro ⟨φ, rfl⟩ a ha
     change pt k φ (f a) = 0
-    rw [(RingHom.mem_ker).1 ha, map_zero]
+    rw [show f a = 0 from ha, map_zero]
 
 /-- 51wmmpHand0-18773 (5:12:53) [prop] The ideal `J` is recovered from `Y_J` as the set of
 `f ∈ A` such that `x(f) = 0` for every `K'` and every `x ∈ Y_J(K')` (it suffices to take
@@ -343,9 +344,10 @@ theorem prop_19491_ker {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [A
     exact this
   · intro hw f hf
     have hle : Ideal.span (Set.range fun x => u x - v x) ≤
-        RingHom.ker (pt k w) := Ideal.span_le.2 (by
+        RingHom.ker (pt k w).toRingHom := Ideal.span_le.2 (by
       rintro _ ⟨x, rfl⟩
-      rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, sub_eq_zero]
+      rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+        sub_eq_zero]
       exact DFunLike.congr_fun hw x)
     exact hle hf
 
@@ -356,7 +358,7 @@ stabilizer of a rational point is likewise the equalizer of two morphisms `G →
 @[buffalo "51wmmpHand0-19557"]
 theorem prop_19557 {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [Algebra k B]
     (φ : B →ₐ[k] A) (ε : B →ₐ[k] k) (k' : CommAlgCat.{u} k) (g : (V k A).obj k') :
-    g ∈ (YJ k ((RingHom.ker ε).map φ)).obj k' ↔
+    g ∈ (YJ k ((RingHom.ker ε.toRingHom).map φ.toRingHom)).obj k' ↔
       (pt k g).comp φ = (Algebra.ofId k k').comp ε :=
   kills_iff k φ ε g
 

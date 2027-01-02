@@ -148,24 +148,32 @@ variable {ε}
 `pr₁₃(I) ⊆ pr₁₂(I) + pr₂₃(I)`, then `I ⊆ L ⊗ A + A ⊗ L'` with `L = ρ₁(I)`, `L' = ρ₂(I)`, the
 images of `I` under `a ⊗ b ↦ ε(b) a` and `a ⊗ b ↦ ε(a) b`. -/
 theorem le_sup_of_trans {I : Ideal (A ⊗[k] A)}
-    (h : I.map (pr₁₃ k A) ≤ I.map (pr₁₂ k A) ⊔ I.map (pr₂₃ k A)) :
-    I ≤ (I.map (evalRight ε)).map (Algebra.TensorProduct.includeLeft : A →ₐ[k] A ⊗[k] A) ⊔
-      (I.map (evalLeft ε)).map (Algebra.TensorProduct.includeRight : A →ₐ[k] A ⊗[k] A) := by
+    (h : I.map (pr₁₃ k A).toRingHom ≤
+      I.map (pr₁₂ k A).toRingHom ⊔ I.map (pr₂₃ k A).toRingHom) :
+    I ≤ (I.map (evalRight ε).toRingHom).map
+        (Algebra.TensorProduct.includeLeft : A →ₐ[k] A ⊗[k] A).toRingHom ⊔
+      (I.map (evalLeft ε).toRingHom).map
+        (Algebra.TensorProduct.includeRight : A →ₐ[k] A ⊗[k] A).toRingHom := by
   intro f hf
-  have h1 := Ideal.mem_map_of_mem (evalMiddle ε) (h (Ideal.mem_map_of_mem (pr₁₃ k A) hf))
+  have h1 : evalMiddle ε (pr₁₃ k A f) ∈ (I.map (pr₁₂ k A).toRingHom ⊔
+      I.map (pr₂₃ k A).toRingHom).map (evalMiddle ε).toRingHom :=
+    Ideal.mem_map_of_mem (evalMiddle ε).toRingHom
+      (h (Ideal.mem_map_of_mem (pr₁₃ k A).toRingHom hf))
   have h2 : evalMiddle ε (pr₁₃ k A f) = f := by
     rw [← AlgHom.comp_apply, evalMiddle_comp_pr₁₃, AlgHom.id_apply]
   rw [h2, Ideal.map_sup] at h1
   refine (sup_le_sup (α := Ideal (A ⊗[k] A)) ?_ ?_ :) h1
   · rw [Ideal.map_le_iff_le_comap, Ideal.map_le_iff_le_comap]
     intro x hx
-    rw [Ideal.mem_comap, Ideal.mem_comap, ← AlgHom.comp_apply, evalMiddle_comp_pr₁₂,
-      AlgHom.comp_apply]
+    rw [Ideal.mem_comap, Ideal.mem_comap]
+    change evalMiddle ε (pr₁₂ k A x) ∈ _
+    rw [← AlgHom.comp_apply, evalMiddle_comp_pr₁₂, AlgHom.comp_apply]
     exact Ideal.mem_map_of_mem _ (Ideal.mem_map_of_mem _ hx)
   · rw [Ideal.map_le_iff_le_comap, Ideal.map_le_iff_le_comap]
     intro x hx
-    rw [Ideal.mem_comap, Ideal.mem_comap, ← AlgHom.comp_apply, evalMiddle_comp_pr₂₃,
-      AlgHom.comp_apply]
+    rw [Ideal.mem_comap, Ideal.mem_comap]
+    change evalMiddle ε (pr₂₃ k A x) ∈ _
+    rw [← AlgHom.comp_apply, evalMiddle_comp_pr₂₃, AlgHom.comp_apply]
     exact Ideal.mem_map_of_mem _ (Ideal.mem_map_of_mem _ hx)
 
 theorem diag_apply (b : A) : diag k A b = b ⊗ₜ 1 - 1 ⊗ₜ b := rfl
@@ -193,17 +201,18 @@ theorem isEffectiveIdeal_of_evalRight {I : Ideal (A ⊗[k] A)}
   have hJI : J ≤ I := Ideal.span_le.2 (by rintro _ ⟨b, hb, rfl⟩; exact hb)
   refine le_antisymm ?_ hJI
   have hB : ∀ b, diag k A b ∈ I → diag k A b ∈ J := fun b hb => Ideal.subset_span ⟨b, hb, rfl⟩
-  have hL1 : ∀ l ∈ I.map (evalRight ε), diag k A l ∈ I := by
+  have hL1 : ∀ l ∈ I.map (evalRight ε).toRingHom, diag k A l ∈ I := by
     intro l hl
     obtain ⟨g, hg, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ (evalRight_surjective ε)).1 hl
     exact hL g hg
-  have hL2 : ∀ l ∈ I.map (evalLeft ε), diag k A l ∈ I := by
+  have hL2 : ∀ l ∈ I.map (evalLeft ε).toRingHom, diag k A l ∈ I := by
     intro l hl
     obtain ⟨g, hg, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ (evalLeft_surjective ε)).1 hl
+    change diag k A (evalLeft ε g) ∈ I
     rw [evalLeft_eq_comp_comm, AlgHom.comp_apply]
     exact hL _ (hI.2.1 (Ideal.mem_map_of_mem _ hg))
   have hX : ∀ w, killMul k A (LinearMap.rTensor A
-      ((I.map (evalRight ε)).restrictScalars k).subtype w) ∈ J := by
+      ((I.map (evalRight ε).toRingHom).restrictScalars k).subtype w) ∈ J := by
     intro w
     induction w with
     | tmul l a =>
@@ -217,10 +226,10 @@ theorem isEffectiveIdeal_of_evalRight {I : Ideal (A ⊗[k] A)}
         abel
       rw [e]
       exact J.sub_mem (J.mul_mem_left _ (hB _ (hL1 _ l.prop)))
-        (hB _ (hL1 _ ((I.map (evalRight ε)).mul_mem_right a l.prop)))
+        (hB _ (hL1 _ ((I.map (evalRight ε).toRingHom).mul_mem_right a l.prop)))
     | add w₁ w₂ h₁ h₂ => rw [map_add, map_add]; exact J.add_mem h₁ h₂
   have hY : ∀ w, killMul k A (LinearMap.lTensor A
-      ((I.map (evalLeft ε)).restrictScalars k).subtype w) ∈ J := by
+      ((I.map (evalLeft ε).toRingHom).restrictScalars k).subtype w) ∈ J := by
     intro w
     induction w with
     | tmul a l =>
@@ -240,13 +249,13 @@ theorem isEffectiveIdeal_of_evalRight {I : Ideal (A ⊗[k] A)}
   have hff : f = killMul k A f := by rw [killMul_apply, hf0, zero_tmul, sub_zero]
   rw [hff, ← hxy, map_add]
   refine J.add_mem ?_ ?_
-  · have hx' : x ∈ ((I.map (evalRight ε)).map
-        (Algebra.TensorProduct.includeLeft : A →ₐ[k] A ⊗[k] A)).restrictScalars k := hx
+  · have hx' : x ∈ ((I.map (evalRight ε).toRingHom).map
+        (Algebra.TensorProduct.includeLeftRingHom : A →+* A ⊗[k] A)).restrictScalars k := hx
     rw [Ideal.map_includeLeft_eq] at hx'
     obtain ⟨w, rfl⟩ := hx'
     exact hX w
-  · have hy' : y ∈ ((I.map (evalLeft ε)).map
-        (Algebra.TensorProduct.includeRight : A →ₐ[k] A ⊗[k] A)).restrictScalars k := hy
+  · have hy' : y ∈ ((I.map (evalLeft ε).toRingHom).map
+        (Algebra.TensorProduct.includeRightRingHom : A →+* A ⊗[k] A)).restrictScalars k := hy
     rw [Ideal.map_includeRight_eq] at hy'
     obtain ⟨w, rfl⟩ := hy'
     exact hY w
@@ -346,7 +355,7 @@ theorem isEffectiveIdeal_of_sq_eq_zero {I : Ideal (A ⊗[k] A)}
   have hf0 : Algebra.TensorProduct.lmul' k f = 0 := RingHom.mem_ker.1 (hI.1 hf)
   -- `P(f) ∈ I`, from `I ⊆ L ⊗ A + A ⊗ L'`
   have hX : ∀ w, projTensor ε (LinearMap.rTensor A
-      ((I.map (evalRight ε)).restrictScalars k).subtype w) ∈ I := by
+      ((I.map (evalRight ε).toRingHom).restrictScalars k).subtype w) ∈ I := by
     intro w
     induction w with
     | tmul l a =>
@@ -359,7 +368,7 @@ theorem isEffectiveIdeal_of_sq_eq_zero {I : Ideal (A ⊗[k] A)}
       exact I.mul_mem_left _ hg
     | add w₁ w₂ h₁ h₂ => rw [map_add, map_add]; exact I.add_mem h₁ h₂
   have hY : ∀ w, projTensor ε (LinearMap.lTensor A
-      ((I.map (evalLeft ε)).restrictScalars k).subtype w) ∈ I := by
+      ((I.map (evalLeft ε).toRingHom).restrictScalars k).subtype w) ∈ I := by
     intro w
     induction w with
     | tmul a l =>
@@ -376,13 +385,13 @@ theorem isEffectiveIdeal_of_sq_eq_zero {I : Ideal (A ⊗[k] A)}
     obtain ⟨x, hx, y, hy, hxy⟩ := Submodule.mem_sup.1 (le_sup_of_trans (ε := ε) hI.2.2 hf)
     rw [← hxy, map_add]
     refine I.add_mem ?_ ?_
-    · have hx' : x ∈ ((I.map (evalRight ε)).map
-          (Algebra.TensorProduct.includeLeft : A →ₐ[k] A ⊗[k] A)).restrictScalars k := hx
+    · have hx' : x ∈ ((I.map (evalRight ε).toRingHom).map
+          (Algebra.TensorProduct.includeLeftRingHom : A →+* A ⊗[k] A)).restrictScalars k := hx
       rw [Ideal.map_includeLeft_eq] at hx'
       obtain ⟨w, rfl⟩ := hx'
       exact hX w
-    · have hy' : y ∈ ((I.map (evalLeft ε)).map
-          (Algebra.TensorProduct.includeRight : A →ₐ[k] A ⊗[k] A)).restrictScalars k := hy
+    · have hy' : y ∈ ((I.map (evalLeft ε).toRingHom).map
+          (Algebra.TensorProduct.includeRightRingHom : A →+* A ⊗[k] A)).restrictScalars k := hy
       rw [Ideal.map_includeRight_eq] at hy'
       obtain ⟨w, rfl⟩ := hy'
       exact hY w

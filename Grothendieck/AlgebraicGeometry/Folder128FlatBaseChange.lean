@@ -94,7 +94,8 @@ theorem isConductorIdeal_baseChange [Module.Flat A B] {I : Ideal A}
     have he : ∀ t, algebraMap B (B ⊗[A] S) (smulMap I B t) = ν t := fun t => by
       induction t using TensorProduct.inductionOn with
       | tmul r b =>
-        simp only [ν, smulMap_tmul, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+        simp only [ν, smulMap_tmul, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
+          Function.comp_apply,
           LinearMap.rTensor_tmul, Submodule.coe_subtype, Algebra.linearMap_apply,
           TensorProduct.comm_tmul, Algebra.TensorProduct.algebraMap_apply]
         rw [Algebra.algebraMap_eq_smul_one (A := S), ← smul_tmul, Algebra.algebraMap_self,

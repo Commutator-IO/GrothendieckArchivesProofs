@@ -7,7 +7,7 @@ module
 
 public import Buffalo.Topology.EquivariantLocalization
 public import Mathlib.CategoryTheory.Action.Concrete
-public import TauCeti.AlgebraicTopology.UniversalCover.Classification.Pointed
+public import TauCeti.AlgebraicTopology.UniversalCover.Classification.Pointed.Basic
 public import TauCeti.AlgebraicTopology.UniversalCover.Classification.RecoveredSubgroup
 public import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.Covering
 public import TauCeti.CategoryTheory.Groupoid.SingleObj

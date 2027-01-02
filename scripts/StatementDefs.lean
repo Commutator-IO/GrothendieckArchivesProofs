@@ -58,7 +58,7 @@ def isDefinitionLike : ConstantInfo → Bool
 def library (mod : Name) : String :=
   match mod.getRoot with
   | `StacksCore | `StacksFrontier | `Stacks => "AxiomMath/Stacks"
-  | `Mordell => "AxiomMath/Mordell (vendored)"
+  | `Mordell => "AxiomMath/Mordell (vendor-pool)"
   | `LeanPool => "LeanPool/lean-pool"
   | r => s!"{r} (this repository)"
 

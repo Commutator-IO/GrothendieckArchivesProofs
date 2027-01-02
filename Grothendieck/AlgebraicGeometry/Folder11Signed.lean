@@ -1675,7 +1675,7 @@ theorem tensorDecompose_tmul {i j n : ℤ} {a : A} {b : B} (ha : a ∈ 𝒜 i) (
     DirectSum.decompose_of_mem 𝒜 ha
   have h2 : DirectSum.decompose ℬ b = DirectSum.lof k ℤ (fun i => ℬ i) j ⟨b, hb⟩ :=
     DirectSum.decompose_of_mem ℬ hb
-  simp only [tensorDecompose, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [tensorDecompose, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     GradedTensorProduct.auxEquiv_tmul]
   rw [h1, h2, TensorProduct.directSum_lof_tmul_lof, DirectSum.toModule_lof]
   rfl
@@ -1745,7 +1745,7 @@ theorem signOp_apply (e : ℤ → ℤ) {i : ℤ} {a : A} (ha : a ∈ 𝒜 i) :
     signOp 𝒜 e a = (e i).negOnePow • a := by
   have h1 : DirectSum.decomposeLinearEquiv 𝒜 a = DirectSum.lof k ℤ (fun i => 𝒜 i) i ⟨a, ha⟩ :=
     DirectSum.decompose_of_mem 𝒜 ha
-  rw [signOp, LinearMap.comp_apply, LinearEquiv.coe_coe, h1, DirectSum.toModule_lof]
+  rw [signOp, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h1, DirectSum.toModule_lof]
   rw [LinearMap.smul_apply, Int.cast_smul_eq_zsmul, ← Units.smul_def]
   rfl
 

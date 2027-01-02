@@ -69,7 +69,7 @@ theorem eq_zero_of_forall_lift_eq_zero [IsGalois k K] (t : B ⊗[k] K)
   have ht : t = ∑ i ∈ c.support, c i ⊗ₜ[k] e i := by
     apply E.injective
     ext j
-    rw [map_sum, Finsupp.finsetSum_apply]
+    rw [map_sum, sum_apply]
     have h1 : ∀ i, E (c i ⊗ₜ[k] e i) j = if i = j then c i else 0 := by
       intro i
       simp [E, Finsupp.single_apply]

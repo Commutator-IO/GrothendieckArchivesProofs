@@ -296,7 +296,8 @@ theorem prop_29932 (k : Type u) [CommRing k] (M : Type u) [AddCommGroup M] [Modu
     (k' : Type u) [CommRing k'] [Algebra k k'] (u : M →ₗ[k] k') :
     (Ideal.span (Set.range u) = ⊤ ↔ ∀ p : Ideal k', p.IsPrime → ∃ m, u m ∉ p) ∧
       (Ideal.span (Set.range u) = ⊤ ↔
-        (Ideal.span (Set.range (SymmetricAlgebra.ι k M))).map (SymmetricAlgebra.lift u) = ⊤) := by
+        (Ideal.span (Set.range (SymmetricAlgebra.ι k M))).map
+          (SymmetricAlgebra.lift u).toRingHom = ⊤) := by
   refine ⟨⟨fun h p hp => ?_, fun h => ?_⟩, ?_⟩
   · by_contra hc
     push Not at hc
@@ -523,7 +524,7 @@ theorem prop_32079 {M L L' : Type*} [AddCommGroup M] [Module A M] [AddCommGroup 
     have h1 : (q.quotKerEquivOfSurjective hq).symm (q m) = Submodule.Quotient.mk m := by
       rw [LinearEquiv.symm_apply_eq]
       rfl
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearEquiv.trans_apply, h1, Submodule.quotEquivOfEq_mk]
     rfl
   · rintro ⟨e, rfl⟩

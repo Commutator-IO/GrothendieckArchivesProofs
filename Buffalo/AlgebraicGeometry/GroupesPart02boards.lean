@@ -91,12 +91,14 @@ theorem quot_isComodule {k A M M'' : Type u} [CommRing k] [AddCommGroup A] [Modu
   have hc := LinearMap.congr_fun hδ.counit
   have ha := LinearMap.congr_fun hδ.coassoc
   have hh := LinearMap.congr_fun h
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, LinearMap.id_apply]
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
+    LinearMap.id_apply]
     at hc ha hh
   constructor
   · refine LinearMap.ext fun y ↦ ?_
     obtain ⟨x, rfl⟩ := hq y
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, LinearMap.id_apply, hh]
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
+      LinearMap.id_apply, hh]
     have nat : ∀ z : M ⊗[k] A, TensorProduct.rid k M'' ((Coalgebra.counit (R := k) (A := A)).lTensor
         M'' (q.rTensor A z)) =
         q (TensorProduct.rid k M ((Coalgebra.counit (R := k)).lTensor M z)) := by
@@ -107,7 +109,7 @@ theorem quot_isComodule {k A M M'' : Type u} [CommRing k] [AddCommGroup A] [Modu
     rw [nat, hc]
   · refine LinearMap.ext fun y ↦ ?_
     obtain ⟨x, rfl⟩ := hq y
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, hh]
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, hh]
     have nat1 : ∀ z : M ⊗[k] A, (Coalgebra.comul (R := k) (A := A)).lTensor M'' (q.rTensor A z) =
         q.rTensor (A ⊗[k] A) ((Coalgebra.comul (R := k) (A := A)).lTensor M z) := by
       intro z

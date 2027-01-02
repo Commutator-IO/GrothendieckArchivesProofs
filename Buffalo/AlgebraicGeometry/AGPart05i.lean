@@ -136,8 +136,9 @@ def autPairEquiv (e : Matrix (Fin m) (Fin m) A) : (AutAlgebra e →ₐ[A] B) ≃
       mul := fun b => sub_eq_zero.1 ((map_autRel e f b 2).symm.trans (h b 2)) }
   invFun P := Ideal.Quotient.liftₐ _
     (MvPolynomial.aeval fun t : Bool × Fin m × Fin m => P.mat t.1 t.2.1 t.2.2) (by
-      suffices h : Ideal.span (autRelSet e) ≤ RingHom.ker (MvPolynomial.aeval (R := A)
-          fun t : Bool × Fin m × Fin m => P.mat t.1 t.2.1 t.2.2) from fun a ha => h ha
+      suffices h : Ideal.span (autRelSet e) ≤ RingHom.ker (RingHomClass.toRingHom
+        (MvPolynomial.aeval (R := A)
+          fun t : Bool × Fin m × Fin m => P.mat t.1 t.2.1 t.2.2)) from fun a ha => h ha
       rw [Ideal.span_le]
       rintro _ ⟨⟨b, t, i, j⟩, rfl⟩
       have h1 := map_autRel e (fun t : Bool × Fin m × Fin m => P.mat t.1 t.2.1 t.2.2) b t
@@ -172,17 +173,17 @@ def autPairToAut (e : Matrix (Fin m) (Fin m) A) (σ : N →ₗ[B] Fin m → B) (
     invFun := fun u =>
       { mat := fun b => LinearMap.toMatrix' (σ ∘ₗ (cond b u u.symm : N ≃ₗ[B] N).toLinearMap ∘ₗ π)
         left := fun b => by
-          apply Matrix.toLin'.injective
-          rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix']
+          apply Matrix.mulVecLin_injective
+          rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']
           exact LinearMap.ext fun v => hσ _
         right := fun b => by
-          apply Matrix.toLin'.injective
-          rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix']
+          apply Matrix.mulVecLin_injective
+          rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']
           exact LinearMap.ext fun v =>
             congrArg (fun z => σ ((cond b u u.symm : N ≃ₗ[B] N) z)) (hπ v)
         mul := fun b => by
-          apply Matrix.toLin'.injective
-          rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix']
+          apply Matrix.mulVecLin_injective
+          rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix']
           refine LinearMap.ext fun v => Eq.trans ?_ (h2 v)
           change σ ((cond b u u.symm : N ≃ₗ[B] N)
             (π (σ ((cond (!b) u u.symm : N ≃ₗ[B] N) (π v))))) = σ (π v)
@@ -191,8 +192,8 @@ def autPairToAut (e : Matrix (Fin m) (Fin m) A) (σ : N →ₗ[B] Fin m → B) (
           · exact congrArg σ (u.symm_apply_apply _)
           · exact congrArg σ (u.apply_symm_apply _) }
     left_inv := fun P => AutPair.ext (funext fun b => by
-      apply Matrix.toLin'.injective
-      rw [Matrix.toLin'_toMatrix']
+      apply Matrix.mulVecLin_injective
+      rw [LinearMap.mulVecLin_toMatrix']
       refine LinearMap.ext fun v => ?_
       have key : ∀ b, σ (π ((P.mat b).mulVec (σ (π v)))) = (P.mat b).mulVec v := fun b => by
         rw [h2, h2, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, P.left, P.right]
@@ -201,7 +202,7 @@ def autPairToAut (e : Matrix (Fin m) (Fin m) A) (σ : N →ₗ[B] Fin m → B) (
       · exact key true)
     right_inv := fun u => LinearEquiv.ext fun x => by
       change π ((LinearMap.toMatrix' (σ ∘ₗ u.toLinearMap ∘ₗ π)).mulVec (σ x)) = u x
-      rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+      rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
       change π (σ (u (π (σ x)))) = u x
       rw [h1, h1] }
 
@@ -260,7 +261,7 @@ theorem prop_37247_representable [Module.Finite A M] [Module.Projective A M] :
       refine LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_
       change σ B (π B (Pi.single i 1)) =
         Matrix.toLin' (e.map (algebraMap A B)) (Pi.single i 1)
-      rw [hπ, hσ, Matrix.toLin'_apply, Matrix.mulVec_single_one]
+      rw [hπ, hσ, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
       ext j
       change s (p (Pi.single i 1)) j • (1 : B) = algebraMap A B (e j i)
       have he : e j i = s (p (Pi.single i 1)) j := LinearMap.toMatrix'_apply _ _ _

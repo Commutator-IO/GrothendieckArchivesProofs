@@ -191,7 +191,7 @@ theorem counit_unique {C : Type*} [AddCommGroup C] [Module k C] (π : C →ₗ[k
   ext c
   have h1 := congrArg (fun f ↦ ε' (f c)) hl
   have h2 := congrArg (fun f ↦ ε (f c)) hr
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, LinearMap.id_coe,
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, LinearMap.id_coe,
     id_eq] at h1 h2
   rw [← h2, ← key, h1]
 
@@ -225,7 +225,7 @@ theorem cocomm_of_comm {C : Type u} [CommRing C] [Bialgebra k C]
     induction x using TensorProduct.inductionOn with
     | tmul a b => simp [mul_comm]
     | add x y hx hy => simp only [map_add, hx, hy]
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply]
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply]
   rw [← k2 (Coalgebra.comul c), ← hc, k1]
 
 /-- _lTf_L0yvrU-10309 (2:51:49) [prop] The inverse map is unique, and a one-sided identity

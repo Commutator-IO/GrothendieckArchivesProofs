@@ -28,7 +28,9 @@ with the script that checks them against this repository (`scripts/check_registe
 A map of this code, every file placed by folder and topic, as a city or a treemap:
 [grothendieck.commutator.io/built/map](https://grothendieck.commutator.io/built/map/).
 
-`import GrothendieckArchivesProofs` brings in both. Lean's kernel checks every proof; the build
+`import GrothendieckArchivesProofs` brings in both, except some thirty files that are imported by
+`GrothendieckArchivesProofs.TauCetiRoot` and `.BuffaloRoot`: two of the libraries used declare some names in
+common and cannot always be imported together. Lean's kernel checks every proof; the build
 treats warnings as errors, so a `sorry` fails it.
 
 ## Open problems
@@ -79,16 +81,16 @@ confirms, corrects or leaves out is said in its header.
 
 Everything the build depends on is pinned in two files:
 
-- `lean-toolchain`: Lean `v4.36.0` (elan installs it on the first `lake` command);
-- `lake-manifest.json`: the exact commits of every dependency — Mathlib `6c9a0a0`, the
-  [Stacks project](https://github.com/AxiomMath/Stacks) `ea58435` (the Mathlib and Lean of
-  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `421cfbd` (built against that
-  Mathlib, not its own `fc4f59e`), and their own dependencies. `lakefile.toml` names the direct
+- `lean-toolchain`: Lean `v4.37.0` (elan installs it on the first `lake` command);
+- `lake-manifest.json`: the exact commits of every dependency — Mathlib `v4.37.0`, the
+  [Stacks project](https://github.com/AxiomMath/Stacks) `d759079`,
+  [lean-pool](https://github.com/LeanPool/lean-pool) `f8d1d76` and
+  [Tau Ceti](https://github.com/TauCetiProject/TauCeti) `v4.37.0`, all three on that Mathlib, and
+  their own dependencies. `lakefile.toml` names the direct
   ones.
 
-Eleven files of [Mordell](https://github.com/AxiomMath/Mordell) (`d459852`, the head of the
-`bump-v4.36.0` branch of its pull request 4, not merged) are vendored under `Vendored/Mordell/`
-instead of required.
+Files of three other projects of AxiomMath, which are on other versions of Lean, come from
+[vendor-pool](https://github.com/Commutator-IO/vendor-pool), ported to Lean v4.37.0.
 
 ## Building
 
@@ -104,7 +106,7 @@ lake env lean --run scripts/CheckAxioms.lean GrothendieckArchivesProofs \
 `lake build` fails on any warning (`warningAsError = true`), so on any `sorry`. The last command
 walks the dependencies of every constant of this repository, through Mathlib, Stacks and the
 other dependencies, and fails on any axiom other than `propext`, `Classical.choice` and
-`Quot.sound`.
+`Quot.sound`. Run it also on `GrothendieckArchivesProofs.TauCetiRoot` and `GrothendieckArchivesProofs.BuffaloRoot`.
 
 **Cost.** The Stacks modules the proofs import have no cache and are compiled by the build:
 several thousand modules. A cold build took 3 h 50 on GitHub's hosted runner (4 cores, 16 GB of
@@ -173,9 +175,9 @@ the issues.
 the manuscripts in comments, in « », are not covered: the rights in Grothendieck's manuscripts are
 held by his heirs.
 
-Eleven files of [AxiomMath/Mordell](https://github.com/AxiomMath/Mordell) (Apache-2.0) are
-copied under `Vendored/Mordell/`, unchanged: very ample sheaves over a field and the Segre
-embedding, for the Buffalo lectures (see `Vendored/Mordell/README.md` and `NOTICE`).
+Files of AxiomMath's EnumerativeCombinatorics, StableAdams and Mordell (Apache-2.0) are used
+through the dependency [vendor-pool](https://github.com/Commutator-IO/vendor-pool), which has their
+licences and the changes made (see `NOTICE`).
 [lean-pool](https://github.com/LeanPool/lean-pool) (Apache-2.0) is a dependency, imported module
 by module: from Michel Hua's pull requests there, classifying topoi of geometric theories
 (`LeanPool.ToposTheoreticBridges`) and the general lemmas of the Montpellier proofs

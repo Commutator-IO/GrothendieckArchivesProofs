@@ -71,8 +71,8 @@ variable {k : Type u} [Field k] {E : Type u} [CommRing E] [Algebra k E]
 
 /-- An element outside of an ideal `J ⊇ m ^ 2` contained in the kernel `m` of a character is
 detected by a derivation vanishing on `J`. -/
-theorem exists_functional (ε : E →ₐ[k] k) {J : Ideal E} (h1 : J ≤ RingHom.ker ε)
-    (h2 : RingHom.ker ε ^ 2 ≤ J) {a : E} (ha : ε a = 0) (haJ : a ∉ J) :
+theorem exists_functional (ε : E →ₐ[k] k) {J : Ideal E} (h1 : J ≤ RingHom.ker ε.toRingHom)
+    (h2 : RingHom.ker ε.toRingHom ^ 2 ≤ J) {a : E} (ha : ε a = 0) (haJ : a ∉ J) :
     ∃ φ : E →ₗ[k] k, φ a ≠ 0 ∧ (∀ x ∈ J, φ x = 0) ∧
       ∀ x y, φ (x * y) = ε x * φ y + ε y * φ x := by
   let W : Submodule k E := J.restrictScalars k ⊔ Submodule.span k {1}
@@ -88,10 +88,11 @@ theorem exists_functional (ε : E →ₐ[k] k) {J : Ideal E} (h1 : J ≤ RingHom
   have hJ : ∀ x ∈ J, φ x = 0 := fun x hx ↦ hφ (Submodule.mem_sup_left hx)
   have h0 : φ 1 = 0 := hφ (Submodule.mem_sup_right (Submodule.mem_span_singleton_self _))
   refine ⟨φ, hφa, hJ, fun x y ↦ ?_⟩
-  have hm (x : E) : x - algebraMap k E (ε x) ∈ RingHom.ker ε := by
-    rw [RingHom.mem_ker, map_sub, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply,
-      sub_self]
-  have h3 := hJ _ (h2 (pow_two (RingHom.ker ε) ▸ Ideal.mul_mem_mul (hm x) (hm y)))
+  have hm (x : E) : x - algebraMap k E (ε x) ∈ RingHom.ker ε.toRingHom := by
+    rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
+      Algebra.algebraMap_self,
+      RingHom.id_apply, sub_self]
+  have h3 := hJ _ (h2 (pow_two (RingHom.ker ε.toRingHom) ▸ Ideal.mul_mem_mul (hm x) (hm y)))
   have h4 : (x - algebraMap k E (ε x)) * (y - algebraMap k E (ε y)) =
       x * y - ε x • y - ε y • x + (ε x * ε y) • (1 : E) := by
     simp only [Algebra.smul_def, map_mul]; ring
@@ -249,12 +250,12 @@ theorem isHopfIdeal_span {s : A} (h1 : counit (R := k) s = 0)
     (h2 : Algebra.TensorProduct.map (Ideal.Quotient.mkₐ k (Ideal.span {s}))
       (Ideal.Quotient.mkₐ k (Ideal.span {s})) (comul s) = 0)
     (h3 : HopfAlgebra.antipode k s ∈ Ideal.span {s}) : (Ideal.span {s}).IsHopfIdeal k := by
-  have h0 : Ideal.span {s} ≤ RingHom.ker (Bialgebra.counitAlgHom k A) :=
+  have h0 : Ideal.span {s} ≤ RingHom.ker (Bialgebra.counitAlgHom k A).toRingHom :=
     (Ideal.span_singleton_le_iff_mem _).2 h1
   have h4 : Ideal.span {s} ≤ RingHom.ker ((Algebra.TensorProduct.map
       (Ideal.Quotient.mkₐ k (Ideal.span {s})) (Ideal.Quotient.mkₐ k (Ideal.span {s}))).comp
-        (Bialgebra.comulAlgHom k A)) := (Ideal.span_singleton_le_iff_mem _).2 h2
-  have h5 : Ideal.span {s} ≤ (Ideal.span {s}).comap (HopfAlgebra.antipodeAlgHom k A) :=
+        (Bialgebra.comulAlgHom k A)).toRingHom := (Ideal.span_singleton_le_iff_mem _).2 h2
+  have h5 : Ideal.span {s} ≤ (Ideal.span {s}).comap (HopfAlgebra.antipodeAlgHom k A).toRingHom :=
     (Ideal.span_singleton_le_iff_mem _).2 h3
   exact { counit_eq_zero := fun x hx ↦ h0 hx, map_mkQ_comul_eq_zero := fun x hx ↦ h4 hx,
           antipode_mem := fun x hx ↦ h5 hx }
@@ -284,8 +285,8 @@ theorem surjective_of_span {B : Type u} [CommRing B] [Algebra k B] (f : B →ₐ
 omit hp [CharP k p] in
 /-- The kernel of a surjective morphism of Hopf algebras is a Hopf ideal. -/
 theorem isHopfIdeal_ker {B : Type u} [CommRing B] [HopfAlgebra k B] (f : B →ₐc[k] A)
-    (hf : Function.Surjective f) : (RingHom.ker f).IsHopfIdeal k := by
-  let J := (RingHom.ker f).restrictScalars k
+    (hf : Function.Surjective f) : (RingHom.ker (f : B →ₐ[k] A).toRingHom).IsHopfIdeal k := by
+  let J := (RingHom.ker (f : B →ₐ[k] A).toRingHom).restrictScalars k
   let e := (LinearMap.quotKerEquivOfSurjective (f : B →ₗ[k] A) hf).symm.toLinearMap
   have h1 : (LinearMap.ker (f : B →ₗ[k] A)).mkQ = e ∘ₗ (f : B →ₗ[k] A) := by
     ext b
@@ -534,7 +535,7 @@ theorem tensor_ext {V : Type u} [AddCommGroup V] [Module k V] {z z' : V ⊗[k] V
       LinearMap.mul' k k (TensorProduct.map (b.coord i) (b.coord j) w) := by
     induction w using TensorProduct.inductionOn with
     | tmul x y => simp [mul_comm]
-    | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, map_add, map_add]
+    | add x y hx hy => rw [map_add, add_apply, hx, hy, map_add, map_add]
   refine (b.tensorProduct b).ext_elem fun ⟨i, j⟩ ↦ ?_
   rw [h1, h1, h]
 
@@ -570,7 +571,7 @@ theorem exists_groupLike_or_primitive [IsAlgClosed k] (hA : augIdeal k A ≠ ⊥
       exact (map_mul χ _ _).trans (congrArg₂ _ (hg (toConv s)).symm (hg (toConv t)).symm)
   · right
     push Not at h
-    let m := RingHom.ker ε
+    let m := RingHom.ker ε.toRingHom
     have hnil : m ≤ nilradical E := fun x hx ↦ by
       rw [mem_nilradical, nilpotent_iff_mem_prime]
       intro P hP
@@ -596,7 +597,7 @@ theorem exists_groupLike_or_primitive [IsAlgClosed k] (hA : augIdeal k A ≠ ⊥
       rw [h2, Ideal.mem_bot, sub_eq_zero] at h3
       have h4 : s a = s 1 * counit (R := k) a := congrArg (fun u : E ↦ u.ofConv a) h3
       rw [h4, show counit (R := k) a = 0 from ha, mul_zero])
-    obtain ⟨x, hx, hx2⟩ := IsConcreteLE.not_le_iff_exists.1 hm
+    obtain ⟨x, hx, hx2⟩ := not_le_iff_exists_mem_notMem.1 hm
     obtain ⟨φ, hφ, -, hd⟩ := exists_functional ε (Ideal.pow_le_self two_ne_zero) le_rfl hx hx2
     obtain ⟨t, ht⟩ := exists_eval_dual φ
     refine ⟨t, ?_, ?_, tensor_ext fun s s' ↦ ?_⟩
@@ -750,8 +751,8 @@ theorem bijective_of_simple {B : Type u} [CommRing B] [HopfAlgebra k B] (hB : Is
     surjective_of_span (p := p) (f : B →ₐ[k] A) hs hsp ⟨b, rfl⟩
   refine ⟨?_, h1⟩
   rcases hB.2 _ (isHopfIdeal_ker f h1) with h | h
-  · exact (RingHom.injective_iff_ker_eq_bot f).2 h
-  · exact absurd (h ▸ hb : b ∈ RingHom.ker f) h0
+  · exact (RingHom.injective_iff_ker_eq_bot (f : B →ₐ[k] A).toRingHom).2 h
+  · exact absurd (h ▸ hb : b ∈ RingHom.ker (f : B →ₐ[k] A).toRingHom) h0
 
 variable [Module.Finite k A] [IsCocomm k A]
 
