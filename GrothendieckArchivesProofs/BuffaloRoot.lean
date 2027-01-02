@@ -10,4 +10,8 @@ module
 public import Buffalo.AlgebraicGeometry.AGPart06o
 public import Buffalo.AlgebraicGeometry.AGPart07SingularCurves
 
+/-!
+# The Buffalo proofs that import neither of the two other roots
+-/
+
 @[expose] public section

@@ -72,6 +72,7 @@ theorem eq_zero_of_forall_lift_eq_zero [IsGalois k K] (t : B ⊗[k] K)
     rw [map_sum, sum_apply]
     have h1 : ∀ i, E (c i ⊗ₜ[k] e i) j = if i = j then c i else 0 := by
       intro i
+      rw [if_congr (eq_comm (a := i) (b := j)) rfl rfl]
       simp [E, Finsupp.single_apply]
     simp only [h1, Finset.sum_ite_eq', Finsupp.mem_support_iff, ne_eq, ite_not]
     split_ifs with h <;> simp [c] at h ⊢

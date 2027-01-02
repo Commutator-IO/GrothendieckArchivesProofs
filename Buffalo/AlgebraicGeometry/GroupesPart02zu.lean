@@ -86,7 +86,7 @@ theorem exists_fg_subcoalgebra (x : C) :
     have := LinearMap.congr_fun (hf l) (n i)
     simp only [LinearMap.comp_apply, Submodule.subtype_apply, Module.Basis.coord_apply,
       Module.Basis.repr_self, Finsupp.single_apply] at this
-    exact this
+    exact this.trans (if_congr eq_comm rfl rfl)
   let φ (l) : C ⊗[k] C →ₗ[k] C := (TensorProduct.lid k C).toLinearMap ∘ₗ (f l).rTensor C
   let c (l i) : C := φ l (comul (n i : C))
   have hΔ (i) : comul (R := k) (n i : C) = ∑ l, (n l : C) ⊗ₜ[k] c l i := by

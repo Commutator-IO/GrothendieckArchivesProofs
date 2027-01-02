@@ -65,7 +65,6 @@ theorem exists_dual_basis (hI : (augIdeal k A).FG) :
   have hd (i j) : (X i).val.ofConv (x j : A) = if i = j then 1 else 0 := by
     rw [hX, toCot_of_mem (x j).property, Subtype.coe_eta, hx, Module.Basis.coord_apply,
       Module.Basis.repr_self, Finsupp.single_apply]
-    exact if_congr eq_comm rfl rfl
   have hg (y : A) (hy : y ∈ augIdeal k A) :
       y - ∑ i, (X i).val.ofConv y • (x i : A) ∈ augIdeal k A ^ 2 := by
     have hs : ∑ i, (X i).val.ofConv y • (x i : A) ∈ augIdeal k A :=

@@ -51,6 +51,7 @@ theorem eb_coord_single [DecidableEq M] (m j : M) :
     (eb (k := k) (M := M)).coord m (AddMonoidAlgebra.single j 1) = if j = m then 1 else 0 := by
   rw [Module.Basis.coord_apply, ← AddMonoidAlgebra.basis_apply (k := k), Module.Basis.repr_self,
     Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 omit [AddCommGroup M] in
 theorem eb_repr_single (j : M) :
@@ -211,7 +212,7 @@ theorem delta_of_mem (hδ : Part01.IsComodule k (AddMonoidAlgebra k M) V δ) (m 
     rw [← proj_eq_coeff, proj_proj hδ, Finsupp.single_apply]
     by_cases h : n = m
     · subst h; simp
-    · simp [h, Ne.symm h]
+    · simp [h]
   rw [this, Finsupp.sum_single_index (by simp)]
   rfl
 

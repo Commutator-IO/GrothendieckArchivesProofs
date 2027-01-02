@@ -68,8 +68,7 @@ theorem exists_matrix_finset {A : Type u} [AddCommGroup A] [Module k A] [Coalgeb
     intro i j
     have h : r (b j) = b j := LinearMap.congr_fun hr (b j)
     simp only [φ, LinearMap.comp_apply]
-    rw [h]
-    simp [Finsupp.single_apply, eq_comm]
+    rw [h, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
   choose w hw using fun j ↦ hsub (b j) (b j).property
   let a : Matrix (Fin n) (Fin n) A := fun i j ↦
     TensorProduct.lid k A ((b.coord i).rTensor A (w j))

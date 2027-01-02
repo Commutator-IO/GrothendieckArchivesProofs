@@ -41,4 +41,8 @@ public import Literature.Combinatorics.Alderliefste2612_00481Functions
 public import Literature.Combinatorics.Alderliefste2612_00481Symmetries
 public import Literature.Geometry.Alderliefste2612_00011v4SupportPlanes
 
+/-!
+# The proofs that cannot be imported with those of `GrothendieckArchivesProofs`
+-/
+
 @[expose] public section
