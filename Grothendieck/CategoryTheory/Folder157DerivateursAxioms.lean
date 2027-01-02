@@ -417,6 +417,11 @@ open Localization.Construction
 
 variable {M : Type w} [Category.{w'} M] (W : MorphismProperty M)
 
+/-- Every object of a localized category comes from an object of the category. -/
+theorem Q_obj_surjective {C : Type*} [Category* C] (W : MorphismProperty C) :
+    Function.Surjective W.Q.obj :=
+  fun X => ⟨(objEquiv W).symm X, objEquiv_apply_symm_apply W X⟩
+
 /-- Evaluation at the point inverts `Σ_e`. -/
 theorem evPt_inverts : (sigmaI W (Discrete PUnit.{u + 1})).IsInvertedBy
     ((evaluation _ M).obj (op ⟨⟨⟩⟩) ⋙ W.Q) :=
@@ -463,8 +468,10 @@ theorem ofLocalization_der2
     (ofLocalization (M := M) W : Prederivator.{_, _, u}).Der2 := by
   intro I _ F G φ h
   have := hcalc I
+  obtain ⟨F, rfl⟩ := Q_obj_surjective (sigmaI W I) F
+  obtain ⟨G, rfl⟩ := Q_obj_surjective (sigmaI W I) G
   obtain ⟨ψ, rfl⟩ := CategoryTheory.Localization.exists_leftFraction (sigmaI W I).Q (sigmaI W I)
-    (X := F.as.obj) (Y := G.as.obj) φ
+    (X := F) (Y := G) φ
   have hf : sigmaI W I ψ.f := by
     refine sigmaI_of_isIso_fibre W hsat ψ.f fun i => ?_
     rw [← MorphismProperty.LeftFraction.map_comp_map_s (hL := Localization.inverts _ _),
@@ -485,8 +492,10 @@ theorem ofLocalization_der2_right
     (ofLocalization (M := M) W : Prederivator.{_, _, u}).Der2 := by
   intro I _ F G φ h
   have := hcalc I
+  obtain ⟨F, rfl⟩ := Q_obj_surjective (sigmaI W I) F
+  obtain ⟨G, rfl⟩ := Q_obj_surjective (sigmaI W I) G
   obtain ⟨ψ, rfl⟩ := CategoryTheory.Localization.exists_rightFraction (sigmaI W I).Q
-    (sigmaI W I) (X := F.as.obj) (Y := G.as.obj) φ
+    (sigmaI W I) (X := F) (Y := G) φ
   have hf : sigmaI W I ψ.f := by
     refine sigmaI_of_isIso_fibre W hsat ψ.f fun i => ?_
     rw [← MorphismProperty.RightFraction.map_s_comp_map (hL := Localization.inverts _ _),

@@ -573,7 +573,8 @@ lemma not_isMaximal_ker {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) :
 lemma isMaximal_of_ker_lt {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) {q : Ideal _}
     [q.IsPrime] (hq : ker a < q) : q.IsMaximal := by
   have hk : RingHom.ker (RingHomClass.toRingHom (eval ha)) ≤ q := (ker_eval ha).le.trans hq.le
-  have hc : (q.map (eval ha)).comap (eval ha) = q := by
+  have hc : (q.map (RingHomClass.toRingHom (eval ha))).comap
+      (RingHomClass.toRingHom (eval ha)) = q := by
     rw [Ideal.comap_map_of_surjective _ (eval_surjective ha), ← RingHom.ker_eq_comap_bot,
       sup_eq_left.2 hk]
   have : (q.map (eval ha)).IsPrime := Ideal.map_isPrime_of_surjective (eval_surjective ha) hk

@@ -368,7 +368,8 @@ theorem prop_2565 {A : Type u} [CommRing A] [Algebra k A] (a : I → A) :
       constructor
       · rintro ⟨u, rfl⟩ f hf
         change aeval (fun i => u (a i)) f = 0
-        rw [aeval_comp_algHom k u, (RingHom.mem_ker).1 hf, map_zero]
+        have h0 : aeval a f = 0 := (RingHom.mem_ker).1 hf
+        rw [aeval_comp_algHom k u, h0, map_zero]
       · intro hx
         refine ⟨AlgHom.liftOfSurjective (aeval a) ha (aeval x)
           (fun f hf => (RingHom.mem_ker).2 (hx f hf)), ?_⟩

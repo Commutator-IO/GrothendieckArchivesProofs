@@ -216,7 +216,7 @@ def globalSectionsEquiv (A : Action (Type u) G) :
 /-- ... and `H^i(B_G, M) = H^i(G, M)`: the cohomology of `B_G` (derived functors of
 `Γ = Hom(ℤ, -)` on `(B_G)_ab = Rep ℤ G`) is `Ext^i(ℤ, M)`, group cohomology. -/
 def cohomology_classifying {k : Type u} [CommRing k] (M : Rep k G) (n : ℕ) :
-    groupCohomology M n ≅ ((Ext k (Rep k G) n).obj (op (Rep.trivial k G k))).obj M :=
+    groupCohomology M n ≅ ModuleCat.of k (Abelian.Ext (Rep.trivial k G k) M n) :=
   groupCohomologyIsoExt M n
 
 /-- PqCQM3Pcl6Q-3200 (0:53:20) [def] / PqCQM3Pcl6Q-10701 (2:58:21) [prop] For `f : G → G'`, the

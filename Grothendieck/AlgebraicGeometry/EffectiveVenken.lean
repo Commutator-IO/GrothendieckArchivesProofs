@@ -1259,7 +1259,9 @@ theorem map_p₁₃_le :
     rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
     exacts [⟨0, by norm_num, rfl⟩, ⟨1, by norm_num, rfl⟩, ⟨2, by norm_num, rfl⟩,
       ⟨3, by norm_num, rfl⟩, ⟨4, by norm_num, rfl⟩, ⟨5, by norm_num, rfl⟩]
-  rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, p₁₃_interp]
+  rw [Ideal.mem_comap]
+  change p₁₃ K (interp K (genData.getD i [])) ∈ _
+  rw [p₁₃_interp]
   exact mem_sup_of_check K (trans_check i hi)
 
 /-! ### Summary -/

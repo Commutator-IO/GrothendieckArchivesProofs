@@ -718,6 +718,9 @@ variable {D : Type*} [Category* D] {X X' X'' Y Y' Y'' Z Z' : D}
 theorem conj_id (hX : X = X') : conj hX hX (𝟙 X') = 𝟙 X := by
   subst hX; simp [conj]
 
+theorem conj_self (hX : X = X) (hY : Y = Y) (f : X ⟶ Y) : conj hX hY f = f := by
+  simp [conj]
+
 theorem conj_comp_conj (hX : X = X') (hY : Y = Y') (hZ : Z = Z') (f : X' ⟶ Y') (g : Y' ⟶ Z') :
     conj hX hY f ≫ conj hY hZ g = conj hX hZ (f ≫ g) := by
   subst hX hY hZ; simp [conj]
@@ -834,7 +837,7 @@ theorem plein (hcof : ∀ x : C, Cofibrant cof x) (x y : C) :
     subst hX hY
     simp [conj]
   refine (hmap _ _ _).trans ((congrArg (conj _ _) h).trans ?_)
-  exact (conj_conj _ _ _ _ _).trans (by simp [conj])
+  exact (conj_conj _ _ _ _ _).trans (conj_self _ _ φ)
 
 end CategorieACofibrations
 

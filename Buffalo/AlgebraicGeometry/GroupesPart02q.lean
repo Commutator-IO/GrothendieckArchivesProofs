@@ -337,10 +337,6 @@ noncomputable def dualGroupAlgebra : ConvolutionDual k (MonoidAlgebra k M) ≃�
       ((MonoidAlgebra.coeffLinearEquiv k).symm.dualMap.trans
         ((Finsupp.lsum k (M := k) (N := k) (R := k)).symm.trans
           (LinearEquiv.piCongrRight fun _ ↦ LinearMap.ringLmapEquivSelf k k k))))
-    (by
-      ext m
-      change (algebraMap k k) (Coalgebra.counit (R := k) (MonoidAlgebra.single m (1 : k))) = 1
-      simp)
     (fun s t ↦ by
       ext m
       change LinearMap.mul' k k (TensorProduct.map s.ofConv t.ofConv

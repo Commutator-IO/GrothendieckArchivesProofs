@@ -1130,7 +1130,9 @@ theorem map_p₁₃_le :
   apply nagataRel_le
   intro g hg
   obtain ⟨i, hi, rfl⟩ := exists_getD hg
-  rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, p₁₃_interp]
+  rw [Ideal.mem_comap]
+  change p₁₃ K (interp K (genData.getD i [])) ∈ _
+  rw [p₁₃_interp]
   exact mem_sup_of_check K (trans_check i hi)
 
 /-! ### Summary -/

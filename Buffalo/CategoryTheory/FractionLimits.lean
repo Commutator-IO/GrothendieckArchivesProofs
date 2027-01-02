@@ -391,7 +391,8 @@ objects: adding axioms adds arrows, not constructions. -/
 @[buffalo "4gynb9uTEE4-258"]
 theorem localization_saturation_bijective_obj :
     Function.Bijective (saturation W).Q.obj :=
-  (Localization.Construction.objEquiv _).bijective
+  (funext (Localization.Construction.objEquiv_apply (saturation W))) ▸
+    (Localization.Construction.objEquiv (saturation W)).bijective
 
 end Saturation
 

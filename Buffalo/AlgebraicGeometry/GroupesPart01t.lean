@@ -359,7 +359,7 @@ def conjGL : Matrix.GeneralLinearGroup n R →* PGLpt n R where
       map_add' X Y := by rw [mul_add, add_mul]
       map_smul' a X := by simp
       left_inv X := by simp [mul_assoc]
-      right_inv X := by simp [mul_assoc] } (by simp) (fun X Y ↦ by simp [mul_assoc])
+      right_inv X := by simp [mul_assoc] } (fun X Y ↦ by simp [mul_assoc])
   map_one' := by ext1 X; simp
   map_mul' g h := by ext1 X; simp [mul_assoc]
 

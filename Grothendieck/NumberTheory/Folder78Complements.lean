@@ -212,7 +212,7 @@ theorem quad_eq_zero {a b c d e g : k} (h : quad a b c d e g = 0) :
     Finsupp.single_eq_of_ne, Finsupp.single_eq_same, Nat.add_one_sub_one, one_ne_zero, tsub_self,
     and_self, mul_zero, add_zero, OfNat.zero_ne_ofNat, OfNat.one_ne_ofNat, and_true, coeff_C,
     FunLike.coe_zero, Pi.zero_apply, AddMonoidAlgebra.coeff_zero, OfNat.ofNat_ne_one, zero_add,
-    coeff_mul_X, left_eq_add, and_false, Finsupp.support_zero, Finset.notMem_empty]
+    coeff_mul_X, and_false, Finsupp.support_zero, Finset.notMem_empty]
     at h1 h2 h3 h4 h5 h6
   exact ⟨h1, h2, h3, h4, h5, h6⟩
 
