@@ -5,8 +5,8 @@ This repository builds on, and includes code from, the following works by AxiomM
 licensed under the Apache License, Version 2.0.
 
 1. The Stacks Project in Lean, https://github.com/AxiomMath/Stacks
-   Required as a Lake dependency at commit ea58435651f8d008abd1b5ec5e534e75a56957bb
-   (lakefile.toml; Lean v4.36.0, Mathlib 6c9a0a0); not copied. Its declarations are cited by Stacks tag only; no prose of the
+   Required as a Lake dependency at commit d759079eeb1f37f8ae49e7c725b6b6838ac64a9e
+   (lakefile.toml; Lean v4.37.0); not copied. Its declarations are cited by Stacks tag only; no prose of the
    Stacks Project (GFDL) is reproduced here. One exception, in Lean code only: the proof of
    exists_isBaseChange_invariant_ideal and the lemma mem_of_map_eq' in
    Grothendieck/AlgebraicGeometry/Folder126NilpotentDescent.lean are adapted from the proof of
@@ -59,13 +59,13 @@ licensed under the Apache License, Version 2.0.
    at c703fbf for the root file only, is no longer a dependency: no proof here uses it.
 
 3. lean-pool, https://github.com/LeanPool/lean-pool (Apache License, Version 2.0)
-   Required as a Lake dependency at commit 421cfbd3592994650d3ca903da6205f6ffdc3407
+   Required as a Lake dependency at commit f8d1d760578b1cbf8ef1321592543a5ec25b1dfe
    (lakefile.toml), from Michel Hua's pull requests there: ToposTheoreticBridges (classifying
    topoi of geometric theories, Morita equivalence, Boolean and De Morgan presheaf topoi) and the
    general lemmas of CategoryTheoryToolkit, CommutativeAlgebraToolkit and
    LinearAlgebraCombinatoricsAndAnalysis that the Montpellier proofs use. lean-pool is on Lean
-   v4.36.0 with Mathlib fc4f59e; it is built here against Mathlib 6c9a0a0, and only the modules
-   this repository imports are compiled. Until the migration to Lean v4.36.0 they were copied
+   v4.37.0 with the Mathlib used here, and only the modules this repository imports are
+   compiled. Until the migration to Lean v4.36.0 they were copied
    under LeanPool/ (from commit cb3d7f85).
 
    One file is inlined instead, in this repository's version (built in this repository since
@@ -99,3 +99,9 @@ licensed under the Apache License, Version 2.0.
    maps of Cech nerves) need, used for Buffalo entries 26013 and 37068; one file is cut down and
    six of its imports dropped. They are ported to Lean
    v4.36.0; the changes are listed in Vendored/StableAdams/README.md.
+
+6. Tau Ceti, https://github.com/TauCetiProject/TauCeti (Apache License, Version 2.0)
+   Required as a Lake dependency at its tag v4.37.0 (lakefile.toml). One proof is copied from an
+   earlier revision, 0642eae, because the file is no longer in Tau Ceti: the smoothness of a
+   reduced group scheme over an algebraically closed field (AlgebraicGeometry/Group/Smooth),
+   which is the proof of `prop_29738_smooth` in Buffalo/AlgebraicGeometry/AGPart02e.lean.

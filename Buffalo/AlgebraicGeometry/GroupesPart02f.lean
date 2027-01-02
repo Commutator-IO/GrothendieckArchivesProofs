@@ -377,7 +377,7 @@ theorem isComodule_iff_act [Module.Projective k A] (δ : M →ₗ[k] M ⊗[k] A)
     induction z using TensorProduct.inductionOn with
     | tmul m a =>
       simp only [LinearMap.lTensor_tmul, TensorProduct.rid_tmul, map_smul, LinearMap.rTensor_tmul]
-      simp only [act, LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [act, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       generalize δ m = w
       induction w using TensorProduct.inductionOn with
       | tmul p b => simp [smul_smul, mul_comm]

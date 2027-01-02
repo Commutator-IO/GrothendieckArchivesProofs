@@ -279,7 +279,7 @@ theorem proj_eq_iff (e e' : FixS s) : proj s e = proj s e' ↔ ∃ g : cent s, g
 theorem param_eq_iff (t u : ℝ) :
     rangeFactorization (proj s) (φ.symm t) = rangeFactorization (proj s) (φ.symm u) ↔
       ∃ g : cent s, lineAction s φ g t = u := by
-  rw [Subtype.ext_iff, rangeFactorization_coe, rangeFactorization_coe, proj_eq_iff hp]
+  rw [Subtype.ext_iff, subtypeVal_rangeFactorization, subtypeVal_rangeFactorization, proj_eq_iff hp]
   refine exists_congr fun g => ?_
   rw [← lineAction_apply]
   exact Subtype.val_injective.eq_iff.trans φ.symm.injective.eq_iff
@@ -325,7 +325,7 @@ theorem component_line_iff [T2Space U] (H : Nonempty (FixS s ≃ₜ ℝ)) :
     have ho : IsOpenMap (rangeFactorization (proj s)) := fun O hO => by
       refine isOpen_induced_iff.2 ⟨_, isOpenMap_proj hp s O hO, ?_⟩
       ext ⟨x, hx⟩
-      simp only [mem_preimage, mem_image, Subtype.ext_iff, rangeFactorization_coe]
+      simp only [mem_preimage, mem_image, Subtype.ext_iff, subtypeVal_rangeFactorization]
     exact ⟨((Equiv.ofBijective _ ⟨hinj, rangeFactorization_surjective⟩).toHomeomorphOfContinuousOpen
       (continuous_proj hp.continuous s).rangeFactorization ho).symm.trans φ⟩
   · rintro ⟨ψ⟩

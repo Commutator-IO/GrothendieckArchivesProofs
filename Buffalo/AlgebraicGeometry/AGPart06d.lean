@@ -92,7 +92,7 @@ theorem diffElt_ne_zero : diffElt k p x ≠ 0 := by
     (TensorProduct.lid k k).toLinearMap ∘ₗ TensorProduct.map (pb.basis.coord i₁) (pb.basis.coord i₀)
   have hL : L (diffElt k p x) = 1 := by
     simp only [L, diffElt, map_sub, LinearMap.comp_apply, TensorProduct.map_tmul,
-      LinearEquiv.coe_coe, TensorProduct.lid_tmul, smul_eq_mul]
+      LinearEquiv.coe_toLinearMap, TensorProduct.lid_tmul, smul_eq_mul]
     rw [← hb₀, ← hb₁]
     simp only [Module.Basis.coord_apply, Module.Basis.repr_self]
     simp [i₀, i₁]

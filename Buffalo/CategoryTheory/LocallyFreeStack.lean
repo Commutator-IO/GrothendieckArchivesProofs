@@ -601,7 +601,7 @@ lemma rmat_id (A : Matrix ι ι (O.obj.obj (op X))) : rmat (𝟙 X) A = A := by
 lemma mat_ofMat (A : Matrix ι ι (O.obj.obj (op X))) : mat (ofMat A) = A := by
   have h1 : mat (ofMat A) = rmat (𝟙 X) A :=
     (congrArg LinearMap.toMatrix' (secL_ofMat A (Over.mk (𝟙 X)))).trans
-      (LinearMap.toMatrix'_toLin' _)
+      (Matrix.toMatrix'_mulVecLin _)
   rw [h1, rmat_id]
 
 lemma end_ext {φ ψ : freeObj O ι X ⟶ freeObj O ι X} (h : mat φ = mat ψ) : φ = ψ := by

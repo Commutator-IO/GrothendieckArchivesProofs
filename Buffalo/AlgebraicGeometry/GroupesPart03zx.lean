@@ -70,7 +70,7 @@ theorem exists_one_tmul_of_fixed {V : Type u} [AddCommGroup V] [Module k V] (z :
       rw [LinearMap.rTensor_tmul, Algebra.TensorProduct.basis_repr_tmul,
         Algebra.TensorProduct.basis_repr_tmul]
       simp
-    | add x y hx hy => simp only [map_add, Finsupp.add_apply, hx, hy]
+    | add x y hx hy => simp only [map_add, add_apply, hx, hy]
   have h2 : ∀ i, ∃ c : k, algebraMap k Ω c = B.repr z i := fun i ↦
     (InfiniteGalois.mem_range_algebraMap_iff_fixed _).2 fun σ ↦ by rw [← h1, hz]
   choose c hc using h2

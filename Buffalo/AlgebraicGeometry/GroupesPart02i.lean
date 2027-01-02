@@ -128,7 +128,7 @@ theorem coactOf_of_mem {G : M → Submodule k V} (hG : DirectSum.IsInternal G) {
       DirectSum.lof k M (fun m ↦ G m) m ⟨x, hx⟩ := by
     rw [LinearEquiv.symm_apply_eq]
     exact (DirectSum.coeLinearMap_lof G m ⟨x, hx⟩).symm
-  rw [coactOf, LinearMap.comp_apply, LinearEquiv.coe_coe, this, DirectSum.toModule_lof]
+  rw [coactOf, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, this, DirectSum.toModule_lof]
   rfl
 
 theorem coactOf_isComodule (G : M → Submodule k V) (hG : DirectSum.IsInternal G) :
@@ -306,7 +306,7 @@ theorem tensorCoact_homog {δ : Coact k M V} {δ' : Coact k M W} {m m' : M} {x :
     (hx : δ x = x ⊗ₜ AddMonoidAlgebra.single m 1) (hy : δ' y = y ⊗ₜ AddMonoidAlgebra.single m' 1) :
     tensorCoact δ δ' (x ⊗ₜ y) = (x ⊗ₜ y) ⊗ₜ AddMonoidAlgebra.single (m + m') 1 := by
   simp only [tensorCoact, LinearMap.comp_apply, TensorProduct.map_tmul, hx, hy,
-    LinearEquiv.coe_coe, TensorProduct.tensorTensorTensorComm_tmul, LinearMap.lTensor_tmul,
+    LinearEquiv.coe_toLinearMap, TensorProduct.tensorTensorTensorComm_tmul, LinearMap.lTensor_tmul,
     LinearMap.mul'_apply, AddMonoidAlgebra.single_mul_single, mul_one]
 
 /-- `V_m ⊗ W_{m'}`, as a submodule of `V ⊗ W`. -/

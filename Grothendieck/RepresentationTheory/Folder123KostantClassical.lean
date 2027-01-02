@@ -321,7 +321,7 @@ theorem GB_mem (hn : 1 ≤ n) (ha : ∀ i, a i ≠ 0) (U : Submodule ℂ (Fin (2
   have hinj : Function.Injective f := by
     intro p q hpq
     have h := congrArg (fun z : U => GB n a (z : Fin (2 * n + 1) → ℂ)) hpq
-    simp only [f, LinearMap.coe_restrict_apply, Matrix.toLin'_apply] at h
+    simp only [f, LinearMap.coe_restrict_apply, Matrix.mulVecLin_apply] at h
     rw [hGf _ p.property, hGf _ q.property] at h
     exact Subtype.ext h
   obtain ⟨y', hy'⟩ := (LinearMap.injective_iff_surjective.mp hinj) ⟨y, hy⟩
@@ -588,7 +588,7 @@ theorem GD_mem (hn : 3 ≤ n) (ha : ∀ i, a i ≠ 0) (U : Submodule ℂ (Fin (2
   have hinj : Function.Injective f := by
     intro p q hpq
     have h := congrArg (fun z : U => GD n a (z : Fin (2 * n) → ℂ)) hpq
-    simp only [f, LinearMap.coe_restrict_apply, Matrix.toLin'_apply] at h
+    simp only [f, LinearMap.coe_restrict_apply, Matrix.mulVecLin_apply] at h
     rw [hGf _ p.property, hGf _ q.property] at h
     exact Subtype.ext h
   obtain ⟨y', hy'⟩ := (LinearMap.injective_iff_surjective.mp hinj) ⟨y, hy⟩

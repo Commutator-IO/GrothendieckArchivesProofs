@@ -857,7 +857,7 @@ variable {T : Type*} [AddCommGroup T]
 /-- Homomorphisms to a divisible group extend along injections. -/
 theorem exists_extension [DivisibleBy T ℤ] {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (i : A →+ B) (hi : Function.Injective i) (f : A →+ T) : ∃ g : B →+ T, ∀ a, g (i a) = f a := by
-  obtain ⟨g, hg⟩ := (Module.Baer.of_divisible T).extension_property_addMonoidHom i hi f
+  obtain ⟨g, hg⟩ := (Module.Baer.of_isDivisibleBy T).extension_property_addMonoidHom i hi f
   exact ⟨g, DFunLike.congr_fun hg⟩
 
 /-- A homomorphism that vanishes on the kernel of `f : A → B` factors through `f`, up to an

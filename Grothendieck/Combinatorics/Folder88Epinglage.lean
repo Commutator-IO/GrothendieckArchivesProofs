@@ -289,7 +289,8 @@ theorem sigmaPos_comm {i j : Fin (n + 1)} (h : i.val + 2 ≤ j.val) :
   congr 2
   refine (Perm.Disjoint.commute ?_).eq
   refine Perm.disjoint_iff_disjoint_support.2 ?_
-  rw [Perm.support_swap (by simp [Fin.ext_iff]), Perm.support_swap (by simp [Fin.ext_iff]),
+  rw [Perm.supportFinset_swap (by simp [Fin.ext_iff]),
+    Perm.supportFinset_swap (by simp [Fin.ext_iff]),
     Finset.disjoint_left]
   intro x
   simp only [Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]

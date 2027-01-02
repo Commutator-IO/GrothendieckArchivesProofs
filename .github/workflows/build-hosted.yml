@@ -56,9 +56,11 @@ jobs:
       - name: Build
         run: lake build --log-level=warning
       - name: Check axioms
-        run: >-
-          lake env lean --run scripts/CheckAxioms.lean GrothendieckArchivesProofs
-          GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool
+        run: |
+          for r in GrothendieckArchivesProofs GrothendieckArchivesProofs.Part2 GrothendieckArchivesProofs.Part3; do
+            lake env lean --run scripts/CheckAxioms.lean "$r" \
+              GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool
+          done
       - name: Save .lake
         if: always()
         uses: actions/cache/save@v4

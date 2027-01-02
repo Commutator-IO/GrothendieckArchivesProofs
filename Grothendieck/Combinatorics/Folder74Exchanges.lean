@@ -317,7 +317,7 @@ instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 theorem fact_card : 81 = 3 ^ (Nat.card (C ≃g C)).factorization 3 := by
   have h : (51840 : ℕ).factorization 3 = 4 := by
     have h1 : (3 ^ 4 * 640).factorization 3 = 4 := by
-      rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.prime_three.factorization_pow, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     exact h1

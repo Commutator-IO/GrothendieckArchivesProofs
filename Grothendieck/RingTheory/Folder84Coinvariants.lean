@@ -121,7 +121,7 @@ lemma exists_form [Module.Projective R L] {b : L} {m : Ideal R}
     rfl
   rw [hb]
   exact Submodule.sum_mem _ fun i _ =>
-    Submodule.smul_mem_smul (hf ((Finsupp.lapply i) ∘ₗ s)) trivial
+    Submodule.smul_mem_smul (hf ((FunLike.evalLinearMap _ _ i) ∘ₗ s)) trivial
 
 /-- For `L` projective of finite type with a non-zero fibre at `𝔪`, a generator of the fibre is a
 basis of `L` near `𝔪`. -/
@@ -253,7 +253,7 @@ lemma exists_form_quot (K : Submodule R L) (m : Ideal R) [hm : m.IsMaximal]
   let : Field (R ⧸ m) := Ideal.Quotient.field m
   let : Module (R ⧸ m) (L ⧸ K) := ht.module
   have : IsScalarTower R (R ⧸ m) (L ⧸ K) := ht.isScalarTower
-  obtain ⟨y, -, hy⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.2 h)
+  obtain ⟨y, -, hy⟩ := SetLike.exists_mem_notMem_of_lt (lt_top_iff_ne_top.2 h)
   have hy0 : K.mkQ y ≠ 0 := fun h0 => hy ((Submodule.Quotient.mk_eq_zero K).1 h0)
   obtain ⟨g, hg⟩ : ∃ g : Module.Dual (R ⧸ m) (L ⧸ K), g (K.mkQ y) ≠ 0 := by
     by_contra! hc
@@ -797,11 +797,12 @@ noncomputable def baseChange (X : ChiSplit (2 : R) L E R) :
   π := X.π.baseChange S
   ϖ := X.ϖ.baseChange S ∘ₗ (AlgebraTensorModule.rid R S S).symm.toLinearMap
   exact := fun z => by
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.map_eq_zero_iff]
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.map_eq_zero_iff]
     exact lTensor_exact S X.exact X.surj z
   surj := (AlgebraTensorModule.rid R S S).surjective.comp (LinearMap.lTensor_surjective S X.surj)
   rel := fun z => by
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
     induction z using TensorProduct.inductionOn with
     | tmul a x =>
@@ -818,7 +819,8 @@ noncomputable def baseChange (X : ChiSplit (2 : R) L E R) :
         tmul_add]
     | add a b ha hb => rw [map_add, map_add, ha, hb, smul_add]
   ψ_ϖ := fun a => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, AlgebraTensorModule.rid_symm_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      AlgebraTensorModule.rid_symm_apply,
       LinearMap.baseChange_tmul, X.ψ_ϖ]
     rw [AlgebraTensorModule.rid_tmul, smul_assoc, one_smul, two_smul, two_smul]
 

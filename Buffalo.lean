@@ -6,6 +6,8 @@ Authors: Michel Hua
 module
 
 -- The Buffalo lectures (1973): one module per part of the index.
+-- The files listed in `GrothendieckArchivesProofs/Part2.lean` and `Part3.lean` are imported there,
+-- not here: see `Part2.lean` for the reason.
 public import Buffalo.AlgebraicGeometry.AGPart01
 public import Buffalo.AlgebraicGeometry.AGPart01a
 public import Buffalo.AlgebraicGeometry.AGPart01b
@@ -54,18 +56,10 @@ public import Buffalo.AlgebraicGeometry.AGPart05boards
 public import Buffalo.AlgebraicGeometry.AGPart05c
 public import Buffalo.AlgebraicGeometry.AGPart05d
 public import Buffalo.AlgebraicGeometry.AGPart05dStacks
-public import Buffalo.AlgebraicGeometry.AGPart05e
 public import Buffalo.AlgebraicGeometry.AGPart05f
 public import Buffalo.AlgebraicGeometry.AGPart05g
 public import Buffalo.AlgebraicGeometry.AGPart05h
 public import Buffalo.AlgebraicGeometry.AGPart05i
-public import Buffalo.AlgebraicGeometry.AGPart05j
-public import Buffalo.AlgebraicGeometry.AGPart05k
-public import Buffalo.AlgebraicGeometry.AGPart05l
-public import Buffalo.AlgebraicGeometry.AGPart05m
-public import Buffalo.AlgebraicGeometry.AGPart05n
-public import Buffalo.AlgebraicGeometry.AGPart05o
-public import Buffalo.AlgebraicGeometry.AGPart05p
 public import Buffalo.AlgebraicGeometry.AGPart06
 public import Buffalo.AlgebraicGeometry.AGPart06CohenStacks
 public import Buffalo.AlgebraicGeometry.AGPart06HigherDirectImages
@@ -84,14 +78,10 @@ public import Buffalo.AlgebraicGeometry.AGPart06eStacks
 public import Buffalo.AlgebraicGeometry.AGPart06f
 public import Buffalo.AlgebraicGeometry.AGPart06fStacks
 public import Buffalo.AlgebraicGeometry.AGPart06g
-public import Buffalo.AlgebraicGeometry.AGPart06h
-public import Buffalo.AlgebraicGeometry.AGPart06i
 public import Buffalo.AlgebraicGeometry.AGPart06j
-public import Buffalo.AlgebraicGeometry.AGPart06k
 public import Buffalo.AlgebraicGeometry.AGPart06l
 public import Buffalo.AlgebraicGeometry.AGPart06m
 public import Buffalo.AlgebraicGeometry.AGPart06n
-public import Buffalo.AlgebraicGeometry.AGPart06o
 public import Buffalo.AlgebraicGeometry.AGPart07
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleConeStacks
 public import Buffalo.AlgebraicGeometry.AGPart07AmpleMordell
@@ -120,7 +110,6 @@ public import Buffalo.AlgebraicGeometry.AGPart07Schemes
 public import Buffalo.AlgebraicGeometry.AGPart07SegreBundleStacks
 public import Buffalo.AlgebraicGeometry.AGPart07SegreProductStacks
 public import Buffalo.AlgebraicGeometry.AGPart07SegreStacks
-public import Buffalo.AlgebraicGeometry.AGPart07SingularCurves
 public import Buffalo.AlgebraicGeometry.AGPart07Stacks
 public import Buffalo.AlgebraicGeometry.AGPart07TensorQuotientStacks
 public import Buffalo.AlgebraicGeometry.AGPart07TwistFunctorStacks
@@ -239,7 +228,6 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02n
 public import Buffalo.AlgebraicGeometry.GroupesPart02p
 public import Buffalo.AlgebraicGeometry.GroupesPart02q
 public import Buffalo.AlgebraicGeometry.GroupesPart02r
-public import Buffalo.AlgebraicGeometry.GroupesPart02s
 public import Buffalo.AlgebraicGeometry.GroupesPart02t
 public import Buffalo.AlgebraicGeometry.GroupesPart02u
 public import Buffalo.AlgebraicGeometry.GroupesPart02v
@@ -247,14 +235,11 @@ public import Buffalo.AlgebraicGeometry.GroupesPart02za
 public import Buffalo.AlgebraicGeometry.GroupesPart02zb
 public import Buffalo.AlgebraicGeometry.GroupesPart02zc
 public import Buffalo.AlgebraicGeometry.GroupesPart02zt
-public import Buffalo.AlgebraicGeometry.GroupesPart02zu
-public import Buffalo.AlgebraicGeometry.GroupesPart02zv
 public import Buffalo.AlgebraicGeometry.GroupesPart02zw
 public import Buffalo.AlgebraicGeometry.GroupesPart02zx
 public import Buffalo.AlgebraicGeometry.GroupesPart02zy
 public import Buffalo.AlgebraicGeometry.GroupesPart03
 public import Buffalo.AlgebraicGeometry.GroupesPart03Quotients
-public import Buffalo.AlgebraicGeometry.GroupesPart03Radical
 public import Buffalo.AlgebraicGeometry.GroupesPart03ReducedQuotient
 public import Buffalo.AlgebraicGeometry.GroupesPart03Stacks
 public import Buffalo.AlgebraicGeometry.GroupesPart03a
@@ -283,7 +268,6 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03m
 public import Buffalo.AlgebraicGeometry.GroupesPart03n
 public import Buffalo.AlgebraicGeometry.GroupesPart03o
 public import Buffalo.AlgebraicGeometry.GroupesPart03s
-public import Buffalo.AlgebraicGeometry.GroupesPart03za
 public import Buffalo.AlgebraicGeometry.GroupesPart03zt
 public import Buffalo.AlgebraicGeometry.GroupesPart03zu
 public import Buffalo.AlgebraicGeometry.GroupesPart03zv
@@ -563,11 +547,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03Enveloping
 public import Buffalo.AlgebraicGeometry.GroupesPart03HeightOne
 public import Buffalo.AlgebraicGeometry.GroupesPart03HeightOneLie
 public import Buffalo.AlgebraicGeometry.GroupesPart03Simple
-public import Buffalo.AlgebraicGeometry.GroupesPart03UnipChoice
 public import Buffalo.AlgebraicGeometry.GroupesPart03UnipCore
-public import Buffalo.AlgebraicGeometry.GroupesPart03UnipPoly
-public import Buffalo.AlgebraicGeometry.GroupesPart03UnipRel
-public import Buffalo.AlgebraicGeometry.GroupesPart03UnipSeries
 public import Buffalo.CategoryTheory.ToposRegularFields
 public import Buffalo.CategoryTheory.ToposUniversalField
 public import Buffalo.CategoryTheory.GroupsWithArrow

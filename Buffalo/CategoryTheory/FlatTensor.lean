@@ -231,7 +231,7 @@ lemma idealIncl_gen (l : Fin n) : idealIncl a c₀ (idealGen a l) = a l • free
 /-- The value of a section of the submodule at an arrow. -/
 noncomputable def idealVal {c : C} (s : c ⟶ c₀) :
     (idealPMod a).val.obj (op c) →ₗ[(i.obj c ⟶ O)] (i.obj c ⟶ O) :=
-  (Finsupp.lapply s).comp (idealSub a c).subtype
+  (FunLike.evalLinearMap _ _ s).comp (idealSub a c).subtype
 
 lemma idealVal_mem {c : C} (s : c ⟶ c₀) (g : (idealPMod a).val.obj (op c)) :
     idealVal a s g ∈ idl fun l => i.map s ≫ a l := g.property s

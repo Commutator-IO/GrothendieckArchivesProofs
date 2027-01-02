@@ -328,7 +328,7 @@ theorem coact_coeff {i : ι} {y : H.Bi i ⊗[A] E} {f : E}
           (TensorProduct.assoc A _ _ E).toLinearMap := by
       ext; simp
     have e3 := LinearMap.congr_fun (Comodule.coassoc (A := A) (B := B) (E := E)) f
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe] at e3
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap] at e3
     calc ι'.rTensor (B ⊗[A] E) (δ.lTensor (H.Bi i) y)
         = δ.lTensor B (ι'.rTensor E y) := LinearMap.congr_fun e1 y
       _ = TensorProduct.assoc A B B E
@@ -377,7 +377,7 @@ theorem coact_coeff {i : ι} {y : H.Bi i ⊗[A] E} {f : E}
   rw [LinearMap.rTensor_tmul]
   congr 1
   have := LinearMap.congr_fun (e7 k) ((H.comulI i).rTensor E y)
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe] at this
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap] at this
   rw [coeff, conv, ← LinearMap.comp_assoc, LinearMap.rTensor_comp, LinearMap.comp_apply]
   exact this
 
@@ -444,7 +444,7 @@ theorem closure_le {F N : Submodule A E} (hN : IsSubcomodule B N) (hF : F ≤ N)
       N.subtype ∘ₗ (TensorProduct.lid A N).toLinearMap ∘ₗ u.rTensor N := by
     ext; simp
   have := LinearMap.congr_fun e1 w
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe] at this
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap] at this
   rw [coeff, this]
   exact Submodule.coe_mem _
 
@@ -542,7 +542,7 @@ noncomputable instance comoduleRestrict : Comodule A B (A' ⊗[A] E) where
       | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
     have := g (Comodule.coact (A := A) (B := B) e)
     simp only [AlgebraTensorModule.curry_apply, LinearMap.coe_comp, Function.comp_apply,
-      LinearEquiv.coe_coe, LinearMap.lTensor_tmul, LinearMap.id_coe, id_eq,
+      LinearEquiv.coe_toLinearMap, LinearMap.lTensor_tmul, LinearMap.id_coe, id_eq,
       TensorProduct.curry_apply, LinearMap.coe_restrictScalars] at this ⊢
     rw [this]
     congr 1
@@ -575,9 +575,9 @@ noncomputable instance comoduleRestrict : Comodule A B (A' ⊗[A] E) where
       | tmul b e => simp
       | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
     have h3 := LinearMap.congr_fun (Comodule.coassoc (A := A) (B := B) (E := E)) e
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe] at h3
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap] at h3
     simp only [AlgebraTensorModule.curry_apply, LinearMap.coe_comp, Function.comp_apply,
-      LinearEquiv.coe_coe, LinearMap.lTensor_tmul, TensorProduct.curry_apply,
+      LinearEquiv.coe_toLinearMap, LinearMap.lTensor_tmul, TensorProduct.curry_apply,
       LinearMap.coe_restrictScalars] at g1 g2 ⊢
     rw [g1, g2, h3]
 
@@ -596,9 +596,9 @@ noncomputable instance comoduleBaseChange : Comodule A' (A' ⊗[A] B) (A' ⊗[A]
       | tmul b e => simp [TensorProduct.smul_tmul']
       | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
     have h := LinearMap.congr_fun (Comodule.counit_coact (A := A) (B := B) (E := E)) e
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe] at h
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap] at h
     simp only [AlgebraTensorModule.curry_apply, LinearMap.coe_comp, Function.comp_apply,
-      LinearEquiv.coe_coe, TensorProduct.curry_apply, LinearMap.coe_restrictScalars,
+      LinearEquiv.coe_toLinearMap, TensorProduct.curry_apply, LinearMap.coe_restrictScalars,
       LinearMap.baseChange_tmul, LinearMap.id_coe, id_eq]
     rw [g, h, LinearMap.id_apply]
   coassoc := by
@@ -631,9 +631,9 @@ noncomputable instance comoduleBaseChange : Comodule A' (A' ⊗[A] B) (A' ⊗[A]
       | tmul b e => simp [Ψ]
       | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
     have h3 := LinearMap.congr_fun (Comodule.coassoc (A := A) (B := B) (E := E)) e
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe] at h3
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap] at h3
     simp only [AlgebraTensorModule.curry_apply, LinearMap.coe_comp, Function.comp_apply,
-      LinearEquiv.coe_coe, TensorProduct.curry_apply, LinearMap.coe_restrictScalars,
+      LinearEquiv.coe_toLinearMap, TensorProduct.curry_apply, LinearMap.coe_restrictScalars,
       LinearMap.baseChange_tmul] at g2 ⊢
     rw [g1, g2, h3]
 

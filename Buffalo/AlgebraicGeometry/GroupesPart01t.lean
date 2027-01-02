@@ -283,7 +283,8 @@ theorem bcP_comp (φ : E →ₐ[k] B) {n : ℕ} (p : (Fin n → k) →ₗ[k] N) 
   | tmul x y =>
     have : φ ∘ TensorProduct.piScalarRight k E E (Fin n) (x ⊗ₜ y) =
         TensorProduct.piScalarRight k B B (Fin n) (φ x ⊗ₜ y) := by ext a; simp
-    simp only [bcP, LinearMap.comp_apply, LinearEquiv.coe_coe, this, LinearEquiv.symm_apply_apply]
+    simp only [bcP, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, this,
+      LinearEquiv.symm_apply_apply]
     simp
   | add x y hx hy =>
     have : φ ∘ TensorProduct.piScalarRight k E E (Fin n) (x + y) =

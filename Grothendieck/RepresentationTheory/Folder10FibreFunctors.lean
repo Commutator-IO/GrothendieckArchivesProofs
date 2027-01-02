@@ -278,7 +278,7 @@ theorem exists_coboundary_of_symm [DivisibleBy A ℤ] (α : Γ → Γ → A)
     exact Extension.ext (by change a + b - α 0 0 = a - α 0 0 + (b - α 0 0) + α 0 0; abel)
       (zero_add 0).symm
   have hι : Function.Injective ι := fun a b h => sub_left_injective (congrArg Extension.fst h)
-  obtain ⟨r, hr⟩ := (Module.Baer.of_divisible A).extension_property_addMonoidHom ι hι
+  obtain ⟨r, hr⟩ := (Module.Baer.of_isDivisibleBy A).extension_property_addMonoidHom ι hι
     (AddMonoidHom.id A)
   have hr' (a : A) : r ⟨a - α 0 0, 0⟩ = a := DFunLike.congr_fun hr a
   have key (a : A) (x : Γ) : r ⟨a, x⟩ = a + r ⟨0, x⟩ := by
@@ -534,7 +534,7 @@ noncomputable def Coaction.cofree (V : Type u) [AddCommGroup V] [Module k V] : C
         | add s t hs ht => simp only [tmul_add, map_add, hs, ht]
         | tmul b c =>
           simp only [assoc_symm_tmul, LinearMap.rTensor_tmul, LinearMap.comp_apply,
-            LinearMap.lTensor_tmul, LinearEquiv.coe_coe]
+            LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap]
           generalize Coalgebra.comul (R := k) b = t
           induction t using TensorProduct.inductionOn with
           | add s t hs ht => simp only [tmul_add, add_tmul, map_add, hs, ht]
@@ -545,7 +545,7 @@ noncomputable def Coaction.cofree (V : Type u) [AddCommGroup V] [Module k V] : C
         induction s using TensorProduct.inductionOn with
         | add s t hs ht => simp only [tmul_add, map_add, hs, ht]
         | tmul b c => simp [Φ]
-      rw [LinearMap.comp_apply, LinearMap.lTensor_tmul, LinearEquiv.coe_coe, h1, h2,
+      rw [LinearMap.comp_apply, LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, h1, h2,
         Coalgebra.coassoc_apply]
   counit := fun x => by
     induction x using TensorProduct.inductionOn with
@@ -557,7 +557,7 @@ noncomputable def Coaction.cofree (V : Type u) [AddCommGroup V] [Module k V] : C
         induction s using TensorProduct.inductionOn with
         | add s t hs ht => simp only [tmul_add, map_add, hs, ht]
         | tmul b c => simp
-      rw [LinearMap.comp_apply, LinearMap.lTensor_tmul, LinearEquiv.coe_coe, h,
+      rw [LinearMap.comp_apply, LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, h,
         Coalgebra.lTensor_counit_comul, assoc_symm_tmul]
 
 variable {k A} in

@@ -254,7 +254,7 @@ theorem isIndEtale_locallyConstant (X : Type u) [TopologicalSpace X] [CompactSpa
   refine LocallyConstant.ext fun x ↦ ?_
   have h1 : aeval f (∏ c ∈ T, (Polynomial.X - C c : K[X])) x =
       aeval (f x) (∏ c ∈ T, (Polynomial.X - C c : K[X])) :=
-    (aeval_algHom_apply (LocallyConstant.evalₐ K x) f _).symm
+    (aeval_algHom_apply (FunLike.evalAlgHom K _ x) f _).symm
   rw [h1, map_prod]
   refine Finset.prod_eq_zero (i := f x) (by simp [T]) ?_
   simp
@@ -296,10 +296,10 @@ theorem eq_top_of_separates {X : Type*} [TopologicalSpace X] [CompactSpace X]
       (fun y ↦ (s y).isLocallyConstant.isOpen_fiber 0)
       fun y hy ↦ Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hsy ⟨y, hy⟩⟩
     refine ⟨∏ y ∈ t, s y, prod_mem fun y _ ↦ hs y, ?_, fun z hz ↦ ?_⟩
-    · rw [← LocallyConstant.evalMonoidHom_apply, map_prod]
+    · rw [← FunLike.evalMonoidHom_apply, map_prod]
       exact Finset.prod_eq_one fun y _ ↦ hsx y
     · obtain ⟨y, hy, hyz⟩ := Set.mem_iUnion₂.mp (ht hz)
-      rw [← LocallyConstant.evalMonoidHom_apply, map_prod]
+      rw [← FunLike.evalMonoidHom_apply, map_prod]
       exact Finset.prod_eq_zero hy hyz
   choose q hq hq1 hq0 using h1
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ {z | q x z = 1})
@@ -308,7 +308,7 @@ theorem eq_top_of_separates {X : Type*} [TopologicalSpace X] [CompactSpace X]
   have h3 : ∏ x ∈ t, (1 - q x) = 0 := by
     refine LocallyConstant.ext fun z ↦ ?_
     obtain ⟨x, hx, hxz⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ z))
-    rw [← LocallyConstant.evalMonoidHom_apply, map_prod]
+    rw [← FunLike.evalMonoidHom_apply, map_prod]
     refine Finset.prod_eq_zero hx ?_
     have hxz' : q x z = 1 := hxz
     change (1 - q x) z = 0
@@ -361,7 +361,7 @@ theorem exists_eval {X : Type*} [TopologicalSpace X] [CompactSpace X]
   have h3 : ∏ x ∈ t, (1 - g x * (g x)⁻¹) = 0 := by
     refine LocallyConstant.ext fun z ↦ ?_
     obtain ⟨x, hx, hxz⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ z))
-    rw [← LocallyConstant.evalMonoidHom_apply, map_prod]
+    rw [← FunLike.evalMonoidHom_apply, map_prod]
     refine Finset.prod_eq_zero hx ?_
     have hxz' : g x z ≠ 0 := hxz
     change (1 - g x * (g x)⁻¹) z = 0
@@ -524,7 +524,7 @@ functions. -/
 noncomputable def pointsHomeo (X : Type u) [TopologicalSpace X] [CompactSpace X] [T2Space X]
     [TotallyDisconnectedSpace X] : X ≃ₜ Pts K (LocallyConstant X K) :=
   Continuous.homeoOfEquivCompactToT2
-    (f := Equiv.ofBijective (fun x ↦ (LocallyConstant.evalₐ K x : LocallyConstant X K →ₐ[K] K))
+    (f := Equiv.ofBijective (fun x ↦ (FunLike.evalAlgHom K _ x : LocallyConstant X K →ₐ[K] K))
       ⟨fun x y hxy ↦ by
         by_contra hne
         obtain ⟨f, hf⟩ := exists_separating (K := K) hne
@@ -553,7 +553,7 @@ theorem comap_bijective (X Y : Type u) [TopologicalSpace X] [CompactSpace X] [T2
     obtain ⟨s, hs⟩ := exists_separating (K := K) hne
     exact hs (DFunLike.congr_fun (DFunLike.congr_fun hfg s) x)
   · intro g
-    let m : X → Pts K (LocallyConstant Y K) := fun x ↦ (LocallyConstant.evalₐ K x).comp g
+    let m : X → Pts K (LocallyConstant Y K) := fun x ↦ (FunLike.evalAlgHom K _ x).comp g
     have hm : Continuous m := continuous_generateFrom_iff.mpr (by
       rintro _ ⟨f, c, rfl⟩
       exact (g f).isLocallyConstant.isOpen_fiber c)
@@ -628,7 +628,7 @@ theorem exists_prime_eq (P : PrimeSpectrum (LocallyConstant X K)) :
     let T := f.range_finite.toFinset
     have h1 : ∏ c ∈ T, (f - algebraMap K _ c) = 0 := by
       refine LocallyConstant.ext fun x ↦ ?_
-      rw [← LocallyConstant.evalMonoidHom_apply, map_prod]
+      rw [← FunLike.evalMonoidHom_apply, map_prod]
       exact Finset.prod_eq_zero (i := f x) (by simp [T]) (sub_self (f x))
     obtain ⟨c, -, hc⟩ := (P.isPrime.prod_mem_iff).mp (h1 ▸ P.asIdeal.zero_mem)
     exact ⟨c, (Ideal.Quotient.eq.mpr hc).symm⟩
@@ -641,16 +641,16 @@ compact totally disconnected space `X` is `X`. -/
 @[buffalo "3ULFIl_2Wis-8556"]
 noncomputable def specHomeo : X ≃ₜ PrimeSpectrum (LocallyConstant X K) :=
   Equiv.toHomeomorphOfContinuousOpen
-    (Equiv.ofBijective (fun x ↦ ⟨RingHom.ker (LocallyConstant.evalRingHom x :
+    (Equiv.ofBijective (fun x ↦ ⟨RingHom.ker (FunLike.evalRingHom _ x :
         LocallyConstant X K →+* K), RingHom.ker_isPrime _⟩)
       ⟨fun x y h ↦ by
         by_contra hne
         obtain ⟨f, hf⟩ := exists_separating (K := K) hne
         have h1 : f - algebraMap K _ (f x) ∈
-            RingHom.ker (LocallyConstant.evalRingHom x : LocallyConstant X K →+* K) :=
+            RingHom.ker (FunLike.evalRingHom _ x : LocallyConstant X K →+* K) :=
           sub_self (f x)
-        rw [show RingHom.ker (LocallyConstant.evalRingHom x : LocallyConstant X K →+* K) =
-          RingHom.ker (LocallyConstant.evalRingHom y : LocallyConstant X K →+* K) from
+        rw [show RingHom.ker (FunLike.evalRingHom _ x : LocallyConstant X K →+* K) =
+          RingHom.ker (FunLike.evalRingHom _ y : LocallyConstant X K →+* K) from
             congrArg PrimeSpectrum.asIdeal h] at h1
         exact hf (sub_eq_zero.mp h1).symm, fun P ↦ by
         obtain ⟨x, hx⟩ := exists_prime_eq K X P

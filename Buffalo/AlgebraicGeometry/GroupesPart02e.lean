@@ -147,7 +147,7 @@ noncomputable def pointActEquiv : (M →ₗ[k] N ⊗[k] A) ≃ PointAct k A M N 
     (φ.app A (AlgHom.id k A)).restrictScalars k ∘ₗ TensorProduct.mk k A M 1
   left_inv δ := by
     ext m
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, LinearMap.coe_restrictScalars,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, LinearMap.coe_restrictScalars,
       Function.comp_apply, TensorProduct.mk_apply, pact_tmul, one_smul]
     generalize δ m = z
     induction z using TensorProduct.inductionOn with
@@ -160,7 +160,7 @@ noncomputable def pointActEquiv : (M →ₗ[k] N ⊗[k] A) ≃ PointAct k A M N 
     have h := φ.nat A R g (AlgHom.id k A) (1 ⊗ₜ m)
     rw [AlgHom.comp_id, LinearMap.rTensor_tmul, AlgHom.toLinearMap_apply, map_one] at h
     rw [h]
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, LinearMap.coe_restrictScalars,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, LinearMap.coe_restrictScalars,
       Function.comp_apply, TensorProduct.mk_apply]
     generalize φ.app A (AlgHom.id k A) (1 ⊗ₜ[k] m) = z
     induction z using TensorProduct.inductionOn with
@@ -314,7 +314,7 @@ theorem quotient_action_iff {q : M →ₗ[k] N} (hq : Function.Surjective q)
       have : (q.quotKerEquivOfSurjective hq).symm (q x) = (LinearMap.ker q).mkQ x := by
         rw [LinearEquiv.symm_apply_eq]
         rfl
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, this]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, this]
       rfl
     refine ⟨δ'', ⟨?_, ?_⟩, (comodule_hom_iff_points δ δ'' q).mp h⟩
     · refine LinearMap.cancel_right hq |>.mp ?_

@@ -446,7 +446,7 @@ theorem IsCircular.zpow_apply_eq_self_iff [Finite S] {u : Perm S} (hu : IsCircul
   classical
   have := Fintype.ofFinite S
   have ho : orderOf u = Nat.card S := by
-    rw [hu.1.orderOf, Finset.eq_univ_of_forall fun x => Perm.mem_support.2 (hu.2 x),
+    rw [hu.1.orderOf, Finset.eq_univ_of_forall fun x => Perm.mem_supportFinset_iff.2 (hu.2 x),
       Finset.card_univ, Fintype.card_eq_nat_card]
   rw [← ho, orderOf_dvd_iff_zpow_eq_one]
   refine ⟨fun h => eq_one_of_commute hu h ((Commute.refl u).zpow_left n).eq, fun h => ?_⟩
@@ -516,7 +516,7 @@ theorem det_of_conj (e : P ≃ᵃ[k] k × k) (a : P ≃ᵃ[k] P) (α β : k)
     obtain ⟨p⟩ : Nonempty P := inferInstance
     have h1 := e.map_vadd (a p) (a.linear v)
     rw [← a.map_vadd, ha, ha, e.map_vadd, vadd_eq_add, vadd_eq_add] at h1
-    simp only [LinearEquiv.symm_symm, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.symm_symm, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
       Function.comp_apply, LinearEquiv.apply_symm_apply]
     rw [eq_sub_of_add_eq h1.symm]
     simp only [σ0, σ1, M, LinearMap.coe_mk, AddHom.coe_mk, Prod.fst_add, Prod.snd_add,

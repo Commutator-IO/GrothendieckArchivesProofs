@@ -86,7 +86,7 @@ theorem koszul_tm {i j : ℤ} {a : A} {b : B} (ha : a ∈ A.gr i) (hb : b ∈ B.
   have h1 : DirectSum.decomposeLinearEquiv A.gr a = DirectSum.lof k ℤ (fun i => A.gr i) i ⟨a, ha⟩ :=
     DirectSum.decompose_of_mem A.gr ha
   change TensorProduct.lift _ (a ⊗ₜ b) = _
-  rw [TensorProduct.lift.tmul, LinearMap.comp_apply, LinearEquiv.coe_coe, h1,
+  rw [TensorProduct.lift.tmul, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h1,
     DirectSum.toModule_lof]
   change tm a (signOp B.gr _ b) = _
   rw [signOp_apply _ hb]
@@ -386,7 +386,7 @@ theorem bisign_tm (s : ℤ → ℤ → ℤ) {i j : ℤ} {a : A} {b : B} (ha : a 
   have h1 : DirectSum.decomposeLinearEquiv A.gr a = DirectSum.lof k ℤ (fun i => A.gr i) i ⟨a, ha⟩ :=
     DirectSum.decompose_of_mem A.gr ha
   change TensorProduct.lift _ (a ⊗ₜ b) = _
-  rw [TensorProduct.lift.tmul, LinearMap.comp_apply, LinearEquiv.coe_coe, h1,
+  rw [TensorProduct.lift.tmul, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h1,
     DirectSum.toModule_lof]
   change tm a (signOp B.gr _ b) = _
   rw [signOp_apply _ hb]

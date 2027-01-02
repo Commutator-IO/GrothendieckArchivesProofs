@@ -152,7 +152,7 @@ noncomputable def lagMap (Q : QuadraticForm R M) (hQ : Function.Bijective Q.pola
 
 theorem polar_lagMap (Q : QuadraticForm R M) (hQ : Function.Bijective Q.polarBilin)
     (β : LinearMap.BilinMap R M R) (y x : M) : polar Q (lagMap Q hQ β y) x = -β y x := by
-  rw [← polarEquiv_apply Q hQ, lagMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [← polarEquiv_apply Q hQ, lagMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply]
   rfl
 

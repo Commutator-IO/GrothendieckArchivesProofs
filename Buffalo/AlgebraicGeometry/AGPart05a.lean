@@ -523,7 +523,7 @@ theorem prop_32079 {M L L' : Type*} [AddCommGroup M] [Module A M] [AddCommGroup 
     have h1 : (q.quotKerEquivOfSurjective hq).symm (q m) = Submodule.Quotient.mk m := by
       rw [LinearEquiv.symm_apply_eq]
       rfl
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearEquiv.trans_apply, h1, Submodule.quotEquivOfEq_mk]
     rfl
   · rintro ⟨e, rfl⟩

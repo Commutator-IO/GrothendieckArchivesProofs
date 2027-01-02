@@ -126,9 +126,11 @@ jobs:
       - name: Replay the repository's constants through the kernel
         run: |
           set -o pipefail
-          lake env lean --run scripts/ReplayOwn.lean GrothendieckArchivesProofs \
-            GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool \
-            2>&1 | tee kernel-check.log
+          for r in GrothendieckArchivesProofs GrothendieckArchivesProofs.Part2 GrothendieckArchivesProofs.Part3; do
+            lake env lean --run scripts/ReplayOwn.lean "$r" \
+              GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool \
+              2>&1 | tee -a kernel-check.log
+          done
 
       # Issue #31, question 4: the Challenge/Solution pairs of comparator.json, checked by Lean's
       # kernel and by the five external checkers bundled with Lean (leanchecker-paranoid,

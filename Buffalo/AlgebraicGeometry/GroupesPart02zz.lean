@@ -168,7 +168,7 @@ theorem sqDist_mul (i j : ℕ) :
     by_contra hij
     have h1 := DFunLike.congr_fun hl i
     have h2 := DFunLike.congr_fun hl j
-    simp only [Finsupp.add_apply, Finsupp.single_apply] at h1 h2
+    simp only [add_apply, Finsupp.single_apply] at h1 h2
     split_ifs at h1 h2 <;> omega
   · rintro rfl
     exact ⟨j, (Finsupp.single_add _ _ _).symm⟩

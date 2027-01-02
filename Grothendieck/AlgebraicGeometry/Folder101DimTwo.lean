@@ -105,7 +105,7 @@ theorem telescope_injective (y : A) : Function.Injective (telescope H y) := by
     intro i
     have := congrArg (fun g : ℕ →₀ H => g i) hh
     simp only [telescope, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.smul_apply,
-      Finsupp.coe_sub, Finsupp.coe_smul, Pi.sub_apply, Pi.smul_apply, Finsupp.coe_zero,
+      FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply, Pi.smul_apply, FunLike.coe_zero,
       Pi.zero_apply, sub_eq_zero] at this
     exact this
   ext i

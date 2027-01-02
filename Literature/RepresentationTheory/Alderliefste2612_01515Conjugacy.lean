@@ -203,7 +203,8 @@ theorem commute_shift_iff {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (m + 1))
     apply (Matrix.toLin' (R := ℂ)).injective
     apply B.ext
     intro a
-    simp only [Matrix.toLin'_mul, LinearMap.coe_comp, Function.comp_apply, Matrix.toLin'_apply,
+    simp only [Matrix.mulVecLin_mul, LinearMap.coe_comp, Function.comp_apply,
+      Matrix.mulVecLin_apply,
       hB]
     rw [shift_mulVec_fourierVec hζ, mulVec_smul, ht, mulVec_smul, shift_mulVec_fourierVec hζ,
       smul_smul, smul_smul, mul_comm]

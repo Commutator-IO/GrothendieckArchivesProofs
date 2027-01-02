@@ -205,13 +205,13 @@ theorem quad_eq_zero {a b c d e g : k} (h : quad a b c d e g = 0) :
   have h4 := congrArg (fun F : MvPolynomial (Fin 2) k => F.coeff (Finsupp.single 0 1)) h
   have h5 := congrArg (fun F : MvPolynomial (Fin 2) k => F.coeff (Finsupp.single 1 1)) h
   have h6 := congrArg (fun F : MvPolynomial (Fin 2) k => F.coeff 0) h
-  simp only [quad, Fin.isValue, X_pow_eq_monomial, AddMonoidAlgebra.coeff_add, Finsupp.coe_add,
+  simp only [quad, Fin.isValue, X_pow_eq_monomial, AddMonoidAlgebra.coeff_add, FunLike.coe_add,
     Pi.add_apply, coeff_C_mul, coeff_monomial, ↓reduceIte, mul_one, coeff_X_mul', ne_eq,
     OfNat.ofNat_ne_zero, not_false_eq_true, Finsupp.support_single, Finset.mem_singleton, coeff_X,
     Finsupp.ext_iff, Finsupp.coe_tsub, Pi.sub_apply, Fin.forall_fin_two, zero_ne_one,
     Finsupp.single_eq_of_ne, Finsupp.single_eq_same, Nat.add_one_sub_one, one_ne_zero, tsub_self,
     and_self, mul_zero, add_zero, OfNat.zero_ne_ofNat, OfNat.one_ne_ofNat, and_true, coeff_C,
-    Finsupp.coe_zero, Pi.zero_apply, AddMonoidAlgebra.coeff_zero, OfNat.ofNat_ne_one, zero_add,
+    FunLike.coe_zero, Pi.zero_apply, AddMonoidAlgebra.coeff_zero, OfNat.ofNat_ne_one, zero_add,
     coeff_mul_X, left_eq_add, and_false, Finsupp.support_zero, Finset.notMem_empty]
     at h1 h2 h3 h4 h5 h6
   exact ⟨h1, h2, h3, h4, h5, h6⟩

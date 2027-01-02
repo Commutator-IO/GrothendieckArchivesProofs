@@ -534,7 +534,7 @@ theorem tensor_ext {V : Type u} [AddCommGroup V] [Module k V] {z z' : V ⊗[k] V
       LinearMap.mul' k k (TensorProduct.map (b.coord i) (b.coord j) w) := by
     induction w using TensorProduct.inductionOn with
     | tmul x y => simp [mul_comm]
-    | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, map_add, map_add]
+    | add x y hx hy => rw [map_add, add_apply, hx, hy, map_add, map_add]
   refine (b.tensorProduct b).ext_elem fun ⟨i, j⟩ ↦ ?_
   rw [h1, h1, h]
 

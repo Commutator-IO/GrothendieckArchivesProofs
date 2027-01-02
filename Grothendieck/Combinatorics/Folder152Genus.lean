@@ -468,7 +468,7 @@ theorem exists_equiv_finRotate [Finite α] {N : ℕ} (hcard : Nat.card α = N) (
     omega
   have hsupp : π.support = Finset.univ := by
     ext x
-    simp [Perm.mem_support, hfp x]
+    simp [Perm.mem_supportFinset_iff, hfp x]
   have hcyc : π.IsCycle := ⟨d₀, hfp d₀, fun ⦃y⦄ _ => hsc d₀ y⟩
   have hord : orderOf π = N := by rw [hcyc.orderOf, hsupp, Finset.card_univ, hcardF]
   let f : Fin N → α := fun i => (π ^ (i : ℕ)) d₀
@@ -521,7 +521,8 @@ theorem arbre_iff_nonCrossing_of_polygone [Finite D] {n : ℕ} (hn : 1 ≤ n)
   have hconn : Γ.Connexe := by
     refine connexe_of_une_face Γ fun a b => ?_
     have hmem : ∀ z, finRotate (2 * n) z ≠ z := fun z =>
-      Perm.mem_support.mp (by rw [support_finRotate_of_le (by omega)]; exact Finset.mem_univ _)
+      Perm.mem_supportFinset_iff.mp (by
+        rw [supportFinset_finRotate_of_le (by omega)]; exact Finset.mem_univ _)
     obtain ⟨k, hk⟩ := ((isCycle_finRotate_of_le (by omega)).sameCycle (hmem (e a))
       (hmem (e b))).exists_nat_pow_eq
     rw [← hpow] at hk

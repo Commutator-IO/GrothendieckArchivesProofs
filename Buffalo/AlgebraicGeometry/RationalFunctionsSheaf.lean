@@ -71,7 +71,7 @@ instance (U : X.Opens) : IsFiltered (DenseIn U)ᵒᵖ :=
 
 /-- The sections of the structure sheaf over the open sets dense in `U`. -/
 def denseDiagram (U : X.Opens) : (DenseIn U)ᵒᵖ ⥤ CommRingCat.{u} :=
-  (Subtype.mono_coe _ : Monotone fun V : DenseIn U => V.val).functor.op ⋙ X.presheaf
+  (Subtype.val_monotone _ : Monotone fun V : DenseIn U => V.val).functor.op ⋙ X.presheaf
 
 /-- The ring of the rational functions on `U`. -/
 def ratRing (U : X.Opens) : CommRingCat.{u} := colimit (denseDiagram U)

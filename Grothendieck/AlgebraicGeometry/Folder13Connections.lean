@@ -242,7 +242,7 @@ theorem integrable_iff [Fintype n] (ω : Derivation k₀ K K → Matrix n n K) :
       refine LinearMap.ext fun v => ?_
       have := curvature_eq ω X Y v
       rw [h X Y v, sub_self] at this
-      rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply, this]
+      rw [Matrix.mulVecLin_apply, map_zero, LinearMap.zero_apply, this]
     rw [← sub_eq_zero, ← hz]
     abel
   · intro h X Y v

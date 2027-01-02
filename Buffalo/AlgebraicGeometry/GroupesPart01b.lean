@@ -368,7 +368,7 @@ theorem W_full (φ : WHom k M N) : ∃ g : M →ₗ[k] N, ∀ (A : Type u) [Comm
     (TensorProduct.lid k M).symm.toLinearMap, fun A _ _ ↦ ?_⟩
   ext m
   simp only [AlgebraTensorModule.curry_apply, curry_apply, LinearMap.coe_restrictScalars,
-    LinearMap.baseChange_tmul, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    LinearMap.baseChange_tmul, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     TensorProduct.lid_symm_apply]
   have := φ.nat k A (Algebra.ofId k A) (1 ⊗ₜ m)
   simp only [LinearMap.rTensor_tmul, AlgHom.toLinearMap_apply, map_one] at this

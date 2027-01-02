@@ -430,7 +430,7 @@ theorem p99_sylow_two (P : Sylow 2 (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)))
   have hP : Nat.card P = 8 := by
     have h24 : Nat.factorization 24 2 = 3 := by
       rw [show (24 : ℕ) = 2 ^ 3 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+        add_apply, Nat.Prime.factorization_pow Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       simp
     rw [P.card_eq_multiplicity, card_SL3, h24]

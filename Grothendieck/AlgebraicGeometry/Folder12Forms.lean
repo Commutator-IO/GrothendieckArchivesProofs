@@ -252,7 +252,7 @@ theorem injective_iff_surjective_flip (B : M →ₗ[K] N →ₗ[K] K) :
     Injective B ↔ Surjective B.flip := by
   have h : B.flip = B.dualMap ∘ₗ (Module.evalEquiv K N).toLinearMap := by
     ext n m; rfl
-  rw [h, LinearMap.coe_comp, LinearEquiv.coe_coe, EquivLike.surjective_comp,
+  rw [h, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, EquivLike.surjective_comp,
     LinearMap.dualMap_surjective_iff]
 
 /-- Page 156, the « ? »: for `M = N`, `M → M*` is a monomorphism iff it is an epimorphism; so

@@ -520,7 +520,7 @@ translated multiplicities of the blocks. -/
 theorem glueMult_apply (d : ℕ × ℕ) :
     glueMult ℓ ν k r d = (if d = (0, glueVertex ℓ k) then r else 0) +
       ∑ j ∈ range k, (ν j).mapDomain (chordShift (glueVertex ℓ j)) d := by
-  rw [glueMult, Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
+  rw [glueMult, add_apply, sum_apply, Finsupp.single_apply]
   congr 1
   exact if_congr eq_comm rfl rfl
 

@@ -133,7 +133,7 @@ subsheaf. -/
 @[buffalo "URU5jgTvjhU-10423"]
 theorem regularSections_local (K : TopCat.Sheaf CommRingCat.{u} X) {ι : Type u} (U : ι → Opens X)
     (f : K.obj.obj (op (iSup U)))
-    (hf : ∀ i, (K.obj.map (Opens.leSupr U i).op).hom f ∈ regularSections K (U i)) :
+    (hf : ∀ i, (K.obj.map (Opens.leISup U i).op).hom f ∈ regularSections K (U i)) :
     f ∈ regularSections K (iSup U) := by
   intro V i g hg
   have hcov : V ≤ iSup fun k => V ⊓ U k := by

@@ -301,7 +301,7 @@ theorem groupLike_of_surjective {N : Type*} [CommGroup N] (f : MonoidAlgebra k N
     intro x
     induction x using MonoidAlgebra.induction_linear with
     | zero => simp
-    | add x y hx hy => rw [map_add, MonoidAlgebra.coeff_add, Finsupp.add_apply, hx, hy, add_zero]
+    | add x y hx hy => rw [map_add, MonoidAlgebra.coeff_add, add_apply, hx, hy, add_zero]
     | single v r =>
       rw [MonoidAlgebra.mapDomainBialgHom_single, MonoidAlgebra.coeff_single,
         Finsupp.single_apply, ite_eq_right]
@@ -419,7 +419,7 @@ theorem center_representable [Module.Free k A] :
     intro z i
     induction z using TensorProduct.inductionOn with
     | tmul x y => simp
-    | add x y hx hy => simp only [map_add, Finsupp.add_apply, hx, hy]
+    | add x y hx hy => simp only [map_add, add_apply, hx, hy]
   rw [isCentralPoint_iff]
   constructor
   · intro h
@@ -427,10 +427,10 @@ theorem center_representable [Module.Free k A] :
     rw [Ideal.span_le]
     rintro _ ⟨⟨a, i⟩, rfl⟩
     change f (c a i) = 0
-    rw [← key, h a, map_zero, Finsupp.zero_apply]
+    rw [← key, h a, map_zero, zero_apply]
   · intro h a
     refine (TensorProduct.equivFinsuppOfBasisRight b).injective (Finsupp.ext fun i ↦ ?_)
-    rw [key, map_zero, Finsupp.zero_apply]
+    rw [key, map_zero, zero_apply]
     exact h _ (Ideal.subset_span ⟨(a, i), rfl⟩)
 
 end Center

@@ -85,7 +85,7 @@ theorem coeff_rot (ζ : K) (F : MvPolynomial (Fin 2) K) (m : Fin 2 →₀ ℕ) :
     · rw [h]
     · rw [mul_zero]
   | add p q hp hq =>
-    simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply, hp, hq]
+    simp only [map_add, AddMonoidAlgebra.coeff_add, FunLike.coe_add, Pi.add_apply, hp, hq]
     ring
 
 theorem weight_eq_one_iff {ζ : K} {n : ℕ} (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n)
@@ -150,7 +150,7 @@ theorem support_subset {ζ : K} {n : ℕ} (hn : 3 ≤ n) (hζ : IsPrimitiveRoot 
   rcases (show m 0 = 0 ∨ m 0 = 1 by omega) with h | h
   · left
     ext i
-    rw [hm1 i, h, Finsupp.coe_zero, Pi.zero_apply]
+    rw [hm1 i, h, FunLike.coe_zero, Pi.zero_apply]
   · right
     ext i
     rw [hm1 i, h]
@@ -168,7 +168,7 @@ theorem corollaire {ζ : K} {n : ℕ} (hn : 3 ≤ n) (hζ : IsPrimitiveRoot ζ n
     refine ⟨F.coeff e11, F.coeff 0, ?_⟩
     ext m
     rw [C_mul_X_mul_X, C_apply]
-    simp only [AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply, coeff_monomial]
+    simp only [AddMonoidAlgebra.coeff_add, FunLike.coe_add, Pi.add_apply, coeff_monomial]
     split_ifs with h1 h0 h0
     · exact absurd (h1.trans h0.symm) e11_ne_zero
     · rw [h1, add_zero]
@@ -387,7 +387,7 @@ theorem invariants_eq_adjoin {ζ : K} {n : ℕ} (hn : 0 < n) (hζ : IsPrimitiveR
     have key : F = ∑ m ∈ L, (monomial m (F.coeff m) + monomial (sw m) (F.coeff m)) +
         ∑ m ∈ D, monomial m (F.coeff m) := by
       ext m'
-      simp only [AddMonoidAlgebra.coeff_add, Finsupp.coe_add, Pi.add_apply, coeff_sum,
+      simp only [AddMonoidAlgebra.coeff_add, FunLike.coe_add, Pi.add_apply, coeff_sum,
         coeff_monomial, Finset.sum_add_distrib, sw_eq_iff, Finset.sum_ite_eq', L, D,
         Finset.mem_filter, mem_support_iff]
       rcases lt_trichotomy (m' 0) (m' 1) with h | h | h

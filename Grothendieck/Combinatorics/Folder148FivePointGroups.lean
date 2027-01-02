@@ -86,8 +86,8 @@ theorem coordinates (b : Basis (Fin 2) k V) (g : LinearMap.GeneralLinearGroup k 
     have h4 := hinj h3
     have h5 := congrArg (fun v => b.repr v 0) h4
     have h6 := congrArg (fun v => b.repr v 1) h4
-    simp only [map_add, map_smul, Basis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
-      map_zero, Finsupp.zero_apply] at h5 h6
+    simp only [map_add, map_smul, Basis.repr_self, add_apply, smul_apply,
+      map_zero, zero_apply] at h5 h6
     simpa using And.intro h5 h6
   refine ⟨A, B, C, D, fun h => ?_, fun t ht => ?_, fun t ht => ?_, fun hC => ?_, fun hC => ?_⟩
   · obtain ⟨hC, hD⟩ := hker C (-D) (by ring) (by linear_combination -h)

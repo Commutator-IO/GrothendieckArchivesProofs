@@ -189,7 +189,7 @@ theorem nonempty_orb_equiv [Infinite E] : Nonempty (Orb α ≃ E) := by
   · calc #E ≤ #(Orb α × ULift Bool) := mk_le_of_injective hι
       _ = #(Orb α) := by
         rw [mk_prod, lift_id, lift_id]
-        exact mul_eq_left (aleph0_le_mk _) ((lt_aleph0_of_finite _).le.trans (aleph0_le_mk _))
+        exact mul_eq_left (aleph0_le_mk _) ((mk_lt_aleph0 _).le.trans (aleph0_le_mk _))
           (mk_ne_zero _)
 
 end Involution

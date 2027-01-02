@@ -51,7 +51,7 @@ theorem formallyEtale_respectsIso : RingHom.RespectsIso @RingHom.FormallyEtale.{
     fun {R S} _ _ e ↦ by
       let := e.toRingHom.toAlgebra
       have : Algebra.FormallyEtale R S := Algebra.FormallyEtale.of_equiv (A := R)
-        (AlgEquiv.ofRingEquiv (f := e) fun _ ↦ rfl)
+        (AlgEquiv.ofCommutes (f := e) fun _ ↦ rfl)
       exact this
 
 variable {X Y : Scheme.{u}}

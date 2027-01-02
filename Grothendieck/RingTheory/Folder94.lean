@@ -263,7 +263,7 @@ theorem isWeaklyRegular_quotient_of_layers_free {M : Type*} [AddCommGroup M] [Mo
     have hg := (filt J M m).mkQ_surjective
     have hinj := injective_mapQ_of_exact hf hfg hg hq
     refine isWeaklyRegular_of_retract (i := Finsupp.lsingle (R := A) i)
-      (p := Finsupp.lapply (R := A) i) (by ext; simp) ((eL.isWeaklyRegular_congr _).mp ?_)
+      (p := FunLike.evalLinearMap A _ i) (by ext; simp) ((eL.isWeaklyRegular_congr _).mp ?_)
     rw [isWeaklyRegular_append_iff]
     refine ⟨(isWeaklyRegular_iff_of_exact hf hfg hg hq).mpr h.1, ?_⟩
     have h2 := h.2
@@ -675,7 +675,7 @@ theorem isWeaklyRegular_of_layers_free' {M : Type*} [AddCommGroup M] [Module A M
     have hg := (filt J M m).mkQ_surjective
     have hinj := injective_mapQ_of_exact hf hfg hg hq
     refine isWeaklyRegular_of_retract (i := Finsupp.lsingle (R := A) i)
-      (p := Finsupp.lapply (R := A) i) (by ext; simp) ((eL.isWeaklyRegular_congr _).mp ?_)
+      (p := FunLike.evalLinearMap A _ i) (by ext; simp) ((eL.isWeaklyRegular_congr _).mp ?_)
     rw [isWeaklyRegular_append_iff]
     refine ⟨(isWeaklyRegular_iff_of_exact hf hfg hg hq).mpr h.1, ?_⟩
     have h2 := h.2

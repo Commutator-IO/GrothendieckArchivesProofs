@@ -71,7 +71,7 @@ theorem exists_isClopen {x y : PrimeSpectrum (ℕ → k)} (h : x ≠ y) :
       (by linear_combination a⁻¹ * key a) (by ring)
   have hxy : x.asIdeal ≠ y.asIdeal := fun h' ↦ h (PrimeSpectrum.ext h')
   by_cases h1 : x.asIdeal ≤ y.asIdeal
-  · obtain ⟨a, ha, ha'⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne h1 hxy)
+  · obtain ⟨a, ha, ha'⟩ := SetLike.exists_mem_notMem_of_lt (lt_of_le_of_ne h1 hxy)
     exact ⟨_, hV a, fun h2 ↦ ha' ((key' _ a).1 h2), fun h2 ↦ h2 ((key' _ a).2 ha)⟩
   · obtain ⟨a, ha, ha'⟩ := IsConcreteLE.not_le_iff_exists.1 h1
     exact ⟨_, (hV a).compl, fun h2 ↦ h2 ((key' _ a).2 ha),

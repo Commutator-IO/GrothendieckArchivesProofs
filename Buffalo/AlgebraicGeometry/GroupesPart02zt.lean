@@ -304,7 +304,7 @@ theorem rightOp_mul {X : WithConv (A →ₗ[k] k)} (hX : X ∈ lieDist (k := k) 
         have := hX y y'
         simp only [Algebra.algebraMap_self, RingHom.id_apply] at this
         simp only [φ, LinearMap.comp_apply, Algebra.TensorProduct.tmul_mul_tmul,
-          LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul, this,
+          LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul, this,
           Algebra.smul_def, map_add, map_mul]
         ring
   have hc (a : A) : φ counit (comul a) = a := by simp [φ]

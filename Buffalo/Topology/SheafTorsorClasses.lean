@@ -6,7 +6,7 @@ Authors: Michel Hua
 module
 
 public import Buffalo.Topology.AbelianSheaves
-public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.SheafH
+public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.SheafH.Basic
 import Grothendieck.Attr
 
 /-!

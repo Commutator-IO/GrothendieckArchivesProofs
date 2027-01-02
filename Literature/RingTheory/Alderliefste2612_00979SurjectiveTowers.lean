@@ -232,7 +232,7 @@ lemma isLimComplete_of_free {J : ℕ → Ideal A} (hA : IsLimComplete J A) [Modu
   let b := Module.Free.chooseBasis A V
   have hc : ∀ i n, b.repr (v (n + 1)) i - b.repr (v n) i ∈ J n • (⊤ : Submodule A A) := by
     intro i n
-    rw [smul_eq_mul, Ideal.mul_top, ← Finsupp.sub_apply, ← map_sub]
+    rw [smul_eq_mul, Ideal.mul_top, ← sub_apply, ← map_sub]
     exact coord_mem_of_mem_smul_top b (hv n) i
   choose y hy using fun i => hA (fun n => b.repr (v n) i) (hc i)
   refine ⟨b.equivFun.symm y, fun n => mem_smul_top_of_coord b _ fun i => ?_⟩
@@ -240,7 +240,7 @@ lemma isLimComplete_of_free {J : ℕ → Ideal A} (hA : IsLimComplete J A) [Modu
   rw [smul_eq_mul, Ideal.mul_top] at this
   have hx : b.repr (b.equivFun.symm y) i = y i := by
     rw [← b.equivFun_apply, LinearEquiv.apply_symm_apply]
-  rwa [map_sub, Finsupp.sub_apply, hx]
+  rwa [map_sub, sub_apply, hx]
 
 /-- Limits of linear maps from a finite free module. -/
 lemma exists_limit_linearMap {J : ℕ → Ideal A} (hV : IsLimComplete J V) [Module.Free A P]

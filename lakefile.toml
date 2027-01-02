@@ -11,85 +11,33 @@ warningAsError = true
 [[require]]
 name = "Stacks"
 git = "https://github.com/AxiomMath/Stacks"
-rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
+rev = "d759079eeb1f37f8ae49e7c725b6b6838ac64a9e"
 
 # LeanPool/lean-pool (Apache-2.0): classifying topoi of geometric theories (ToposTheoreticBridges)
 # and the general lemmas the Montpellier proofs and the Literature checks use
 # (CategoryTheoryToolkit, CommutativeAlgebraToolkit, LinearAlgebraCombinatoricsAndAnalysis,
-# NumberTheoryToolkit), imported module by module, at lean-pool's paths. lean-pool is on Lean
-# v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below (6c9a0a0), and only the
-# modules this repository imports are compiled, with lean-pool's own options. Its requirement on
-# Tau Ceti is replaced by the direct one below; only the Tau Ceti modules used are built.
-# Follows upstream LeanPool/lean-pool main, pinned at 421cfbd (28 December 2026), the merge of
-# #1723. Since f7c31f6, it contains, from this repository, #1708 (UniversalCoverSL2R), #1709
-# (OutFreeGroupTwo), #1712 (PeriodicPlaneHomeomorphisms), #1713 (GrothendieckTeichmullerGroup),
-# #1720 (GiraudTheorem), #1722 (ManySortedBirkhoff), #1723 (UnipotentGroups) and #1724
-# (StacksDenseSubsite); no module imported here before has changed.
-# It also contains #1658 (LinearGroupsZModN: the orders of GL and SL over ℤ/N, adapted from this
-# repository and imported by Folder79Matrices), #1695 (Chudnovsky, ClassicalEllipticFunctions:
-# named subtype projections; ζ, σ, θ and Legendre's relation, imported by Folder62Zeta and
-# Folder62Classical), TwentySevenLines (the 27 lines of a cubic surface, imported by
-# Folder69SkewPairs and the folder 74 files), #1689 (FLTEichlerShimura: named subtype
-# projections, which Mathlib 6c9a0a0's numeric-projection linter needs; `SL(2, ℤ)/{±1}` as a free
-# product, imported by Folder79Matrices),
-# #1656 (FundamentalLocalizers: functors in a fundamental localizer, duality, equivalences over a
-# base, localized equivalences, adapted from this repository and imported by the folder 157 files),
-# #1499 (KalaiD5 against Mathlib 6c9a0a0, imported by Combinatorics/Folder76CubeFaces.lean), after
-# #1498 (named subtype projections in GrothendieckElementaryExpansion, which Mathlib 6c9a0a0's
-# numeric-projection linter needs), after #1492 (GrothendieckElementaryExpansion: Henry's
-# elementary-expansion statement for coherators, from openai/math, imported by
-# OpenProblems/HomotopyHypothesis.lean); it also contains
-# #1433 (NumberTheoryToolkit: Chebotarev's theorem on the minors of the prime Fourier matrix,
-# OppositeBorels, WeightedCyclicShift, ToriInApposition, imported by the folder 123 files and the
-# hexagon:2612.01515 checks), #1466 (OrthogonalitySpaces, imported by the folder 156-9 files),
-# #1457 (CommutativeAlgebraToolkit: JacobsonFormula, PCurvature, CartierDescent, imported by the
-# folder 93 files), #1430 (the named subtype projections that the ClassificationOfSurfaces/Moise
-# files imported by lean-low-dimensional-topology need against Mathlib 6c9a0a0, formerly #1389 on
-# the fork mycaule/lean-pool), #1431 (SupPrimeDistrib, SubobjectMapFullyFaithful and
-# LocalSplitExact, imported by the hexagon:2612.02941, 2612.04464 and 2612.04459 checks;
-# GramCorrection is not imported, its definitions being unexposed while the 2612.02987 checks
-# compute with them) and #1429 (ToposTheoreticBridges: sheaf topoi are regular, the largest
-# subtopos in which a structure is a model).
-# No fork is needed.
+# NumberTheoryToolkit), imported module by module, at lean-pool's paths. Only the modules this
+# repository imports are compiled, with lean-pool's own options. Pinned at main of 2 January 2027,
+# on Lean v4.37.0 with the Mathlib below. The projects that came from this repository or that it
+# needed are listed in issue #698 and in the history of this file.
 [[require]]
 name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
-rev = "421cfbd3592994650d3ca903da6205f6ffdc3407"
+rev = "f8d1d760578b1cbf8ef1321592543a5ec25b1dfe"
 
-# Tau Ceti, required directly so that its Legendre line (folder 64, Folder64LegendreQuotient) builds
-# on Lean v4.36.0 with Mathlib 6c9a0a0: the fork mycaule/TauCeti, branch v4.36-linter-fixes, is
-# lean-pool's former pin 0642eae plus one-line linter fixes (numeric projections, zero_lt_iff,
-# unused simp arguments) for the Legendre line and MatrixFinTwo, and, in its lakefile, the
-# numeric-projection and unused-simp-argument style linters turned off, for the other Tau Ceti
-# modules lean-pool's toolkits import; and, at efbabc5, two one-line fixes against Mathlib 6c9a0a0
-# (Data/Sym/Basic: `Sym.map_congr`; LinearAlgebra/Matrix/SpecialLinearGroup/ModularGroup:
-# `S_mul_S_eq`).
-# At e328b90, GroupTheory/FreeGroup/Schreier and its imports, for folder 141: Mathlib's
-# `FreeAbelianGroup` is now `FreeAddCommGroup`.
-# At 9e6b0fe, the profinite groups and ZHat, for folders 140-3 and 140-4: `continuous_subtypeVal`
-# and `IsOpen.isOpenMap_subtypeVal` in place of the deprecated names.
-# At bf06284, the universal covering and Topology/Covering/Pullback, for the germs of folder 140-4:
-# the same two names.
-# At 1f888ed, AlgebraicTopology/Sphere/Puncture and SimplyConnected, for folder 88 (the first
-# name again), and RingTheory/Grassmannian/Basic, for the Buffalo lectures: `Set.image_congr'`
-# takes the equality of the sets.
-# From 2611e5a to 5e9bff1, the suffix `_tauCeti` on fifteen names that StacksFrontier also declares
-# (projective spectra, homogeneous localisations, flat modules, symmetric algebras): the two
-# libraries are imported together since the Buffalo lectures, algebraic geometry, parts 01 to 06.
-# At a274f74, the non-abelian H1 of a site (Homology/Ext, NonabelianCohomology), for the torsors of
-# the Buffalo lectures.
-# At 67176e0, the same suffix on `RingHom.IsStableUnderBaseChange.quotientMap`, for the radical of an
-# affine group in the Buffalo lectures on group schemes.
-# Its root requirement takes precedence over the one lean-pool brings. Back to TauCetiProject at the
-# move to Lean v4.37.
+# Tau Ceti at its tag v4.37.0, the revision lean-pool is checked against. The fork
+# mycaule/TauCeti (branch v4.36-linter-fixes) is no longer needed: its one-line fixes are upstream.
+# Tau Ceti and StacksFrontier declare some sixty names in common, which is an error for a file that
+# imports both declarations of one name. No proof file does; the modules that import everything are
+# split for this reason (see GrothendieckArchivesProofs/Part2.lean).
 [[require]]
 name = "TauCeti"
-git = "https://github.com/mycaule/TauCeti"
-rev = "4c06a66e94a53f9c57a05282b121c20b2fd208e7"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "v4.37.0"
 
 # Low-dimensional topology and geometry (Beardon's Geometry of Discrete Groups, Imayoshi-Taniguchi),
-# https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), on Lean v4.36.0 with
-# Mathlib v4.36.0 (fc4f59e), built here against the Mathlib below. Since 32410dd it requires Stacks,
+# https://github.com/shuxuezhuyi/lean-low-dimensional-topology (Apache 2.0), still on Lean v4.36.0
+# (no v4.37 revision yet), built here against the Mathlib below. Since 32410dd it requires Stacks,
 # lean-pool and Tau Ceti instead of copying them; the requirements above take precedence. Only the
 # modules this repository imports are compiled: the hyperbolic triangle groups for folder 88, which
 # use lean-pool's ClassificationOfSurfaces/Moise files (issue #146).
@@ -98,15 +46,18 @@ name = "low_dimensional_topology"
 git = "https://github.com/shuxuezhuyi/lean-low-dimensional-topology"
 rev = "32410dd4a6d25ba4f63e21e4a71680a7dfb45d85"
 
-# Same Mathlib as the Stacks project (and `lean-toolchain`, Lean v4.36.0): the last
-# Mathlib commit on v4.36.0. Declared last, so that this pin is the workspace's.
+# Mathlib v4.37.0, the revision the Stacks project, lean-pool and Tau Ceti are built on (and
+# `lean-toolchain`, Lean v4.37.0). Declared last, so that this pin is the workspace's.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
+# The modules that import every proof file: `GrothendieckArchivesProofs`, and `Part2` and `Part3`
+# for the files that cannot be imported with the others (see Part2.lean).
 [[lean_lib]]
 name = "GrothendieckArchivesProofs"
+globs = ["GrothendieckArchivesProofs.*"]
 [lean_lib.leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
@@ -154,7 +105,7 @@ weak.linter.mathlibStandardSet = true
 
 # Code vendored from AxiomMath/EnumerativeCombinatorics (Stanley, Enumerative Combinatorics; Apache
 # 2.0), commit 21382f1, on Lean v4.33.0 there: the chain of `Tree/Dissection/Bijection` (dissections
-# of polygons and their dual trees, folder 152), being ported to Lean v4.36.0 and our Mathlib.
+# of polygons and their dual trees, folder 152), ported to our Lean and Mathlib.
 # Module names are kept (`EnumerativeCombinatorics.*`), sources under `Vendored/`. Issue #133.
 [[lean_lib]]
 name = "EnumerativeCombinatorics"
@@ -167,7 +118,7 @@ maxSynthPendingDepth = 3
 weak.linter.mathlibStandardSet = true
 
 # Code vendored from AxiomMath/StableAdams (Kitchloo's p-local stable Adams conjecture; Apache 2.0),
-# commit 7c47f82, on Lean v4.37.0-rc1 there (Mathlib 31ce06e, one commit after ours): the 16 files
+# commit 7c47f82, on Lean v4.37.0-rc1 there (Mathlib 31ce06e): the 16 files
 # behind the path components of X(C) for X locally of finite type over C (Buffalo entry 26013) and
 # the simplicial homotopy between refinement maps of Cech nerves (Buffalo entry 37068). Module names
 # are kept (`StableAdams.*`), sources under `Vendored/`.
@@ -181,8 +132,8 @@ relaxedAutoImplicit = false
 
 # Code vendored from AxiomMath/Mordell (Faltings' theorem after Bombieri; Apache 2.0), commit
 # d459852 (d4598524f64807adfb258cf1b739e7178c7f9b1d, head of the bump-v4.36.0 branch of its PR 4,
-# on Lean v4.36.0 with Mathlib 6c9a0a0 and Stacks ea58435, like this repository): the 11 files of
-# the import closure of `Mordell.AlgebraicGeometry.VeryAmple.Twist` (very ample sheaves over a
+# on Lean v4.36.0 with Mathlib 6c9a0a0 and Stacks ea58435, as this repository was before v4.37):
+# the 11 files of the import closure of `Mordell.AlgebraicGeometry.VeryAmple.Twist` (very ample sheaves over a
 # field, the Segre embedding), used by Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean. They
 # import Mathlib and StacksFrontier only. Module names are kept (`Mordell.*`), sources under
 # `Vendored/`, copied verbatim and built with Mordell's own options, under which they give

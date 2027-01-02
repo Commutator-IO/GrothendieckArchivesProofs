@@ -505,7 +505,7 @@ theorem isCoverHom_iff_mul (b : L) (c : L ⊗[R] L) (b' : L') (c' : L' ⊗[R] L'
       refine LinearMap.ext fun w => ?_
       have h3 := LinearMap.congr_fun h0 (φ.symm w)
       have h4 := LinearMap.congr_fun (dual_symm x y t) w
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, φ.apply_symm_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, φ.apply_symm_apply,
         LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, zero_mul,
         zero_add, LinearMap.zero_apply] at h3 h4 ⊢
       linear_combination h3 + h4

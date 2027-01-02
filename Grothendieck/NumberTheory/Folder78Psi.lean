@@ -56,7 +56,7 @@ variable [Finite S] {u : Perm S}
 theorem orderOf_eq_card (hu : IsCircular u) : orderOf u = Nat.card S := by
   classical
   have := Fintype.ofFinite S
-  rw [hu.1.orderOf, Finset.eq_univ_of_forall fun x => Perm.mem_support.2 (hu.2 x),
+  rw [hu.1.orderOf, Finset.eq_univ_of_forall fun x => Perm.mem_supportFinset_iff.2 (hu.2 x),
     Finset.card_univ, Fintype.card_eq_nat_card]
 
 theorem zpow_apply_eq_iff (hu : IsCircular u) (s : S) (a b : ℤ) :

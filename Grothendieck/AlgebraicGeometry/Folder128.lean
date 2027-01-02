@@ -713,7 +713,7 @@ lemma rTensor_injective_of_smul_le (h0 : Module.Flat (A ⧸ I) ((A ⧸ I) ⊗[A]
       p.restrict (p := L) (q := LinearMap.range u) fun (x : F →₀ A) (h : x ∈ L) => h
   have huq : u ∘ₗ q = p ∘ₗ L.subtype := by
     ext x
-    simp only [q, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+    simp only [q, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap]
     exact congr_arg Subtype.val (e.apply_symm_apply _)
   have hq : Function.Surjective q := by
     intro k
@@ -1026,7 +1026,7 @@ lemma mem_ker_proj {e : E} :
     proj (S := S) I e = 0 ↔ e ∈ (I.map (algebraMap A S) • ⊤ : Submodule S E) := by
   have h := LinearMap.congr_fun (TensorProduct.quotTensorEquivQuotSMul_symm_comp_mkQ (M := E)
     (I.map (algebraMap A S))) e
-  rw [proj, ← h, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.map_eq_zero_iff,
+  rw [proj, ← h, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.map_eq_zero_iff,
     Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
 
 lemma mem_smul_iff (h : IsConductorIdeal S I) {e : E} :
@@ -1325,7 +1325,7 @@ theorem flat_and_bijective_of_reduce (h : IsConductorIdeal S I) (hI : IsNilpoten
     have hΦ : Φ = (ι ∘ₗ (TensorProduct.lid A N).toLinearMap) ∘ₗ I.subtype.rTensor N := by
       refine TensorProduct.ext' fun x n => ?_
       simp only [Φ, αe, α, j]
-      simp only [LinearMap.coe_comp, LinearMap.coe_restrictScalars, LinearEquiv.coe_coe,
+      simp only [LinearMap.coe_comp, LinearMap.coe_restrictScalars, LinearEquiv.coe_toLinearMap,
           Function.comp_apply, LinearMap.rTensor_tmul, LinearMap.coe_mk, AddHom.coe_mk,
           AlgebraTensorModule.cancelBaseChange_symm_tmul, LinearMap.lTensor_tmul,
           Submodule.subtype_apply, lid_tmul, algebraMap_smul, map_smul]
