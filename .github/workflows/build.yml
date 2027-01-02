@@ -161,7 +161,8 @@ jobs:
       # never touches main's entry; main's next save deletes it. Skipped when the disk is short.
       # A build of main that fails is kept in the same way, so that the fix does not start cold.
       - name: Keep the build made with new pins
-        if: ${{ !cancelled() && (github.event_name == 'pull_request' || failure()) }}
+        # On main too: a check that fails below must not lose hours of compilation.
+        if: ${{ !cancelled() }}
         run: |
           main_pins=$(cat "$LEAN_CI_STORE/main-pins" 2>/dev/null || true)
           free=$(df --output=avail -BG "$LEAN_CI_STORE" | tail -1 | tr -dc 0-9)
