@@ -8,17 +8,20 @@ public meta import StacksCore.Tactic.EgaSgaAttribute
 /-!
 # Stacks faithfulness audit
 
-Issue #712. inventories external dependencies reached transitively from this repository's owned constants,
-lists reached Stacks tags and unexpected axioms, and cross-references Stacks tags with the
-HumanLean Stacks semantic-mismatch crosswalk.
+Issue #712. Starts from the constants declared in this repository and follows every constant they
+use, transitively. The report counts the constants reached in each dependency, lists the axioms
+other than the three usual ones and the declarations reached that carry a Stacks tag, and says for
+each finding of the HumanLean audit of AxiomMath/Stacks whether the declarations it concerns are
+used here.
 
-Run after `lake build`:
+A finding is matched by declaration, not by tag: one tag can sit on many declarations (07E8 is also
+on Mathlib's `IsTopologicalRing`), and most of them are not what the finding is about.
 
-    lake env lean --run scripts/StacksFaithfulnessAudit.lean \
-      GrothendieckArchivesProofs docs/review/stacks-faithfulness-audit.tsv \
-      dependency-faithfulness-audit.md \
-      ea58435651f8d008abd1b5ec5e534e75a56957bb \
-      Grothendieck Buffalo OpenProblems Literature Mordell LeanPool
+Run after `lake build`; the last arguments are the module prefixes of this repository's own code:
+
+    lake env lean --run scripts/StacksFaithfulnessAudit.lean GrothendieckArchivesProofs \
+      docs/review/stacks-faithfulness-audit.tsv dependency-faithfulness-audit.md \
+      lake-manifest.json Grothendieck Buffalo OpenProblems Literature
 -/
 
 public meta section
@@ -29,15 +32,18 @@ def moduleOf (env : Environment) (name : Name) : Option Name :=
   (env.getModuleIdxFor? name).map fun index =>
     env.header.moduleNames[index.toNat]!
 
-/-- The direct dependency which owns a module. -/
+/-- The library a module belongs to. -/
 def dependencyName (module : Name) : String :=
   match module.getRoot with
   | `Mathlib => "Mathlib"
   | `StacksCore | `StacksFrontier | `Stacks => "AxiomMath/Stacks"
   | `LeanPool => "LeanPool/lean-pool"
   | `Mordell => "AxiomMath/Mordell (vendored)"
-  | `low_dimensional_topology => "lean-low-dimensional-topology"
+  | `StableAdams => "AxiomMath/StableAdams (vendored)"
+  | `EnumerativeCombinatorics => "AxiomMath/EnumerativeCombinatorics (vendored)"
+  | `LowDimensionalTopology => "lean-low-dimensional-topology"
   | `TauCeti => "TauCeti"
+  | `Init => "Lean/Mathlib infrastructure"
   | `Lean => "Lean/Mathlib infrastructure"
   | `Lake => "Lean/Mathlib infrastructure"
   | `Std => "Lean/Mathlib infrastructure"
@@ -48,14 +54,11 @@ def dependencyName (module : Name) : String :=
   | `ProofWidgets => "Lean/Mathlib infrastructure"
   | `ImportGraph => "Lean/Mathlib infrastructure"
   | `LeanSearchClient => "Lean/Mathlib infrastructure"
-  | root =>
-    let name := root.toString
-    if name == "Grothendieck" || name == "Buffalo" || name == "OpenProblems" ||
-        name == "Literature" || name == "Solution" || name == "Challenge" then
-      "this repository"
-    else name
+  | `GrothendieckArchivesProofs | `Grothendieck | `Buffalo | `OpenProblems | `Literature =>
+    "this repository"
+  | root => root.toString
 
-/-- Count reached constants by direct dependency. -/
+/-- The number of constants reached in each library, the largest first. -/
 unsafe def dependencyCounts (env : Environment) (reached : NameSet) :
     Array (String × Nat) := Id.run do
   let mut counts : Std.HashMap String Nat := {}
@@ -63,7 +66,7 @@ unsafe def dependencyCounts (env : Environment) (reached : NameSet) :
     if let some module := moduleOf env name then
       let library := dependencyName module
       counts := counts.insert library ((counts.getD library 0) + 1)
-  return counts.toArray
+  return counts.toArray.qsort fun a b => a.2 > b.2 || (a.2 == b.2 && a.1 < b.1)
 
 def dependencies (info : ConstantInfo) : Array Name :=
   let expressionConstants (e : Expr) : Array Name := e.getUsedConstants
@@ -91,30 +94,52 @@ unsafe def reachable (env : Environment) (roots : Array Name) : NameSet := Id.ru
         unless visited.contains dependency do stack := stack.push dependency
   return visited
 
+/-- A finding of the HumanLean audit, with the declarations of Stacks it concerns. -/
 structure AuditRow where
   tag : String
   category : String
   status : String
+  declarations : Array Name
   title : String
 
-def parseAudit (contents : String) : Array AuditRow :=
-  (contents.splitOn "\n").toArray.foldl (init := #[]) fun rows line =>
-    match line.splitOn "\t" with
-    | "tag" :: _ => rows
-    | tag :: category :: status :: title :: _ =>
-      rows.push { tag, category, status, title }
-    | _ => rows
+def parseAudit (contents : String) : Except String (Array AuditRow) := do
+  let mut rows := #[]
+  for line in contents.splitOn "\n" do
+    if line.isEmpty || line.startsWith "tag\t" then continue
+    let [tag, category, status, declarations, title] := line.splitOn "\t"
+      | throw s!"expected 5 columns separated by tabs: {line}"
+    let declarations := (declarations.splitOn " ").toArray.map String.toName
+    rows := rows.push { tag, category, status, declarations, title }
+  return rows
+
+/-- The revision of a package in `lake-manifest.json`. -/
+def packageRevision (manifest : String) (package : String) : Except String String := do
+  let json ← Json.parse manifest
+  for entry in ← (← json.getObjVal? "packages").getArr? do
+    if (← entry.getObjValAs? String "name") == package then
+      return ← entry.getObjValAs? String "rev"
+  throw s!"no package {package} in the manifest"
+
+/-- A text on one line, with the separators of a Markdown table escaped. -/
+def tableCell (text : String) : String :=
+  " ".intercalate ((text.split Char.isWhitespace).toStringList.filter (!·.isEmpty))
+    |>.replace "|" "\\|"
 
 unsafe def main (arguments : List String) : IO UInt32 := do
-  let (root, audit, output, revision, prefixStrings) ← match arguments with
-    | root :: audit :: output :: revision :: prefixStrings =>
-      pure (root, audit, output, revision, prefixStrings)
+  let (root, audit, output, manifest, prefixStrings) ← match arguments with
+    | root :: audit :: output :: manifest :: prefixStrings =>
+      pure (root, audit, output, manifest, prefixStrings)
     | _ =>
       throw <| IO.userError
-        "usage: StacksFaithfulnessAudit <root module> <audit.tsv> <output.md> <revision> <module prefixes>"
+        "usage: StacksFaithfulnessAudit <root module> <audit.tsv> <output.md> \
+          <lake-manifest.json> <module prefix>..."
+  let auditRows ← IO.ofExcept (parseAudit (← IO.FS.readFile audit))
+  let revision ← IO.ofExcept (packageRevision (← IO.FS.readFile manifest) "Stacks")
   let prefixes := prefixStrings.map String.toName
   Lean.initSearchPath (← Lean.findSysroot)
-  let env ← importModules #[{ module := root.toName }] {} (trustLevel := 1024)
+  -- Without `loadExts` the table of tags is empty and no tag is ever found.
+  enableInitializersExecution
+  let env ← importModules #[{ module := root.toName }] {} (trustLevel := 1024) (loadExts := true)
   let owned (module : Name) : Bool := prefixes.any (·.isPrefixOf module)
   let roots := env.constants.map₁.fold (init := #[]) fun names name _ =>
     match env.getModuleIdxFor? name with
@@ -126,37 +151,32 @@ unsafe def main (arguments : List String) : IO UInt32 := do
 
   let allowedAxioms : NameSet :=
     NameSet.empty |>.insert ``propext |>.insert ``Classical.choice |>.insert ``Quot.sound
-  let mut reachedAxioms : NameSet := {}
-  let mut stack := roots
-  let mut visited : NameSet := {}
-  while !stack.isEmpty do
-    let name := stack.back!
-    stack := stack.pop
-    if visited.contains name then continue
-    visited := visited.insert name
-    if let some info := env.find? name then
-      if info matches .axiomInfo _ then reachedAxioms := reachedAxioms.insert name
-      for dependency in dependencies info do
-        unless visited.contains dependency do stack := stack.push dependency
-  let unexpectedAxioms := reachedAxioms.toList.filter (!allowedAxioms.contains ·)
+  let unexpectedAxioms := reached.toList.filter fun name =>
+    !allowedAxioms.contains name && (env.find? name matches some (.axiomInfo _))
 
   let state := PersistentEnvExtension.getState tagExt env
   let tags : Array Tag := state.2.flatten.appendList state.1
   let stacksTags := tags.filter fun tag => tag.database == .stacks
 
-  let mut usedTags : Array Tag := #[]
-  for tag in stacksTags do
-    if reached.contains tag.declName then usedTags := usedTags.push tag
-  usedTags := usedTags.qsort fun a b => a.tag < b.tag
+  if stacksTags.isEmpty then
+    throw <| IO.userError "no Stacks tag in the environment: the tag extension was not loaded"
+  let usedTags := (stacksTags.filter (reached.contains ·.declName)).qsort fun a b =>
+    a.tag < b.tag || (a.tag == b.tag && a.declName.toString < b.declName.toString)
 
-  let auditRows := parseAudit (← IO.FS.readFile audit)
+  let usage (name : Name) : String :=
+    if reached.contains name then "used"
+    else if env.contains name then "imported, not used"
+    else "not imported"
+  let usedRows := auditRows.filter (·.declarations.any reached.contains)
+
   let mut md := "# Stacks faithfulness audit\n\n"
   md := md ++ s!"Pinned Stacks revision: `{revision}`.\n\n"
   md := md ++ s!"Checked {roots.size} declarations from " ++
     s!"{", ".intercalate (prefixStrings.map (s!"`{·}`"))}.\n\n"
   md := md ++ s!"- Reachable constants: {reached.size}\n"
   md := md ++ s!"- Stacks-tagged declarations reached: {usedTags.size}\n"
-  md := md ++ s!"- Semantic-mismatch crosswalk rows: {auditRows.size}\n\n"
+  md := md ++ s!"- HumanLean findings whose declarations are used: {usedRows.size} of " ++
+    s!"{auditRows.size}\n\n"
 
   md := md ++ "## Transitive external dependencies\n\n"
   md := md ++ "| Dependency | Reachable constants |\n|---|---:|\n"
@@ -175,27 +195,27 @@ unsafe def main (arguments : List String) : IO UInt32 := do
 
   md := md ++ "## Reached Stacks tags\n\n"
   if usedTags.isEmpty then
-    md := md ++ "No Stacks-tagged declarations were reached by transitive dependencies.\n\n"
+    md := md ++ "No declaration with a Stacks tag is reached.\n\n"
   else
-    md := md ++ "| Tag | Declaration | Comment | HumanLean row |\n|---|---|---|---|\n"
+    md := md ++ "| Tag | Declaration | Comment | HumanLean finding |\n|---|---|---|---|\n"
     for tag in usedTags do
-      let row := auditRows.find? (·.tag == tag.tag)
-      let humanLean := match row with
-        | some r => s!"{r.category}; {r.status}; {r.title}"
-        | none => "not in semantic-mismatch crosswalk"
-      md := md ++ s!"| {tag.tag} | `{tag.declName}` | {tag.comment} | {humanLean} |\n"
+      let finding := match auditRows.find? (·.declarations.contains tag.declName) with
+        | some row => s!"{row.status}: {tableCell row.title}"
+        | none => ""
+      md := md ++ s!"| {tag.tag} | `{tag.declName}` | {tableCell tag.comment} | {finding} |\n"
     md := md ++ "\n"
 
-  md := md ++ "## Semantic-mismatch crosswalk\n\n"
-  md := md ++ "| Tag | Category | Status | Finding |\n|---|---|---|---|\n"
+  md := md ++ "## HumanLean findings\n\n"
+  md := md ++ "| Tag | Status | Finding | Declarations |\n|---|---|---|---|\n"
   for row in auditRows do
-    let reachedHere := usedTags.any (·.tag == row.tag)
-    let status := if reachedHere then s!"reached; {row.status}" else s!"not reached; {row.status}"
-    md := md ++ s!"| {row.tag} | {row.category} | {status} | {row.title} |\n"
-  md := md ++ "\n"
-  md := md ++ "A `reached` tag is only a dependency-match result. It does not by itself prove "
-  md := md ++ "a mismatch; the tagged declaration and the Stacks prose still require human review.\n"
+    let declarations := row.declarations.toList.map fun name => s!"`{name}` ({usage name})"
+    md := md ++ s!"| {row.tag} | {row.status} | {tableCell row.title} | " ++
+      s!"{", ".intercalate declarations} |\n"
+  md := md ++ "\nA used declaration is a place to review. It does not show that a statement of this "
+  md := md ++ "repository differs from its source. A declaration renamed in Stacks reads "
+  md := md ++ "`not imported`: check the names again when the pinned revision changes.\n"
 
   IO.FS.writeFile output md
-  IO.println s!"Reachable Stacks tags: {usedTags.size}. Report: {output}"
+  IO.println <| s!"Stacks tags reached: {usedTags.size}; HumanLean findings whose declarations " ++
+    s!"are used: {usedRows.size} of {auditRows.size}. Report: {output}"
   return 0

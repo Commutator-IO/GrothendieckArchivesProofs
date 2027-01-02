@@ -128,8 +128,8 @@ to `main`, on a self-hosted runner that keeps `main`'s `.lake` between runs, and
 when the label `ci` is added; `build-hosted.yml` is the same build on GitHub's runner, by hand.
 The runner is an Azure VM with 8 cores and 32 GB (Commutator-IO/ai-infra, `stacks/lean-ci`),
 started by the workflow and deallocated by itself after 10 idle minutes. After the build, the
-five checks (axioms, statement definitions, duplicates, source index, comparator) each use one
-core, so they run side by side in a single step: about 8 minutes instead of 25. When the build
+six checks (axioms, statement definitions, duplicates, source index, dependencies, comparator) each
+use one core, so they run side by side in a single step: about 8 minutes instead of 25. When the build
 only replays modules, a run takes 11 to 17 minutes, the longer when the VM has just changed host
 and its disk cache is cold.
 
@@ -147,12 +147,12 @@ Mathlib (#39):
   record the folder and page, or the Buffalo index entry, of a statement; Stacks' `@[ega …]` and
   `@[sga …]` mark a declaration that proves that EGA or SGA item. `scripts/SourceIndex.lean` lists
   the declarations by source, and the CI keeps the list as an artifact.
-- **Dependency faithfulness audit.** `scripts/StacksFaithfulnessAudit.lean` inventories every
-  external dependency reached transitively, including LeanPool, TauCeti,
-  lean-low-dimensional-topology, Mordell, Mathlib and Stacks. It also lists reached Stacks tags,
-  unexpected axioms and cross-references Stacks tags with
-  `docs/review/stacks-faithfulness-audit.tsv`. A match is a review target, not evidence that a
-  mismatch exists.
+- **Dependency faithfulness audit.** `scripts/StacksFaithfulnessAudit.lean` follows every constant
+  that our proofs use and counts them by dependency. It lists the Stacks tags reached, and says
+  which findings of the [HumanLean audit of AxiomMath/Stacks](https://humanlean.ai/assets/reports/stacks-contextual-audit/stacks-audit.pdf)
+  concern a declaration used here; `docs/review/stacks-faithfulness-audit.tsv` gives the
+  declarations of each finding. A declaration that is used is a place to review, not a proof that
+  one of our statements is wrong. The CI keeps the report as an artifact.
 - **Topic tree.** `scripts/restructure.py` moved the folder files into topic directories;
   `docs/review/restructure-map.md` maps each old path to the new one.
 - **What is already in the libraries.** `scripts/FindDuplicates.lean` compares every statement of
