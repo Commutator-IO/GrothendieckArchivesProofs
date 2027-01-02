@@ -330,7 +330,9 @@ theorem isPoint_openTopology_invert_rat {n : ℕ} (hn : n ≠ 0) :
     Ideal.Quotient.lift _ _ fun a ha => RingHom.mem_ker.1 (hrel ha)
   refine ⟨A.invert n, A.toInvert n, y, hS _ (isUnit_natCast_invert A n), ?_⟩
   refine Ideal.Quotient.ringHom_ext (mvPolynomial_int_ringHom_ext fun i => ?_)
-  simp [y, toInvert, v, g]
+  change eval₂ (Int.castRingHom ℚ) v (rename Fin.castSucc (X i)) = g i
+  rw [rename_X, eval₂_X]
+  exact congrFun hv i
 
 /-- **`ℚ` is a point of `W`.** -/
 theorem isPoint_carZeroTopology_rat : IsPoint carZeroTopology ℚ :=

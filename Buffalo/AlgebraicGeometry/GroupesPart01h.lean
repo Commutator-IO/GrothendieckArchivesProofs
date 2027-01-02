@@ -215,8 +215,9 @@ theorem autGa_not_representable {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     change (Polynomial.X + C (ε : k[ε]) * Polynomial.X ^ p ^ n).coeff (p ^ n) ≠ 0
     rw [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X]
     intro h0
+    rw [ite_eq_left rfl] at h0
     have h4 := congrArg snd h0
-    by_cases h5 : p ^ n = 1 <;> simp [h5] at h4
+    split_ifs at h4 <;> simp at h4
   exact absurd ((le_natDegree_of_ne_zero h3).trans h2) (Nat.lt_pow_self hp.out.one_lt).not_ge
 
 end Cex
