@@ -55,7 +55,7 @@ jobs:
       id-token: write
       contents: read
     steps:
-      - uses: azure/login@v2
+      - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -87,7 +87,7 @@ jobs:
     env:
       LEAN_CI_STORE: ${{ vars.LEAN_CI_STORE || '/var/lib/lean-ci/store' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install elan
         run: |
@@ -128,7 +128,8 @@ jobs:
           set -o pipefail
           for r in GrothendieckArchivesProofs GrothendieckArchivesProofs.TauCetiRoot GrothendieckArchivesProofs.BuffaloRoot; do
             lake env lean --run scripts/ReplayOwn.lean "$r" \
-              GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool \
+              GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature LeanPool \
+              EnumerativeCombinatorics LowDimensionalTopology Mordell StableAdams \
               2>&1 | tee -a kernel-check.log
           done
 
@@ -148,7 +149,7 @@ jobs:
 
       - name: Upload the log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kernel-check-log
           path: kernel-check.log

@@ -51,7 +51,7 @@ jobs:
       id-token: write
       contents: read
     steps:
-      - uses: azure/login@v2
+      - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -88,7 +88,7 @@ jobs:
     env:
       LEAN_CI_STORE: ${{ vars.LEAN_CI_STORE || '/var/lib/lean-ci/store' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install elan
         run: |
@@ -218,6 +218,9 @@ jobs:
       - name: Run the checks (axioms, definitions, duplicates, sources, dependencies, comparator)
         run: |
           LIBS="GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool"
+          # The other libraries of vendor-pool: for the axioms only. In the list of definitions that a
+          # human review has to cover, they would add statements that are not this repository's.
+          VENDOR="EnumerativeCombinatorics LowDimensionalTopology StableAdams"
           # The modules that import every proof file: three, because some proof files cannot be
           # imported together (GrothendieckArchivesProofs/TauCetiRoot.lean). The checks below take them
           # one after the other, and write one report each (`name.md`, `name-TauCetiRoot.md`, …).
@@ -232,7 +235,7 @@ jobs:
 
           axioms() {
             for r in $ROOTS; do
-              lake env lean --run scripts/CheckAxioms.lean "$r" $LIBS || return 1
+              lake env lean --run scripts/CheckAxioms.lean "$r" $LIBS $VENDOR || return 1
             done
           }
           definitions() {
@@ -307,7 +310,7 @@ jobs:
           fi
 
       - name: Upload the list
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: statement-definitions
           path: |
@@ -315,19 +318,19 @@ jobs:
             mathlib-only-statements*.md
 
       - name: Upload the duplicates
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: duplicates
           path: duplicates*.md
 
       - name: Upload the source index
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: source-index
           path: source-index*.md
 
       - name: Upload the dependency faithfulness audit
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dependency-faithfulness-audit
           path: dependency-faithfulness-audit*.md
