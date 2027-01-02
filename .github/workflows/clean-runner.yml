@@ -89,3 +89,7 @@ jobs:
         run: |
           df -h /var/lib/lean-ci
           du -sh "$LEAN_CI_STORE"/* 2>/dev/null || true
+          # What else the disk holds: the runner's home, the toolchains, the Mathlib cache.
+          { du -xh --max-depth=3 /var/lib/lean-ci; du -xh --max-depth=2 "$HOME"; } 2>/dev/null \
+            | grep -E '^[0-9.]+G' | sort -u || true
+          ls -l "$HOME/.elan/toolchains" 2>/dev/null || true
