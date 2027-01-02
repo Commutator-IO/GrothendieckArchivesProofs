@@ -31,6 +31,7 @@ public import Buffalo.AlgebraicGeometry.GroupesPart03UnipPoly
 public import Buffalo.AlgebraicGeometry.GroupesPart03UnipRel
 public import Buffalo.AlgebraicGeometry.GroupesPart03UnipSeries
 public import Buffalo.AlgebraicGeometry.GroupesPart03za
+public import Buffalo.Topology.SheafTorsorClasses
 public import Grothendieck.AlgebraicGeometry.Folder64LegendreQuotient
 public import Grothendieck.Combinatorics.Folder79
 public import Literature.Combinatorics.Alderliefste2612_00009Distance
