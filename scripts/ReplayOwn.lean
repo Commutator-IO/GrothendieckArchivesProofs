@@ -32,7 +32,9 @@ def main (args : List String) : IO UInt32 := do
   -- The environment of the dependencies alone: the repository's constants are not in it.
   let base ← importModules (deps.map fun m => { module := m }) {} 0
   let mut todo : Std.HashMap Name ConstantInfo := {}
-  for (n, ci) in full.constants.map₁.toList do
+  let constants : Array (Name × ConstantInfo) :=
+    full.constants.map₁.fold (init := #[]) fun all n ci => all.push (n, ci)
+  for (n, ci) in constants do
     match full.getModuleIdxFor? n with
     | some idx =>
       if isOwn mods[idx.toNat]! && !base.contains n then
