@@ -1697,7 +1697,7 @@ lemma eDec_pDec_self (n : ℕ) (b c : Bi L n) :
   rw [eDec_pDec_apply, ψ_succ, vv_snd_succ]
   change (bas L n).coord c (bas L n b) = _
   rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
-  split_ifs <;> rfl
+  split_ifs <;> first | rfl | (exfalso; grind)
 
 /-- `p_{m,c} e_{n,b} = 0` for `m ≠ n`. -/
 lemma eDec_pDec_ne {n m : ℕ} (h : n ≠ m) (b : Bi L n) (c : Bi L m) :

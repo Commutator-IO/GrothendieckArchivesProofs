@@ -472,7 +472,7 @@ noncomputable def kerEquiv (c₀ : Comp R) : (q R).ker ≃+ ({c // c ≠ c₀} �
       ext c : 1
       by_cases hc : c = c₀
       · subst hc; simp
-      · rw [Finsupp.add_apply, Finsupp.filter_apply_pos (· ≠ c₀) f hc, Finsupp.single_eq_of_ne hc,
+      · rw [add_apply, Finsupp.filter_apply_pos (· ≠ c₀) f hc, Finsupp.single_eq_of_ne hc,
           add_zero]
     have hz' : (f.sum fun _ v => v) = 0 := by rw [hf, ← q_eq_sum]; exact hz
     have hsum : ((f.filter (· ≠ c₀)).sum fun _ v => v) = -f c₀ := by
@@ -488,7 +488,7 @@ noncomputable def kerEquiv (c₀ : Comp R) : (q R).ker ≃+ ({c // c ≠ c₀} �
     simp only
     rw [← AddMonoidHom.comp_apply, Φ_Ψ, AddMonoidHom.id_apply]
     ext ⟨c, hc⟩ : 1
-    rw [Finsupp.subtypeDomain_apply, Finsupp.sub_apply, Finsupp.single_eq_of_ne hc, sub_zero]
+    rw [Finsupp.subtypeDomain_apply, sub_apply, Finsupp.single_eq_of_ne hc, sub_zero]
     exact Finsupp.mapDomain_apply_of_injective Subtype.val_injective _ ⟨c, hc⟩
   map_add' z z' := by simp
 

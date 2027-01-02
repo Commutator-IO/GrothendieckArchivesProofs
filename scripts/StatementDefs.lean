@@ -58,7 +58,7 @@ def isDefinitionLike : ConstantInfo → Bool
 def library (mod : Name) : String :=
   match mod.getRoot with
   | `StacksCore | `StacksFrontier | `Stacks => "AxiomMath/Stacks"
-  | `Mordell => "AxiomMath/Mordell (vendored)"
+  | `Mordell => "AxiomMath/Mordell (vendor-pool)"
   | `LeanPool => "LeanPool/lean-pool"
   | r => s!"{r} (this repository)"
 
@@ -91,7 +91,9 @@ unsafe def main (args : List String) : IO UInt32 := do
     let mut theorems := 0
     -- Theorems whose statement uses Mathlib and core constants only, with their module.
     let mut onlyTrusted : Array (Name × Name) := #[]
-    for (n, ci) in env.constants.map₁.toList do
+    let constants : Array (Name × ConstantInfo) :=
+      env.constants.map₁.fold (init := #[]) fun all n ci => all.push (n, ci)
+    for (n, ci) in constants do
       -- A statement is a theorem's type, or the body of a `def … : Prop` (`OpenProblems/`).
       let statement? : Option Expr := match ci with
         | .thmInfo t => some t.type

@@ -28,7 +28,9 @@ with the script that checks them against this repository (`scripts/check_registe
 A map of this code, every file placed by folder and topic, as a city or a treemap:
 [grothendieck.commutator.io/built/map](https://grothendieck.commutator.io/built/map/).
 
-`import GrothendieckArchivesProofs` brings in both. Lean's kernel checks every proof; the build
+`import GrothendieckArchivesProofs` brings in both, except some thirty files that are imported by
+`GrothendieckArchivesProofs.TauCetiRoot` and `.BuffaloRoot`: two of the libraries used declare some names in
+common and cannot always be imported together. Lean's kernel checks every proof; the build
 treats warnings as errors, so a `sorry` fails it.
 
 ## Open problems
@@ -47,21 +49,48 @@ dimension `≤ 0`, are not the models of a first-order theory), and
 no person). `OpenProblems/HomotopyHypothesis.lean` also proves something: Henry's
 elementary-expansion statement for coherators, by lean-pool's `elementary_expansion` (from
 `openai/math`); the homotopy hypothesis itself stays an open `def … : Prop`.
+`Literature/CategoryTheory/Alderliefste2612_06611StrictTest.lean` proves that these coherators are
+strict test categories (Maltsiniotis's conjecture A), for every basic localizer, after
+hexagon:2612.06611 (AI-produced, checked by no person); of conjecture B,
+`Alderliefste2612_06611WeakEquivalences.lean` proves one direction (a weak equivalence of models
+induces a weak equivalence of categories of elements); the other is not proved.
+
+## Literature of 2026
+
+`Literature/` checks statements of recent texts that bear on these archives, one file per paper and
+subject. Our thanks to the authors whose 2026 texts are checked, answered or used here, in
+alphabetical order, under the names they sign with:
+
+- **Floris Alderliefste**: thirty-seven Hexagon papers on questions of the Montpellier folders,
+  *Pursuing Stacks* and the Buffalo lectures (AI-produced, checked by no person, as they say);
+- **Zixuan He**: the first announcements, on 12 December 2026, that the opposite of the category of
+  sets is not algebraic for finite limits and small colimits
+  ([10.5281/zenodo.25123908](https://doi.org/10.5281/zenodo.25123908)) and that quasi-coherent
+  descent can fail in ZFC ([10.5281/zenodo.25131296](https://doi.org/10.5281/zenodo.25131296)); the
+  two Zenodo records have since been deleted, and only their abstracts were read;
+- **John Hessler**: *Reading Grothendieck's Buffalo Lectures on Topoi*,
+  [hexagon:2612.07760](https://hexagonmath.org/2612.07760), and *The Workshop behind the Sketch*,
+  on folder 154;
+- **Michel Planat**: Picard groups of configurations on the projective line,
+  [arXiv:2612.15142](https://arxiv.org/abs/2612.15142).
+
+Being listed here does not mean that an author has read or approved these files. What each file
+confirms, corrects or leaves out is said in its header.
 
 ## Versions
 
 Everything the build depends on is pinned in two files:
 
-- `lean-toolchain`: Lean `v4.36.0` (elan installs it on the first `lake` command);
-- `lake-manifest.json`: the exact commits of every dependency — Mathlib `6c9a0a0`, the
-  [Stacks project](https://github.com/AxiomMath/Stacks) `ea58435` (the Mathlib and Lean of
-  Stacks), [lean-pool](https://github.com/LeanPool/lean-pool) `0bb22b9` (built against that
-  Mathlib, not its own `fc4f59e`), and their own dependencies. `lakefile.toml` names the direct
+- `lean-toolchain`: Lean `v4.37.0` (elan installs it on the first `lake` command);
+- `lake-manifest.json`: the exact commits of every dependency — Mathlib `v4.37.0`, the
+  [Stacks project](https://github.com/AxiomMath/Stacks) `d759079`,
+  [lean-pool](https://github.com/LeanPool/lean-pool) `f8d1d76` and
+  [Tau Ceti](https://github.com/TauCetiProject/TauCeti) `v4.37.0`, all three on that Mathlib, and
+  their own dependencies. `lakefile.toml` names the direct
   ones.
 
-Eleven files of [Mordell](https://github.com/AxiomMath/Mordell) (`d459852`, the head of the
-`bump-v4.36.0` branch of its pull request 4, not merged) are vendored under `Vendored/Mordell/`
-instead of required.
+Files of three other projects of AxiomMath, which are on other versions of Lean, come from
+[vendor-pool](https://github.com/Commutator-IO/vendor-pool), ported to Lean v4.37.0.
 
 ## Building
 
@@ -77,7 +106,7 @@ lake env lean --run scripts/CheckAxioms.lean GrothendieckArchivesProofs \
 `lake build` fails on any warning (`warningAsError = true`), so on any `sorry`. The last command
 walks the dependencies of every constant of this repository, through Mathlib, Stacks and the
 other dependencies, and fails on any axiom other than `propext`, `Classical.choice` and
-`Quot.sound`.
+`Quot.sound`. Run it also on `GrothendieckArchivesProofs.TauCetiRoot` and `GrothendieckArchivesProofs.BuffaloRoot`.
 
 **Cost.** The Stacks modules the proofs import have no cache and are compiled by the build:
 several thousand modules. A cold build took 3 h 50 on GitHub's hosted runner (4 cores, 16 GB of
@@ -101,8 +130,8 @@ to `main`, on a self-hosted runner that keeps `main`'s `.lake` between runs, and
 when the label `ci` is added; `build-hosted.yml` is the same build on GitHub's runner, by hand.
 The runner is an Azure VM with 8 cores and 32 GB (Commutator-IO/ai-infra, `stacks/lean-ci`),
 started by the workflow and deallocated by itself after 10 idle minutes. After the build, the
-five checks (axioms, statement definitions, duplicates, source index, comparator) each use one
-core, so they run side by side in a single step: about 8 minutes instead of 25. When the build
+six checks (axioms, statement definitions, duplicates, source index, dependencies, comparator) each
+use one core, so they run side by side in a single step: about 8 minutes instead of 25. When the build
 only replays modules, a run takes 11 to 17 minutes, the longer when the VM has just changed host
 and its disk cache is cold.
 
@@ -120,6 +149,12 @@ Mathlib (#39):
   record the folder and page, or the Buffalo index entry, of a statement; Stacks' `@[ega …]` and
   `@[sga …]` mark a declaration that proves that EGA or SGA item. `scripts/SourceIndex.lean` lists
   the declarations by source, and the CI keeps the list as an artifact.
+- **Dependency faithfulness audit.** `scripts/StacksFaithfulnessAudit.lean` follows every constant
+  that our proofs use and counts them by dependency. It lists the Stacks tags reached, and says
+  which findings of the [HumanLean audit of AxiomMath/Stacks](https://humanlean.ai/assets/reports/stacks-contextual-audit/stacks-audit.pdf)
+  concern a declaration used here; `docs/review/stacks-faithfulness-audit.tsv` gives the
+  declarations of each finding. A declaration that is used is a place to review, not a proof that
+  one of our statements is wrong. The CI keeps the report as an artifact.
 - **Topic tree.** `scripts/restructure.py` moved the folder files into topic directories;
   `docs/review/restructure-map.md` maps each old path to the new one.
 - **What is already in the libraries.** `scripts/FindDuplicates.lean` compares every statement of
@@ -140,9 +175,9 @@ the issues.
 the manuscripts in comments, in « », are not covered: the rights in Grothendieck's manuscripts are
 held by his heirs.
 
-Eleven files of [AxiomMath/Mordell](https://github.com/AxiomMath/Mordell) (Apache-2.0) are
-copied under `Vendored/Mordell/`, unchanged: very ample sheaves over a field and the Segre
-embedding, for the Buffalo lectures (see `Vendored/Mordell/README.md` and `NOTICE`).
+Files of AxiomMath's EnumerativeCombinatorics, StableAdams and Mordell (Apache-2.0) are used
+through the dependency [vendor-pool](https://github.com/Commutator-IO/vendor-pool), which has their
+licences and the changes made (see `NOTICE`).
 [lean-pool](https://github.com/LeanPool/lean-pool) (Apache-2.0) is a dependency, imported module
 by module: from Michel Hua's pull requests there, classifying topoi of geometric theories
 (`LeanPool.ToposTheoreticBridges`) and the general lemmas of the Montpellier proofs

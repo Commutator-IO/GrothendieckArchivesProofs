@@ -1206,7 +1206,6 @@ theorem quadruplet_u' (Y : A) :
       (f .left).map ((adj .right).unit.app Y) := by
   change (f .left).map ((adjPi f g adj).unit.app Y) ≫ (f .left).map (Limits.Pi.π _ .right) = _
   rw [← Functor.map_comp, adjPi_unit_π]
-  rfl
 
 /-- The quadruple of `Y`: `u'' = f''(η'_Y) : f''Y → f''g'f'Y`. -/
 theorem quadruplet_u'' (Y : A) :
@@ -1214,7 +1213,6 @@ theorem quadruplet_u'' (Y : A) :
       (f .right).map ((adj .left).unit.app Y) := by
   change (f .right).map ((adjPi f g adj).unit.app Y) ≫ (f .right).map (Limits.Pi.π _ .left) = _
   rw [← Functor.map_comp, adjPi_unit_π]
-  rfl
 
 end Quadruplets
 end Grothendieck.Folder19

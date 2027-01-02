@@ -50,6 +50,6 @@ theorem frobenius_additive_not_linear [Nontrivial k] (p : ℕ) [Fact p.Prime] [C
     · exact absurd rfl hn
   · have := congrArg (fun q : k[X] ↦ q.coeff p) h
     have hp1 : p ≠ 1 := (Fact.out : p.Prime).ne_one
-    simp [coeff_X_pow, coeff_C_mul, coeff_X, Ne.symm hp1] at this
+    simp [coeff_X_pow, coeff_C_mul, coeff_X, hp1] at this
 
 end Buffalo.Groupes.Part01

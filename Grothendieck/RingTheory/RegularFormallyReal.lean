@@ -91,7 +91,7 @@ theorem eq_zero_of_mul_self_add_eq_zero [IsFormallyReal R] {a s : R} (hs : IsSum
 /-- Formal reality pulls back along an injective ring morphism. -/
 theorem isFormallyReal_of_injective [IsFormallyReal S] (φ : R →+* S)
     (hφ : Function.Injective φ) : IsFormallyReal R :=
-  IsFormallyReal.of_eq_zero_of_eq_zero_of_mul_self_add fun {s a} hs h ↦ by
+  IsFormallyReal.of_eq_zero_of_mul_self_add fun {s a} hs h ↦ by
     refine hφ ?_
     rw [map_zero]
     exact eq_zero_of_mul_self_add_eq_zero (isSumSq_map φ hs)
@@ -114,7 +114,7 @@ theorem isFormallyReal_of_isFractionRing (A K : Type*) [CommRing A] [IsDomain A]
         mul_ne_zero (nonZeroDivisors.ne_zero hy) hd, .sq_add _ ((IsSumSq.mul_self y).mul ht), ?_⟩
       simp only [map_add, map_mul, hdt]
       field_simp
-  refine IsFormallyReal.of_eq_zero_of_eq_zero_of_mul_self_add fun {s a} hs h ↦ ?_
+  refine IsFormallyReal.of_eq_zero_of_mul_self_add fun {s a} hs h ↦ ?_
   obtain ⟨d, t, hd, ht, hdt⟩ := key s hs
   obtain ⟨x, y, hy, rfl⟩ := IsFractionRing.div_surjective (A := A) a
   have hy' : algebraMap A K y ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hy
@@ -178,7 +178,7 @@ theorem pow_dvd_of_mul_self_add_eq_zero [IsDomain A] (n : ℕ) :
 `A ⧸ (f)` is formally real is formally real. -/
 theorem isFormallyReal_of_quotient_span_singleton [IsDomain A] [IsNoetherianRing A]
     (hf : Ideal.span {f} ≠ ⊤) : IsFormallyReal A :=
-  IsFormallyReal.of_eq_zero_of_eq_zero_of_mul_self_add fun {s a} hs h ↦ by
+  IsFormallyReal.of_eq_zero_of_mul_self_add fun {s a} hs h ↦ by
     rw [← Ideal.mem_bot, ← Ideal.iInf_pow_eq_bot_of_isDomain _ hf, Ideal.mem_iInf]
     intro n
     rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
@@ -247,7 +247,7 @@ theorem isFormallyReal_of_isRegularLocalRing_of_ringKrullDim_eq (n : ℕ) :
       rw [hd]
       exact_mod_cast n.succ_ne_zero
     obtain ⟨x, hx, hx2⟩ :=
-      IsConcreteLE.exists_of_lt (IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero hne)
+      exists_mem_notMem_of_lt (IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero hne)
     obtain ⟨hreg, hdrop⟩ := quotient_isRegularLocalRing A x hx hx2
     have hdim : ringKrullDim (A ⧸ Ideal.span {x}) = n := by
       rw [← IsRegularLocalRing.spanFinrank_maximalIdeal (R := A ⧸ Ideal.span {x})] at hdrop ⊢
@@ -287,7 +287,7 @@ section Henselian
 theorem isSumSq_neg_one_of_not_isFormallyReal {k : Type*} [Field k]
     (h : ¬ IsFormallyReal k) : IsSumSq (-1 : k) := by
   by_contra hneg
-  refine h (IsFormallyReal.of_eq_zero_of_eq_zero_of_mul_self_add fun {s a} hs ha ↦ ?_)
+  refine h (IsFormallyReal.of_eq_zero_of_mul_self_add fun {s a} hs ha ↦ ?_)
   by_contra ha0
   refine hneg ?_
   have : (-1 : k) = s * (a⁻¹ * a⁻¹) := by

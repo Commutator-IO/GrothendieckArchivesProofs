@@ -145,8 +145,8 @@ theorem sym2ToSum_bijective {E : Type*} [DecidableEq E] :
     Function.Bijective (sym2ToSum (E := E)) := by
   constructor
   · intro z w hzw
-    induction z using Sym2.ind with | h a b => ?_
-    induction w using Sym2.ind with | h c d => ?_
+    induction z using Sym2.ind with | mk a b => ?_
+    induction w using Sym2.ind with | mk c d => ?_
     rw [sym2ToSum_mk, sym2ToSum_mk] at hzw
     by_cases h1 : a = b <;> by_cases h2 : c = d
     · subst h1; subst h2
@@ -187,7 +187,7 @@ any group acting on `E`: it is an isomorphism of `G`-sets. -/
 theorem sym2EquivSumPow2_map {E E' : Type*} [DecidableEq E] [DecidableEq E'] (f : E ↪ E')
     (z : Sym2 E) :
     sym2EquivSumPow2 E' (Sym2.map f z) = Sum.map f (pow2Map f) (sym2EquivSumPow2 E z) := by
-  induction z using Sym2.ind with | h a b => ?_
+  induction z using Sym2.ind with | mk a b => ?_
   simp only [sym2EquivSumPow2, Equiv.ofBijective_apply, Sym2.map_mk, sym2ToSum_mk]
   by_cases h : a = b
   · subst h; simp

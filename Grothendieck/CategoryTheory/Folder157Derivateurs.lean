@@ -229,6 +229,45 @@ end OfCategory
 
 /-! ## The category with equivalences `(ℳ, Σ)` (pp. 14, 35) -/
 
+/-- The morphism `f : X' ⟶ Y'` read between `X` and `Y`, along equalities of objects. -/
+def conj {D : Type*} [Category* D] {X X' Y Y' : D} (hX : X = X') (hY : Y = Y') (f : X' ⟶ Y') :
+    X ⟶ Y :=
+  eqToHom hX ≫ f ≫ eqToHom hY.symm
+
+section Conj
+
+variable {D E : Type*} [Category* D] [Category* E] {X X' X'' Y Y' Y'' Z Z' : D}
+
+theorem conj_id (hX : X = X') : conj hX hX (𝟙 X') = 𝟙 X := by
+  subst hX; simp [conj]
+
+theorem conj_comp_conj (hX : X = X') (hY : Y = Y') (hZ : Z = Z') (f : X' ⟶ Y') (g : Y' ⟶ Z') :
+    conj hX hY f ≫ conj hY hZ g = conj hX hZ (f ≫ g) := by
+  subst hX hY hZ; simp [conj]
+
+theorem conj_conj (hX : X = X') (hY : Y = Y') (hX' : X' = X'') (hY' : Y' = Y'') (f : X'' ⟶ Y'') :
+    conj hX hY (conj hX' hY' f) = conj (hX.trans hX') (hY.trans hY') f := by
+  subst hX hY hX' hY'; simp [conj]
+
+theorem eqToHom_comp_conj_comp {W T : D} (e : W = X) (e' : Y = T) (hX : X = X') (hY : Y = Y')
+    (f : X' ⟶ Y') : eqToHom e ≫ conj hX hY f ≫ eqToHom e' =
+      conj (e.trans hX) (e'.symm.trans hY) f := by
+  subst hX hY e e'; simp [conj]
+
+theorem map_conj (F : D ⥤ E) (hX : X = X') (hY : Y = Y') (f : X' ⟶ Y') :
+    F.map (conj hX hY f) = conj (congrArg F.obj hX) (congrArg F.obj hY) (F.map f) := by
+  subst hX hY; simp [conj]
+
+theorem app_eq_conj {F F' : D ⥤ E} (α : F ⟶ F') (h : X = Y) :
+    α.app X = conj (congrArg F.obj h) (congrArg F'.obj h) (α.app Y) := by
+  subst h; simp [conj]
+
+theorem isIso_conj_iff (hX : X = X') (hY : Y = Y') (f : X' ⟶ Y') :
+    IsIso (conj hX hY f) ↔ IsIso f := by
+  subst hX hY; simp [conj]
+
+end Conj
+
 section OfLocalization
 
 open Localization.Construction
@@ -286,24 +325,30 @@ theorem locMap₂_comp {I J : Type u} [SmallCategory I] [SmallCategory J] {f g h
   ext F
   simp [locMap₂]
 
+/-- `f*` on an object of `ℳ(J)`. -/
+theorem locMap_obj_Q {I J : Type u} [SmallCategory I] [SmallCategory J] (f : I ⥤ J)
+    (F : Jᵒᵖ ⥤ M) : (locMap W f).obj ((sigmaI W J).Q.obj F) = (sigmaI W I).Q.obj (f.op ⋙ F) :=
+  Functor.congr_obj (locMap_fac W f) F
+
 /-- `f*` on the image of a morphism of `ℳ(J)`. -/
 theorem locMap_map_Q {I J : Type u} [SmallCategory I] [SmallCategory J] (f : I ⥤ J)
     {F G : Jᵒᵖ ⥤ M} (φ : F ⟶ G) :
-    (locMap W f).map ((sigmaI W J).Q.map φ) = (sigmaI W I).Q.map (whiskerLeft f.op φ) := by
-  have h := Functor.congr_hom (locMap_fac W f) φ
-  simp only [Functor.comp_map] at h
-  rw [h]
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  rfl
+    (locMap W f).map ((sigmaI W J).Q.map φ) =
+      conj (locMap_obj_Q W f F) (locMap_obj_Q W f G)
+        ((sigmaI W I).Q.map (whiskerLeft f.op φ)) :=
+  Functor.congr_hom (locMap_fac W f) φ
 
 /-- `u*` at an object of `ℳ(J)`. -/
 theorem locMap₂_app_Q {I J : Type u} [SmallCategory I] [SmallCategory J] {f g : I ⥤ J}
     (u : f ⟶ g) (F : Jᵒᵖ ⥤ M) :
     (locMap₂ W u).app ((sigmaI W J).Q.obj F) =
-      (sigmaI W I).Q.map (((whiskeringLeft _ _ M).map (NatTrans.op u)).app F) := by
-  simp only [locMap₂, natTransExtension_app, NatTransExtension.app_eq, NatTrans.comp_app,
-    eqToHom_app, whiskerRight_app]
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+      conj (locMap_obj_Q W g F) (locMap_obj_Q W f F)
+        ((sigmaI W I).Q.map (((whiskeringLeft _ _ M).map (NatTrans.op u)).app F)) := by
+  refine (NatTrans.congr_app (whiskerLeft_natTransExtension (eqToHom (locMap_fac W g) ≫
+    whiskerRight ((whiskeringLeft _ _ M).map (NatTrans.op u)) (sigmaI W I).Q ≫
+    eqToHom (locMap_fac W f).symm)) F).trans ?_
+  simp only [NatTrans.comp_app, eqToHom_app, whiskerRight_app]
+  rfl
 
 /-- Compatibility of `u ↦ u*` with horizontal composition. -/
 theorem locMap₂_hcomp {I J K : Type u} [SmallCategory I] [SmallCategory J] [SmallCategory K]
@@ -312,11 +357,17 @@ theorem locMap₂_hcomp {I J K : Type u} [SmallCategory I] [SmallCategory J] [Sm
       eqToHom (locMap_comp W f g).symm := by
   refine natTrans_hcomp_injective ?_
   ext F
+  have h₁ := (app_eq_conj (locMap₂ W u) (locMap_obj_Q W g' F)).trans
+    ((congrArg (conj _ _) (locMap₂_app_Q W u (g'.op ⋙ F))).trans (conj_conj _ _ _ _ _))
+  have h₂ := (congrArg (locMap W f).map (locMap₂_app_Q W v F)).trans
+    ((map_conj (locMap W f) _ _ _).trans
+      ((congrArg (conj _ _) (locMap_map_Q W f _)).trans (conj_conj _ _ _ _ _)))
   simp only [NatTrans.hcomp_app, NatTrans.id_app, Functor.map_id,
-    NatTrans.comp_app, eqToHom_app, locMap₂_app_Q]
-  erw [locMap₂_app_Q, eqToHom_refl, eqToHom_refl, locMap_map_Q]
-  simp only [Category.comp_id]
-  erw [Category.id_comp, ← Functor.map_comp]
+    NatTrans.comp_app, eqToHom_app, Category.comp_id]
+  refine (locMap₂_app_Q W (u ◫ v) F).trans (Eq.trans ?_ (congrArg (fun t => eqToHom _ ≫ t ≫
+    eqToHom _) ((congrArg₂ (· ≫ ·) h₁ h₂).trans (conj_comp_conj _ _ _ _ _))).symm)
+  refine Eq.trans ?_ (eqToHom_comp_conj_comp _ _ _ _ _).symm
+  refine congrArg (conj _ _) (Eq.trans ?_ ((sigmaI W I).Q.map_comp _ _))
   refine congrArg (sigmaI W I).Q.map (NatTrans.ext (funext fun i => ?_))
   rw [whiskeringLeft_map_app_app, NatTrans.op_app, NatTrans.hcomp_app, op_comp]
   exact F.map_comp _ _

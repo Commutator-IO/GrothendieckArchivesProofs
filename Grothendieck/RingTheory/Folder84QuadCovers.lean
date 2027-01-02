@@ -373,10 +373,7 @@ theorem exists_quadAlg (h2 : Module.rankAtStalk (R := R) A = 2) :
       change r • (1 : A) + ((Module.evalEquiv R D).symm (Module.evalEquiv R D x) : A) = _
       rw [LinearEquiv.symm_apply_apply]
   refine ⟨Module.Dual R D, inferInstance, inferInstance, inferInstance, β, c,
-    ⟨AlgEquiv.ofLinearEquiv Φ ?_ ?_⟩⟩
-  · have h := hΦ 1 0
-    rw [map_zero, one_smul, Submodule.coe_zero, add_zero] at h
-    exact h
+    ⟨AlgEquiv.ofLinearEquiv Φ ?_⟩⟩
   · rintro ⟨r, φ⟩ ⟨s, ψ⟩
     obtain ⟨x, rfl⟩ := (Module.evalEquiv R D).surjective φ
     obtain ⟨y, rfl⟩ := (Module.evalEquiv R D).surjective ψ
@@ -505,7 +502,7 @@ theorem isCoverHom_iff_mul (b : L) (c : L ⊗[R] L) (b' : L') (c' : L' ⊗[R] L'
       refine LinearMap.ext fun w => ?_
       have h3 := LinearMap.congr_fun h0 (φ.symm w)
       have h4 := LinearMap.congr_fun (dual_symm x y t) w
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, φ.apply_symm_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, φ.apply_symm_apply,
         LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, zero_mul,
         zero_add, LinearMap.zero_apply] at h3 h4 ⊢
       linear_combination h3 + h4
@@ -594,7 +591,6 @@ theorem existsUnique_coverHom (b : L) (c : L ⊗[R] L) (b' : L') (c' : L' ⊗[R]
 noncomputable def algEquivOf {b : L} {c : L ⊗[R] L} {b' : L'} {c' : L' ⊗[R] L'} {φ : L ≃ₗ[R] L'}
     {t : L'} (h : IsCoverHom b c b' c' φ t) : QuadAlg b' c' ≃ₐ[R] QuadAlg b c :=
   AlgEquiv.ofLinearEquiv (pull b c b' c' φ t)
-    (Prod.ext (by change (1 : R) + 0 = 1; ring) rfl)
     ((isCoverHom_iff_mul b c b' c' φ t).1 h)
 
 /-- **Théorème of page 48, for quadratic algebras** (affine base). `2` a non-zero-divisor.

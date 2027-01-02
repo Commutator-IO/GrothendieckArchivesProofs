@@ -73,7 +73,7 @@ lemma act_rid_act {R : Type*} [AddCommGroup R] [Module k R] (Z : FinComod k C)
   refine sep₁ Z.V fun φ => ?_
   rw [eval_act, eval_act, act, LinearMap.comp_apply, coef_rid, ← LinearMap.lTensor_comp_rTensor,
     LinearMap.comp_apply, ← comul_coef]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   generalize comul (R := k) (Z.coef φ z) = w
   induction w using TensorProduct.inductionOn with
   | tmul a b => simp
@@ -96,7 +96,7 @@ lemma rTensor_act_act {R : Type*} [AddCommGroup R] [Module k R] (Z : FinComod k 
     | tmul a b => simp [mul_comm]
     | add s t hs ht => simp only [map_add, hs, ht]
   rw [hψ, LinearMap.rTensor_comp_apply, ← comul_coef]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   generalize comul (R := k) (Z.coef φ z) = w
   induction w using TensorProduct.inductionOn with
   | tmul a b => simp
@@ -130,7 +130,7 @@ lemma box_ρ_comm (X Y : FinComod k A) (w : X.V ⊗[k] Y.V) :
   have h : ρYX ∘ₗ (TensorProduct.comm k X.V Y.V).toLinearMap =
       TensorProduct.map (TensorProduct.comm k X.V Y.V).toLinearMap
         (TensorProduct.comm k A A).toLinearMap ∘ₗ (box X Y).ρ := TensorProduct.ext' fun x y => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.comm_tmul]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul]
     change TensorProduct.tensorTensorTensorComm k Y.V A X.V A (Y.ρ y ⊗ₜ X.ρ x) =
       TensorProduct.map _ _ (TensorProduct.tensorTensorTensorComm k X.V A Y.V A (X.ρ x ⊗ₜ Y.ρ y))
     generalize X.ρ x = p
@@ -329,7 +329,7 @@ lemma central_iff_lr (e : A →ₗ[k] k)
     | tmul a b => simp
     | add s t hs ht => simp only [map_add, hs, ht]
   simp only [LinearMap.convMul_apply] at h
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, h1, h2]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h1, h2]
   exact h
 
 lemma pair_mul_eq (e f : A →ₗ[k] k) (w : WithConv (A ⊗[k] A →ₗ[k] k)) (a b : A) :
@@ -373,7 +373,7 @@ lemma pair_central {e f : A →ₗ[k] k}
       rw [pair_mul_eq, mul_pair_eq]
       have h1 := LinearMap.congr_fun (central_iff_lr e he) a
       have h2 := LinearMap.congr_fun (central_iff_lr f hf) b
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h1 h2
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h1 h2
       rw [h1, h2]
   rw [← WithConv.toConv_ofConv (toConv (pair e f) * w), key, WithConv.toConv_ofConv]
 

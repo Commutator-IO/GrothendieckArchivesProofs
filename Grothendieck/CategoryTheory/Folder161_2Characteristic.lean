@@ -173,7 +173,7 @@ theorem liftQuotNat_comp {A : AffinePresentation} {p : ℕ} {C : Type*} [CommRin
 
 /-- `A[1/n]`, the presentation with one more variable `T` and one more relation `nT = 1`. -/
 abbrev invert (A : AffinePresentation) (n : ℕ) : AffinePresentation :=
-  ⟨A.vars + 1, A.rel.map (rename Fin.castSucc) ⊔
+  ⟨A.vars + 1, A.rel.map (rename Fin.castSucc).toRingHom ⊔
     Ideal.span {(n : MvPolynomial (Fin (A.vars + 1)) ℤ) * X (Fin.last A.vars) - 1}⟩
 
 /-- The localisation map `A → A[1/n]`, as a morphism `A[1/n] ⟶ A`. -/
@@ -319,8 +319,10 @@ theorem isPoint_openTopology_invert_rat {n : ℕ} (hn : n ≠ 0) :
   have hv : v ∘ Fin.castSucc = g := funext fun j => Fin.snoc_castSucc (α := fun _ => ℚ) ..
   have hrel : (A.invert n).rel ≤ RingHom.ker (eval₂Hom (Int.castRingHom ℚ) v) := by
     refine sup_le ((Ideal.map_le_iff_le_comap).2 fun b hb => ?_) ?_
-    · rw [Ideal.mem_comap, RingHom.mem_ker, coe_eval₂Hom, eval₂_rename, hv,
-        ← coe_eval₂Hom, ← hx, RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem.2 hb, map_zero]
+    · rw [Ideal.mem_comap, RingHom.mem_ker]
+      change eval₂ (Int.castRingHom ℚ) v (rename Fin.castSucc b) = 0
+      rw [eval₂_rename, hv, ← coe_eval₂Hom, ← hx, RingHom.comp_apply,
+        Ideal.Quotient.eq_zero_iff_mem.2 hb, map_zero]
     · rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, RingHom.mem_ker]
       rw [map_sub, map_mul, map_natCast, eval₂Hom_X', map_one]
       simp [v, hn]
@@ -328,7 +330,9 @@ theorem isPoint_openTopology_invert_rat {n : ℕ} (hn : n ≠ 0) :
     Ideal.Quotient.lift _ _ fun a ha => RingHom.mem_ker.1 (hrel ha)
   refine ⟨A.invert n, A.toInvert n, y, hS _ (isUnit_natCast_invert A n), ?_⟩
   refine Ideal.Quotient.ringHom_ext (mvPolynomial_int_ringHom_ext fun i => ?_)
-  simp [y, toInvert, v, g]
+  change eval₂ (Int.castRingHom ℚ) v (rename Fin.castSucc (X i)) = g i
+  rw [rename_X, eval₂_X]
+  exact congrFun hv i
 
 /-- **`ℚ` is a point of `W`.** -/
 theorem isPoint_carZeroTopology_rat : IsPoint carZeroTopology ℚ :=

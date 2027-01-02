@@ -526,7 +526,7 @@ theorem IsF11.indeterminacy (h₁ : UnivInj X₁.α) (h₂ : UnivInj X₂.α)
           = Submodule.Quotient.mk x := by
         rw [LinearEquiv.symm_apply_eq]
         rfl
-      simp only [h, LinearMap.comp_apply, LinearEquiv.coe_coe, this]
+      simp only [h, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, this]
       rfl
     refine ⟨h, LinearMap.ext fun x => ?_, fun h' hh' => LinearMap.ext fun m => ?_⟩
     · simp only [LinearMap.add_apply, LinearMap.comp_apply, hh, hD', D, LinearMap.sub_apply]

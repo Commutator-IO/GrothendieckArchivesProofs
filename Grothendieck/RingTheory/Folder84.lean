@@ -1333,7 +1333,7 @@ theorem isCoverHom_triplet [Module.Invertible R L'] {b : L} {c : L ⊗[R] L} {b'
       tmul_smul]
     rw [Module.Invertible.tmul_comm (m₁ := t) (m₂ := b')]
     module
-  · rw [mod2_mk, LinearEquiv.coe_coe, hb, Submodule.Quotient.eq]
+  · rw [mod2_mk, LinearEquiv.coe_toLinearMap, hb, Submodule.Quotient.eq]
     exact mem_twoL.2 ⟨t, by abel⟩
 
 /-- **Full faithfulness** (page 48). If `2` is a non-zero-divisor in `R` and `L`, `L'`
@@ -1346,7 +1346,7 @@ theorem triplet_full_faithful (h2 : ∀ x : R, 2 * x = 0 → x = 0)
     (hδ : TensorProduct.map (φ : L →ₗ[R] L') (φ : L →ₗ[R] L') (discL b c) = discL b' c')
     (hT : mod2 (φ : L →ₗ[R] L') (Submodule.Quotient.mk b) = Submodule.Quotient.mk b') :
     ∃! t : L', IsCoverHom b c b' c' φ t := by
-  rw [mod2_mk, LinearEquiv.coe_coe, Submodule.Quotient.eq] at hT
+  rw [mod2_mk, LinearEquiv.coe_toLinearMap, Submodule.Quotient.eq] at hT
   obtain ⟨t, ht⟩ := mem_twoL.1 hT
   have hb : φ b = b' + (2 : R) • t := by rw [ht]; abel
   refine ⟨t, (isCoverHom_iff b c b' c' φ t).2 ⟨hb, ?_⟩, ?_⟩
@@ -1808,7 +1808,7 @@ theorem invertible_iff_generates (L : ModuleCat.{u} R) (b : L) :
         (LinearMap.toSpanSingleton R (Module.Dual R L) β)
           = eM.toLinearMap + χ • (c • eM.toLinearMap) := by
       refine TensorProduct.ext' fun r s => ?_
-      simp only [eL, eM, LinearMap.comp_apply, TensorProduct.map_tmul, LinearEquiv.coe_coe,
+      simp only [eL, eM, LinearMap.comp_apply, TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap,
         LinearEquiv.trans_apply, TensorProduct.comm_tmul, Module.Invertible.linearEquiv,
         LinearEquiv.ofBijective_apply, contractLeft_apply, LinearMap.add_apply,
         LinearMap.smul_apply, TensorProduct.lid_tmul, LinearMap.toSpanSingleton_apply,
@@ -2302,8 +2302,8 @@ theorem tripletHom_baseChange {δ : L ⊗[R] L} {δ' : L' ⊗[R] L'} {τ : L} {�
       mod2 (φ.baseChange R S L L' : S ⊗[R] L →ₗ[S] S ⊗[R] L')
         (Submodule.Quotient.mk ((1 : S) ⊗ₜ[R] τ)) = Submodule.Quotient.mk ((1 : S) ⊗ₜ[R] τ') := by
   refine ⟨by rw [← hδ, bc2_map]; rfl, ?_⟩
-  rw [mod2_mk, LinearEquiv.coe_coe, LinearEquiv.baseChange_tmul, Submodule.Quotient.eq]
-  rw [mod2_mk, LinearEquiv.coe_coe, Submodule.Quotient.eq] at hT
+  rw [mod2_mk, LinearEquiv.coe_toLinearMap, LinearEquiv.baseChange_tmul, Submodule.Quotient.eq]
+  rw [mod2_mk, LinearEquiv.coe_toLinearMap, Submodule.Quotient.eq] at hT
   obtain ⟨a, ha⟩ := mem_twoL.1 hT
   exact mem_twoL.2 ⟨(1 : S) ⊗ₜ a, by
     rw [← map_ofNat (algebraMap R S) 2, algebraMap_smul, ← tmul_smul, ha, tmul_sub]⟩
@@ -2380,7 +2380,8 @@ lemma mul_coords (a e a' e' : R) :
 /-- The reconstruction map of pages 49 to 52: `y ↦ (Tr y, γ)`, with `y = (Tr y + γ z)/2`,
 `z = 2U + b`, `z² = δ`. -/
 noncomputable def recon : QAlg b c →ₗ[R] R × R :=
-  (Algebra.trace R (QAlg b c)).prod (Finsupp.lapply 1 ∘ₗ (qbasis b c).repr.toLinearMap)
+  (Algebra.trace R (QAlg b c)).prod
+    (FunLike.evalLinearMap R (Fin 2 →₀ R) 1 ∘ₗ (qbasis b c).repr.toLinearMap)
 
 lemma recon_of (a e : R) :
     recon (algebraMap R (QAlg b c) a + algebraMap R _ e * AdjoinRoot.root _) =

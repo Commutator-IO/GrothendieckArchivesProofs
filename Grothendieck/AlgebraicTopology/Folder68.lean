@@ -574,7 +574,7 @@ theorem not_fixes_reflect (m : ℕ) (e : E (m + 1) ≃ₗ[ℝ] E (m + 1))
     ext v
     constructor
     · rintro ⟨w, hw, rfl⟩
-      rw [LinearEquiv.coe_coe, hfix w hw]
+      rw [LinearEquiv.coe_toLinearMap, hfix w hw]
       exact hw
     · intro hv
       exact ⟨v, hv, hfix v hv⟩
@@ -602,8 +602,8 @@ end Theory
 /-! ## The action of `GL(n, ℝ)` is `sg ∘ det` (page 51) -/
 
 theorem exists_equiv {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (h : M.det ≠ 0) :
-    ∃ e : E n ≃ₗ[ℝ] E n, (e : E n →ₗ[ℝ] E n) = Matrix.toLin' M :=
-  ⟨(Matrix.toLin' M).equivOfDetNeZero (by rwa [LinearMap.det_toLin']),
+    ∃ e : E n ≃ₗ[ℝ] E n, (e : E n →ₗ[ℝ] E n) = M.mulVecLin :=
+  ⟨(M.mulVecLin).equivOfDetNeZero (by rwa [Matrix.det_mulVecLin]),
     LinearEquiv.coe_ofIsUnitDet _⟩
 
 theorem iff_mul_pos {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) : ((0 < b ↔ 0 < a) ↔ 0 < a * b) := by
@@ -619,7 +619,7 @@ variable (T : Theory)
 
 /-- Every isomorphism of matrix `M` acts trivially on `Ω(ℝⁿ)` iff `det M > 0`. -/
 def Good (n : ℕ) (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∀ e : E n ≃ₗ[ℝ] E n, (e : E n →ₗ[ℝ] E n) = Matrix.toLin' M → (T.Fixes e ↔ 0 < M.det)
+  ∀ e : E n ≃ₗ[ℝ] E n, (e : E n →ₗ[ℝ] E n) = M.mulVecLin → (T.Fixes e ↔ 0 < M.det)
 
 variable {n : ℕ}
 
@@ -629,7 +629,7 @@ theorem good_mul {A B : Matrix (Fin n) (Fin n) ℝ} (hA0 : A.det ≠ 0) (hB0 : B
   obtain ⟨eA, heA⟩ := exists_equiv A hA0
   obtain ⟨eB, heB⟩ := exists_equiv B hB0
   have : e = eB.trans eA := LinearEquiv.toLinearMap_injective (by
-    rw [he, LinearEquiv.coe_trans, heA, heB, Matrix.toLin'_mul])
+    rw [he, LinearEquiv.coe_trans, heA, heB, Matrix.mulVecLin_mul])
   rw [this, T.fixes_trans_iff, hA eA heA, hB eB heB, Matrix.det_mul]
   exact iff_mul_pos hA0 hB0
 
@@ -637,14 +637,14 @@ theorem good_sq {A : Matrix (Fin n) (Fin n) ℝ} (hA0 : A.det ≠ 0) : T.Good n 
   intro e he
   obtain ⟨eA, heA⟩ := exists_equiv A hA0
   have : e = eA.trans eA := LinearEquiv.toLinearMap_injective (by
-    rw [he, LinearEquiv.coe_trans, heA, Matrix.toLin'_mul])
+    rw [he, LinearEquiv.coe_trans, heA, Matrix.mulVecLin_mul])
   rw [this, Matrix.det_mul]
   exact iff_of_true (T.fixes_sq eA) (mul_self_pos.2 hA0)
 
 theorem good_one : T.Good n 1 := by
   intro e he
   have : e = LinearEquiv.refl ℝ _ := LinearEquiv.toLinearMap_injective (by
-    rw [he, Matrix.toLin'_one]; rfl)
+    rw [he, Matrix.mulVecLin_one]; rfl)
   rw [this, Matrix.det_one]
   exact iff_of_true T.fixes_refl one_pos
 
@@ -675,8 +675,8 @@ theorem good_reflect (i : Fin n) : T.Good n (Matrix.diagonal (Function.update 1 
   have hev : ∀ w : E n, ∀ j, e w j = Function.update (1 : Fin n → ℝ) i (-1) j * w j := by
     intro w j
     have := LinearMap.congr_fun he w
-    simp only [LinearEquiv.coe_coe] at this
-    rw [this, Matrix.toLin'_apply, Matrix.mulVec_diagonal]
+    simp only [LinearEquiv.coe_toLinearMap] at this
+    rw [this, Matrix.mulVecLin_apply, Matrix.mulVec_diagonal]
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.pos; omega⟩
   let σ := Equiv.swap i (Fin.last m)
   let q := LinearEquiv.funCongrLeft ℝ ℝ σ
@@ -761,7 +761,7 @@ theorem fixes_iff_det_pos (g : E n ≃ₗ[ℝ] E n) :
     T.Fixes g ↔ 0 < LinearMap.det (g : E n →ₗ[ℝ] E n) := by
   have h0 : LinearMap.det (g : E n →ₗ[ℝ] E n) ≠ 0 := g.isUnit_det'.ne_zero
   rw [← LinearMap.det_toMatrix'] at h0 ⊢
-  exact T.good_of_det_ne h0 g (Matrix.toLin'_toMatrix' _).symm
+  exact T.good_of_det_ne h0 g (LinearMap.mulVecLin_toMatrix' _).symm
 
 /-- **Page 51, the action is `sg ∘ det`**: for every `ω ∈ Ω(ℝⁿ)`, `g ω = ω` if `det g > 0` and
 `g ω = τ ω` (that is, `g ω ≠ ω`) if `det g < 0`. -/
@@ -848,7 +848,7 @@ theorem exists_adapted {V : Type} [AddCommGroup V] [Module ℝ V] [FiniteDimensi
   have key : ∀ x, c x (Fin.last m) = f x := fun x => by rw [← hfd (c x), hdc]
   refine ⟨m, c, ?_, ?_⟩
   · ext u
-    simp only [Submodule.mem_map, LinearEquiv.coe_coe, LinearMap.mem_ker, mem_Wstd]
+    simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap, LinearMap.mem_ker, mem_Wstd]
     constructor
     · rintro ⟨x, hx, rfl⟩
       rw [key, hx]
@@ -1497,7 +1497,7 @@ theorem IsHalfSpace.image (e : V ≃ₗ[ℝ] V₂) {W : Submodule ℝ V} {H : Se
     simpa using this
   · ext w
     simp only [LinearEquiv.image_eq_preimage_symm, Set.mem_preimage, Set.mem_ofPred_eq,
-      LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply]
+      LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply]
 
 omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ V₂] in
 theorem image_neg (e : V ≃ₗ[ℝ] V₂) (H : Set V) : e '' (-H) = -(e '' H) := by

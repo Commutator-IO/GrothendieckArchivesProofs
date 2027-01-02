@@ -312,7 +312,7 @@ theorem pi0_comm (hD : _root_.commutator G ≤ N) (a b : G ⧸ (N ⊔ N')) : a *
   induction b using QuotientGroup.induction_on with | H y => ?_
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
   rw [show (x * y)⁻¹ * (y * x) = ⁅y⁻¹, x⁻¹⁆ by simp only [commutatorElement_def]; group]
-  exact mem_sup_left (comm_mem hD _ _)
+  exact Subgroup.mem_sup_left (comm_mem hD _ _)
 
 /-- For fixed `y`, `x ↦ [⁅x, y⁆] ∈ 𝒟` is a homomorphism. -/
 def lamG (hD : _root_.commutator G ≤ N) (y : G) : G →* Dcal N where
@@ -455,7 +455,7 @@ def fibre : Subgroup (G × E) :=
 def antidiag (hex : q.ker = ι.range) (a : ↥(N ⊓ N')) : fibre q :=
   ⟨((a : G), (ι a)⁻¹), by
     have h1 : ((a : G) : G ⧸ (N ⊔ N')) = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr (mem_sup_left (mem_inf.mp a.property).1)
+      (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_sup_left (mem_inf.mp a.property).1)
     have h2 : q (ι a)⁻¹ = 1 := by
       rw [map_inv, inv_eq_one, ← MonoidHom.mem_ker, hex]; exact ⟨a, rfl⟩
     change ((a : G) : G ⧸ (N ⊔ N')) = q (ι a)⁻¹
@@ -472,7 +472,7 @@ def incN {n : G} (hn : n ∈ N) : fibre q :=
   ⟨(n, 1), by
     change ((n : G) : G ⧸ (N ⊔ N')) = q 1
     rw [map_one, QuotientGroup.eq_one_iff]
-    exact mem_sup_left hn⟩
+    exact Subgroup.mem_sup_left hn⟩
 
 theorem incN_coe {n : G} (hn : n ∈ N) : (incN q hn : G × E) = (n, 1) := rfl
 

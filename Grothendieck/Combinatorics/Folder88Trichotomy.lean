@@ -45,10 +45,9 @@ These are ours, or of the modern reading:
   sign) form the triangle group `Δ(2, p, q)`, so that `Γ_{p,q}` has twice its order.
 * `natCard_mul_eq`: in the spherical case `|Γ_{p,q}| (2p + 2q - pq) = 8pq`; so `4q` for `(2, q)`,
   `24` for `(3, 3)`, `48` for `(3, 4)` and `120` for `(3, 5)`.
-* `not_isSolvable_three_five`: `Γ_{3,5}`, finite, is not solvable. The page has, among the
-  descriptions of the hyperbolic case, a line `(c₂)` « ou encore `Γ_{p,q}` […] résoluble », with an
-  overwritten word read « non » with doubt. If it is « non résoluble », `Γ_{p,q}` must also be
-  supposed infinite: `infinite_and_not_isSolvable_iff`.
+* `not_isSolvable_three_five`: `Γ_{3,5}`, finite, is not solvable. So « non résoluble » alone would
+  not describe the hyperbolic case; the page has, at `(c₂)`, « infini et non résoluble », which is
+  `infinite_and_not_isSolvable_iff`.
 
 ## Implementation notes
 
@@ -58,7 +57,8 @@ Tau Ceti for `Δ(2, 3, n)`, `n = 3, 4, 5`.
 
 ## Not formalised
 
-That `C_{p,q}` lies on the sphere, the plane or the hyperbolic plane in the three cases.
+That `C_{p,q}` lies on the sphere, the plane or the hyperbolic plane in the three cases: see
+`Folder88Geodesic`.
 
 ## References
 
@@ -481,7 +481,7 @@ theorem not_isSolvable_freeGroup_two : ¬ Group.IsSolvable (FreeGroup (Fin 2)) :
   let f : FreeGroup (Fin 2) →* Equiv.Perm (Fin 5) := FreeGroup.lift ![σ, Equiv.swap 0 (σ 0)]
   have hf : Function.Surjective f := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← Equiv.Perm.closure_cycle_adjacent_swap
-      (isCycle_finRotate (n := 3)) (support_finRotate (n := 3)) 0, Subgroup.closure_le]
+      (isCycle_finRotate (n := 3)) (supportFinset_finRotate (n := 3)) 0, Subgroup.closure_le]
     rintro _ (rfl | rfl)
     · exact ⟨FreeGroup.of 0, by simp [f, σ]⟩
     · exact ⟨FreeGroup.of 1, by simp [f, σ]⟩
@@ -515,8 +515,8 @@ theorem exists_freeGroup_two_iff (h : TypeAttained p q) :
     exact not_isSolvable_freeGroup_two (Group.isSolvable_of_isSolvable_injective hf)
 
 /-- For an attained type, `(p, q)` is hyperbolic if and only if `Γ_{p,q}` is infinite and not
-solvable. The leaf has « `Γ_{p,q}` […] résoluble » at `(c₂)`, with a word read « non » with doubt;
-that `Γ_{p,q}` is infinite must be added (`not_isSolvable_three_five`). -/
+solvable: `(c₂)` of the page, « `Γ_{p,q}` infini et non résoluble » (read on the facsimile). « Non
+résoluble » alone would not be enough (`not_isSolvable_three_five`). -/
 @[montpellier "88, 14"]
 theorem infinite_and_not_isSolvable_iff (h : TypeAttained p q) :
     Infinite (GammaPQ p q) ∧ ¬ Group.IsSolvable (GammaPQ p q) ↔ IsHyperbolic p q := by

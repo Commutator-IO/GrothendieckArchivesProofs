@@ -97,7 +97,7 @@ theorem infiniteSumPresheaf_not_isSheaf : ¬ infiniteSumPresheaf.IsSheaf := by
     simp only [sf, Finsupp.single_eq_same] at this
     rw [Finsupp.mem_support_iff]
     intro h0
-    change (Finsupp.mapRange (fun f => f ∘ Set.inclusion (leOfHom (Opens.leSupr V n))) rfl s') n
+    change (Finsupp.mapRange (fun f => f ∘ Set.inclusion (leOfHom (Opens.leISup V n))) rfl s') n
       pt = 1 at this
     rw [Finsupp.mapRange_apply, h0] at this
     exact absurd this (by simp)

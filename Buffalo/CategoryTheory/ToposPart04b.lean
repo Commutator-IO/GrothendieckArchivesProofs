@@ -341,7 +341,7 @@ example {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasBinaryBiproducts 
   SemiadditiveOfBinaryBiproducts.addCommMonoidHomOfHasBinaryBiproducts X Y
 
 /-- PqCQM3Pcl6Q-26785 (7:26:25) [ex] Abelian categories with exact functors (the universal abelian
-category on one object is not in Mathlib). -/
+category on one object is in `UniversalAbelian.lean`). -/
 example {A B : Type u} [Category.{v} A] [Category.{v} B] [Abelian A] [Abelian B] :
     Category (A ⥤ₑ B) :=
   inferInstance

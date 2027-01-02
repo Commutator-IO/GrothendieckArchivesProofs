@@ -171,15 +171,15 @@ theorem assoc_intertwines_iff (Δ : U →ₐ[k] U ⊗[k] U) :
   · intro h
     ext u
     have := LinearMap.congr_fun (h U U U reg reg reg u) (((1 : U) ⊗ₜ[k] (1 : U)) ⊗ₜ[k] (1 : U))
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.assoc_tmul,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul,
       tens_tens_tmul, tens_tens_tmul', orb_reg_one, TensorProduct.map_id,
       LinearMap.id_apply] at this
     simpa using this
   · intro h V W X _ _ _ _ _ _ ρ σ τ u
     refine TensorProduct.ext_threefold fun v w x => ?_
     have hu := LinearMap.congr_fun h u
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, AlgHom.toLinearMap_apply] at hu
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.assoc_tmul,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, AlgHom.toLinearMap_apply] at hu
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul,
       tens_tens_tmul, tens_tens_tmul']
     rw [← hu, TensorProduct.map_map_assoc]
 
@@ -206,28 +206,28 @@ theorem unit_intertwines_iff (Δ : U →ₐ[k] U ⊗[k] U) (e : U →ₐ[k] k) :
     obtain ⟨h1, h2⟩ := h U reg
     refine ⟨LinearMap.ext fun u => ?_, LinearMap.ext fun u => ?_⟩
     · have := LinearMap.congr_fun (h1 u) ((1 : k) ⊗ₜ[k] (1 : U))
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, tens_tmul, orb_unitAct_one,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, tens_tmul, orb_unitAct_one,
         orb_reg_one] at this
       simpa [LinearMap.rTensor] using this
     · have := LinearMap.congr_fun (h2 u) ((1 : U) ⊗ₜ[k] (1 : k))
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, tens_tmul, orb_unitAct_one,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, tens_tmul, orb_unitAct_one,
         orb_reg_one] at this
       simpa [LinearMap.lTensor] using this
   · rintro ⟨h1, h2⟩ V _ _ ρ
     refine ⟨fun u => TensorProduct.ext' fun c v => ?_, fun u => TensorProduct.ext' fun v c => ?_⟩
     · have hu := LinearMap.congr_fun h1 u
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
         AlgHom.toLinearMap_apply] at hu
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, tens_tmul]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, tens_tmul]
       conv_rhs => rw [← hu]
       induction Δ u using TensorProduct.inductionOn with
       | tmul a b => simp [unitAct, Algebra.ofId_apply, Algebra.algebraMap_eq_smul_one,
           mul_comm (e a) c, mul_smul]
       | add s t hs ht => simp only [map_add, LinearMap.add_apply, hs, ht]
     · have hu := LinearMap.congr_fun h2 u
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
         AlgHom.toLinearMap_apply] at hu
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, tens_tmul]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, tens_tmul]
       conv_rhs => rw [← hu]
       induction Δ u using TensorProduct.inductionOn with
       | tmul a b => simp [unitAct, Algebra.ofId_apply, Algebra.algebraMap_eq_smul_one,
@@ -252,7 +252,7 @@ theorem counit_unique (Δ : U →ₐ[k] U ⊗[k] U) (e e' : U →ₐ[k] k)
   ext u
   have h1 := LinearMap.congr_fun he u
   have h2 := LinearMap.congr_fun he' u
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
     AlgHom.toLinearMap_apply] at h1 h2
   calc e u = e ((TensorProduct.rid k U) (e'.toLinearMap.lTensor U (Δ u))) := by rw [h2]
     _ = e' ((TensorProduct.lid k U) (e.toLinearMap.rTensor U (Δ u))) := key _
@@ -270,14 +270,15 @@ theorem comm_intertwines_iff (Δ : U →ₐ[k] U ⊗[k] U) :
   · intro h
     ext u
     have := LinearMap.congr_fun (h U U reg reg u) ((1 : U) ⊗ₜ[k] (1 : U))
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.comm_tmul,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul,
       tens_reg_one] at this
     simpa using this
   · intro h V W _ _ _ _ ρ σ u
     refine TensorProduct.ext' fun v w => ?_
     have hu := LinearMap.congr_fun h u
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, AlgHom.toLinearMap_apply] at hu
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.comm_tmul, tens_tmul]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, AlgHom.toLinearMap_apply] at hu
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul,
+      tens_tmul]
     conv_rhs => rw [← hu]
     rw [TensorProduct.map_comm]
 
@@ -316,7 +317,7 @@ theorem counit_eq_one_of_isUnit (Δ : U →ₐ[k] U ⊗[k] U) (e : U →ₐ[k] k
     (he : (TensorProduct.lid k U).toLinearMap ∘ₗ e.toLinearMap.rTensor U ∘ₗ Δ.toLinearMap =
       LinearMap.id) {s : U} (hs : Δ s = s ⊗ₜ[k] s) (hu : IsUnit s) : e s = 1 := by
   have h1 := LinearMap.congr_fun he s
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
     AlgHom.toLinearMap_apply, hs, LinearMap.rTensor_tmul, TensorProduct.lid_tmul] at h1
   have hsq : e s * e s = e s := by
     have := congrArg e h1

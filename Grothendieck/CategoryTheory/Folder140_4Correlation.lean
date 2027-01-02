@@ -11,7 +11,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Grothendieck.Attr
 
 /-!
-# Folder 140-4, pages 257, 266 to 268 and 270: `T`-groupoids and correlations
+# Folder 140-4, pages 257, 266 to 268, 270 and 271: `T`-groupoids and correlations
 
 Let `x` be a point of a surface, `S_x` the circle of directions at `x` and `D_x*` the germ of the
 punctured neighbourhood of `x`. Pages 266 to 268 compare the universal covers of `S_x` and of
@@ -19,8 +19,8 @@ punctured neighbourhood of `x`. Pages 266 to 268 compare the universal covers of
 groupoids, which page 266 isolates: `T` is a commutative group, `𝒢`, `𝒢′`, `𝒢″` are connected
 `T`-groupoids, `F : 𝒢 → 𝒢′` and `G : 𝒢 → 𝒢″` are compatible with `T`, and `x′`, `x″` are objects of
 `𝒢′`, `𝒢″`. The page takes `F` and `G` to be equivalences; this is used here only for (116). This
-file formalises that argument; the germs, the circle of directions and their
-universal covers are not formalised.
+file formalises that argument; the germs and their universal covers are in `Folder140_4GermSectors`,
+where the correlations are not defined.
 
 Page 257 has the criterion for a functor from the fundamental groupoid of `S_x` to a groupoid to be
 an equivalence. It is stated here for a connected groupoid with vertex group `ℤ` in place of the
@@ -43,6 +43,8 @@ two arcs (86bis).
   between the arrows of `𝒢′` and those of `𝒢″` defined by two correlated triples; the page obtains
   it from the isomorphisms (122). The definition of the arrows of `Corr` is the property (123) of
   page 270, for one object of `𝒢` in place of an arc;
+* `Corr.comm_iff`, `Corr.existsUnique_of_one`: page 271, the bijection (120) can be defined from one
+  arc and one section, and depends on neither;
 * `CorrRel.smul`, `Corr.exists_rot`: the bijections (116) and (120) are compatible with `T`; the
   page says that they are isomorphisms of `T`-torsors.
 
@@ -52,7 +54,7 @@ are ours (the archivists').
 
 ## References
 
-* A. Grothendieck, cote 140-4, pp. 257, 266–270; `docs/review/folder-140-inventory.md`
+* A. Grothendieck, cote 140-4, pp. 257, 266–271; `docs/review/folder-140-inventory.md`
 -/
 
 @[expose] public section
@@ -421,6 +423,33 @@ lemma comm_of_one (h𝒢 : ∀ x y : 𝒢, Nonempty (x ⟶ y)) {X Y : Corr T F G
   rw [← Category.assoc (F.map u), ht, Category.assoc, (Y.corr.val x).property,
     (X.corr.val x).property, h]
   simp only [Category.assoc]
+
+omit [TGroupoid T 𝒢] in
+/-- Page 271: the condition which defines the bijection (120) from one arc `A` and one section `α`
+depends neither on `A` nor on `α`. Here an object `x` of `𝒢` is in place of the arc, and an arrow
+`a : F(x) ⟶ x′` in place of the section. The page obtains the independence of `A` from the case of
+two arcs `A ⊂ A′`; here it comes from an arrow between two objects of `𝒢`. -/
+@[montpellier "140-4, 271"]
+theorem comm_iff (h𝒢 : ∀ x y : 𝒢, Nonempty (x ⟶ y)) {X Y : Corr T F G} (f : X.left ⟶ Y.left)
+    (g : X.right ⟶ Y.right) {x y : 𝒢} (a : F.obj x ⟶ X.left) (b : F.obj y ⟶ X.left) :
+    (Y.corr.val x).val (a ≫ f) = (X.corr.val x).val a ≫ g ↔
+      (Y.corr.val y).val (b ≫ f) = (X.corr.val y).val b ≫ g :=
+  ⟨fun h => comm_of_one h𝒢 a h y b, fun h => comm_of_one h𝒢 b h x a⟩
+
+omit [TGroupoid T 𝒢] in
+/-- Page 271: one arc `A` and one section `α` are enough to define the bijection (120). For an arrow
+`f : x′ ⟶ y′` there is exactly one arrow `g : x″ ⟶ y″` such that the sections deduced from `α` by
+`f` and `g` correspond; it is the one associated with `f` by (120). -/
+@[montpellier "140-4, 271"]
+theorem existsUnique_of_one (h𝒢 : ∀ x y : 𝒢, Nonempty (x ⟶ y)) {X Y : Corr T F G}
+    (f : X.left ⟶ Y.left) {x : 𝒢} (a : F.obj x ⟶ X.left) :
+    ∃! g : X.right ⟶ Y.right, (Y.corr.val x).val (a ≫ f) = (X.corr.val x).val a ≫ g ∧
+      ∃ h : X ⟶ Y, h.left = f ∧ h.right = g := by
+  have h1 : (Y.corr.val x).val (a ≫ f) = (X.corr.val x).val a ≫
+      Groupoid.inv ((X.corr.val x).val a) ≫ (Y.corr.val x).val (a ≫ f) := by simp
+  refine ⟨_, ⟨h1, ⟨f, _, comm_of_one h𝒢 a h1⟩, rfl, rfl⟩, ?_⟩
+  rintro g ⟨hg, -⟩
+  exact (cancel_epi _).1 (hg.symm.trans h1)
 
 variable (h𝒢 : ∀ x y : 𝒢, Nonempty (x ⟶ y)) (h𝒢' : ∀ x y : 𝒢', Nonempty (x ⟶ y))
   (h𝒢'' : ∀ x y : 𝒢'', Nonempty (x ⟶ y)) [Nonempty 𝒢]

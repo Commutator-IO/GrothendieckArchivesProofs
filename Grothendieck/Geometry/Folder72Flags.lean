@@ -116,8 +116,8 @@ theorem condA'_of_condB' (hB : CondB' n a a' s0) : CondA' n a a' s0 := by
       simp only [ite_eq_right_iff]; omega
     | succ j ih =>
       intro hj i hi
-      rw [sv_succ, map_add, map_smul, hra j (by omega), Finsupp.add_apply,
-        ih (by omega) i (by omega), Finsupp.smul_apply, single_apply_fin]
+      rw [sv_succ, map_add, map_smul, hra j (by omega), add_apply,
+        ih (by omega) i (by omega), smul_apply, single_apply_fin]
       split_ifs with h
       · simp at h; omega
       · simp
@@ -128,8 +128,8 @@ theorem condA'_of_condB' (hB : CondB' n a a' s0) : CondA' n a a' s0 := by
       from rfl, bas_repr hbas]
     simp
   · simp only
-    rw [sv_succ, map_add, map_smul, hra j (by omega), Finsupp.add_apply,
-      hlow j (by omega) ⟨j + 1, hj⟩ (by simp), Finsupp.smul_apply, Finsupp.single_eq_same,
+    rw [sv_succ, map_add, map_smul, hra j (by omega), add_apply,
+      hlow j (by omega) ⟨j + 1, hj⟩ (by simp), smul_apply, Finsupp.single_eq_same,
       zero_add, smul_eq_mul, mul_one, hd j (by omega)]
     exact isUnit_ν_of_le hν j (by omega)
 
@@ -144,7 +144,7 @@ theorem condB'_of_condA' (hA : CondA' n a a' s0) : CondB' n a a' s0 := by
     intro i hi l
     have h := congrArg (fun x => b.repr x l) (show a' i (sv a a' s0 i) • a i =
       sv a a' s0 (i + 1) - sv a a' s0 i by rw [sv_succ]; abel)
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, map_sub, Finsupp.sub_apply,
+    simp only [map_smul, smul_apply, smul_eq_mul, map_sub, sub_apply,
       hsv (i + 1) (by omega), hsv i (by omega), single_apply_fin] at h
     rw [h]; simp [eq_comm]
   have hdu : ∀ i ≤ n, IsUnit (a' i (sv a a' s0 i)) := by

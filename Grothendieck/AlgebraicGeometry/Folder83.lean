@@ -788,12 +788,12 @@ theorem mulLeftRight_coords (v : Fin 4 × Fin 4 → k) :
       rw [LinearEquiv.symm_apply_eq]
       funext q
       simp [Module.Basis.equivFun_self, Pi.single_apply, eq_comm]
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, h1]
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, h1]
     funext q
     have hs : ∀ (A : Matrix (Fin 4) (Fin 4) k) (q : Fin 4 × Fin 4),
         (Matrix.stdBasis k (Fin 4) (Fin 4)).repr A q = A q.1 q.2 := fun _ _ => rfl
-    simp [e1, basisT, basisEnd, Module.Basis.tensorProduct_apply', bAop, Matrix.toLin'_apply, hs,
-      sandwichMatrix, LinearMap.toMatrix_apply, bA_repr]
+    simp [e1, basisT, basisEnd, Module.Basis.tensorProduct_apply', bAop, hs, sandwichMatrix,
+      LinearMap.toMatrix_apply, bA_repr]
   exact congrArg (fun f => f v) hlin
 
 /-- `AlgHom.mulLeftRight : M ⊗ Mᵐᵒᵖ → End M` is bijective iff the sandwich matrix is

@@ -85,7 +85,7 @@ theorem sub_stable_iff {i : M' →ₗ[k] M} (hi : Function.Injective (i.rTensor 
   · intro h
     refine ⟨(LinearEquiv.ofInjective _ hi).symm.toLinearMap ∘ₗ
       LinearMap.codRestrict _ (δ ∘ₗ i) h, LinearMap.ext fun x ↦ ?_⟩
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply]
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply]
     exact congrArg Subtype.val ((LinearEquiv.ofInjective _ hi).apply_symm_apply _)
 
 /-- A quotient `q : M → M''` (with kernel the image of `i`) carries a compatible structure iff
@@ -183,8 +183,9 @@ theorem eq_zero_of_forall_form [Module.Projective k A] {Q : Type u} [AddCommGrou
   have h1 : σ.lTensor Q z = 0 := by
     apply (finsuppScalarRight k k Q A).injective
     ext a
-    rw [finsuppScalarRight_apply, map_zero, Finsupp.coe_zero, Pi.zero_apply,
-      ← LinearMap.comp_apply (lTensor Q (Finsupp.lapply a)), ← LinearMap.lTensor_comp]
+    rw [finsuppScalarRight_apply, map_zero, FunLike.coe_zero, Pi.zero_apply,
+      ← LinearMap.comp_apply (lTensor Q (FunLike.evalLinearMap k (A →₀ k) a)),
+      ← LinearMap.lTensor_comp]
     exact h _
   have : z = (Finsupp.linearCombination k _root_.id).lTensor Q (σ.lTensor Q z) := by
     rw [← LinearMap.comp_apply (lTensor Q _), ← LinearMap.lTensor_comp, hσ, LinearMap.lTensor_id,
@@ -220,7 +221,7 @@ theorem isSubcomodule_iff [Module.Projective k A] (δ : M →ₗ[k] M ⊗[k] A) 
 theorem IsSubcomodule.act_mem {δ : M →ₗ[k] M ⊗[k] A} {N : Submodule k M} (h : IsSubcomodule δ N)
     (s : A →ₗ[k] k) {x : M} (hx : x ∈ N) : act δ s x ∈ N := by
   obtain ⟨w, hw⟩ := h x hx
-  simp only [act, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, ← hw,
+  simp only [act, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, ← hw,
     rid_lTensor_rTensor]
   exact Subtype.mem _
 
@@ -260,10 +261,10 @@ theorem act_act {δ : M →ₗ[k] M ⊗[k] A} (hδ : Part01.IsComodule k A M δ)
       exact hw (δ m) b
     | add a c ha hc => simp only [map_add, ha, hc]
   have hco := LinearMap.congr_fun hδ.coassoc x
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply] at hco
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply] at hco
   change act δ s (TensorProduct.rid k M (t.lTensor M (δ x))) = _
   rw [hA, ← hco]
-  simp only [Φ, act, LinearMap.convMul_def, LinearMap.coe_comp, LinearEquiv.coe_coe,
+  simp only [Φ, act, LinearMap.convMul_def, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
     Function.comp_apply]
   rw [← LinearMap.comp_apply (lTensor M _), ← LinearMap.lTensor_comp]
   rfl

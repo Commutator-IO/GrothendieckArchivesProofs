@@ -197,7 +197,7 @@ lemma cf_mon {s : Exp} (hs : IsStd s) (e : Exp) :
   rw [mon, cf_mk K hs, coeff_monomial]
   by_cases h : s = e
   · simp [h]
-  · have h' : ¬ e.toF = s.toF := fun h' => h (Exp.toF_injective h'.symm)
+  · have h' : ¬ s.toF = e.toF := fun h' => h (Exp.toF_injective h')
     simp [h, h']
 
 /-! ### The monomial basis of `B` -/
@@ -1014,10 +1014,11 @@ theorem invariants_eq :
 
 /-- Reflexivity: the diagonal lies in `R`, i.e. `I_V` is in the kernel of the multiplication. -/
 theorem venkenRel_le_ker_lmul :
-    venkenRel K ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := B K)) := by
+    venkenRel K ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := B K)).toRingHom := by
   rw [venkenRel, Ideal.span_le]
   rintro _ (rfl | rfl | rfl | rfl | rfl | rfl) <;>
-    simp only [SetLike.mem_coe, RingHom.mem_ker, diag_apply, map_sub,
+    simp only [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
+      diag_apply, map_sub,
       Algebra.TensorProduct.lmul'_apply_tmul, mul_one, one_mul, sub_self]
   rw [m_eq, x_eq, y_eq, w_eq, monB_mul K (by norm_num) (by norm_num),
     monB_mul K (by decide) (by norm_num), monB_mul K (by decide) (by norm_num)]
@@ -1051,7 +1052,8 @@ theorem sym_check : ∀ i < 6, MemCheck (swapList (genData.getD i [])) (symCerts
 
 /-- Symmetry: `I_V` is stable under the swap of the factors. -/
 theorem map_comm_venkenRel_le :
-    Ideal.map (Algebra.TensorProduct.comm K (B K) (B K)) (venkenRel K) ≤ venkenRel K := by
+    Ideal.map (Algebra.TensorProduct.comm K (B K) (B K)).toRingEquiv.toRingHom (venkenRel K) ≤
+      venkenRel K := by
   rw [Ideal.map_le_iff_le_comap]
   apply venkenRel_le
   intro g hg
@@ -1061,6 +1063,7 @@ theorem map_comm_venkenRel_le :
     exacts [⟨0, by norm_num, rfl⟩, ⟨1, by norm_num, rfl⟩, ⟨2, by norm_num, rfl⟩,
       ⟨3, by norm_num, rfl⟩, ⟨4, by norm_num, rfl⟩, ⟨5, by norm_num, rfl⟩]
   rw [Ideal.mem_comap]
+  change Algebra.TensorProduct.comm K (B K) (B K) _ ∈ _
   rw [comm_interp]
   exact mem_venkenRel_of_check K (sym_check i hi)
 
@@ -1169,7 +1172,8 @@ def tgen (k : ℕ) : List ((ℕ × ℕ × ℕ) × ℤ) :=
 theorem tgen_small : ∀ k < 12, Small3 (tgen k) := by decide +kernel
 
 lemma tgen_mem {k : ℕ} (hk : k < 12) :
-    interp3 K (tgen k) ∈ Ideal.map (p₁₂ K) (venkenRel K) ⊔ Ideal.map (p₂₃ K) (venkenRel K) := by
+    interp3 K (tgen k) ∈ Ideal.map (p₁₂ K).toRingHom (venkenRel K) ⊔
+      Ideal.map (p₂₃ K).toRingHom (venkenRel K) := by
   unfold tgen
   split_ifs
   · rw [← p₁₂_interp]
@@ -1209,7 +1213,8 @@ instance (t : List ((ℕ × ℕ × ℕ) × ℤ)) (cert : List ((ℕ × ℕ × �
 
 lemma mem_sup_of_check {t : List ((ℕ × ℕ × ℕ) × ℤ)} {cert : List ((ℕ × ℕ × ℕ × ℕ) × ℤ)}
     (h : MemCheck3 t cert) :
-    interp3 K t ∈ Ideal.map (p₁₂ K) (venkenRel K) ⊔ Ideal.map (p₂₃ K) (venkenRel K) := by
+    interp3 K t ∈ Ideal.map (p₁₂ K).toRingHom (venkenRel K) ⊔
+      Ideal.map (p₂₃ K).toRingHom (venkenRel K) := by
   obtain ⟨hc, hg⟩ := h
   have := sum_eq_of_coefSum
     (fun k : ℕ × ℕ × ℕ => monB K k.1 ⊗ₜ[K] (monB K k.2.1 ⊗ₜ[K] monB K k.2.2)) _ _ hg
@@ -1244,8 +1249,8 @@ theorem trans_check :
 
 /-- Transitivity: `pr₁₃*(I_V) ⊆ pr₁₂*(I_V) + pr₂₃*(I_V)` in `B ⊗ B ⊗ B`. -/
 theorem map_p₁₃_le :
-    Ideal.map (p₁₃ K) (venkenRel K) ≤
-      Ideal.map (p₁₂ K) (venkenRel K) ⊔ Ideal.map (p₂₃ K) (venkenRel K) := by
+    Ideal.map (p₁₃ K).toRingHom (venkenRel K) ≤
+      Ideal.map (p₁₂ K).toRingHom (venkenRel K) ⊔ Ideal.map (p₂₃ K).toRingHom (venkenRel K) := by
   rw [Ideal.map_le_iff_le_comap]
   apply venkenRel_le
   intro g hg
@@ -1254,7 +1259,9 @@ theorem map_p₁₃_le :
     rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
     exacts [⟨0, by norm_num, rfl⟩, ⟨1, by norm_num, rfl⟩, ⟨2, by norm_num, rfl⟩,
       ⟨3, by norm_num, rfl⟩, ⟨4, by norm_num, rfl⟩, ⟨5, by norm_num, rfl⟩]
-  rw [Ideal.mem_comap, p₁₃_interp]
+  rw [Ideal.mem_comap]
+  change p₁₃ K (interp K (genData.getD i [])) ∈ _
+  rw [p₁₃_interp]
   exact mem_sup_of_check K (trans_check i hi)
 
 /-! ### Summary -/
@@ -1265,10 +1272,11 @@ equivalence relation (reflexive, symmetric, transitive at the level of ideals), 
 invariants is spanned by `1, m, n, mx, nz - my, nw, mx², my², nz², nw²`, and it is not
 effective: `I_V ≠ J_{B^R}`, as `mxy ⊗ w ∈ I_V \ J_{B^R}`. -/
 theorem venken_not_effective [Nontrivial K] :
-    venkenRel K ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := B K)) ∧
-      Ideal.map (Algebra.TensorProduct.comm K (B K) (B K)) (venkenRel K) ≤ venkenRel K ∧
-      Ideal.map (p₁₃ K) (venkenRel K) ≤
-        Ideal.map (p₁₂ K) (venkenRel K) ⊔ Ideal.map (p₂₃ K) (venkenRel K) ∧
+    venkenRel K ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := B K)).toRingHom ∧
+      Ideal.map (Algebra.TensorProduct.comm K (B K) (B K)).toRingEquiv.toRingHom (venkenRel K) ≤
+        venkenRel K ∧
+      Ideal.map (p₁₃ K).toRingHom (venkenRel K) ≤
+        Ideal.map (p₁₂ K).toRingHom (venkenRel K) ⊔ Ideal.map (p₂₃ K).toRingHom (venkenRel K) ∧
       invariants K = Submodule.span K {1, m K, n K, m K * x K, n K * z K - m K * y K,
         n K * w K, m K * x K ^ 2, m K * y K ^ 2, n K * z K ^ 2, n K * w K ^ 2} ∧
       (m K * x K * y K) ⊗ₜ w K ∈ venkenRel K ∧ (m K * x K * y K) ⊗ₜ w K ∉ invariantIdeal K ∧

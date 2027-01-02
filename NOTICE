@@ -5,8 +5,8 @@ This repository builds on, and includes code from, the following works by AxiomM
 licensed under the Apache License, Version 2.0.
 
 1. The Stacks Project in Lean, https://github.com/AxiomMath/Stacks
-   Required as a Lake dependency at commit ea58435651f8d008abd1b5ec5e534e75a56957bb
-   (lakefile.toml; Lean v4.36.0, Mathlib 6c9a0a0); not copied. Its declarations are cited by Stacks tag only; no prose of the
+   Required as a Lake dependency at commit d759079eeb1f37f8ae49e7c725b6b6838ac64a9e
+   (lakefile.toml; Lean v4.37.0); not copied. Its declarations are cited by Stacks tag only; no prose of the
    Stacks Project (GFDL) is reproduced here. One exception, in Lean code only: the proof of
    exists_isBaseChange_invariant_ideal and the lemma mem_of_map_eq' in
    Grothendieck/AlgebraicGeometry/Folder126NilpotentDescent.lean are adapted from the proof of
@@ -20,29 +20,44 @@ licensed under the Apache License, Version 2.0.
    (StacksFrontier/RingTheory/Descent/CocycleOfComparisonMaps.lean),
    Module.Descent.exists_grMap_sub_grMap_eq and Module.Descent.exists_eq_of_isNilpotent_ker
    (StacksFrontier/RingTheory/Descent/NilpotentEqualizerLift.lean) at commit f56a316.
+   In Buffalo/AlgebraicGeometry/AGPart07BundleQuotientsStacks.lean, the passage from the sections
+   of a projective bundle to the morphisms to it is adapted from ProjectiveBundle/
+   {TautologicalDatumBaseChange, TautologicalDatumBaseChangeSpec, TautologicalDatumUniversalOver}
+   and Chow/GenuineChern/BundleBaseChangeTwist of StacksFrontier/AlgebraicGeometry, at commit
+   ea58435. In Grothendieck/RingTheory/Folder22Uniqueness.lean, three topological helpers and the
+   lifting lemma are adapted from private lemmas of the same library, named in that file.
+   In Grothendieck/RingTheory/Folder23KoszulFiltered.lean, isKoszulRegularOn_iff_ker_le_range,
+   seqComplexTensorIso, isKoszulRegularOn_comp_perm and relation_coefficient_mem are adapted from
+   the private lemmas exact_differentials, tensorComplexIso, isH1RegularOn_comp_perm and
+   relation_coefficient_mem (with coordinate_mem_of_mem_relSpan) of
+   StacksFrontier/RingTheory/Koszul/Quasiregular.lean, at commit ea58435.
+   In Buffalo/AlgebraicGeometry/AGPart07VeryAmpleFiniteTypeStacks.lean, the proof of
+   exists_immersion_of_cover follows that of isRelativelyVeryAmple_of_cover
+   (StacksFrontier/AlgebraicGeometry/VeryAmpleGlue/Basic.lean), and the choice of the sections
+   follows VeryAmpleGlue/ImmersionCover.lean, at commit ea58435.
+   In Buffalo/AlgebraicGeometry/AGPart09NormStacks.lean and AGPart09NormVaryingStacks.lean, the
+   proofs on the norm of a section and on the ampleness of the norm follow NormAmple/Basic.lean,
+   and in the second file the additivity of the norm follows NormInvertible/TensorAdditive.lean,
+   NormInvertible/WellDefined.lean and NormAmple/TensorPower.lean (StacksFrontier/
+   AlgebraicGeometry), at the same commit.
+   In Buffalo/AlgebraicGeometry/AGPart08InfiniteDimensionCex.lean, the chain of prime ideals in
+   exists_chain and the argument on the local rings in isRegularRing_of_formallySmooth are
+   adapted from StacksFrontier/RingTheory/NagataInfiniteDimension.lean, at the same commit.
 
-2. Mordell, https://github.com/AxiomMath/Mordell (Apache License, Version 2.0; its LICENSE is
-   copied in Vendored/Mordell/LICENSE)
-   No longer required as a Lake dependency: its pin, d4598524f64807adfb258cf1b739e7178c7f9b1d, is
-   the head of the unmerged bump-v4.36.0 branch of its pull request 4. The eleven files that
-   Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean needs, at that commit (Lean v4.36.0,
-   Mathlib 6c9a0a0, Stacks ea58435), are copied verbatim under Vendored/Mordell/, with their
-   module names: Attr and AlgebraicGeometry/{Ample, ProjectiveSpace/Embedding,
-   ProjectiveSpace/MorphismOfSections, ProjectiveSpace/Segre/{Basic, ClosedImmersion, Product,
-   ProductEmbedding, ProductPullback, Pullback}, VeryAmple/Twist}, the import closure of
-   Mordell.AlgebraicGeometry.VeryAmple.Twist (very ample invertible sheaves over a field, the
-   Segre embedding). They import Mathlib and StacksFrontier only, and are built with Mordell's
-   own options; no file is changed (Vendored/Mordell/README.md). AxiomMath/MMP, formerly required
-   at c703fbf for the root file only, is no longer a dependency: no proof here uses it.
+2. Mordell, https://github.com/AxiomMath/Mordell (Apache License, Version 2.0)
+   Eleven of its files, at commit d4598524f64807adfb258cf1b739e7178c7f9b1d, are used through the
+   Lake dependency https://github.com/Commutator-IO/vendor-pool, which has the
+   licence and the list of files: very ample invertible sheaves over a field and the Segre
+   embedding, for Buffalo/AlgebraicGeometry/AGPart07AmpleMordell.lean.
 
 3. lean-pool, https://github.com/LeanPool/lean-pool (Apache License, Version 2.0)
-   Required as a Lake dependency at commit 84d51a262167ea55ac5e999dba244842617a380a
+   Required as a Lake dependency at commit f8d1d760578b1cbf8ef1321592543a5ec25b1dfe
    (lakefile.toml), from Michel Hua's pull requests there: ToposTheoreticBridges (classifying
    topoi of geometric theories, Morita equivalence, Boolean and De Morgan presheaf topoi) and the
    general lemmas of CategoryTheoryToolkit, CommutativeAlgebraToolkit and
    LinearAlgebraCombinatoricsAndAnalysis that the Montpellier proofs use. lean-pool is on Lean
-   v4.36.0 with Mathlib fc4f59e; it is built here against Mathlib 6c9a0a0, and only the modules
-   this repository imports are compiled. Until the migration to Lean v4.36.0 they were copied
+   v4.37.0 with the Mathlib used here, and only the modules this repository imports are
+   compiled. Until the migration to Lean v4.36.0 they were copied
    under LeanPool/ (from commit cb3d7f85).
 
    One file is inlined instead, in this repository's version (built in this repository since
@@ -54,25 +69,26 @@ licensed under the Apache License, Version 2.0.
    heading "Backport of the mathlib4 branch `mycaule/singularValues-sigma-two`".
 
 4. EnumerativeCombinatorics, https://github.com/AxiomMath/EnumerativeCombinatorics (Apache
-   License, Version 2.0; its LICENSE is copied in Vendored/EnumerativeCombinatorics/LICENSE)
-   Not required as a Lake dependency: it is on Lean v4.33.0 and does not build against this
-   repository's Mathlib (issue #133). Thirteen of its files, at commit 21382f1, are copied
-   verbatim under Vendored/EnumerativeCombinatorics/, with their module names and their copyright
-   headers (Colin Defant): Attr, Definitions, Digraph/FreeMonoidGF, NoncommutativeSeries/Basic,
-   PowerSeries/CompositionalInverse, Tree/Catalan, Tree/PlaneForestWord, Tree/PlantedForest,
-   Tree/SBracketing and Tree/Dissection/{Basic,Glue,TreeInvariants,Bijection}, the chain of
-   dissections of polygons and their dual trees used for folder 152. They are ported to Lean
-   v4.36.0: Definitions is cut down to the declarations the chain uses, and the other changes
-   are listed in Vendored/EnumerativeCombinatorics/README.md.
+   License, Version 2.0; Colin Defant)
+   Thirteen of its files, at commit 21382f1, are used through the same dependency, vendor-pool,
+   which has the licence and the list of changes: dissections of polygons and their dual trees,
+   for folder 152.
 
-5. StableAdams, https://github.com/AxiomMath/StableAdams (Apache License, Version 2.0; its
-   LICENSE is copied in Vendored/StableAdams/LICENSE)
-   Not required as a Lake dependency: it is on Lean v4.37.0-rc1. Sixteen of its files, at
-   commit 7c47f82, are copied under Vendored/StableAdams/, with their module names and the
-   copyright headers upstream keeps (three files by Chris Elliott, Resolution): what
-   AlgebraicGeometry/Analytification/Connected/IrreducibleAffine (the path
-   components of the complex points of a scheme locally of finite type over C) and
-   CategoryTheory/Sites/Hypercover/CechNerveRefinementHomotopy (homotopies between refinement
-   maps of Cech nerves) need, used for Buffalo entries 26013 and 37068; one file is cut down and
-   six of its imports dropped. They are ported to Lean
-   v4.36.0; the changes are listed in Vendored/StableAdams/README.md.
+5. StableAdams, https://github.com/AxiomMath/StableAdams (Apache License, Version 2.0; three of
+   the files by Chris Elliott, Resolution)
+   Sixteen of its files, at commit 7c47f82, are used through the same dependency, vendor-pool,
+   which has the licence and the list of changes: path components of the complex points of a
+   scheme locally of finite type over C, and homotopies between refinement maps of Cech nerves,
+   for Buffalo entries 26013 and 37068.
+
+6. Tau Ceti, https://github.com/TauCetiProject/TauCeti (Apache License, Version 2.0)
+   Required as a Lake dependency at its tag v4.37.0 (lakefile.toml). One proof is copied from an
+   earlier revision, 0642eae, because the file is no longer in Tau Ceti: the smoothness of a
+   reduced group scheme over an algebraically closed field (AlgebraicGeometry/Group/Smooth),
+   which is the proof of `prop_29738_smooth` in Buffalo/AlgebraicGeometry/AGPart02e.lean.
+
+7. lean-low-dimensional-topology, https://github.com/shuxuezhuyi/lean-low-dimensional-topology
+   (Apache License, Version 2.0)
+   Parts of 260 of its files, at commit 32410dd4a6d25ba4f63e21e4a71680a7dfb45d85, are used through
+   the same dependency, vendor-pool, which has the licence and the list of changes: hyperbolic
+   triangles with given angles, triangle groups and the Hecke groups, for folder 88.

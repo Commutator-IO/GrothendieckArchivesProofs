@@ -136,7 +136,7 @@ lemma sep {V : Type*} [AddCommGroup V] [Module k V] {ι : Type*} (b : Module.Bas
       TensorProduct.lid k R ((b.coord i).rTensor R t) := fun t i => by
     induction t using TensorProduct.inductionOn with
     | tmul a r => simp
-    | add s t hs ht => simp only [map_add, Finsupp.add_apply, hs, ht]
+    | add s t hs ht => simp only [map_add, add_apply, hs, ht]
   apply (TensorProduct.equivFinsuppOfBasisLeft b).injective
   ext i
   rw [key, key, h]
@@ -221,7 +221,7 @@ theorem exists_stable (a : A) : ∃ W : Submodule k A, FiniteDimensional k W ∧
     fun t i => by
       induction t using TensorProduct.inductionOn with
       | tmul x y => simp [e]
-      | add s t hs ht => simp only [map_add, Finsupp.add_apply, hs, ht]
+      | add s t hs ht => simp only [map_add, add_apply, hs, ht]
   let W := Submodule.span k (m.support.image m : Set A)
   have hW : ∀ i, m i ∈ W := fun i => by
     by_cases hi : m i = 0

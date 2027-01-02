@@ -7,6 +7,7 @@ module
 
 public import Grothendieck.Combinatorics.Folder74Positions
 import Grothendieck.Attr
+import LeanPool.TwentySevenLines.SmallHexagons
 
 /-!
 # Folder 74: small hexagons and triads (pages 64, 73)
@@ -32,6 +33,7 @@ The kernel computes on `τ₀ = {0, 1, 2}`; the statements are moved by automorp
 ## References
 
 * A. Grothendieck, folder 74, pp. 64, 73; modernised reading `transcripts/74/74.modern.tex`
+* lean-pool, `LeanPool.TwentySevenLines` (the proofs taken from there)
 -/
 
 @[expose] public section
@@ -53,14 +55,12 @@ instance (Y S : Finset (Fin 27)) : Decidable (OppPair Y S) := by
 def nl (Y : Finset (Fin 27)) (z : Fin 27) : Finset (Fin 27) := Y.filter fun y => ¬ C.Adj z y
 
 theorem nl_image (h : C ≃g C) (Y : Finset (Fin 27)) (z : Fin 27) :
-    nl (Y.image h) (h z) = (nl Y z).image h := by
-  rw [nl, nl, Finset.filter_image]
-  exact congrArg (Finset.image h) (Finset.filter_congr fun _ _ => not_congr h.map_adj_iff)
+    nl (Y.image h) (h z) = (nl Y z).image h :=
+  LeanPool.TwentySevenLines.skewIn_image h Y z
 
 theorem oppPair_image (h : C ≃g C) (Y S : Finset (Fin 27)) :
-    OppPair (Y.image h) (S.image h) ↔ OppPair Y S := by
-  unfold OppPair
-  simp only [Finset.forall_mem_image, h.injective.ne_iff, h.map_adj_iff]
+    OppPair (Y.image h) (S.image h) ↔ OppPair Y S :=
+  LeanPool.TwentySevenLines.isAntipodalPair_image h Y S
 
 /-- The statement of p. 64 for one triad. -/
 def Inv64 (τ : Finset (Fin 27)) : Prop :=
@@ -75,12 +75,8 @@ instance (τ : Finset (Fin 27)) : Decidable (Inv64 τ) := by
 theorem inv64_τ₀ : Inv64 τ₀ := by
   decide +kernel
 
-theorem inv64_image (h : C ≃g C) (τ : Finset (Fin 27)) : Inv64 (τ.image h) ↔ Inv64 τ := by
-  unfold Inv64
-  rw [lev2_image, h.surjective.forall, Finset.forall_mem_image, Finset.forall_mem_image]
-  simp only [Finset.forall_mem_image, nl_image, oppPair_image, h.injective.mem_finset_image,
-    Finset.filter_image, h.map_adj_iff, Finset.card_image_of_injective _ h.injective,
-    (Finset.image_injective h.injective).eq_iff, h.injective.eq_iff]
+theorem inv64_image (h : C ≃g C) (τ : Finset (Fin 27)) : Inv64 (τ.image h) ↔ Inv64 τ :=
+  LeanPool.TwentySevenLines.hexagonInverse_image h τ
 
 /-- **Page 64.** The inverse of the bijection triads → hexagons, `τ ↦ lev2 τ`: the triad `τ` is
 the set of the lines off the hexagon linked to exactly four of its lines; each of them is not
@@ -102,13 +98,8 @@ instance (t u : Finset (Fin 27)) : Decidable (Hex73 t u) := by
   infer_instance
 
 theorem hex73_image (h : C ≃g C) (t u : Finset (Fin 27)) :
-    Hex73 (t.image h) (u.image h) ↔ Hex73 t u := by
-  unfold Hex73
-  rw [paveOf_image, ← Finset.image_union, ← Finset.image_sdiff _ _ h.injective,
-    image_mem_triads_iff]
-  simp only [Finset.forall_mem_image, nl_image, oppPair_image,
-    Finset.card_image_of_injective _ h.injective, (Finset.image_injective h.injective).eq_iff,
-    h.injective.eq_iff]
+    Hex73 (t.image h) (u.image h) ↔ Hex73 t u :=
+  LeanPool.TwentySevenLines.thirdTriple_image h t u
 
 theorem hex73_τ₀ : ∀ a ∈ lev2 τ₀, ∀ b ∈ lev2 τ₀, ∀ c ∈ lev2 τ₀,
     (∀ x ∈ ({a, b, c} : Finset (Fin 27)), ∀ y ∈ ({a, b, c} : Finset (Fin 27)), ¬ C.Adj x y) →
@@ -122,37 +113,7 @@ linked to exactly two lines of `h`, opposite, and different lines give different
 @[montpellier "74, 73"]
 theorem page73_hex {t u : Finset (Fin 27)} (ht : t ∈ triads) (hu : u ∈ triads)
     (hd : Disjoint t u) (hh : ∀ x ∈ t ∪ u, ((t ∪ u).filter (C.Adj x)).card = 2) :
-    paves.filter (t ∪ u ⊆ ·) = {paveOf t} ∧ Hex73 t u := by
-  have hsub : u ⊆ lev2 t := fun x hx => by
-    have h2 := hh x (Finset.mem_union_right _ hx)
-    rw [Finset.filter_union, Finset.card_union_of_disjoint (Finset.disjoint_filter_filter hd)]
-      at h2
-    have h0 : u.filter (C.Adj x) = ∅ :=
-      Finset.filter_eq_empty_iff.2 fun y hy => (mem_triads.1 hu).2 x hx y hy
-    rw [h0, Finset.card_empty, add_zero] at h2
-    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, Finset.disjoint_right.1 hd hx, h2⟩
-  have hP : t ∪ u ⊆ paveOf t := Finset.union_subset_union (subset_refl t) hsub
-  refine ⟨?_, ?_⟩
-  · ext P
-    rw [Finset.mem_filter, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hP', hs⟩
-      exact (page63 t ht P).1 ⟨hP', Finset.union_subset_left hs⟩
-    · rintro rfl
-      exact ⟨((page63 t ht _).2 rfl).1, hP⟩
-  · obtain ⟨h, rfl⟩ := triad_transitive ht
-    have hu' : u = (u.image h.symm).image h := (symm_image h u).symm
-    rw [hu', hex73_image]
-    have hs' : u.image h.symm ⊆ lev2 τ₀ := by
-      rw [hu', lev2_image, Finset.image_subset_image_iff h.injective] at hsub
-      exact hsub
-    have ht' : u.image h.symm ∈ triads := image_mem_triads _ hu
-    obtain ⟨a, b, c, -, -, -, e⟩ := Finset.card_eq_three.1 (mem_triads.1 ht').1
-    have mem : ∀ x ∈ ({a, b, c} : Finset (Fin 27)), x ∈ lev2 τ₀ := fun x hx => hs' (e ▸ hx)
-    rw [e] at ht' ⊢
-    exact hex73_τ₀ a (mem a (by simp only [Finset.mem_insert, true_or]))
-      b (mem b (by simp only [Finset.mem_insert, Finset.mem_singleton, true_or, or_true]))
-      c (mem c (by simp only [Finset.mem_insert, Finset.mem_singleton, or_true]))
-      (mem_triads.1 ht').2 (mem_triads.1 ht').1
+    paves.filter (t ∪ u ⊆ ·) = {paveOf t} ∧ Hex73 t u :=
+  LeanPool.TwentySevenLines.smallHexagon ht hu hd hh
 
 end Grothendieck.Folder74SmallHexagons

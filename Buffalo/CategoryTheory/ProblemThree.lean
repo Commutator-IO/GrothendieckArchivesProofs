@@ -41,18 +41,17 @@ edition's, not the lecturer's. This file checks its two concrete halves, with `S
 * `isDAlgebraic_type_of_conditionG_imp_isDBasic`: in the terms of `RelativeLimits.lean`, if (G)
   implied « basic » for all small limits (no hypothesis (H)), `Set` would be algebraic.
 
-## Not formalised
-
-What is not formalised stays on paper.
+## Elsewhere, and not formalised
 
 * Proposition 7.4 and Theorem 7.5: an algebraic category, in the 2-category of cocomplete
-  categories, has all its objects presentable. It rests on Kelly's sketches (Thms 5.56, 6.5,
-  6.11, 6.23 of his book) and on a coherence for chains argued there at the level of universal
-  properties. Hence the conclusions « `Setᵒᵖ` is not algebraic » and « `{2} → Set` satisfies (G)
-  without being basic » are not checked here; the first is stated, unproved, as
-  `OpenProblems.Buffalo.SetIsNotAlgebraic`.
-* The transfinite saturation of Proposition 2.4: only the finite stages are defined, which
-  suffices since `I₂` is everything. (« Basic », « algebraic » and (H) are defined in
+  categories, has all its objects presentable. The article uses Kelly's sketches (Thms 5.56, 6.5,
+  6.11, 6.23 of his book); the proof in Lean goes through the 2-limits of locally presentable
+  categories (`Buffalo/CategoryTheory/OppositePresentable.lean`). The conclusions « `Setᵒᵖ` is not
+  algebraic » and « `{2} → Set` satisfies (G) without being basic » are in
+  `Buffalo/CategoryTheory/SetNotAlgebraic.lean` (`OpenProblems.Buffalo.setIsNotAlgebraic`).
+* The transfinite saturation of Proposition 2.6: only the finite stages are defined, which
+  suffices since `I₂` is everything; the transfinite one is in
+  `Buffalo/CategoryTheory/Saturation.lean`. (« Basic », « algebraic » and (H) are defined in
   `RelativeLimits.lean`.)
 * The dual statement, (G) for `{2} → Setᵒᵖ` under colimits, which is (G) above read in `Setᵒᵖ`.
 
@@ -273,8 +272,9 @@ instance hasDLimits_limits_type.{v} : HasDLimits ShapeClass.limits.{v} (Type v) 
 
 /-- **The counterexample reduced to algebraicity.** If, for `D` all small limits, condition (G)
 implies « basic » (with no hypothesis (H)), then `Set` is algebraic: `{2} → Set` satisfies (G)
-(`conditionG_bool`). The companion article proves that `Set` is not algebraic (Theorem 7.5, by
-Kelly's sketches), which is not formalised; with it, this refutes the converse of problem three
+(`conditionG_bool`). The companion article proves that `Set` is not algebraic (Theorem 7.5),
+which is `OpenProblems.Buffalo.setIsNotAlgebraic`
+(`Buffalo/CategoryTheory/SetNotAlgebraic.lean`); with it, this refutes the converse of problem three
 for all small limits. -/
 theorem isDAlgebraic_type_of_conditionG_imp_isDBasic
     (h : ∀ (I : Type) (R : Type 1) [Category.{0} R] [HasDLimits ShapeClass.limits.{0} R]

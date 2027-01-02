@@ -205,7 +205,9 @@ unsafe def main (args : List String) : IO UInt32 := do
     let mut libByType : Std.HashMap UInt64 (Array (Name × Expr)) := {}
     let mut libBySkel : Std.HashMap UInt64 (Array Name) := {}
     let mut libCount := 0
-    for (n, ci) in env.constants.map₁.toList do
+    let constants : Array (Name × ConstantInfo) :=
+      env.constants.map₁.fold (init := #[]) fun all n ci => all.push (n, ci)
+    for (n, ci) in constants do
       if n.isInternalDetail || isGenerated n then continue
       let some mod := moduleOf env n | continue
       if hasPrefix prefixes mod then

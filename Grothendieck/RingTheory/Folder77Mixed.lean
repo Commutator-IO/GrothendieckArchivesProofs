@@ -124,7 +124,7 @@ theorem mem_twoL_of_dual [Module.Projective R L] {x : L}
   have hx : x = Finsupp.linearCombination R id (s x) := by
     rw [← LinearMap.comp_apply, hs, LinearMap.id_apply]
   have hc : ∀ p, ∃ r : R, s x p = 2 * r := fun p => by
-    obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.1 (h ((Finsupp.lapply p).comp s))
+    obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.1 (h ((FunLike.evalLinearMap R (L →₀ R) p).comp s))
     exact ⟨r, ((mul_comm 2 r).trans hr).symm⟩
   choose r hr using hc
   refine mem_twoL.2 ⟨(s x).sum fun p _ => r p • p, ?_⟩
@@ -143,13 +143,13 @@ theorem page61_cor2_invertible (h2 : ∀ x : R, 2 * x = 0 → x = 0)
     (hδ : TensorProduct.map (φ : L →ₗ[R] L') (φ : L →ₗ[R] L') (discL b c) = discL b' c') :
     ∃! t : L', IsCoverHom b c b' c' φ t := by
   refine triplet_full_faithful h2 b c b' c' φ hδ ?_
-  rw [mod2_mk, LinearEquiv.coe_coe, Submodule.Quotient.eq]
+  rw [mod2_mk, LinearEquiv.coe_toLinearMap, Submodule.Quotient.eq]
   apply mem_twoL_of_dual
   intro f
   set g : L' ⊗[R] L' →ₗ[R] R := TensorProduct.lift ((LinearMap.mul R R).compl₁₂ f f)
   have hg : ∀ x y : L', g (x ⊗ₜ y) = f x * f y := fun x y => rfl
   have e := congrArg g hδ
-  simp only [discL, map_sub, map_smul, TensorProduct.map_tmul, LinearEquiv.coe_coe, hg,
+  simp only [discL, map_sub, map_smul, TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap, hg,
     smul_eq_mul] at e
   have hsq : (f (φ b - b')) ^ 2 =
       2 * (2 * g (TensorProduct.map (φ : L →ₗ[R] L') (φ : L →ₗ[R] L') c) - 2 * g c'

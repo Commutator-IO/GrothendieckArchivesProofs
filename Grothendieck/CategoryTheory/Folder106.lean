@@ -312,13 +312,13 @@ omit [HasInitial C] in
 open Localization.Construction in
 @[reassoc (attr := simp)]
 lemma wInv_hom {x y : C} (w : x ⟶ y) (hw : W w) : wInv w hw ≫ W.Q.map w = 𝟙 _ :=
-  (wIso w hw).inv_hom_id
+  by rw [← wIso_hom w hw, Iso.inv_hom_id]
 
 omit [HasInitial C] in
 open Localization.Construction in
 @[reassoc (attr := simp)]
 lemma hom_wInv {x y : C} (w : x ⟶ y) (hw : W w) : W.Q.map w ≫ wInv w hw = 𝟙 _ :=
-  (wIso w hw).hom_inv_id
+  by rw [← wIso_hom w hw, Iso.hom_inv_id]
 
 variable (W cof) in
 /-- **Page 11, an object of `Ch'₀(x, y)`**: a diagram `x → ỹ ← y`, the first
@@ -706,30 +706,73 @@ noncomputable def qFunctor : Rect W cof ⥤ W.Localization where
     rw [← W.Q.map_comp t.f, pushout.condition (f := t.f) (g := s.i), W.Q.map_comp,
       wInv_hom_assoc]
 
+/-- The morphism `f : X' ⟶ Y'` read between `X` and `Y`, along equalities of objects. -/
+def conj {D : Type*} [Category* D] {X X' Y Y' : D} (hX : X = X') (hY : Y = Y') (f : X' ⟶ Y') :
+    X ⟶ Y :=
+  eqToHom hX ≫ f ≫ eqToHom hY.symm
+
+section Conj
+
+variable {D : Type*} [Category* D] {X X' X'' Y Y' Y'' Z Z' : D}
+
+theorem conj_id (hX : X = X') : conj hX hX (𝟙 X') = 𝟙 X := by
+  subst hX; simp [conj]
+
+theorem conj_self (hX : X = X) (hY : Y = Y) (f : X ⟶ Y) : conj hX hY f = f := by
+  simp [conj]
+
+theorem conj_eqToHom_comp (hX : X = X') (hY : Y = Y') (hX' : X' = X) (hY' : Y = Y') (f : X ⟶ Y) :
+    conj hX hY (eqToHom hX' ≫ f ≫ eqToHom hY') = f := by
+  subst hX hY; simp [conj]
+
+theorem conj_comp_conj (hX : X = X') (hY : Y = Y') (hZ : Z = Z') (f : X' ⟶ Y') (g : Y' ⟶ Z') :
+    conj hX hY f ≫ conj hY hZ g = conj hX hZ (f ≫ g) := by
+  subst hX hY hZ; simp [conj]
+
+theorem conj_conj (hX : X = X') (hY : Y = Y') (hX' : X' = X'') (hY' : Y' = Y'') (f : X'' ⟶ Y'') :
+    conj hX hY (conj hX' hY' f) = conj (hX.trans hX') (hY.trans hY') f := by
+  subst hX hY hX' hY'; simp [conj]
+
+theorem conj_injective (hX : X = X') (hY : Y = Y') {f g : X' ⟶ Y'}
+    (h : conj hX hY f = conj hX hY g) : f = g := by
+  subst hX hY; simpa [conj] using h
+
+end Conj
+
 variable (W cof) in
 /-- The lift `φ̄ : W⁻¹𝒞 → 𝒞̃'` of `φ`. -/
 noncomputable def phiBar (hcof : ∀ x : C, Cofibrant cof x) : W.Localization ⥤ Rect W cof :=
   Localization.Construction.lift (phi W cof hcof) (phi_inverts hcof)
 
+lemma phiBar_obj_Q (hcof : ∀ x : C, Cofibrant cof x) (x : C) :
+    (phiBar W cof hcof).obj (W.Q.obj x) = ⟨x⟩ :=
+  Functor.congr_obj (Localization.Construction.fac (phi W cof hcof) (phi_inverts hcof)) x
+
 lemma phiBar_map_Q (hcof : ∀ x : C, Cofibrant cof x) {x y : C} (f : x ⟶ y) :
-    (phiBar W cof hcof).map (W.Q.map f) = (phi W cof hcof).map f := by
-  refine (Functor.congr_hom (Localization.Construction.fac (phi W cof hcof)
-    (phi_inverts hcof)) f).trans ?_
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+    (phiBar W cof hcof).map (W.Q.map f) =
+      conj (phiBar_obj_Q hcof x) (phiBar_obj_Q hcof y) ((phi W cof hcof).map f) :=
+  Functor.congr_hom (Localization.Construction.fac (phi W cof hcof) (phi_inverts hcof)) f
 
 /-- `φ̄(q'(f, i)) = (f, i)`: every arrow of `𝒞̃'` is `(1, i) ∘ (f, 1)`, with
 `(f, 1) = φ(f)` and `(1, i) = φ(i)⁻¹`. -/
 lemma phiBar_frac (hcof : ∀ x : C, Cofibrant cof x) {x y : C} (s : Span W cof x y) :
-    (phiBar W cof hcof).map s.frac = (Quot.mk _ s : (⟨x⟩ : Rect W cof) ⟶ ⟨y⟩) := by
-  have hI := phi_inverts hcof s.i s.hi
-  have hinv : (phiBar W cof hcof).map (Localization.Construction.wInv s.i s.hi) =
-      Quot.mk _ (backSpan (cof := cof) s.i s.hi) := by
-    have h1 : (phiBar W cof hcof).map (Localization.Construction.wInv s.i s.hi) ≫
+    (phiBar W cof hcof).map s.frac =
+      conj (phiBar_obj_Q hcof x) (phiBar_obj_Q hcof y)
+        (Quot.mk _ s : (⟨x⟩ : Rect W cof) ⟶ ⟨y⟩) := by
+  have hb : conj (phiBar_obj_Q hcof s.pt) (phiBar_obj_Q hcof y)
+      (Quot.mk _ (backSpan (cof := cof) s.i s.hi) : (⟨s.pt⟩ : Rect W cof) ⟶ ⟨y⟩) ≫
         (phiBar W cof hcof).map (W.Q.map s.i) = 𝟙 _ := by
-      rw [← CategoryTheory.Functor.map_comp, wInv_hom, CategoryTheory.Functor.map_id]
-    rw [phiBar_map_Q] at h1
-    exact (cancel_mono ((phi W cof hcof).map s.i)).1 (h1.trans (back_comp_phi hcof s.i s.hi).symm)
+    rw [phiBar_map_Q]
+    refine (conj_comp_conj _ _ _ _ _).trans ?_
+    exact (congrArg (conj _ _) (back_comp_phi hcof s.i s.hi)).trans (conj_id _)
+  have hinv : (phiBar W cof hcof).map (Localization.Construction.wInv s.i s.hi) =
+      conj (phiBar_obj_Q hcof s.pt) (phiBar_obj_Q hcof y)
+        (Quot.mk _ (backSpan (cof := cof) s.i s.hi) : (⟨s.pt⟩ : Rect W cof) ⟶ ⟨y⟩) := by
+    have : IsIso (W.Q.map s.i) := W.Q_inverts s.i s.hi
+    rw [← cancel_mono ((phiBar W cof hcof).map (W.Q.map s.i)), hb,
+      ← CategoryTheory.Functor.map_comp, wInv_hom, CategoryTheory.Functor.map_id]
   rw [frac, Functor.map_comp, phiBar_map_Q, hinv, phi_map_cof hcof s.f s.hf]
+  refine (conj_comp_conj _ _ _ _ _).trans (congrArg (conj _ _) ?_)
   exact (Quot.sound (arrow_decomp s)).symm
 
 /-- **`q'` is faithful**: when every object is cofibrant, two diagrams of
@@ -743,7 +786,8 @@ theorem fidele (hcof : ∀ x : C, Cofibrant cof x) (x y : C) :
   induction b using Quot.ind with
   | mk t =>
   have := congrArg (phiBar W cof hcof).map (show s.frac = t.frac from hab)
-  rwa [phiBar_frac, phiBar_frac] at this
+  rw [phiBar_frac, phiBar_frac] at this
+  exact conj_injective _ _ this
 
 /-- **`(⋆⋆)` holds** when every object is cofibrant (necessity applied to `fidele`). -/
 @[montpellier "106, 11–15"]
@@ -765,13 +809,10 @@ cofibrant: `φ̄` is its inverse, as equalities of functors. -/
 theorem qFunctor_iso (hcof : ∀ x : C, Cofibrant cof x) :
     qFunctor W cof ⋙ phiBar W cof hcof = 𝟭 _ ∧ phiBar W cof hcof ⋙ qFunctor W cof = 𝟭 _ := by
   constructor
-  · refine CategoryTheory.Functor.ext (fun _ => rfl) ?_
+  · refine CategoryTheory.Functor.ext (fun X => phiBar_obj_Q hcof X.as) ?_
     intro X Y φ
     induction φ using Quot.ind with
-    | mk s =>
-    rw [Functor.comp_map, Functor.id_map]
-    erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-    exact phiBar_frac hcof s
+    | mk s => exact phiBar_frac hcof s
   · apply Localization.Construction.uniq
     rw [← Functor.assoc]
     unfold phiBar
@@ -789,11 +830,18 @@ theorem qFunctor_iso (hcof : ∀ x : C, Cofibrant cof x) :
 theorem plein (hcof : ∀ x : C, Cofibrant cof x) (x y : C) :
     Function.Surjective (qbar (W := W) (cof := cof) (x := x) (y := y)) := by
   intro φ
-  refine ⟨(phiBar W cof hcof).map φ, ?_⟩
-  have := Functor.congr_hom (qFunctor_iso (W := W) hcof).2 φ
-  refine this.trans ?_
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  rfl
+  refine ⟨conj (phiBar_obj_Q hcof x).symm (phiBar_obj_Q hcof y).symm
+    ((phiBar W cof hcof).map φ), ?_⟩
+  have h := Functor.congr_hom (qFunctor_iso (W := W) hcof).2 φ
+  change (qFunctor W cof).map (conj _ _ ((phiBar W cof hcof).map φ)) = φ
+  have hmap : ∀ {X X' Y Y' : Rect W cof} (hX : X = X') (hY : Y = Y') (f : X' ⟶ Y'),
+      (qFunctor W cof).map (conj hX hY f) = conj (congrArg (qFunctor W cof).obj hX)
+        (congrArg (qFunctor W cof).obj hY) ((qFunctor W cof).map f) := by
+    intro X X' Y Y' hX hY f
+    subst hX hY
+    simp [conj]
+  refine (hmap _ _ _).trans ((congrArg (conj _ _) h).trans ?_)
+  exact conj_eqToHom_comp _ _ _ _ φ
 
 end CategorieACofibrations
 

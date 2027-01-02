@@ -180,7 +180,7 @@ noncomputable def isoOfBijective {X Y : InvMod.{v} k} (φ : X ⟶ Y)
         set e := LinearEquiv.ofBijective (Hom.f φ) hb
         have he : ∀ a, Hom.f φ (e.symm a) = a := fun a => e.apply_symm_apply a
         apply hb.1
-        simp only [LinearEquiv.coe_coe]
+        simp only [LinearEquiv.coe_toLinearMap]
         rw [Hom.comm φ, he, he] }
   hom_inv_id := by
     ext x

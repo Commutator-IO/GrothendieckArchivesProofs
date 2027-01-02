@@ -522,8 +522,7 @@ theorem exists_algEquiv_pi_of_etale (R : Type u) [CommRing R] [StrictlyHenselian
     exact eq_bot_of_free_quotient (I i) (hI i)
   have : Unique B := uniqueOfSubsingleton 0
   refine ⟨n, ⟨e.trans ((AlgEquiv.prodUnique).trans (AlgEquiv.piCongrRight fun i => ?_))⟩⟩
-  rw [hI0 i]
-  exact AlgEquiv.quotientBot R R
+  exact (Ideal.quotientEquivAlgOfEq R (hI0 i)).trans (AlgEquiv.quotientBot R R)
 
 /-- **Folder 126, page 23, over a strictly henselian base, for every finite étale algebra.**
 When `A ≃ ∏ᵢ Bᵢ` with `Bᵢ` local over a strictly henselian `R`, every `R`-algebra map `T → A`

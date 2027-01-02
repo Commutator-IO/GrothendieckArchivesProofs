@@ -60,7 +60,7 @@ example (F G : X.Presheaf (Type u)) : (F ⟶ G) = NatTrans F G := rfl
 @[buffalo "URU5jgTvjhU-596"]
 def IsSeparated (F : X.Presheaf (Type u)) : Prop :=
   ∀ ⦃ι : Type u⦄ (U : ι → Opens X) (s t : F.obj (op (iSup U))),
-    (∀ i, F.map (Opens.leSupr U i).op s = F.map (Opens.leSupr U i).op t) → s = t
+    (∀ i, F.map (Opens.leISup U i).op s = F.map (Opens.leISup U i).op t) → s = t
 
 /-- URU5jgTvjhU-859 (0:14:19) [def] `F` is a sheaf if, for every covering, `F(U)` is the equalizer
 of `∏ F(Uᵢ) ⇉ ∏ F(Uᵢ ∩ Uⱼ)`: Mathlib's sheaf condition is equivalent to this one. -/
@@ -109,7 +109,7 @@ membership of a section in `G` is a local property. -/
 theorem subfunctor_isSheaf_iff {F : X.Presheaf (Type u)} (hF : F.IsSheaf) (G : Subfunctor F) :
     TopCat.Presheaf.IsSheaf (X := X) G.toFunctor ↔
       ∀ ⦃ι : Type u⦄ (U : ι → Opens X) (s : F.obj (op (iSup U))),
-        (∀ i, F.map (Opens.leSupr U i).op s ∈ G.obj (op (U i))) → s ∈ G.obj (op (iSup U)) := by
+        (∀ i, F.map (Opens.leISup U i).op s ∈ G.obj (op (U i))) → s ∈ G.obj (op (iSup U)) := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing_types]
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing_types] at hF
   constructor
@@ -121,7 +121,7 @@ theorem subfunctor_isSheaf_iff {F : X.Presheaf (Type u)} (hF : F.IsSheaf) (G : S
       rw [← Functor.map_comp_apply, ← Functor.map_comp_apply]
       rfl)
     have : t.val = s := by
-      obtain ⟨g, -, hg⟩ := hF U (fun i => F.map (Opens.leSupr U i).op s) (by
+      obtain ⟨g, -, hg⟩ := hF U (fun i => F.map (Opens.leISup U i).op s) (by
         intro i j
         rw [← Functor.map_comp_apply, ← Functor.map_comp_apply]
         rfl)

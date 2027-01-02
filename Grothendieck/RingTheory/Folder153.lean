@@ -146,9 +146,9 @@ theorem mem_range_rTensor (f : N →ₗ[R] P) (t : P ⊗[R] M) :
     refine ⟨(coords b N).symm s, (coords b P).injective ?_⟩
     rw [coords_rTensor, LinearEquiv.apply_symm_apply]
     ext j
-    rw [Finsupp.mapRange_apply, Finsupp.finsetSum_apply]
+    rw [Finsupp.mapRange_apply, sum_apply]
     simp_rw [Finsupp.single_apply]
-    rw [Finset.sum_ite_eq']
+    rw [Finset.sum_ite_eq]
     split_ifs with hj
     · exact hg j
     · exact (map_zero f).trans (Finsupp.notMem_support_iff.mp hj).symm
@@ -430,13 +430,13 @@ theorem omegaBaseChange_injective_of_flat [Module.Flat k₀ K₀]
     intro t n
     induction t using TensorProduct.inductionOn with
     | tmul a p => simp [g, hE, finsuppRight_apply_tmul_apply]
-    | add t t' ht ht' => simp only [map_add, Finsupp.add_apply, coeff_add, ht, ht']
+    | add t t' ht ht' => simp only [map_add, add_apply, coeff_add, ht, ht']
   have hg : Function.Injective g := by
     refine (injective_iff_map_eq_zero _).mpr fun t ht => ?_
     have h0 : finsuppRight k₀ k₀ K₀ K₀ ℕ (LinearMap.lTensor K₀ E.toLinearMap t) = 0 := by
       ext n
       apply hmul
-      rw [hc, ht, Finsupp.coe_zero, Pi.zero_apply, map_zero, coeff_zero]
+      rw [hc, ht, FunLike.coe_zero, Pi.zero_apply, map_zero, coeff_zero]
     rw [LinearEquiv.map_eq_zero_iff] at h0
     exact (LinearEquiv.lTensor K₀ E).map_eq_zero_iff.mp h0
   intro t t' h
@@ -496,7 +496,7 @@ theorem mem_range_Phi_iff_of_injective [Module.Free k₀ (Omega k₀ K₀)]
         simp only [algebraMap_smul]
         exact hβ.symm)
     have := DFunLike.congr_fun h0 j
-    simp only [Finsupp.coe_sub, Pi.sub_apply, Finsupp.mapRange_apply, Finsupp.coe_zero,
+    simp only [FunLike.coe_sub, Pi.sub_apply, Finsupp.mapRange_apply, FunLike.coe_zero,
       Pi.zero_apply, sub_eq_zero] at this
     exact ⟨β j, this.symm⟩
   refine ⟨∑ j ∈ g.support, (⟨g j, hg j⟩ : Omega k₀ K₀) ⊗ₜ e j, ?_⟩

@@ -230,14 +230,15 @@ end DartMap
 /-! ### Involutions -/
 
 theorem cycleType_of_mul_self {f : Perm (Fin n)} (hf : f * f = 1) :
-    f.cycleType = Multiset.replicate (#f.support / 2) 2 ∧ #f.support = 2 * (#f.support / 2) := by
+    f.cycleType = Multiset.replicate (#f.supportFinset / 2) 2 ∧
+      #f.supportFinset = 2 * (#f.supportFinset / 2) := by
   have hrep := cycleType_of_pow_prime_eq_one (p := 2) (by rw [sq]; exact hf)
   have hs := sum_cycleType f
   rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hs
   exact ⟨by rw [hrep, ← hs]; congr 1; omega, by omega⟩
 
 theorem exists_conj_of_mul_self {f g : Perm (Fin n)} (hf : f * f = 1) (hg : g * g = 1)
-    (h : #f.support = #g.support) : ∃ τ : Perm (Fin n), τ * f * τ⁻¹ = g :=
+    (h : #f.supportFinset = #g.supportFinset) : ∃ τ : Perm (Fin n), τ * f * τ⁻¹ = g :=
   isConj_iff.1 (isConj_iff_cycleType_eq.2 (by
     rw [(cycleType_of_mul_self hf).1, (cycleType_of_mul_self hg).1, h]))
 
@@ -373,13 +374,13 @@ theorem isMinB_iff (f : Perm (Fin n)) (x : Fin n) :
   constructor
   · intro h y hy
     obtain ⟨i, -, hi, rfl⟩ := hy.exists_pow_eq f
-    have : #(f.cycleOf x).support ≤ n := (card_le_univ _).trans (by simp)
-    rw [coe_pow]
+    have : #(f.cycleOf x).supportFinset ≤ n := (card_le_univ _).trans (by simp)
+    rw [Perm.coe_pow]
     exact h i (by omega)
   · intro h k _
     apply h
     have := (sameCycle_pow_right (f := f) (n := k)).2 (SameCycle.refl f x)
-    rwa [coe_pow] at this
+    rwa [Perm.coe_pow] at this
 
 theorem numCycles_eq (f : Perm (Fin n)) : DartMap.numCycles f = numCyclesL f := by
   classical
@@ -402,7 +403,7 @@ theorem numCycles_eq (f : Perm (Fin n)) : DartMap.numCycles f = numCyclesL f := 
       exact (univ.filter fun z => SameCycle f y z).min'_le z (by simpa using hm.trans hz)
 
 theorem card_support_eq (f : Perm (Fin n)) :
-    #f.support = (List.finRange n).countP fun x => f x != x := by
+    #f.supportFinset = (List.finRange n).countP fun x => f x != x := by
   rw [countP_finRange]; congr 1
 
 /-! ### Words -/
@@ -645,9 +646,9 @@ theorem exists_rep [NeZero n] (reps : List (Rep n)) (hok : reps.all Rep.ok = tru
     (hc : (cands n).all (fun p => coverB reps p.1 p.2) = true) (M : DartMap n)
     (hM : M.IsSpherical) : ∃ r ∈ reps, M.Homeo r.toMap := by
   have hev := (cycleType_of_mul_self M.α_mul_self).2
-  set c := #M.α.support / 2
+  set c := #M.α.supportFinset / 2
   have hcn : c ≤ n / 2 := by
-    have := card_le_univ M.α.support
+    have := card_le_univ M.α.supportFinset
     simp only [Fintype.card_fin] at this
     omega
   have hιc := List.all_eq_true.1 hι c (List.mem_range.2 (by omega))
@@ -657,7 +658,7 @@ theorem exists_rep [NeZero n] (reps : List (Rep n)) (hok : reps.all Rep.ok = tru
   set ι := ofFun (app (iotaL n c))
   have hcoe : ⇑ι = app (iotaL n c) := coe_ofFun hinv'.injective
   have hιι : ι * ι = 1 := by ext x; simp [hcoe, hinv' x]
-  have hsupp : #M.α.support = #ι.support := by
+  have hsupp : #M.α.supportFinset = #ι.supportFinset := by
     rw [card_support_eq ι, hcoe, hcard]; omega
   obtain ⟨τ, hτ⟩ := exists_conj_of_mul_self M.α_mul_self hιι hsupp
   let M' : DartMap n := ⟨τ * M.σ * τ⁻¹, ι, hιι⟩

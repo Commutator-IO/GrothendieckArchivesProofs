@@ -23,15 +23,12 @@ under passing to the norm »), stated with the definitions of the AxiomMath/Stac
 
 ## Implementation notes
 
-Absolute ampleness is not preserved by an arbitrary inverse image (pull `𝒪(1)` on `ℙ¹` back to
-`ℙ¹ × ℙ¹`), so the quasi-affine hypothesis is the correct reading of the entry.
+Absolute ampleness is not preserved by an arbitrary inverse image, so the hypothesis on the
+morphism is needed: see `Buffalo.AG.Part09.cex_19516` in `AGPart09AmplePullbackExample` for the
+module `𝒪(1)` on `ℙ¹` and the projection `ℙ¹ × ℙ¹ ⟶ ℙ¹`.
 
-## Not formalised
-
-The norm of an ample sheaf along a finite locally free morphism (19516, second half; 18872), the
-uniform very ample power of 18420, the descent statements 18219, 18281, 18808, 20037, 24670, 24799
-and the quasi-projectivity over a field extension 19653: AxiomMath/Stacks has no norm of
-invertible sheaves nor descent data of schemes.
+The norm of an ample sheaf (second half of 19516) is in `AGPart09NormStacks` for a constant rank
+and in `AGPart09NormVaryingStacks` for a varying rank.
 
 ## References
 

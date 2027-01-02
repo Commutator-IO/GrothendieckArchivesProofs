@@ -54,7 +54,7 @@ localization is computed in `Cat` (4gynb9uTEE4-11886). -/
 theorem localization_surjective_obj {C : Type u} [Category.{v} C] (W : MorphismProperty C)
     (Y : W.Localization) : ∃ X : C, W.Q.obj X = Y := by
   obtain ⟨X, rfl⟩ := (Localization.Construction.objEquiv W).surjective Y
-  exact ⟨X, rfl⟩
+  exact ⟨X, (Localization.Construction.objEquiv_apply W X).symm⟩
 
 /-! ## Strictly generating subcategories -/
 
@@ -175,7 +175,8 @@ abbrev envelopeUnder {E : Type u} [Category.{v} E] (P : ObjectProperty E) {α : 
 
 /-- 4gynb9uTEE4-2746 (0:45:46) [ex, partial] On categories with finite products the theory of
 groups is represented by the f.g. free groups in `Grᵒᵖ`: `Hom(F_n, G) ≃ Gⁿ`, so `F_n` is the
-`n`-th power of `F_1` in `Grᵒᵖ`. -/
+`n`-th power of `F_1` in `Grᵒᵖ`. (The representation is
+`Buffalo.TheoryOfGroups.eval_isEquivalence`, `Buffalo/CategoryTheory/TheoryOfGroups.lean`.) -/
 @[buffalo "4gynb9uTEE4-2746"]
 def freeGroup_hom_equiv (n : ℕ) (G : Type*) [Group G] : (Fin n → G) ≃ (FreeGroup (Fin n) →* G) :=
   FreeGroup.lift

@@ -550,6 +550,7 @@ def CondF (F : Set (Set X)) : Prop :=
 def GoodC (F : Set (Set X)) (L : Finset (Set X)) (Z : Set X) (P : Finset (Set X)) : Prop :=
   Good F L Z P ∧ ∀ c ∈ P, IsConnected c
 
+set_option linter.longDeclaration false in
 /-- One step of the induction with connected cells. -/
 theorem step_conn (hF : Tame F) (hf : CondF F) {Z : Set X} (hZF : Z ∈ F) (hZc : IsClosed Z)
     (L : Finset (Set X)) (hL : ∀ Y ∈ L, Y ∈ F)

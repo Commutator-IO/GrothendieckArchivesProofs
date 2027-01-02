@@ -9,30 +9,46 @@ public import Mathlib
 import Grothendieck.Attr
 
 /-!
-# Folder 91, page 11: Corollaire 3 (i) fails as written for `𝔾_m ⊔ {0} → 𝔸¹`
+# Folder 91, page 11: Corollaire 3, flat factorisation through a monomorphism
 
 Corollaire 3 of page 11: for `f : X → S` of finite presentation, the conditions (i) `f`
-factors as `X → S' → S` with `X → S'` faithfully flat and `S' → S` an immersion (« `f'` *imm.* »,
-underlined on the page; both transcriptions read « imm »), (i bis) the same with `X → S'` only
-flat, and (ii) `pr₁ : X ×_S X → X` flat, are said to be equivalent. The proof of page 12 only
-produces a monomorphism `S' → S`, and the modern reading puts « monomorphism » in (i), with the
-example `X = 𝔾_m ⊔ {0} → 𝔸¹`. We formalise that example over a field `k`.
+factors as `X → S' → S` with `X → S'` faithfully flat and `S' → S` a monomorphism (« `f'` *mon* »,
+underlined on the page), (i bis) the same with `X → S'` only flat, and (ii) `pr₁ : X ×_S X → X`
+flat, are equivalent; page 12 adds that the factorisation (i) is unique up to isomorphism and
+that `S'` is of finite presentation over `S`.
 
+Both transcriptions first read « `f'` *imm.* » (immersion), and earlier versions of this file
+took the corollary to be false as written. The facsimile, read again on 27 December 2026 (a machine
+reading, checked by no person), has « mon » in both lines, as the « mono » of page 13. The page is
+not contradicted by anything below.
+
+What is proved, for arbitrary schemes:
+
+* `page11_ii_of_i_bis`: (i bis) ⇒ (ii), and so (i) ⇒ (ii), (i) ⇒ (i bis) being trivial;
+* `page12_unique`: two factorisations (i) are isomorphic, by a unique isomorphism compatible with
+  the maps from `X` and to `S`, when `f` is quasi-compact (a faithfully flat quasi-compact
+  morphism is an effective epimorphism);
+* `page12_quasiCompact`: in (i), `S' → S` is quasi-compact when `f` is (the N.B. of page 12).
+
+Not formalised: (ii) ⇒ (i), that is, the representability of `X/R` for `R = X ×_S X`, and the
+finite presentation of `S'` over `S`.
+
+The example `X = 𝔾_m ⊔ {0} → 𝔸¹` over a field `k`, which is the edition's and not on the page,
+shows that « monomorphism » cannot be strengthened to « immersion ».
 `X = Spec(k[t, t⁻¹] × k[t]/(t))` (which is `𝔾_m ⊔ {0}`, Mathlib's `coprodSpec`) and
 `S = Spec k[t] = 𝔸¹`, with `f` induced by `k[t] → k[t, t⁻¹] × k[t]/(t)`:
 
 * `page11_lofp`: `f` is of finite presentation (the hypothesis of the corollary).
 * `page11_mono`, `page11_ii`: `k[t] → k[t, t⁻¹] × k[t]/(t)` is an epimorphism of rings
   (`page11_isEpi`), so `f` is a monomorphism and `pr₁ : X ×_S X → X` is an isomorphism, hence
-  flat: (ii) holds. With `S' = X` the factorisation of the reading's (i) exists.
+  flat: (ii) holds, and so does (i), with `S' = X`.
 * `page11_not_i_bis`, `page11_not_i`: there is no factorisation `X → S' → S` with `X → S'` flat
-  and `S' → S` an immersion, so neither (i bis) nor (i) holds with « imm. » read as immersion.
+  and `S' → S` an immersion. These two statements concern immersions, which the page does not
+  assert; their names are those of the earlier reading.
   The proof: the closed point `0` of `X` has no generalisation but itself, a flat morphism lifts
   generalisations (Mathlib's `Flat.generalizingMap`), and an immersion reflects them; the
   generic point of `𝔾_m` would have to go to the same point of `S'` as `0`, while `f` sends them
   to the generic point and to the origin of `𝔸¹`.
-
-So the statement as written fails for `𝔾_m ⊔ {0} → 𝔸¹`, with (ii) true and (i), (i bis) false.
 
 ## References
 
@@ -46,6 +62,64 @@ open AlgebraicGeometry CategoryTheory Limits Polynomial TensorProduct
 namespace Grothendieck.Folder91FlatFactorisation
 
 universe u
+
+/-! ### The corollary, with a monomorphism -/
+
+/-- **Corollaire 3, (i bis) ⇒ (ii), page 11** (« trivial », page 12): if `f = f' ∘ f''` with `f''`
+flat and `f'` a monomorphism, then `pr₁ : X ×_S X → X` is flat, since `X ×_S X = X ×_{S'} X`. -/
+@[montpellier "91, 11–12"]
+theorem page11_ii_of_i_bis {X S' S : Scheme.{u}} (f'' : X ⟶ S') (f' : S' ⟶ S) [Flat f'']
+    [Mono f'] : Flat (pullback.fst (f'' ≫ f') (f'' ≫ f')) := by
+  have h : IsPullback (pullback.fst (f'' ≫ f') (f'' ≫ f')) (pullback.snd (f'' ≫ f') (f'' ≫ f'))
+      f'' f'' :=
+    ⟨⟨by rw [← cancel_mono f', Category.assoc, Category.assoc, pullback.condition]⟩,
+      ⟨PullbackCone.IsLimit.mk _ (fun s => pullback.lift s.fst s.snd (by
+          rw [← Category.assoc, s.condition, Category.assoc]))
+        (fun s => pullback.lift_fst _ _ _) (fun s => pullback.lift_snd _ _ _)
+        (fun s m h₁ h₂ => pullback.hom_ext (by rw [h₁, pullback.lift_fst])
+          (by rw [h₂, pullback.lift_snd]))⟩⟩
+  exact MorphismProperty.of_isPullback h.flip ‹Flat f''›
+
+/-- If `f = h₁ ∘ g₁ = h₂ ∘ g₂` is quasi-compact, with `g₁` faithfully flat and `h₁`, `h₂`
+monomorphisms, then `S₁ → S` factors through `S₂ → S`, compatibly with the maps from `X`. -/
+theorem page12_lift {X S₁ S₂ S : Scheme.{u}} (g₁ : X ⟶ S₁) (h₁ : S₁ ⟶ S) (g₂ : X ⟶ S₂)
+    (h₂ : S₂ ⟶ S) [QuasiCompact (g₁ ≫ h₁)] [Flat g₁] [Surjective g₁] [Mono h₁] [Mono h₂]
+    (w : g₁ ≫ h₁ = g₂ ≫ h₂) : ∃ e : S₁ ⟶ S₂, g₁ ≫ e = g₂ ∧ e ≫ h₂ = h₁ := by
+  have : QuasiCompact g₁ := QuasiCompact.of_comp g₁ h₁
+  have hw {Z : Scheme.{u}} (a b : Z ⟶ X) (hab : a ≫ g₁ = b ≫ g₁) : a ≫ g₂ = b ≫ g₂ := by
+    rw [← cancel_mono h₂, Category.assoc, Category.assoc, ← w, reassoc_of% hab]
+  refine ⟨EffectiveEpi.desc g₁ g₂ hw, EffectiveEpi.fac g₁ g₂ hw, ?_⟩
+  rw [← cancel_epi g₁, ← Category.assoc, EffectiveEpi.fac, w]
+
+/-- **Page 12: the factorisation (i) is unique up to isomorphism**: two factorisations of a
+quasi-compact `f` through a faithfully flat morphism and a monomorphism are isomorphic, by a unique
+isomorphism. (The page's `f` is of finite presentation, hence quasi-compact.) -/
+@[montpellier "91, 12"]
+theorem page12_unique {X S₁ S₂ S : Scheme.{u}} (g₁ : X ⟶ S₁) (h₁ : S₁ ⟶ S) (g₂ : X ⟶ S₂)
+    (h₂ : S₂ ⟶ S) [QuasiCompact (g₁ ≫ h₁)] [Flat g₁] [Surjective g₁] [Flat g₂] [Surjective g₂]
+    [Mono h₁] [Mono h₂] (w : g₁ ≫ h₁ = g₂ ≫ h₂) :
+    ∃! e : S₁ ≅ S₂, g₁ ≫ e.hom = g₂ ∧ e.hom ≫ h₂ = h₁ := by
+  have : QuasiCompact (g₂ ≫ h₂) := w ▸ inferInstance
+  obtain ⟨a, ha, ha'⟩ := page12_lift g₁ h₁ g₂ h₂ w
+  obtain ⟨b, hb, hb'⟩ := page12_lift g₂ h₂ g₁ h₁ w.symm
+  refine ⟨⟨a, b, by rw [← cancel_mono h₁, Category.assoc, hb', ha', Category.id_comp],
+    by rw [← cancel_mono h₂, Category.assoc, ha', hb', Category.id_comp]⟩, ⟨ha, ha'⟩, ?_⟩
+  rintro e ⟨-, he⟩
+  ext1
+  rw [← cancel_mono h₂, he, ha']
+
+/-- **Page 12, N.B.**: in (i), `S' → S` is quasi-compact when `f` is. Only the surjectivity of
+`X → S'` is used. -/
+@[montpellier "91, 12"]
+theorem page12_quasiCompact {X S' S : Scheme.{u}} (f'' : X ⟶ S') (f' : S' ⟶ S)
+    [QuasiCompact (f'' ≫ f')] [Surjective f''] : QuasiCompact f' := by
+  refine ⟨fun U hU hU' => ?_⟩
+  have h := QuasiCompact.isCompact_preimage (f := f'' ≫ f') U hU hU'
+  have := h.image f''.continuous
+  rwa [Scheme.Hom.comp_base, TopCat.coe_comp, Set.preimage_comp,
+    Set.image_preimage_eq _ f''.surjective] at this
+
+/-! ### The example `𝔾_m ⊔ {0} → 𝔸¹` -/
 
 variable (k : Type u) [Field k]
 
@@ -123,7 +197,7 @@ noncomputable def f : Spec (.of (B k)) ⟶ Spec (.of k[X]) :=
 instance epi_algebraMap : Epi (CommRingCat.ofHom (algebraMap k[X] (B k))) :=
   CommRingCat.epi_iff_epi.2 (page11_isEpi k)
 
-/-- `f` is a monomorphism: the reading's (i) holds with `S' = X`. -/
+/-- `f` is a monomorphism: (i) of the page holds with `S' = X`. -/
 instance page11_mono : Mono (f k) := by
   have : Mono (CommRingCat.ofHom (algebraMap k[X] (B k))).op := inferInstance
   have := Scheme.Spec.map_mono (CommRingCat.ofHom (algebraMap k[X] (B k))).op
@@ -190,9 +264,9 @@ theorem f_x₁ : (f k (x₁ k)).asIdeal = ⊥ := by
   rw [map_zero]
   exact h
 
-/-- **Corollaire 3 (i bis), page 11**, fails for `f` as written: there is no factorisation
-`X → S' → S` of `f` with `X → S'` flat and `S' → S` an immersion. -/
-@[montpellier "91, 11"]
+/-- There is no factorisation `X → S' → S` of `f` with `X → S'` flat and `S' → S` an *immersion*.
+The page does not assert this: its (i bis) asks for a monomorphism (« mon »), and `f` has such a
+factorisation, with `S' = X`. The name comes from an earlier misreading, « imm. ». -/
 theorem page11_not_i_bis :
     ¬ ∃ (S' : Scheme) (f'' : Spec (.of (B k)) ⟶ S') (f' : S' ⟶ Spec (.of k[X])),
       f'' ≫ f' = f k ∧ Flat f'' ∧ IsImmersion f' := by
@@ -214,10 +288,10 @@ theorem page11_not_i_bis :
   rw [h1, f_x₁] at this
   exact X_ne_zero ((Submodule.mem_bot _).1 this)
 
-/-- **Corollaire 3 (i), page 11**, fails for `f` as written: there is no factorisation
-`X → S' → S` of `f` with `X → S'` faithfully flat (flat and surjective) and `S' → S` an
-immersion, although `f` is of finite presentation and satisfies (ii). -/
-@[montpellier "91, 11"]
+/-- There is no factorisation `X → S' → S` of `f` with `X → S'` faithfully flat (flat and
+surjective) and `S' → S` an *immersion*, although `f` is of finite presentation and satisfies (ii).
+The page does not assert this: its (i) asks for a monomorphism (« mon »), and `f` has such a
+factorisation, with `S' = X`. The name comes from an earlier misreading, « imm. ». -/
 theorem page11_not_i : LocallyOfFinitePresentation (f k) ∧ Flat (pullback.fst (f k) (f k)) ∧
     ¬ ∃ (S' : Scheme) (f'' : Spec (.of (B k)) ⟶ S') (f' : S' ⟶ Spec (.of k[X])),
       f'' ≫ f' = f k ∧ Flat f'' ∧ Surjective f'' ∧ IsImmersion f' :=

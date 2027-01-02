@@ -41,16 +41,18 @@ a specialist.
   `Buffalo/CategoryTheory/PresheafTopos.lean`).
 * `PushforwardWithRightAdjointIsEquivalence` (p:fshriek): false; refuted in Lean
   (`not_pushforwardWithRightAdjointIsEquivalence`).
-* `AlgebraicTheoriesAreRepresentable` (p:representable): false (yes for small `R`); refuted in
-  Lean modulo `SetIsNotAlgebraic` (`not_algebraicTheoriesAreRepresentable`).
+* `AlgebraicTheoriesAreRepresentable` (p:representable): false (yes for small `R` and small `D`,
+  under (H), `Buffalo/CategoryTheory/PresentedAlgebraic.lean`); refuted in Lean
+  (`algebraicTheoriesAreRepresentable_false`, `Buffalo/CategoryTheory/SetNotAlgebraic.lean`).
 * `EnvelopeLocalisationSmallClasses` (p:envelope): the answer of the literature for small classes.
 * `ProblemThree` (p:three, under hypothesis (H), as on the board): refuted by the note only
   where (H) holds, which for all small limits is not known; `ProblemThreeFiniteLimitsColimits`,
-  its case of finite limits with all small colimits: open as far as the note knows.
+  its case of finite limits with all small colimits: false without (H), hence equivalent to the
+  failure of (H) for this class (`Literature/CategoryTheory/Alderliefste2612_04454SetNotAlgebraic`).
 * `ProblemThreeUnconditional` (p:three with (H) dropped), `ProblemThreeUnconditionalLimits` (its
-  case of all small limits): false by the companion article; refuted in Lean modulo
-  `SetIsNotAlgebraic` (`not_problemThreeUnconditional`,
-  `Buffalo/CategoryTheory/ProblemThreeUnconditional.lean`), which is stated and not proved.
+  case of all small limits): false by the companion article; refuted in Lean
+  (`problemThreeUnconditional_false`, `problemThreeUnconditionalLimits_false`,
+  `Buffalo/CategoryTheory/SetNotAlgebraic.lean`), from `SetIsNotAlgebraic`, proved there.
 * `ColimitOfSmallAccessibleIsAccessible` (p:colim): a special case (strict colimits of small
   categories); false; refuted in Lean in universe `0`
   (`not_colimitOfSmallAccessibleIsAccessible`).
@@ -90,14 +92,14 @@ The second questions of the problems, and the smaller questions answered in the 
 
 Each proposition is settled in Lean, or open in Lean for the reason given:
 
-* proved: `SemigroupsAreMonoidsIsFactorisationProperty`;
+* proved: `SemigroupsAreMonoidsIsFactorisationProperty`, `SetIsNotAlgebraic` (which is not a
+  question of the lectures; `setIsNotAlgebraic`, `Buffalo/CategoryTheory/SetNotAlgebraic.lean`);
 * refuted: `PresheafToposConjecture`, `PushforwardWithRightAdjointIsEquivalence`,
   `AccessibleSelfDualIsPoint`,
   `ExactnessPropertiesAreFactorisationConditions`, `ColimitOfSmallAccessibleIsAccessible` (in
-  universe `0`), `FiniteEquivalenceRelationsEffective`;
-* refuted modulo `SetIsNotAlgebraic` (true by the companion article, which needs Kelly's
-  sketches, not in Mathlib): `AlgebraicTheoriesAreRepresentable`, `ProblemThreeUnconditional`,
-  `ProblemThreeUnconditionalLimits`;
+  universe `0`), `FiniteEquivalenceRelationsEffective`, and, by `setIsNotAlgebraic`,
+  `AlgebraicTheoriesAreRepresentable`, `ProblemThreeUnconditional` and
+  `ProblemThreeUnconditionalLimits` (the last two in universe `0`);
 * false, open in Lean: `ImmersionDescendsFpqc` and `SubschemeDescentExact` (need the scheme
   `Spec ∏_p ℤ_(p)`, the identification `∏_q ℤ_(q)/p ≅ 𝔽_p` and fpqc descent of morphisms),
   `NoetherianSpectrumOfPrimeACC` (an infinite product of fields; the comparison of its spectrum
@@ -105,7 +107,7 @@ Each proposition is settled in Lean, or open in Lean for the reason given:
   `LocalOfUniqueClosedPoint` (need a scheme without closed point, Stacks 01IY, not in Mathlib);
 * true, open in Lean: `EnvelopeLocalisationSmallClasses` (Kelly's transfinite constructions and
   two-dimensional monad theory), `PerrinExtension`, `PerrinApproximation` (no quotients of group
-  schemes in Mathlib), `SetIsNotAlgebraic` (Kelly's sketches), and in `BuffaloQcoh.lean`
+  schemes in Mathlib), and in `BuffaloQcoh.lean`
   `QcohDescentFullyFaithful` and `QcohDescentEffectiveOfQuasiCompact` (their affine cases in
   module form are proved; see that file);
 * open, and open in Lean: `ProblemThree` (whether (H) holds for all small limits),
@@ -149,8 +151,13 @@ Each proposition is settled in Lean, or open in Lean for the reason given:
   of arrows, 2-colimits), hypothesis (H), and the notions « basic », « algebraic » and condition
   (G) are not in Mathlib; they are defined in `Buffalo/CategoryTheory/RelativeLimits.lean`, by
   their 2-universal properties, and the three problems are stated with them below. That `Set` is
-  not algebraic for all small limits (Kelly's sketches), and the existence results behind
-  p:envelope (Kelly; Blackwell, Kelly and Power), are not formalised. « Basic implies (G) » is
+  not algebraic for all small limits is proved in `Buffalo/CategoryTheory/SetNotAlgebraic.lean`.
+  The existence results behind p:envelope (Kelly; Blackwell, Kelly and Power), for small `D`, are
+  not formalised. For `D` all small limits, the constructions are proved to exist among the
+  categories whose opposite is locally presentable (`Buffalo.RelativeLimits.hasRules_limits`,
+  `Buffalo/CategoryTheory/OppositeAlgebraic.lean`), which are the algebraic ones
+  (`Buffalo.RelativeLimits.isDAlgebraic_limits_iff`); this is not (H).
+  « Basic implies (G) » is
   proved for every `D` and without (H) (`Buffalo.RelativeLimits.IsDBasic.conditionG`).
 * p:three (« problem three »): `Buffalo/CategoryTheory/ProblemThree.lean` proves the concrete
   halves of the counterexample `{2} → Set` for all small limits: every set is in bijection with an
@@ -159,9 +166,9 @@ Each proposition is settled in Lean, or open in Lean for the reason given:
   `not_saturation_one`), condition (G) holds (`conditionG`, restated with the definitions of
   `RelativeLimits.lean` as `Buffalo.RelativeLimits.conditionG_bool`), and `2` is not presentable
   in `Setᵒᵖ` (`not_isCardinalPresentable`, `not_isPresentable`). That `Set` is not
-  algebraic (`SetIsNotAlgebraic`), which uses Kelly's sketches, is not formalised; the rest of
-  the refutation, without (H), is (`isDAlgebraic_type_of_conditionG_imp_isDBasic`,
-  `not_problemThreeUnconditionalLimits`).
+  algebraic (`SetIsNotAlgebraic`) is `setIsNotAlgebraic`, in
+  `Buffalo/CategoryTheory/SetNotAlgebraic.lean`, and the refutation, without (H), is complete
+  (`problemThreeUnconditionalLimits_false`).
 * p:perrin: Mathlib has group objects in `Over (Spec k)` but no quotients of group schemes; the
   extension is therefore stated through the quotient map and its kernel (a fibre product), and
   the limit as a limit of the underlying schemes. Only the trivial case of a group of finite type
@@ -293,11 +300,12 @@ envelope of its objects, equalise the relations, invert the comparison maps of t
 `D`-diagrams), which is the presentation of small categories with limits by sketches. No in
 general: for `D` all small limits, `R = Set` is representable, with `Setᵒᵖ` as its category of
 models in `Set`, which is not accessible, while stepwise theories have locally presentable
-categories of models; he gives this example himself on 10 July. The proof that `Set` is not
-algebraic uses Kelly's sketches and is not formalised; its concrete half, that `2` is not
-presentable in `Setᵒᵖ`, is `Buffalo.ProblemThree.not_isPresentable`; the reduction of the
-refutation to « `Set` is not algebraic » is `not_algebraicTheoriesAreRepresentable`
-(`Buffalo/CategoryTheory/ShortRefutations.lean`).
+categories of models; he gives this example himself on 10 July. That `Set` is not
+algebraic is `setIsNotAlgebraic` (`Buffalo/CategoryTheory/SetNotAlgebraic.lean`), and the
+refutation is `algebraicTheoriesAreRepresentable_false`, in the same file, through the reduction
+`not_algebraicTheoriesAreRepresentable` (`Buffalo/CategoryTheory/ShortRefutations.lean`). The case
+of a small `R` and a small `D`, under (H), is `Buffalo.RelativeLimits.isDBasic_of_small`
+(`Buffalo/CategoryTheory/PresentedAlgebraic.lean`).
 
 Choices: one universe, small = `Type v`, `Cat_D` the categories `R : Type (v + 1)` with
 `[Category.{v} R]`; `D` any class of shapes in `Type v`, possibly large (index in
@@ -354,16 +362,18 @@ free constructions exist in `Cat_D` (hypothesis (H)), is `I → R` basic if and 
 strictly full subcategory of `R` stable under `D`-limits and `D`-colimits and containing the
 image of `I` is `R` itself (condition (G))? Stated for every class `D`.
 
-Status: false in this generality, and settled except for mixed large classes, by the companion
+Status: false in this generality where (H) holds, and settled without (H), by the companion
 article on problem three (the edition's own, not checked by a specialist). Basic implies (G) for
-every `D`; under (H), `I → R` is basic if and only if (G) holds and `R` is algebraic; for a small
+every `D`; `I → R` is basic if and only if (G) holds and `R` is algebraic, for every `D` and
+without (H) (`Buffalo.RelativeLimits.isDBasic_iff`); for a small
 class `D` the equivalence holds with the base fixed, and also for Grothendieck topoi. For `D` all
 small limits it fails: `{2} → Set` satisfies (G) (`Buffalo.RelativeLimits.conditionG_bool`, from
-`Buffalo.ProblemThree.conditionG`) and `Set` is not algebraic (Kelly's sketches, not
-formalised). Whether (H) itself holds for all small limits is not settled there, so this refutes
-`ProblemThreeFor ShapeClass.limits` only together with (H): where (H) fails, `ProblemThreeFor D`
-holds vacuously. The question with (H) dropped, which the counterexample refutes outright, is
-`ProblemThreeUnconditional`. Proved: « basic implies (G) » for every `D`, without (H)
+`Buffalo.ProblemThree.conditionG`) and `Set` is not algebraic (`setIsNotAlgebraic`,
+`Buffalo/CategoryTheory/SetNotAlgebraic.lean`). Whether (H) itself holds for all small limits is
+not settled there, so this refutes `ProblemThreeFor ShapeClass.limits` only together with (H):
+where (H) fails, `ProblemThreeFor D` holds vacuously. The question with (H) dropped, which the
+counterexample refutes outright, is `ProblemThreeUnconditional` (`problemThreeUnconditional_false`).
+Proved: « basic implies (G) » for every `D`, without (H)
 (`Buffalo.RelativeLimits.IsDBasic.conditionG`), and that (G) makes restriction to `I` faithful
 (`Buffalo.RelativeLimits.ConditionG.whiskerLeft_injective`).
 
@@ -373,13 +383,16 @@ Choices: as for `AlgebraicTheoriesAreRepresentable`; chains are strict functors 
 def ProblemThree : Prop :=
   ∀ D : ShapeClass.{v, v + 1}, ProblemThreeFor D
 
-/-- **p:three**, the open case (Question 8.1 of the companion article): problem three for the
-mixed large class of finite limits and all small colimits, with no exactness condition. By the
-reduction of the companion article it asks whether every `R` in this `Cat_D` that satisfies (G)
-for some small `I` is algebraic; for instance whether `Setᵒᵖ`, in which `{2}` satisfies (G)
-under colimits alone, is algebraic.
+/-- **p:three**, a mixed large class (Theorem 8.1 of the companion article): problem three for
+finite limits and all small colimits, with no exactness condition. By the reduction of the
+companion article it asks whether every `R` in this `Cat_D` that satisfies (G) for some small `I`
+is algebraic; for instance whether `Setᵒᵖ`, in which `{2}` satisfies (G) under colimits alone, is
+algebraic.
 
-Status: open as far as the note found. For this class it is not even known whether (H) holds:
+Status: without hypothesis (H) the answer is no, proved in Lean: `{2}` satisfies (G) in `Setᵒᵖ`
+and is not basic (`not_problemThreeUnconditionalFor_finiteLimitsColimits`, in
+`Literature/CategoryTheory/Alderliefste2612_04454SetNotAlgebraic.lean`). With (H), as stated here,
+the statement therefore holds if and only if (H) fails for this class, which is not known:
 localisations and 2-colimits of chains may fail to be locally small. -/
 @[buffalo "4gynb9uTEE4-7434"]
 def ProblemThreeFiniteLimitsColimits : Prop :=
@@ -413,8 +426,9 @@ specialist): for `D` all small limits, `{2} → Set` satisfies (G) and `Set` is 
 here: the forward half for every `D`, without (H) (`Buffalo.RelativeLimits.IsDBasic.conditionG`),
 and the reduction of the counterexample to « `Set` is not algebraic »
 (`not_problemThreeUnconditional`, from `SetIsNotAlgebraic`, in
-`Buffalo/CategoryTheory/ProblemThreeUnconditional.lean`). Not proved: `SetIsNotAlgebraic` itself,
-which needs Kelly's sketches; see `ProblemThreeUnconditionalLimits`. -/
+`Buffalo/CategoryTheory/ProblemThreeUnconditional.lean`). `SetIsNotAlgebraic` is proved in
+`Buffalo/CategoryTheory/SetNotAlgebraic.lean`, hence the refutation without hypothesis,
+`problemThreeUnconditional_false`; see `ProblemThreeUnconditionalLimits`. -/
 @[buffalo "4gynb9uTEE4-7434"]
 def ProblemThreeUnconditional : Prop :=
   ∀ D : ShapeClass.{v, v + 1}, ProblemThreeUnconditionalFor D
@@ -423,26 +437,28 @@ def ProblemThreeUnconditional : Prop :=
 `D = ShapeClass.limits`, the class of the counterexample `{2} → Set`.
 
 Status: false, by Theorem 7.5 of the companion article, which uses no part of (H). In Lean it is
-refuted modulo one statement: `not_problemThreeUnconditionalLimits`
+refuted by `problemThreeUnconditionalLimits_false`
+(`Buffalo/CategoryTheory/SetNotAlgebraic.lean`): `not_problemThreeUnconditionalLimits`
 (`Buffalo/CategoryTheory/ProblemThreeUnconditional.lean`) derives its negation (in the universe of
 `Type`) from `SetIsNotAlgebraic`, using condition (G) for `{2} → Set`
-(`Buffalo.RelativeLimits.conditionG_bool`) and nothing about (H). So this proposition is open in
-Lean exactly as far as `SetIsNotAlgebraic` is. -/
+(`Buffalo.RelativeLimits.conditionG_bool`) and nothing about (H), and
+`setIsNotAlgebraic` proves the latter. -/
 @[buffalo "4gynb9uTEE4-7434"]
 def ProblemThreeUnconditionalLimits : Prop :=
   ProblemThreeUnconditionalFor ShapeClass.limits.{v}
 
 /-- **`Set` is not algebraic** for `D` all small limits: no map from a small set to `Set` (here
-`Type v`, an object of `Cat_D`) is basic. This is the missing ingredient of the refutation of
-`ProblemThreeUnconditionalLimits`; it is a statement left unproved, not a question of the lectures.
+`Type v`, an object of `Cat_D`) is basic. This is the ingredient of the refutation of
+`ProblemThreeUnconditionalLimits`; it is not a question of the lectures.
 
 Status: true, by the companion article (Proposition 7.4 and Theorem 7.5, dually: an algebraic
 cocomplete category is a full reflective subcategory of a presheaf category closed under
 `λ`-filtered colimits, by Kelly's sketches, so its objects are presentable, while `2` is not
-presentable in `Setᵒᵖ`). Only the last fact is formalised
-(`Buffalo.ProblemThree.not_isPresentable`); the sketch argument, which follows a basic sequence
-step by step through Kelly's Theorems 5.56, 6.5, 6.11 and 6.23, is not, as Mathlib has neither
-Kelly's sketches nor locally presentable categories as orthogonality classes in presheaves. -/
+presentable in `Setᵒᵖ`). Proved in Lean:
+`setIsNotAlgebraic` (`Buffalo/CategoryTheory/SetNotAlgebraic.lean`), by another way than the
+sketches: the opposites of the stages of a basic sequence are locally presentable, by the 2-limits
+of locally presentable categories (`Buffalo/CategoryTheory/OppositePresentable.lean`), and `2` is
+not presentable in `Setᵒᵖ` (`Buffalo.ProblemThree.not_isPresentable`). -/
 def SetIsNotAlgebraic : Prop :=
   ¬ IsDAlgebraic ShapeClass.limits.{v} (Type v)
 
@@ -505,7 +521,10 @@ end AlgebraicTheories
 /-- **p:colim**, special case (video `4gynb9uTEE4`, 1:31:03). The question: is a small 2-colimit
 in `Cat` of accessible categories accessible? Stated here only for *strict* colimits of *small*
 categories, in Mathlib's `Cat.{v, v}`, with no condition on the functors of the diagram: a special
-case, chosen because Mathlib has strict colimits of small categories and no 2-colimits.
+case, chosen because Mathlib has strict colimits of small categories and no 2-colimits. (Proved
+nearby, for the 2-limits: a small 2-limit of accessible categories and functors is accessible,
+`Buffalo.Topos.Envelope.cartesianSections_isAccessibleCategory`,
+`Buffalo/CategoryTheory/SectionsAccessible.lean`.)
 
 Status: false, by the note's own example, which is a strict pushout of small categories along
 accessible functors and so refutes this special case too: the free category on `a : u → v`,
@@ -761,9 +780,9 @@ noncomputable def pr₂₃ : B ⊗[k] B →ₐ[k] B ⊗[k] (B ⊗[k] B) :=
 /-- The closed subscheme `R = V(I)` of `X × X`, `X = Spec B`, is an equivalence relation: it
 contains the diagonal, is symmetric, and `pr₁₃(R ×_X R) ⊆ R`, written on ideals. -/
 def IsEquivalenceRelationIdeal (I : Ideal (B ⊗[k] B)) : Prop :=
-  I ≤ RingHom.ker (Algebra.TensorProduct.lmul' k (S := B)) ∧
-    I.map (Algebra.TensorProduct.comm k B B) ≤ I ∧
-    I.map (pr₁₃ k B) ≤ I.map (pr₁₂ k B) ⊔ I.map (pr₂₃ k B)
+  I ≤ RingHom.ker (Algebra.TensorProduct.lmul' k (S := B)).toRingHom ∧
+    I.map (Algebra.TensorProduct.comm k B B).toRingEquiv.toRingHom ≤ I ∧
+    I.map (pr₁₃ k B).toRingHom ≤ I.map (pr₁₂ k B).toRingHom ⊔ I.map (pr₂₃ k B).toRingHom
 
 /-- The relation `V(I)` is effective: `I` is the ideal of `X ×_{X/R} X`, generated by the
 `b ⊗ 1 - 1 ⊗ b` with `b` in the ring of invariants `B^R = {b | b ⊗ 1 - 1 ⊗ b ∈ I}`. -/

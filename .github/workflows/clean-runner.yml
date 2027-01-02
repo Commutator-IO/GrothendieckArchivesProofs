@@ -5,12 +5,18 @@ name: Clean runner
 # the actions of the other workflows. It removes the `.lake` directories left in the job
 # workspaces, the runner's temporary action archives, and every entry of the machine store except
 # main's (named in $LEAN_CI_STORE/main-pins, else MAIN_PINS below), which it keeps and dates.
-# Runs when this file changes on main, or by hand.
+# Runs when this file changes on main, or by hand. Run by hand with `remove_main`, it removes main's
+# entry too, to make room for a new Lean version; the next build of main is then a cold one.
 on:
   push:
     branches: [main]
     paths: [.github/workflows/clean-runner.yml]
   workflow_dispatch:
+    inputs:
+      remove_main:
+        description: Remove main's stored build too (the next build of main starts from nothing)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -61,7 +67,13 @@ jobs:
         run: |
           find "$LEAN_CI_WORK" -maxdepth 3 -name .lake -type d -prune -print -exec rm -rf {} +
           rm -rf "$LEAN_CI_WORK"/_actions/_temp_* "$LEAN_CI_WORK"/_temp/* 2>/dev/null || true
+      - name: Remove the whole store
+        if: ${{ inputs.remove_main }}
+        run: |
+          find "$LEAN_CI_STORE" -mindepth 1 -maxdepth 1 -type d -print -exec rm -rf {} +
+          rm -f "$LEAN_CI_STORE/main-pins"
       - name: Keep only main's store entry
+        if: ${{ !inputs.remove_main }}
         run: |
           keep=$(cat "$LEAN_CI_STORE/main-pins" 2>/dev/null || echo "$MAIN_PINS")
           if [ ! -d "$LEAN_CI_STORE/$keep" ]; then keep="$MAIN_PINS"; fi
@@ -77,3 +89,7 @@ jobs:
         run: |
           df -h /var/lib/lean-ci
           du -sh "$LEAN_CI_STORE"/* 2>/dev/null || true
+          # What else the disk holds: the runner's home, the toolchains, the Mathlib cache.
+          { du -xh --max-depth=3 /var/lib/lean-ci; du -xh --max-depth=2 "$HOME"; } 2>/dev/null \
+            | grep -E '^[0-9.]+G' | sort -u || true
+          ls -l "$HOME/.elan/toolchains" 2>/dev/null || true

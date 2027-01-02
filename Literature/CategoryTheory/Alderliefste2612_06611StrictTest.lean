@@ -5,6 +5,7 @@ Authors: Michel Hua
 -/
 module
 
+public import Literature.PursuingStacks.ContractibleModels
 public import Literature.PursuingStacks.DiskContractible
 public import Literature.PursuingStacks.TotallyAspheric
 
@@ -22,9 +23,12 @@ models are the `∞`-groupoids of *Pursuing Stacks*, §§ 5–13, Maltsiniotis p
 
 The paper announces both (Theorem 1.1), by reduction to one input, the elementary expansions
 (its Theorem 5.1, lean-pool's `OAI.Grothendieck.elementary_expansion`). This file states A and B on
-the definitions of this repository and proves that **B implies A, coherator by coherator**. That
-implication is ours in this form: the paper proves A from its Theorem 5.5 (a), and we observe that
-B contains that theorem. Neither A nor B is proved here.
+the definitions of this repository and proves **A for lean-pool's coherators and every basic
+localizer** (`conjectureA`), through Theorem 5.5 (a) (`asphericModelsFor`). The plan is the paper's;
+the step that the paper takes from the cellular resolution of `C/X` (Theorem 4.3) is replaced by a
+combinatorial argument of ours, in `Literature.PursuingStacks.ModelCofibrations` and the files it
+imports. One direction of B is proved in `Alderliefste2612_06611WeakEquivalences`; the other is not
+proved. We also observe that B implies A, coherator by coherator.
 
 ## The definitions, against the paper's
 
@@ -49,8 +53,9 @@ B contains that theorem. Neither A nor B is proved here.
   induces an equivalence `Ho(Top) ≌ Ho(Mod C)`. Theorem 1.2 of the paper adds that `X ↦ C/X` induces
   the inverse; that half, with `Cat[W⁻¹]` for homotopy types, is `ElementsHypothesisFor`. The paper
   cites a Lean development of the homotopy hypothesis for coherators of the bounded kind
-  (https://github.com/cadamcat/homotopy-hypothesis-lean4, version 1.0.0), which is neither imported
-  nor inspected here.
+  (https://github.com/cadamcat/homotopy-hypothesis-lean4, version 1.0.0), which is not
+  imported here. We read its statement, which is for the same coherators and implies
+  `HomotopyHypothesisFor` up to a translation that is not formalised; we did not compile it.
 
 ## Main definitions
 
@@ -60,6 +65,9 @@ B contains that theorem. Neither A nor B is proved here.
 
 ## Main results
 
+* `asphericModelsFor`: Theorem 5.5 (a) for a coherator and any basic localizer.
+* `conjectureA`: every coherator is a strict test category; `conjectureAFor_of_isCoherator` for any
+  basic localizer.
 * `asphericModelsFor_of_conjectureBFor`: B implies Theorem 5.5 (a). The free model on the `0`-disk
   is contractible and `C/D₀` has a final object; B carries asphericity to the final model and from
   there to every contractible model.
@@ -71,8 +79,10 @@ B contains that theorem. Neither A nor B is proved here.
 
 ## Not formalised
 
-Theorem 5.5 (a) itself and Conjecture B: they need the resolution of `C/X` by cells (Lemma 4.1 to
-Theorem 4.3), the factorisations of Section 3 for models, and Theorem B of Quillen. The failure of
+The direction of conjecture B that recovers weak equivalences of models from weak equivalences of
+categories, the resolution of `C/X` by cells as the paper states it (Lemma 4.1 to Theorem 4.3,
+about classifying spaces), and Theorem 5.5 for arities other than the globular sums; for the
+contractible theories over the globular sums, see `Alderliefste2612_06611Theories`. The failure of
 Conjecture C (Section 10) is not stated.
 
 ## References
@@ -135,8 +145,8 @@ def ElementsHypothesisFor (W : MorphismProperty Cat.{0, 0}) (C : GlobularTheory.
 /-- **Conjecture A** (Maltsiniotis 2007), for the coherators of lean-pool's convention: every
 coherator is a strict test category.
 
-Status: announced by hexagon:2612.06611 (AI-produced, not checked by a person); not proved here.
-It follows from `ConjectureB` (`conjectureA_of_conjectureB`). -/
+Status: announced by hexagon:2612.06611 (AI-produced, not checked by a person); proved below,
+`conjectureA`, for these coherators and for the class `Winfty`. -/
 def ConjectureA : Prop :=
   ∀ C : GlobularTheory.{0}, C.IsCoherator → ConjectureAFor Winfty C
 
@@ -363,7 +373,27 @@ include hW in
 theorem conjectureAFor_of_conjectureBFor (hB : ConjectureBFor W C hC) : ConjectureAFor W C :=
   conjectureAFor_of_asphericModelsFor hW hC (asphericModelsFor_of_conjectureBFor hW hC hB)
 
-/-- **B implies A.** -/
+include hW hC in
+/-- **Theorem 5.5 (a) of the paper**, for a coherator `C` of lean-pool's convention and every basic
+localizer `W`: `C/X` is `W`-aspheric for every contractible model `X`. -/
+theorem asphericModelsFor : AsphericModelsFor W C :=
+  isAsphericalPresheaf_of_hasFillers hW hC
+
+include hW hC in
+/-- **Conjecture A for a coherator and any basic localizer**: a coherator of lean-pool's convention
+is a strict `W`-test category. -/
+theorem conjectureAFor_of_isCoherator : ConjectureAFor W C :=
+  conjectureAFor_of_asphericModelsFor hW hC (asphericModelsFor hW hC)
+
+/-- **Conjecture A** (Theorem 6.1 of the paper), for lean-pool's coherators, which are the bounded
+ones over the globular sums, and the smallest basic localizer. That this localizer is the class of
+functors inducing weak equivalences of classifying spaces is a theorem of Cisinski, not formalised
+here. -/
+theorem conjectureA : ConjectureA := fun _ hC ↦
+  conjectureAFor_of_isCoherator isBasicLocalizer_Winfty hC
+
+/-- **B implies A.** The conclusion is `conjectureA`, which needs no hypothesis; this is the short
+direct argument. -/
 theorem conjectureA_of_conjectureB (hB : ConjectureB) : ConjectureA := fun C hC ↦
   conjectureAFor_of_conjectureBFor isBasicLocalizer_Winfty hC (hB C hC)
 
