@@ -362,6 +362,7 @@ theorem isEffectiveIdeal_of_sq_eq_zero {I : Ideal (A ⊗[k] A)}
       obtain ⟨g, hg, hgl⟩ :=
         (Ideal.mem_map_iff_of_surjective _ (evalRight_surjective ε)).1 l.prop
       have hg0 : Algebra.TensorProduct.lmul' k g = 0 := RingHom.mem_ker.1 (hI.1 hg)
+      change evalRight ε g = (l : A) at hgl
       have hl : ε (l : A) = 0 := by rw [← hgl, ε_evalRight, hg0, map_zero]
       rw [LinearMap.rTensor_tmul, Submodule.coe_subtype, projTensor, TensorProduct.map_tmul,
         proj_of_eq_zero hl, ← hgl, ← one_tmul_mul hm hg0 (ε_proj a)]
@@ -375,6 +376,7 @@ theorem isEffectiveIdeal_of_sq_eq_zero {I : Ideal (A ⊗[k] A)}
       obtain ⟨g, hg, hgl⟩ :=
         (Ideal.mem_map_iff_of_surjective _ (evalLeft_surjective ε)).1 l.prop
       have hg0 : Algebra.TensorProduct.lmul' k g = 0 := RingHom.mem_ker.1 (hI.1 hg)
+      change evalLeft ε g = (l : A) at hgl
       have hl : ε (l : A) = 0 := by rw [← hgl, ε_evalLeft, hg0, map_zero]
       rw [LinearMap.lTensor_tmul, Submodule.coe_subtype, projTensor, TensorProduct.map_tmul,
         proj_of_eq_zero hl, ← hgl, ← tmul_one_mul hm hg0 (ε_proj a)]

@@ -122,7 +122,8 @@ theorem prop_12804 (A B : Type u) [CommRing A] [CommRing B] [Algebra A B] (s : S
       convert this using 1
       linear_combination (-1 : B ⊗[A] B) * h1 + h3 - h2 + h4
   apply le_antisymm
-  · rw [← KaehlerDifferential.ideal, ← KaehlerDifferential.span_range_eq_ideal, Ideal.span_le]
+  · change KaehlerDifferential.ideal A B ≤ _
+    rw [← KaehlerDifferential.span_range_eq_ideal, Ideal.span_le]
     rintro _ ⟨x, rfl⟩
     exact key x
   · rw [Ideal.span_le]
