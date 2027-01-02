@@ -61,7 +61,7 @@ subgroups is a closed subgroup. -/
 lemma isHopfIdeal_sSup {S : Set (Ideal H)} (hS : ∀ I ∈ S, I.IsHopfIdeal k) :
     (sSup S).IsHopfIdeal k where
   counit_eq_zero x hx := by
-    have h : sSup S ≤ RingHom.ker (Bialgebra.counitAlgHom k H) :=
+    have h : sSup S ≤ RingHom.ker (Bialgebra.counitAlgHom k H).toRingHom :=
       sSup_le fun I hI y hy => (hS I hI).counit_eq_zero hy
     exact h hx
   map_mkQ_comul_eq_zero x hx := by
@@ -69,7 +69,7 @@ lemma isHopfIdeal_sSup {S : Set (Ideal H)} (hS : ∀ I ∈ S, I.IsHopfIdeal k) :
     let ψ : H →ₐ[k] TensorProduct k (H ⧸ J) (H ⧸ J) :=
       (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ k J) (Ideal.Quotient.mkₐ k J)).comp
         (Bialgebra.comulAlgHom k H)
-    have h : sSup S ≤ RingHom.ker ψ := by
+    have h : sSup S ≤ RingHom.ker ψ.toRingHom := by
       refine sSup_le fun I hI y hy => ?_
       let q : H ⧸ I →ₐ[k] H ⧸ J := Ideal.Quotient.factorₐ k (le_sSup hI)
       have h1 : TensorProduct.map (Ideal.Quotient.mkₐ k I).toLinearMap
@@ -87,7 +87,7 @@ lemma isHopfIdeal_sSup {S : Set (Ideal H)} (hS : ∀ I ∈ S, I.IsHopfIdeal k) :
 /-- The points `x` of `G` with values in `A` belong to the closed subgroup of ideal `I`: they
 vanish on `I`. -/
 def FactorsThrough {X : Type*} (x : X → H →ₐ[k] A) (I : Ideal H) : Prop :=
-  ∀ m, I ≤ RingHom.ker (x m)
+  ∀ m, I ≤ RingHom.ker (x m).toRingHom
 
 variable (k) in
 /-- Page 203, « NB »: among the closed subgroups `G'` of `G`, that is, the Hopf ideals `I` of its

@@ -170,7 +170,7 @@ open TensorProduct in
 theorem prop_13584 (B : Type u) [CommRing B] [Algebra k B] :
     Function.Surjective (Algebra.TensorProduct.lmul' k : B ⊗[k] B →ₐ[k] B) ∧
       Ideal.span (Set.range fun s : B => (1 : B) ⊗ₜ[k] s - s ⊗ₜ[k] (1 : B)) =
-        RingHom.ker (Algebra.TensorProduct.lmul' k : B ⊗[k] B →ₐ[k] B) :=
+        RingHom.ker (Algebra.TensorProduct.lmul' k : B ⊗[k] B →ₐ[k] B).toRingHom :=
   ⟨fun b => ⟨b ⊗ₜ 1, by simp⟩, KaehlerDifferential.span_range_eq_ideal k B⟩
 
 /-- 51wmmpHand0-13847 (3:50:47) [prop] If `u, v : B → A` correspond to `X ⇉ Y`, the kernel of
@@ -186,9 +186,10 @@ def prop_13847 {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [Algebra k
     change f (Ideal.Quotient.mk _ (u x)) = f (Ideal.Quotient.mk _ (v x))
     exact sub_eq_zero.1 (by rw [← map_sub, ← map_sub, h, map_zero])⟩
   invFun w := Ideal.Quotient.liftₐ _ w.val fun a ha => by
-    have : Ideal.span (Set.range fun x => u x - v x) ≤ RingHom.ker w.val := Ideal.span_le.2 (by
+    have : Ideal.span (Set.range fun x => u x - v x) ≤
+        RingHom.ker w.val.toRingHom := Ideal.span_le.2 (by
       rintro _ ⟨x, rfl⟩
-      rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, sub_eq_zero]
+      rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, sub_eq_zero]
       exact DFunLike.congr_fun w.property x)
     exact this ha
   left_inv f := Ideal.Quotient.algHom_ext _ (AlgHom.ext fun _ => rfl)
@@ -292,24 +293,26 @@ def prop_15218 (X : CommAlgCat.{u} k ⥤ Type u) : (V k k ⟶ X) ≃ X.obj (Comm
 through the augmentation `ε`. -/
 theorem kills_iff {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [Algebra k B]
     (φ : B →ₐ[k] A) (ε : B →ₐ[k] k) {k' : Type*} [CommRing k'] [Algebra k k'] (g : A →ₐ[k] k') :
-    (∀ a ∈ (RingHom.ker ε).map φ, g a = 0) ↔ g.comp φ = (Algebra.ofId k k').comp ε := by
+    (∀ a ∈ (RingHom.ker ε.toRingHom).map φ.toRingHom, g a = 0) ↔
+      g.comp φ = (Algebra.ofId k k').comp ε := by
   constructor
   · intro h
     ext b
-    have hb : b - algebraMap k B (ε b) ∈ RingHom.ker ε := by
-      rw [RingHom.mem_ker, map_sub, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply,
-        sub_self]
-    have := h _ (Ideal.mem_map_of_mem φ hb)
-    rw [map_sub, map_sub, AlgHom.commutes, AlgHom.commutes, sub_eq_zero] at this
+    have hb : b - algebraMap k B (ε b) ∈ RingHom.ker ε.toRingHom := by
+      rw [RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
+        Algebra.algebraMap_self, RingHom.id_apply, sub_self]
+    have := h _ (Ideal.mem_map_of_mem φ.toRingHom hb)
+    rw [AlgHom.coe_toRingHom, map_sub, map_sub, AlgHom.commutes, AlgHom.commutes,
+      sub_eq_zero] at this
     exact this
   · intro h a ha
-    have hle : (RingHom.ker ε).map φ ≤ RingHom.ker g := by
+    have hle : (RingHom.ker ε.toRingHom).map φ.toRingHom ≤ RingHom.ker g.toRingHom := by
       rw [Ideal.map_le_iff_le_comap]
       intro b hb
-      rw [Ideal.mem_comap, RingHom.mem_ker]
+      rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.coe_toRingHom, AlgHom.coe_toRingHom]
       have := DFunLike.congr_fun h b
       simp only [AlgHom.comp_apply] at this
-      rw [this, (RingHom.mem_ker).1 hb, map_zero]
+      rw [this, show ε b = 0 from hb, map_zero]
     exact (RingHom.mem_ker).1 (hle ha)
 
 /-- 51wmmpHand0-15479 (4:17:59) [prop] If `G = V_A`, `H = V_B` (`φ : B → A`) and `B⁺` is the
@@ -318,7 +321,7 @@ augmentation ideal of `B` (`ε : B → k`, the unit section), the kernel of `G �
 @[buffalo "51wmmpHand0-15479"]
 def prop_15479 {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [Algebra k B]
     (φ : B →ₐ[k] A) (ε : B →ₐ[k] k) (k' : Type*) [CommRing k'] [Algebra k k'] :
-    (A ⧸ (RingHom.ker ε).map φ →ₐ[k] k') ≃
+    (A ⧸ (RingHom.ker ε.toRingHom).map φ.toRingHom →ₐ[k] k') ≃
       {g : A →ₐ[k] k' // g.comp φ = (Algebra.ofId k k').comp ε} where
   toFun w := ⟨w.comp (Ideal.Quotient.mkₐ k _), (kills_iff k φ ε _).1 fun a ha => by
     change w (Ideal.Quotient.mk _ a) = 0

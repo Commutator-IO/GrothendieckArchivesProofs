@@ -384,12 +384,13 @@ theorem mem_range_chartι_iff {A : Type u} [CommRing A] [Algebra R A] (x : Fin k
     · rintro rfl
       exact ⟨(⊥ : PrimeSpectrum K), congrArg (toSchemeHom N) (hp _)⟩
   rw [← Set.singleton_subset_iff, ← h1, factors_chartι_iff, map_mem_chart_iff]
-  have h2 : ∀ I : Ideal A, I.map f = ⊤ ↔ ¬ I ≤ p.asIdeal := by
+  have h2 : ∀ I : Ideal A, I.map f.toRingHom = ⊤ ↔ ¬ I ≤ p.asIdeal := by
     intro I
     have hk := Ideal.ker_algebraMap_residueField p.asIdeal
     constructor
     · intro h h3
-      have h4 : I.map f = ⊥ := (Ideal.map_eq_bot_iff_le_ker (f := (f : A →+* K))).2 (h3.trans hk.ge)
+      have h4 : I.map f.toRingHom = ⊥ :=
+        (Ideal.map_eq_bot_iff_le_ker (f := (f : A →+* K))).2 (h3.trans hk.ge)
       exact bot_ne_top (h4.symm.trans h)
     · intro h
       refine (Ideal.eq_bot_or_top _).resolve_left fun h4 => h ?_

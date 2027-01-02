@@ -119,7 +119,7 @@ theorem free_of_isHopfSubalgebra [Module.Finite k A]
     (hnil : ∀ b ∈ B, counit (R := k) b = 0 → IsNilpotent b) :
     Module.Free B A := by
   classical
-  let n : Ideal B := RingHom.ker ((Bialgebra.counitAlgHom k A).comp B.val)
+  let n : Ideal B := RingHom.ker ((Bialgebra.counitAlgHom k A).comp B.val).toRingHom
   let q : A →ₐ[k] A ⧸ augSpan B := Ideal.Quotient.mkₐ k (augSpan B)
   have hfin : Module.Finite B A := Module.Finite.of_restrictScalars_finite k B A
   have hnj : n ≤ Ring.jacobson B := Ideal.jacobson_bot (R := B) ▸ fun b hb ↦ by
@@ -299,7 +299,7 @@ theorem isHopfSubalgebra_powAlg (n : ℕ) : (powAlg k p A n).IsHopfSubalgebra wh
 instance isHopfIdeal_frobIdeal (n : ℕ) : (frobIdeal k p A n).IsHopfIdeal k := by
   let I := frobIdeal k p A n
   have h0 : ∀ x ∈ I, counit (R := k) x = 0 := fun x hx ↦ by
-    have : I ≤ RingHom.ker (Bialgebra.counitAlgHom k A) := by
+    have : I ≤ RingHom.ker (Bialgebra.counitAlgHom k A).toRingHom := by
       refine Ideal.span_le.2 ?_
       rintro _ ⟨a, ha, rfl⟩
       change counit (R := k) (a ^ p ^ n) = 0
@@ -312,7 +312,7 @@ instance isHopfIdeal_frobIdeal (n : ℕ) : (frobIdeal k p A n).IsHopfIdeal k := 
     have h1 : ∀ b ∈ powAlg k p A n, q b = algebraMap k _ (counit b) := fun b hb ↦ by
       rw [← AlgHom.commutes q, ← sub_eq_zero, ← map_sub]
       exact Ideal.Quotient.eq_zero_iff_mem.2 (sub_counit_mem_frobIdeal k p A n hb)
-    have h2 : I ≤ RingHom.ker ψ := by
+    have h2 : I ≤ RingHom.ker ψ.toRingHom := by
       refine (augSpan_powAlg k p A n).ge.trans ?_
       refine Ideal.span_le.2 ?_
       rintro b ⟨hb, hb0⟩
@@ -330,7 +330,7 @@ instance isHopfIdeal_frobIdeal (n : ℕ) : (frobIdeal k p A n).IsHopfIdeal k := 
       change ψ b = 0
       rw [h3, h4, Algebra.TensorProduct.map_tmul, h1 b hb, hb0, map_zero, zero_tmul]
     exact h2 hx
-  · have h : I ≤ I.comap (HopfAlgebra.antipodeAlgHom k A) := by
+  · have h : I ≤ I.comap (HopfAlgebra.antipodeAlgHom k A).toRingHom := by
       refine Ideal.span_le.2 ?_
       rintro _ ⟨a, ha, rfl⟩
       change HopfAlgebra.antipodeAlgHom k A (a ^ p ^ n) ∈ I
@@ -353,7 +353,7 @@ omit hp [CharP k p] in
 theorem mem_frobIdeal_zero {a : A} : a ∈ frobIdeal k p A 0 ↔ counit (R := k) a = 0 := by
   constructor
   · intro ha
-    have : frobIdeal k p A 0 ≤ RingHom.ker (Bialgebra.counitAlgHom k A) := by
+    have : frobIdeal k p A 0 ≤ RingHom.ker (Bialgebra.counitAlgHom k A).toRingHom := by
       refine Ideal.span_le.2 ?_
       rintro _ ⟨a, ha, rfl⟩
       change counit (R := k) (a ^ p ^ 0) = 0

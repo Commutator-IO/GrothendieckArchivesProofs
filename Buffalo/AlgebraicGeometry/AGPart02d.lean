@@ -455,7 +455,7 @@ theorem prop_29114_sets (K A : Type u) [Field K] [IsAlgClosed K] [CommRing A] [A
     [Algebra.FiniteType K A] :
     let X₀ := closedPoints (PrimeSpectrum A)
     let r := fun T : Set (PrimeSpectrum A) => (Subtype.val ⁻¹' T : Set X₀)
-    (∀ x : PrimeSpectrum A, x ∈ X₀ ↔ ∃ u : A →ₐ[K] K, RingHom.ker u = x.asIdeal) ∧
+    (∀ x : PrimeSpectrum A, x ∈ X₀ ↔ ∃ u : A →ₐ[K] K, RingHom.ker u.toRingHom = x.asIdeal) ∧
       Set.BijOn r {T | IsOpen T} {T | IsOpen T} ∧ Set.BijOn r {T | IsClosed T} {T | IsClosed T} ∧
       Set.BijOn r {T | IsLocallyClosed T} {T | IsLocallyClosed T} ∧
       Set.BijOn r {T | IsClosed T ∧ IsIrreducible T} {T | IsClosed T ∧ IsIrreducible T} ∧
@@ -465,7 +465,8 @@ theorem prop_29114_sets (K A : Type u) [Field K] [IsAlgClosed K] [CommRing A] [A
   refine ⟨fun x => ⟨prop_28083_algClosed x, ?_⟩, ?_⟩
   · rintro ⟨u, hu⟩
     have := prop_28083 (K := K) (A := A) u
-    rwa [show (⟨RingHom.ker u, _⟩ : PrimeSpectrum A) = x from PrimeSpectrum.ext hu] at this
+    rwa [show (⟨RingHom.ker u.toRingHom, _⟩ : PrimeSpectrum A) = x from
+      PrimeSpectrum.ext hu] at this
   · obtain ⟨h1, h2, h3, h4, h5⟩ := veryDense_bijOn (prop_28733 K A)
     exact ⟨h1, h2, h3, h4, h5, fun T x hT hx => hT.def.symm.trans
       (mem_closedPoints_iff.1 hx).closure_eq⟩

@@ -141,11 +141,11 @@ variable {n : ℕ} {x : Fin n → A}
 
 theorem aeval_mem (hx : ∀ i, x i ∈ augIdeal k A) (r : ℕ) {f : MvPolynomial (Fin n) k}
     (hf : f ∈ idealOfVars (Fin n) k ^ r) : aeval x f ∈ augIdeal k A ^ r := by
-  have h1 : (idealOfVars (Fin n) k).map (aeval (R := k) x) ≤ augIdeal k A := by
+  have h1 : (idealOfVars (Fin n) k).map (aeval (R := k) x).toRingHom ≤ augIdeal k A := by
     rw [idealOfVars, Ideal.map_span, Ideal.span_le]
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
     simpa using hx i
-  have h2 := Ideal.mem_map_of_mem (aeval (R := k) x) hf
+  have h2 := Ideal.mem_map_of_mem (aeval (R := k) x).toRingHom hf
   rw [Ideal.map_pow] at h2
   exact Ideal.pow_right_mono h1 r h2
 

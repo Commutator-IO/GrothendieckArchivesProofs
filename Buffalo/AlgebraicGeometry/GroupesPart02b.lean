@@ -307,7 +307,7 @@ variable {k} (A : Type u) [CommRing A] [Bialgebra k A] (R : Type u) [CommRing R]
 
 /-- The augmentation ideal `I = Ker ε`. -/
 abbrev augIdeal (k : Type u) [CommRing k] (A : Type u) [CommRing A] [Bialgebra k A] : Ideal A :=
-  RingHom.ker (Bialgebra.counitAlgHom k A)
+  RingHom.ker (Bialgebra.counitAlgHom k A).toRingHom
 
 /-- _lTf_L0yvrU-27899 (7:44:59) [def] The distributions concentrated at the origin, vanishing on a
 power of `I = Ker ε` (an `𝒪`-submodule; that it is a subalgebra is not formalised). -/

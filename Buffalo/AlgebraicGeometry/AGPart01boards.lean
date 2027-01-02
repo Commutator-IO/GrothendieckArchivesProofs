@@ -37,7 +37,8 @@ theorem board_5943 :
 /-- Board 51wmmpHand0-7660, t = 8910 [p] Points with values in reduced rings only see
 `A/nil(A)`: every homomorphism from `A` to a reduced ring kills the nilradical. -/
 theorem board_8910 {k A R : Type*} [CommRing k] [CommRing A] [Algebra k A] [CommRing R]
-    [IsReduced R] [Algebra k R] (u : A →ₐ[k] R) : nilradical A ≤ RingHom.ker u := fun _ hf =>
+    [IsReduced R] [Algebra k R] (u : A →ₐ[k] R) :
+    nilradical A ≤ RingHom.ker u.toRingHom := fun _ hf =>
   (RingHom.mem_ker).2 (((mem_nilradical).1 hf).map u).eq_zero
 
 end Buffalo.AG.Part01

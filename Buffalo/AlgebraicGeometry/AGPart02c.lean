@@ -254,7 +254,7 @@ quasi-homeomorphism); if `K` is algebraically closed, `X₀ = X(K)` (`prop_29114
 theorem prop_30645 (K A : Type u) [Field K] [CommRing A] [Algebra K A] [Algebra.FiniteType K A] :
     VeryDense (closedPoints (PrimeSpectrum A)) ∧
       ([IsAlgClosed K] → ∀ x : PrimeSpectrum A, x ∈ closedPoints (PrimeSpectrum A) ↔
-        ∃ u : A →ₐ[K] K, RingHom.ker u = x.asIdeal) :=
+        ∃ u : A →ₐ[K] K, RingHom.ker u.toRingHom = x.asIdeal) :=
   ⟨prop_28733 K A, fun x => (prop_29114 K A).2.2 x⟩
 
 /-- 51wmmpHand0-30897 (8:34:57) [prop] The irreducible components of an open set `U` are the

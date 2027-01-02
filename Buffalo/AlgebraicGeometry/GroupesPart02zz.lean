@@ -192,7 +192,7 @@ theorem constantCoeff_symEquiv (a : SymN k) :
 theorem sqDist_pow {a : SymN k} (ha : a ∈ augIdeal k (SymN k) ^ 3) : (sqDist k).ofConv a = 0 := by
   classical
   have h1 : augIdeal k (SymN k) ≤
-      (MvPolynomial.idealOfVars ℕ k).comap (symEquiv k) := fun b hb ↦ by
+      (MvPolynomial.idealOfVars ℕ k).comap (symEquiv k).toRingEquiv.toRingHom := fun b hb ↦ by
     rw [Ideal.mem_comap, ← pow_one (MvPolynomial.idealOfVars ℕ k),
       MvPolynomial.mem_pow_idealOfVars_iff']
     intro m hm

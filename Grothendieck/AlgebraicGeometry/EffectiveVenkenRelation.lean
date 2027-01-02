@@ -226,9 +226,9 @@ noncomputable def j₃ : B →ₐ[K] B ⊗[K] (B ⊗[K] B) :=
 `ψ₁(1 ⊗ b) = ψ₂(b ⊗ 1)`) have a composite `ψ₃`, with `ψ₃(b ⊗ 1) = ψ₁(b ⊗ 1)` and
 `ψ₃(1 ⊗ b) = ψ₂(1 ⊗ b)`, as soon as `pr₁₃*(I) ⊆ pr₁₂*(I) + pr₂₃*(I)`. -/
 theorem exists_trans {Γ : Type*} [CommRing Γ] [Algebra K Γ]
-    (htrans : Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₃) I ≤
-      Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₂) I ⊔
-        Ideal.map (Algebra.TensorProduct.productMap (j₂ (K := K) (B := B)) j₃) I)
+    (htrans : Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₃).toRingHom I ≤
+      Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₂).toRingHom I ⊔
+        Ideal.map (Algebra.TensorProduct.productMap (j₂ (K := K) (B := B)) j₃).toRingHom I)
     (ψ₁ ψ₂ : B ⊗[K] B ⧸ I →ₐ[K] Γ) (hmid : ∀ b, ψ₁ (inr I b) = ψ₂ (inl I b)) :
     ∃ ψ₃ : B ⊗[K] B ⧸ I →ₐ[K] Γ, (∀ b, ψ₃ (inl I b) = ψ₁ (inl I b)) ∧
       ∀ b, ψ₃ (inr I b) = ψ₂ (inr I b) := by
@@ -252,8 +252,8 @@ theorem exists_trans {Γ : Type*} [CommRing Γ] [Algebra K Γ]
       Algebra.TensorProduct.includeRight_apply, Ideal.Quotient.mkₐ_eq_mk] at hm
     conv_rhs => rw [AlgHom.comp_apply, this, map_mul, map_mul]
     simp [Ψ, j₂, j₃, inl, inr, hm, ← Algebra.TensorProduct.one_def]
-  have hle : Ideal.map (Algebra.TensorProduct.productMap j₁ j₂) I ⊔
-      Ideal.map (Algebra.TensorProduct.productMap j₂ j₃) I ≤ RingHom.ker Ψ := by
+  have hle : Ideal.map (Algebra.TensorProduct.productMap j₁ j₂).toRingHom I ⊔
+      Ideal.map (Algebra.TensorProduct.productMap j₂ j₃).toRingHom I ≤ RingHom.ker Ψ.toRingHom := by
     refine sup_le (Ideal.map_le_iff_le_comap.2 fun w hw => ?_)
       (Ideal.map_le_iff_le_comap.2 fun w hw => ?_)
     · change Ψ (Algebra.TensorProduct.productMap j₁ j₂ w) = 0
@@ -273,11 +273,11 @@ theorem exists_trans {Γ : Type*} [CommRing Γ] [Algebra K Γ]
 `pr₁₃*(I) ⊆ pr₁₂*(I) + pr₂₃*(I)`, the pre-relation `Spec (B ⊗ B)/I → Spec B ×_S Spec B` is an
 equivalence relation of `S`-schemes. -/
 theorem isEquivalenceRelation_of_ideal
-    (hrefl : I ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := B)))
-    (hsymm : Ideal.map (Algebra.TensorProduct.comm K B B) I ≤ I)
-    (htrans : Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₃) I ≤
-      Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₂) I ⊔
-        Ideal.map (Algebra.TensorProduct.productMap (j₂ (K := K) (B := B)) j₃) I) :
+    (hrefl : I ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := B)).toRingHom)
+    (hsymm : Ideal.map (Algebra.TensorProduct.comm K B B).toRingEquiv.toRingHom I ≤ I)
+    (htrans : Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₃).toRingHom I ≤
+      Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₂).toRingHom I ⊔
+        Ideal.map (Algebra.TensorProduct.productMap (j₂ (K := K) (B := B)) j₃).toRingHom I) :
     IsEquivalenceRelation (relationOfIdeal I).target (relationOfIdeal I).source := by
   refine (isEquivalenceRelation_iff_mono_and_isPreEquivalenceRelation _).2
     ⟨mono_relationOfIdeal I, fun T => ⟨?_, ?_, ?_⟩⟩
@@ -358,11 +358,11 @@ theorem isEquivalenceRelation_of_ideal
 /-- An equivalence ideal defines a groupoid scheme (Stacks 0233): the equivalence relation
 `Spec (B ⊗ B)/I → Spec B ×_S Spec B` extends uniquely to a groupoid scheme over `Spec K`. -/
 theorem existsUnique_groupoidScheme_of_ideal
-    (hrefl : I ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := B)))
-    (hsymm : Ideal.map (Algebra.TensorProduct.comm K B B) I ≤ I)
-    (htrans : Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₃) I ≤
-      Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₂) I ⊔
-        Ideal.map (Algebra.TensorProduct.productMap (j₂ (K := K) (B := B)) j₃) I) :
+    (hrefl : I ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := B)).toRingHom)
+    (hsymm : Ideal.map (Algebra.TensorProduct.comm K B B).toRingEquiv.toRingHom I ≤ I)
+    (htrans : Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₃).toRingHom I ≤
+      Ideal.map (Algebra.TensorProduct.productMap (j₁ (K := K) (B := B)) j₂).toRingHom I ⊔
+        Ideal.map (Algebra.TensorProduct.productMap (j₂ (K := K) (B := B)) j₃).toRingHom I) :
     ∃! G : GroupoidScheme SpecK, ExtendsRelation (relationOfIdeal I) G := by
   have := isEquivalenceRelation_of_ideal I hrefl hsymm htrans
   exact existsUnique_groupoidScheme_of_isEquivalenceRelation _

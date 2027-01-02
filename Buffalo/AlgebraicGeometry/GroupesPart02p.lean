@@ -423,7 +423,7 @@ theorem center_representable [Module.Free k A] :
   rw [isCentralPoint_iff]
   constructor
   · intro h
-    change Ideal.span _ ≤ RingHom.ker f
+    change Ideal.span _ ≤ RingHom.ker f.toRingHom
     rw [Ideal.span_le]
     rintro _ ⟨⟨a, i⟩, rfl⟩
     change f (c a i) = 0

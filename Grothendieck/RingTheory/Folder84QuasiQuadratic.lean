@@ -206,7 +206,7 @@ theorem scalar_injective : Function.Injective (algebraMap ℚ AE) := by
     have h3 : f imU = 0 := by
       rw [imU_eq, Algebra.TensorProduct.lift_tmul, hz]
       exact mul_zero _
-    have h4 : Ideal.span {imU} ≤ RingHom.ker f := by
+    have h4 : Ideal.span {imU} ≤ RingHom.ker f.toRingHom := by
       rw [Ideal.span_singleton_le_iff_mem]
       exact h3
     rw [h, top_le_iff, Ideal.eq_top_iff_one, RingHom.mem_ker, map_one] at h4

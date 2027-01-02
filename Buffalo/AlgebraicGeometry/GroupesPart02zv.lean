@@ -152,14 +152,14 @@ theorem isReduced_of_isAlgClosed [HopfAlgebra k A] [CharZero k] [IsAlgClosed k]
     rw [Submodule.mem_annihilator_span_singleton, one_smul] at this
     exact hne this
   obtain ⟨m, hm, hJm⟩ := Ideal.exists_le_maximal J hJ
-  obtain ⟨g, hg⟩ : ∃ g : A →ₐ[k] k, RingHom.ker g = m := by
+  obtain ⟨g, hg⟩ : ∃ g : A →ₐ[k] k, RingHom.ker g.toRingHom = m := by
     let _ : Field (A ⧸ m) := Ideal.Quotient.field m
     have : Module.Finite k (A ⧸ m) := finite_of_finite_type_of_isJacobsonRing k (A ⧸ m)
     let e : k ≃ₐ[k] A ⧸ m := AlgEquiv.ofBijective (Algebra.ofId k (A ⧸ m))
       IsAlgClosed.algebraMap_bijective_of_isIntegral
     refine ⟨e.symm.toAlgHom.comp (Ideal.Quotient.mkₐ k m), ?_⟩
     ext a
-    simp only [RingHom.mem_ker, AlgHom.comp_apply]
+    simp only [RingHom.mem_ker, AlgHom.coe_toRingHom, AlgHom.comp_apply]
     exact (EmbeddingLike.map_eq_zero_iff (f := e.symm)).trans Ideal.Quotient.eq_zero_iff_mem
   let g' : A →ₐ[k] k := g.comp (HopfAlgebra.antipodeAlgHom k A)
   have hgg : (toConv g'.toLinearMap * toConv g.toLinearMap : WithConv (A →ₗ[k] k)) = 1 := by
