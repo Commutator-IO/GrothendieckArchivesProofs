@@ -590,6 +590,7 @@ public import Grothendieck.Order.Folder156_1Orientation
 public import Grothendieck.Order.Folder156_1Moebius
 public import Grothendieck.Order.Folder156_1Completions
 public import Grothendieck.Order.Folder156_1Finish
+public import Grothendieck.Order.Folder156_1Linear
 public import Grothendieck.Order.Folder156_2
 public import Grothendieck.Order.Folder156_2Godement
 public import Grothendieck.Order.Folder156_2Failles
