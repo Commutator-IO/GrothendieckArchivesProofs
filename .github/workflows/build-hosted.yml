@@ -59,7 +59,8 @@ jobs:
         run: |
           for r in GrothendieckArchivesProofs GrothendieckArchivesProofs.TauCetiRoot GrothendieckArchivesProofs.BuffaloRoot; do
             lake env lean --run scripts/CheckAxioms.lean "$r" \
-              GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool
+              GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature LeanPool \
+              EnumerativeCombinatorics LowDimensionalTopology Mordell StableAdams
           done
       - name: Save .lake
         if: always()

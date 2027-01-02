@@ -128,7 +128,8 @@ jobs:
           set -o pipefail
           for r in GrothendieckArchivesProofs GrothendieckArchivesProofs.TauCetiRoot GrothendieckArchivesProofs.BuffaloRoot; do
             lake env lean --run scripts/ReplayOwn.lean "$r" \
-              GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool \
+              GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature LeanPool \
+              EnumerativeCombinatorics LowDimensionalTopology Mordell StableAdams \
               2>&1 | tee -a kernel-check.log
           done
 

@@ -218,6 +218,9 @@ jobs:
       - name: Run the checks (axioms, definitions, duplicates, sources, dependencies, comparator)
         run: |
           LIBS="GrothendieckArchivesProofs Grothendieck Buffalo OpenProblems Literature Mordell LeanPool"
+          # The other libraries of vendor-pool: for the axioms only. In the list of definitions that a
+          # human review has to cover, they would add statements that are not this repository's.
+          VENDOR="EnumerativeCombinatorics LowDimensionalTopology StableAdams"
           # The modules that import every proof file: three, because some proof files cannot be
           # imported together (GrothendieckArchivesProofs/TauCetiRoot.lean). The checks below take them
           # one after the other, and write one report each (`name.md`, `name-TauCetiRoot.md`, …).
@@ -232,7 +235,7 @@ jobs:
 
           axioms() {
             for r in $ROOTS; do
-              lake env lean --run scripts/CheckAxioms.lean "$r" $LIBS || return 1
+              lake env lean --run scripts/CheckAxioms.lean "$r" $LIBS $VENDOR || return 1
             done
           }
           definitions() {
