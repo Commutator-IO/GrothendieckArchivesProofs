@@ -192,9 +192,8 @@ theorem lieMap_surjective (h : IsHeightOne k p A)
       exact (envEquiv h).symm_apply_apply _
     change envHom k p B (RestrictedLie.envMap _ _ φ hφ ((envEquiv h).symm u.val)) = _
     rw [h1, RestrictedLie.envMap_ofLie, envHom_ofLie]
-  let f : B →ₐc[k] A := (((ConvolutionDual.evalBialgEquiv k A).symm :
-    ConvolutionDual k (ConvolutionDual k A) →ₐc[k] A).comp (ConvolutionDual.map k ψ)).comp
-      (ConvolutionDual.evalBialgEquiv k B : B →ₐc[k] _)
+  let f : B →ₐc[k] A := ((ConvolutionDual.evalBialgEquiv k A).symm.toBialgHom.comp
+    (ConvolutionDual.map k ψ)).comp (ConvolutionDual.evalBialgEquiv k B).toBialgHom
   refine ⟨f, LieHom.ext fun u ↦ Subtype.ext (WithConv.ofConv_injective (LinearMap.ext fun b ↦ ?_))⟩
   rw [lieMap_coe, distMap_apply]
   change u.val.ofConv ((ConvolutionDual.evalBialgEquiv k A).symm

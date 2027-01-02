@@ -191,7 +191,7 @@ theorem exists_bialgHom_of_equivariant [IsGalois k Ω]
     ∃! f : H →ₐc[k] H', (Bialgebra.TensorProduct.map (BialgHom.id Ω Ω) f).mapGroupLike = m := by
   let F : Ω ⊗[k] H →ₐc[Ω] Ω ⊗[k] H' :=
     (MonoidAlgebra.liftGroupLikeBialgHom.comp (MonoidAlgebra.mapDomainBialgHom Ω m)).comp
-      (TauCeti.GroupLike.evaluationBialgEquiv Ω (Ω ⊗[k] H) hH).symm
+      (TauCeti.GroupLike.evaluationBialgEquiv Ω (Ω ⊗[k] H) hH).symm.toBialgHom
   have h1 : ∀ x : Characters k Ω H, F x.val = (m x).val := fun x ↦ by
     have h2 : (TauCeti.GroupLike.evaluationBialgEquiv Ω (Ω ⊗[k] H) hH).symm x.val =
         MonoidAlgebra.single x 1 := by

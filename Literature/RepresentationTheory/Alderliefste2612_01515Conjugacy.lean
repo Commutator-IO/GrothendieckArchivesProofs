@@ -200,7 +200,7 @@ theorem commute_shift_iff {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (m + 1))
     set B := basisOfLinearIndependentOfCardEqFinrank hli (by simp)
     have hB : ∀ a, B a = fourierVec ζ a := fun a => by simp [B]
     change M * cyclicElement (m + 1) 1 = cyclicElement (m + 1) 1 * M
-    apply (Matrix.toLin' (R := ℂ)).injective
+    apply Matrix.mulVecLin_injective
     apply B.ext
     intro a
     simp only [Matrix.mulVecLin_mul, LinearMap.coe_comp, Function.comp_apply,
