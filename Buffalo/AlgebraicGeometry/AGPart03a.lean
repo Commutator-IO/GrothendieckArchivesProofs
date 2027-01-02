@@ -258,14 +258,14 @@ def evExpand (k : Type*) [Field k] (n : ℕ) :
 
 /-- The point `V(1 ⊗ V - U^n ⊗ 1)` of the plane, over the generic points of both lines. -/
 def curvePt (k : Type*) [Field k] (n : ℕ) : PrimeSpectrum (Polynomial k ⊗[k] Polynomial k) :=
-  ⟨RingHom.ker (evExpand k n), RingHom.ker_isPrime _⟩
+  ⟨RingHom.ker (evExpand k n).toRingHom, RingHom.ker_isPrime _⟩
 
 theorem curvePt_injective (k : Type*) [Field k] :
     Function.Injective fun n : ℕ => curvePt k (n + 1) := by
   intro m n h
   have h' := congrArg (fun p : PrimeSpectrum (Polynomial k ⊗[k] Polynomial k) =>
     ((1 : Polynomial k) ⊗ₜ[k] Polynomial.X - (Polynomial.X ^ (n + 1)) ⊗ₜ 1) ∈ p.asIdeal) h
-  simp only [curvePt, evExpand, RingHom.mem_ker, map_sub,
+  simp only [curvePt, evExpand, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_sub,
     Algebra.TensorProduct.productMap_apply_tmul, AlgHom.id_apply, map_one, one_mul, mul_one,
     Polynomial.expand_X, sub_self, eq_iff_iff, iff_true] at h'
   have := congrArg Polynomial.natDegree (sub_eq_zero.1 h')
@@ -281,7 +281,7 @@ theorem curvePt_over_generic (k : Type*) [Field k] (n : ℕ) (hn : 0 < n) :
       Algebra.TensorProduct.algebraMap_apply]
   · ext a
     simp only [tensorProductTo, curvePt, comap_asIdeal, Ideal.mem_comap, RingHom.mem_ker,
-      Submodule.mem_bot]
+      AlgHom.toRingHom_eq_coe, RingHom.coe_coe, Submodule.mem_bot]
     refine ⟨fun h => Polynomial.expand_injective hn ?_, fun h => by simp [h]⟩
     simpa [evExpand] using h
 
