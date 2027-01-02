@@ -52,7 +52,7 @@ rev = "32410dd4a6d25ba4f63e21e4a71680a7dfb45d85"
 [[require]]
 name = "vendor-pool"
 git = "https://github.com/Commutator-IO/vendor-pool"
-rev = "0190759cab722d36be5e6001ecc2e2b2d2ea8f91"
+rev = "514f81efd7e976bc60fcf324af58f57b62eb16ac"
 
 # Mathlib v4.37.0, the revision the Stacks project, lean-pool and Tau Ceti are built on (and
 # `lean-toolchain`, Lean v4.37.0). Declared last, so that this pin is the workspace's.
