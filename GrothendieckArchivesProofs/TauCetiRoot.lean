@@ -9,8 +9,8 @@ module
 -- and the Stacks library (and, for one name, Tau Ceti and lean-pool) declare some names in common,
 -- and a file cannot import two declarations of one name. Each proof file imports one of the two
 -- only, but a module that imports every proof file would import both. `lake build` builds this
--- module and `BuffaloRoot.lean` with `GrothendieckArchivesProofs`, and the CI runs its checks on the
--- three.
+-- module and `BuffaloRoot.lean` with `GrothendieckArchivesProofs`, and the CI runs its checks on
+-- the three.
 public import Buffalo.AlgebraicGeometry.AGPart05e
 public import Buffalo.AlgebraicGeometry.AGPart05j
 public import Buffalo.AlgebraicGeometry.AGPart05k
