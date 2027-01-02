@@ -326,7 +326,7 @@ theorem isGiraudTopos_of_lex_extension {E : Type w} [Category.{v} E] {C : Type v
     intro c X Y f g
     have h1 : ((e.app c).homCongr (Iso.refl Y)).symm (f ≫ g) =
         ((e.app c).homCongr (Iso.refl X)).symm f ≫ g := by simp [Iso.homCongr]
-    change yonedaEquiv (adj.homEquiv _ _ _) = _
+    change yonedaEquiv (adj.homEquiv _ _ (((e.app c).homCongr (Iso.refl Y)).symm (f ≫ g))) = _
     rw [h1, adj.homEquiv_naturality_right, yonedaEquiv_comp]
     rfl
   have hs' : ∀ {c d : C} (k : d ⟶ c) {X : E} (f : i.obj c ⟶ X),
@@ -336,7 +336,7 @@ theorem isGiraudTopos_of_lex_extension {E : Type w} [Category.{v} E] {C : Type v
         L.map (yoneda.map k) ≫ ((e.app c).homCongr (Iso.refl X)).symm f := by
       have h2 : L.map (yoneda.map k) ≫ e.hom.app c = e.hom.app d ≫ i.map k := e.hom.naturality k
       simp [Iso.homCongr, reassoc_of% h2]
-    change yonedaEquiv (adj.homEquiv _ _ _) = _
+    change yonedaEquiv (adj.homEquiv _ _ (((e.app d).homCongr (Iso.refl X)).symm (i.map k ≫ f))) = _
     rw [h1, adj.homEquiv_naturality_left, ← yonedaEquiv_naturality]
     rfl
   have hsep : ∀ {Z T : E} (u w : Z ⟶ T), (∀ c (f : i.obj c ⟶ Z), f ≫ u = f ≫ w) → u = w := by
