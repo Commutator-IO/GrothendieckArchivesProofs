@@ -435,7 +435,10 @@ theorem no_derivation [Nontrivial k] {ι : Type*} (b : Module.Basis ι k M) (e :
     intro m
     rw [hE, hD, coordProj_tmul, Module.Basis.coord_apply, Module.Basis.repr_self,
       Finsupp.single_apply, he.eq_iff]
-    split_ifs <;> simp
+    by_cases h : m = n
+    · subst h
+      simp
+    · simp [h, Ne.symm h]
   have h0 : E (PowerSeries.mk a) = 0 := by rw [hE, hs _ hn.1]
   have h1 := congrArg (coeff n) h0
   rw [mk_eq_sum_add a n, map_add, map_sum, der_X_pow_mul E hX, map_add, map_sum,
@@ -609,6 +612,10 @@ theorem partialD_var {σ : Type} [DecidableEq σ] (i j : σ) :
   change (basisD p σ).coord i (KaehlerDifferential.D _ _ (var p j)) = _
   rw [← basisD_apply, Module.Basis.coord_apply,
     Module.Basis.repr_self, Finsupp.single_apply]
+  by_cases h : j = i
+  · subst h
+    simp
+  · simp [h, Ne.symm h]
 
 /-- Two derivations of `𝔽_p(X)` into a module agreeing on the variables are equal. -/
 theorem derivation_ext {σ : Type} {M : Type*} [AddCommGroup M] [Module (FracF p σ) M]

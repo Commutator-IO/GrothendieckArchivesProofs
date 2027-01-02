@@ -302,10 +302,8 @@ theorem torsors_isFiberedInGroupoids :
     (CoGrothendieck.forget (torsorDisp G).total).IsFiberedInGroupoids := by
   refine Functor.IsFiberedInGroupoids.mk' fun X => ?_
   have := isGroupoid_torsors G ⟨op X⟩
-  have := CoGrothendieck.isEquivalence_fiberFunctor.{v, u, max u v, max u v + 1}
-    (torsorDisp G).total X
-  exact isGroupoid_of_reflects_iso
-    (CoGrothendieck.fiberFunctor (torsorDisp G).total X).asEquivalence.inverse
+  exact isGroupoid_of_reflects_iso (Functor.Fiber.inducedFunctor
+    (CoGrothendieck.comp_const (torsorDisp G).total X)).asEquivalence.inverse
 
 /-- The trivial torsor over `X`: the sheaf `G` with its left translations. -/
 def trivialStr (X : C) : TorsorStr G (underlying G X) where

@@ -208,7 +208,7 @@ theorem bijective_map (j : R →+* S) (h : Function.Bijective D.endo) :
   · let ψ : (D.map j).Quot →ₐ[S] (D.map j).Quot :=
       Ideal.Quotient.liftₐ _ ((Ideal.Quotient.mkₐ S _).comp (aeval t')) fun p hp ↦ by
         have h1 : Ideal.span (Set.range (D.map j).f) ≤ RingHom.ker
-            ((Ideal.Quotient.mkₐ S (Ideal.span (Set.range (D.map j).f))).comp (aeval t')) := by
+            ((Ideal.Quotient.mkₐ S (Ideal.span (Set.range (D.map j).f))).comp (aeval t')).toRingHom := by
           refine Ideal.span_le.2 ?_
           rintro _ ⟨l, rfl⟩
           change q' (aeval t' (MvPolynomial.map j (D.f l))) = 0

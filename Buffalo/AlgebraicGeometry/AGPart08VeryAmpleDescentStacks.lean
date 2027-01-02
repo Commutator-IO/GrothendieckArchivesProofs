@@ -62,6 +62,20 @@ section BaseChange
 variable {S S' : Scheme.{u}} (g : S' ⟶ S) {E : S.Modules} {E' : S'.Modules} [E.IsQuasicoherent]
   [E'.IsQuasicoherent] (hE : E' ≅ (Scheme.Modules.pullback g).obj E)
 
+/-- The identity of `classifies_projectiveBundleBaseChange`, for any commutative square of schemes
+and any two quotients which are compatible. -/
+theorem pullbackQuotient_comp_eq_of_square {P P' : Scheme.{u}} (β : P' ⟶ P) (p : P ⟶ S)
+    (p' : P' ⟶ S') (g : S' ⟶ S) (e : β ≫ p = p' ≫ g) {E : S.Modules} {E' : S'.Modules}
+    (i : (Scheme.Modules.pullback g).obj E ⟶ E') {T : P.Modules} {T' : P'.Modules}
+    (u : (Scheme.Modules.pullback p).obj E ⟶ T) (u' : (Scheme.Modules.pullback p').obj E' ⟶ T')
+    (θ : (Scheme.Modules.pullback β).obj T ⟶ T')
+    (h : (Scheme.Modules.pullback β).map u ≫ θ =
+      (Scheme.Modules.pullbackComp β p).hom.app E ≫ (Scheme.Modules.pullbackCongr e).hom.app E ≫
+        (Scheme.Modules.pullbackComp p' g).inv.app E ≫ (Scheme.Modules.pullback p').map i ≫ u') :
+    pullbackQuotient β e u ≫ θ = pullbackQuotient p' rfl i ≫ u' := by
+  rw [pullbackQuotient, pullbackQuotient, compIso_rfl, Category.assoc, h, Category.assoc]
+  simp only [compIso, Iso.trans_inv, NatTrans.comp_app, Category.assoc, Iso.inv_hom_id_app_assoc]
+
 /-- The morphism `ℙ(E') ⟶ ℙ(E)` over `g`, for `E' ≅ g^*E`, is given by the fundamental quotient of
 `ℙ(E')`. -/
 theorem classifies_projectiveBundleBaseChange :
@@ -69,17 +83,9 @@ theorem classifies_projectiveBundleBaseChange :
       (pullbackQuotient (projectiveBundleToBase S' E') rfl hE.inv ≫
         (tautologicalDatum E').univ) := by
   have e := projectiveBundleBaseChange_comp_projectiveBundleToBase g E E' hE
-  refine ⟨e, tautologicalDatumTwistBaseChangeIso g E E' hE, ?_⟩
-  have h := tautologicalDatumTwistBaseChangeIso_spec g E E' hE
-  refine (Category.assoc _ _ _).trans ((whisker_eq _ h).trans ?_)
-  rw [pullbackQuotient, compIso_rfl, Category.assoc]
-  change (compIso (projectiveBundleBaseChange g E E' hE) (projectiveBundleToBase S E) _
-    e).inv.app E ≫ _ = _
-  refine Eq.trans ?_ (Iso.inv_hom_id_app_assoc (compIso (projectiveBundleBaseChange g E E' hE)
-    (projectiveBundleToBase S E) _ e) E _)
-  refine whisker_eq _ ?_
-  simp only [compIso, Iso.trans_hom, NatTrans.comp_app]
-  rfl
+  exact ⟨e, tautologicalDatumTwistBaseChangeIso g E E' hE,
+    pullbackQuotient_comp_eq_of_square _ _ _ g e hE.inv (tautologicalDatumUniv E)
+      (tautologicalDatumUniv E') _ (tautologicalDatumTwistBaseChangeIso_spec g E E' hE)⟩
 
 variable {g} in
 /-- If `r'` is given by the quotient `q'` of `f'^*E'`, its composite with `ℙ(E') ⟶ ℙ(E)` is given

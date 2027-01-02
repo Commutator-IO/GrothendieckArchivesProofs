@@ -107,7 +107,9 @@ theorem isRegularRing_of_flat_of_fibers (R S : Type u) [CommRing R] [CommRing S]
   have hP : P.asIdeal.comap (Algebra.TensorProduct.includeRight
       (R := R) (A := p.ResidueField) (B := S)).toRingHom = q := by
     apply SetLike.ext'
-    rw [Ideal.coe_comap, ← PrimeSpectrum.coe_primesOverOrderIsoFiber_symm_apply_coe]
+    change (Algebra.TensorProduct.includeRight (R := R) (A := p.ResidueField) (B := S)) ⁻¹'
+      (P.asIdeal : Set (p.Fiber S)) = q
+    rw [← PrimeSpectrum.coe_primesOverOrderIsoFiber_symm_apply_coe]
     exact congrArg (fun x : p.primesOver S ↦ ((x : Ideal S) : Set S))
       ((PrimeSpectrum.primesOverOrderIsoFiber R S p).symm_apply_apply ⟨q, hq, hqp⟩)
   let q' : Ideal (S ⊗[R] p.ResidueField) := P.asIdeal.comap e.toRingHom

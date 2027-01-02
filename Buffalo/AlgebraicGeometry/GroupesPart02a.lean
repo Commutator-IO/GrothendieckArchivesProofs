@@ -349,7 +349,7 @@ theorem act_coord (δ : M →ₗ[k] M ⊗[k] A) (j : ι) (x : M) :
   simp only [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
   rw [Finsupp.sum_eq_single j]
   · simp
-  · intro i _ hij; simp [hij]
+  · intro i _ hij; simp [Ne.symm hij]
   · simp
 
 omit [Coalgebra k A] in
