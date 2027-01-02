@@ -84,7 +84,7 @@ jobs:
       group: build-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: true
     runs-on: [self-hosted, linux, x64, lean]
-    timeout-minutes: 240
+    timeout-minutes: 350
     env:
       LEAN_CI_STORE: ${{ vars.LEAN_CI_STORE || '/var/lib/lean-ci/store' }}
     steps:
@@ -153,7 +153,7 @@ jobs:
       # The time limit is below the job's, so that the partial build of a pull request that changes
       # the pins can be saved (next step) and continued by the next run.
       - name: Build
-        timeout-minutes: 200
+        timeout-minutes: 300
         run: lake build --log-level=warning
 
       # A pull request that changes the pins recompiles the libraries for hours: its `.lake` is kept
@@ -167,7 +167,7 @@ jobs:
           main_pins=$(cat "$LEAN_CI_STORE/main-pins" 2>/dev/null || true)
           free=$(df --output=avail -BG "$LEAN_CI_STORE" | tail -1 | tr -dc 0-9)
           df -h "$LEAN_CI_STORE" | tail -1
-          if [ ! -d .lake ] || [ -z "$main_pins" ] || [ "$(basename "$STORE_ENTRY")" = "$main_pins" ]; then
+          if [ ! -d .lake ] || [ "$(basename "$STORE_ENTRY")" = "$main_pins" ]; then
             echo "Same pins as main, or nothing to keep"
           elif [ "$free" -lt 8 ]; then
             echo "::warning title=Build not kept::$free GB free on the store's disk"
