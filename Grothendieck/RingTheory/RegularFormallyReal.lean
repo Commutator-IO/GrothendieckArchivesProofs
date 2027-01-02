@@ -247,7 +247,7 @@ theorem isFormallyReal_of_isRegularLocalRing_of_ringKrullDim_eq (n : ℕ) :
       rw [hd]
       exact_mod_cast n.succ_ne_zero
     obtain ⟨x, hx, hx2⟩ :=
-      SetLike.exists_mem_notMem_of_lt (IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero hne)
+      exists_mem_notMem_of_lt (IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero hne)
     obtain ⟨hreg, hdrop⟩ := quotient_isRegularLocalRing A x hx hx2
     have hdim : ringKrullDim (A ⧸ Ideal.span {x}) = n := by
       rw [← IsRegularLocalRing.spanFinrank_maximalIdeal (R := A ⧸ Ideal.span {x})] at hdrop ⊢

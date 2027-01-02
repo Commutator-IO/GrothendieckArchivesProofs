@@ -170,14 +170,14 @@ theorem corollaire {ζ : K} {n : ℕ} (hn : 3 ≤ n) (hζ : IsPrimitiveRoot ζ n
     rw [C_mul_X_mul_X, C_apply]
     simp only [AddMonoidAlgebra.coeff_add, FunLike.coe_add, Pi.add_apply, coeff_monomial]
     split_ifs with h1 h0 h0
-    · exact absurd (h1.trans h0.symm) e11_ne_zero
-    · rw [h1, add_zero]
-    · rw [← h0, zero_add]
+    · exact absurd (h1.symm.trans h0) e11_ne_zero
+    · rw [← h1, add_zero]
+    · rw [h0, zero_add]
     · rw [add_zero]
       by_contra hm
       rcases support_subset hn hζ hF hu m (mem_support_iff.2 hm) with h | h
-      · exact h0 h.symm
-      · exact h1 h.symm
+      · exact h0 h
+      · exact h1 h
   · rintro ⟨a, b, rfl⟩
     constructor
     · have h : (C ζ * C ζ⁻¹ : MvPolynomial (Fin 2) K) = 1 := by
@@ -388,7 +388,7 @@ theorem invariants_eq_adjoin {ζ : K} {n : ℕ} (hn : 0 < n) (hζ : IsPrimitiveR
         ∑ m ∈ D, monomial m (F.coeff m) := by
       ext m'
       simp only [AddMonoidAlgebra.coeff_add, FunLike.coe_add, Pi.add_apply, coeff_sum,
-        coeff_monomial, Finset.sum_add_distrib, sw_eq_iff, Finset.sum_ite_eq', L, D,
+        coeff_monomial, Finset.sum_add_distrib, ← sw_eq_iff, Finset.sum_ite_eq, L, D,
         Finset.mem_filter, mem_support_iff]
       rcases lt_trichotomy (m' 0) (m' 1) with h | h | h
       · by_cases h0 : F.coeff m' = 0

@@ -426,12 +426,17 @@ theorem evPt_inverts : (sigmaI W (Discrete PUnit.{u + 1})).IsInvertedBy
 noncomputable def evPt : (sigmaI W (Discrete PUnit.{u + 1})).Localization ⥤ W.Localization :=
   lift _ (evPt_inverts W)
 
+/-- `evPt` on an object. -/
+theorem evPt_obj_Q (F : (Discrete PUnit.{u + 1})ᵒᵖ ⥤ M) :
+    (evPt W).obj ((sigmaI W (Discrete PUnit.{u + 1})).Q.obj F) =
+      W.Q.obj (F.obj (op ⟨⟨⟩⟩)) :=
+  Functor.congr_obj (fac _ (evPt_inverts W)) F
+
 /-- `evPt` on the image of a morphism. -/
 theorem evPt_map_Q {F G : (Discrete PUnit.{u + 1})ᵒᵖ ⥤ M} (g : F ⟶ G) :
-    (evPt W).map ((sigmaI W (Discrete PUnit.{u + 1})).Q.map g) = W.Q.map (g.app (op ⟨⟨⟩⟩)) := by
-  have h := Functor.congr_hom (fac _ (evPt_inverts W)) g
-  simp only [Functor.comp_map] at h
-  erw [h, eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+    (evPt W).map ((sigmaI W (Discrete PUnit.{u + 1})).Q.map g) =
+      conj (evPt_obj_Q W F) (evPt_obj_Q W G) (W.Q.map (g.app (op ⟨⟨⟩⟩))) :=
+  Functor.congr_hom (fac _ (evPt_inverts W)) g
 
 /-- If `Σ` is saturated and every fibre of `Q f` is invertible, then `f` is in `Σ_I`. -/
 theorem sigmaI_of_isIso_fibre
@@ -441,11 +446,11 @@ theorem sigmaI_of_isIso_fibre
     sigmaI W I f := by
   intro j
   have h₁ := h j.unop
-  rw [locMap_map_Q] at h₁
+  rw [locMap_map_Q, isIso_conj_iff] at h₁
   have h₂ : IsIso ((evPt W).map ((sigmaI W (Discrete PUnit.{u + 1})).Q.map
       (whiskerLeft (fromPUnit j.unop).op f))) :=
     ((evPt W).mapIso (@asIso _ _ _ _ _ h₁)).isIso_hom
-  rw [evPt_map_Q] at h₂
+  rw [evPt_map_Q, isIso_conj_iff] at h₂
   exact hsat _ h₂
 
 /-- **Der 2** (p. 36) for `𝔻_{ℳ,Σ}` when `Σ` is saturated (p. 36) and every `Σ_I` admits a

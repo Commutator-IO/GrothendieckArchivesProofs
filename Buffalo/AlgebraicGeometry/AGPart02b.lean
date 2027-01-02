@@ -538,9 +538,11 @@ theorem prop_28019 {K A : Type u} [Field K] [CommRing A] [Algebra K A] :
   refine ⟨fun u v huv => ?_, ?_⟩
   · ext a
     have h1 : a - algebraMap K A (u a) ∈ RingHom.ker u.toRingHom := by
-      rw [RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes, sub_eq_zero]; rfl
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
+        sub_eq_zero]; rfl
     simp only at huv
-    rw [huv, RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes, sub_eq_zero] at h1
+    rw [huv, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+      AlgHom.commutes, sub_eq_zero] at h1
     exact h1.symm
   · ext M
     constructor
@@ -551,14 +553,16 @@ theorem prop_28019 {K A : Type u} [Field K] [CommRing A] [Algebra K A] :
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
       refine ⟨u a, ?_⟩
       rw [IsScalarTower.algebraMap_apply K A (A ⧸ RingHom.ker u.toRingHom),
-        Ideal.Quotient.algebraMap_eq, Ideal.Quotient.eq, RingHom.mem_ker, AlgHom.coe_toRingHom,
+        Ideal.Quotient.algebraMap_eq, Ideal.Quotient.eq, RingHom.mem_ker, AlgHom.toRingHom_eq_coe,
+        AlgHom.coe_toRingHom,
         map_sub, AlgHom.commutes, sub_eq_zero]
       rfl
     · rintro ⟨hM, hb⟩
       let e := (AlgEquiv.ofBijective (Algebra.ofId K (A ⧸ M)) hb).symm
       refine ⟨e.toAlgHom.comp (Ideal.Quotient.mkₐ K M), ?_⟩
       ext a
-      simp only [RingHom.mem_ker, AlgHom.coe_toRingHom, AlgHom.coe_comp, Function.comp_apply,
+      simp only [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, AlgHom.coe_comp,
+        Function.comp_apply,
         Ideal.Quotient.mkₐ_eq_mk]
       change e (Ideal.Quotient.mk M a) = 0 ↔ _
       rw [map_eq_zero_iff e e.injective, Ideal.Quotient.eq_zero_iff_mem]

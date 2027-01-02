@@ -167,8 +167,8 @@ theorem isExtendedAt_of_isColimit (G : E ⥤ F) {J : Type u₄} [Category.{v₄}
       ι :=
         { app g := s.ι.app (CostructuredArrow.mk (g.hom ≫ c.ι.app j))
           naturality g g' φ :=
-            s.ι.naturality (CostructuredArrow.homMk (f := CostructuredArrow.mk (g.hom ≫ c.ι.app j))
-              (f' := CostructuredArrow.mk (g'.hom ≫ c.ι.app j)) φ.left (by simp)) } }
+            s.ι.naturality (CostructuredArrow.homMk (f' := CostructuredArrow.mk (g.hom ≫ c.ι.app j))
+              (f := CostructuredArrow.mk (g'.hom ≫ c.ι.app j)) φ.left (by simp)) } }
   have hr (s : Cocone (CostructuredArrow.proj i c.pt ⋙ i ⋙ G)) (j : J) (X : C)
       (g : i.obj X ⟶ K.obj j) :
       G.map g ≫ (h' j).desc (r s j) = s.ι.app (CostructuredArrow.mk (g ≫ c.ι.app j)) := by
@@ -260,8 +260,8 @@ theorem hasPointwiseAt_of_isColimit (A : C ⥤ F) {J : Type u₄} [Category.{v�
             rw [hy] at e1
             rw [← h1] at e2
             have := colimit.w (CostructuredArrow.proj i (K.obj j) ⋙ A)
-              (CostructuredArrow.homMk (f := CostructuredArrow.mk (i.map φ.left ≫ y))
-                (f' := CostructuredArrow.mk y) φ.left rfl)
+              (CostructuredArrow.homMk (f' := CostructuredArrow.mk (i.map φ.left ≫ y))
+                (f := CostructuredArrow.mk y) φ.left rfl)
             dsimp only [Functor.comp_obj, Functor.comp_map, CostructuredArrow.proj_map,
               Functor.const_obj_obj, Functor.const_obj_map, CostructuredArrow.proj_obj] at this ⊢
             rw [e1, e2, Category.comp_id]
@@ -274,8 +274,8 @@ theorem hasPointwiseAt_of_isColimit (A : C ⥤ F) {J : Type u₄} [Category.{v�
       ι :=
         { app g := s.ι.app (CostructuredArrow.mk (g.hom ≫ c.ι.app j))
           naturality g g' φ :=
-            s.ι.naturality (CostructuredArrow.homMk (f := CostructuredArrow.mk (g.hom ≫ c.ι.app j))
-              (f' := CostructuredArrow.mk (g'.hom ≫ c.ι.app j)) φ.left (by simp)) } }
+            s.ι.naturality (CostructuredArrow.homMk (f' := CostructuredArrow.mk (g.hom ≫ c.ι.app j))
+              (f := CostructuredArrow.mk (g'.hom ≫ c.ι.app j)) φ.left (by simp)) } }
   let q (s : Cocone (CostructuredArrow.proj i c.pt ⋙ A)) : Cocone D :=
     { pt := s.pt
       ι :=

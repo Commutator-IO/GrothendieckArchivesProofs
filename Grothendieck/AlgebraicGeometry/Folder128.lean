@@ -295,7 +295,8 @@ theorem isEquivalenceIdeal_ker :
   refl := le_rfl
   symm t ht := mem_ker_algHom.2 <| (LinearMap.mul'_comm (R := k) t).trans ht
   trans := by
-    rw [show RingHom.ker _ = _ from (KaehlerDifferential.span_range_eq_ideal k A).symm,
+    rw [show RingHom.ker (Algebra.TensorProduct.lmul' k : A ⊗[k] A →ₐ[k] A).toRingHom = _ from
+        (KaehlerDifferential.span_range_eq_ideal k A).symm,
       Ideal.map_span, Ideal.span_le]
     rintro _ ⟨_, ⟨s, rfl⟩, rfl⟩
     change p13 k A ((1 : A) ⊗ₜ[k] s - s ⊗ₜ 1) ∈ _
@@ -392,6 +393,7 @@ lemma sub_delta_phi_mem (χ : A →ₐ[k] k) {f : A ⊗[k] A} (hf : f ∈ diag k
     convert add_mem hx hy using 1; simp only [map_add]; abel
   | smul a x hx' hx =>
     have hxD : x ∈ (diag k A).restrictScalars A := by
+      change x ∈ (KaehlerDifferential.ideal k A).restrictScalars A
       rw [← KaehlerDifferential.submodule_span_range_eq_ideal]; exact hx'
     have h1 : (a - algebraMap k A (χ a)) • x ∈
         RingHom.ker χ.toRingHom • (diag k A).restrictScalars A :=
@@ -512,6 +514,7 @@ theorem finrank_le_two [Module.Finite k A]
     refine le_of_forall_le_sup_smul (IsNoetherian.noetherian _) fun m hm => ?_
     obtain ⟨χ, rfl⟩ := hres m hm
     intro t ht
+    change t ∈ (KaehlerDifferential.ideal k A).restrictScalars A at ht
     rw [← KaehlerDifferential.submodule_span_range_eq_ideal] at ht
     refine (Submodule.span_le.2 ?_) ht
     rintro _ ⟨x, rfl⟩
@@ -1850,6 +1853,7 @@ lemma exists_sub_dl_mem (χ : B →ₐ[A] A ⧸ 𝔪) {t : B ⊗[A] B} (ht : t �
   | smul a x hx' hx =>
     obtain ⟨s, hs⟩ := hx
     have hxD : x ∈ (diag A B).restrictScalars B := by
+      change x ∈ (KaehlerDifferential.ideal A B).restrictScalars B
       rw [← KaehlerDifferential.submodule_span_range_eq_ideal]; exact hx'
     obtain ⟨c, hc⟩ := Ideal.Quotient.mk_surjective (χ a)
     have hn : a - algebraMap A B c ∈ RingHom.ker χ.toRingHom := by
@@ -1980,8 +1984,8 @@ theorem finrank_le_two_or [𝔪.IsMaximal] [Module.Finite A B] [IsNoetherianRing
       exact Ideal.mem_span_singleton'.2 ⟨_, e⟩
   -- so `δ(x) ∈ J + 𝔫 Δ` for every `x`
   intro t ht
-  rw [Submodule.restrictScalars_mem, ← Submodule.restrictScalars_mem B,
-    ← KaehlerDifferential.submodule_span_range_eq_ideal] at ht
+  change t ∈ (KaehlerDifferential.ideal A B).restrictScalars B at ht
+  rw [← KaehlerDifferential.submodule_span_range_eq_ideal] at ht
   refine (Submodule.span_le.2 ?_) ht
   rintro _ ⟨x, rfl⟩
   obtain ⟨f, hf, e⟩ := hfib (Ideal.Quotient.mk _ x - algebraMap (A ⧸ 𝔪) _ (χ x))
@@ -2197,7 +2201,8 @@ lemma ker_theta_le {t : B ⊗[A] B} (ht : theta 𝔪 t = 0) :
       (Ideal.Quotient.mkₐ A (𝔪.map (algebraMap A B))) t = 0 :=
     (Algebra.TensorProduct.equivOfCompatibleSMul (A ⧸ 𝔪) A A _ _).injective (by
       rw [map_zero]; exact ht)
-  rw [← mem_ker_algHom, Algebra.TensorProduct.map_ker _ _ Ideal.Quotient.mk_surjective
+  rw [← mem_ker_algHom, AlgHom.toRingHom_eq_coe,
+    Algebra.TensorProduct.map_ker _ _ Ideal.Quotient.mk_surjective
     Ideal.Quotient.mk_surjective] at h0
   have hIK (f : B →ₐ[A] B ⊗[A] B) :
       𝔪.map (algebraMap A B) ≤ (𝔪.map (algebraMap A (B ⊗[A] B))).comap f.toRingHom :=
@@ -2267,7 +2272,7 @@ lemma isEquivalenceIdeal_map {J : Ideal (B ⊗[A] B)} (hJ : IsEquivIdeal J) :
   symm t ht := by
     obtain ⟨j, hj, rfl⟩ := (Ideal.mem_map_iff_of_surjective (theta 𝔪).toRingHom
       (theta_surjective 𝔪)).1 ht
-    rw [← theta_comm]
+    rw [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, ← theta_comm]
     exact Ideal.mem_map_of_mem _ (hJ.symm j hj)
   trans := by
     rw [Ideal.map_le_iff_le_comap, Ideal.map_le_iff_le_comap]
@@ -2321,7 +2326,8 @@ theorem eq_bot_of_length_eq_one [Module.Finite A B] [IsNoetherianRing A]
       rw [hD0, theta_dl]; exact Colength.delta_mem _
     obtain ⟨j, hj, e⟩ := (Ideal.mem_map_iff_of_surjective (theta 𝔪).toRingHom
       (theta_surjective 𝔪)).1 hzJ
-    have := eq_zero_of_theta 𝔪 hI (sub_mem (hJ.refl hj) (dl_mem z)) (by rw [map_sub, e, sub_self])
+    have := eq_zero_of_theta 𝔪 hI (sub_mem (hJ.refl hj) (dl_mem z))
+      (by rw [map_sub]; exact sub_eq_zero.2 e)
     rw [sub_eq_zero] at this
     exact (hz (hexact z (this ▸ hj))).elim
 
@@ -2439,7 +2445,8 @@ theorem prop1_i (e : (B ⧸ LinearMap.range (Algebra.linearMap A B)) ≃ₗ[A] A
       rw [hD0, mem_ker_algHom, theta_lmul, (mem_ker_algHom).1 hd, map_zero]
     obtain ⟨j, hj, hjd⟩ := (Ideal.mem_map_iff_of_surjective (theta 𝔪).toRingHom
       (theta_surjective 𝔪)).1 hdJ
-    have := eq_zero_of_theta 𝔪 hI (sub_mem hd (hJ.refl hj)) (by rw [map_sub, hjd, sub_self])
+    have := eq_zero_of_theta 𝔪 hI (sub_mem hd (hJ.refl hj)) (by
+      rw [map_sub]; exact sub_eq_zero.2 hjd.symm)
     rw [sub_eq_zero] at this
     exact this ▸ hj
 

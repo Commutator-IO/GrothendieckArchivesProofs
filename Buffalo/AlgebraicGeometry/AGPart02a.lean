@@ -346,7 +346,8 @@ theorem prop_19491_ker {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [A
     have hle : Ideal.span (Set.range fun x => u x - v x) ≤
         RingHom.ker (pt k w).toRingHom := Ideal.span_le.2 (by
       rintro _ ⟨x, rfl⟩
-      rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, sub_eq_zero]
+      rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+        sub_eq_zero]
       exact DFunLike.congr_fun hw x)
     exact hle hf
 

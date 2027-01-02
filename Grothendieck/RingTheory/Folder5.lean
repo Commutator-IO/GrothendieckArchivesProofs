@@ -313,14 +313,16 @@ noncomputable def psi0 : MvPolynomial (Fin (ν + 1)) W →ₐ[W] Bν p ν K :=
   MvPolynomial.aeval (R := W) (S₁ := Bν p ν K) fun i : Fin (ν + 1) =>
     (algebraMap (K) (Bν p ν K) (cf p K (i : ℕ)) : Bν p ν K) * xb p ν K ^ (p ^ (i : ℕ))
 
-theorem rel_le_ker : rel W p ν ≤ RingHom.ker (psi0 W p ν K) := by
+theorem rel_le_ker : rel W p ν ≤ RingHom.ker (RingHomClass.toRingHom (psi0 W p ν K)) := by
   rw [rel, Ideal.span_le]
   rintro _ (⟨i, rfl⟩ | rfl)
-  · simp only [SetLike.mem_coe, RingHom.mem_ker, map_sub, map_mul, map_pow, map_natCast,
+  · simp only [SetLike.mem_coe, RingHom.mem_ker, RingHom.coe_coe, map_sub, map_mul, map_pow,
+      map_natCast,
       psi0, aeval_X, Fin.val_castSucc, Fin.val_succ]
     rw [mul_pow, ← pow_mul, ← _root_.pow_succ, ← map_pow, cf_pow, map_mul, map_natCast]
     ring
-  · simp only [SetLike.mem_coe, RingHom.mem_ker, map_pow, psi0, aeval_X, Fin.val_last]
+  · simp only [SetLike.mem_coe, RingHom.mem_ker, RingHom.coe_coe, map_pow, psi0, aeval_X,
+      Fin.val_last]
     rw [mul_pow, ← pow_mul, ← _root_.pow_succ, xb_pow_eq_zero p ν K le_rfl, mul_zero]
 
 /-- `ψ : A^{(ν)} → K[X]/(X^{p^{ν+1}})`. -/
@@ -479,7 +481,8 @@ theorem ratDP_xb_eq_zero {J : Ideal (Bν p ν K)} (hx : xb p ν K ∈ J) {k : �
   rw [DividedPowers.RatAlgebra.dpow_apply, ite_eq_left hx, xb_pow_eq_zero p ν K hk, mul_zero]
 
 theorem xb_mem_map : xb p ν K ∈ (Ibar W p ν).map (psi W p ν K) := by
-  simpa [psi_Lam_zero] using Ideal.mem_map_of_mem (psi W p ν K) (Lam_mem_Ibar W p ν 0)
+  have h := Ideal.mem_map_of_mem (RingHomClass.toRingHom (psi W p ν K)) (Lam_mem_Ibar W p ν 0)
+  rwa [RingHom.coe_coe, psi_Lam_zero] at h
 
 theorem psi_Lam_eq_dpow (i : Fin (ν + 1)) :
     psi W p ν K (Lam W p ν i) =
@@ -713,13 +716,15 @@ omit [IsDomain W] [CharZero W] [Fact p.Prime] in
 include hpI hnil in
 theorem rel_le_ker_lift :
     rel W p ν ≤
-      RingHom.ker (aeval (R := W) fun i : Fin (ν + 1) => hI.dpow (p ^ (i : ℕ)) (p : T)) := by
+      RingHom.ker (RingHomClass.toRingHom
+        (aeval (R := W) fun i : Fin (ν + 1) => hI.dpow (p ^ (i : ℕ)) (p : T))) := by
   rw [rel, Ideal.span_le]
   rintro _ (⟨i, rfl⟩ | rfl)
-  · simp only [SetLike.mem_coe, RingHom.mem_ker, map_sub, map_mul, map_pow, map_natCast,
+  · simp only [SetLike.mem_coe, RingHom.mem_ker, RingHom.coe_coe, map_sub, map_mul, map_pow,
+      map_natCast,
       aeval_X, Fin.val_castSucc, Fin.val_succ]
     rw [dpow_pow_eq_q hI hpI, sub_self]
-  · simp only [SetLike.mem_coe, RingHom.mem_ker, map_pow, aeval_X, Fin.val_last]
+  · simp only [SetLike.mem_coe, RingHom.mem_ker, RingHom.coe_coe, map_pow, aeval_X, Fin.val_last]
     rw [dpow_pow_eq_q hI hpI, hnil _ le_rfl, mul_zero]
 
 /-- `Λᵢ ↦ γ_{p^i}(p)` on `A^{(ν)}`. -/
@@ -734,9 +739,11 @@ theorem lift1_Lam (i : Fin (ν + 1)) :
   rw [aeval_X]
 
 omit [IsDomain W] [CharZero W] [Fact p.Prime] in
-theorem Kp_le_ker_lift1 : Kp W p ν ≤ RingHom.ker (lift1 W p ν hI hpI hnil) := by
-  rw [Kp, Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, RingHom.mem_ker, map_sub,
-    lift1_Lam, map_natCast, Fin.val_zero, pow_zero, hI.dpow_one hpI, sub_self]
+theorem Kp_le_ker_lift1 :
+    Kp W p ν ≤ RingHom.ker (RingHomClass.toRingHom (lift1 W p ν hI hpI hnil)) := by
+  rw [Kp, Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, RingHom.mem_ker,
+    RingHom.coe_coe, map_sub, lift1_Lam, map_natCast, Fin.val_zero, pow_zero,
+    hI.dpow_one hpI, sub_self]
 
 /-- The `W`-algebra map `W^{(ν)} → T`, `Λᵢ ↦ γ_{p^i}(p)`. -/
 noncomputable def lift : Wν W p ν →ₐ[W] T :=

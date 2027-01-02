@@ -217,8 +217,9 @@ theorem cpt_ne : cpt (AlgHom.id ℝ ℂ) ≠ cpt Complex.conjAe.toAlgHom := by
   intro h
   have h' := congrArg (fun p : PrimeSpectrum (ℂ ⊗[ℝ] ℂ) =>
     (Complex.I ⊗ₜ[ℝ] (1 : ℂ) - (1 : ℂ) ⊗ₜ Complex.I) ∈ p.asIdeal) h
-  simp only [cpt, RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub,
-    Algebra.TensorProduct.productMap_apply_tmul, AlgHom.id_apply, map_one, mul_one, one_mul, sub_self, eq_iff_iff, true_iff] at h'
+  simp only [cpt, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+    Algebra.TensorProduct.productMap_apply_tmul, AlgHom.id_apply, map_one,
+    mul_one, one_mul, sub_self, eq_iff_iff, true_iff] at h'
   simp [Complex.ext_iff] at h'
 
 /-- 51wmmpHand0-33240 (9:14:00) [prop] Over a field `K`, `Spec(A ⊗_K B) → Spec A × Spec B` is

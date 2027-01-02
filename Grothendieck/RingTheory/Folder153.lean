@@ -148,7 +148,7 @@ theorem mem_range_rTensor (f : N →ₗ[R] P) (t : P ⊗[R] M) :
     ext j
     rw [Finsupp.mapRange_apply, sum_apply]
     simp_rw [Finsupp.single_apply]
-    rw [Finset.sum_ite_eq']
+    rw [Finset.sum_ite_eq]
     split_ifs with hj
     · exact hg j
     · exact (map_zero f).trans (Finsupp.notMem_support_iff.mp hj).symm

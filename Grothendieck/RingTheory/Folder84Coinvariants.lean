@@ -121,7 +121,7 @@ lemma exists_form [Module.Projective R L] {b : L} {m : Ideal R}
     rfl
   rw [hb]
   exact Submodule.sum_mem _ fun i _ =>
-    Submodule.smul_mem_smul (hf ((FunLike.evalLinearMap _ _ i) ∘ₗ s)) trivial
+    Submodule.smul_mem_smul (hf ((FunLike.evalLinearMap R (L →₀ R) i) ∘ₗ s)) trivial
 
 /-- For `L` projective of finite type with a non-zero fibre at `𝔪`, a generator of the fibre is a
 basis of `L` near `𝔪`. -/
@@ -253,7 +253,7 @@ lemma exists_form_quot (K : Submodule R L) (m : Ideal R) [hm : m.IsMaximal]
   let : Field (R ⧸ m) := Ideal.Quotient.field m
   let : Module (R ⧸ m) (L ⧸ K) := ht.module
   have : IsScalarTower R (R ⧸ m) (L ⧸ K) := ht.isScalarTower
-  obtain ⟨y, -, hy⟩ := SetLike.exists_mem_notMem_of_lt (lt_top_iff_ne_top.2 h)
+  obtain ⟨y, -, hy⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.2 h)
   have hy0 : K.mkQ y ≠ 0 := fun h0 => hy ((Submodule.Quotient.mk_eq_zero K).1 h0)
   obtain ⟨g, hg⟩ : ∃ g : Module.Dual (R ⧸ m) (L ⧸ K), g (K.mkQ y) ≠ 0 := by
     by_contra! hc

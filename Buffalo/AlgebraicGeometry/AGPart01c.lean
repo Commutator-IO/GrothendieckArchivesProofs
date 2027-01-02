@@ -189,7 +189,8 @@ def prop_13847 {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [Algebra k
     have : Ideal.span (Set.range fun x => u x - v x) ≤
         RingHom.ker w.val.toRingHom := Ideal.span_le.2 (by
       rintro _ ⟨x, rfl⟩
-      rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, sub_eq_zero]
+      rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+        sub_eq_zero]
       exact DFunLike.congr_fun w.property x)
     exact this ha
   left_inv f := Ideal.Quotient.algHom_ext _ (AlgHom.ext fun _ => rfl)
@@ -299,17 +300,19 @@ theorem kills_iff {A B : Type u} [CommRing A] [Algebra k A] [CommRing B] [Algebr
   · intro h
     ext b
     have hb : b - algebraMap k B (ε b) ∈ RingHom.ker ε.toRingHom := by
-      rw [RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
         Algebra.algebraMap_self, RingHom.id_apply, sub_self]
     have := h _ (Ideal.mem_map_of_mem φ.toRingHom hb)
-    rw [AlgHom.coe_toRingHom, map_sub, map_sub, AlgHom.commutes, AlgHom.commutes,
+    rw [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, map_sub, AlgHom.commutes,
+      AlgHom.commutes,
       sub_eq_zero] at this
     exact this
   · intro h a ha
     have hle : (RingHom.ker ε.toRingHom).map φ.toRingHom ≤ RingHom.ker g.toRingHom := by
       rw [Ideal.map_le_iff_le_comap]
       intro b hb
-      rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.coe_toRingHom, AlgHom.coe_toRingHom]
+      rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.toRingHom_eq_coe,
+      AlgHom.coe_toRingHom, AlgHom.coe_toRingHom]
       have := DFunLike.congr_fun h b
       simp only [AlgHom.comp_apply] at this
       rw [this, show ε b = 0 from hb, map_zero]

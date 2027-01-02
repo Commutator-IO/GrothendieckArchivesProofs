@@ -314,7 +314,8 @@ theorem rightOp_mul {X : WithConv (A →ₗ[k] k)} (hX : X ∈ lieDist (k := k) 
   exact this
 
 theorem sub_counit_mem (a : A) : a - algebraMap k A (counit a) ∈ augIdeal k A := by
-  rw [RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes, Bialgebra.counitAlgHom_apply,
+  rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
+    Bialgebra.counitAlgHom_apply,
     Algebra.algebraMap_self, RingHom.id_apply, sub_self]
 
 variable (k A) in

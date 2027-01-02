@@ -2515,7 +2515,8 @@ theorem compr_self (T : E →ₗ[ℂ] F) (n : ℕ) :
   · subst hij
     by_cases h : (i : ℕ) < n <;> simp [h, inner_fvec_apply_ebasis]
   · by_cases h1 : (i : ℕ) < n <;> by_cases h2 : (j : ℕ) < n <;>
-      simp [h1, h2, hij, apply_ebasis_eq, inner_fvec_of_ne T hij]
+      simp [h1, h2, hij, apply_ebasis_eq, -Complex.coe_smul, inner_smul_right,
+        inner_fvec_of_ne T hij]
 
 /-- `σ_n^m(T) ≤ Re α_m(compr T T n)` (in fact equal). -/
 theorem sigma_le_alpha_compr (T : E →ₗ[ℂ] F) (n m : ℕ) :
@@ -2556,7 +2557,7 @@ theorem sigma_system (u v : E →ₗ[ℂ] F) (n m : ℕ) :
     rw [conjTranspose_fromRows_eq_fromCols_conjTranspose, fromCols_mul_fromRows, ← compr_eq,
       ← compr_eq]
     ext i j
-    simp [compr, T]
+    simp [compr, T, inner_add_right]
   have hxs : ∀ j : Fin (finrank ℂ E), n ≤ j → xs T n j = 0 := fun j hj => by
     simp [xs, not_lt.2 hj]
   have hys : ∀ j : Fin (finrank ℂ E), n ≤ j → ys T n j = 0 := fun j hj => by
@@ -2818,15 +2819,16 @@ theorem norm_alpha_comp_le (u : E →ₗ[ℂ] F) {w : F →ₗ[ℂ] E} (hw : ∀
     simp [w']
   have hC : N * D = cmat (fun j => t j • ebasis w' j) (fun i => t i • fvec w' i) u := by
     ext i j
-    simp [N, D, cmat, t]
+    simp only [N, D, cmat, mul_diagonal, of_apply, map_smul, inner_smul_left, inner_smul_right, t,
+      Complex.conj_ofReal]
     ring
   rw [alpha_toMatrix_eq b (ebasis w').toBasis, hM, alpha_mul_comm, hC]
   refine norm_alpha_cmat_le u _ _ (fun k l h => ?_) (fun k => ?_) (fun k l h => ?_) (fun k => ?_)
     n (fun j hj => by simp [ht0 j hj]) (fun j hj => by simp [ht0 j hj]) m
-  · simp [inner_ebasis_of_ne w' h]
+  · rw [inner_smul_left, inner_smul_right, inner_ebasis_of_ne w' h, mul_zero, mul_zero]
   · rw [norm_smul]; exact (mul_le_of_le_one_right (norm_nonneg _)
       (norm_ebasis_le w' k)).trans (ht1 k)
-  · simp [inner_fvec_of_ne w' h]
+  · rw [inner_smul_left, inner_smul_right, inner_fvec_of_ne w' h, mul_zero, mul_zero]
   · rw [norm_smul]; exact (mul_le_of_le_one_right (norm_nonneg _) (norm_fvec_le w' k)).trans (ht1 k)
 
 /-- The contraction `w₀ = ∑_{j<n} e_j ⟨f_j, ·⟩` of rank `≤ n` that attains Prop. 3. -/
@@ -2835,7 +2837,7 @@ noncomputable def wmax (u : E →ₗ[ℂ] F) (n : ℕ) : F →ₗ[ℂ] E :=
 
 theorem inner_ebasis_wmax (u : E →ₗ[ℂ] F) (n : ℕ) (i : Fin (finrank ℂ E)) (z : F) :
     ⟪ebasis u i, wmax u n z⟫_ℂ = ⟪ys u n i, z⟫_ℂ := by
-  simp [wmax, orthonormal_iff_ite.1 (ebasis u).orthonormal]
+  simp [wmax, inner_sum, inner_smul_right, orthonormal_iff_ite.1 (ebasis u).orthonormal]
 
 theorem norm_wmax_apply_le (u : E →ₗ[ℂ] F) (n : ℕ) (z : F) : ‖wmax u n z‖ ≤ ‖z‖ := by
   refine pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero |>.1 ?_

@@ -1179,7 +1179,8 @@ lemma isBasisFam_of_tri {m : ℕ} (b : Basis (Fin m) k M) (v : Fin m → M)
 
 lemma single_apply_fin {m : ℕ} (i j : Fin m) (c : k) :
     Finsupp.single i c j = if (i : ℕ) = j then c else 0 := by
-  simp [Finsupp.single_apply, Fin.ext_iff]
+  rw [Finsupp.single_apply]
+  exact if_congr (eq_comm.trans Fin.ext_iff) rfl rfl
 
 /-- (B̄) ⇒ (Ā). -/
 theorem condA_of_condB {n : ℕ} (hB : CondB n a a' s0) : CondA n a a' s0 := by
@@ -1822,6 +1823,7 @@ theorem surjective_of_strict [Module.IsReflexive k M]
       show a' j = (b j : Module.Dual k M) by simp [b, Basis.span_apply],
       Submodule.projectionOnto_apply_left, Basis.coord_apply, Basis.repr_self,
       Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   exact fun y => ⟨∑ i, y i • x i, funext fun j => by simp [hx]⟩
 
 /-- **Local existence of the start vector, with the page's « strictement libre »**: over a

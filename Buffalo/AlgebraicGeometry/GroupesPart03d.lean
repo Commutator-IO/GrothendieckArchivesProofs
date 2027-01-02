@@ -312,7 +312,7 @@ theorem eq_top_of_separates {X : Type*} [TopologicalSpace X] [CompactSpace X]
     refine Finset.prod_eq_zero hx ?_
     have hxz' : q x z = 1 := hxz
     change (1 - q x) z = 0
-    rw [lc_sub, hxz', LocallyConstant.one_apply, sub_self]
+    rw [lc_sub, hxz', one_apply, sub_self]
   have h4 : ∀ x, f * q x = f x • q x := by
     intro x
     refine LocallyConstant.ext fun z ↦ ?_
@@ -365,8 +365,8 @@ theorem exists_eval {X : Type*} [TopologicalSpace X] [CompactSpace X]
     refine Finset.prod_eq_zero hx ?_
     have hxz' : g x z ≠ 0 := hxz
     change (1 - g x * (g x)⁻¹) z = 0
-    rw [lc_sub, LocallyConstant.mul_apply, LocallyConstant.inv_apply, mul_inv_cancel₀ hxz',
-      LocallyConstant.one_apply, sub_self]
+    rw [lc_sub, mul_apply, inv_apply, mul_inv_cancel₀ hxz',
+      one_apply, sub_self]
   have h4 := congrArg φ h3
   rw [map_prod, map_zero, Finset.prod_eq_one] at h4
   · exact one_ne_zero h4
@@ -641,16 +641,17 @@ compact totally disconnected space `X` is `X`. -/
 @[buffalo "3ULFIl_2Wis-8556"]
 noncomputable def specHomeo : X ≃ₜ PrimeSpectrum (LocallyConstant X K) :=
   Equiv.toHomeomorphOfContinuousOpen
-    (Equiv.ofBijective (fun x ↦ ⟨RingHom.ker (FunLike.evalRingHom _ x :
+    (Equiv.ofBijective (fun x ↦ ⟨RingHom.ker (FunLike.evalRingHom (LocallyConstant X K) x :
         LocallyConstant X K →+* K), RingHom.ker_isPrime _⟩)
       ⟨fun x y h ↦ by
         by_contra hne
         obtain ⟨f, hf⟩ := exists_separating (K := K) hne
         have h1 : f - algebraMap K _ (f x) ∈
-            RingHom.ker (FunLike.evalRingHom _ x : LocallyConstant X K →+* K) :=
+            RingHom.ker (FunLike.evalRingHom (LocallyConstant X K) x : LocallyConstant X K →+* K) :=
           sub_self (f x)
-        rw [show RingHom.ker (FunLike.evalRingHom _ x : LocallyConstant X K →+* K) =
-          RingHom.ker (FunLike.evalRingHom _ y : LocallyConstant X K →+* K) from
+        rw [show RingHom.ker
+            (FunLike.evalRingHom (LocallyConstant X K) x : LocallyConstant X K →+* K) =
+          RingHom.ker (FunLike.evalRingHom (LocallyConstant X K) y : LocallyConstant X K →+* K) from
             congrArg PrimeSpectrum.asIdeal h] at h1
         exact hf (sub_eq_zero.mp h1).symm, fun P ↦ by
         obtain ⟨x, hx⟩ := exists_prime_eq K X P

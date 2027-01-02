@@ -1017,7 +1017,8 @@ theorem venkenRel_le_ker_lmul :
     venkenRel K ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := B K)).toRingHom := by
   rw [venkenRel, Ideal.span_le]
   rintro _ (rfl | rfl | rfl | rfl | rfl | rfl) <;>
-    simp only [SetLike.mem_coe, RingHom.mem_ker, AlgHom.coe_toRingHom, diag_apply, map_sub,
+    simp only [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
+      diag_apply, map_sub,
       Algebra.TensorProduct.lmul'_apply_tmul, mul_one, one_mul, sub_self]
   rw [m_eq, x_eq, y_eq, w_eq, monB_mul K (by norm_num) (by norm_num),
     monB_mul K (by decide) (by norm_num), monB_mul K (by decide) (by norm_num)]
@@ -1258,7 +1259,7 @@ theorem map_p₁₃_le :
     rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
     exacts [⟨0, by norm_num, rfl⟩, ⟨1, by norm_num, rfl⟩, ⟨2, by norm_num, rfl⟩,
       ⟨3, by norm_num, rfl⟩, ⟨4, by norm_num, rfl⟩, ⟨5, by norm_num, rfl⟩]
-  rw [Ideal.mem_comap, AlgHom.coe_toRingHom, p₁₃_interp]
+  rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, p₁₃_interp]
   exact mem_sup_of_check K (trans_check i hi)
 
 /-! ### Summary -/

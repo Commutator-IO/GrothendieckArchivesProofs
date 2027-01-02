@@ -326,7 +326,7 @@ theorem mul_eq_constMul : μ[constOver M S] = constMul :=
     refine indexOf_injective (LocallyConstant.ext fun x ↦ ?_)
     have := indexOf_mul (constPt m) (constPt n : 𝟙_ (Over S) ⟶ constOver M S)
     rw [Hom.mul_def] at this
-    rw [this, LocallyConstant.mul_apply, indexOf_constPt, indexOf_constPt, indexOf_constPt]
+    rw [this, mul_apply, indexOf_constPt, indexOf_constPt, indexOf_constPt]
 
 /-- _lTf_L0yvrU-29781 (8:16:21) [prop] For a group scheme `X` over `S`, a morphism `M_S → X` is a
 homomorphism if and only if the map `M → X(S)` is. -/

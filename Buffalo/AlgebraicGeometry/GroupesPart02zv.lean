@@ -159,7 +159,7 @@ theorem isReduced_of_isAlgClosed [HopfAlgebra k A] [CharZero k] [IsAlgClosed k]
       IsAlgClosed.algebraMap_bijective_of_isIntegral
     refine ⟨e.symm.toAlgHom.comp (Ideal.Quotient.mkₐ k m), ?_⟩
     ext a
-    simp only [RingHom.mem_ker, AlgHom.coe_toRingHom, AlgHom.comp_apply]
+    simp only [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, AlgHom.comp_apply]
     exact (EmbeddingLike.map_eq_zero_iff (f := e.symm)).trans Ideal.Quotient.eq_zero_iff_mem
   let g' : A →ₐ[k] k := g.comp (HopfAlgebra.antipodeAlgHom k A)
   have hgg : (toConv g'.toLinearMap * toConv g.toLinearMap : WithConv (A →ₗ[k] k)) = 1 := by

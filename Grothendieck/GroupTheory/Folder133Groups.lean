@@ -197,7 +197,7 @@ theorem fibre_product_of_two_normal (N N' : Subgroup G) [N.Normal] [N'.Normal] :
     rw [QuotientGroup.eq] at hga hgb ⊢
     have : a⁻¹ * b = (a⁻¹ * g) * (g⁻¹ * b) := by group
     rw [this]
-    exact mul_mem (mem_sup_right (by simpa using inv_mem hga)) (mem_sup_left hgb)
+    exact mul_mem (Subgroup.mem_sup_right (by simpa using inv_mem hga)) (Subgroup.mem_sup_left hgb)
   · rw [QuotientGroup.eq, sup_comm] at h
     obtain ⟨z, hz, y, hy, hzy⟩ := mem_sup_of_normal_right.mp h
     refine ⟨a * z, ?_, ?_⟩
@@ -287,12 +287,12 @@ theorem map_eq_map_iff_of_le (N N' : Subgroup G) [N.Normal] [N'.Normal]
   constructor
   · intro h
     refine le_antisymm (fun x hx => ?_) (sup_le hD inf_le_left)
-    have hx' : x ∈ commutator G ⊔ N' := h ▸ mem_sup_left hx
+    have hx' : x ∈ commutator G ⊔ N' := h ▸ Subgroup.mem_sup_left hx
     obtain ⟨d, hd, n, hn, rfl⟩ := mem_sup_of_normal_right.mp hx'
     have hnN : n ∈ N := by
       have := mul_mem (inv_mem (hD hd)) hx
       rwa [inv_mul_cancel_left] at this
-    exact mul_mem (mem_sup_left hd) (mem_sup_right ⟨hnN, hn⟩)
+    exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right ⟨hnN, hn⟩)
   · intro h
     apply le_antisymm
     · rw [h]

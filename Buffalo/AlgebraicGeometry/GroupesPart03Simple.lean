@@ -89,7 +89,8 @@ theorem exists_functional (ε : E →ₐ[k] k) {J : Ideal E} (h1 : J ≤ RingHom
   have h0 : φ 1 = 0 := hφ (Submodule.mem_sup_right (Submodule.mem_span_singleton_self _))
   refine ⟨φ, hφa, hJ, fun x y ↦ ?_⟩
   have hm (x : E) : x - algebraMap k E (ε x) ∈ RingHom.ker ε.toRingHom := by
-    rw [RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes, Algebra.algebraMap_self,
+    rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
+      Algebra.algebraMap_self,
       RingHom.id_apply, sub_self]
   have h3 := hJ _ (h2 (pow_two (RingHom.ker ε.toRingHom) ▸ Ideal.mul_mem_mul (hm x) (hm y)))
   have h4 : (x - algebraMap k E (ε x)) * (y - algebraMap k E (ε y)) =
@@ -596,7 +597,7 @@ theorem exists_groupLike_or_primitive [IsAlgClosed k] (hA : augIdeal k A ≠ ⊥
       rw [h2, Ideal.mem_bot, sub_eq_zero] at h3
       have h4 : s a = s 1 * counit (R := k) a := congrArg (fun u : E ↦ u.ofConv a) h3
       rw [h4, show counit (R := k) a = 0 from ha, mul_zero])
-    obtain ⟨x, hx, hx2⟩ := IsConcreteLE.not_le_iff_exists.1 hm
+    obtain ⟨x, hx, hx2⟩ := not_le_iff_exists_mem_notMem.1 hm
     obtain ⟨φ, hφ, -, hd⟩ := exists_functional ε (Ideal.pow_le_self two_ne_zero) le_rfl hx hx2
     obtain ⟨t, ht⟩ := exists_eval_dual φ
     refine ⟨t, ?_, ?_, tensor_ext fun s s' ↦ ?_⟩

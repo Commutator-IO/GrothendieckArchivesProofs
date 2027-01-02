@@ -184,7 +184,8 @@ theorem eq_zero_of_forall_form [Module.Projective k A] {Q : Type u} [AddCommGrou
     apply (finsuppScalarRight k k Q A).injective
     ext a
     rw [finsuppScalarRight_apply, map_zero, FunLike.coe_zero, Pi.zero_apply,
-      ← LinearMap.comp_apply (lTensor Q (FunLike.evalLinearMap _ _ a)), ← LinearMap.lTensor_comp]
+      ← LinearMap.comp_apply (lTensor Q (FunLike.evalLinearMap k (A →₀ k) a)),
+      ← LinearMap.lTensor_comp]
     exact h _
   have : z = (Finsupp.linearCombination k _root_.id).lTensor Q (σ.lTensor Q z) := by
     rw [← LinearMap.comp_apply (lTensor Q _), ← LinearMap.lTensor_comp, hσ, LinearMap.lTensor_id,

@@ -324,8 +324,10 @@ theorem prop_8452 {K A : Type u} [Field K] [IsAlgClosed K] [CommRing A] [Algebra
   · have hker : RingHom.ker u.toRingHom = RingHom.ker v.toRingHom := congrArg Subtype.val huv
     ext a
     have h1 : a - algebraMap K A (u a) ∈ RingHom.ker u.toRingHom := by
-      rw [RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes, sub_eq_zero]; rfl
-    rw [hker, RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes, sub_eq_zero] at h1
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
+        sub_eq_zero]; rfl
+    rw [hker, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+      AlgHom.commutes, sub_eq_zero] at h1
     exact h1.symm
   · obtain ⟨u, hu⟩ := exists_algHom_ker_eq (thm_8263 K) m
     exact ⟨u, Subtype.ext hu⟩

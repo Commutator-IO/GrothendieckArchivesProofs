@@ -200,16 +200,17 @@ theorem page44_cor_fails : ∃ u : Module.End ℚ (DualNumber ℚ),
           IsNilpotent.exp (Θ : Module.End ℚ (DualNumber ℚ)) = u := by
   refine ⟨twice, ⟨?_, twice_mul, twice_bijective⟩, ?_, not_exists_exp_eq_twice⟩
   · rw [twice_apply, snd_one, inr_zero, add_zero]
-  have hJ : Ideal.span (Set.range fun a => twice a - a) ≤ RingHom.ker (fstHom ℚ ℚ ℚ) := by
+  have hJ : Ideal.span (Set.range fun a => twice a - a) ≤
+      RingHom.ker (RingHomClass.toRingHom (fstHom ℚ ℚ ℚ)) := by
     rw [Ideal.span_le]
     rintro _ ⟨a, rfl⟩
-    rw [SetLike.mem_coe, RingHom.mem_ker, fstHom_apply]
+    rw [SetLike.mem_coe, RingHom.mem_ker, RingHom.coe_coe, fstHom_apply]
     change fst (twice a - a) = 0
     rw [twice_apply, add_sub_cancel_left, fst_inr]
-  have hK : RingHom.ker (fstHom ℚ ℚ ℚ) ^ 2 ≤ ⊥ := by
+  have hK : RingHom.ker (RingHomClass.toRingHom (fstHom ℚ ℚ ℚ)) ^ 2 ≤ ⊥ := by
     rw [pow_two, Ideal.mul_le]
     intro r hr s hs
-    rw [RingHom.mem_ker, fstHom_apply] at hr hs
+    rw [RingHom.mem_ker, RingHom.coe_coe, fstHom_apply] at hr hs
     rw [Ideal.mem_bot]
     exact mul_eq_zero_of_fst hr hs
   exact le_bot_iff.1 ((Ideal.pow_right_mono hJ 2).trans hK)

@@ -104,7 +104,7 @@ theorem det2_J_inner (a : Fin 2 → C(X, 𝕜)) (v : C(X, Sph 𝕜)) (x : X) :
 /-- **Lemma 5.1**: `v ∧ Jv = 1` for a map `v` to the sphere. -/
 theorem det2_J (v : C(X, Sph 𝕜)) : det2 (vec v) (J (vec v)) = 1 := by
   ext x
-  rw [det2_J_apply, ContinuousMap.one_apply]
+  rw [det2_J_apply, _root_.one_apply]
   have h := norm_sq_eq (v x : EuclideanSpace 𝕜 (Fin 2))
   rw [mem_sphere_zero_iff_norm.1 (v x).property] at h
   simpa [vec] using h.symm
@@ -116,7 +116,7 @@ theorem unimod_iff (a : Fin 2 → C(X, 𝕜)) : Unimod a ↔ ∀ x, ev a x ≠ 0
   constructor
   · rintro ⟨y, hy⟩ x h0
     have := congrArg (fun f : C(X, 𝕜) => f x) hy
-    simp only [det2_apply, d2, h0, ContinuousMap.one_apply] at this
+    simp only [det2_apply, d2, h0, _root_.one_apply] at this
     simp at this
   · intro h
     set hh : C(X, 𝕜) := a 0 * star (a 0) + a 1 * star (a 1)

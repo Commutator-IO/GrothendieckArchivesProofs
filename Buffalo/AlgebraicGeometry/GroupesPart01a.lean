@@ -265,13 +265,15 @@ def orthogonalGroup {n : Type} [Fintype n] [DecidableEq n] {A : Type u} [CommRin
     ext x
     have := congrArg (fun Q' : QuadraticForm A (n → A) ↦ Q' (Matrix.mulVec (h : Matrix n n A) x)) hg
     have h2 := congrArg (fun Q' : QuadraticForm A (n → A) ↦ Q' x) hh
-    simp only [QuadraticMap.comp_apply, Matrix.mulVecLin_apply] at this h2 ⊢
+    simp only [QuadraticMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+      at this h2 ⊢
     rw [Units.val_mul, ← Matrix.mulVec_mulVec, this, h2]
   inv_mem' {g} hg := by
     ext x
     have := congrArg (fun Q' : QuadraticForm A (n → A) ↦
       Q' (Matrix.mulVec ((g⁻¹ : Matrix.GeneralLinearGroup n A) : Matrix n n A) x)) hg
-    simp only [QuadraticMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec] at this ⊢
+    simp only [QuadraticMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVec_mulVec] at this ⊢
     rw [← this, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
 
 /-- Points of a localization `R[1/f]`: the points of `R` at which `f` is invertible. -/

@@ -73,7 +73,7 @@ theorem formallySmooth_outside (i : ℕ) :
       rw [map_mul, map_mul, ha, map_mul, MvPolynomial.rename_X]
       congr 1
       simp [e, Equiv.sumCompl_symm_apply_of_neg (p := fun v : Var ↦ v.1 = i) v.property]
-  exact .of_equiv (AlgEquiv.ofCommutes (f := e.toRingEquiv) he).symm
+  exact .of_equiv (AlgEquiv.ofCommutes (e.toRingEquiv) he).symm
 
 /-- A noetherian and formally smooth algebra over Nagata's ring is a regular ring. -/
 theorem isRegularRing_of_formallySmooth (B : Type u) [CommRing B] [Algebra (NagataRing k) B]

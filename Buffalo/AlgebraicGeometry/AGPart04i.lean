@@ -134,7 +134,7 @@ theorem exists_eq_C_mul {p : MvPolynomial (Fin (n + 1)) k} {r : ℕ} (hp : p ∈
         exact h2
       rw [map_add, Finsupp.degree_single] at h4
       omega
-    exact hd ((Finsupp.degree_eq_zero_iff d).1 h3).symm
+    exact hd ((Finsupp.degree_eq_zero_iff d).1 h3)
 
 /-- A global section is given on two different charts by the same constant. -/
 theorem exists_constAway {i j : Fin (n + 1)} (hij : i ≠ j) (s : Γ(projSpace k n, ⊤)) :

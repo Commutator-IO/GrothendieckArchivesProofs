@@ -239,17 +239,17 @@ theorem gluings_nonempty (P Q : Marking r) (c : ℤ) : (gluings P Q c).Nonempty 
 theorem convex_gluings (P Q : Marking r) (c : ℤ) : Convex ℝ (gluings P Q c) := by
   intro F ⟨hF1, hF2, hF3⟩ G ⟨hG1, hG2, hG3⟩ a b ha hb hab
   refine ⟨fun x y hxy => ?_, fun x => ?_, fun k => ?_⟩
-  · simp only [ContinuousMap.coe_add, ContinuousMap.coe_smul, Pi.add_apply, Pi.smul_apply,
+  · simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul]
     have h1 := hF1 hxy
     have h2 := hG1 hxy
     rcases ha.lt_or_eq with ha | ha
     · nlinarith [mul_le_mul_of_nonneg_left h2.le hb]
     · subst ha; simp only [zero_add] at hab; subst hab; simpa using h2
-  · simp only [ContinuousMap.coe_add, ContinuousMap.coe_smul, Pi.add_apply, Pi.smul_apply,
+  · simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul, hF2, hG2]
     linear_combination -hab
-  · simp only [ContinuousMap.coe_add, ContinuousMap.coe_smul, Pi.add_apply, Pi.smul_apply,
+  · simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul, hF3, hG3]
     linear_combination (Q.pt (c - k)) * hab
 
@@ -593,7 +593,7 @@ theorem sub_const_mem {f : C(UnitAddCircle, UnitAddCircle)} (hf : f ∈ circleRe
   obtain ⟨hb, F, hc, ha, hF⟩ := hf
   refine ⟨(Equiv.subRight (f 0)).bijective.comp hb, ⟨fun x => F x - F 0, by fun_prop,
     fun x y h => by simpa using ha h, fun x => ?_⟩, fun k => ?_⟩
-  · rw [ContinuousMap.sub_apply, ContinuousMap.const_apply, hF, ← AddCircle.coe_zero, hF,
+  · rw [sub_apply, ContinuousMap.const_apply, hF, ← AddCircle.coe_zero, hF,
       AddCircle.coe_sub]
   · have : ((k : ℝ) : UnitAddCircle) = ((0 : ℝ) : UnitAddCircle) := coe_eq_coe_iff.2 ⟨k, by ring⟩
     simp [Marking.std, this]

@@ -114,7 +114,8 @@ theorem exists_finite_dualBasis [Module.Projective k A] (F : Finset A) :
     ∃ (I : Finset A) (φ : A → A →ₗ[k] k), ∀ x ∈ F, ∑ a ∈ I, φ a x • a = x := by
   classical
   obtain ⟨σ, hσ⟩ := Module.projective_def'.mp (inferInstance : Module.Projective k A)
-  refine ⟨F.biUnion fun x ↦ (σ x).support, fun a ↦ FunLike.evalLinearMap _ _ a ∘ₗ σ, fun x hx ↦ ?_⟩
+  refine ⟨F.biUnion fun x ↦ (σ x).support, fun a ↦ FunLike.evalLinearMap k (A →₀ k) a ∘ₗ σ,
+    fun x hx ↦ ?_⟩
   have h : Finsupp.linearCombination k _root_.id (σ x) = x := LinearMap.congr_fun hσ x
   conv_rhs => rw [← h, Finsupp.linearCombination_apply, Finsupp.sum]
   refine (Finset.sum_subset (Finset.subset_biUnion_of_mem (fun x ↦ (σ x).support) hx)

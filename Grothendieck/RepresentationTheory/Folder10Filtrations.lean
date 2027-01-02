@@ -55,7 +55,7 @@ theorem minimal_iff_single {S : Type*} (x : S →₀ ℕ) :
     (x ≠ 0 ∧ ∀ y, y ≤ x → y ≠ 0 → y = x) ↔ ∃ σ, x = Finsupp.single σ 1 := by
   classical
   have hs : ∀ σ τ, (Finsupp.single σ 1 : S →₀ ℕ) τ = if σ = τ then 1 else 0 :=
-    fun σ τ => Finsupp.single_apply
+    fun σ τ => Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
   constructor
   · rintro ⟨hx, hmin⟩
     obtain ⟨σ, hσ⟩ := Finsupp.ne_iff.mp hx

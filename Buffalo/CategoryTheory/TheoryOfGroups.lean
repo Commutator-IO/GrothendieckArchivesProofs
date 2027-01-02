@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 public import Mathlib.CategoryTheory.Limits.Preserves.Opposites
 public import Mathlib.CategoryTheory.Limits.Types.Limits
 public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.Basic.Finite.Sigma
 import Grothendieck.Attr

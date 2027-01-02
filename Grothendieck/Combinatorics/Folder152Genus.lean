@@ -466,7 +466,7 @@ theorem exists_equiv_finRotate [Finite α] {N : ℕ} (hcard : Nat.card α = N) (
     have hall : ∀ y, y = x := fun y => ((hsc x y).eq_of_left hx).symm
     have : Fintype.card α ≤ 1 := Fintype.card_le_one_iff.mpr fun a b => by rw [hall a, hall b]
     omega
-  have hsupp : π.support = Finset.univ := by
+  have hsupp : π.supportFinset = Finset.univ := by
     ext x
     simp [Perm.mem_supportFinset_iff, hfp x]
   have hcyc : π.IsCycle := ⟨d₀, hfp d₀, fun ⦃y⦄ _ => hsc d₀ y⟩

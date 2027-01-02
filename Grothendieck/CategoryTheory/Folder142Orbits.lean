@@ -161,7 +161,7 @@ theorem exists_compatible_iff_orbit (θ : MulAut G)
       ∀ o, orbitClass G E (σ o) = classMap θ (orbitClass G E o) := by
   constructor
   · rintro ⟨t, ht, hσ⟩ o
-    induction o using Quotient.inductionOn' with
+    induction o using Quotient.inductionOn with
     | _ e =>
       rw [hσ]
       exact congrArg (Quotient.mk (conjSetoid G)) (stabilizer_compatible ht t.injective e)
@@ -249,10 +249,10 @@ theorem exists_compatible_iff_fibres (θ : MulAut G) :
       { toFun := Quotient.map' t (hmap ht)
         invFun := Quotient.map' t.symm (hmap hinv)
         left_inv := fun o => by
-          induction o using Quotient.inductionOn' with
+          induction o using Quotient.inductionOn with
           | _ e => exact congrArg Quotient.mk'' (t.symm_apply_apply e)
         right_inv := fun o => by
-          induction o using Quotient.inductionOn' with
+          induction o using Quotient.inductionOn with
           | _ e => exact congrArg Quotient.mk'' (t.apply_symm_apply e) }
     have hσ := (exists_compatible_iff_orbit θ σ).1 ⟨t, ht, fun _ => rfl⟩
     exact ⟨σ.subtypeEquiv fun o => by

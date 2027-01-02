@@ -264,7 +264,7 @@ theorem not_coboundary_of_not_symm (α : Γ → Γ → A) {x y : Γ} (h : α x y
 symmetry are all isomorphic: a symmetric 2-cocycle of a commutative group with values in a
 divisible group is a coboundary. -/
 @[montpellier "10, 130"]
-theorem exists_coboundary_of_symm [DivisibleBy A ℤ] (α : Γ → Γ → A)
+theorem exists_coboundary_of_symm [IsDivisibleBy A ℕ] (α : Γ → Γ → A)
     (hc : ∀ x y z, α x y + α (x + y) z = α x (y + z) + α y z) (hs : ∀ x y, α x y = α y x) :
     ∃ f : Γ → A, ∀ x y, α x y = f x + f y - f (x + y) := by
   have h0 (x : Γ) : α 0 x = α 0 0 := by

@@ -892,7 +892,8 @@ theorem nagataRel_le_ker_lmul :
     nagataRel K ≤ RingHom.ker (Algebra.TensorProduct.lmul' K (S := A K)).toRingHom := by
   rw [nagataRel, Ideal.span_le]
   rintro _ (rfl | rfl | rfl | rfl) <;>
-    simp only [SetLike.mem_coe, RingHom.mem_ker, AlgHom.coe_toRingHom, diag_apply, z, map_sub,
+    simp only [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
+      diag_apply, z, map_sub,
       Algebra.TensorProduct.lmul'_apply_tmul, mul_one, one_mul, sub_self]
   ring
 
@@ -1129,7 +1130,7 @@ theorem map_p₁₃_le :
   apply nagataRel_le
   intro g hg
   obtain ⟨i, hi, rfl⟩ := exists_getD hg
-  rw [Ideal.mem_comap, AlgHom.coe_toRingHom, p₁₃_interp]
+  rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, p₁₃_interp]
   exact mem_sup_of_check K (trans_check i hi)
 
 /-! ### Summary -/

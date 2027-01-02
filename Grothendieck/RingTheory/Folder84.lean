@@ -2380,7 +2380,8 @@ lemma mul_coords (a e a' e' : R) :
 /-- The reconstruction map of pages 49 to 52: `y ↦ (Tr y, γ)`, with `y = (Tr y + γ z)/2`,
 `z = 2U + b`, `z² = δ`. -/
 noncomputable def recon : QAlg b c →ₗ[R] R × R :=
-  (Algebra.trace R (QAlg b c)).prod (FunLike.evalLinearMap _ _ 1 ∘ₗ (qbasis b c).repr.toLinearMap)
+  (Algebra.trace R (QAlg b c)).prod
+    (FunLike.evalLinearMap R (Fin 2 →₀ R) 1 ∘ₗ (qbasis b c).repr.toLinearMap)
 
 lemma recon_of (a e : R) :
     recon (algebraMap R (QAlg b c) a + algebraMap R _ e * AdjoinRoot.root _) =

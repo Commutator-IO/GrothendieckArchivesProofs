@@ -149,7 +149,7 @@ lemma eq_sum_X_mul_quot {f : MvPowerSeries (Fin n) R} (hf : constantCoeff f = 0)
       rcases lt_or_gt_of_ne hi with hlt | hlt
       · exact hdi (hlow i hlt)
       · have := h2 i₀ hlt
-        simp only [Finsupp.tsub_apply, Finsupp.single_apply, hi, ↓reduceIte,
+        simp only [Finsupp.tsub_apply, Finsupp.single_apply, Ne.symm hi, ↓reduceIte,
           tsub_zero] at this
         exact Finsupp.mem_support_iff.1 hi₀.1 this
     · rfl
@@ -233,7 +233,7 @@ lemma eval_C {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) (v : V) :
     eval ha (C v) = v := (eval ha).commutes v
 
 lemma ker_le {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) :
-    ker a ≤ RingHom.ker (eval ha) :=
+    ker a ≤ RingHom.ker (RingHomClass.toRingHom (eval ha)) :=
   Ideal.span_le.2 <| by
     rintro _ ⟨i, rfl⟩
     simp [eval_X, eval_C]
@@ -260,7 +260,7 @@ lemma C_mem_pow {v : V} {N : ℕ} (hv : v ∈ maximalIdeal V ^ N) :
 
 lemma eval_mem_pow {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) {N : ℕ}
     {r : MvPowerSeries (Fin n) V} (hr : r ∈ vars V n ^ N) : eval ha r ∈ maximalIdeal V ^ N := by
-  have h := Ideal.mem_map_of_mem (eval ha) hr
+  have h := Ideal.mem_map_of_mem (RingHomClass.toRingHom (eval ha)) hr
   rw [Ideal.map_pow, vars, Ideal.map_span] at h
   refine Ideal.pow_right_mono (Ideal.span_le.2 ?_) N h
   rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
@@ -296,10 +296,11 @@ variable [IsNoetherianRing V]
 /-- The kernel of the evaluation at `a` is `(T₁ − a₁, …, Tₙ − aₙ)`. -/
 @[montpellier "100, 36–38"]
 theorem ker_eval {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) :
-    RingHom.ker (eval ha) = ker a := by
+    RingHom.ker (RingHomClass.toRingHom (eval ha)) = ker a := by
   refine le_antisymm (fun f hf => ?_) (ker_le ha)
   have := sub_C_eval_mem ha f
-  rwa [RingHom.mem_ker.1 hf, map_zero, sub_zero] at this
+  have h0 : eval ha f = 0 := RingHom.mem_ker.1 hf
+  rwa [h0, map_zero, sub_zero] at this
 
 omit [IsNoetherianRing V] in
 lemma eval_surjective {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) :
@@ -317,12 +318,13 @@ noncomputable def quotEquiv {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal 
 theorem eq_eval (φ : MvPowerSeries (Fin n) V →ₐ[V] V) (hφ : ∀ i, φ (X i) ∈ maximalIdeal V) :
     φ = eval hφ := by
   ext f
-  have hle : ker (fun i => φ (X i)) ≤ RingHom.ker φ := Ideal.span_le.2 <| by
+  have hle : ker (fun i => φ (X i)) ≤ RingHom.ker (RingHomClass.toRingHom φ) :=
+      Ideal.span_le.2 <| by
     rintro _ ⟨i, rfl⟩
-    rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, sub_eq_zero]
+    rw [SetLike.mem_coe, RingHom.mem_ker, RingHom.coe_coe, map_sub, sub_eq_zero]
     exact (φ.commutes _).symm
   have := hle (sub_C_eval_mem hφ f)
-  rw [RingHom.mem_ker, map_sub, sub_eq_zero] at this
+  rw [RingHom.mem_ker, RingHom.coe_coe, map_sub, sub_eq_zero] at this
   rw [this]
   exact (φ.commutes _).trans rfl
 
@@ -412,9 +414,9 @@ lemma eval₁_C {c : V} (hc : c ∈ maximalIdeal V) (v : V) : eval₁ hc (PowerS
   (eval₁ hc).commutes v
 
 lemma eval₁_X {c : V} (hc : c ∈ maximalIdeal V) : eval₁ hc PowerSeries.X = c := by
-  have h : PowerSeries.X - PowerSeries.C c ∈ RingHom.ker (eval₁ hc) :=
+  have h : PowerSeries.X - PowerSeries.C c ∈ RingHom.ker (RingHomClass.toRingHom (eval₁ hc)) :=
     (eval₁_eq_zero_iff hc _).2 (Ideal.mem_span_singleton_self _)
-  rw [RingHom.mem_ker, map_sub, eval₁_C, sub_eq_zero] at h
+  rw [RingHom.mem_ker, RingHom.coe_coe, map_sub, eval₁_C, sub_eq_zero] at h
   exact h
 
 /-- Evaluation at `(c, b)` is evaluation at `c` of the series `f(T₀, b)` of `V⟦T₀⟧`. -/
@@ -570,7 +572,7 @@ lemma not_isMaximal_ker {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) :
 /-- A prime strictly above `(T₁ − a₁, …, Tₙ − aₙ)` is maximal: `V` has dimension one. -/
 lemma isMaximal_of_ker_lt {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) {q : Ideal _}
     [q.IsPrime] (hq : ker a < q) : q.IsMaximal := by
-  have hk : RingHom.ker (eval ha) ≤ q := (ker_eval ha).le.trans hq.le
+  have hk : RingHom.ker (RingHomClass.toRingHom (eval ha)) ≤ q := (ker_eval ha).le.trans hq.le
   have hc : (q.map (eval ha)).comap (eval ha) = q := by
     rw [Ideal.comap_map_of_surjective _ (eval_surjective ha), ← RingHom.ker_eq_comap_bot,
       sup_eq_left.2 hk]

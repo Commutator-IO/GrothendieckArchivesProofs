@@ -316,7 +316,7 @@ theorem GB_mem (hn : 1 ≤ n) (ha : ∀ i, a i ≠ 0) (U : Submodule ℂ (Fin (2
     {y : Fin (2 * n + 1) → ℂ} (hy : y ∈ U) : GB n a y ∈ U := by
   have hGf : ∀ z ∈ U, GB n a (cyclicElementB n a *ᵥ z) = z := fun z hz =>
     ext_eq_ext fun j hj => by rw [GB_mulVec hn ha z hj, hH z hz, zero_mul, sub_zero]
-  let f : U →ₗ[ℂ] U := (Matrix.toLin' (cyclicElementB n a)).restrict
+  let f : U →ₗ[ℂ] U := (Matrix.mulVecLin (cyclicElementB n a)).restrict
     (fun v hv => by simpa using hU v hv)
   have hinj : Function.Injective f := by
     intro p q hpq
@@ -346,7 +346,7 @@ theorem oppositeB (hn : 1 ≤ n) (ha : ∀ i, a i ≠ 0) (W : Submodule ℂ (Fin
     have : W = ⊥ := Submodule.finrank_eq_zero.mp hW
     rw [this] at hv
     simpa using hv
-  let f := (Matrix.toLin' (cyclicElementB n a)).domRestrict W
+  let f := (Matrix.mulVecLin (cyclicElementB n a)).domRestrict W
   have hW'mem : ∀ y ∈ LinearMap.range f, ∃ z ∈ W, cyclicElementB n a *ᵥ z = y := by
     intro y hy
     rw [LinearMap.range_domRestrict] at hy
@@ -583,7 +583,7 @@ theorem GD_mem (hn : 3 ≤ n) (ha : ∀ i, a i ≠ 0) (U : Submodule ℂ (Fin (2
   have hGf : ∀ z ∈ U, GD n a (cyclicElementD n a *ᵥ z) = z := fun z hz =>
     ext_eq_ext fun j hj => by
       rw [GD_mulVec hn ha z hj, (hH z hz).1, (hH z hz).2, zero_mul, zero_mul, sub_zero, sub_zero]
-  let f : U →ₗ[ℂ] U := (Matrix.toLin' (cyclicElementD n a)).restrict
+  let f : U →ₗ[ℂ] U := (Matrix.mulVecLin (cyclicElementD n a)).restrict
     (fun v hv => by simpa using hU v hv)
   have hinj : Function.Injective f := by
     intro p q hpq
@@ -716,7 +716,7 @@ theorem oppositeD (hn : 3 ≤ n) (ha : ∀ i, a i ≠ 0) (W : Submodule ℂ (Fin
     rw [this] at hv
     simpa using hv
   have hlastv : ext v (2 * n - 1) = 0 := h0' _ (by omega)
-  let f := (Matrix.toLin' (cyclicElementD n a)).domRestrict W
+  let f := (Matrix.mulVecLin (cyclicElementD n a)).domRestrict W
   have hW'mem : ∀ y ∈ LinearMap.range f, ∃ z ∈ W, cyclicElementD n a *ᵥ z = y := by
     intro y hy
     rw [LinearMap.range_domRestrict] at hy

@@ -602,8 +602,8 @@ end Theory
 /-! ## The action of `GL(n, ℝ)` is `sg ∘ det` (page 51) -/
 
 theorem exists_equiv {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (h : M.det ≠ 0) :
-    ∃ e : E n ≃ₗ[ℝ] E n, (e : E n →ₗ[ℝ] E n) = Matrix.toLin' M :=
-  ⟨(Matrix.toLin' M).equivOfDetNeZero (by rwa [Matrix.det_mulVecLin]),
+    ∃ e : E n ≃ₗ[ℝ] E n, (e : E n →ₗ[ℝ] E n) = M.mulVecLin :=
+  ⟨(M.mulVecLin).equivOfDetNeZero (by rwa [Matrix.det_mulVecLin]),
     LinearEquiv.coe_ofIsUnitDet _⟩
 
 theorem iff_mul_pos {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) : ((0 < b ↔ 0 < a) ↔ 0 < a * b) := by
@@ -619,7 +619,7 @@ variable (T : Theory)
 
 /-- Every isomorphism of matrix `M` acts trivially on `Ω(ℝⁿ)` iff `det M > 0`. -/
 def Good (n : ℕ) (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∀ e : E n ≃ₗ[ℝ] E n, (e : E n →ₗ[ℝ] E n) = Matrix.toLin' M → (T.Fixes e ↔ 0 < M.det)
+  ∀ e : E n ≃ₗ[ℝ] E n, (e : E n →ₗ[ℝ] E n) = M.mulVecLin → (T.Fixes e ↔ 0 < M.det)
 
 variable {n : ℕ}
 

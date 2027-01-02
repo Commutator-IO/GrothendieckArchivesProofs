@@ -124,7 +124,7 @@ theorem mem_twoL_of_dual [Module.Projective R L] {x : L}
   have hx : x = Finsupp.linearCombination R id (s x) := by
     rw [← LinearMap.comp_apply, hs, LinearMap.id_apply]
   have hc : ∀ p, ∃ r : R, s x p = 2 * r := fun p => by
-    obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.1 (h ((FunLike.evalLinearMap _ _ p).comp s))
+    obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.1 (h ((FunLike.evalLinearMap R (L →₀ R) p).comp s))
     exact ⟨r, ((mul_comm 2 r).trans hr).symm⟩
   choose r hr using hc
   refine mem_twoL.2 ⟨(s x).sum fun p _ => r p • p, ?_⟩
