@@ -460,7 +460,7 @@ theorem closed_induction [NoetherianSpace X] [QuasiSober X] (Q : Set X → Prop)
     obtain ⟨x, hx, W₀, hxW₀, hW₀⟩ := exists_maximal_point Y'.isClosed h
     refine hstep _ Y'.isClosed hY'Y x hx W₀ hxW₀ hW₀ fun W _ hxW => ?_
     exact IH ⟨(Y' : Set X) \ W, Y'.isClosed.sdiff W.isOpen⟩
-      (SetLike.lt_iff_le_and_exists_mem_notMem.2 ⟨Set.sdiff_subset, x, hx, fun h => h.2 hxW⟩)
+      (lt_iff_le_and_exists_mem_notMem.2 ⟨Set.sdiff_subset, x, hx, fun h => h.2 hxW⟩)
       (Set.sdiff_subset.trans hY'Y)
 
 section geometry

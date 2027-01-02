@@ -171,7 +171,7 @@ lemma ker_le_ker_sup {F' : V →ₗ[A] M'} {F : V →ₗ[A] M} {τ : M' →ₗ[A
       ← LinearMap.comp_apply, h]
     exact hv
   obtain ⟨w, hw, hwv⟩ := h1
-  refine (add_sub_cancel w v) ▸ add_mem (mem_sup_right hw) (mem_sup_left ?_)
+  refine (add_sub_cancel w v) ▸ add_mem (Submodule.mem_sup_right hw) (Submodule.mem_sup_left ?_)
   rw [mem_ker, map_sub, hwv, sub_self]
 
 /-- From the kernel of a padded cover to `p + q` relations modulo `J`: if
@@ -200,7 +200,7 @@ lemma range_sup_le_of_sub_mem {a b : V →ₗ[A] W} {U : Submodule A W}
   refine sup_le ?_ le_sup_right
   rintro _ ⟨x, rfl⟩
   exact (sub_add_cancel (a x) (b x)) ▸
-    add_mem (mem_sup_right (h x)) (mem_sup_left (mem_range_self b x))
+    add_mem (Submodule.mem_sup_right (h x)) (Submodule.mem_sup_left (mem_range_self b x))
 
 end Submodules
 
@@ -473,7 +473,7 @@ theorem exists_adic_covers (I : Ideal A) [IsPrecomplete I A] (τ : ∀ n, M (n +
         have hm : m - F (n + 1) v ∈ ker (τ n) := by
           rw [mem_ker, map_sub, ← LinearMap.comp_apply, hFτ, hv, sub_self]
         exact (sub_add_cancel m (F (n + 1) v)) ▸
-          add_mem (mem_sup_right hm) (mem_sup_left (mem_range_self _ v))
+          add_mem (Submodule.mem_sup_right hm) (Submodule.mem_sup_left (mem_range_self _ v))
       have hle : I ^ (n + 1) * I ^ (n + 1) ≤ I ^ (n + 1 + 1) := by
         rw [← pow_add]; exact Ideal.pow_le_pow_right (by omega)
       have h2 := sup_mul_smul_eq_top h1 h1
