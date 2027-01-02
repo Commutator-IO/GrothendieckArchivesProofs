@@ -13,4 +13,8 @@ public import Buffalo
 public import OpenProblems
 public import Literature
 
+/-!
+# The Lean proofs of the Grothendieck archives: the root that imports the proof files
+-/
+
 @[expose] public section
