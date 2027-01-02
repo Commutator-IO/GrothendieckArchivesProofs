@@ -615,11 +615,12 @@ theorem map_Ibar_le (K : Type*) [Field K] [CharZero K] [Algebra W K] :
 /-- The divided powers of `(Λ)` vanish in degrees `≥ p^{ν+1}`. -/
 theorem dpIbar_eq_zero {n : ℕ} (hn : p ^ (ν + 1) ≤ n) {x : Aν W p ν} (hx : x ∈ Ibar W p ν) :
     (dpIbar W p ν hW).dpow n x = 0 := by
+  have h : psi W p ν (FractionRing W) x ∈ Ideal.map
+      (RingHomClass.toRingHom (psi W p ν (FractionRing W))) (Ibar W p ν) :=
+    Ideal.mem_map_of_mem (RingHomClass.toRingHom (psi W p ν (FractionRing W))) hx
   apply psi_inj_frac
-  rw [psi_dpIbar W p ν hW hx, map_zero, DividedPowers.RatAlgebra.dpow_apply,
-    ite_eq_left (Ideal.mem_map_of_mem _ hx)]
-  obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp
-    (map_Ibar_le W p ν (FractionRing W) (Ideal.mem_map_of_mem _ hx))
+  rw [psi_dpIbar W p ν hW hx, map_zero, DividedPowers.RatAlgebra.dpow_apply, ite_eq_left h]
+  obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp (map_Ibar_le W p ν (FractionRing W) h)
   rw [← ha, mul_pow, xb_pow_eq_zero p ν _ hn, mul_zero, mul_zero]
 
 omit [IsDomain W] [CharZero W] [Fact p.Prime] in

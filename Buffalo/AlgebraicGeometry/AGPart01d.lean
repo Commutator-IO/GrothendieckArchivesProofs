@@ -262,8 +262,8 @@ def prop_12165_algebra (A B C : Type u) [CommRing A] [Algebra k A] [CommRing B] 
         haveI : IsScalarTower k A Z := IsScalarTower.of_algHom
           (p.val.1.comp (IsScalarTower.toAlgHom k A B))
         hm k ((Algebra.TensorProduct.productMap (R := A)
-          { p.val.1 with commutes' := fun _ => rfl }
-          { p.val.2 with commutes' := fun a => (DFunLike.congr_fun p.property a).symm
+          { p.val.1.toRingHom with commutes' := fun _ => rfl }
+          { p.val.2.toRingHom with commutes' := fun a => (DFunLike.congr_fun p.property a).symm
             }).restrictScalars k)
       left_inv f := by
         refine CommAlgCat.hom_ext (AlgHom.ext fun x => ?_)
@@ -293,7 +293,7 @@ variable {k : Type u} [CommRing k]
 def IsClosedSub {X : CommAlgCat.{u} k ⥤ Type u} {A : CommAlgCat.{u} k}
     (hX : X.CorepresentableBy A) (S : Subfunctor X) : Prop :=
   ∃ J : Ideal A, ∀ (Z : CommAlgCat.{u} k) (x : X.obj Z),
-    x ∈ S.obj Z ↔ J ≤ RingHom.ker (hX.homEquiv.symm x).hom
+    x ∈ S.obj Z ↔ J ≤ RingHom.ker (hX.homEquiv.symm x).hom.toRingHom
 
 /-- A closed subspace of `V_A`, of ideal `J`, is represented by `A/J`. -/
 theorem IsClosedSub.exists_corepresentableBy {X : CommAlgCat.{u} k ⥤ Type u}

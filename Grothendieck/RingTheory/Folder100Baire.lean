@@ -569,21 +569,25 @@ lemma not_isMaximal_ker {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) :
   MulEquiv.isField ((Ideal.Quotient.maximal_ideal_iff_isField_quotient _).1 h)
     (quotEquiv ha).toRingEquiv.symm.toMulEquiv
 
-/-- A prime strictly above `(T₁ − a₁, …, Tₙ − aₙ)` is maximal: `V` has dimension one. -/
-lemma isMaximal_of_ker_lt {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) {q : Ideal _}
-    [q.IsPrime] (hq : ker a < q) : q.IsMaximal := by
-  have hk : RingHom.ker (RingHomClass.toRingHom (eval ha)) ≤ q := (ker_eval ha).le.trans hq.le
-  have hc : (q.map (RingHomClass.toRingHom (eval ha))).comap
-      (RingHomClass.toRingHom (eval ha)) = q := by
-    rw [Ideal.comap_map_of_surjective _ (eval_surjective ha), ← RingHom.ker_eq_comap_bot,
-      sup_eq_left.2 hk]
-  have : (q.map (eval ha)).IsPrime := Ideal.map_isPrime_of_surjective (eval_surjective ha) hk
-  have hne : q.map (eval ha) ≠ ⊥ := fun h => by
-    rw [h, ← RingHom.ker_eq_comap_bot, ker_eval ha] at hc
+/-- A prime strictly above the kernel of a surjection onto a principal domain is maximal. -/
+private lemma isMaximal_of_ker_lt_of_surjective {A B : Type*} [CommRing A] [CommRing B]
+    [IsDomain B] [IsPrincipalIdealRing B] (φ : A →+* B) (hφ : Function.Surjective φ)
+    {q : Ideal A} [q.IsPrime] (hq : RingHom.ker φ < q) : q.IsMaximal := by
+  have hc : (q.map φ).comap φ = q := by
+    rw [Ideal.comap_map_of_surjective φ hφ, ← RingHom.ker_eq_comap_bot, sup_eq_left.2 hq.le]
+  have : (q.map φ).IsPrime := Ideal.map_isPrime_of_surjective hφ hq.le
+  have hne : q.map φ ≠ ⊥ := fun h => by
+    rw [h, ← RingHom.ker_eq_comap_bot] at hc
     exact hq.ne hc
   have := IsPrime.to_maximal_ideal (hpi := this) hne
   rw [← hc]
-  exact Ideal.comap_isMaximal_of_surjective _ (eval_surjective ha)
+  exact Ideal.comap_isMaximal_of_surjective φ hφ
+
+/-- A prime strictly above `(T₁ − a₁, …, Tₙ − aₙ)` is maximal: `V` has dimension one. -/
+lemma isMaximal_of_ker_lt {a : Fin n → V} (ha : ∀ i, a i ∈ maximalIdeal V) {q : Ideal _}
+    [q.IsPrime] (hq : ker a < q) : q.IsMaximal :=
+  isMaximal_of_ker_lt_of_surjective (RingHomClass.toRingHom (eval ha)) (eval_surjective ha)
+    ((ker_eval ha).trans_lt hq)
 
 /-- The point `(T₁ − a₁, …, Tₙ − aₙ)` of `Spec V⟦T₁, …, Tₙ⟧` has coheight one:
 `dim closure {x} = 1`. -/
