@@ -23,19 +23,19 @@ pages 21–25 that bear on F6.
   page 22 (`I, J ⊆ K`, `x ∈ ∂K`), not in its literal form `I° ∪ J° ⊆ K°`;
 * `Data.Reseau.eq_of_sameBranch` — the lemma of page 25: in a réseau two segments with the same
   extremities `x, y` that define the same branch at `x` are equal;
-* `RelDirUp`, `RelDirDown`, `intervals_F6_iff` — Prop. 1.6.5: for a dense poset, locally
-  directed both ways, the interval model satisfies F6 iff the order is relatively directed both
-  ways; `intervals_F6_of_relDir` needs neither density nor local directedness;
+* `RelDirUp`, `RelDirDown`, `intervals_F6_iff` — the criterion for F6 on intervals (p. 22): for
+  a dense poset, locally directed both ways, the interval model satisfies F6 iff the order is
+  relatively directed both ways; `intervals_F6_of_relDir` needs neither density nor directedness;
 * `Fork.intervals_axioms`, `Fork.not_F6` — the fork of page 21 (the negative rationals below
   two copies of the positive rationals): its interval model satisfies F1–F5 and F′3 and not F6.
   So the linear theorem, which the page states under F1–F5 alone, needs F6: its statement
   here (`exists_lt_lt_of_relDirUp`) is the edition's corrected form;
-* `exists_lt_lt_of_relDirUp`, `intervals_exists_lt_lt` — the order half of Théorème 1.6.6: in a
-  connected poset without greatest element, relatively directed upwards, any two elements have a
-  common strict upper bound;
-* `graphData`, `graphData_weakAxioms`, `graphData_F6`, `graphData_not_axioms` — Prop. 1.7.1
-  (page 24): a simple graph, with its edges as segments and no interior lieux, satisfies F1, F3,
-  F′3, F4, F5, F6 and the weak form `Data.F2weak` of F2 a), but not the repository's F2 a)
+* `exists_lt_lt_of_relDirUp`, `intervals_exists_lt_lt` — the order half of the linear theorem
+  (pp. 17–22): in a connected poset without greatest element, relatively directed upwards, any
+  two elements have a common strict upper bound;
+* `graphData`, `graphData_weakAxioms`, `graphData_F6`, `graphData_not_axioms` — the graph
+  proposition (page 24): a simple graph, its edges as segments, no interior lieux, satisfies F1,
+  F3, F′3, F4, F5, F6 and the weak form `Data.F2weak` of F2 a), not the repository's F2 a)
   (`F2_intr`, every segment has an interior lieu), which is the page's form of page 5;
 * `graphDataSegsAtEquiv`, `graphData_not_sameBranch` — the segments issued from `x` are in
   bijection with the neighbours of `x`, and no two of them define the same branch;
@@ -133,7 +133,7 @@ theorem Reseau.eq_of_sameBranch (hM : M.Reseau) {I J : S} {x y : L} (hI : M.bd I
 
 end Data
 
-/-! ## Interval models and F6 (Prop. 1.6.5) -/
+/-! ## Interval models and F6: the criterion of page 22 -/
 
 /-- Relatively directed upwards (page 22): two elements above a common element have a common
 upper bound. -/
@@ -183,8 +183,8 @@ theorem relDirDown_of_intervals_F6 [DenselyOrdered α] (hu : LocDirUp α)
   obtain ⟨K, -, hvK, hwK⟩ := h6 _ _ u (intervals_sameBranch_down hwu hvu hu)
   exact ⟨K.val.1, (hvK ⟨le_rfl, hvu.le⟩).1, (hwK ⟨le_rfl, hwu.le⟩).1⟩
 
-/-- **Prop. 1.6.5** (page 22). For a dense poset, locally directed both ways, the interval model
-satisfies F6 iff the order is relatively directed upwards and downwards. -/
+/-- **The criterion for F6 on intervals** (page 22). For a dense poset, locally directed both
+ways, the interval model satisfies F6 iff the order is relatively directed upwards and downwards. -/
 @[montpellier "156-1, 22"]
 theorem intervals_F6_iff [DenselyOrdered α] (hd : LocDirDown α) (hu : LocDirUp α) :
     (intervals α).F6 ↔ RelDirUp α ∧ RelDirDown α :=
@@ -197,9 +197,9 @@ theorem intervals_reseau [DenselyOrdered α] (hd : LocDirDown α) (hu : LocDirUp
     (hup : RelDirUp α) (hdown : RelDirDown α) : (intervals α).Reseau :=
   ⟨intervals_axioms hd hu, intervals_F6_of_relDir hup hdown⟩
 
-/-- **Théorème 1.6.6, the order half** (pages 22–23), as a lemma on posets: in a connected poset
-(any two elements joined by a zigzag) without greatest element, relatively directed upwards, any
-two elements have a common strict upper bound. -/
+/-- **The linear theorem, the order half** (pages 17–22), as a lemma on posets: in a connected
+poset (any two elements joined by a zigzag) without greatest element, relatively directed upwards,
+any two elements have a common strict upper bound. -/
 @[montpellier "156-1, 22–23"]
 theorem exists_lt_lt_of_relDirUp (hup : RelDirUp α) (hmax : ∀ a : α, ∃ b, a < b) {a b : α}
     (hconn : Relation.EqvGen (· ≤ ·) a b) : ∃ k, a < k ∧ b < k := by
@@ -398,7 +398,7 @@ theorem not_F6 : ¬ (intervals E).F6 := fun h6 =>
 
 end Fork
 
-/-! ## Graphs (Prop. 1.7.1, page 24) -/
+/-! ## Graphs: the graph proposition (page 24) -/
 
 section Graph
 
@@ -432,10 +432,10 @@ theorem graphData_eq_of_bd {e e' : G.edgeSet} (h : (graphData G).bd e = (graphDa
 
 theorem graphData_exists_other {e : G.edgeSet} {x : V} (hx : x ∈ (e : Sym2 V)) :
     ∃ u ∈ (e : Sym2 V), u ≠ x :=
-  ⟨Sym2.Mem.other hx, Sym2.other_mem hx, Sym2.other_ne (G.not_isDiag_of_mem_edgeSet e.2) hx⟩
+  ⟨Sym2.Mem.other hx, Sym2.other_mem hx, Sym2.other_ne (G.not_isDiag_of_mem_edgeSet e.property) hx⟩
 
-/-- **Prop. 1.7.1** (page 24). A simple graph satisfies F1, F2 (its second clause vacuously),
-the weak form of F2 a), F3, F′3, F4 and F5. -/
+/-- **The graph proposition** (page 24). A simple graph satisfies F1, F2 (its second clause
+vacuously), the weak form of F2 a), F3, F′3, F4 and F5. -/
 @[montpellier "156-1, 24"]
 theorem graphData_weakAxioms : (graphData G).WeakAxioms where
   bd_pair e := by
@@ -486,9 +486,9 @@ degree of `x`. -/
 @[montpellier "156-1, 24"]
 def graphDataSegsAtEquiv [DecidableEq V] (x : V) :
     {I : G.edgeSet // x ∈ (graphData G).bd I} ≃ G.neighborSet x where
-  toFun I := G.incidenceSetEquivNeighborSet x ⟨I.1.1, I.1.2, I.2⟩
-  invFun y := ⟨⟨_, ((G.incidenceSetEquivNeighborSet x).symm y).2.1⟩,
-    ((G.incidenceSetEquivNeighborSet x).symm y).2.2⟩
+  toFun I := G.incidenceSetEquivNeighborSet x ⟨I.val.val, I.val.property, I.property⟩
+  invFun y := ⟨⟨_, ((G.incidenceSetEquivNeighborSet x).symm y).property.1⟩,
+    ((G.incidenceSetEquivNeighborSet x).symm y).property.2⟩
   left_inv I := by simp
   right_inv y := (G.incidenceSetEquivNeighborSet x).apply_symm_apply y
 
@@ -526,9 +526,9 @@ theorem mem_bdSym (hM : M.WeakAxioms) (I : S) (v : L) : v ∈ bdSym hM I ↔ v �
 theorem bdSym_mem_edgeSet (hM : M.WeakAxioms) (I : S) : bdSym hM I ∈ M.adjGraph.edgeSet :=
   ⟨(hM.bd_pair I).choose_spec.choose_spec.1, I, (hM.bd_pair I).choose_spec.choose_spec.2⟩
 
-/-- **Prop. 1.7.1, converse** (page 24). In a model of the weak axioms without interior lieux,
-the segments are in bijection with the edges of the graph of the model: such a model is a
-simple graph. -/
+/-- **The graph proposition, converse** (page 24). In a model of the weak axioms without
+interior lieux, the segments are in bijection with the edges of the graph of the model: such a
+model is a simple graph. -/
 @[montpellier "156-1, 24"]
 noncomputable def WeakAxioms.graphEquiv (hM : M.WeakAxioms) (h : ∀ I, M.car I = M.bd I) :
     S ≃ M.adjGraph.edgeSet :=
