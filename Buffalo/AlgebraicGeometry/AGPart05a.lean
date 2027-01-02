@@ -296,7 +296,8 @@ theorem prop_29932 (k : Type u) [CommRing k] (M : Type u) [AddCommGroup M] [Modu
     (k' : Type u) [CommRing k'] [Algebra k k'] (u : M →ₗ[k] k') :
     (Ideal.span (Set.range u) = ⊤ ↔ ∀ p : Ideal k', p.IsPrime → ∃ m, u m ∉ p) ∧
       (Ideal.span (Set.range u) = ⊤ ↔
-        (Ideal.span (Set.range (SymmetricAlgebra.ι k M))).map (SymmetricAlgebra.lift u) = ⊤) := by
+        (Ideal.span (Set.range (SymmetricAlgebra.ι k M))).map
+          (SymmetricAlgebra.lift u).toRingHom = ⊤) := by
   refine ⟨⟨fun h p hp => ?_, fun h => ?_⟩, ?_⟩
   · by_contra hc
     push Not at hc
