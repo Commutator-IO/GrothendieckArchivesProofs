@@ -73,7 +73,7 @@ theorem exists_algebraMap_eq_of_invariant [IsGalois k K] {A : Type u} [CommRing 
   have h1 : ∀ j, e ((c j • b j) ⊗ₜ[k] (1 : K)) i = if j = i then e x j else 0 := by
     intro j
     rw [← hc]
-    simp [e, Finsupp.single_apply, Algebra.algebraMap_eq_smul_one]
+    simp [e, Finsupp.single_apply, Algebra.algebraMap_eq_smul_one, eq_comm]
   simp only [h1, Finset.sum_ite_eq', Finsupp.mem_support_iff, ne_eq, ite_not]
   split_ifs with h <;> simp [h]
 

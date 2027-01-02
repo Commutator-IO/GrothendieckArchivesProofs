@@ -75,6 +75,10 @@ omit hp [CharP B p] in
 theorem partialD_t (j l : Fin n) : partialD b j (t l) = if l = j then 1 else 0 := by
   rw [partialD_apply, ← hb, Module.Basis.coord_apply, Module.Basis.repr_self,
     Finsupp.single_apply]
+  by_cases h : l = j
+  · subst h
+    simp
+  · simp [h, Ne.symm h]
 
 include hb in
 omit hp [CharP B p] in

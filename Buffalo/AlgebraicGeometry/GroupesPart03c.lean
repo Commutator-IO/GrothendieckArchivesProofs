@@ -179,10 +179,12 @@ theorem heightOne_radicial (A : Type u) [CommRing A] [Bialgebra k A] (h : IsHeig
   refine ⟨hnil, ⟨fun P Q ↦ ?_⟩⟩
   let ε := Bialgebra.counitAlgHom k A
   have hsurj : Function.Surjective ε := fun r ↦ ⟨algebraMap k A r, by simp [ε]⟩
-  have hmax : (RingHom.ker ε).IsMaximal := RingHom.ker_isMaximal_of_surjective _ hsurj
-  have key : ∀ P : PrimeSpectrum A, P.asIdeal = RingHom.ker ε := fun P ↦
+  have hmax : (RingHom.ker ε.toRingHom).IsMaximal :=
+    RingHom.ker_isMaximal_of_surjective ε.toRingHom hsurj
+  have key : ∀ P : PrimeSpectrum A, P.asIdeal = RingHom.ker ε.toRingHom := fun P ↦
     (hmax.eq_of_le P.isPrime.ne_top fun a ha ↦ P.isPrime.mem_of_pow_mem p (by
-      rw [hnil a (by simpa [ε] using ha)]; exact P.asIdeal.zero_mem)).symm
+      have ha' : ε a = 0 := RingHom.mem_ker.1 ha
+      rw [hnil a (by simpa [ε] using ha')]; exact P.asIdeal.zero_mem)).symm
   exact PrimeSpectrum.ext ((key P).trans (key Q).symm)
 
 attribute [local instance 100] LieRing.ofAssociativeRing in

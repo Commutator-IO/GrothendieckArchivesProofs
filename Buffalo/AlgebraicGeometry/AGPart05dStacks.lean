@@ -217,7 +217,7 @@ equivalent to a `K`-algebra. -/
 def prop_33553 (K : CommRingCat.{u}) : QuasicoherentAlgebra (Spec K) ≌ CommAlgCat.{u} K :=
   (affineQuasicoherentEquivalence (Spec K)).symm.trans
     ((sectionsFunctor (Spec K)).asEquivalence.trans
-      ((Under.mapIso (Scheme.ΓSpecIso K).symm).trans (commAlgCatEquivUnder K).symm))
+      ((Under.mapIso (Scheme.ΓSpecIso K)).trans (commAlgCatEquivUnder K).symm))
 
 /-- thSz9ZHDK9o-33553 (9:19:13) [prop] The equivalence of `prop_33553` on the schemes affine over
 `Spec K`: to the quasi-coherent algebra `f_* 𝒪_X`, for `f : X ⟶ Spec K` affine, corresponds the
